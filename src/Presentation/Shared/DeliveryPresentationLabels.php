@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Presentation\Shared;
 
 use CetechDeliveryEngine\Application\Pickup\PickupLocationAddressFormatter;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 
 /**
@@ -19,6 +20,10 @@ use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
  * Does not expose fulfilment availability, generic method terminology,
  * supplier/origin/logistics, rate cards, IDs, or delivery charges when
  * WooCommerce already shows shipping totals.
+ *
+ * M3 (DE-PROMISE): a promised window from PromiseDateRangeFormatter is printed verbatim, so it
+ * reads the same on every surface: the product estimate line adds no "Estimated delivery:"
+ * prefix to it, and a summary row keeps its existing label with the window as its value.
  */
 final class DeliveryPresentationLabels {
 
@@ -125,7 +130,8 @@ final class DeliveryPresentationLabels {
 	 * @return list<array{key: string, value: string}>
 	 */
 	public static function format_public_summary_rows( array $summary, ?string $fulfilment_choice = null ): array {
-		$rows = [];
+		$rows    = [];
+		$summary = PromiseDateSurfaces::scoped_summary( $summary );
 
 		$choice      = trim( (string) ( $summary['fulfilment_choice_label'] ?? '' ) );
 		$offer_label = trim( (string) ( $summary['delivery_offer_public_label'] ?? '' ) );
@@ -199,6 +205,10 @@ final class DeliveryPresentationLabels {
 
 		if ( '' === $estimate ) {
 			return '';
+		}
+
+		if ( PromiseDateSurfaces::is_promise_text( $estimate ) ) {
+			return $estimate;
 		}
 
 		return self::estimate_label_for_choice( $fulfilment_choice ) . ': ' . $estimate;
