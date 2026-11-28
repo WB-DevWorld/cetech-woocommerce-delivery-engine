@@ -57,6 +57,14 @@ The lead splits L2 into L2a (engine) and L2b (screen), so the screen does not wa
 
 See `docs/m3-m8/TIME-LEDGER.md`. Block 1 open since 13:57 UTC.
 
+## Pause 2026-11-28 15:20 UTC (usage limit)
+
+- **Merged into the batch:** #204, #205 (`04b2bc79`).
+- **#206 (contract):** head `ae036fe`; the verifier's re-review had not finished.
+- **Package:** `1.0.0-m3.0-dev.2` built by release-package run 46158700669 from `fc2c347`. 3,998,849 bytes, SHA-256 `f8404ca392aa88fa93670ce26c774a54e54ae76cf2d2cd06b08ff118771d495b`. One top folder, header and define read dev.2. Saved in Frank's `Claude outputs/m3-m8/`. **Not installed.**
+- **Staging backup taken, nothing installed:** `/home/ubuntu/backups/staging-db-before-m3.0-dev.2-20261128T151338Z.sql.gz` (64,426,375 bytes, SHA-256 `cbb7651b…`) and `cetech-plugin-m2.6-20261128T151338Z.tar.gz` (1,667,385 bytes, SHA-256 `544befc3…`). Staging is still `1.0.0-m2.6`, schema 6. Take a fresh backup if any orders are placed before the install.
+- **Lane agents** L1, L2a, L2b, L3, L5 and L7 were **stopped mid-work**. Their partial, uncommitted changes are in `../cetech-m3m8-<lane>`. Resume each one with its brief (scratchpad `lanes/`) and `git status` in its worktree.
+
 ## Next action
 
 1. Verifier review of #204 and #205. Merge each when CI is green.
