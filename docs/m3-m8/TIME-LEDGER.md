@@ -28,9 +28,11 @@ A phase that runs more than 25% over its budget stops work: report it and propos
 | # | Start (UTC) | Stop (UTC) | Phase | What was done | Block (h) | Running total (h) |
 |---|---|---|---|---|---|---|
 | 1 | 2026-11-28 13:57 | 14:30 | 0 | Section 11 complete. Auth and heads confirmed. CI trigger gap fixed by #203 and #204. Batch branch and worktrees created. Four research agents covered the Commerce Bridge, registry, code and design inputs. Staging read-only check. Interface note, lane plan, registry proposals, notice draft, intake §1–3, `CURRENT-WORK` leases. Phase 1 base merge and dev.2 bump in #205, with local gates equal to `master`'s baseline | 0.55 | 0.55 |
-| 2 | 2026-11-28 14:30 | open | 1 + 2 | Phase 1 (merge #205, package, staging) in parallel with the Wave A contract pull request | — | — |
+| 2 | 2026-11-28 14:30 | 15:20 | 1 + 2 | Wave A contract (#206) written, reviewed and fixed. Six lanes started. #204 and #205 merged. `1.0.0-m3.0-dev.2` built (run 46158700669) and verified. Staging backed up | 0.83 | 1.38 |
+| 3 | 2026-11-28 15:30 | open | 1 + 2 | Lanes resumed. Staging installed (schema 6 → 12, clean). The browser is blocked by staging's self-signed certificate | — | — |
 
 ## Pauses (not counted)
 
 | Start (UTC) | Stop (UTC) | Waiting for | Reason |
 |---|---|---|---|
+| 2026-11-28 15:20 | 15:30 | usage limit | Session usage limit; the lanes were stopped and then resumed |

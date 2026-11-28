@@ -57,7 +57,29 @@ The lead splits L2 into L2a (engine) and L2b (screen), so the screen does not wa
 
 See `docs/m3-m8/TIME-LEDGER.md`. Block 1 open since 13:57 UTC.
 
-## Pause 2026-11-28 15:20 UTC (usage limit)
+## Phase 1 status (2026-11-28 15:40 UTC)
+
+**Done.** `1.0.0-m3.0-dev.2` is **installed on staging**:
+- 15:31 UTC, in-place upgrade from `1.0.0-m2.6`;
+- schema 6 → **12**, migration status `success`;
+- all 41 domain tables present;
+- caches purged;
+- no 5xx and no new PHP errors afterwards.
+
+The install record is in Frank's `Claude outputs/m3-m8/STAGING-INSTALL-1.0.0-m3.0-dev.2.md`. The backup is `20261128T151338Z`. The lanes were resumed at 15:30 UTC.
+
+**Blocked, a question to Frank.** Staging serves a **self-signed TLS certificate** (from 2026-11-01), and the laptop's Avast re-signs it with an untrusted root. The built-in browser (`ERR_CERT_AUTHORITY_INVALID`) and curl therefore refuse the site. This blocks:
+- the browser re-run of the M2 ledger;
+- the fresh Cash on Delivery order;
+- all later browser ledgers.
+
+The fix is outside the repository: a trusted certificate on staging, or a browser route Frank chooses.
+
+**Also seen on staging:**
+- WOOCS (`woocommerce-currency-switcher` 1.5.7.1) is active.
+- WordPress is 7.1.5 and WooCommerce 11.3.1.
+
+## Earlier pause 2026-11-28 15:20–15:30 UTC (usage limit)
 
 - **Merged into the batch:** #204, #205 (`04b2bc79`).
 - **#206 (contract):** head `ae036fe`; the verifier's re-review had not finished.
