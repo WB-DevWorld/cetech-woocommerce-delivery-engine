@@ -79,6 +79,12 @@ The fix is outside the repository: a trusted certificate on staging, or a browse
 - WOOCS (`woocommerce-currency-switcher` 1.5.7.1) is active.
 - WordPress is 7.1.5 and WooCommerce 11.3.1.
 
+**Unblocked 15:51 UTC.** On Frank's "Yes, run it", Claude ran `clpctl lets-encrypt:install:certificate --domainName=staging.cetechbpa.com`. Staging now has a Let's Encrypt (YR1) certificate, valid to 2027-02-26 and renewed by CloudPanel. The built-in browser and curl open the site.
+
+**Next in phase 1.** The verifier runs the M2 ledger's guest phase and places a fresh Cash on Delivery order. Its branch is `fix/m3m8-l9-m2-regression` (worktree `../cetech-m3m8-l9`). The staff phase follows once Frank signs in to staging himself in the built-in browser.
+
+**Merged.** #206 was merged 15:44 UTC as `4761f8ca`.
+
 ## Earlier pause 2026-11-28 15:20–15:30 UTC (usage limit)
 
 - **Merged into the batch:** #204, #205 (`04b2bc79`).
