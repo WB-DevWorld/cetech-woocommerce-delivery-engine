@@ -25,24 +25,43 @@ final class PromiseVersionReadService {
 		return $result;
 	}
 	public function capture_assignment( OperationIdentity $identity, array $key, RuleTime $at ): PromiseEffectiveAssignment {
-		$key = PromiseAssignmentCommand::key( $key );
-		if ( 'promise.assignment.read' !== $identity->operation || 1 !== $identity->operation_version || $identity->target_key !== PromiseAssignmentCommand::target_key( $this->binding, $key ) ) { self::refuse(); }
-		$scope = [ 'kind' => $key['scope_kind'], 'target_id' => $key['scope_id'] ]; $this->authorize( $identity, $scope );
-		$result = $this->owned( $identity, function ( WpdbPromiseRepository $repo ) use ( $key, $at ): PromiseEffectiveAssignment {
-			$row = $repo->lock_assignment( PromiseLifecycleOperationProfile::assignment_key( $this->binding, $key ) );
-			if ( null === $row ) { return new PromiseEffectiveAssignment( 'absent', null, null, [], $at ); }
-			$assignment = PromiseStoredAssignment::from_row( $row, $this->binding ); $repo->accepted_receipt( $assignment->source_receipt(), $row );
-			if ( 'assigned' !== $assignment->state() ) { return new PromiseEffectiveAssignment( $assignment->state(), $assignment, null, [], $at ); }
-			$ref = $assignment->reference(); $object = $repo->lock_object( 'policy', $ref->policy_id() ); $version = $repo->lock_version( 'policy', $ref->policy_id(), $ref->version() );
-			if ( null === $object || null === $version ) { throw new OperationStorageException(); }
-			$repo->assert_object_ack( $object ); $stored = PromiseStoredVersion::from_row( $version, $this->binding ); $stored->assert_parent( PromiseStoredObject::from_row( $object, $this->binding ) ); $assignment->assert_policy( $stored );
-			$body = $repo->load_policy_versions( [ $ref ] )[0];
-			if ( $object['published_version_id'] !== $stored->id() || ! $stored->eligible_at( $at ) ) { return new PromiseEffectiveAssignment( 'unavailable', $assignment, null, [], $at ); }
-			$calendars = $repo->load_calendar_versions( $body->calendars() );
-			foreach ( $body->calendars() as $calendar_ref ) { $calendar_object = $repo->lock_object( 'calendar', $calendar_ref->calendar_id() ); $calendar_row = $repo->lock_version( 'calendar', $calendar_ref->calendar_id(), $calendar_ref->version() ); if ( null !== $calendar_object ) { $repo->assert_object_ack( $calendar_object ); } if ( null === $calendar_object || null === $calendar_row || $calendar_object['published_version_id'] !== $calendar_row['id'] || ! PromiseStoredVersion::from_row( $calendar_row, $this->binding )->eligible_at( $at ) ) { return new PromiseEffectiveAssignment( 'unavailable', $assignment, null, [], $at ); } }
-			return new PromiseEffectiveAssignment( 'assigned', $assignment, $body, $calendars, $at, $stored->row()['version_uuid'] );
+		return $this->capture_assignments( [ [ 'identity' => $identity, 'key' => $key ] ], $at )[0];
+	}
+	/**
+	 * Several exact keys in ONE owned read session (one operation connection), each authorized
+	 * before and after SQL exactly as capture_assignment(). Results keep the request order.
+	 *
+	 * @param list<array{identity: OperationIdentity, key: array}> $requests At most 201 keys.
+	 * @return list<PromiseEffectiveAssignment>
+	 */
+	public function capture_assignments( array $requests, RuleTime $at ): array {
+		if ( ! array_is_list( $requests ) || [] === $requests || count( $requests ) > 201 ) { self::refuse(); }
+		$checked = [];
+		foreach ( $requests as $request ) {
+			$identity = $request['identity'] ?? null; if ( ! $identity instanceof OperationIdentity || ! is_array( $request['key'] ?? null ) ) { self::refuse(); }
+			$key = PromiseAssignmentCommand::key( $request['key'] );
+			if ( 'promise.assignment.read' !== $identity->operation || 1 !== $identity->operation_version || $identity->target_key !== PromiseAssignmentCommand::target_key( $this->binding, $key ) ) { self::refuse(); }
+			$scope = [ 'kind' => $key['scope_kind'], 'target_id' => $key['scope_id'] ]; $this->authorize( $identity, $scope ); $checked[] = [ $identity, $key, $scope ];
+		}
+		$result = $this->owned( $checked[0][0], function ( WpdbPromiseRepository $repo ) use ( $checked, $at ): array {
+			$out = []; foreach ( $checked as [ , $key ] ) { $out[] = $this->capture_in( $repo, $key, $at ); } return $out;
 		} );
-		$this->authorize( $identity, $scope ); return $result;
+		foreach ( $checked as [ $identity, , $scope ] ) { $this->authorize( $identity, $scope ); }
+		return $result;
+	}
+	private function capture_in( WpdbPromiseRepository $repo, array $key, RuleTime $at ): PromiseEffectiveAssignment {
+		$row = $repo->lock_assignment( PromiseLifecycleOperationProfile::assignment_key( $this->binding, $key ) );
+		if ( null === $row ) { return new PromiseEffectiveAssignment( 'absent', null, null, [], $at ); }
+		$assignment = PromiseStoredAssignment::from_row( $row, $this->binding ); $repo->accepted_receipt( $assignment->source_receipt(), $row );
+		if ( 'assigned' !== $assignment->state() ) { return new PromiseEffectiveAssignment( $assignment->state(), $assignment, null, [], $at ); }
+		$ref = $assignment->reference(); $object = $repo->lock_object( 'policy', $ref->policy_id() ); $version = $repo->lock_version( 'policy', $ref->policy_id(), $ref->version() );
+		if ( null === $object || null === $version ) { throw new OperationStorageException(); }
+		$repo->assert_object_ack( $object ); $stored = PromiseStoredVersion::from_row( $version, $this->binding ); $stored->assert_parent( PromiseStoredObject::from_row( $object, $this->binding ) ); $assignment->assert_policy( $stored );
+		$body = $repo->load_policy_versions( [ $ref ] )[0];
+		if ( $object['published_version_id'] !== $stored->id() || ! $stored->eligible_at( $at ) ) { return new PromiseEffectiveAssignment( 'unavailable', $assignment, null, [], $at ); }
+		$calendars = $repo->load_calendar_versions( $body->calendars() );
+		foreach ( $body->calendars() as $calendar_ref ) { $calendar_object = $repo->lock_object( 'calendar', $calendar_ref->calendar_id() ); $calendar_row = $repo->lock_version( 'calendar', $calendar_ref->calendar_id(), $calendar_ref->version() ); if ( null !== $calendar_object ) { $repo->assert_object_ack( $calendar_object ); } if ( null === $calendar_object || null === $calendar_row || $calendar_object['published_version_id'] !== $calendar_row['id'] || ! PromiseStoredVersion::from_row( $calendar_row, $this->binding )->eligible_at( $at ) ) { return new PromiseEffectiveAssignment( 'unavailable', $assignment, null, [], $at ); } }
+		return new PromiseEffectiveAssignment( 'assigned', $assignment, $body, $calendars, $at, $stored->row()['version_uuid'] );
 	}
 	private function authorize( OperationIdentity $identity, array $scope ): void { if ( $identity->site_id !== $this->binding->site_id() || true !== $this->authority->authorize( $identity, $this->binding, $scope, 0 ) ) { self::refuse(); } }
 	private function owned( OperationIdentity $identity, callable $read ): mixed {

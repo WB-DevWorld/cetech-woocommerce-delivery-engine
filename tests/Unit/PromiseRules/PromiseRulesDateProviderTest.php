@@ -20,13 +20,18 @@ final class PromiseRulesDateProviderTest extends TestCase {
 			public int $configuration_reads = 0;
 			/** @var list<string> */
 			public array $captures = [];
+			public int $sessions = 0;
 			public function __construct( private array $by_scope, private ?array $configuration ) {}
 			public function configuration(): ?array { ++$this->configuration_reads; return $this->configuration; }
-			public function capture( PromiseSiteBinding $binding, array $key, RuleTime $at ): PromiseEffectiveAssignment {
-				$scope = PromiseRuleKeys::site_wide() === $key ? 'site-wide' : 'offer'; $this->captures[] = $scope . '@' . $at->sql();
-				$answer = $this->by_scope[ $scope ] ?? R::state( $key, 'absent', $at->sql() );
-				if ( $answer instanceof \Throwable ) { throw $answer; }
-				return $answer;
+			public function capture_all( PromiseSiteBinding $binding, array $keys, RuleTime $at ): array {
+				++$this->sessions; $out = [];
+				foreach ( $keys as $key ) {
+					$scope = PromiseRuleKeys::site_wide() === $key ? 'site-wide' : 'offer'; $this->captures[] = $scope . '@' . $at->sql();
+					$answer = $this->by_scope[ $scope ] ?? R::state( $key, 'absent', $at->sql() );
+					if ( $answer instanceof \Throwable ) { throw $answer; }
+					$out[] = $answer;
+				}
+				return $out;
 			}
 		};
 	}
@@ -58,7 +63,7 @@ final class PromiseRulesDateProviderTest extends TestCase {
 		self::assertSame( 'promise:site:' . R::version_uuid( R::policy( PromiseRuleKeys::site_wide(), 2, 4 ) ), $promise->rule_reference );
 		self::assertMatchesRegularExpression( '/\Apromise:site:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-8[0-9a-f]{3}-[0-9a-f]{12}\z/', $promise->rule_reference );
 		self::assertSame( 'Delivery between Wed 2 Dec and Fri 4 Dec', ( new PromiseDateRangeFormatter( static fn(): \DateTimeImmutable => new \DateTimeImmutable( '2026-11-30' ) ) )->format( $promise ) );
-		self::assertSame( [ 'site-wide@2026-11-30 10:00:00.000000' ], $source->captures );
+		self::assertSame( [ 'offer@2026-11-30 10:00:00.000000', 'site-wide@2026-11-30 10:00:00.000000' ], $source->captures ); self::assertSame( 1, $source->sessions );
 	}
 
 	public function test_cut_off_weekends_and_closed_days_come_from_the_rule_calendar(): void {
@@ -75,7 +80,7 @@ final class PromiseRulesDateProviderTest extends TestCase {
 		$promise = $this->provider( $source )->promise_for( self::request() );
 		self::assertSame( [ '2026-12-01', '2026-12-01' ], [ $promise->from_date, $promise->to_date ] ); self::assertTrue( $promise->is_single_day() );
 		self::assertSame( 'promise:offer-12:' . R::version_uuid( R::policy( R::offer_key(), 1, 1 ) ), $promise->rule_reference );
-		self::assertSame( [ 'offer@2026-11-30 10:00:00.000000' ], $source->captures );
+		self::assertSame( 1, $source->sessions );
 	}
 
 	public function test_absent_inherited_or_not_yet_published_option_rule_falls_back_to_site_wide(): void {
@@ -88,7 +93,7 @@ final class PromiseRulesDateProviderTest extends TestCase {
 
 	public function test_a_disabled_option_rule_is_not_overridden_by_the_site_wide_rule(): void {
 		$source = $this->source( [ 'offer' => R::state( R::offer_key(), 'disabled' ), 'site-wide' => self::site_wide() ] );
-		self::assertNull( $this->provider( $source )->promise_for( self::request() ) ); self::assertSame( [ 'offer@2026-11-30 10:00:00.000000' ], $source->captures );
+		self::assertNull( $this->provider( $source )->promise_for( self::request() ) ); self::assertSame( 1, $source->sessions );
 	}
 
 	public function test_no_rule_no_configuration_or_pickup_returns_null(): void {
@@ -125,20 +130,20 @@ final class PromiseRulesDateProviderTest extends TestCase {
 	public function test_unreadable_storage_never_throws_and_is_not_retried_in_the_same_request(): void {
 		$source = $this->source( [ 'offer' => new \RuntimeException( 'storage down' ) ] ); $provider = $this->provider( $source );
 		self::assertNull( $provider->promise_for( self::request() ) ); self::assertNull( $provider->promise_for( self::request() ) );
-		self::assertCount( 1, $source->captures );
+		self::assertSame( 1, $source->sessions );
 		$throwing = $this->provider( $this->source( [ 'site-wide' => self::site_wide() ] ), true, 'Not/AZone' );
 		self::assertNull( $throwing->promise_for( self::request() ) );
 	}
 
-	public function test_one_answer_per_option_per_minute_and_one_read_per_key(): void {
+	public function test_one_storage_session_per_request_shared_by_every_offer_and_minute(): void {
 		$source = $this->source( [ 'site-wide' => self::site_wide() ] ); $provider = $this->provider( $source );
 		$first = $provider->promise_for( self::request( R::OFFER, '2026-11-30 10:00:05.000000' ) );
 		for ( $i = 0; $i < 20; ++$i ) { self::assertSame( $first, $provider->promise_for( self::request( R::OFFER, '2026-11-30 10:00:59.999999' ) ) ); }
 		$provider->promise_for( self::request( R::UNMAPPED_OFFER, '2026-11-30 10:00:30.000000' ) );
 		self::assertSame( [ 'offer@2026-11-30 10:00:00.000000', 'site-wide@2026-11-30 10:00:00.000000' ], $source->captures );
 		self::assertSame( 1, $source->configuration_reads );
-		$provider->promise_for( self::request( R::OFFER, '2026-11-30 10:01:00.000000' ) );
-		self::assertCount( 4, $source->captures );
+		$later = $provider->promise_for( self::request( R::OFFER, '2026-11-30 15:01:00.000000' ) );
+		self::assertSame( 1, $source->sessions, 'A later minute reuses the request capture.' ); self::assertSame( '2026-12-03', $later?->from_date, 'Each ask still calculates at its own minute.' );
 	}
 
 	public function test_minute_truncation_never_moves_a_cut_off_decision(): void {

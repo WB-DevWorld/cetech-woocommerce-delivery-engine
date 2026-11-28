@@ -7,6 +7,7 @@ namespace CetechDeliveryEngine\Application\PromiseRules;
 use CetechDeliveryEngine\Application\PromiseDates\{PromiseDateProvider, PromiseDateRequest, PromiseDisplay};
 use CetechDeliveryEngine\Domain\RuleLifecycle\RuleTime;
 use CetechDeliveryEngine\Domain\ServicePromise\Persistence\{PromiseEffectiveAssignment, PromiseSiteBinding};
+use CetechDeliveryEngine\Integrations\ServicePromise\PromiseNativeServiceRegistry;
 
 /**
  * Promised dates from the published staff promise rules (lane L2a, `DE-PROMISE-*`).
@@ -20,8 +21,12 @@ use CetechDeliveryEngine\Domain\ServicePromise\Persistence\{PromiseEffectiveAssi
  *   request is for pickup, no rule is configured or published, a rule is explicitly disabled, the
  *   rule needs capacity, the result is not an absolute window, or storage cannot be read.
  * - Never throws to a customer surface.
- * - Cached per request: one answer per Delivery Option, destination facts and minute; one storage
- *   read per assignment key and minute.
+ * - Lead time per Delivery Area and fulfilment availability: a format 2 rule's most specific
+ *   variant applies (ServicePromisePolicy::for_destination()).
+ * - Cached per request: one answer per Delivery Option, destination facts and minute, and ONE
+ *   storage session per request (lead's decision 3). The first ask reads every key the request
+ *   could need (the site-wide key and every doorstep Delivery Option key in the registry), and
+ *   later asks reuse that capture, so eligibility is judged at the request's first ask.
  */
 final class PromiseRulesDateProvider implements PromiseDateProvider {
 
@@ -29,8 +34,9 @@ final class PromiseRulesDateProvider implements PromiseDateProvider {
 
 	/** @var array<string, PromiseDisplay|null> */
 	private array $answers = [];
-	/** @var array<string, PromiseEffectiveAssignment> */
-	private array $captures = [];
+	/** @var array<string, PromiseEffectiveAssignment>|null Every candidate key, captured once. */
+	private ?array $captures = null;
+	private bool $captures_failed = false;
 	private ?array $configuration = null;
 	private bool $configuration_read = false;
 	private \Closure $enabled;
@@ -70,7 +76,7 @@ final class PromiseRulesDateProvider implements PromiseDateProvider {
 		$binding = $configuration['binding'];
 
 		foreach ( PromiseRuleKeys::candidates( $configuration['registry'], $request->delivery_offer_id ) as $candidate ) {
-			$effective = $this->capture( $binding, $candidate['key'], $at );
+			$effective = $this->capture( $binding, $configuration['registry'], $candidate['key'], $at );
 			$state = $effective->state();
 			// Nothing here (or not yet / no longer published): the next, wider rule may apply.
 			if ( in_array( $state, [ 'absent', 'inherit', 'unavailable' ], true ) ) { continue; }
@@ -81,7 +87,8 @@ final class PromiseRulesDateProvider implements PromiseDateProvider {
 			$version = $effective->version_uuid();
 			if ( null === $version ) { return null; }
 			$zone = ( $this->site_timezone )();
-			$days = $this->calculator->window( $binding, $effective->policy(), $effective->calendars(), $at, ( $this->runtime )(), $zone );
+			$policy = $effective->policy()->for_destination( $request->destination_zone_id, $request->fulfilment_availability );
+			$days = $this->calculator->window( $binding, $policy, $effective->calendars(), $at, ( $this->runtime )(), $zone );
 			if ( null === $days ) { return null; }
 
 			return PromiseDisplay::window( $days['from'], $days['to'], $zone->getName(), self::REFERENCE_PREFIX . $candidate['scope'] . ':' . $version );
@@ -96,11 +103,28 @@ final class PromiseRulesDateProvider implements PromiseDateProvider {
 		return $this->configuration;
 	}
 
-	private function capture( PromiseSiteBinding $binding, array $key, RuleTime $at ): PromiseEffectiveAssignment {
-		$memo = json_encode( $key, JSON_THROW_ON_ERROR ) . '@' . $at->sql();
+	private function capture( PromiseSiteBinding $binding, PromiseNativeServiceRegistry $registry, array $key, RuleTime $at ): PromiseEffectiveAssignment {
+		if ( null === $this->captures ) {
+			if ( $this->captures_failed ) { throw new \RuntimeException( 'Promise rules are unreadable in this request.' ); }
+			try {
+				$keys = PromiseRuleKeys::all( $registry ); $results = $this->source->capture_all( $binding, $keys, $at );
+				if ( ! array_is_list( $results ) || count( $results ) !== count( $keys ) ) { throw new \RuntimeException( 'Incomplete promise rule capture.' ); }
+				$map = [];
+				foreach ( $keys as $index => $candidate ) {
+					if ( ! $results[ $index ] instanceof PromiseEffectiveAssignment ) { throw new \RuntimeException( 'Invalid promise rule capture.' ); }
+					$map[ self::key_memo( $candidate ) ] = $results[ $index ];
+				}
+				$this->captures = $map;
+			} catch ( \Throwable $error ) {
+				$this->captures_failed = true;
+				throw $error;
+			}
+		}
 
-		return $this->captures[ $memo ] ??= $this->source->capture( $binding, $key, $at );
+		return $this->captures[ self::key_memo( $key ) ] ?? throw new \RuntimeException( 'Promise rule key was not captured.' );
 	}
+
+	private static function key_memo( array $key ): string { return json_encode( $key, JSON_THROW_ON_ERROR ); }
 
 	private static function epoch_microseconds( \DateTimeImmutable $at ): int {
 		$utc = $at->setTimezone( new \DateTimeZone( 'UTC' ) );

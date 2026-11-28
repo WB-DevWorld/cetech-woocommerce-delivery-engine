@@ -10,7 +10,7 @@ use CetechDeliveryEngine\Application\ServicePromise\Persistence\PromiseVersionRe
 use CetechDeliveryEngine\Domain\Contracts\OperationIdentity;
 use CetechDeliveryEngine\Domain\Operation\OperationConnectionFactory;
 use CetechDeliveryEngine\Domain\RuleLifecycle\RuleTime;
-use CetechDeliveryEngine\Domain\ServicePromise\Persistence\{PromiseAssignmentCommand, PromiseEffectiveAssignment, PromiseSiteBinding};
+use CetechDeliveryEngine\Domain\ServicePromise\Persistence\{PromiseAssignmentCommand, PromiseSiteBinding};
 
 /**
  * The published promise rules in the schema-10 promise tables, read for promised dates.
@@ -18,8 +18,9 @@ use CetechDeliveryEngine\Domain\ServicePromise\Persistence\{PromiseAssignmentCom
  * - The site binding and Delivery Option registry come from the stored promise configuration
  *   option, read with `get_option()`; quote adoption, its switches and its `enabled` flag are not
  *   consulted (PromiseQuotePlacementActivation::stored_rules_configuration()).
- * - Each assignment is read through PromiseVersionReadService, which owns, validates and retires one
- *   read-only operation session and reauthorizes the exact key before and after SQL.
+ * - All keys a request may need are read through PromiseVersionReadService::capture_assignments(),
+ *   in one owned, validated and retired read-only operation session, reauthorizing every exact key
+ *   before and after SQL.
  */
 final class StoredPromiseRuleSource implements PromiseRuleSource {
 
@@ -47,11 +48,11 @@ final class StoredPromiseRuleSource implements PromiseRuleSource {
 		return null === $stored ? null : [ 'binding' => $stored['binding'], 'registry' => $stored['registry'] ];
 	}
 
-	public function capture( PromiseSiteBinding $binding, array $key, RuleTime $at ): PromiseEffectiveAssignment {
-		$key = PromiseAssignmentCommand::key( $key );
-		$authority = new PromiseRulesReadAuthorizer( $binding, $key, self::PRINCIPAL );
-		$identity = new OperationIdentity( $binding->site_id(), PromiseRulesReadAuthorizer::AUTHORITY, self::PRINCIPAL, PromiseRulesReadAuthorizer::OPERATION, 1, PromiseAssignmentCommand::target_key( $binding, $key ), 'promise-rules-date' );
+	public function capture_all( PromiseSiteBinding $binding, array $keys, RuleTime $at ): array {
+		$keys = array_map( static fn( mixed $key ): array => PromiseAssignmentCommand::key( (array) $key ), $keys );
+		$authority = new PromiseRulesReadAuthorizer( $binding, $keys, self::PRINCIPAL ); $requests = [];
+		foreach ( $keys as $key ) { $requests[] = [ 'identity' => new OperationIdentity( $binding->site_id(), PromiseRulesReadAuthorizer::AUTHORITY, self::PRINCIPAL, PromiseRulesReadAuthorizer::OPERATION, 1, PromiseAssignmentCommand::target_key( $binding, $key ), 'promise-rules-date' ), 'key' => $key ]; }
 
-		return ( new PromiseVersionReadService( $binding, $this->connections, $authority ) )->capture_assignment( $identity, $key, $at );
+		return ( new PromiseVersionReadService( $binding, $this->connections, $authority ) )->capture_assignments( $requests, $at );
 	}
 }
