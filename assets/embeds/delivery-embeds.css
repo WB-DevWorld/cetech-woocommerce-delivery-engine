@@ -1,0 +1,86 @@
+/*
+ * Delivery Engine embeds (DE-EMBED-001, DE-CTX-007). The selector and the delivery information
+ * reuse product-delivery-selector.css; this file only adds the embed wrapper, the compact layout
+ * hint and the "Deliver to" component. Mobile form factors come in Wave B.
+ */
+
+.cetech-de-embed {
+	box-sizing: border-box;
+	max-width: 100%;
+}
+
+.cetech-de-embed .cetech-de-product-delivery-info [hidden],
+.cetech-de-embed [data-cetech-de-info-heading][hidden] {
+	display: none;
+}
+
+.cetech-de-product-delivery-info .cetech-de-delivery-selector__status:empty {
+	display: none;
+}
+
+.cetech-de-embed--layout-compact .cetech-de-delivery-selector__title {
+	font-size: 1em;
+	margin-bottom: 0.25em;
+}
+
+.cetech-de-embed--layout-compact .cetech-de-delivery-options > .cetech-de-delivery-option {
+	padding-top: 0.35em;
+	padding-bottom: 0.35em;
+}
+
+.cetech-de-shopping-destination__summary {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.35em;
+	margin: 0;
+}
+
+.cetech-de-shopping-destination__label {
+	font-weight: 600;
+}
+
+.cetech-de-shopping-destination__value {
+	overflow-wrap: anywhere;
+}
+
+.cetech-de-shopping-destination__change {
+	background: none;
+	border: 0;
+	padding: 0;
+	color: inherit;
+	text-decoration: underline;
+	cursor: pointer;
+	font: inherit;
+}
+
+.cetech-de-shopping-destination__change:focus-visible,
+.cetech-de-shopping-destination__save:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.cetech-de-shopping-destination__panel {
+	margin-top: 0.5em;
+}
+
+.cetech-de-shopping-destination__panel[hidden] {
+	display: none;
+}
+
+.cetech-de-shopping-destination__note {
+	font-size: 0.875em;
+	margin: 0.5em 0;
+}
+
+.cetech-de-shopping-destination__status:empty {
+	display: none;
+}
+
+.cetech-de-shopping-destination__status[data-state="error"] {
+	font-weight: 600;
+}
+
+.cetech-de-embed--layout-compact .cetech-de-shopping-destination__note {
+	display: none;
+}

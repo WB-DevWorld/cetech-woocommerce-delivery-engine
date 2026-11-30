@@ -1,0 +1,30 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "cetech-de/shopping-destination",
+	"version": "1.0.0",
+	"title": "Shopping destination",
+	"category": "widgets",
+	"icon": "location",
+	"description": "\"Deliver to\" for the header, a menu or any page. It sets the default location for new delivery choices and never changes items already in the cart.",
+	"keywords": [ "delivery", "location", "deliver to" ],
+	"textdomain": "cetech-woocommerce-delivery-engine",
+	"attributes": {
+		"layout": {
+			"type": "string",
+			"enum": [ "default", "compact" ],
+			"default": "default"
+		}
+	},
+	"supports": {
+		"html": false,
+		"reusable": true,
+		"align": [ "wide", "full" ],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"editorScript": "cetech-de-delivery-embeds-editor",
+	"render": "file:./render.php"
+}
