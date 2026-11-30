@@ -8,8 +8,12 @@ use CetechDeliveryEngine\Application\ServicePromise\Configuration\PromiseConfigu
 use CetechDeliveryEngine\Domain\Contracts\RequestContext;
 use CetechDeliveryEngine\Domain\ServicePromise\{BusinessCalendarVersion, PromiseJson, PromiseLimits, PromiseShape, ServicePromisePolicy};
 use CetechDeliveryEngine\Domain\ServicePromise\Persistence\PromiseVersionCommand;
+use CetechDeliveryEngine\Presentation\Admin\PromiseRules\{PromiseRulesAssets, PromiseRulesScreen, PromiseRulesScreenFactory};
 
-/** Native protected configuration. No save or preview grants checkout admission. */
+/**
+ * Delivery promises: the guided staff rules screen (PromiseRulesScreen, lane L2b) first, then the
+ * exact technical editor for policy and calendar versions. No save or preview grants checkout admission.
+ */
 final class PromiseConfigurationPage {
 	public const SLUG = 'cetech-de-promises';
 	public const ACTION_PREFIX = 'cetech_de_promise_';
@@ -25,13 +29,20 @@ final class PromiseConfigurationPage {
 	private string $message_type = 'info';
 	private ?PromiseShipmentConfigurationSection $shipments;
 
-	public function __construct( private PromiseConfigurationService $service, private AdminActionHandler $actions, ?\CetechDeliveryEngine\Application\ServicePromise\Configuration\PromiseShipmentConfigurationService $shipment_service = null ) {
+	/** The guided screen is built on first use, so this constructor stays the one Plugin.php calls. */
+	public function __construct( private PromiseConfigurationService $service, private AdminActionHandler $actions, ?\CetechDeliveryEngine\Application\ServicePromise\Configuration\PromiseShipmentConfigurationService $shipment_service = null, private ?PromiseRulesScreen $rules = null ) {
 		$this->shipments = null === $shipment_service ? null : new PromiseShipmentConfigurationSection( $shipment_service, $actions );
+	}
+
+	private function rules(): PromiseRulesScreen {
+		return $this->rules ??= PromiseRulesScreenFactory::create( $this->service, $this->actions );
 	}
 
 	/** Called on admin_init; a closed action and its own nonce gate every POST, including preview. */
 	public function handle_actions(): void {
+		PromiseRulesAssets::register();
 		if ( $this->shipments?->handles_action() ) { $this->shipments->handle_actions(); return; }
+		if ( PromiseRulesScreen::handles_action() ) { $this->rules()->handle_action(); return; }
 		$action = $_POST['cetech_de_action'] ?? null;
 		if ( ! is_string( $action ) || ! str_starts_with( $action, self::ACTION_PREFIX ) ) { return; }
 		$verb = substr( $action, strlen( self::ACTION_PREFIX ) );
@@ -87,13 +98,20 @@ final class PromiseConfigurationPage {
 		if ( ! $this->service->can_access() && ! $this->shipments?->can_access() ) { AdminPageAccess::require_capability( 'manage_delivery_settings' ); return; }
 		if ( null !== $this->disclosure_binding && null !== $this->disclosure_scope && ! $this->service->can_disclose( $this->disclosure_binding, $this->disclosure_scope ) ) { $this->opened = $this->preview = $this->assignment = null; }
 		AdminPageLayout::open_page( 'cetech-de-promises' );
-		AdminPageLayout::render_page_header( __( 'Delivery Engine', 'cetech-woocommerce-delivery-engine' ), __( 'Delivery promises', 'cetech-woocommerce-delivery-engine' ), __( 'Define calendars and delivery policies, preview their results, then publish and assign exact versions.', 'cetech-woocommerce-delivery-engine' ) );
+		AdminPageLayout::render_page_header( __( 'Delivery Engine', 'cetech-woocommerce-delivery-engine' ), __( 'Delivery promises', 'cetech-woocommerce-delivery-engine' ), __( 'Set when customers can expect delivery: working days, cut-off times, holidays and closures, and lead times. Every change is saved as a draft version, reviewed, then published.', 'cetech-woocommerce-delivery-engine' ) );
 		if ( '' !== $this->message ) { echo '<div class="notice notice-' . esc_attr( $this->message_type ) . '"><p role="status">' . esc_html( $this->message ) . '</p></div>'; }
 		if ( null !== $this->uncertain ) {
 			$this->form_start( 'reconcile' ); foreach ( $this->uncertain as $key => $value ) { $this->hidden( $key, $value ); }
 			echo '<p><button class="button button-primary" type="submit">' . esc_html__( 'Reconcile original request', 'cetech-woocommerce-delivery-engine' ) . '</button></p></form>';
 		}
-		if ( $this->service->can_access() ) { $this->render_inspector(); $this->render_editor(); $this->render_preview(); $this->render_assignment(); $this->render_adoption(); }
+		if ( $this->service->can_access() ) {
+			if ( $this->rules()->can_access() ) { PromiseRulesAssets::enqueue(); $this->rules()->render(); }
+			$open = '' !== $this->message || null !== $this->uncertain || null !== $this->opened || null !== $this->preview || null !== $this->assignment;
+			echo '<details class="cetech-de-advanced cetech-de-promise-technical" id="cetech-de-promise-technical"' . ( $open ? ' open' : '' ) . '><summary>' . esc_html__( 'Technical editor: exact policy and calendar versions', 'cetech-woocommerce-delivery-engine' ) . '</summary>';
+			echo '<p>' . esc_html__( 'For support staff: the exact policy and calendar versions as stored. Use it only for a rule the guided editor cannot express.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			$this->render_inspector(); $this->render_editor(); $this->render_preview(); $this->render_assignment(); $this->render_adoption();
+			echo '</details>';
+		}
 		$this->shipments?->render();
 		AdminPageLayout::close_page();
 	}
