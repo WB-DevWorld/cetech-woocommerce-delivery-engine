@@ -18,9 +18,9 @@ use CetechDeliveryEngine\Domain\ServicePromise\Persistence\{PromiseAssignmentCom
  * - The site binding and Delivery Option registry come from the stored promise configuration
  *   option, read with `get_option()`; quote adoption, its switches and its `enabled` flag are not
  *   consulted (PromiseQuotePlacementActivation::stored_rules_configuration()).
- * - All keys a request may need are read through PromiseVersionReadService::capture_assignments(),
- *   in one owned, validated and retired read-only operation session, reauthorizing every exact key
- *   before and after SQL.
+ * - All keys a request may need are read through PromiseVersionReadService::read_assignments(), in
+ *   one owned, validated and retired read-only operation session with plain consistent reads (no
+ *   row locks), reauthorizing every exact key before and after SQL.
  */
 final class StoredPromiseRuleSource implements PromiseRuleSource {
 
@@ -53,6 +53,6 @@ final class StoredPromiseRuleSource implements PromiseRuleSource {
 		$authority = new PromiseRulesReadAuthorizer( $binding, $keys, self::PRINCIPAL ); $requests = [];
 		foreach ( $keys as $key ) { $requests[] = [ 'identity' => new OperationIdentity( $binding->site_id(), PromiseRulesReadAuthorizer::AUTHORITY, self::PRINCIPAL, PromiseRulesReadAuthorizer::OPERATION, 1, PromiseAssignmentCommand::target_key( $binding, $key ), 'promise-rules-date' ), 'key' => $key ]; }
 
-		return ( new PromiseVersionReadService( $binding, $this->connections, $authority ) )->capture_assignments( $requests, $at );
+		return ( new PromiseVersionReadService( $binding, $this->connections, $authority ) )->read_assignments( $requests, $at );
 	}
 }

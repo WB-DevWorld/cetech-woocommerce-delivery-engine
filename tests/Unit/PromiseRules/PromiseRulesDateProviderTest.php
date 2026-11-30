@@ -131,6 +131,11 @@ final class PromiseRulesDateProviderTest extends TestCase {
 		$source = $this->source( [ 'offer' => new \RuntimeException( 'storage down' ) ] ); $provider = $this->provider( $source );
 		self::assertNull( $provider->promise_for( self::request() ) ); self::assertNull( $provider->promise_for( self::request() ) );
 		self::assertSame( 1, $source->sessions );
+		// Other Delivery Options, other facts and later minutes in the same request never retry it.
+		foreach ( [ self::request( R::UNMAPPED_OFFER ), self::request( null ), self::request( R::OFFER, '2026-11-30 11:30:00.000000' ), new PromiseDateRequest( 41, 0, PromiseDateRequest::CHOICE_DELIVERY, R::OFFER, 9, 8, 'in_store', new \DateTimeImmutable( R::MONDAY_MORNING, new \DateTimeZone( 'UTC' ) ) ) ] as $request ) {
+			self::assertNull( $provider->promise_for( $request ) );
+		}
+		self::assertSame( 1, $source->sessions ); self::assertSame( 1, $source->configuration_reads );
 		$throwing = $this->provider( $this->source( [ 'site-wide' => self::site_wide() ] ), true, 'Not/AZone' );
 		self::assertNull( $throwing->promise_for( self::request() ) );
 	}
@@ -140,7 +145,8 @@ final class PromiseRulesDateProviderTest extends TestCase {
 		$first = $provider->promise_for( self::request( R::OFFER, '2026-11-30 10:00:05.000000' ) );
 		for ( $i = 0; $i < 20; ++$i ) { self::assertSame( $first, $provider->promise_for( self::request( R::OFFER, '2026-11-30 10:00:59.999999' ) ) ); }
 		$provider->promise_for( self::request( R::UNMAPPED_OFFER, '2026-11-30 10:00:30.000000' ) );
-		self::assertSame( [ 'offer@2026-11-30 10:00:00.000000', 'site-wide@2026-11-30 10:00:00.000000' ], $source->captures );
+		// Eligibility is judged at the first ask's exact instant, not its minute.
+		self::assertSame( [ 'offer@2026-11-30 10:00:05.000000', 'site-wide@2026-11-30 10:00:05.000000' ], $source->captures );
 		self::assertSame( 1, $source->configuration_reads );
 		$later = $provider->promise_for( self::request( R::OFFER, '2026-11-30 15:01:00.000000' ) );
 		self::assertSame( 1, $source->sessions, 'A later minute reuses the request capture.' ); self::assertSame( '2026-12-03', $later?->from_date, 'Each ask still calculates at its own minute.' );

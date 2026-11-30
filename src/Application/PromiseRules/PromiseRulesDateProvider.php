@@ -26,11 +26,16 @@ use CetechDeliveryEngine\Integrations\ServicePromise\PromiseNativeServiceRegistr
  * - Cached per request: one answer per Delivery Option, destination facts and minute, and ONE
  *   storage session per request (lead's decision 3). The first ask reads every key the request
  *   could need (the site-wide key and every doorstep Delivery Option key in the registry), and
- *   later asks reuse that capture, so eligibility is judged at the request's first ask.
+ *   later asks reuse that capture. Eligibility (effective dates, publication) is judged at the
+ *   exact instant of the first ask, not its minute; the window is calculated at each ask's minute.
+ * - Customer reads take no row locks (PromiseVersionReadService::read_assignments()).
+ * - A failed or unreadable read is remembered for the rest of the request: no other Delivery
+ *   Option, fact or minute retries it.
  */
 final class PromiseRulesDateProvider implements PromiseDateProvider {
 
 	public const REFERENCE_PREFIX = 'promise:';
+	public const MAX_ANSWERS = 512;
 
 	/** @var array<string, PromiseDisplay|null> */
 	private array $answers = [];
@@ -58,25 +63,29 @@ final class PromiseRulesDateProvider implements PromiseDateProvider {
 		try {
 			if ( true !== ( $this->enabled )() || $request->is_pickup() ) { return null; }
 			// Cut-offs and openings are whole minutes, so the minute decides admission exactly.
-			$at = RuleTime::from_epoch_microseconds( intdiv( self::epoch_microseconds( $request->at ), 60000000 ) * 60000000 );
+			$exact = RuleTime::from_epoch_microseconds( self::epoch_microseconds( $request->at ) );
+			$at = RuleTime::from_epoch_microseconds( intdiv( $exact->epoch_microseconds(), 60000000 ) * 60000000 );
 			$memo = implode( '|', [ $request->delivery_offer_id ?? 0, $request->destination_zone_id ?? 0, $request->logistics_profile_id ?? 0, $request->fulfilment_availability ?? '', $at->sql() ] );
 		} catch ( \Throwable ) {
 			return null;
 		}
 		if ( array_key_exists( $memo, $this->answers ) ) { return $this->answers[ $memo ]; }
 		// A failed read is remembered too, so one page never retries an unreadable store.
-		try { $answer = $this->resolve( $request, $at ); } catch ( \Throwable ) { $answer = null; }
+		try { $answer = $this->resolve( $request, $at, $exact ); } catch ( \Throwable ) { $answer = null; }
+		// Bounded for long-lived processes (CLI, queues); a web request never comes near it.
+		if ( count( $this->answers ) >= self::MAX_ANSWERS ) { $this->answers = []; }
 
 		return $this->answers[ $memo ] = $answer;
 	}
 
-	private function resolve( PromiseDateRequest $request, RuleTime $at ): ?PromiseDisplay {
+	/** $at is the minute the window is calculated for; $exact is the instant rule eligibility is judged at. */
+	private function resolve( PromiseDateRequest $request, RuleTime $at, RuleTime $exact ): ?PromiseDisplay {
 		$configuration = $this->configuration();
 		if ( null === $configuration ) { return null; }
 		$binding = $configuration['binding'];
 
 		foreach ( PromiseRuleKeys::candidates( $configuration['registry'], $request->delivery_offer_id ) as $candidate ) {
-			$effective = $this->capture( $binding, $configuration['registry'], $candidate['key'], $at );
+			$effective = $this->capture( $binding, $configuration['registry'], $candidate['key'], $exact );
 			$state = $effective->state();
 			// Nothing here (or not yet / no longer published): the next, wider rule may apply.
 			if ( in_array( $state, [ 'absent', 'inherit', 'unavailable' ], true ) ) { continue; }

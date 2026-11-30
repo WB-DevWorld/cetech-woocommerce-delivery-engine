@@ -11,18 +11,23 @@ Lane L2a, M3 (`DE-PROMISE-*`). Written 2026-11-28 against the Wave A contract (`
 - refused every host without `/proc`, including Windows CI;
 - tied a promise to one interpreter build. Staging serves web requests on PHP-FPM 8.3 and runs cron on CLI 8.4, so a promise captured at checkout could never be used by the cron process.
 
-**Format 2** (`PromiseRuntimeIdentity`) records what decides the arithmetic, and nothing about the PHP build:
+**Format 3** (`PromiseRuntimeIdentity`, after the verifier review of #208) records what decides the arithmetic, and nothing about the PHP build. It reads **no file**, so it is the same for every PHP process on a host with the same tzdata, whatever its file access:
 
 | Fact | Source | Why |
 |---|---|---|
 | Time-zone data version | `timezone_version_get()` | Calendars carry it, and the calculator compares it (unchanged). |
-| Host time-zone release | first line of `/usr/share/zoneinfo/tzdata.zi` (`# version 2025b`), else `+VERSION`; only when the version is `0.system` | `0.system` does not say which release the host has. |
+| Site zone and its transitions | `wp_timezone_string()` (UTC without WordPress), and `DateTimeZone::getTransitions()` for 2000–2040 | Dates are shown in the site zone, so a tzdata change for that zone must change the identity. It is always included. |
+| Probe-zone transitions | ten fixed zones, `getTransitions()` for 2000–2040; only with `0.system` | `0.system` names no release, so the transitions stand in for it. |
 | Calculation format | `PromiseRuntimeIdentity::CALCULATION_FORMAT` (1) | Bump it when the calculator or the calendar arithmetic changes a result. |
 
-- **Strength.** `release`: id `tz-2025.2-c1` or `tz-0.system-2025b-c1`. When `0.system` is in use but the release file is unreadable (missing, or hidden by `open_basedir`), the identity digests the transitions PHP itself reports for ten fixed probe zones (2000–2040). It is weaker and says so: `tz-0.system-tr<12 hex>-c1`. It never refuses.
-- **Cost.** It is computed once per PHP process (a static memo). The strong path reads one short line of one file. The weak path costs about 1–4 ms, once.
+- **Id.** `tz-<version>-z<12 hex of the transition digest>-c1`, for example `tz-2025.2-z1a2b3c4d5e6f-c1`.
+- **Why format 3.** Format 2 chose a strong id when `tzdata.zi` was readable and a weak one when it was not. A PHP-FPM pool with `open_basedir` and an unrestricted CLI would then derive different identities, which breaks the checkout-to-cron match the freeze needs (review finding 1). Format 2 also covered only ten fixed zones (finding 2); format 3 always covers the site zone.
+- **Proof.** A test runs two PHP processes, one with `open_basedir` hiding `/usr/share/zoneinfo`, and proves they derive the same identity.
+- **Cost.** It is computed once and then served from a static memo. Under PHP-FPM, static properties reset per request, so that is once per request: one zone with bundled tzdata, eleven with `0.system` (a few milliseconds).
+- **Accepted residual risk.** The PHP version is deliberately left out (lane brief), so timelib differences between PHP minor versions on one host (staging: FPM 8.3, CLI 8.4) are not detected. `CALCULATION_FORMAT` covers only the plugin's own arithmetic.
+- **Earlier formats** (`php-…` from format 1, `tz-…-2025b-c1` and `tz-…-tr…-c1` from format 2) still decode wherever a runtime is stored. They never match a format 3 identity, so an old input is refused as `source_changed`. No format 1 or format 2 promise exists on a site.
 - **Shape.** The shape is unchanged: `timezone_data_version`, `runtime_id`, `digest`. So `PromiseInput`, the historical codec, shipment promises and every caller work unedited, including lane L1's `NativePromisePdpRuntime`.
-- **Matching.** `PromiseCalculationRuntime::matches()` refuses a malformed runtime instead of raising. A format 1 (`php-…`) runtime never matches a format 2 one. No format 1 promise exists on any site, because the engine has never run on one.
+- **Matching.** `PromiseCalculationRuntime::matches()` refuses a malformed runtime instead of raising.
 - **Not recorded in the rule reference.** The agreed reference (§2.6) names the rule version, not the runtime. The frozen promise keeps the runtime id beside its groups (§4, lead's decision 2).
 
 ## 2. The promised-date provider (deliverable 2)
@@ -86,13 +91,16 @@ There is no migration. One convention (`PromiseRuleKeys`) serves the provider an
 
 The reference uses the lead's agreed format, `promise:<scope>:<version uuid>`, with scope `site` or `offer-<Delivery Option id>`. The version uuid is the published policy version's immutable `version_uuid`. `PromiseEffectiveAssignment` gained an optional `version_uuid` (additive). `PromiseVersionReadService::capture_assignment()` fills it from the version row it has already locked and validated.
 
-### 2.7 Cost and caching (per request)
+### 2.7 Cost, locking and caching (per request)
 
-- **One answer** per Delivery Option, destination facts and minute. Cut-offs and openings are whole minutes, so the minute decides admission exactly; the tests prove both sides of a cut-off.
-- **One storage session per request** (lead's decision 3). The first ask reads every key the request could need, in one owned session through `PromiseVersionReadService::capture_assignments()`: each doorstep Delivery Option key in the registry (at most 200), and the site-wide key. Every later ask, for any Delivery Option or minute, reuses that capture, so eligibility (effective dates) is judged at the request's first ask, while each window is calculated at its own minute.
-- **The stored configuration** is read once.
-- A **failed read** is remembered, so one page never retries an unreadable store.
-- **Cost:** one `mysqli` operation session per request whatever the number of Delivery Options, with one locked assignment read per registry key (an absent key is one query). This still needs measuring on staging with the page cache bypassed before the switch goes on (lead, LANE-PLAN §7).
+- **One answer** per Delivery Option, destination facts and minute. Cut-offs and openings are whole minutes, so the minute decides admission exactly; the tests cover both sides of a cut-off.
+- **One storage session per request** (lead's decision 3). The first ask reads every key the request could need, in one owned session through `PromiseVersionReadService::read_assignments()`: each doorstep Delivery Option key in the registry (at most 200), and the site-wide key. Every later ask, for any Delivery Option, fact or minute, reuses that capture.
+- **Eligibility at the exact instant.** Effective dates and publication are judged at the exact instant of the first ask, not at its minute. Lifecycle instants carry microseconds, so judging at the minute could show the previous state for up to 59 s after a publish (review finding 4). Each window is still calculated at its own ask's minute.
+- **No row locks** (review finding 3). `read_assignments()` uses plain consistent reads inside the session's REPEATABLE READ snapshot. There is no `SELECT … FOR UPDATE`, so product pages never queue behind each other or behind staff publishing. The staff paths (`capture_assignment()`, `capture_assignments()`, lifecycle writes) keep their locking reads. A real-database test checks both: the staff capture's promise-table statements lock, and the customer read's do not.
+- **A failed read is remembered** for the rest of the request (a latch). No other Delivery Option, fact or minute retries it, so an unreadable store costs one connection attempt per request.
+- **The stored configuration** is read once per provider instance.
+- **Cost.** At most one `mysqli` operation session per request, whatever the number of Delivery Options, with plain reads (an absent key is one query). This still needs measuring on staging with the page cache bypassed before the switch goes on (lead, LANE-PLAN §7).
+- **Long-lived processes** (review finding 5). The answer memo is cleared after 512 entries. The configuration and the capture are per provider instance, so a CLI or queue process that keeps one provider for a long time should build a new one per job.
 
 ### 2.8 Authorization
 
