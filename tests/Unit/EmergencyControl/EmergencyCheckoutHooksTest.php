@@ -115,7 +115,7 @@ final class EmergencyCheckoutHooksTest extends TestCase {
 			self::assertContains( 'cetech_de_delivery_selection', $errors->get_error_codes() );
 			self::assertSame( 'cetech_de_checkout_control', $errors->get_error_code(), 'Woo Checkout converts the first inserted WP_Error code before the draft-order hooks.' );
 			self::assertSame( [ 'cetech_de_checkout_control', 'cetech_de_delivery_selection' ], $errors->get_error_codes() );
-			self::assertStringStartsWith( 'Delivery and pickup checkouts are temporarily paused.', $errors->get_error_message() );
+			self::assertStringStartsWith( 'Delivery checkout is temporarily paused; please try again shortly.', $errors->get_error_message() );
 			self::assertMatchesRegularExpression( '/Reference: [A-Za-z0-9._:-]+$/', $errors->get_error_message() );
 			$projection = $errors->get_error_data( 'cetech_de_checkout_control' );
 			self::assertSame( [ 'contract_version', 'decision_kind', 'status', 'message_key', 'message', 'recovery_action', 'correlation_id' ], array_keys( $projection ) );
@@ -164,7 +164,7 @@ final class EmergencyCheckoutHooksTest extends TestCase {
 		foreach ( [ 'classic', 'store_api' ] as $route ) {
 			foreach ( [ '10.00', '0.00' ] as $total ) {
 				try { if ( 'classic' === $route ) { $this->hooks->final_classic( 17, [], $this->order( total: $total ) ); } else { $this->hooks->final_store_api( $this->order( total: $total ) ); } ++$gateway; self::fail(); }
-				catch ( \Exception $error ) { self::assertStringStartsWith( 'Delivery and pickup checkouts are temporarily paused.', $error->getMessage() ); self::assertMatchesRegularExpression( '/Reference: [A-Za-z0-9._:-]+$/', $error->getMessage() ); self::assertStringNotContainsString( 'incident_pause', $error->getMessage() ); }
+				catch ( \Exception $error ) { self::assertStringStartsWith( 'Delivery checkout is temporarily paused; please try again shortly.', $error->getMessage() ); self::assertMatchesRegularExpression( '/Reference: [A-Za-z0-9._:-]+$/', $error->getMessage() ); self::assertStringNotContainsString( 'incident_pause', $error->getMessage() ); }
 			}
 		}
 		self::assertSame( 0, $gateway ); self::assertSame( 0, $this->quote->validations ); self::assertSame( 0, $this->control->confirmations );
@@ -204,11 +204,11 @@ final class EmergencyCheckoutHooksTest extends TestCase {
 		$this->control->pause(); $capture = $this->capture();
 		self::assertFalse( $capture->validate_add_to_cart( true, 101, 1 ) ); self::assertTrue( $capture->validate_add_to_cart( true, 102, 1 ) );
 		self::assertSame( [ 'requirement' => 'blocked', 'options' => [] ], $capture->assess_product_selection( 101, 0 ) );
-		try { $capture->add_cart_item_data( [], 101, 0 ); self::fail( 'Capture after a pause must refuse the selection.' ); } catch ( \Exception $error ) { self::assertStringStartsWith( 'Delivery and pickup checkouts are temporarily paused.', $error->getMessage() ); }
+		try { $capture->add_cart_item_data( [], 101, 0 ); self::fail( 'Capture after a pause must refuse the selection.' ); } catch ( \Exception $error ) { self::assertStringStartsWith( 'Delivery checkout is temporarily paused; please try again shortly.', $error->getMessage() ); }
 	}
 	public function test_pause_between_validation_and_item_data_refuses_even_when_capture_flag_is_off(): void {
 		self::assertTrue( $this->hooks->validate_add_to_cart( true, 101, 1 ) ); $this->control->pause();
-		try { $this->hooks->guard_item_data( [], 101, 0 ); self::fail(); } catch ( \Exception $error ) { self::assertStringStartsWith( 'Delivery and pickup checkouts are temporarily paused.', $error->getMessage() ); }
+		try { $this->hooks->guard_item_data( [], 101, 0 ); self::fail(); } catch ( \Exception $error ) { self::assertStringStartsWith( 'Delivery checkout is temporarily paused; please try again shortly.', $error->getMessage() ); }
 		self::assertSame( [ 'native' => true ], $this->hooks->guard_item_data( [ 'native' => true ], 102, 0 ) );
 	}
 	public function test_order_pay_legacy_pending_refusal_stops_execution_without_mutating_order(): void {
