@@ -30,7 +30,8 @@ A phase that runs more than 25% over its budget stops work: report it and propos
 | 1 | 2026-11-28 13:57 | 14:30 | 0 | Section 11 complete. Auth and heads confirmed. CI trigger gap fixed by #203 and #204. Batch branch and worktrees created. Four research agents covered the Commerce Bridge, registry, code and design inputs. Staging read-only check. Interface note, lane plan, registry proposals, notice draft, intake §1–3, `CURRENT-WORK` leases. Phase 1 base merge and dev.2 bump in #205, with local gates equal to `master`'s baseline | 0.55 | 0.55 |
 | 2 | 2026-11-28 14:30 | 15:20 | 1 + 2 | Wave A contract (#206) written, reviewed and fixed. Six lanes started. #204 and #205 merged. `1.0.0-m3.0-dev.2` built (run 46158700669) and verified. Staging backed up | 0.83 | 1.38 |
 | 3 | 2026-11-28 15:30 | 16:10 | 1 + 2 | Lanes resumed. Staging installed (schema 6 → 12, clean). Let's Encrypt certificate on Frank's word. #206 merged. #207 (L1) and #208 (L2a part 1) opened and in review. Guest regression blocked by WooCommerce "Coming soon" | 0.67 | 2.05 |
-| 4 | 2026-11-28 20:45 | open | 1 + 2 | All agents resumed after the usage limit. Waiting for Frank's staging sign-in for the staff phase | — | — |
+| 4 | 2026-11-28 20:45 | about 21:20 | 1 + 2 | Agents resumed. #207 and #208 merged after verifier PASS and green CI. #209 (L7), #210 (L5) and #211 (L3) opened. The lead added L3's central CI edits. Frank signed in; the signed-in M2 regression started | 0.58 | 2.63 |
+| 5 | 2026-11-30 10:29 | open | 1 + 2 | Every agent resumed after a connection drop | — | — |
 
 ## Pauses (not counted)
 
@@ -38,3 +39,4 @@ A phase that runs more than 25% over its budget stops work: report it and propos
 |---|---|---|---|
 | 2026-11-28 15:20 | 15:30 | usage limit | Session usage limit; the lanes were stopped and then resumed |
 | 2026-11-28 16:10 | 20:45 | Frank's sign-in, then the usage limit | Staff phase waiting for Frank to sign in. All agents stopped on the 5-hour usage limit (reset 20:10 UTC) |
+| 2026-11-28 about 21:20 | 2026-11-30 10:29 | network, then Frank's "Try again" | Every agent's connection dropped (ECONNRESET); the work resumed on Frank's word |
