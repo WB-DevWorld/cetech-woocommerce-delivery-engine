@@ -19,7 +19,8 @@ final class PromiseNativeCaptureTest extends TestCase {
 	public function test_actual_runtime_bytes_are_stable_and_do_not_use_default_timezone_or_arbitrary_version_label(): void {
 		$collector = new NativePromiseRuntimeCapture(); $before = $collector->capture(); $old = date_default_timezone_get();
 		try { date_default_timezone_set( 'Pacific/Auckland' ); self::assertSame( $before, $collector->capture() ); } finally { date_default_timezone_set( $old ); }
-		self::assertSame( timezone_version_get(), $before['timezone_data_version'] ); self::assertMatchesRegularExpression( '/\Aphp-[0-9]+-[a-f0-9]{24}\z/', $before['runtime_id'] ); self::assertNotSame( hash( 'sha256', $before['timezone_data_version'] ), $before['digest'] );
+		self::assertSame( timezone_version_get(), $before['timezone_data_version'] ); self::assertMatchesRegularExpression( '/\Atz-[A-Za-z0-9_.]+(?:-[0-9]{4}[a-z]{1,2}|-tr[a-f0-9]{12})?-c[0-9]+\z/', $before['runtime_id'] ); self::assertNotSame( hash( 'sha256', $before['timezone_data_version'] ), $before['digest'] );
+		self::assertSame( $before, ( new NativePromiseRuntimeCapture() )->capture() );
 	}
 	public function test_registry_is_closed_sorted_and_has_no_label_or_default_service_authority(): void {
 		$registry = new PromiseNativeServiceRegistry( [ $this->entry( 31 ), $this->entry() ] ); self::assertSame( [ 30, 31 ], array_column( $registry->private_facts()['entries'], 'native_service_id' ) ); self::assertSame( $registry->private_facts(), PromiseNativeServiceRegistry::from_json( $registry->to_private_json() )->private_facts() );

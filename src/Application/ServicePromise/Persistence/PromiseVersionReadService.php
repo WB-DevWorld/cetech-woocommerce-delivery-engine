@@ -40,7 +40,7 @@ final class PromiseVersionReadService {
 			if ( $object['published_version_id'] !== $stored->id() || ! $stored->eligible_at( $at ) ) { return new PromiseEffectiveAssignment( 'unavailable', $assignment, null, [], $at ); }
 			$calendars = $repo->load_calendar_versions( $body->calendars() );
 			foreach ( $body->calendars() as $calendar_ref ) { $calendar_object = $repo->lock_object( 'calendar', $calendar_ref->calendar_id() ); $calendar_row = $repo->lock_version( 'calendar', $calendar_ref->calendar_id(), $calendar_ref->version() ); if ( null !== $calendar_object ) { $repo->assert_object_ack( $calendar_object ); } if ( null === $calendar_object || null === $calendar_row || $calendar_object['published_version_id'] !== $calendar_row['id'] || ! PromiseStoredVersion::from_row( $calendar_row, $this->binding )->eligible_at( $at ) ) { return new PromiseEffectiveAssignment( 'unavailable', $assignment, null, [], $at ); } }
-			return new PromiseEffectiveAssignment( 'assigned', $assignment, $body, $calendars, $at );
+			return new PromiseEffectiveAssignment( 'assigned', $assignment, $body, $calendars, $at, $stored->row()['version_uuid'] );
 		} );
 		$this->authorize( $identity, $scope ); return $result;
 	}
