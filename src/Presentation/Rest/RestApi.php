@@ -44,9 +44,13 @@ final class RestApi {
 		return $this->controllers;
 	}
 
-	/** Whether a matched REST route belongs to this plugin's namespace. */
+	/**
+	 * Whether a requested REST route belongs to this plugin's namespace. Case-insensitive, as
+	 * WordPress's own route matching is (`WP_REST_Server` matches with the `i` modifier).
+	 */
 	public static function owns_route( string $route ): bool {
-		$own = '/' . self::NAMESPACE;
+		$own   = '/' . self::NAMESPACE;
+		$route = strtolower( $route );
 
 		return $own === $route || str_starts_with( $route, $own . '/' );
 	}

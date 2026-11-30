@@ -75,9 +75,23 @@ final class RestAuthorization {
 		return RestErrors::forbidden();
 	}
 
-	public function public_read( mixed $request = null ): bool|\WP_Error {
-		$route    = $request instanceof \WP_REST_Request ? (string) $request->get_route() : '';
-		$decision = $this->limiter->hit( ( $this->client )(), '' !== $route ? $route : 'public' );
+	/**
+	 * The permission callback of a public route, counted against a fixed bucket.
+	 *
+	 * @param string $bucket A constant naming the route. Never the requested route string: WordPress
+	 *                       matches routes case-insensitively, so `/Delivery-Options` and
+	 *                       `/delivery-options` reach the same handler and must share one budget.
+	 */
+	public function public_permission( string $bucket ): \Closure {
+		return fn ( mixed $request = null ): bool|\WP_Error => $this->public_read( $bucket );
+	}
+
+	public function public_read( string $bucket ): bool|\WP_Error {
+		try {
+			$decision = $this->limiter->hit( ( $this->client )(), $bucket );
+		} catch ( \Throwable ) {
+			return RestErrors::unavailable();
+		}
 
 		return $decision->allowed ? true : RestErrors::rate_limited( $decision->retry_after );
 	}

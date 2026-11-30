@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Tests\Unit\Api;
 
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
+use CetechDeliveryEngine\Presentation\Rest\RequestIds;
 use CetechDeliveryEngine\Presentation\Rest\RestErrors;
+use CetechDeliveryEngine\Presentation\Rest\RestResponseDecorator;
 use CetechDeliveryEngine\Tests\Support\Rest\RestApiHarness;
 use CetechDeliveryEngine\Tests\Support\Rest\RestOrderFixtures;
 use CetechDeliveryEngine\Tests\Support\Rest\RestTestCase;
@@ -127,6 +129,26 @@ final class RestRoutesTest extends RestTestCase {
 		self::assertSame( 429, $limited->get_status() );
 		self::assertSame( RestErrors::RATE_LIMITED, $limited->get_data()['code'] );
 		self::assertSame( 60, $limited->get_data()['data']['retry_after'] );
+	}
+
+	public function test_case_variants_of_the_public_route_share_one_budget_and_keep_the_error_contract(): void {
+		$this->api->user_id = 0;
+		$variants          = [ '/cetech-de/v1/delivery-options', '/cetech-de/v1/Delivery-Options', '/CETECH-DE/V1/DELIVERY-OPTIONS', '/Cetech-De/v1/delivery-OPTIONS' ];
+		$statuses          = [];
+		$last              = null;
+		foreach ( $variants as $path ) {
+			$last       = $this->api->get( $path );
+			$statuses[] = $last->get_status();
+		}
+
+		self::assertSame( [ 200, 200, 200, 429 ], $statuses, 'WordPress routes every spelling to the same handler; the budget must follow.' );
+		self::assertCount( 1, $this->api->counters->counts, 'One counter for the route, so case variants write no new rows.' );
+
+		$decorator = new RestResponseDecorator( new RequestIds( static fn (): string => 'fixed-request-id-02' ) );
+		$decorator->decorate( $last, null, self::request( '/Cetech-De/v1/delivery-OPTIONS' ) );
+		self::assertSame( '60', $last->get_headers()['Retry-After'] ?? null );
+		self::assertSame( 'fixed-request-id-02', $last->get_headers()['X-Request-ID'] ?? null );
+		self::assertSame( 'fixed-request-id-02', $last->get_data()['data']['request_id'] ?? null );
 	}
 
 	public function test_delivery_options_refuse_out_of_range_paging(): void {

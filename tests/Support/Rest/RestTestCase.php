@@ -58,6 +58,11 @@ abstract class RestTestCase extends TestCase {
 		return new PublicGroupReference( static fn (): string => hash( 'sha256', 'fixture-site-key|' . $site ) );
 	}
 
+	/** A rate-limit site key derived at runtime; never a literal secret. */
+	protected static function site_key( string $site = 'site-a' ): \Closure {
+		return static fn (): string => hash( 'sha256', 'fixture-rate-key|' . $site );
+	}
+
 	protected static function request( string $route, array $params = [], array $headers = [] ): \WP_REST_Request {
 		$request = new \WP_REST_Request( 'GET', $route );
 		foreach ( $params as $key => $value ) {

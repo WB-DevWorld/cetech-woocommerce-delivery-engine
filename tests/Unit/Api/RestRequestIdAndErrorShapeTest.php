@@ -93,8 +93,18 @@ final class RestRequestIdAndErrorShapeTest extends RestTestCase {
 		self::assertSame( [ 'status' => 429, 'retry_after' => 17, 'request_id' => 'fixed-request-id-01' ], $response->get_data()['data'] );
 	}
 
+	public function test_every_case_spelling_of_the_namespace_gets_the_contract(): void {
+		foreach ( [ '/CETECH-DE/v1/shipments', '/Cetech-De/V1/Delivery-Options', '/cetech-de/V1' ] as $route ) {
+			$response = new \WP_REST_Response( [ 'code' => 'rest_forbidden', 'message' => 'x', 'data' => [ 'status' => 401 ] ], 401 );
+			$this->decorator()->decorate( $response, null, self::request( $route ) );
+
+			self::assertSame( 'fixed-request-id-01', $response->get_headers()['X-Request-ID'] ?? null, $route );
+			self::assertSame( 'fixed-request-id-01', $response->get_data()['data']['request_id'] ?? null, $route );
+		}
+	}
+
 	public function test_other_namespaces_are_untouched(): void {
-		foreach ( [ '/wc/v3/orders', '/cetech-de-other/v1/x', '/wp/v2/users' ] as $route ) {
+		foreach ( [ '/wc/v3/orders', '/cetech-de-other/v1/x', '/CETECH-DE-OTHER/v1/x', '/wp/v2/users' ] as $route ) {
 			$response = new \WP_REST_Response( [ 'code' => 'x', 'message' => 'y', 'data' => [ 'status' => 400 ] ], 400 );
 			$this->decorator()->decorate( $response, null, self::request( $route ) );
 

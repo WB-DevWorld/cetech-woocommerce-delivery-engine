@@ -92,7 +92,7 @@ final class RestSchemas {
 				'group_ref'         => [
 					'type'        => 'string',
 					'pattern'     => '^' . PublicGroupReference::PREFIX . '[a-f0-9]{' . PublicGroupReference::LENGTH . '}$',
-					'description' => 'Opaque, stable reference of the group within this order. Not the internal group id.',
+					'description' => 'Opaque reference of the group within this order; not the internal group id. Stable only while the site authentication salts are unchanged: rotating them changes every group_ref. Key on shipping_line_id first.',
 				],
 				'shipping_line_id'  => [ 'type' => [ 'integer', 'null' ], 'description' => 'The WooCommerce shipping line that charged this group; null when the order has no line for it.' ],
 				'fulfilment_choice' => [ 'type' => [ 'string', 'null' ], 'enum' => [ 'delivery', 'store_pickup', null ] ],
@@ -165,7 +165,7 @@ final class RestSchemas {
 				'group_ref'         => [
 					'type'        => 'string',
 					'pattern'     => '^' . PublicGroupReference::PREFIX . '[a-f0-9]{' . PublicGroupReference::LENGTH . '}$',
-					'description' => 'Joins the shipment to its group in the order delivery block.',
+					'description' => 'Joins the shipment to its group in the order delivery block. Changes if the site authentication salts are rotated.',
 				],
 				'fulfilment_choice' => [ 'type' => [ 'string', 'null' ], 'enum' => [ 'delivery', 'store_pickup', null ] ],
 				'status'            => self::status(),
@@ -178,7 +178,7 @@ final class RestSchemas {
 				'dispatched_at'     => $nullable_time,
 				'delivered_at'      => $nullable_time,
 				'created_at'        => $nullable_time,
-				'updated_at'        => array_merge( $nullable_time, [ 'description' => 'UTC. The changed-since list orders by this, then by id.' ] ),
+				'updated_at'        => array_merge( $nullable_time, [ 'description' => 'UTC, to the second. The changed-since list orders by this, then by id. Re-read with an overlap (for example changed_since two minutes before the last value seen): a row that commits late can carry an earlier time.' ] ),
 				'items'             => [
 					'type'        => 'array',
 					'description' => 'Only on GET /shipments/{id}.',

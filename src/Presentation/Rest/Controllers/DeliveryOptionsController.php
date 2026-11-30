@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Presentation\Rest\Controllers;
 
 use CetechDeliveryEngine\Application\Api\ApiRequestError;
 use CetechDeliveryEngine\Application\Api\DeliveryOptions\DeliveryOptionsReadModel;
+use CetechDeliveryEngine\Presentation\Rest\RestApi;
 use CetechDeliveryEngine\Presentation\Rest\RestAuthorization;
 use CetechDeliveryEngine\Presentation\Rest\RestErrors;
 use CetechDeliveryEngine\Presentation\Rest\RestSchemas;
@@ -26,7 +27,7 @@ final class DeliveryOptionsController extends RestReadController {
 		$this->register_get(
 			self::ROUTE,
 			[ $this, 'get_items' ],
-			[ $this->authorization, 'public_read' ],
+			$this->authorization->public_permission( RestApi::NAMESPACE . self::ROUTE ),
 			self::paging_args( DeliveryOptionsReadModel::DEFAULT_PER_PAGE, DeliveryOptionsReadModel::MAX_PER_PAGE )
 		);
 	}

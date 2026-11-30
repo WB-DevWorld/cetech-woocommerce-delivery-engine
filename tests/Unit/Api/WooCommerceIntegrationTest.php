@@ -23,24 +23,31 @@ use PHPUnit\Framework\Attributes\DataProvider;
 final class WooCommerceIntegrationTest extends RestTestCase {
 
 	/**
-	 * @return iterable<string, array{0: string, 1: bool}>
+	 * @return iterable<string, array{0: string, 1: string, 2: bool}>
 	 */
 	public static function request_uris(): iterable {
-		yield 'own namespace' => [ '/wp-json/cetech-de/v1/shipments?changed_since=2026-11-28T00:00:00Z', true ];
-		yield 'own namespace in a subdirectory install' => [ '/shop/wp-json/cetech-de/v1/orders/5/delivery', true ];
-		yield 'own namespace through rest_route' => [ '/?rest_route=/cetech-de/v1/shipments', true ];
-		yield 'own namespace through encoded rest_route' => [ '/index.php?rest_route=%2Fcetech-de%2Fv1%2Fshipments', true ];
-		yield 'a look-alike namespace' => [ '/wp-json/cetech-de-evil/v1/x', false ];
-		yield 'a look-alike rest_route' => [ '/?rest_route=/cetech-dex/v1', false ];
-		yield 'core users route' => [ '/wp-json/wp/v2/users', false ];
-		yield 'namespace only in the query' => [ '/wp-json/wp/v2/users?next=/wp-json/cetech-de/v1/', false ];
-		yield 'site page' => [ '/cetech-de/v1/', false ];
-		yield 'empty' => [ '', false ];
+		yield 'own namespace' => [ '/wp-json/cetech-de/v1/shipments?changed_since=2026-11-28T00:00:00Z', '', true ];
+		yield 'own namespace, other case' => [ '/wp-json/CETECH-DE/v1/shipments', '', true ];
+		yield 'own namespace in a subdirectory install' => [ '/shop/wp-json/cetech-de/v1/orders/5/delivery', '/shop/', true ];
+		yield 'own namespace with PATHINFO permalinks' => [ '/index.php/wp-json/cetech-de/v1/shipments', '', true ];
+		yield 'own namespace through rest_route' => [ '/?rest_route=/cetech-de/v1/shipments', '', true ];
+		yield 'own namespace through encoded rest_route' => [ '/index.php?rest_route=%2Fcetech-de%2Fv1%2Fshipments', '', true ];
+		yield 'a subdirectory path on a root install' => [ '/shop/wp-json/cetech-de/v1/orders/5/delivery', '', false ];
+		yield 'own segment deeper in another route' => [ '/wp-json/other/v1/greedy/wp-json/cetech-de/v1/x', '', false ];
+		yield 'own segment inside another rest_route' => [ '/?rest_route=/other/v1/x/cetech-de/v1', '', false ];
+		yield 'rest_route without its leading slash' => [ '/?rest_route=cetech-de/v1/shipments', '', false ];
+		yield 'rest_route wins over the path, as in WordPress' => [ '/wp-json/cetech-de/v1/x?rest_route=/wp/v2/users', '', false ];
+		yield 'a look-alike namespace' => [ '/wp-json/cetech-de-evil/v1/x', '', false ];
+		yield 'a look-alike rest_route' => [ '/?rest_route=/cetech-dex/v1', '', false ];
+		yield 'core users route' => [ '/wp-json/wp/v2/users', '', false ];
+		yield 'namespace only in another query value' => [ '/wp-json/wp/v2/users?next=/wp-json/cetech-de/v1/', '', false ];
+		yield 'site page' => [ '/cetech-de/v1/', '', false ];
+		yield 'empty' => [ '', '', false ];
 	}
 
 	#[DataProvider( 'request_uris' )]
-	public function test_key_authentication_is_scoped_to_the_own_namespace( string $uri, bool $expected ): void {
-		$auth = new WooCommerceKeyAuthentication( static fn (): string => $uri, static fn (): string => 'wp-json' );
+	public function test_key_authentication_matches_only_routes_that_start_with_the_own_namespace( string $uri, string $home_path, bool $expected ): void {
+		$auth = new WooCommerceKeyAuthentication( static fn (): string => $uri, static fn (): string => 'wp-json', static fn (): string => $home_path );
 
 		self::assertSame( $expected, $auth->filter( false ) );
 	}
@@ -53,15 +60,16 @@ final class WooCommerceIntegrationTest extends RestTestCase {
 	}
 
 	public function test_key_authentication_follows_a_custom_rest_prefix(): void {
-		$auth = new WooCommerceKeyAuthentication( static fn (): string => '/api/cetech-de/v1/shipments', static fn (): string => '/api/' );
+		$auth = new WooCommerceKeyAuthentication( static fn (): string => '/api/cetech-de/v1/shipments', static fn (): string => '/api/', static fn (): string => '/' );
 
 		self::assertTrue( $auth->filter( false ) );
-		self::assertFalse( ( new WooCommerceKeyAuthentication( static fn (): string => '/wp-json/cetech-de/v1/shipments', static fn (): string => 'api' ) )->filter( false ) );
+		self::assertFalse( ( new WooCommerceKeyAuthentication( static fn (): string => '/wp-json/cetech-de/v1/shipments', static fn (): string => 'api', static fn (): string => '/' ) )->filter( false ) );
 	}
 
 	public function test_key_authentication_reads_request_uri_by_default(): void {
 		$_SERVER['REQUEST_URI'] = '/wp-json/cetech-de/v1/delivery-options';
 
+		// The home path comes from home_url(); the test stub's home is the site root.
 		self::assertTrue( ( new WooCommerceKeyAuthentication( null, static fn (): string => 'wp-json' ) )->filter( false ) );
 	}
 

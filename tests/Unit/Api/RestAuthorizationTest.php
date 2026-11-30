@@ -55,7 +55,7 @@ final class RestAuthorizationTest extends RestTestCase {
 	 */
 	#[DataProvider( 'staff_cases' )]
 	public function test_public_read_needs_no_account( int $user, array $caps, bool $restricted ): void {
-		self::assertTrue( $this->authorization( $user, $caps, $restricted )->public_read( self::request( '/cetech-de/v1/delivery-options' ) ) );
+		self::assertTrue( $this->authorization( $user, $caps, $restricted )->public_read( 'cetech-de/v1/delivery-options' ) );
 	}
 
 	public function test_public_read_is_refused_with_429_and_retry_after_once_over_budget(): void {
@@ -66,15 +66,45 @@ final class RestAuthorizationTest extends RestTestCase {
 				return $this->counts[ $key ] = ( $this->counts[ $key ] ?? 0 ) + 1;
 			}
 		};
-		$auth = new RestAuthorization( new PublicRateLimiter( $store, static fn (): int => 1_800_000_015, 2 ), static fn (): bool => false, static fn (): int => 0, static fn (): bool => false, static fn (): string => '203.0.113.9' );
+		$auth = new RestAuthorization( new PublicRateLimiter( $store, static fn (): int => 1_800_000_015, 2, self::site_key() ), static fn (): bool => false, static fn (): int => 0, static fn (): bool => false, static fn (): string => '203.0.113.9' );
 
-		self::assertTrue( $auth->public_read( self::request( '/cetech-de/v1/delivery-options' ) ) );
-		self::assertTrue( $auth->public_read( self::request( '/cetech-de/v1/delivery-options' ) ) );
-		$refused = $auth->public_read( self::request( '/cetech-de/v1/delivery-options' ) );
+		self::assertTrue( $auth->public_read( 'cetech-de/v1/delivery-options' ) );
+		self::assertTrue( $auth->public_read( 'cetech-de/v1/delivery-options' ) );
+		$refused = $auth->public_read( 'cetech-de/v1/delivery-options' );
 
 		self::assertInstanceOf( \WP_Error::class, $refused );
 		self::assertSame( RestErrors::RATE_LIMITED, $refused->get_error_code() );
 		self::assertSame( [ 'status' => 429, 'retry_after' => 45 ], $refused->get_error_data() );
+	}
+
+	public function test_public_permission_counts_a_fixed_bucket_whatever_the_requested_route(): void {
+		$store = new class() implements RateLimitStore {
+			/** @var array<string, int> */
+			public array $counts = [];
+			public function increment( string $key, int $ttl_seconds ): ?int {
+				return $this->counts[ $key ] = ( $this->counts[ $key ] ?? 0 ) + 1;
+			}
+		};
+		$auth       = new RestAuthorization( new PublicRateLimiter( $store, static fn (): int => 1_800_000_000, 2, self::site_key() ), null, null, null, static fn (): string => '203.0.113.9' );
+		$permission = $auth->public_permission( 'cetech-de/v1/delivery-options' );
+
+		self::assertTrue( $permission( self::request( '/cetech-de/v1/delivery-options' ) ) );
+		self::assertTrue( $permission( self::request( '/cetech-de/v1/Delivery-Options' ) ) );
+		self::assertInstanceOf( \WP_Error::class, $permission( self::request( '/CETECH-DE/v1/delivery-options' ) ) );
+		self::assertCount( 1, $store->counts, 'One counter, not one per spelling of the route.' );
+	}
+
+	public function test_public_read_fails_closed_without_a_site_key(): void {
+		$store = new class() implements RateLimitStore {
+			public function increment( string $key, int $ttl_seconds ): ?int {
+				return 1;
+			}
+		};
+		$auth   = new RestAuthorization( new PublicRateLimiter( $store, null, 5, static fn (): string => '' ), null, null, null, static fn (): string => '203.0.113.9' );
+		$result = $auth->public_read( 'cetech-de/v1/delivery-options' );
+
+		self::assertInstanceOf( \WP_Error::class, $result );
+		self::assertSame( RestErrors::UNAVAILABLE, $result->get_error_code() );
 	}
 
 	/**
@@ -88,7 +118,7 @@ final class RestAuthorizationTest extends RestTestCase {
 		};
 
 		return new RestAuthorization(
-			new PublicRateLimiter( $store ),
+			new PublicRateLimiter( $store, null, PublicRateLimiter::REQUESTS_PER_MINUTE, self::site_key() ),
 			static fn ( string $capability ): bool => in_array( $capability, $caps, true ),
 			static fn (): int => $user,
 			static fn (): bool => $restricted,

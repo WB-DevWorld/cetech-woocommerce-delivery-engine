@@ -5,7 +5,7 @@
     "title": "CETECH Delivery Engine read-only REST API",
     "version": "1.0.0",
     "summary": "Order delivery blocks, shipments and public Delivery Options under /wp-json/cetech-de/v1.",
-    "description": "Read-only (GET only) and registered only while the Delivery Engine REST API switch (`enable_rest_api`, default off) is on. With the switch off no route exists and WordPress answers `rest_no_route`.\n\nStability: experimental. Field names within version 1 of a payload do not change; a breaking change gets a new block `version` or a new namespace version (`cetech-de/v2`). The classification (stable, experimental, internal) and the deprecation policy are for the product owner to confirm (DE-API-011).\n\nFirst cut, by design: `GET /orders/{id}/delivery`, `GET /shipments` (changed-since list with a keyset cursor), `GET /shipments/{id}` and the public `GET /delivery-options`. The same order delivery block is also added to WooCommerce's own order response (`/wp-json/wc/v3/orders`) under `cetech_delivery` (see `x-woocommerce-order-extension`). Writes, idempotency keys and webhooks are later work.\n\nPrivacy (DE-API-009, DE-SEC-004): no payload carries supplier, origin or logistics-profile ids, internal costs, rate-card ids or codes, public or private notes, the customer's delivery address, the matching location, or the internal group id. A group is referred to by an opaque `group_ref`.\n\nEvery response carries `X-Request-ID` (a safe incoming `X-Request-ID` is kept, otherwise a UUID is generated). Every error has the shape `{ code, message, data: { status, request_id } }`.\n\nPull-reader guidance: poll `GET /shipments?changed_since=…` with the last `updated_at` you saw minus a small overlap; follow `next_cursor` until it is null. A shipment that changes while you page appears again later, so repeated reads are harmless.",
+    "description": "Read-only (GET only) and registered only while the Delivery Engine REST API switch (`enable_rest_api`, default off) is on. With the switch off no route exists and WordPress answers `rest_no_route`.\n\nStability: experimental. Field names within version 1 of a payload do not change; a breaking change gets a new block `version` or a new namespace version (`cetech-de/v2`). The classification (stable, experimental, internal) and the deprecation policy are for the product owner to confirm (DE-API-011).\n\nFirst cut, by design: `GET /orders/{id}/delivery`, `GET /shipments` (changed-since list with a keyset cursor), `GET /shipments/{id}` and the public `GET /delivery-options`. The same order delivery block is also added to WooCommerce's own order response (`/wp-json/wc/v3/orders`) under `cetech_delivery` (see `x-woocommerce-order-extension`). Writes, idempotency keys and webhooks are later work.\n\nPrivacy (DE-API-009, DE-SEC-004): no payload carries supplier, origin or logistics-profile ids, internal costs, rate-card ids or codes, public or private notes, the customer's delivery address, the matching location, or the internal group id. A group is referred to by an opaque `group_ref`.\n\n`group_ref` is a keyed hash of the order and the internal group. It is stable only while the site's authentication salts are unchanged: rotating them (security plugins and incident response do) changes every `group_ref`. Key a group on `shipping_line_id` first and use `group_ref` to join shipments to groups.\n\nEvery response carries `X-Request-ID` (a safe incoming `X-Request-ID` is kept, otherwise a UUID is generated). Every error has the shape `{ code, message, data: { status, request_id } }`.\n\nPull-reader guidance: poll `GET /shipments?changed_since=…` with the last `updated_at` you saw **minus 2 minutes**, and follow `next_cursor` until it is null. The overlap is required, not optional: `updated_at` has one-second precision and is set before the write commits, so a row that commits late can carry an earlier `updated_at` than rows you have already passed, and a cursor alone would miss it. A shipment that changes while you page appears again later, so repeated reads are harmless; de-duplicate on `id` and `updated_at`.",
     "license": {
       "name": "Proprietary"
     }
@@ -92,7 +92,7 @@
           {
             "name": "changed_since",
             "in": "query",
-            "description": "RFC 3339 date-time with an offset (`Z` or `±hh:mm`). Inclusive. A time without an offset is refused.",
+            "description": "RFC 3339 date-time with an offset (`Z` or `±hh:mm`). Inclusive. A time without an offset is refused. Pass the last `updated_at` you saw minus 2 minutes (see the overlap note above).",
             "schema": {
               "type": "string",
               "format": "date-time"
@@ -203,7 +203,7 @@
       "get": {
         "operationId": "listDeliveryOptions",
         "summary": "Public Delivery Options",
-        "description": "Active Delivery Options with a public label, in the store's display order: label and description only, no rates or costs. No account needed; limited to 30 requests per minute per client address (HTTP 429 with Retry-After beyond that).",
+        "description": "Active Delivery Options with a public label, in the store's display order: label and description only, no rates or costs. No account needed; limited to 30 requests per minute per client (the REMOTE_ADDR address; an IPv6 client by its /64), counted for the route whatever the case of the requested path. Beyond that: HTTP 429 with Retry-After.",
         "tags": [
           "Delivery Options"
         ],
@@ -309,7 +309,7 @@
           "group_ref": {
             "type": "string",
             "pattern": "^grp_[a-f0-9]{24}$",
-            "description": "Opaque, stable reference of the group within this order. Not the internal group id."
+            "description": "Opaque reference of the group within this order; not the internal group id. Stable only while the site authentication salts are unchanged: rotating them changes every group_ref. Key on shipping_line_id first."
           },
           "shipping_line_id": {
             "type": [
@@ -488,7 +488,7 @@
           "group_ref": {
             "type": "string",
             "pattern": "^grp_[a-f0-9]{24}$",
-            "description": "Joins the shipment to its group in the order delivery block."
+            "description": "Joins the shipment to its group in the order delivery block. Changes if the site authentication salts are rotated."
           },
           "fulfilment_choice": {
             "type": [
@@ -574,7 +574,7 @@
               "null"
             ],
             "format": "date-time",
-            "description": "UTC. The changed-since list orders by this, then by id."
+            "description": "UTC, to the second. The changed-since list orders by this, then by id. Re-read with an overlap (for example changed_since two minutes before the last value seen): a row that commits late can carry an earlier time."
           },
           "items": {
             "type": "array",
@@ -920,7 +920,7 @@
     "cetech_de_rest_invalid_paging"
   ],
   "x-woocommerce-order-extension": {
-    "description": "While the switch is on, WooCommerce's order responses (`GET /wp-json/wc/v3/orders` and `/orders/{id}`) gain this field. `_fields` is honoured. If the block cannot be built the field is null and the WooCommerce response is otherwise unchanged.",
+    "description": "While the switch is on, WooCommerce's order responses (`GET /wp-json/wc/v3/orders` and `/orders/{id}`) gain this field. `_fields` is honoured: when `_fields` leaves out `cetech_delivery`, the block is not built. Cost: each order in the response adds 2 indexed database queries (its shipments), so a page of 100 orders adds about 200. If the block cannot be built the field is null and the WooCommerce response is otherwise unchanged.",
     "route": "/wc/v3/orders",
     "field": "cetech_delivery",
     "schema": {

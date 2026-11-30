@@ -57,6 +57,42 @@ final class PublicRateLimiterTest extends RestTestCase {
 		self::assertLessThanOrEqual( 172, strlen( (string) $key ), 'Fits a transient name.' );
 	}
 
+	public function test_keys_are_keyed_so_the_address_cannot_be_recovered_without_the_site_key(): void {
+		$window   = intdiv( $this->now, PublicRateLimiter::WINDOW_SECONDS );
+		$unsalted = 'cetech_de_api_rl_' . substr( hash( 'sha256', '203.0.113.9|cetech-de/v1/delivery-options|' . $window ), 0, 32 );
+		$keys     = [];
+		foreach ( [ 'site-a', 'site-b' ] as $site ) {
+			$store = $this->store();
+			( new PublicRateLimiter( $store, fn (): int => $this->now, 5, self::site_key( $site ) ) )->hit( '203.0.113.9', 'cetech-de/v1/delivery-options' );
+			$keys[] = (string) array_key_first( $store->counts );
+		}
+
+		self::assertNotSame( $keys[0], $keys[1], 'Another site key gives another counter key.' );
+		self::assertNotContains( $unsalted, $keys, 'An unsalted hash of the address is never the key.' );
+	}
+
+	public function test_a_missing_site_key_is_refused_not_guessed(): void {
+		$this->expectException( \RuntimeException::class );
+		( new PublicRateLimiter( $this->store(), null, 5, static fn (): string => '' ) )->hit( '203.0.113.9', 'cetech-de/v1/delivery-options' );
+	}
+
+	public function test_ipv6_clients_share_a_budget_per_64_prefix(): void {
+		$limiter = $this->limiter( $this->store(), 2 );
+
+		self::assertTrue( $limiter->hit( '2001:db8:aa:bb:1::1', 'r' )->allowed );
+		self::assertTrue( $limiter->hit( '2001:db8:aa:bb:ffff:ffff:ffff:fffe', 'r' )->allowed );
+		self::assertFalse( $limiter->hit( '2001:0db8:00aa:00bb::9', 'r' )->allowed, 'Rotating inside the /64 does not reset the budget.' );
+		self::assertTrue( $limiter->hit( '2001:db8:aa:bc::1', 'r' )->allowed, 'The next /64 has its own budget.' );
+	}
+
+	public function test_client_buckets(): void {
+		self::assertSame( '203.0.113.9', PublicRateLimiter::client_bucket( '203.0.113.9' ) );
+		self::assertSame( '20010db800aa00bb::/64', PublicRateLimiter::client_bucket( '2001:db8:aa:bb:1:2:3:4' ) );
+		self::assertSame( '203.0.113.9', PublicRateLimiter::client_bucket( '::ffff:203.0.113.9' ), 'An IPv4-mapped address counts as its IPv4 address.' );
+		self::assertSame( 'unknown', PublicRateLimiter::client_bucket( 'unknown' ) );
+		self::assertSame( 'unknown', PublicRateLimiter::client_bucket( '' ) );
+	}
+
 	public function test_a_missing_store_keeps_the_read_available(): void {
 		$store = new class() implements RateLimitStore {
 			public function increment( string $key, int $ttl_seconds ): ?int {
@@ -85,7 +121,7 @@ final class PublicRateLimiterTest extends RestTestCase {
 	}
 
 	private function limiter( RateLimitStore $store, int $budget ): PublicRateLimiter {
-		return new PublicRateLimiter( $store, fn (): int => $this->now, $budget );
+		return new PublicRateLimiter( $store, fn (): int => $this->now, $budget, self::site_key() );
 	}
 
 	private function store(): RateLimitStore {

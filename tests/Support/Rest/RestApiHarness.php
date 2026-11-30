@@ -44,6 +44,9 @@ final class RestApiHarness {
 	/** @var array<int, mixed> */
 	public array $orders = [];
 
+	/** The rate-limit counters, by key. */
+	public RateLimitStore $counters;
+
 	public function __construct() {
 		$this->shipments = ShipmentCreationFixtures::repository();
 		$this->offers    = new InMemoryDeliveryOfferRepository(
@@ -61,8 +64,9 @@ final class RestApiHarness {
 				return $this->counts[ $key ] = ( $this->counts[ $key ] ?? 0 ) + 1;
 			}
 		};
+		$this->counters = $counts;
 		$auth = new RestAuthorization(
-			new PublicRateLimiter( $counts, static fn (): int => 1_800_000_000, 3 ),
+			new PublicRateLimiter( $counts, static fn (): int => 1_800_000_000, 3, static fn (): string => hash( 'sha256', 'fixture-rate-key|site-a' ) ),
 			fn ( string $capability ): bool => in_array( $capability, $this->caps, true ),
 			fn (): int => $this->user_id,
 			static fn (): bool => false,
@@ -133,7 +137,7 @@ final class RestApiHarness {
 	public function get( string $path, array $params = [] ): \WP_REST_Response {
 		foreach ( $this->routes() as $pattern => $args ) {
 			$route = '/' . $pattern;
-			if ( 1 !== preg_match( '@^' . $route . '$@', $path, $matches ) ) {
+			if ( 1 !== preg_match( '@^' . $route . '$@i', $path, $matches ) ) { // As WP_REST_Server::match_request_to_handler().
 				continue;
 			}
 			$request = new \WP_REST_Request( 'GET', $path );
