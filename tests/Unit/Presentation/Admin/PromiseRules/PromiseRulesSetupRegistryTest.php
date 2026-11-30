@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Tests\Unit\Presentation\Admin\PromiseRules;
 
+use CetechDeliveryEngine\Application\PromiseRules\PromiseRuleKeys;
 use CetechDeliveryEngine\Integrations\ServicePromise\PromiseNativeServiceRegistry;
 use CetechDeliveryEngine\Presentation\Admin\PromiseRules\PromiseRulesSetupRegistry;
 use PHPUnit\Framework\TestCase;
@@ -24,6 +25,17 @@ final class PromiseRulesSetupRegistryTest extends TestCase {
 		self::assertNotSame( 'site-wide-doorstep', $entry['destination_endpoint'] );
 		$this->expectException( \InvalidArgumentException::class );
 		PromiseRulesSetupRegistry::guided_entry( 0 );
+	}
+
+	public function test_the_promised_date_provider_finds_a_rule_key_for_every_guided_entry(): void {
+		$registry = new PromiseNativeServiceRegistry( PromiseRulesSetupRegistry::merge( [], [ 4, 9 ], [ 4, 9 ] ) );
+		foreach ( [ 4, 9 ] as $id ) {
+			$key = PromiseRuleKeys::for_delivery_option( $registry, $id );
+			self::assertSame( [ 'scope_kind' => 'global', 'scope_id' => 0, 'service_kind' => 'merchant', 'service_code' => 'delivery-option-' . $id, 'endpoint' => 'delivery-option-' . $id . '-doorstep', 'endpoint_kind' => 'doorstep' ], $key );
+			self::assertNotSame( PromiseRuleKeys::site_wide(), $key );
+			self::assertCount( 2, PromiseRuleKeys::candidates( $registry, $id ), 'The option rule first, then the site-wide rule.' );
+		}
+		self::assertNull( PromiseRuleKeys::for_delivery_option( $registry, 5 ) );
 	}
 
 	public function test_merge_adds_ticked_removes_unticked_and_keeps_everything_else_exactly(): void {
