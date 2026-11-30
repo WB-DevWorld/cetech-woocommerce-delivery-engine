@@ -75,7 +75,7 @@ final class DeliveryEmbedBlocks {
 			return '';
 		}
 
-		$html = $this->components->render( $component, DeliveryEmbedContext::from_block( $attributes, $context ) );
+		$html = $this->components->render_visible( $component, DeliveryEmbedContext::from_block( $attributes, $context ) );
 		if ( '' === $html ) {
 			return '';
 		}

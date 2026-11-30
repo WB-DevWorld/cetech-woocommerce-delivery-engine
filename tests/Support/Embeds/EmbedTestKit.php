@@ -49,6 +49,8 @@ final class EmbedTestKit {
 		$GLOBALS['cetech_de_test_logged_in']        = false;
 		$GLOBALS['cetech_de_test_is_product']       = false;
 		$GLOBALS['cetech_de_test_the_id']           = 0;
+		$GLOBALS['cetech_de_test_transients']       = [];
+		$GLOBALS['wp_current_filter']               = [];
 		unset( $GLOBALS['cetech_de_test_queried_id'], $GLOBALS['_wp_current_template_content'] );
 		$_POST    = [];
 		$_REQUEST = [];
@@ -62,13 +64,30 @@ final class EmbedTestKit {
 		$this->fx->add_greater_accra_entire_area();
 		$this->fx->add_accra_selected_descendants();
 		$GLOBALS['cetech_de_test_wc'] = (object) [
-			'session' => new FakeWooSession(),
-			'cart'    => new RecordingCart(),
+			'session'   => new FakeWooSession(),
+			'cart'      => new RecordingCart(),
+			'countries' => new FakeWooCountries(),
 		];
+	}
+
+	/**
+	 * Runs a render as WordPress would inside a filter (`the_content`, `woocommerce_short_description`, ...).
+	 *
+	 * @param callable(): string $render
+	 */
+	public static function in_filter( string $filter, callable $render ): string {
+		$GLOBALS['wp_current_filter'][] = $filter;
+		try {
+			return $render();
+		} finally {
+			array_pop( $GLOBALS['wp_current_filter'] );
+		}
 	}
 
 	public static function tear_down(): void {
 		unset( $GLOBALS['cetech_de_test_wc'], $GLOBALS['cetech_de_test_queried_id'], $GLOBALS['_wp_current_template_content'] );
+		$GLOBALS['wp_current_filter']         = [];
+		$GLOBALS['cetech_de_test_transients'] = [];
 		$GLOBALS['cetech_de_test_options']    = [];
 		$GLOBALS['cetech_de_test_is_product'] = false;
 		$GLOBALS['cetech_de_test_the_id']     = 0;
@@ -141,7 +160,7 @@ final class EmbedTestKit {
 	/**
 	 * @param array<string, mixed> $data
 	 */
-	public static function product( array $data, string $status = 'publish', string $description = '', string $short = '' ): WC_Product {
-		return new EmbedTestProduct( $data, $status, $description, $short );
+	public static function product( array $data, string $status = 'publish', string $description = '', string $short = '', bool $purchasable = true ): WC_Product {
+		return new EmbedTestProduct( $data, $status, $description, $short, $purchasable );
 	}
 }

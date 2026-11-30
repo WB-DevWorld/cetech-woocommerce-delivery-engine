@@ -68,6 +68,24 @@ final class EmbedNames {
 	/** Most product contexts one options request may carry. */
 	public const MAX_BATCH_ITEMS = 10;
 
+	/**
+	 * Per-IP throttle of the options endpoint: transient `<prefix><md5(ip)>`, one minute. A central
+	 * data-lifecycle registration (like `cetech_de_geo_rl_`) belongs to the lead.
+	 */
+	public const OPTIONS_RATE_PREFIX = 'cetech_de_embed_rl_';
+
+	/** Product contexts one IP may ask for per minute (each item of a batch counts). */
+	public const OPTIONS_RATE_LIMIT = 60;
+
+	/**
+	 * Rendering inside these filters is the visible page. Only there may an embed take the
+	 * product's single interactive selector.
+	 */
+	public const VISIBLE_FILTERS = [ 'the_content', 'woocommerce_short_description', 'widget_text_content', 'widget_text', 'widget_block_content' ];
+
+	/** WooCommerce builds the product JSON-LD at this priority of `woocommerce_single_product_summary`. */
+	public const STRUCTURED_DATA_PRIORITY = 60;
+
 	public const LAYOUT_DEFAULT = 'default';
 
 	/** Layout hints for later form factors (Wave B adds to this list). */

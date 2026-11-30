@@ -87,6 +87,8 @@ final class EmbedsModuleTest extends TestCase {
 		foreach ( [ 'init', 'wp_ajax_' . EmbedNames::OPTIONS_ACTION, 'wp_ajax_nopriv_' . EmbedNames::OPTIONS_ACTION, 'wp_ajax_' . EmbedNames::DESTINATION_ACTION, 'wp_ajax_nopriv_' . EmbedNames::DESTINATION_ACTION ] as $hook ) {
 			self::assertContains( $hook, $hooks );
 		}
+		$summary = array_map( static fn ( array $listener ): int => $listener['priority'], $GLOBALS['cetech_de_test_actions']['woocommerce_single_product_summary'] ?? [] );
+		self::assertSame( [ EmbedNames::STRUCTURED_DATA_PRIORITY - 1, EmbedNames::STRUCTURED_DATA_PRIORITY + 1 ], $summary, 'shortcodes are suspended around the structured data' );
 		$renderer = $container->get( ProductDeliverySelectorRenderer::class );
 		self::assertInstanceOf( \Closure::class, self::renderer_property( $renderer, 'placement_guard' ) );
 		self::assertInstanceOf( \Closure::class, self::renderer_property( $renderer, 'default_location' ) );

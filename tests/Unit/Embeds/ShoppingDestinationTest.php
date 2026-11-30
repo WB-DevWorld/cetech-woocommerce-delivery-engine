@@ -114,6 +114,49 @@ final class ShoppingDestinationTest extends TestCase {
 		self::assertSame( '', $this->kit->session()->data[ ShoppingDestinationStore::SESSION_KEY ]['city'] );
 	}
 
+	public function test_a_destination_is_validated_before_it_is_stored(): void {
+		$endpoint = $this->endpoint();
+		$refused  = [
+			'country not sold to'      => [ 'country' => 'US' ],
+			'unknown country'          => [ 'country' => 'ZZ' ],
+			'region not listed'        => [ 'country' => 'GH', 'state' => 'Lagos' ],
+			'city over the cap'        => [ 'country' => 'GH', 'state' => 'AA', 'city' => str_repeat( 'a', EmbedLocationPolicy::MAX_FIELD_LENGTH + 1 ) ],
+			'region over the cap'      => [ 'country' => 'NG', 'state' => str_repeat( 'b', EmbedLocationPolicy::MAX_FIELD_LENGTH + 1 ) ],
+			'postcode with markup'     => [ 'country' => 'GH', 'postcode' => '<b>1</b>' ],
+			'postcode over the cap'    => [ 'country' => 'GH', 'postcode' => str_repeat( '1', EmbedLocationPolicy::MAX_POSTCODE_LENGTH + 1 ) ],
+			'country over the cap'     => [ 'country' => str_repeat( 'G', 500 ) ],
+		];
+
+		foreach ( $refused as $case => $fields ) {
+			$result = $endpoint->respond( $this->request( $fields ) );
+			self::assertFalse( $result['ok'], $case );
+			self::assertSame( \CetechDeliveryEngine\Presentation\Embeds\EmbedCopy::destination_save_failed(), $result['data']['message'], $case );
+		}
+		self::assertSame( [], $this->kit->session()->writes, 'nothing reached the session' );
+
+		self::assertTrue( $endpoint->respond( $this->request( [ 'country' => 'GH', 'state' => 'Greater Accra' ] ) )['ok'], 'a listed region by name' );
+		self::assertTrue( $endpoint->respond( $this->request( [ 'country' => 'NG', 'state' => 'Lagos', 'city' => 'Ikeja' ] ) )['ok'], 'no region list for this country' );
+	}
+
+	public function test_a_malformed_place_key_is_dropped_and_the_unverified_city_with_it(): void {
+		$kept = $this->kit->destination_store()->save(
+			\CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation::fromInput( [ 'country' => 'GH', 'state' => 'AA', 'city' => 'Accra', 'canonical_location_key' => str_repeat( 'k', 80 ) ] )
+		);
+
+		self::assertNotNull( $kept );
+		self::assertSame( '', $kept->canonical_location_key );
+		self::assertSame( '', $kept->city, 'a city without a valid key is not kept in a country with a location pack' );
+		self::assertSame( 'GH', $this->kit->session()->data[ ShoppingDestinationStore::SESSION_KEY ]['country'] );
+	}
+
+	public function test_a_stored_destination_that_no_longer_validates_is_ignored(): void {
+		$this->kit->session()->data[ ShoppingDestinationStore::SESSION_KEY ] = [ 'country' => 'US', 'state' => '', 'city' => 'Austin', 'postcode' => '', 'canonical_location_key' => '' ];
+		self::assertNull( $this->kit->destination_store()->get() );
+
+		$this->kit->session()->data[ ShoppingDestinationStore::SESSION_KEY ] = [ 'country' => 'GH', 'state' => 'AA', 'city' => str_repeat( 'x', 300 ) ];
+		self::assertNull( $this->kit->destination_store()->get() );
+	}
+
 	public function test_refuses_a_bad_nonce_the_switch_off_and_a_missing_country(): void {
 		$endpoint = $this->endpoint();
 		$valid    = $this->request( [ 'country' => 'GH' ] );

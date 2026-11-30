@@ -6,10 +6,12 @@ namespace CetechDeliveryEngine\Tests\Unit\Embeds;
 
 use CetechDeliveryEngine\Presentation\Embeds\DeliveryComponentService;
 use CetechDeliveryEngine\Presentation\Embeds\DeliveryEmbedContext;
+use CetechDeliveryEngine\Presentation\Embeds\DeliveryEmbedShortcodes;
 use CetechDeliveryEngine\Presentation\Embeds\EmbedNames;
 use CetechDeliveryEngine\Presentation\Frontend\ProductDeliverySelectorRenderer;
 use CetechDeliveryEngine\Tests\Support\Embeds\EmbedTestKit;
 use PHPUnit\Framework\TestCase;
+use WC_Product;
 
 /**
  * DE-EMBED-001 / DE-EMBED-002: one component service renders the product page's selector and a
@@ -56,7 +58,7 @@ final class DeliveryComponentServiceTest extends TestCase {
 		$this->kit->on_product_page();
 		$this->kit->remember_accra();
 
-		$html = $this->kit->service()->render( EmbedNames::COMPONENT_SELECTOR, DeliveryEmbedContext::for_current_product() );
+		$html = self::visible( $this->kit->service(), EmbedNames::COMPONENT_SELECTOR );
 
 		self::assertStringContainsString( 'data-cetech-de-embed="delivery_selector"', $html );
 		self::assertStringContainsString( 'data-cetech-de-embed-mode="selector"', $html );
@@ -76,8 +78,8 @@ final class DeliveryComponentServiceTest extends TestCase {
 		$this->kit->on_product_page();
 		$service = $this->kit->service();
 
-		$first  = $service->render( EmbedNames::COMPONENT_SELECTOR, DeliveryEmbedContext::for_current_product() );
-		$second = $service->render( EmbedNames::COMPONENT_SELECTOR, DeliveryEmbedContext::for_current_product() );
+		$first  = self::visible( $service, EmbedNames::COMPONENT_SELECTOR );
+		$second = self::visible( $service, EmbedNames::COMPONENT_SELECTOR );
 
 		self::assertStringContainsString( 'data-cetech-de-embed-mode="selector"', $first );
 		self::assertStringContainsString( 'data-cetech-de-embed-mode="info"', $second );
@@ -93,7 +95,7 @@ final class DeliveryComponentServiceTest extends TestCase {
 		$service  = $this->kit->service( $renderer );
 		$service->register();
 
-		self::assertStringContainsString( 'data-cetech-de-selector="1"', $service->render( EmbedNames::COMPONENT_SELECTOR, DeliveryEmbedContext::for_current_product() ) );
+		self::assertStringContainsString( 'data-cetech-de-selector="1"', self::visible( $service, EmbedNames::COMPONENT_SELECTOR ) );
 		self::assertSame( '', $this->hook_output( $renderer ) );
 	}
 
@@ -105,7 +107,7 @@ final class DeliveryComponentServiceTest extends TestCase {
 		$service->register();
 
 		self::assertStringContainsString( 'name="cetech_de_delivery_option_key"', $this->hook_output( $renderer ) );
-		$embed = $service->render( EmbedNames::COMPONENT_SELECTOR, DeliveryEmbedContext::for_current_product() );
+		$embed = self::visible( $service, EmbedNames::COMPONENT_SELECTOR );
 		self::assertStringContainsString( 'data-cetech-de-embed-mode="info"', $embed );
 		self::assertStringNotContainsString( '<input', $embed );
 	}
@@ -305,6 +307,138 @@ final class DeliveryComponentServiceTest extends TestCase {
 		foreach ( $no as $content ) {
 			self::assertFalse( DeliveryComponentService::content_places_selector( $content, 101 ), $content );
 		}
+	}
+
+	public function test_a_hidden_render_never_takes_the_selector(): void {
+		$this->kit->embeds_on();
+		$this->kit->on_product_page();
+		$service = $this->kit->service();
+
+		$hidden = $service->render( EmbedNames::COMPONENT_SELECTOR, DeliveryEmbedContext::for_current_product() );
+		self::assertStringContainsString( 'data-cetech-de-embed-mode="info"', $hidden, 'a do_shortcode() outside the page shows the information only' );
+		self::assertStringNotContainsString( '<input', $hidden );
+
+		foreach ( EmbedNames::VISIBLE_FILTERS as $filter ) {
+			self::assertSame( 'yes', EmbedTestKit::in_filter( $filter, static fn (): string => $service->in_visible_render() ? 'yes' : 'no' ), $filter );
+		}
+		self::assertFalse( $service->in_visible_render() );
+		self::assertStringContainsString( 'data-cetech-de-embed-mode="selector"', self::visible( $service, EmbedNames::COMPONENT_SELECTOR ), 'the visible placement still gets it' );
+	}
+
+	public function test_long_description_placement_keeps_the_selector_visible_and_out_of_the_structured_data(): void {
+		$product = $this->product_page_with( 'Hand-made kettle. [cetech_de_delivery_selector]', '' );
+
+		$page = $this->render_classic_product_page( $product );
+
+		self::assertSame( '', $page['form'], 'the add-to-cart hook yields to the placement' );
+		self::assertStringContainsString( 'data-cetech-de-embed-mode="selector"', $page['description_tab'] );
+		self::assertStringContainsString( 'name="cetech_de_delivery_option_key"', $page['description_tab'] );
+		self::assertStringContainsString( 'data-cetech-de-form-bridge="101"', $page['description_tab'] );
+		self::assertSame( 'Hand-made kettle.', $page['json_ld_description'] );
+		self::assertNoDeliveryText( $page['json_ld_description'] );
+	}
+
+	public function test_short_description_placement_keeps_the_selector_visible_and_out_of_the_structured_data(): void {
+		$product = $this->product_page_with( 'The long story of this kettle.', 'Ready to ship. [cetech_de_delivery_selector]' );
+
+		$page = $this->render_classic_product_page( $product );
+
+		self::assertStringContainsString( 'data-cetech-de-embed-mode="selector"', $page['short_description'] );
+		self::assertStringContainsString( 'name="cetech_de_delivery_option_key"', $page['short_description'] );
+		self::assertSame( '', $page['form'] );
+		self::assertSame( 'Ready to ship.', $page['json_ld_description'] );
+		self::assertNoDeliveryText( $page['json_ld_description'] );
+	}
+
+	public function test_structured_data_built_outside_the_summary_window_is_still_recognised(): void {
+		$product = $this->product_page_with( '[cetech_de_delivery_info] [cetech_de_shopping_destination] [cetech_de_delivery_selector]', '' );
+		$service = $this->kit->service();
+		$service->register();
+		( new DeliveryEmbedShortcodes( $service ) )->register();
+
+		$structured = new \WC_Structured_Data();
+		$structured->generate_product_data( $product ); // A theme may call it from another hook.
+
+		self::assertSame( '', $structured->product['description'] );
+		self::assertFalse( $service->in_structured_data_pass(), 'only while WC_Structured_Data is on the stack' );
+		$tab = EmbedTestKit::in_filter( 'the_content', static fn (): string => do_shortcode( (string) $product->get_description() ) );
+		self::assertStringContainsString( 'data-cetech-de-embed-mode="selector"', $tab, 'the structured data pass claimed nothing' );
+	}
+
+	public function test_a_shortcode_typed_into_a_block_template_is_a_visible_render(): void {
+		$this->kit->embeds_on();
+		$this->kit->on_product_page();
+		$service = $this->kit->service();
+		( new DeliveryEmbedShortcodes( $service ) )->register();
+		$GLOBALS['_wp_current_template_content'] = '<!-- wp:shortcode -->[cetech_de_delivery_selector]<!-- /wp:shortcode -->';
+
+		self::assertStringContainsString( 'data-cetech-de-embed-mode="selector"', get_the_block_template_html() );
+	}
+
+	private function product_page_with( string $description, string $short ): WC_Product {
+		$this->kit->embeds_on();
+		$this->kit->on_product_page();
+		$this->kit->remember_accra();
+		$product = EmbedTestKit::product( [ 'id' => 101, 'type' => 'simple' ], 'publish', $description, $short );
+		$GLOBALS['product']                         = $product;
+		$GLOBALS['cetech_de_test_wc_products'][101] = $product;
+
+		return $product;
+	}
+
+	/**
+	 * A classic theme's single product page in WooCommerce's order: the short description at 20
+	 * (through `woocommerce_short_description`), the add-to-cart form at 30, the structured data at
+	 * 60 of `woocommerce_single_product_summary`, then the description tab through `the_content`.
+	 *
+	 * @return array{short_description: string, form: string, json_ld_description: string, description_tab: string}
+	 */
+	private function render_classic_product_page( WC_Product $product ): array {
+		$renderer = $this->kit->renderer();
+		$service  = $this->kit->service( $renderer );
+		$service->register();
+		( new DeliveryEmbedShortcodes( $service ) )->register();
+		$structured = new \WC_Structured_Data();
+		$page       = [ 'short_description' => '', 'form' => '' ];
+
+		add_action(
+			'woocommerce_single_product_summary',
+			static function () use ( $product, &$page ): void {
+				$page['short_description'] = EmbedTestKit::in_filter( 'woocommerce_short_description', static fn (): string => do_shortcode( (string) $product->get_short_description() ) );
+			},
+			20
+		);
+		add_action(
+			'woocommerce_single_product_summary',
+			function () use ( $renderer, &$page ): void {
+				$page['form'] = $this->hook_output( $renderer );
+			},
+			30
+		);
+		add_action(
+			'woocommerce_single_product_summary',
+			static function () use ( $structured, $product ): void {
+				$structured->generate_product_data( $product );
+			},
+			EmbedNames::STRUCTURED_DATA_PRIORITY
+		);
+		do_action( 'woocommerce_single_product_summary' );
+
+		$page['json_ld_description'] = $structured->product['description'] ?? '';
+		$page['description_tab']     = EmbedTestKit::in_filter( 'the_content', static fn (): string => do_shortcode( (string) $product->get_description() ) );
+
+		return $page;
+	}
+
+	private static function assertNoDeliveryText( string $text ): void {
+		foreach ( [ 'Delivery', 'delivery', 'Pickup', 'GHS', '50.00', 'Accra', 'business days', 'Deliver to' ] as $needle ) {
+			self::assertStringNotContainsString( $needle, $text );
+		}
+	}
+
+	/** A render of the visible page: inside `the_content`, as a description tab or post body is. */
+	private static function visible( DeliveryComponentService $service, string $component, ?DeliveryEmbedContext $context = null ): string {
+		return EmbedTestKit::in_filter( 'the_content', static fn (): string => $service->render( $component, $context ?? DeliveryEmbedContext::for_current_product() ) );
 	}
 
 	private function hook_output( ProductDeliverySelectorRenderer $renderer ): string {

@@ -19,6 +19,8 @@ final class DeliveryEmbedOptionsEndpoint {
 
 	private \Closure $build_payload;
 
+	private EmbedProductGate $products;
+
 	/**
 	 * @param \Closure(): bool                                         $enabled
 	 * @param callable(int, int, ?MatchingLocation, int): array<string, mixed> $build_payload
@@ -27,9 +29,11 @@ final class DeliveryEmbedOptionsEndpoint {
 		private \Closure $enabled,
 		callable $build_payload,
 		private CustomerBrowsingLocationStore $browsing_store,
-		private EmbedLocationPolicy $policy
+		private EmbedLocationPolicy $policy,
+		?EmbedProductGate $products = null
 	) {
 		$this->build_payload = \Closure::fromCallable( $build_payload );
+		$this->products      = $products ?? new EmbedProductGate();
 	}
 
 	public function register(): void {
@@ -39,25 +43,36 @@ final class DeliveryEmbedOptionsEndpoint {
 
 	public function handle(): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- respond() verifies the nonce.
-		$result = $this->respond( wp_unslash( $_POST ) );
+		$result = $this->respond( wp_unslash( $_POST ), (string) ( $_SERVER['REMOTE_ADDR'] ?? '0' ) );
 		if ( $result['ok'] ) {
 			wp_send_json_success( $result['data'] );
 		}
 
-		wp_send_json_error( $result['data'], 400 );
+		wp_send_json_error( $result['data'], $result['status'] );
 	}
 
 	/**
 	 * @param array<string, mixed> $request Unslashed request fields.
+	 * @param string               $client  The caller's IP address, for the per-IP throttle.
 	 *
-	 * @return array{ok: bool, data: array<string, mixed>}
+	 * @return array{ok: bool, status: int, data: array<string, mixed>}
 	 */
-	public function respond( array $request ): array {
+	public function respond( array $request, string $client = '0' ): array {
 		$nonce = isset( $request['nonce'] ) && is_string( $request['nonce'] ) ? sanitize_text_field( $request['nonce'] ) : '';
 		if ( '' === $nonce || ! wp_verify_nonce( $nonce, EmbedNames::OPTIONS_ACTION ) || ! ( $this->enabled )() ) {
 			return [
-				'ok'   => false,
-				'data' => [ 'message' => __( 'Delivery options are temporarily unavailable. Please try again.', 'cetech-woocommerce-delivery-engine' ) ],
+				'ok'     => false,
+				'status' => 400,
+				'data'   => [ 'message' => __( 'Delivery options are temporarily unavailable. Please try again.', 'cetech-woocommerce-delivery-engine' ) ],
+			];
+		}
+
+		$requested = self::parse_items( $request['items'] ?? '' );
+		if ( ! $this->allow_request( $client, max( 1, count( $requested ) ) ) ) {
+			return [
+				'ok'     => false,
+				'status' => 429,
+				'data'   => [ 'message' => __( 'Please wait and try again.', 'cetech-woocommerce-delivery-engine' ) ],
 			];
 		}
 
@@ -67,13 +82,45 @@ final class DeliveryEmbedOptionsEndpoint {
 		}
 
 		$items = [];
-		foreach ( self::parse_items( $request['items'] ?? '' ) as $key => [ $product_id, $variation_id, $quantity ] ) {
-			$items[ $key ] = ( $this->build_payload )( $product_id, $variation_id, $location->isPresent() ? $location : null, $quantity );
+		foreach ( $requested as $key => [ $product_id, $variation_id, $quantity ] ) {
+			$items[ $key ] = $this->products->allows( $product_id, $variation_id )
+				? ( $this->build_payload )( $product_id, $variation_id, $location->isPresent() ? $location : null, $quantity )
+				: self::unavailable();
 		}
 
 		return [
-			'ok'   => true,
-			'data' => [ 'items' => $items ],
+			'ok'     => true,
+			'status' => 200,
+			'data'   => [ 'items' => $items ],
+		];
+	}
+
+	/**
+	 * Per-IP throttle like the storefront geography endpoint's, with its own transient prefix.
+	 * Each product context in a batch counts once.
+	 */
+	private function allow_request( string $client, int $cost ): bool {
+		$key  = EmbedNames::OPTIONS_RATE_PREFIX . md5( $client );
+		$hits = (int) get_transient( $key );
+		if ( $hits + $cost > EmbedNames::OPTIONS_RATE_LIMIT ) {
+			return false;
+		}
+		set_transient( $key, $hits + $cost, MINUTE_IN_SECONDS );
+
+		return true;
+	}
+
+	/**
+	 * A product that is not published, password protected or not purchasable gets no options.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function unavailable(): array {
+		return [
+			'status'            => 'unavailable',
+			'message'           => __( 'Delivery options are not available for this product.', 'cetech-woocommerce-delivery-engine' ),
+			'options'           => [],
+			'requires_location' => false,
 		];
 	}
 

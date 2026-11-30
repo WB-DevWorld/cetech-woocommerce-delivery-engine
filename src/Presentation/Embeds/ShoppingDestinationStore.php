@@ -41,14 +41,15 @@ final class ShoppingDestinationStore {
 			return null;
 		}
 
-		$location = MatchingLocation::fromArray( $raw );
-
-		return ( $this->policy ?? new EmbedLocationPolicy() )->accept( $location );
+		return $this->keep( MatchingLocation::fromArray( $raw ) );
 	}
 
-	/** Stores the destination and returns what was kept, or null when nothing usable remains. */
+	/**
+	 * Stores the destination and returns what was kept, or null when it fails validation (length
+	 * caps, a WooCommerce allowed country, a listed region, a well-formed place key).
+	 */
 	public function save( MatchingLocation $location ): ?MatchingLocation {
-		$kept = ( $this->policy ?? new EmbedLocationPolicy() )->accept( $location );
+		$kept = $this->keep( $location );
 		if ( ! $kept instanceof MatchingLocation ) {
 			return null;
 		}
@@ -73,6 +74,14 @@ final class ShoppingDestinationStore {
 		$session->set( self::SESSION_KEY, $value );
 
 		return $kept;
+	}
+
+	/** The same checks on the way in and on the way out. */
+	private function keep( MatchingLocation $location ): ?MatchingLocation {
+		$policy = $this->policy ?? new EmbedLocationPolicy();
+		$valid  = $policy->validate_destination( $location );
+
+		return $valid instanceof MatchingLocation ? $policy->accept( $valid ) : null;
 	}
 
 	private function signed_in_user(): int {

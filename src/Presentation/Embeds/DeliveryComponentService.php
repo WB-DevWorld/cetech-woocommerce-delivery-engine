@@ -21,13 +21,21 @@ use WC_Product;
  * the product page's server rendering. Nothing is calculated in the browser.
  *
  * Placement rules:
- * - The interactive selector exists only on the product's own page, once per product. The first
- *   placement wins; a selector that loses (or sits on another page) shows the delivery information.
+ * - The interactive selector exists only on the product's own page, once per product, and only a
+ *   render of the visible page may take it (post content, the short description, a widget, a block
+ *   or the block template). The first such placement wins; a selector that loses, sits on another
+ *   page or renders somewhere hidden shows the delivery information.
  * - When the page places an embed selector for the product, the product-page hook yields to it.
+ * - Nothing renders while WooCommerce builds the product's structured data (JSON-LD): its
+ *   `do_shortcode()` of the description must neither take the selector nor carry delivery text.
  * - An interactive selector outside the add-to-cart form carries a form bridge marker; the
  *   product-page script then associates its inputs with that form (HTML `form` attribute).
  */
 final class DeliveryComponentService {
+
+	private int $visible_depth = 0;
+
+	private int $structured_data_depth = 0;
 
 	private int $destination_instances = 0;
 
@@ -64,10 +72,20 @@ final class DeliveryComponentService {
 	public function register(): void {
 		$this->renderer->set_placement_guard( fn ( WC_Product $product ): bool => ! $this->page_places_selector( $product ) );
 		$this->renderer->set_default_location_provider( fn (): ?MatchingLocation => $this->destination->get() );
+		add_action( 'woocommerce_single_product_summary', [ $this, 'suspend_for_structured_data' ], EmbedNames::STRUCTURED_DATA_PRIORITY - 1 );
+		add_action( 'woocommerce_single_product_summary', [ $this, 'resume_after_structured_data' ], EmbedNames::STRUCTURED_DATA_PRIORITY + 1 );
+	}
+
+	public function suspend_for_structured_data(): void {
+		++$this->structured_data_depth;
+	}
+
+	public function resume_after_structured_data(): void {
+		$this->structured_data_depth = max( 0, $this->structured_data_depth - 1 );
 	}
 
 	public function render( string $component, DeliveryEmbedContext $context ): string {
-		if ( ! EmbedNames::is_component( $component ) || ! $this->is_enabled() ) {
+		if ( ! EmbedNames::is_component( $component ) || ! $this->is_enabled() || $this->in_structured_data_pass() ) {
 			return '';
 		}
 
@@ -76,6 +94,58 @@ final class DeliveryComponentService {
 			EmbedNames::COMPONENT_INFO     => $this->info( $context ),
 			default                        => $this->shopping_destination( $context ),
 		};
+	}
+
+	/** Our blocks render in the page itself: their render callback is a visible render. */
+	public function render_visible( string $component, DeliveryEmbedContext $context ): string {
+		++$this->visible_depth;
+		try {
+			return $this->render( $component, $context );
+		} finally {
+			--$this->visible_depth;
+		}
+	}
+
+	/**
+	 * WooCommerce's structured data pass: the suspension window around its priority on the
+	 * product summary, or WC_Structured_Data anywhere on the call stack (a theme may move it).
+	 */
+	public function in_structured_data_pass(): bool {
+		if ( $this->structured_data_depth > 0 ) {
+			return true;
+		}
+
+		foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS, 40 ) as $frame ) {
+			if ( isset( $frame['class'] ) && 0 === strcasecmp( (string) $frame['class'], 'WC_Structured_Data' ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/** Is this render part of the visible page (post content, short description, widget, block, block template)? */
+	public function in_visible_render(): bool {
+		if ( $this->visible_depth > 0 ) {
+			return true;
+		}
+
+		if ( function_exists( 'doing_filter' ) ) {
+			foreach ( EmbedNames::VISIBLE_FILTERS as $filter ) {
+				if ( doing_filter( $filter ) ) {
+					return true;
+				}
+			}
+		}
+
+		// Shortcodes typed into a block theme's template run through do_shortcode() there, outside any filter.
+		foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS, 40 ) as $frame ) {
+			if ( ! isset( $frame['class'] ) && 'get_the_block_template_html' === ( $frame['function'] ?? '' ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/** Does the current product page place an embed selector for this product (description, short description or block template)? */
@@ -144,7 +214,7 @@ final class DeliveryComponentService {
 		}
 
 		$product_id = (int) $product->get_id();
-		if ( $this->is_page_product( $product ) && $this->renderer->claim_embed_selector( $product_id ) ) {
+		if ( $this->is_page_product( $product ) && $this->in_visible_render() && $this->renderer->claim_embed_selector( $product_id ) ) {
 			$interactive = $this->feature_flags->is_enabled( 'enable_cart_delivery_selection_capture' );
 			$inner       = $this->renderer->product_markup_html( $product, $interactive, true );
 

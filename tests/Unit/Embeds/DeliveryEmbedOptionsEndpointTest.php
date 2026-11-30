@@ -33,6 +33,7 @@ final class DeliveryEmbedOptionsEndpointTest extends TestCase {
 	}
 
 	public function test_one_request_answers_every_distinct_product_context(): void {
+		$GLOBALS['cetech_de_test_wc_products'][202] = EmbedTestKit::product( [ 'id' => 202, 'type' => 'simple' ], 'publish' );
 		$items  = [
 			[ 'product_id' => 101, 'variation_id' => 0, 'quantity' => 1 ],
 			[ 'product_id' => '101', 'variation_id' => '0', 'quantity' => '1' ],
@@ -85,6 +86,57 @@ final class DeliveryEmbedOptionsEndpointTest extends TestCase {
 		self::assertFalse( $this->endpoint( false )->respond( $request )['ok'] );
 		self::assertSame( [], $this->calls );
 		self::assertSame( [], $this->kit->session()->writes );
+	}
+
+	public function test_only_published_reachable_purchasable_products_are_answered(): void {
+		$products = &$GLOBALS['cetech_de_test_wc_products'];
+		$products[301] = EmbedTestKit::product( [ 'id' => 301, 'type' => 'simple' ], 'draft' );
+		$products[302] = EmbedTestKit::product( [ 'id' => 302, 'type' => 'simple' ], 'private' );
+		$products[303] = EmbedTestKit::product( [ 'id' => 303, 'type' => 'simple' ], 'publish', '', '', false );
+		$products[400] = EmbedTestKit::product( [ 'id' => 400, 'type' => 'variable' ], 'publish' );
+		$products[401] = EmbedTestKit::product( [ 'id' => 401, 'type' => 'variation', 'parent_id' => 400 ], 'publish' );
+		$products[402] = EmbedTestKit::product( [ 'id' => 402, 'type' => 'variation', 'parent_id' => 500 ], 'publish' );
+		$products[403] = EmbedTestKit::product( [ 'id' => 403, 'type' => 'variation', 'parent_id' => 400 ], 'private' );
+
+		$items  = [
+			[ 'product_id' => 101 ],
+			[ 'product_id' => 301 ],
+			[ 'product_id' => 302 ],
+			[ 'product_id' => 303 ],
+			[ 'product_id' => 999 ],
+			[ 'product_id' => 400, 'variation_id' => 401 ],
+			[ 'product_id' => 400, 'variation_id' => 402 ],
+			[ 'product_id' => 400, 'variation_id' => 403 ],
+			[ 'product_id' => 400, 'variation_id' => 101 ],
+		];
+		$result = $this->endpoint()->respond( $this->request( $items, [ 'country' => 'GH' ] ) );
+
+		self::assertSame( [ [ 101, 0, 'GH', 1 ], [ 400, 401, 'GH', 1 ] ], $this->calls, 'only reachable, purchasable products are resolved' );
+		foreach ( [ '301:0:1', '302:0:1', '303:0:1', '999:0:1', '400:402:1', '400:403:1', '400:101:1' ] as $key ) {
+			self::assertSame( 'unavailable', $result['data']['items'][ $key ]['status'], $key );
+			self::assertSame( [], $result['data']['items'][ $key ]['options'], $key );
+		}
+		self::assertSame( 'ok', $result['data']['items']['101:0:1']['status'] );
+	}
+
+	public function test_each_ip_is_throttled_per_product_context(): void {
+		$ten = [];
+		for ( $i = 1; $i <= 10; $i++ ) {
+			$ten[] = [ 'product_id' => 101, 'quantity' => $i ];
+		}
+		$endpoint = $this->endpoint();
+
+		for ( $round = 1; $round <= 6; $round++ ) {
+			self::assertTrue( $endpoint->respond( $this->request( $ten, [] ), '203.0.113.7' )['ok'], 'round ' . $round );
+		}
+		$refused = $endpoint->respond( $this->request( [ [ 'product_id' => 101 ] ], [] ), '203.0.113.7' );
+
+		self::assertFalse( $refused['ok'] );
+		self::assertSame( 429, $refused['status'] );
+		self::assertCount( 60, $this->calls, 'the refused request resolved nothing' );
+		self::assertSame( 60, get_transient( EmbedNames::OPTIONS_RATE_PREFIX . md5( '203.0.113.7' ) ) );
+		self::assertTrue( $endpoint->respond( $this->request( [ [ 'product_id' => 101 ] ], [] ), '198.51.100.2' )['ok'], 'another IP has its own budget' );
+		self::assertSame( 'cetech_de_embed_rl_', EmbedNames::OPTIONS_RATE_PREFIX );
 	}
 
 	public function test_registers_logged_in_and_guest_actions(): void {
