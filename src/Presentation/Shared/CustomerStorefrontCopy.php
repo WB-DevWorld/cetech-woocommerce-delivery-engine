@@ -7,6 +7,7 @@ namespace CetechDeliveryEngine\Presentation\Shared;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
 use CetechDeliveryEngine\Application\Pickup\PickupLocationAddressFormatter;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 
@@ -14,6 +15,11 @@ use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
  * Customer-facing storefront copy shared by Classic and Blocks.
  *
  * Presentation only. Does not change quoting, identity, or address authority.
+ *
+ * M3 (DE-PROMISE): while `enable_promised_dates` is on, a Delivery line's estimate segment is the
+ * promised window from PromiseDateSurfaces when one applies (the checkout plan per cart line, the
+ * cart line inside its PromiseCartLineScope); otherwise, and always with the switch off, it is the
+ * stored M2 text.
  */
 final class CustomerStorefrontCopy {
 
@@ -270,6 +276,7 @@ final class CustomerStorefrontCopy {
 	 * @return array{kicker: string, title: string, meta: string, is_pickup: bool}
 	 */
 	public static function cart_line_summary( string $choice, array $summary, string $locality ): array {
+		$summary   = PromiseDateSurfaces::scoped_summary( $summary );
 		$is_pickup = FulfilmentChoice::StorePickup->value === $choice;
 		$estimate  = self::compact_estimate( (string) ( $summary['estimate_text'] ?? '' ) );
 
@@ -306,6 +313,7 @@ final class CustomerStorefrontCopy {
 	 * @return list<string>
 	 */
 	public static function selection_line_segments( string $choice, array $summary, string $locality, string $price_text ): array {
+		$summary  = PromiseDateSurfaces::scoped_summary( $summary );
 		$estimate = self::compact_estimate( (string) ( $summary['estimate_text'] ?? '' ) );
 		$price    = trim( $price_text );
 		$segments = [];
@@ -365,9 +373,12 @@ final class CustomerStorefrontCopy {
 				continue;
 			}
 
-			$summary = CartDeliverySelectionSessionData::normalizeSummary(
-				$item[ CartDeliverySelectionCapture::CART_SUMMARY_KEY ] ?? null
-			) ?? [];
+			$summary = PromiseDateSurfaces::summary_for_cart_item(
+				$item,
+				CartDeliverySelectionSessionData::normalizeSummary(
+					$item[ CartDeliverySelectionCapture::CART_SUMMARY_KEY ] ?? null
+				) ?? []
+			);
 			$choice    = sanitize_key( (string) ( $intent['fulfilment_choice'] ?? '' ) );
 			$context   = CustomerCartContext::fromCartItem( $item );
 			$is_pickup = FulfilmentChoice::StorePickup->value === $choice;

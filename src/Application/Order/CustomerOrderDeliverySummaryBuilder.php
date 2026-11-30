@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Order;
 
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
+use CetechDeliveryEngine\Application\Selector\DeliveryEstimatePrecedence;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentAvailability;
 use CetechDeliveryEngine\Presentation\Shared\DeliveryPresentationLabels;
 use WC_Order;
@@ -11,6 +13,12 @@ use WC_Order_Item_Product;
 
 /**
  * Builds customer-safe delivery summary rows from protected order snapshots (read-only).
+ *
+ * M3 (DE-PROMISE): while `enable_promised_dates` is on, a Delivery line whose group has a promise
+ * frozen at placement (FrozenOrderPromiseReader) shows that frozen window; it is never recomputed
+ * from current rules. Without a frozen promise, and always with the switch off, the line shows the
+ * estimate its snapshot already holds. The thank-you page, My Account and both email formats all
+ * read this summary.
  */
 final class CustomerOrderDeliverySummaryBuilder {
 
@@ -37,7 +45,7 @@ final class CustomerOrderDeliverySummaryBuilder {
 			$line_read = $this->reader->read_line( $item ); $line_quote = $line_read->delivery_quote?->envelope;
 			if ( null !== $expected_quote && $line_read->has_meta && ( OrderDeliveryLineReadResult::ERROR_NONE !== $line_read->error || null === $line_quote || ! $expected_quote->matches( $line_quote ) ) ) { return null; }
 			if ( null !== $line_read->delivery_quote && ( null === $line_quote || null === $expected_quote ) ) { return null; }
-			$line_summary = $this->build_line_from_item( $item, $item->get_name(), $line_read );
+			$line_summary = $this->build_line_from_item( $item, $item->get_name(), $line_read, (int) $order->get_id() );
 
 			if ( null !== $line_summary ) {
 				$line_summaries[] = $line_summary;
@@ -53,7 +61,7 @@ final class CustomerOrderDeliverySummaryBuilder {
 		return new CustomerOrderDeliverySummary( $line_summaries, $package_summary );
 	}
 
-	private function build_line_from_item( WC_Order_Item_Product $item, string $product_name, ?OrderDeliveryLineReadResult $read = null ): ?CustomerOrderDeliveryLineSummary {
+	private function build_line_from_item( WC_Order_Item_Product $item, string $product_name, ?OrderDeliveryLineReadResult $read = null, int $order_id = 0 ): ?CustomerOrderDeliveryLineSummary {
 		$read ??= $this->reader->read_line( $item );
 		$status = $this->integrity->classify_line( $read );
 
@@ -68,7 +76,7 @@ final class CustomerOrderDeliverySummaryBuilder {
 			return null;
 		}
 
-		return $this->map_line_snapshot( $read->snapshot, $product_name, $status, (int) $item->get_id() );
+		return $this->map_line_snapshot( $read->snapshot, $product_name, $status, (int) $item->get_id(), $order_id );
 	}
 
 	private function build_package_from_order( WC_Order $order, ?OrderDeliveryPackageReadResult $read = null ): ?CustomerOrderDeliveryPackageSummary {
@@ -86,7 +94,8 @@ final class CustomerOrderDeliverySummaryBuilder {
 		OrderDeliveryLineSnapshot $snapshot,
 		string $product_name,
 		string $integrity_status,
-		int $order_item_id
+		int $order_item_id,
+		int $order_id = 0
 	): CustomerOrderDeliveryLineSummary {
 		$is_quoted = OrderDeliverySnapshotIntegrity::STATUS_PRESENT_VALID === $integrity_status;
 
@@ -108,7 +117,7 @@ final class CustomerOrderDeliverySummaryBuilder {
 			$this->format_fulfilment_availability( $snapshot->fulfilment_availability ),
 			$this->format_fulfilment_choice( $snapshot->fulfilment_choice ),
 			$snapshot->delivery_offer_public_description,
-			$snapshot->estimate_text,
+			$this->estimate_text( $snapshot, $order_id ),
 			$this->customer_quote_status_label( $snapshot->quote_status, $is_quoted ),
 			$quoted_amount,
 			$this->format_snapshotted_at( $snapshot->snapshotted_at ),
@@ -117,6 +126,21 @@ final class CustomerOrderDeliverySummaryBuilder {
 			$snapshot->pickup_instructions,
 			$order_item_id,
 			$snapshot->fulfilment_choice
+		);
+	}
+
+	/**
+	 * The frozen promised window for the line's delivery group, else the snapshot's own estimate.
+	 */
+	private function estimate_text( OrderDeliveryLineSnapshot $snapshot, int $order_id ): ?string {
+		$promise_dates = PromiseDateSurfaces::current();
+		if ( null === $promise_dates || $order_id < 1 ) {
+			return $snapshot->estimate_text;
+		}
+
+		return DeliveryEstimatePrecedence::with_promise(
+			$promise_dates->frozen_text( $order_id, $snapshot->delivery_group_id, $snapshot->fulfilment_choice ),
+			$snapshot->estimate_text
 		);
 	}
 
