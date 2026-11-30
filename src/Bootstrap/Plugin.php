@@ -1261,7 +1261,14 @@ final class Plugin {
 
 		$this->container->singleton(
 			HistoricalShipmentPlanner::class,
-			static fn (): HistoricalShipmentPlanner => new HistoricalShipmentPlanner()
+			// M3: a group's frozen promise (order meta, bound by PromiseRulesModule) becomes the
+			// shipment's original estimate; with the switch off the reader is the Null one.
+			static fn ( ServiceContainer $container ): HistoricalShipmentPlanner => new HistoricalShipmentPlanner(
+				new \CetechDeliveryEngine\Application\PromiseRules\FrozenShipmentEstimate(
+					$container->get( \CetechDeliveryEngine\Application\PromiseDates\FrozenOrderPromiseReader::class ),
+					$container->get( \CetechDeliveryEngine\Application\PromiseDates\PromiseDateRangeFormatter::class )
+				)
+			)
 		);
 
 		$this->container->singleton(
