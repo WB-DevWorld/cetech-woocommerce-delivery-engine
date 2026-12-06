@@ -182,8 +182,8 @@ Follow-ups:
    In `Plugin.php` (around line 1264), construct it with `$container->get( FrozenShipmentEstimate::class )`, which `PromiseRulesModule` binds. With the switch off it returns the planner's own text, so behaviour is unchanged.
 2. **Pause source.** Point `NativePromiseConfigurationAuthority`'s `mutation_allowed` closure at L3's pause state once L3 merges (§6).
 3. **Speed.** Measure product-page cost on staging with the switch on (§2.7).
-4. **L2b wording (Gate A, §8.3).** No future start dates: L2b's review text "Its start is in the future, so publishing schedules it: it applies from %s." and the success text "Version %1$d is scheduled. It applies from %2$s." can no longer occur and should go; the "When" help should read "A rule version takes effect when you publish it. Future start dates are not available yet." instead of "A version whose start is still in the future is scheduled when you publish it."
-5. **Real-database proof.** `tests/Integration/ServicePromise/PromiseRulesGatewayRealDatabaseTest` (2 tests) runs in the existing `service-promise-persistence-real-db` group; pin its count in `ci.yml`.
+4. **L2b wording (Gate A, §8.3).** Done in this PR (lead, `f15c5da`): the screen no longer mentions scheduling. The publish result always reads "Version %d is published.", the button always reads "Publish version %d", and the "When" help reads "A rule version takes effect when you publish it. Future start dates are not available yet." Merge #215 first, because this PR edits its screen file.
+5. **Real-database proof.** `tests/Integration/ServicePromise/PromiseRulesGatewayRealDatabaseTest` (2 tests) runs in the existing `service-promise-persistence-real-db` group; its count is pinned in `ci.yml`. The real lifecycle inserts a new rule at revision 1, so the first save returns `r2`; the test takes each revision from the previous result, and `InMemoryPromiseRuleStore` starts new objects at revision 1 too. Still to add: a v2 published over a live v1, then reassigned (the pin becomes 3).
 
 ## 8. The guided rules screen on the engine (lane L2b's port)
 
@@ -221,7 +221,7 @@ The gateway meets these real lifecycle rules (`PromiseLifecycleOperationProfile`
 The lifecycle has no automatic activation: `promise.version.activate` needs the original author's present grant in an admin request and an object unchanged since scheduling, so a cron cannot run it, and a scheduled version holds the rule's only open slot. So, for M3:
 - Saving a rule whose start is in the future is refused on the start field: "A rule version takes effect when you publish it. Future start dates are not available yet." Nothing is stored.
 - Publishing a draft publishes it at once; the gateway never schedules. A draft whose start lies in the future (from an older build) is refused with the same message.
-- L2b's screen still contains the "applies from <start>" wording; the change is request 4 in §7.
+- The screen says the same: a version takes effect when it is published, and future start dates are not available yet (request 4 in §7, done).
 
 ### 8.4 Site time zone
 

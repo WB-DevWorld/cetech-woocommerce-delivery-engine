@@ -623,7 +623,6 @@ final class PromiseRulesScreen {
 		$starts_later = $rule->effective_from_at() > ( $this->clock )();
 		echo '<p>' . esc_html(
 			$starts_later
-				/* translators: %s: start date and time. */
 				? __( 'Its start is in the future. A rule version takes effect when you publish it. Future start dates are not available yet, so edit this version with a start that has passed before you publish it.', 'cetech-woocommerce-delivery-engine' )
 				: __( 'Its start has passed, so publishing makes it apply straight away to new orders.', 'cetech-woocommerce-delivery-engine' )
 		) . ' ';

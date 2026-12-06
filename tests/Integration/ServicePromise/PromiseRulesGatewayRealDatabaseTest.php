@@ -71,14 +71,16 @@ final class PromiseRulesGatewayRealDatabaseTest extends TestCase {
 	public function test_save_refuse_a_second_open_version_publish_and_assign_on_the_real_lifecycle(): void {
 		$gateway = $this->gateway();
 		$saved = $gateway->save_draft( self::draft(), '', 'First test rule' );
-		self::assertTrue( $saved->is_accepted(), $saved->state ); self::assertSame( [ 'site:v1', PromiseRuleVersionSummary::DRAFT, 'r1' ], [ $saved->value->key, $saved->value->state, $saved->value->revision ] );
+		self::assertTrue( $saved->is_accepted(), $saved->state ); self::assertSame( [ 'site:v1', PromiseRuleVersionSummary::DRAFT ], [ $saved->value->key, $saved->value->state ] );
+		// The lifecycle inserts a new rule at revision 1 and the first save makes it 2; take revisions from results.
+		self::assertSame( 'r2', $saved->value->revision );
 
-		$held = $gateway->save_draft( self::draft(), 'r1', 'Second test rule' );
+		$held = $gateway->save_draft( self::draft(), $saved->value->revision, 'Second test rule' );
 		self::assertSame( PromiseRulesResult::INVALID, $held->state );
 		self::assertSame( 'Version 1 is still a draft. Publish version 1, or retire it, before saving another version of this rule.', $held->field_errors[ PromiseRuleForm::id( 'name' ) ] );
 		self::assertSame( 1, (int) DB::scalar( $this->database, "SELECT COUNT(*) FROM `{$this->prefix}delivery_engine_promise_versions` WHERE kind='policy'" ) );
 
-		$published = $gateway->publish( 'site:v1', 'r1', 'Go live' );
+		$published = $gateway->publish( 'site:v1', $saved->value->revision, 'Go live' );
 		self::assertTrue( $published->is_accepted(), $published->state ); self::assertSame( PromiseRuleVersionSummary::PUBLISHED, $published->value->state );
 		$binding = PromiseSiteBinding::bind( 1, PromiseRulesSetupRegistry::DEFAULT_SITE_KEY );
 		$assignment = $this->service()->inspect_assignment( $binding, PromiseRuleKeys::site_wide() );
@@ -95,11 +97,11 @@ final class PromiseRulesGatewayRealDatabaseTest extends TestCase {
 
 	public function test_a_draft_over_a_since_retired_version_gets_the_plain_message_on_the_real_lifecycle(): void {
 		$gateway = $this->gateway();
-		self::assertTrue( $gateway->save_draft( self::draft(), '', 'First' )->is_accepted() );
-		self::assertTrue( $gateway->publish( 'site:v1', 'r1', 'Live' )->is_accepted() );
-		self::assertSame( 'site:v2', $gateway->save_draft( self::draft(), 'r3', 'Second' )->value?->key );
-		self::assertTrue( $gateway->retire( 'site:v1', 'r4', 'Withdrawn' )->is_accepted() );
-		$refused = $gateway->publish( 'site:v2', 'r5', 'Replace' );
+		$first = $gateway->save_draft( self::draft(), '', 'First' ); self::assertTrue( $first->is_accepted(), $first->state );
+		$live = $gateway->publish( 'site:v1', $first->value->revision, 'Live' ); self::assertTrue( $live->is_accepted(), $live->state );
+		$second = $gateway->save_draft( self::draft(), $live->value->revision, 'Second' ); self::assertSame( 'site:v2', $second->value?->key, $second->state );
+		$retired = $gateway->retire( 'site:v1', $second->value->revision, 'Withdrawn' ); self::assertTrue( $retired->is_accepted(), $retired->state );
+		$refused = $gateway->publish( 'site:v2', $retired->value->revision, 'Replace' );
 		self::assertSame( PromiseRulesResult::INVALID, $refused->state );
 		self::assertStringStartsWith( 'Version 2 was drafted while version 1 was in use.', $refused->field_errors[ PromiseRuleForm::id( 'publish-reason' ) ] ?? '' );
 		self::assertSame( 'draft', (string) DB::scalar( $this->database, "SELECT state FROM `{$this->prefix}delivery_engine_promise_versions` WHERE kind='policy' AND logical_id='guided-site' AND domain_version=2" ) );

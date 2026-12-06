@@ -67,9 +67,12 @@ final class InMemoryPromiseRuleStore implements PromiseRuleStore {
 		$this->operations[] = $operation . ' ' . $payload['kind'] . ':' . $payload['logical_id'] . ':v' . $payload['domain_version'];
 		if ( null !== $this->refuse_next ) { $code = $this->refuse_next; $this->refuse_next = null; return $code; }
 		if ( null !== $this->refuse_operation && str_starts_with( end( $this->operations ), $this->refuse_operation ) ) { $this->refuse_operation = null; return 'invalid_input'; }
-		$id = $payload['kind'] . ':' . $payload['logical_id']; $object = $this->objects[ $id ] ?? [ 'revision' => 0, 'published' => 0, 'versions' => [] ];
+		$id = $payload['kind'] . ':' . $payload['logical_id']; $object = $this->objects[ $id ] ?? null;
 		$p = $payload['preconditions'];
-		if ( $p['object_revision'] !== $object['revision'] || $p['published_version_id'] !== $object['published'] ) { return 'stale_revision'; }
+		// As the real lifecycle: a create with object revision 0 inserts the object at revision 1.
+		if ( null === $object && 'promise.version.create' === $operation && 0 === $p['object_revision'] ) { $object = [ 'revision' => 1, 'published' => 0, 'versions' => [] ]; }
+		elseif ( null === $object || $p['object_revision'] !== $object['revision'] ) { return 'stale_revision'; }
+		if ( $p['published_version_id'] !== $object['published'] ) { return 'stale_revision'; }
 		$n = $payload['domain_version'];
 		if ( 'promise.version.create' === $operation ) {
 			if ( $n !== count( $object['versions'] ) + 1 || null !== self::open( $object ) ) { return 'stale_revision'; }
