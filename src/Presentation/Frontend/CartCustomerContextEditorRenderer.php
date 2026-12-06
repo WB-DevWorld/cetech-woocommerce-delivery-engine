@@ -10,6 +10,7 @@ use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
 use CetechDeliveryEngine\Application\Cart\CartLineDeliveryPriceResolver;
 use CetechDeliveryEngine\Application\Pickup\PickupLocationAddressFormatter;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Core\Requirements;
@@ -244,7 +245,7 @@ final class CartCustomerContextEditorRenderer {
 		$html  = '<details class="cetech-de-cart-context__editor" data-cetech-de-ui-anchor="' . esc_attr( $anchor ) . '">';
 		$html .= '<summary class="cetech-de-cart-context__summary-action">' . esc_html( $action_label ) . '</summary>';
 		$html .= $this->render_destination_section( $uid, $matching, $has_matching, $pickup_hidden, $form_id );
-		$html .= $this->render_method_section( $uid, $options, $selected_key, $form_id );
+		$html .= $this->render_method_section( $uid, $options, $selected_key, $form_id, $cart_item );
 		$html .= $this->render_address_section( $uid, $address, $pickup_hidden, $form_id );
 		$html .= $this->render_recipient_section( $uid, $address, $pickup_hidden, $form_id );
 
@@ -299,15 +300,16 @@ final class CartCustomerContextEditorRenderer {
 
 	/**
 	 * @param list<ProductDeliveryOption> $options
+	 * @param array<string, mixed>        $cart_item
 	 */
-	private function render_method_section( string $uid, array $options, string $selected_key, string $form_id ): string {
+	private function render_method_section( string $uid, array $options, string $selected_key, string $form_id, array $cart_item = [] ): string {
 		$form_attr = $this->form_owner_attr( $form_id );
 		$html      = '<section class="cetech-de-cart-context__section cetech-de-cart-context__options">';
 		$html     .= '<h3 class="cetech-de-cart-context__section-title">' . esc_html( CustomerStorefrontCopy::delivery_method() ) . '</h3>';
 
 		if ( 1 === count( $options ) ) {
 			$option = $options[0];
-			$html  .= '<p class="cetech-de-cart-context__method-summary">' . esc_html( $this->option_label( $option ) ) . '</p>';
+			$html  .= '<p class="cetech-de-cart-context__method-summary">' . esc_html( $this->option_text( $option, $cart_item ) ) . '</p>';
 			$html  .= '<input type="hidden" name="' . esc_attr( CartDeliverySelectionCapture::POST_FIELD ) . '" value="'
 				. esc_attr( $option->display_key ) . '" data-cetech-de-choice="' . esc_attr( $option->fulfilment_choice ) . '"' . $form_attr . ' />';
 			if ( FulfilmentChoice::StorePickup->value === $option->fulfilment_choice ) {
@@ -329,7 +331,7 @@ final class CartCustomerContextEditorRenderer {
 			$selected = $option->display_key === $selected_key ? ' selected="selected"' : '';
 			$html    .= '<option value="' . esc_attr( $option->display_key ) . '" data-cetech-de-choice="'
 				. esc_attr( $option->fulfilment_choice ) . '"' . $selected . '>'
-				. esc_html( $this->option_label( $option ) ) . '</option>';
+				. esc_html( $this->option_text( $option, $cart_item ) ) . '</option>';
 		}
 		$html .= '</select></label></section>';
 
@@ -397,6 +399,20 @@ final class CartCustomerContextEditorRenderer {
 		$html     .= '</p></fieldset></details>';
 
 		return $html;
+	}
+
+	/**
+	 * M3 (DE-PROMISE): with `enable_promised_dates` on and a promise for this alternative, the
+	 * option reads "<label> — <promised window>", the same text and separator as the Blocks line
+	 * editor. Otherwise (no promise, Store Pickup, or the switch off) it is the M2 label alone.
+	 *
+	 * @param array<string, mixed> $cart_item
+	 */
+	private function option_text( ProductDeliveryOption $option, array $cart_item ): string {
+		$label   = $this->option_label( $option );
+		$promise = [] === $cart_item ? null : PromiseDateSurfaces::text_for_cart_alternative( $cart_item, $option );
+
+		return null === $promise ? $label : $label . ' — ' . $promise;
 	}
 
 	private function option_label( ProductDeliveryOption $option ): string {
