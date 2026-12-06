@@ -34,7 +34,17 @@ final class WpdbShipmentPromiseRepository {
  }
  public function update(ShipmentPromiseStored $before,ShipmentPromiseCommand $command):ShipmentPromiseStored {
   $row=$before->row();$at=$this->time();if($at<$row['updated_at']||$command->current->private_facts()['original_packet_digest']!==$row['packet_digest']){self::fail();}$values=['revision'=>$row['revision']+1,'current_json'=>$command->current->to_private_json(),'current_digest'=>$command->current->digest(),'current_namespace_hash'=>$command->identity->namespace_digest(),'current_intent_hash'=>$command->intent()->fingerprint(),'updated_at'=>$at];$set=[];$args=[];foreach($values as $field=>$value){$set[]="`{$field}`=".(is_int($value)?'%d':'%s');$args[]=$value;}$args[]=$row['id'];$args[]=$row['revision'];$args[]=$row['original_digest'];$sql=$this->session->prepare("UPDATE `{$this->table}` SET ".implode(',',$set).' WHERE id=%d AND revision=%d AND original_digest=%s',...$args);if(1!==$this->session->query($sql)){self::fail();}
-  $events=WpdbOperationRecordRepository::table_name($this->session,ShipmentSchema::EVENTS_SUFFIX);$this->insert($events,['shipment_id'=>$row['shipment_id'],'event_type'=>'eta_updated','from_status'=>null,'to_status'=>null,'public_note'=>null,'internal_note'=>$command->current->private_facts()['reason'],'actor_user_id'=>$command->actor_user_id,'source'=>$command->source->value,'event_at'=>substr($at,0,19),'created_at'=>substr($at,0,19)]);return ShipmentPromiseStored::from_row(array_replace($row,$values),$this->binding);
+  $events=WpdbOperationRecordRepository::table_name($this->session,ShipmentSchema::EVENTS_SUFFIX);$this->insert($events,['shipment_id'=>$row['shipment_id'],'event_type'=>'eta_updated','from_status'=>null,'to_status'=>null,'public_note'=>null,'internal_note'=>$command->current->private_facts()['reason'],'actor_user_id'=>$command->actor_user_id,'source'=>$command->source->value,'event_at'=>substr($at,0,19),'created_at'=>substr($at,0,19)]);$this->touch_shipment($row['shipment_id'],$at);return ShipmentPromiseStored::from_row(array_replace($row,$values),$this->binding);
+ }
+ /**
+  * An ETA revision changes the parent shipment: bump its `updated_at` (seconds, UTC) in the same
+  * transaction, so `changed_since` cursors (REST shipments, PR #209) see the revision. Zero
+  * affected rows is accepted (the same second); a failed statement refuses the whole revision.
+  */
+ public function touch_shipment(int $shipment_id,string $at):void{
+  $this->owned();if($shipment_id<1||1!==preg_match('/\A[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}/',$at)){self::fail();}
+  $shipments=WpdbOperationRecordRepository::table_name($this->session,ShipmentSchema::SHIPMENTS_SUFFIX);$affected=$this->session->query($this->session->prepare("UPDATE `{$shipments}` SET updated_at=GREATEST(updated_at,%s) WHERE id=%d",substr($at,0,19),$shipment_id));
+  if(!in_array($affected,[0,1],true)){self::fail();}
  }
  private function insert(string $table,array $row):int{$fields=[];$formats=[];$args=[];foreach($row as $name=>$value){$fields[]='`'.$name.'`';$formats[]=null===$value?'NULL':(is_int($value)?'%d':'%s');if(null!==$value){$args[]=$value;}}$sql=$this->session->prepare("INSERT INTO `{$table}` (".implode(',',$fields).') VALUES ('.implode(',',$formats).')',...$args);if(1!==$this->session->query($sql)||$this->session->insert_id()<1){self::fail();}return $this->session->insert_id();}
  private function owned():void{if(!$this->session->in_transaction()||$this->session->is_retired()){self::fail();}}

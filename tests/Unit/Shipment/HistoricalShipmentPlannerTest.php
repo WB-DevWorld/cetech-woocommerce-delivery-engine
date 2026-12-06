@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Tests\Unit\Shipment;
 
 use CetechDeliveryEngine\Application\Order\OrderDeliveryLineSnapshot;
+use CetechDeliveryEngine\Application\PromiseDates\FrozenOrderPromiseReader;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateRangeFormatter;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDisplay;
+use CetechDeliveryEngine\Application\PromiseRules\FrozenShipmentEstimate;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshot;
 use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionIntent;
 use CetechDeliveryEngine\Application\Shipment\HistoricalOrderShipmentContext;
@@ -177,8 +181,38 @@ final class HistoricalShipmentPlannerTest extends TestCase {
 		self::assertStringNotContainsString( 'DeliveryGroupIdentity::fromIntent', $source );
 		self::assertStringNotContainsString( 'DeliveryGroupIdentity::fromCartItem', $source );
 
+		// The only collaborator is the M3 promise frozen on the order at placement: historical
+		// order data, optional, never current configuration.
 		$reflection = new ReflectionClass( HistoricalShipmentPlanner::class );
-		self::assertCount( 0, $reflection->getConstructor()?->getParameters() ?? [] );
+		$parameters = $reflection->getConstructor()?->getParameters() ?? [];
+		self::assertCount( 1, $parameters );
+		self::assertTrue( $parameters[0]->isOptional() );
+		self::assertSame( FrozenShipmentEstimate::class, (string) $parameters[0]->getType()?->getName() );
+	}
+
+	public function test_a_frozen_promise_becomes_the_original_estimate_and_its_absence_keeps_the_m2_text(): void {
+		$group_id = 'international|delivery|12';
+		$context  = ShipmentCreationFixtures::context(
+			[ ShipmentCreationFixtures::line( $group_id, 10, 501, 'International Air', '5-7 business days' ) ],
+			ShipmentCreationFixtures::package( [ ShipmentCreationFixtures::group( $group_id, '25.00' ) ] ),
+			[ ShipmentCreationFixtures::shipping_line( $group_id, '25.00' ) ]
+		);
+		$formatter = new PromiseDateRangeFormatter( static fn (): \DateTimeImmutable => new \DateTimeImmutable( '2026-11-30 10:00:00', new \DateTimeZone( 'UTC' ) ) );
+		$frozen    = new class( [ 1001 => [ $group_id => PromiseDisplay::window( '2026-12-01', '2026-12-03', 'UTC', 'promise:site:test' ) ] ] ) implements FrozenOrderPromiseReader {
+			public function __construct( private array $orders ) {}
+			public function for_order( int $order_id ): array { return $this->orders[ $order_id ] ?? []; }
+		};
+
+		$with = ( new HistoricalShipmentPlanner( new FrozenShipmentEstimate( $frozen, $formatter ) ) )->plan( $context );
+		self::assertTrue( $with->ok );
+		self::assertSame( 'Delivery between Tue 1 Dec and Thu 3 Dec', $with->plans[0]->eta_original );
+
+		$none    = new class() implements FrozenOrderPromiseReader {
+			public function for_order( int $order_id ): array { return []; }
+		};
+		$without = ( new HistoricalShipmentPlanner( new FrozenShipmentEstimate( $none, $formatter ) ) )->plan( $context );
+		self::assertSame( '5-7 business days', $without->plans[0]->eta_original );
+		self::assertSame( '5-7 business days', ( new HistoricalShipmentPlanner() )->plan( $context )->plans[0]->eta_original );
 	}
 
 	public function test_historical_public_label_eta_and_paid_amount_are_preserved(): void {

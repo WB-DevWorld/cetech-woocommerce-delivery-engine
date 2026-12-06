@@ -1,6 +1,6 @@
-# L2 promise rules: runtime identity and the promised-date provider
+# L2 promise rules: runtime identity, promised dates and the order freeze
 
-Lane L2a, M3 (`DE-PROMISE-*`). Written 2026-11-28 against the Wave A contract (`fix/m3m8-wave-a-contract`). This note covers deliverables 1 and 2. The order freeze (3) and the pause coupling (4) follow in a later pull request and will extend this note.
+Lane L2a, M3 (`DE-PROMISE-*`). Written 2026-11-28 against the Wave A contract (`fix/m3m8-wave-a-contract`). Sections 1 and 2 are deliverables 1 and 2 (PR #208). Sections 3 to 6 are the follow-up pull request: the lead's decisions of 28 November on lead-time variants, the snapshot shape and one read session, then the order freeze (deliverable 3) and the pause coupling (deliverable 4).
 
 ## 1. Runtime identity (deliverable 1)
 
@@ -11,19 +11,24 @@ Lane L2a, M3 (`DE-PROMISE-*`). Written 2026-11-28 against the Wave A contract (`
 - refused every host without `/proc`, including Windows CI;
 - tied a promise to one interpreter build. Staging serves web requests on PHP-FPM 8.3 and runs cron on CLI 8.4, so a promise captured at checkout could never be used by the cron process.
 
-**Format 2** (`PromiseRuntimeIdentity`) records what decides the arithmetic, and nothing about the PHP build:
+**Format 3** (`PromiseRuntimeIdentity`, after the verifier review of #208) records what decides the arithmetic, and nothing about the PHP build. It reads **no file**, so it is the same for every PHP process on a host with the same tzdata, whatever its file access:
 
 | Fact | Source | Why |
 |---|---|---|
 | Time-zone data version | `timezone_version_get()` | Calendars carry it, and the calculator compares it (unchanged). |
-| Host time-zone release | first line of `/usr/share/zoneinfo/tzdata.zi` (`# version 2025b`), else `+VERSION`; only when the version is `0.system` | `0.system` does not say which release the host has. |
+| Site zone and its transitions | `wp_timezone_string()` (UTC without WordPress), and `DateTimeZone::getTransitions()` for 2000–2040 | Dates are shown in the site zone, so a tzdata change for that zone must change the identity. It is always included. |
+| Probe-zone transitions | ten fixed zones, `getTransitions()` for 2000–2040; only with `0.system` | `0.system` names no release, so the transitions stand in for it. |
 | Calculation format | `PromiseRuntimeIdentity::CALCULATION_FORMAT` (1) | Bump it when the calculator or the calendar arithmetic changes a result. |
 
-- **Strength.** `release`: id `tz-2025.2-c1` or `tz-0.system-2025b-c1`. When `0.system` is in use but the release file is unreadable (missing, or hidden by `open_basedir`), the identity digests the transitions PHP itself reports for ten fixed probe zones (2000–2040). It is weaker and says so: `tz-0.system-tr<12 hex>-c1`. It never refuses.
-- **Cost.** It is computed once per PHP process (a static memo). The strong path reads one short line of one file. The weak path costs about 1–4 ms, once.
+- **Id.** `tz-<version>-z<12 hex of the transition digest>-c1`, for example `tz-2025.2-z1a2b3c4d5e6f-c1`.
+- **Why format 3.** Format 2 chose a strong id when `tzdata.zi` was readable and a weak one when it was not. A PHP-FPM pool with `open_basedir` and an unrestricted CLI would then derive different identities, which breaks the checkout-to-cron match the freeze needs (review finding 1). Format 2 also covered only ten fixed zones (finding 2); format 3 always covers the site zone.
+- **Proof.** A test runs two PHP processes, one with `open_basedir` hiding `/usr/share/zoneinfo`, and proves they derive the same identity.
+- **Cost.** It is computed once and then served from a static memo. Under PHP-FPM, static properties reset per request, so that is once per request: one zone with bundled tzdata, eleven with `0.system` (a few milliseconds).
+- **Accepted residual risk.** The PHP version is deliberately left out (lane brief), so timelib differences between PHP minor versions on one host (staging: FPM 8.3, CLI 8.4) are not detected. `CALCULATION_FORMAT` covers only the plugin's own arithmetic.
+- **Earlier formats** (`php-…` from format 1, `tz-…-2025b-c1` and `tz-…-tr…-c1` from format 2) still decode wherever a runtime is stored. They never match a format 3 identity, so an old input is refused as `source_changed`. No format 1 or format 2 promise exists on a site.
 - **Shape.** The shape is unchanged: `timezone_data_version`, `runtime_id`, `digest`. So `PromiseInput`, the historical codec, shipment promises and every caller work unedited, including lane L1's `NativePromisePdpRuntime`.
-- **Matching.** `PromiseCalculationRuntime::matches()` refuses a malformed runtime instead of raising. A format 1 (`php-…`) runtime never matches a format 2 one. No format 1 promise exists on any site, because the engine has never run on one.
-- **Not recorded in the rule reference.** The agreed reference (§2.6) names the rule version, not the runtime. Section 4 proposes where the frozen promise keeps its runtime id.
+- **Matching.** `PromiseCalculationRuntime::matches()` refuses a malformed runtime instead of raising.
+- **Not recorded in the rule reference.** The agreed reference (§2.6) names the rule version, not the runtime. The frozen promise keeps the runtime id beside its groups (§4, lead's decision 2).
 
 ## 2. The promised-date provider (deliverable 2)
 
@@ -86,44 +91,91 @@ There is no migration. One convention (`PromiseRuleKeys`) serves the provider an
 
 The reference uses the lead's agreed format, `promise:<scope>:<version uuid>`, with scope `site` or `offer-<Delivery Option id>`. The version uuid is the published policy version's immutable `version_uuid`. `PromiseEffectiveAssignment` gained an optional `version_uuid` (additive). `PromiseVersionReadService::capture_assignment()` fills it from the version row it has already locked and validated.
 
-### 2.7 Cost and caching (per request)
+### 2.7 Cost, locking and caching (per request)
 
-- **One answer** per Delivery Option, destination facts and minute. Cut-offs and openings are whole minutes, so the minute decides admission exactly; the tests prove both sides of a cut-off.
-- **One storage read** per assignment key and minute. Two Delivery Options that both fall back to the site-wide rule share its read.
-- **The stored configuration** is read once.
-- A **failed read** is remembered, so one page never retries an unreadable store.
-- **Worst case:** a page with *n* Delivery Options opens at most *n* + 1 read sessions. Each session is its own `mysqli` connection with the readiness probes. This needs measuring on staging with the page cache bypassed before the switch goes on (lead, LANE-PLAN §7).
+- **One answer** per Delivery Option, destination facts and minute. Cut-offs and openings are whole minutes, so the minute decides admission exactly; the tests cover both sides of a cut-off.
+- **One storage session per request** (lead's decision 3). The first ask reads every key the request could need, in one owned session through `PromiseVersionReadService::read_assignments()`: each doorstep Delivery Option key in the registry (at most 200), and the site-wide key. Every later ask, for any Delivery Option, fact or minute, reuses that capture.
+- **Eligibility at the exact instant.** Effective dates and publication are judged at the exact instant of the first ask, not at its minute. Lifecycle instants carry microseconds, so judging at the minute could show the previous state for up to 59 s after a publish (review finding 4). Each window is still calculated at its own ask's minute.
+- **No row locks** (review finding 3). `read_assignments()` uses plain consistent reads inside the session's REPEATABLE READ snapshot. There is no `SELECT … FOR UPDATE`, so product pages never queue behind each other or behind staff publishing. The staff paths (`capture_assignment()`, `capture_assignments()`, lifecycle writes) keep their locking reads. A real-database test checks both: the staff capture's promise-table statements lock, and the customer read's do not.
+- **A failed read is remembered** for the rest of the request (a latch). No other Delivery Option, fact or minute retries it, so an unreadable store costs one connection attempt per request.
+- **The stored configuration** is read once per provider instance.
+- **Cost.** At most one `mysqli` operation session per request, whatever the number of Delivery Options, with plain reads (an absent key is one query). This still needs measuring on staging with the page cache bypassed before the switch goes on (lead, LANE-PLAN §7).
+- **Long-lived processes** (review finding 5). The answer memo is cleared after 512 entries. The configuration and the capture are per provider instance, so a CLI or queue process that keeps one provider for a long time should build a new one per job.
 
 ### 2.8 Authorization
 
 `PromiseRulesReadAuthorizer` grants one exact global assignment key, read-only, under its own authority `service_promise.rules.public.v1`. It never grants a write, an author, another key or another scope. A refused grant opens no connection.
 
-## 3. What the policy model cannot express, and the smallest additive change
+## 3. Lead time per Delivery Area and fulfilment availability (lead's decision 1, implemented)
 
-Frank's default: lead time varies **per delivery area** and **per fulfilment profile** (for example in-store or in-warehouse), scoped to a Delivery Option or site-wide.
+Frank's default: lead time varies **per delivery area** and **per fulfilment profile** (for example in-store or in-warehouse), scoped to a Delivery Option or site-wide. Format 1 policies have fixed graph durations and no area or profile dimension.
 
-**Missing.** `ServicePromisePolicy` (format 1) has one graph whose durations are fixed. Neither the policy nor the assignment key has a delivery-area or fulfilment-profile dimension; assignment scopes are only `global`, `product` and `variation`. Today a rule's lead time is the same in every area and for every profile, so the provider ignores `destination_zone_id` and `fulfilment_availability`.
-
-**Proposal (no migration, no new table, no new column):** an optional `lead_time_variants` list in a **format 2** `ServicePromisePolicy`:
+**Format 2 `ServicePromisePolicy`** adds one optional field, `lead_time_variants`. There is no migration, no new table and no new column. Format 1 bodies, their digests and every existing reader are unchanged.
 
 ```text
-lead_time_variants: list of {
-  destination_zone_id: int|null,          // a Delivery Area; null = any area
-  fulfilment_availability: string|null,   // e.g. in_store / in_warehouse; null = any profile
+lead_time_variants: list (1 to 64) of PromiseLeadTimeVariant {
+  format_version: 1,
+  destination_zone_id: int|null,          // a Delivery Area id; null = any area
+  fulfilment_availability: string|null,   // in_store, in_warehouse, ...; null = any availability
   component_id: string,                   // the graph component whose duration it replaces
   duration: PromiseDuration               // the same shape as the graph's durations
 }
 ```
 
-- **Matching.** The most specific variant wins: area and profile, then area only, then profile only, then none (the graph's own duration). A variant that needs a fact the request does not know is skipped; if nothing matches, the graph's own duration applies.
-- **Use.** The provider substitutes the matched duration into a detached copy of the policy before calculating. The stored policy and its digest are unchanged.
-- **Compatibility.** Format 1 bodies, their digests and every existing reader are unchanged. Format 2 bodies fit the existing `body_json` (32 KiB). The lifecycle, assignments, loaders and qualification vectors do not change.
-- **Not chosen:** one policy per area and profile cell, keyed through invented endpoint names. It overloads endpoint ids and costs up to four reads per Delivery Option.
+- **Construction (lane L2b).** `PromiseLeadTimeVariant::create( $zone_id, $availability, $component_id, $duration )`, then a policy body with `format_version: 2` and `lead_time_variants`. It is saved through the existing lifecycle.
+- **Matching** (`ServicePromisePolicy::for_destination()`), per component: area and availability (rank 3), then area only (2), then availability only (1), then the component's own duration. A request fact that is unknown never matches a variant that names it. So "area 5, any availability" outranks "any area, in store".
+- **Refused at save time** (the body is parsed when it is saved):
+  - two variants with the same component, area and availability;
+  - a variant naming neither an area nor an availability (it would duplicate the default);
+  - an unknown component;
+  - a calendar the policy does not declare;
+  - an empty list (use format 1);
+  - format 2 without the field, or format 1 with it.
+- **Use.** The provider calculates with the detached format 1 copy that `for_destination()` returns. The stored policy, its digest and its version uuid (the rule reference) are unchanged.
+- **Old engine.** The quote engine (M4) reads format 2 bodies, but ignores the variants. It is off in M3.
 
-This needs a lead decision, with lane L2b, which authors the rules. It is not implemented in this pull request.
+## 4. Freeze at order placement (deliverable 3, lead's decision 2)
 
-## 4. Requests to the lead (deliverables 1 and 2)
+`PromiseOrderFreeze`:
+- It hooks `woocommerce_checkout_order_processed` (Classic, priority 20) and `woocommerce_store_api_checkout_order_processed` (Blocks, priority 20). That is after the line snapshots are written (priority 10) and before the emergency final check. It runs only while `enable_promised_dates` is on.
+- **Drafts** (`checkout-draft`) are never frozen.
+- **Write once.** An order that already carries `_cetech_de_promise_snapshot`, even an unreadable one, is never written again, and nothing recomputes it from current rules.
+- **Per delivery group** (the line snapshot's `delivery_group_id`, the shipping line's `cetech_de_group_id`):
+  - each delivery line is asked with its Delivery Option, area, availability and quantity, at the order's creation time;
+  - every line must have a promise;
+  - the group promise is the latest start and latest end of its lines, because a group ships together, with the rule reference of the line that ends last;
+  - a group with a pickup line, an unknown Delivery Option or a line without a promise is left out, so it keeps the M2 text.
+- **Stored value** (`PromiseOrderFreezeSnapshot`): `{ "format": 1, "groups": { "<group id>": PromiseDisplay::to_array() }, "runtime": "<runtime_id>" }`. It is written even when `groups` is empty, which marks the order as evaluated.
+- **Reading.** `PromiseOrderFreezeReader` implements `FrozenOrderPromiseReader` and returns only `array<group id, PromiseDisplay>`. An unknown format, malformed JSON or an invalid group reads as empty, never as an error. The module binds it while the switch is on, and `NullFrozenOrderPromiseReader` while it is off.
+- **Staff order view** (`FrozenPromiseOrderMetaBox`, a new file): an admin side box on the order screen, Classic and HPOS, only while the switch is on. It shows each group's frozen window in the shared wording (`PromiseDateRangeFormatter`), its rule reference and the runtime id. It needs `edit_shop_order` or `manage_woocommerce`. It does not touch the shared delivery snapshot display.
+- **Real database.** No real-database test is needed: the freeze writes order meta through the WooCommerce order API, not through `OperationConnection`.
 
-1. **Decide §3** (format 2 `lead_time_variants`), so L2b can build the area and profile editor and L2a can implement it.
-2. **Where the frozen promise keeps its runtime id.** The agreed reference has no room for it. Proposal for deliverable 3: keep `PromiseDisplay::to_array()` unchanged per group in `_cetech_de_promise_snapshot`, and add one sibling key in the same meta value, `{ "groups": { <group id>: <display> }, "runtime": <runtime_id> }`. Alternatively, record it in the order note only. The shape of the meta is yours to approve.
-3. **Measure** product-page cost on staging with the switch on and a site-wide test rule (§2.7).
+## 5. Shipment estimate reconciliation (deliverable 3)
+
+- Shipments already keep two estimates: `eta_original`, written once at creation, and `eta_current`, which staff move through `ShipmentEtaService`; the original is never rewritten (COR-032). The admin and customer shipment views already show a different current estimate as revised.
+- `FrozenShipmentEstimate::original_text( $order_id, $group_id, $fallback )` returns the group's frozen promise in the shared wording, or the planner's M2 text when nothing was frozen (or the switch is off).
+- The shipment planner (`HistoricalShipmentPlanner`, a central file) must call it. That is request 1 below. After that, a shipment's original estimate is the frozen promise for its group, and later staff updates show as a revised estimate.
+- The quote-packet shipment promises (`NativeShipmentPromiseRuntime`, `ShipmentPromiseService`) are unchanged. They exist only for quote-adopted orders (M4); an M3 order has no packet, so `create_aggregate()` already returns no promise aggregate for it.
+
+## 6. Pause coupling (deliverable 4): decision
+
+**Kept.** While checkout is suspended, publishing, scheduling, activating or assigning promise rules is refused (`NativePromiseConfigurationAuthority`, `mutation_allowed`). Reads, previews, the provider and the order freeze are not affected.
+
+Why:
+- A rule changed during an incident would reach customers the moment checkout resumes, without having been seen on a live checkout.
+- Frank's flow is routine rule editing while the store is open. The pause is an exception for administrators, and lifting it takes one action.
+- If the pause state cannot be read, rule writes are refused (fail closed). An absent state reads as the legacy default, "enabled", so a store that has never paused can always edit its rules.
+
+Follow-ups:
+- When lane L3's portable pause store lands, the `mutation_allowed` closure in `Plugin.php` should read L3's state, not the old C07 store (request 2).
+- Lane L2b's screen should explain a refused save: "Checkout is paused. Promise rules can be changed again after checkout resumes."
+
+## 7. Requests to the lead
+
+1. **Shipment planner (central).** In `src/Application/Shipment/HistoricalShipmentPlanner.php`:
+   - add the constructor `public function __construct( private ?\CetechDeliveryEngine\Application\PromiseRules\FrozenShipmentEstimate $frozen = null ) {}`;
+   - after `$eta = [] !== $etas ? (string) array_key_first( $etas ) : null;` add `if ( null !== $this->frozen ) { $eta = $this->frozen->original_text( $context->order_id, (string) $group_id, $eta ); }`.
+
+   In `Plugin.php` (around line 1264), construct it with `$container->get( FrozenShipmentEstimate::class )`, which `PromiseRulesModule` binds. With the switch off it returns the planner's own text, so behaviour is unchanged.
+2. **Pause source.** Point `NativePromiseConfigurationAuthority`'s `mutation_allowed` closure at L3's pause state once L3 merges (§6).
+3. **Speed.** Measure product-page cost on staging with the switch on (§2.7).
