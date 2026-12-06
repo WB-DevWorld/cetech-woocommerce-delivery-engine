@@ -1266,7 +1266,7 @@ final class Plugin {
 			// PromiseRulesModule binds FrozenShipmentEstimate; with the switch off its reader is the
 			// Null one, so the planner keeps its M2 estimate text.
 			static fn ( ServiceContainer $container ): HistoricalShipmentPlanner => new HistoricalShipmentPlanner(
-				$container->get( FrozenShipmentEstimate::class )
+				$container->has( FrozenShipmentEstimate::class ) ? $container->get( FrozenShipmentEstimate::class ) : null
 			)
 		);
 

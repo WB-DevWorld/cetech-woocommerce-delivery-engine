@@ -39,7 +39,7 @@ final class ShipmentPromiseTouchTest extends TestCase {
 	public function test_revision_bumps_the_parent_shipment_in_the_same_session(): void {
 		$session = $this->session(); $repository = new WpdbShipmentPromiseRepository( $session, PromiseSiteBinding::bind( 1, 'site-1' ) );
 		$repository->touch_shipment( 31, '2026-11-30 10:15:42.123456' );
-		self::assertSame( [ "UPDATE `wp_delivery_engine_shipments` SET updated_at='2026-11-30 10:15:42' WHERE id=31" ], $session->sql );
+		self::assertSame( [ "UPDATE `wp_delivery_engine_shipments` SET updated_at=GREATEST(updated_at,'2026-11-30 10:15:42') WHERE id=31" ], $session->sql );
 		// The same second leaves the row unchanged (0 affected rows): accepted.
 		( new WpdbShipmentPromiseRepository( $this->session( 0 ), PromiseSiteBinding::bind( 1, 'site-1' ) ) )->touch_shipment( 31, '2026-11-30 10:15:42.000000' );
 		self::addToAssertionCount( 1 );

@@ -43,7 +43,7 @@ final class WpdbShipmentPromiseRepository {
   */
  public function touch_shipment(int $shipment_id,string $at):void{
   $this->owned();if($shipment_id<1||1!==preg_match('/\A[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}/',$at)){self::fail();}
-  $shipments=WpdbOperationRecordRepository::table_name($this->session,ShipmentSchema::SHIPMENTS_SUFFIX);$affected=$this->session->query($this->session->prepare("UPDATE `{$shipments}` SET updated_at=%s WHERE id=%d",substr($at,0,19),$shipment_id));
+  $shipments=WpdbOperationRecordRepository::table_name($this->session,ShipmentSchema::SHIPMENTS_SUFFIX);$affected=$this->session->query($this->session->prepare("UPDATE `{$shipments}` SET updated_at=GREATEST(updated_at,%s) WHERE id=%d",substr($at,0,19),$shipment_id));
   if(!in_array($affected,[0,1],true)){self::fail();}
  }
  private function insert(string $table,array $row):int{$fields=[];$formats=[];$args=[];foreach($row as $name=>$value){$fields[]='`'.$name.'`';$formats[]=null===$value?'NULL':(is_int($value)?'%d':'%s');if(null!==$value){$args[]=$value;}}$sql=$this->session->prepare("INSERT INTO `{$table}` (".implode(',',$fields).') VALUES ('.implode(',',$formats).')',...$args);if(1!==$this->session->query($sql)||$this->session->insert_id()<1){self::fail();}return $this->session->insert_id();}
