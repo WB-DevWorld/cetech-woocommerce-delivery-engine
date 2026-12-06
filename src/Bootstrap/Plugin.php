@@ -61,6 +61,7 @@ use CetechDeliveryEngine\Application\CustomerContext\ProductPageDeliveryPriceQuo
 use CetechDeliveryEngine\Application\CustomerContext\ProductPageQuoteContext;
 use CetechDeliveryEngine\Application\CustomerContext\ShopperDeliveryLocationPrecision;
 use CetechDeliveryEngine\Application\ProductRule\ProductDeliveryRuleResolver;
+use CetechDeliveryEngine\Application\PromiseRules\FrozenShipmentEstimate;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOptionsBuilder;
 use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionValidator;
 use CetechDeliveryEngine\Application\Calculator\AdminRateCardTester;
@@ -1261,13 +1262,11 @@ final class Plugin {
 
 		$this->container->singleton(
 			HistoricalShipmentPlanner::class,
-			// M3: a group's frozen promise (order meta, bound by PromiseRulesModule) becomes the
-			// shipment's original estimate; with the switch off the reader is the Null one.
+			// M3: a group's frozen promise (order meta) becomes the shipment's original estimate.
+			// PromiseRulesModule binds FrozenShipmentEstimate; with the switch off its reader is the
+			// Null one, so the planner keeps its M2 estimate text.
 			static fn ( ServiceContainer $container ): HistoricalShipmentPlanner => new HistoricalShipmentPlanner(
-				new \CetechDeliveryEngine\Application\PromiseRules\FrozenShipmentEstimate(
-					$container->get( \CetechDeliveryEngine\Application\PromiseDates\FrozenOrderPromiseReader::class ),
-					$container->get( \CetechDeliveryEngine\Application\PromiseDates\PromiseDateRangeFormatter::class )
-				)
+				$container->get( FrozenShipmentEstimate::class )
 			)
 		);
 
