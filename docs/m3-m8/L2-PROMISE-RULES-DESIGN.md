@@ -72,7 +72,7 @@ There is no migration. One convention (`PromiseRuleKeys`) serves the provider an
 - The provider uses the existing `DeterministicPromiseCalculator`, on the same hypothetical, quote-free input as the staff preview (`PromiseConfigurationService::hypothetical_input()`, made public, not changed). A date shown to a customer is therefore the date staff previewed.
 - Working days, holidays and cut-offs come from the rule's business calendar and cut-off.
 - The useful anchor is `order_accepted`: "if the order is placed now". The provider takes the earliest `from` and latest `until` over the policy's endpoint terminal components.
-- **Dates** are calendar days in `wp_timezone()` (staging: `+00:00`). An instant at exactly local midnight counts as the end of the previous day, which covers a close of `24:00`.
+- **Dates** are calendar days in the site time zone, normalized by `PromiseSiteTimezone` (§8.4; staging's `+00:00` is `UTC`). An instant at exactly local midnight belongs to the day it starts: the calculator reports a completion that ends one opening as the start of the next opening, so with whole-day openings (guided rules, `00:00`–`24:00`) a window ending at Saturday 00:00 is moved to Monday 00:00 and is a Monday delivery. The earlier "midnight ends the previous day" rule turned that into a Sunday, a closed day, and is gone. Calendars with daytime openings never complete at midnight, so their dates are unchanged.
 - **Null** (the surface keeps the M2 duration, `DE-PROMISE-009`) when:
   - the switch is off;
   - the request is for pickup (M2 readiness text until lane L6);
@@ -179,3 +179,44 @@ Follow-ups:
    In `Plugin.php` (around line 1264), construct it with `$container->get( FrozenShipmentEstimate::class )`, which `PromiseRulesModule` binds. With the switch off it returns the planner's own text, so behaviour is unchanged.
 2. **Pause source.** Point `NativePromiseConfigurationAuthority`'s `mutation_allowed` closure at L3's pause state once L3 merges (§6).
 3. **Speed.** Measure product-page cost on staging with the switch on (§2.7).
+4. **Scheduled versions (lane L2b and a decision).** See §8.3: a scheduled version applies only after someone publishes it again once its start has passed.
+5. **Real-database proof of the version list.** `PromiseConfigurationReadService::versions()` (§8.2) is covered by unit tests through the gateway only. If the lead wants it in the MariaDB group, the class to add is a new `tests/Integration/ServicePromise/PromiseRulesGatewayRealDatabaseTest` (not written).
+
+## 8. The guided rules screen on the engine (lane L2b's port)
+
+Lane L2b's screen (`PromiseRulesScreen`) talks only to its port `PromiseRulesScreenGateway`. `PromiseRulesModule` binds that port to `EnginePromiseRulesGateway`; `PromiseRulesScreenFactory` already prefers a bound gateway, so neither `PromiseConfigurationPage` nor `Plugin.php` changes. If the binding cannot be built (no configuration service), the factory keeps L2b's "not available yet" adapter.
+
+### 8.1 Storage through the store port
+
+- `EnginePromiseRulesGateway` reads and writes only through `PromiseRuleStore`. The production adapter, `ConfigurationServicePromiseRuleStore`, delegates every call to `PromiseConfigurationService`, so the permission checks, the pause coupling (§6), locking, receipts and revision compare-and-swap are the existing lifecycle's. The gateway adds no authority of its own, and it checks access before and after every operation.
+- **One guided version** is one `ServicePromisePolicy` version (format 1, or format 2 with lead-time variants, §3) plus **its own** `BusinessCalendarVersion` object, `<policy id>-v<n>-cal-<8 hex>`, unique to the save that made it. Publishing a new version therefore never retires the calendar the live version uses, and a save whose calendar was stored but whose rule was refused leaves an unused orphan calendar instead of blocking the next save of version `n`.
+- Logical ids: `guided-site` for the site-wide rule, `guided-offer-<Delivery Option id>` for an option's rule. Both are stored with the `global` scope.
+- Tokens: a version key is `<scope key>:v<n>` (`site:v3`, `delivery_option:12:v2`); a revision is `r<object revision>` of the scope's policy object.
+
+### 8.2 Save, publish, retire
+
+| Screen action | Engine operations | Assignment |
+|---|---|---|
+| Save draft | the version's calendar: create, seal, **publish** (nothing reads it until a policy that names it is assigned); then the policy: create (draft) | none |
+| Publish, start passed | policy: seal, publish (the cut-over retires the previous published version) | set to this exact version, **only once it is published** |
+| Publish, start in the future | policy: seal, schedule | none |
+| Publish a scheduled version once its start has passed | policy: activate | set to this exact version |
+| Retire | policy: retire | unchanged; it now names a retired version, which the provider reads as `unavailable`, so the next wider rule (or the M2 text) applies |
+
+- The calendar is published at save time so that "publish" is one policy cut-over; a calendar left in draft by an older save is sealed and published before its policy.
+- The version list uses a new plain read, `PromiseConfigurationService::inspect_versions()` → `PromiseConfigurationReadService::versions()` → `WpdbPromiseRepository::find_versions_for_object()` (no row locks), with the same authorization before and after the read as `inspect_version()`.
+- Refusals map to the screen: `stale_revision` → the concurrent-edit message with the latest version; `not_authorized` → refused; `invalid_input` → a field error naming the start, end and checkout pause; anything else → "not confirmed".
+
+### 8.3 Known gap: scheduled versions
+
+The lifecycle has no automatic activation: `promise.version.activate` needs the original author's present grant in an admin request, so a cron cannot run it. The gateway activates and assigns a scheduled version when it is published again after its start (tested), but L2b's screen offers "Review and publish" only for drafts and tells staff "It applies from <start>". Until one of these lands, a scheduled version never reaches customers:
+- L2b's screen offers "Review and publish" for a scheduled version whose start has passed (the gateway already handles it); or
+- the lead decides an activation path (for example a staff notice on the rules screen when a scheduled start has passed).
+
+### 8.4 Site time zone
+
+`PromiseSiteTimezone` turns the WordPress zone into an IANA name the engine accepts: city names are kept; `+00:00`, `UTC`, `Z` and `GMT` become `UTC`; other whole-hour offsets become `Etc/GMT∓N`; other offsets (for example `+05:30`) are refused with a staff message pointing to Settings → General. The provider, the preview, the guided rule's calendar and the runtime identity all use the same normalized name. The runtime capture normalizes once per process inside its existing memo (§1), so it reads no file and costs nothing per call.
+
+### 8.5 Switch off
+
+With `enable_promised_dates` off, staff can still prepare, test and publish rules (the screen says customer dates are off), but nothing customer-facing reads them: the date provider and the frozen-order reader are the Null ones, and no checkout or order-screen hook is added. `PromiseRulesModuleTest` proves this.
