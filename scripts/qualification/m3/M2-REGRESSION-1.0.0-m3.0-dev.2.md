@@ -144,7 +144,7 @@ Read-only endpoint signal from that session (GHS, then the store currency). Thes
    - version and schema display.
 4. **Staff-visible differences from M2, which the lead should confirm are intended:**
    - Settings shows an **"Emergency checkout control"** form, from `master` (`EmergencyControlSettings`). The Settings page renders it unconditionally, whatever `enable_emergency_pause_control` says.
-   - While checkouts are enabled, its "Requested state" is pre-selected to "Pause checkouts and unpaid delivery-order payments" (the form offers the opposite state). One click on "Save checkout control" would pause checkouts. The tester did not touch it. #211 (the new emergency pause, merged into the batch on 30 Nov) does not change this older form; the pause follow-ups lane (item 2.8) takes it on.
+   - While checkouts are enabled, its "Requested state" is pre-selected to "Pause checkouts and unpaid delivery-order payments" (the form offers the opposite state). One click on "Save checkout control" would pause checkouts. The tester did not touch it. With `enable_emergency_pause_control` on, #211 (merged into the batch on 30 Nov) replaces this older form with the new pause screen and refuses its POST; with the switch off, as on staging, the older form is unchanged. The pause follow-ups lane (item 2.8 in Frank's 3 Dec plan, `PLAN-AND-STATUS-2026-12-03.md`, kept outside the repository) takes it on.
    - Settings also shows a "Delivery price review" section (Disabled), and the menu shows "Delivery promises", with every M3–M8 switch off.
 5. **UX (new under a currency mismatch):** a withheld Delivery quote leaves the product page with the "Delivery to Accra" heading and no card or message.
 6. **UX, M2 behaviour:**
