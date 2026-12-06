@@ -48,14 +48,14 @@ final class PromiseDatesTestKit {
 
 	/**
 	 * @param array<string, PromiseDisplay> $frozen
-	 * @param list<int>                     $marks Receives one entry per page-cache mark.
+	 * @param (\Closure(): bool)|null       $page_cacheable Whether the response may be page-cached; default: no (an AJAX option payload).
 	 */
 	public static function texts(
 		?PromiseDateProvider $provider = null,
 		array $frozen = [],
 		bool $enabled = true,
 		?PromiseDateRequestFactory $requests = null,
-		array &$marks = []
+		?\Closure $page_cacheable = null
 	): PromiseSurfaceTexts {
 		return new PromiseSurfaceTexts(
 			static fn (): bool => $enabled,
@@ -63,9 +63,7 @@ final class PromiseDatesTestKit {
 			self::formatter(),
 			new FakeFrozenOrderPromiseReader( $frozen ),
 			$requests ?? self::requests(),
-			static function () use ( &$marks ): void {
-				$marks[] = 1;
-			},
+			$page_cacheable ?? static fn (): bool => false,
 			self::clock( ... )
 		);
 	}
