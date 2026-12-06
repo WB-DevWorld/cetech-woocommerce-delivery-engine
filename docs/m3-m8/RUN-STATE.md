@@ -4,7 +4,70 @@ Read this first in every session, then continue from **Next action**.
 
 Authority: Frank's authorization and starter prompt of 28 November 2026 (kept outside the repository, in Frank's `Claude outputs/` folder as `claude-code-starter-prompt-m3-m8.md`). It is summarised in `CURRENT-WORK.md` (section "M3–M8 batch"). Scope: M3, M4, M7 and M8 to production readiness on staging. M5 and M6 are out of scope.
 
-Last updated: 2026-11-28 14:05 UTC.
+Last updated: 2026-12-06 (see "Current state" below).
+
+## Current state (2026-12-06) — read this section first
+
+This section supersedes the older sections below where they disagree.
+
+**Resumed 2026-12-06 12:06 UTC** on Frank's instruction to continue on his own judgement. Work had stopped on 30 Nov at about 11:40 UTC because every agent hit the 5-hour usage limit; the stop is now logged in `TIME-LEDGER.md`.
+
+**Phase:** Step 2 (Wave A), with Step 1's M2 regression rows still blocked. Next gate: Gate A.
+
+**Decisions found in Frank's other work chats (Commerce Bridge, 4–5 Dec):**
+- Staging goes back to GHS, done by Frank's staff. Until then the M2 rows, the Cash on Delivery order and every browser ledger stay blocked.
+- "Delivery Engine should be to work in any currency." This is DE-FX (M6), outside this authorization. It is recorded, not built.
+
+**Lead decision (6 Dec), Gate A:** no future start dates for promise rules. A rule version takes effect when it is published; the gateway refuses a future start and the screen no longer mentions scheduling (#219). Scheduled activation needs a real activation path later.
+
+**Blocked by this session's permission layer:** merging pull requests into `batch/m3-m8-2026-11`. Under section 3 of the authorization the lead may merge when CI is green and the verifier has passed; under section 10 a permission block is not worked around. Frank merges, or allows the merges.
+
+### Pull requests into the batch
+
+| PR | What | Verifier | CI | Merge |
+|---|---|---|---|---|
+| #216 | CI: pin WP-CLI 2.12.0 with its SHA-256 | lead CI fix | all green | **first** |
+| #213 | shipment `updated_at` on every write | PASS (`a132371`) | green | ready |
+| #209 | L7 read-only REST API | PASS (`66a741d`) | green | ready |
+| #210 | L5 shortcodes, blocks, advisory destination | PASS (`fc11ab1`) | green | ready |
+| #215 | L2b staff promise-rules screen | PASS (`154ab4d`) | green | ready |
+| #212 | M2 regression record | PASS (`3216d64`; wording `936c9a7`) | WordPress job red before #216 | after #216 |
+| #214 | L2a freeze at placement | PASS (`ea3d235`); lead fixes N3, N4 in `960ee75` | WordPress job red before #216 | after #216 |
+| #218 | L3 pause follow-ups; removes the "Pause" pre-selection hazard on staging | PASS (`a175969`) | WordPress job red before #216 | after #216 |
+| #219 | L2a rules gateway (stacked on #214, #215) | CHANGES NEEDED at `f15c5da` (B2: the new real-database test hard-coded in-memory revisions); lead fix `ce8f0bd` pushed, re-review and MariaDB re-run pending | MariaDB failed at `f15c5da` | after #214, #215 |
+| #220 | L1 "Change" panel wording (2.13) | PASS (`d552e9f`) | WordPress job red before #216 | after #216 |
+| #221 | L1 cacheable product pages (2.12, L1 half) | PASS (`862c867`) | WordPress job red before #216 | after #216 |
+
+Into `master` for Frank: #217 (the same WP-CLI pin, all green), #203 (CI trigger), #191 (M3 intake). Into `fix/m2-2026-10`: #202.
+
+After #216 merges, a branch whose WordPress job failed needs `batch` merged in, or a re-run, to turn green.
+
+### Lanes working at the end of 6 Dec
+
+| Item | Branch | State |
+|---|---|---|
+| 2.12 cacheable product pages, L5 half (selector refresh on load; client-side shopping destination) | `fix/m3m8-l5-cacheable-pdp`, stacked on #210 and #221 | working |
+
+### Found on 6 Dec
+
+- **CI:** WP-CLI 3.0.0/3.0.1 (1 Dec) broke the clean-site plugin activation in the WordPress job on every branch. #216/#217 pin 2.12.0; both are green.
+- **`RetentionTest::test_fixed_ceiling_hundred_inspections_and_new_row_exclusion`** fails on Frank's laptop at the batch head too. It depends on wall-clock time; treat it as local noise, not a regression.
+- **Answers to the Commerce Bridge's questions** (completed Cash on Delivery orders, currency) are in Frank's `Claude outputs/m3-m8/DE-ANSWERS-TO-BRIDGE-2026-12-06.md`, for Frank to forward. They list five likely Delivery Engine defects, including checkout refusals that are never logged (`EmergencyControlProjection::for_diagnostic_log` has no caller) and an order record that can carry a WOOCS-converted amount under the wrong currency label.
+
+### Follow-ups recorded
+
+- #214 review N1 (a resumed checkout keeps the first frozen window), N2 (lock order: an ETA update locks promise then shipments, `create()` the reverse), N5 (provider captures never expire in long-lived processes), N7 (the runtime id includes the site time zone; note it in the design note).
+- #213 writes `updated_at` from the PHP clock while #214's touch uses `GREATEST()`; a few seconds of skew between PHP and the database could still reorder writes. Use `GREATEST()` there too later.
+- #218: end time in the repeated hour when clocks go back; the " Reference: …" customer text needs Frank; a runbook note that an expired pause is never recorded as resumed while the switch is off.
+- #220: Classic alternatives now read "label — date" (Frank to confirm the wording); reselection lists stay on M2 unless a lease on `CartDeliveryReselectionRenderer` is granted.
+- #221 review: N1, the uncached-request guard also trusts `wp_is_json_request()` (the client's Accept header), so a product-page GET with `Accept: application/json` could put a date into HTML a cold page cache stores; decide on AJAX and REST only. N2 (Gate A item): until the L5 half lands, simple products show M2 text on the product page with the switch on, and the embed's `DONOTCACHEPAGE` (#210) still makes embed pages uncacheable. N3: WP Rocket check and m2.6 speed comparison on staging.
+- #219: a real-database test for a v2 published over a live v1, then reassigned (the `ci.yml` pin becomes 3). The version list skips the receipt checks of the single read; one calendar per save (data lifecycle); on `+00:00` sites the runtime identity now records `UTC` (no promise was captured on staging: every M3–M8 switch is off there).
+
+### Next action
+
+1. Frank: merge #216 (and #217 on `master`), then the ready pull requests in the table order, or allow the lead to merge.
+2. Lead: finish the reviews of #219 and #221 and the L5 cacheable half; then item 2.14 (data-lifecycle registrations, after #209 and #210 merge).
+3. When staging is back in GHS: the M2 regression rows, the Cash on Delivery order, the WP Rocket check, the m2.6 speed baseline, then the Gate A package and staging install.
 
 ## Phase
 
