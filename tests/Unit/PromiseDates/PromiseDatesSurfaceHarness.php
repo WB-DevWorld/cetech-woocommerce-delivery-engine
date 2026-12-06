@@ -44,6 +44,10 @@ use WC_Order_Item_Product;
  * the product page renderer and option payloads, the Classic cart line, the cart item data rows,
  * the Classic checkout plan, the Blocks Store API line, the thank-you / My Account summary and
  * both customer email formats.
+ *
+ * Unless a test says otherwise the product page surfaces are read as in the selector's AJAX option
+ * payloads, the only place a product-page date is placed (Gate A follow-up 2.12); a product page
+ * response that may be page-cached keeps its M2 card (PromiseDatesCacheableProductPageTest).
  */
 abstract class PromiseDatesSurfaceHarness extends TestCase {
 
