@@ -112,6 +112,24 @@ final class PromiseSurfaceTexts {
 	}
 
 	/**
+	 * Cart and checkout "Change" panel: the promised window for one alternative Delivery Option of
+	 * a captured line, or null (the caller then keeps the alternative's M2 text). The alternative
+	 * that is the line's current choice resolves to the same request, so it reads exactly like the
+	 * line itself.
+	 *
+	 * @param array<string, mixed> $cart_item
+	 */
+	public function text_for_cart_alternative( array $cart_item, ProductDeliveryOption $option ): ?string {
+		if ( ! $this->enabled() ) {
+			return null;
+		}
+
+		$request = $this->requests->for_cart_alternative( $cart_item, $option, $this->at() );
+
+		return null === $request ? null : $this->text_for( $request );
+	}
+
+	/**
 	 * Placed order: the window frozen for this delivery group, or null (the caller then shows the
 	 * order snapshot's own estimate). Never asks the provider.
 	 */
