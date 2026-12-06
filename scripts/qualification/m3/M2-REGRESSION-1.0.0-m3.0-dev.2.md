@@ -9,7 +9,7 @@
 | Dates | Guest phase: 2026-11-28, 15:55–16:10 UTC. Signed-in phase: 2026-11-28, 20:50–21:00 UTC; interrupted (the tester's connection dropped); resumed 2026-11-30, 10:29–10:40 UTC |
 | Tester | Claude Code verifier (L9), built-in browser |
 | Ledger | `scripts/qualification/m2/acceptance-cases.md` (written for training; rows C1–C14 and S1–S12) |
-| Result in one line | **Mostly blocked by the staging environment.** On 28 Nov the guest storefront was in "Coming soon" mode. Between 28 Nov 21:00 and 30 Nov 10:29 UTC the store currency changed from GHS to USD, so every delivery quote is withheld. 3 PASS (C8 both-choice branch, C9 product-page half, S6). 1 partial PASS (S7 upgrade half). No FAIL. Everything else NOT RUN. No Cash on Delivery order was placed. |
+| Result in one line | **Mostly blocked by the staging environment.** On 28 Nov the guest storefront was in "Coming soon" mode. Between 28 Nov 21:00 and 30 Nov 10:29 UTC the store currency changed from GHS to USD, so every delivery quote is withheld. 1 PASS (S6, trivially: nothing needed attention). 3 partial PASS (C8 both-choice branch, C9 product-page half, S7 upgrade half). 0 FAIL. 22 NOT RUN. No Cash on Delivery order was placed. |
 
 ## Deviations
 
@@ -58,8 +58,8 @@ The ledger's stack row requires WPML and B2BKing. Staging has B2BKing but not WP
 | C5 | Variable product | NOT RUN | Currency. |
 | C6 | WoodMart mobile usable | NOT RUN | Not reached before the interruption. After it, the customer journey is blocked by the currency change. |
 | C7 | Two-line cart totals equal (D1) | NOT RUN | Currency. |
-| C8 | PDP gate | **PASS (both-choice branch)**; the other branches NOT RUN | 28 Nov, 20:52 UTC, GHS, product 10152 (offers both choices). Nothing is pre-selected and both panels are hidden until a choice. Choosing Store Pickup auto-selects the lone pickup card. Delivery-only branch: no UI observation (the guest-phase signal shows 10144 and 54233 as Delivery only). Pickup-only: no fixture on staging. |
-| C9 | Compact line with Change | **PASS (product-page half)**; the cart and checkout halves NOT RUN | 28 Nov, 20:55 UTC, GHS, product 10152. Delivery → Ghana → Greater Accra → City "Accra" (suggestion "Accra — Accra, Greater Accra Region") gives one line "Standard Delivery · Accra · 1-2 business days · ₵ 30.00" with one Change. Change reopens the chooser with the card still selected. Store Pickup gives "Store Pickup — Test Pickup Point · Same day · Free" with one Change. The cart line and checkout plan were not reached (currency). |
+| C8 | PDP gate | **partial PASS (both-choice branch)**; the other branches NOT RUN | 28 Nov, 20:52 UTC, GHS, product 10152 (offers both choices). Nothing is pre-selected and both panels are hidden until a choice. Choosing Store Pickup auto-selects the lone pickup card. Delivery-only branch: no UI observation (the guest-phase signal shows 10144 and 54233 as Delivery only). Pickup-only: no fixture on staging. |
+| C9 | Compact line with Change | **partial PASS (product-page half)**; the cart and checkout halves NOT RUN | 28 Nov, 20:55 UTC, GHS, product 10152. Delivery → Ghana → Greater Accra → City "Accra" (suggestion "Accra — Accra, Greater Accra Region") gives one line "Standard Delivery · Accra · 1-2 business days · ₵ 30.00" with one Change. Change reopens the chooser with the card still selected. Store Pickup gives "Store Pickup — Test Pickup Point · Same day · Free" with one Change. The cart line and checkout plan were not reached (currency). |
 | C10 | Pickup location deactivated, then reselection | NOT RUN | Needs a staff write (deactivate "Test Pickup Point"). Writes were deferred while the environment is in an unexpected state. |
 | C11 | Mixed managed/native cart keeps the Woo address | NOT RUN | Currency. Also needs a native-shipping product. |
 | C12 | COR-025 coherent reselection (Classic and Blocks) | NOT RUN | Currency. The Blocks half is not observable: Classic checkout only. |
@@ -101,8 +101,8 @@ There was no test order to watch, so the timing question stays open. Read-only l
 | S3 | NOT RUN | No COD Delivery test order (currency). Pre-upgrade order 54347 kept its shipment 54347-D1 through the upgrade. |
 | S4 | NOT RUN | No test shipment. |
 | S5 | NOT RUN | No test order. Rate-card writes deferred. |
-| S6 | **PASS (both empty)** | 28 Nov 20:51 and 30 Nov 10:34 UTC: no Needs Attention badge in the menu, and the page says "Nothing needs attention". No open COD Delivery order exists, so the match is trivial. |
-| S7 | **PASS (upgrade half only)**; rollback NOT RUN | Settings reads "Delivery Engine 1.0.0-m3.0-dev.2 · schema 12". After the upgrade, the areas, options, charges, the "Test Pickup Point" location, orders 54346–54348 and shipment 54347-D1 are all present (observed after only; no before/after comparison). The rollback rehearsal belongs to phase 5, with its own backup. |
+| S6 | **PASS, trivial (both empty)** | 28 Nov 20:51 and 30 Nov 10:34 UTC: no Needs Attention badge in the menu, and the page says "Nothing needs attention". No open COD Delivery order exists, so the match is trivial. |
+| S7 | **partial PASS (upgrade half only)**; rollback NOT RUN | Settings reads "Delivery Engine 1.0.0-m3.0-dev.2 · schema 12". After the upgrade, the areas, options, charges, the "Test Pickup Point" location, orders 54346–54348 and shipment 54347-D1 are all present (observed after only; no before/after comparison). The rollback rehearsal belongs to phase 5, with its own backup. |
 | S8 | NOT RUN | No non-administrator test user exists. The only Shop-Manager-only user is a real staff account. The Shop manager role holds every Delivery Engine grant, Site-wide Defaults included, so the fixture would need a grant change, which is not permitted. User Switching is active. |
 | S9 | NOT RUN | Bulk import or apply was allowed only around the tester's own order, and no order was placed. |
 | S10 | NOT RUN | No product with an inactive scope or an invalid list on staging (Needs Attention is empty). |
@@ -131,10 +131,11 @@ Read-only endpoint signal from that session (GHS, then the store currency). Thes
 ## Findings
 
 1. **Blocker: the staging store currency changed from GHS to USD** between 28 Nov 21:00 and 30 Nov 10:29 UTC.
-   - The tester did not make the change.
+   - The tester did not make the change, and neither did this batch: GHS was still current more than five hours after the upgrade (28 Nov 20:55 UTC, row C9), and the plugin has no code that writes the store currency.
+   - **Decision (Frank, 4–5 Dec 2026, recorded 6 Dec):** staging goes back to GHS, done by Frank's staff (WooCommerce General currency and the WOOCS base currency). Re-run the rows below once it is back.
    - The Delivery Engine now withholds every Delivery quote. That is the designed fail-closed result of a currency mismatch.
-   - Customer rows C1, C3–C7, C9 (cart and checkout), C11 and C12, the COD order, and S3–S5 and S12 wait on Frank. Either he restores GHS (WooCommerce General currency and the WOOCS base currency), or he confirms that USD is intended, in which case the rate cards need USD amounts.
-2. **Earlier blocker (guest phase):** the whole site is in WooCommerce Coming soon mode for guests. The customer rows here ran signed in as a deviation.
+   - Customer rows C1, C3–C7, C9 (cart and checkout), C11 and C12, the COD order, and S3–S5 and S12 wait for staging to be back in GHS.
+2. **Earlier blocker (guest phase):** the whole site is in WooCommerce Coming soon mode for guests. The customer rows here ran signed in as a deviation. Only Frank or his staff may lift it (WooCommerce → Settings → Site visibility); this batch does not change site settings.
 3. **No regression from M2 seen** in what could run:
    - product-page gate and compact line (C8, C9);
    - Region-narrowed City suggestions;
@@ -143,7 +144,7 @@ Read-only endpoint signal from that session (GHS, then the store currency). Thes
    - version and schema display.
 4. **Staff-visible differences from M2, which the lead should confirm are intended:**
    - Settings shows an **"Emergency checkout control"** form, from `master` (`EmergencyControlSettings`). The Settings page renders it unconditionally, whatever `enable_emergency_pause_control` says.
-   - While checkouts are enabled, its "Requested state" is pre-selected to "Pause checkouts and unpaid delivery-order payments" (the form offers the opposite state). One click on "Save checkout control" would pause checkouts. The tester did not touch it.
+   - While checkouts are enabled, its "Requested state" is pre-selected to "Pause checkouts and unpaid delivery-order payments" (the form offers the opposite state). One click on "Save checkout control" would pause checkouts. The tester did not touch it. #211 (the new emergency pause, merged into the batch on 30 Nov) does not change this older form; the pause follow-ups lane (item 2.8) takes it on.
    - Settings also shows a "Delivery price review" section (Disabled), and the menu shows "Delivery promises", with every M3–M8 switch off.
 5. **UX (new under a currency mismatch):** a withheld Delivery quote leaves the product page with the "Delivery to Accra" heading and no card or message.
 6. **UX, M2 behaviour:**
