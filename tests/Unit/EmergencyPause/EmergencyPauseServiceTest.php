@@ -158,10 +158,14 @@ final class EmergencyPauseServiceTest extends TestCase {
 	}
 
 	public function test_a_reason_too_large_for_the_option_is_refused_without_writing(): void {
+		// 500 emoji are 500 characters but 2,000 bytes: the input rule names the size limit
+		// before the record's own 2 KiB check is ever reached.
 		$outcome = $this->f->service()->pause( EmergencyPauseFixture::ADMIN, 1, str_repeat( "\u{1F69A}", 500 ), null );
 		self::assertSame( 'invalid', $outcome->status );
-		self::assertSame( 'state_too_large', $outcome->code );
+		self::assertSame( 'reason_too_large', $outcome->code );
 		self::assertSame( 0, $this->f->store->writes );
+		$screen = ( new \ReflectionClass( \CetechDeliveryEngine\Presentation\Admin\EmergencyPause\EmergencyPauseControlScreen::class ) )->newInstanceWithoutConstructor();
+		self::assertStringContainsString( 'Emoji and some rare symbols take extra room', $screen->message( $outcome ) );
 	}
 
 	public function test_a_form_opened_before_another_change_is_a_conflict_and_saves_nothing(): void {
