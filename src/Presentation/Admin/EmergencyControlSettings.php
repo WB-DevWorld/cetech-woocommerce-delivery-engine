@@ -4,30 +4,43 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Admin;
 
+use CetechDeliveryEngine\Application\EmergencyControl\EmergencyControlCommand;
 use CetechDeliveryEngine\Application\EmergencyControl\EmergencyControlProjection;
 use CetechDeliveryEngine\Application\EmergencyControl\EmergencyControlService;
 use CetechDeliveryEngine\Domain\Contracts\ContractError;
 use CetechDeliveryEngine\Domain\Contracts\RequestContext;
-use CetechDeliveryEngine\Application\EmergencyControl\EmergencyControlCommand;
 use CetechDeliveryEngine\Domain\EmergencyControl\EmergencyControlReadResult;
+use CetechDeliveryEngine\Domain\EmergencyControl\EmergencyControlState;
+use CetechDeliveryEngine\Domain\EmergencyPause\EmergencyPauseRecord;
 use CetechDeliveryEngine\Presentation\Admin\EmergencyPause\EmergencyPauseControlScreen;
+use CetechDeliveryEngine\Presentation\Admin\EmergencyPause\EmergencyPauseStaffView;
 
 /**
- * Separate audited control: ordinary feature-flag saves never write its state.
+ * The Settings page's checkout control section.
  *
- * With the decision 4 pause screen (behind `enable_emergency_pause_control`), this section shows
- * that screen instead, and this class's own form is refused because the earlier writer is closed.
+ * - `enable_emergency_pause_control` on: the module passes the decision 4 pause screen, this
+ *   section is that screen, and a POST of the earlier form is refused with "Nothing changed".
+ * - Switch off (the default): the earlier audited form, as before, with one change found on
+ *   staging: it used to open with the opposite of the current state selected ("Pause" while
+ *   checkout was open), so one Save paused checkout. Both selects now open on the current state,
+ *   so a Save without a deliberate change changes nothing (the writer answers "already in that
+ *   state"). A pause recorded by the decision 4 control also shows its reason and end time.
+ * - `CETECH_DE_EMERGENCY_WRITER_DISABLED`: no form, the recorded state is preserved.
  */
 final class EmergencyControlSettings {
 
 	public const ACTION = 'cetech_de_change_checkout_control';
 	private const DRAFT_SCOPE = 'cetech-checkout-control';
 
+	/**
+	 * @param bool $writer_enabled False when `CETECH_DE_EMERGENCY_WRITER_DISABLED` closes every writer.
+	 */
 	public function __construct(
 		private readonly EmergencyControlService $service,
 		private readonly AdminActionHandler $actions,
 		private readonly bool $writer_enabled = true,
-		private readonly ?EmergencyPauseControlScreen $pause_screen = null
+		private readonly ?EmergencyPauseControlScreen $pause_screen = null,
+		private readonly ?EmergencyPauseStaffView $view = null
 	) {}
 
 	public function handle_actions(): void {
@@ -67,7 +80,11 @@ final class EmergencyControlSettings {
 				$this->actions->notices()->flash_error( __( 'These controls were not changed. Reload the current state before submitting again.', 'cetech-woocommerce-delivery-engine' ) );
 			}
 		} catch ( \InvalidArgumentException ) {
-			$this->actions->notices()->flash_error( __( 'The checkout-control form is invalid. Reload the current state and try again.', 'cetech-woocommerce-delivery-engine' ) );
+			// The selects open on the current state, so a change needs both a new state and a
+			// matching reason; name that rule rather than calling the form invalid.
+			$this->actions->notices()->flash_error( self::state_reason_mismatch( $_POST )
+				? __( 'Choose a pause reason to pause checkouts, or "Resume after verification" to enable them. Nothing changed.', 'cetech-woocommerce-delivery-engine' )
+				: __( 'The checkout-control form is invalid. Reload the current state and try again.', 'cetech-woocommerce-delivery-engine' ) );
 		} catch ( \Throwable ) {
 			$this->actions->notices()->flash_error( __( 'Checkout controls could not be confirmed. Reload the current state before trying again.', 'cetech-woocommerce-delivery-engine' ) );
 		}
@@ -91,36 +108,15 @@ final class EmergencyControlSettings {
 			__( 'Pause new delivery and pickup checkouts and payments on unpaid managed orders. Existing paid orders and shipment work continue.', 'cetech-woocommerce-delivery-engine' ) );
 		echo '<p role="status">' . esc_html( $view['message'] ) . '</p>';
 		echo '<p class="description">' . esc_html__( 'This control applies to the whole store across Classic checkout, Blocks and Store API. It does not change your saved delivery settings.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
-		if ( ! $this->writer_enabled || ! $view['ready'] || null === $raw?->state ) {
+		$state = $view['ready'] ? $raw?->state : null;
+		if ( null !== $state && ! $state->enabled() && EmergencyPauseRecord::is_current_format( $state->original_bytes() ) ) {
+			$this->render_paused_details( EmergencyPauseRecord::from_control_state( $state ) );
+		}
+		if ( ! $this->writer_enabled || null === $state ) {
 			echo '<p>' . esc_html__( 'Controls are unavailable. The recorded state is preserved.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
-			AdminPageLayout::close_section();
-			return;
+		} else {
+			$this->render_form( $state );
 		}
-		$draft = $this->actions->notices()->consume_form_draft( self::DRAFT_SCOPE ) ?? [];
-		$state = $raw->state;
-		$input = [ 'opened_row_id' => $state->row_id, 'opened_revision' => $state->revision, 'opened_bytes' => $state->original_bytes(),
-			'desired_state' => 'checkout_suspended' === $state->state ? 'enabled' : 'checkout_suspended',
-			'reason_code' => 'checkout_suspended' === $state->state ? 'resume_verified' : 'operator_pause',
-			'request_token' => RequestContext::create()->request_id ];
-		if ( isset( $draft['request_token'] ) ) { $input = $draft; }
-		else { foreach ( [ 'desired_state', 'reason_code' ] as $key ) { if ( isset( $draft[$key] ) ) { $input[$key] = $draft[$key]; } } }
-		AdminPageAccess::require_capability( 'manage_delivery_settings' );
-		echo '<form id="cetech-de-emergency-control" method="post" action="">';
-		AdminFormHelper::nonce_field( self::ACTION );
-		echo '<input type="hidden" name="cetech_de_action" value="' . esc_attr( self::ACTION ) . '" />';
-		foreach ( [ 'opened_row_id', 'opened_revision', 'request_token' ] as $key ) {
-			echo '<input type="hidden" name="' . esc_attr( $key ) . '" value="' . esc_attr( (string) $input[$key] ) . '" />';
-		}
-		echo '<input type="hidden" name="opened_bytes" value="' . esc_attr( base64_encode( $input['opened_bytes'] ) ) . '" />';
-		echo '<p><label for="cetech-de-emergency-state">' . esc_html__( 'Requested state', 'cetech-woocommerce-delivery-engine' ) . '</label> <select id="cetech-de-emergency-state" name="desired_state">';
-		foreach ( [ 'enabled' => 'Enable checkouts', 'checkout_suspended' => 'Pause checkouts and unpaid delivery-order payments' ] as $value => $label ) {
-			echo '<option value="' . esc_attr( $value ) . '"' . selected( $input['desired_state'], $value, false ) . '>' . esc_html( __( $label, 'cetech-woocommerce-delivery-engine' ) ) . '</option>';
-		}
-		echo '</select></p><p><label for="cetech-de-emergency-reason">' . esc_html__( 'Reason', 'cetech-woocommerce-delivery-engine' ) . '</label> <select id="cetech-de-emergency-reason" name="reason_code">';
-		foreach ( [ 'operator_pause' => 'Operator pause', 'incident_pause' => 'Incident pause', 'maintenance_pause' => 'Maintenance pause', 'resume_verified' => 'Resume after verification' ] as $value => $label ) {
-			echo '<option value="' . esc_attr( $value ) . '"' . selected( $input['reason_code'], $value, false ) . '>' . esc_html( __( $label, 'cetech-woocommerce-delivery-engine' ) ) . '</option>';
-		}
-		echo '</select></p><p><button type="submit" class="button button-primary">' . esc_html__( 'Save checkout control', 'cetech-woocommerce-delivery-engine' ) . '</button></p></form>';
 		AdminPageLayout::close_section();
 	}
 
@@ -145,6 +141,66 @@ final class EmergencyControlSettings {
 			|| ( 'enabled' === $input['desired_state'] ) !== ( 'resume_verified' === $input['reason_code'] ) ) { throw new \InvalidArgumentException( 'Invalid control form.' ); }
 		$input['opened_bytes'] = $bytes;
 		return $input;
+	}
+
+	/** True when the state and reason are each known but do not belong together. */
+	private static function state_reason_mismatch( array $post ): bool {
+		$state  = $post['desired_state'] ?? null;
+		$reason = $post['reason_code'] ?? null;
+
+		return is_string( $state ) && is_string( $reason ) && in_array( $state, EmergencyControlState::STATES, true ) && in_array( $reason, EmergencyControlState::REASONS, true )
+			&& ( 'enabled' === $state ) !== ( 'resume_verified' === $reason );
+	}
+
+	/** The earlier audited form. Both selects open on the current state, never on a change. */
+	private function render_form( EmergencyControlState $state ): void {
+		$draft = $this->actions->notices()->consume_form_draft( self::DRAFT_SCOPE ) ?? [];
+		$input = [ 'opened_row_id' => $state->row_id, 'opened_revision' => $state->revision, 'opened_bytes' => $state->original_bytes(),
+			'desired_state' => $state->state,
+			'reason_code' => self::current_reason( $state ),
+			'request_token' => RequestContext::create()->request_id ];
+		if ( isset( $draft['request_token'] ) ) { $input = $draft; }
+		else { foreach ( [ 'desired_state', 'reason_code' ] as $key ) { if ( isset( $draft[$key] ) ) { $input[$key] = $draft[$key]; } } }
+		AdminPageAccess::require_capability( 'manage_delivery_settings' );
+		echo '<form id="cetech-de-emergency-control" method="post" action="">';
+		AdminFormHelper::nonce_field( self::ACTION );
+		echo '<input type="hidden" name="cetech_de_action" value="' . esc_attr( self::ACTION ) . '" />';
+		foreach ( [ 'opened_row_id', 'opened_revision', 'request_token' ] as $key ) {
+			echo '<input type="hidden" name="' . esc_attr( $key ) . '" value="' . esc_attr( (string) $input[$key] ) . '" />';
+		}
+		echo '<input type="hidden" name="opened_bytes" value="' . esc_attr( base64_encode( $input['opened_bytes'] ) ) . '" />';
+		echo '<p><label for="cetech-de-emergency-state">' . esc_html__( 'Requested state', 'cetech-woocommerce-delivery-engine' ) . '</label> <select id="cetech-de-emergency-state" name="desired_state">';
+		foreach ( [ 'enabled' => __( 'Enable checkouts', 'cetech-woocommerce-delivery-engine' ), 'checkout_suspended' => __( 'Pause checkouts and unpaid delivery-order payments', 'cetech-woocommerce-delivery-engine' ) ] as $value => $label ) {
+			echo '<option value="' . esc_attr( $value ) . '"' . selected( $input['desired_state'], $value, false ) . '>' . esc_html( $label ) . '</option>';
+		}
+		echo '</select></p><p><label for="cetech-de-emergency-reason">' . esc_html__( 'Reason', 'cetech-woocommerce-delivery-engine' ) . '</label> <select id="cetech-de-emergency-reason" name="reason_code">';
+		foreach ( [ 'operator_pause' => __( 'Operator pause', 'cetech-woocommerce-delivery-engine' ), 'incident_pause' => __( 'Incident pause', 'cetech-woocommerce-delivery-engine' ), 'maintenance_pause' => __( 'Maintenance pause', 'cetech-woocommerce-delivery-engine' ), 'resume_verified' => __( 'Resume after verification', 'cetech-woocommerce-delivery-engine' ) ] as $value => $label ) {
+			echo '<option value="' . esc_attr( $value ) . '"' . selected( $input['reason_code'], $value, false ) . '>' . esc_html( $label ) . '</option>';
+		}
+		echo '</select></p><p><button type="submit" class="button button-primary">' . esc_html__( 'Save checkout control', 'cetech-woocommerce-delivery-engine' ) . '</button></p></form>';
+	}
+
+	/** The reason select's opening value: the recorded reason when it fits the current state. */
+	private static function current_reason( EmergencyControlState $state ): string {
+		if ( $state->enabled() ) {
+			return 'resume_verified';
+		}
+
+		return in_array( $state->reason_code, EmergencyControlState::REASONS, true ) && 'resume_verified' !== $state->reason_code ? $state->reason_code : 'operator_pause';
+	}
+
+	/** Reason and end time of a decision 4 pause, read-only, in words. */
+	private function render_paused_details( EmergencyPauseRecord $record ): void {
+		$view = $this->view ?? new EmergencyPauseStaffView();
+		echo '<ul class="cetech-de-emergency-control-state">';
+		/* translators: %s: the reason staff gave for the pause. */
+		echo '<li>' . esc_html( sprintf( __( 'Reason: %s', 'cetech-woocommerce-delivery-engine' ), $view->reason( $record ) ) ) . '</li>';
+		echo '<li>' . esc_html( $view->paused_since_sentence( $record ) ) . '</li>';
+		if ( null !== $record->ends_at ) {
+			/* translators: %s: date and time in the site time zone. */
+			echo '<li>' . esc_html( sprintf( __( 'End time: %s.', 'cetech-woocommerce-delivery-engine' ), $view->time( $record->ends_at ) ) ) . '</li>';
+		}
+		echo '</ul>';
 	}
 
 	private function site(): int { return function_exists( 'get_current_blog_id' ) ? get_current_blog_id() : 1; }
