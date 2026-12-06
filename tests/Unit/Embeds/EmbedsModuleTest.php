@@ -73,7 +73,7 @@ final class EmbedsModuleTest extends TestCase {
 		self::assertSame( [], $GLOBALS['cetech_de_test_enqueued_scripts'] );
 		$renderer = $container->get( ProductDeliverySelectorRenderer::class );
 		self::assertNull( self::renderer_property( $renderer, 'placement_guard' ) );
-		self::assertNull( self::renderer_property( $renderer, 'default_location' ) );
+		self::assertFalse( self::renderer_property( $renderer, 'location_withheld' ) );
 	}
 
 	public function test_switch_on_wires_blocks_endpoints_and_the_product_page_guard(): void {
@@ -84,14 +84,14 @@ final class EmbedsModuleTest extends TestCase {
 		( new EmbedsModule() )->boot( $container );
 
 		$hooks = array_keys( $GLOBALS['cetech_de_test_actions'] );
-		foreach ( [ 'init', 'wp_ajax_' . EmbedNames::OPTIONS_ACTION, 'wp_ajax_nopriv_' . EmbedNames::OPTIONS_ACTION, 'wp_ajax_' . EmbedNames::DESTINATION_ACTION, 'wp_ajax_nopriv_' . EmbedNames::DESTINATION_ACTION ] as $hook ) {
+		foreach ( [ 'init', 'wp_ajax_' . EmbedNames::OPTIONS_ACTION, 'wp_ajax_nopriv_' . EmbedNames::OPTIONS_ACTION, 'wp_ajax_' . EmbedNames::DESTINATION_ACTION, 'wp_ajax_nopriv_' . EmbedNames::DESTINATION_ACTION, 'wp_ajax_' . EmbedNames::CONTEXT_ACTION, 'wp_ajax_nopriv_' . EmbedNames::CONTEXT_ACTION ] as $hook ) {
 			self::assertContains( $hook, $hooks );
 		}
 		$summary = array_map( static fn ( array $listener ): int => $listener['priority'], $GLOBALS['cetech_de_test_actions']['woocommerce_single_product_summary'] ?? [] );
 		self::assertSame( [ EmbedNames::STRUCTURED_DATA_PRIORITY - 1, EmbedNames::STRUCTURED_DATA_PRIORITY + 1 ], $summary, 'shortcodes are suspended around the structured data' );
 		$renderer = $container->get( ProductDeliverySelectorRenderer::class );
 		self::assertInstanceOf( \Closure::class, self::renderer_property( $renderer, 'placement_guard' ) );
-		self::assertInstanceOf( \Closure::class, self::renderer_property( $renderer, 'default_location' ) );
+		self::assertFalse( self::renderer_property( $renderer, 'location_withheld' ), 'the product-page hooks keep their M2 rendering' );
 	}
 
 	public function test_blocks_directory_points_at_the_shipped_assets(): void {

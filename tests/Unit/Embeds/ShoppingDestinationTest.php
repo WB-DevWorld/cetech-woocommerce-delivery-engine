@@ -175,6 +175,59 @@ final class ShoppingDestinationTest extends TestCase {
 		self::assertArrayHasKey( 'wp_ajax_nopriv_' . EmbedNames::DESTINATION_ACTION, $GLOBALS['cetech_de_test_actions'] );
 	}
 
+	/** Gate A 2.12: the page HTML never carries the destination; the script reads it here. */
+	public function test_read_returns_the_destination_and_the_start_location_and_writes_nothing(): void {
+		$session = $this->kit->session();
+		$read    = [ 'nonce' => 'test-nonce-' . EmbedNames::CONTEXT_ACTION ];
+
+		$session->has_session = false;
+		$empty                = $this->endpoint()->read( $read );
+		self::assertTrue( $empty['ok'] );
+		self::assertSame( [ 'destination' => null, 'location' => null ], $empty['data'] );
+		self::assertSame( 0, $session->cookies_set, 'a read never starts a session' );
+
+		$accra = $this->kit->destination_store()->save( $this->kit->fx->matching_accra() );
+		self::assertNotNull( $accra );
+		$session->writes = [];
+		$cart_before     = $this->kit->cart()->cart_contents;
+
+		$result = $this->endpoint()->read( $read );
+		self::assertTrue( $result['ok'] );
+		self::assertSame( 'Accra', $result['data']['destination']['label'] );
+		self::assertSame( EmbedLocationPolicy::to_storage( $accra ), $result['data']['destination']['location'] );
+		self::assertSame( [ 'country', 'state', 'city', 'postcode', 'canonical_location_key' ], array_keys( $result['data']['location'] ), 'matching-level geography only' );
+		self::assertSame( 'Accra', $result['data']['location']['city'], 'with no browsing location, new choices start from the destination' );
+
+		$tema = $this->kit->fx->matching_tema();
+		( new CustomerBrowsingLocationStore() )->save( $tema );
+		$session->writes = [];
+		$result          = $this->endpoint()->read( $read );
+		self::assertSame( 'Accra', $result['data']['destination']['label'] );
+		self::assertSame( $tema->city, $result['data']['location']['city'], 'the shopper\'s own browsing location wins for new choices' );
+
+		self::assertSame( [], $session->writes, 'a read writes nothing' );
+		self::assertSame( $cart_before, $this->kit->cart()->cart_contents );
+		self::assertSame( [], $this->kit->cart()->calls, 'the cart is never called' );
+	}
+
+	public function test_read_refuses_a_bad_nonce_and_the_switch_off(): void {
+		$this->kit->destination_store()->save( $this->kit->fx->matching_accra() );
+
+		foreach ( [ [], [ 'nonce' => 'wrong' ], [ 'nonce' => 'test-nonce-' . EmbedNames::DESTINATION_ACTION ] ] as $request ) {
+			$result = $this->endpoint()->read( $request );
+			self::assertFalse( $result['ok'] );
+			self::assertArrayNotHasKey( 'destination', $result['data'] );
+		}
+		self::assertFalse( $this->endpoint( false )->read( [ 'nonce' => 'test-nonce-' . EmbedNames::CONTEXT_ACTION ] )['ok'] );
+	}
+
+	public function test_registers_the_read_for_logged_in_and_guest_shoppers(): void {
+		$this->endpoint()->register();
+
+		self::assertArrayHasKey( 'wp_ajax_' . EmbedNames::CONTEXT_ACTION, $GLOBALS['cetech_de_test_actions'] );
+		self::assertArrayHasKey( 'wp_ajax_nopriv_' . EmbedNames::CONTEXT_ACTION, $GLOBALS['cetech_de_test_actions'] );
+	}
+
 	private function endpoint( bool $enabled = true ): ShoppingDestinationEndpoint {
 		$policy = new EmbedLocationPolicy( $this->kit->fx->resolver );
 

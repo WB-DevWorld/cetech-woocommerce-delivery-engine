@@ -51,6 +51,12 @@ final class EmbedNames {
 	public const DESTINATION_ACTION = 'cetech_de_shopping_destination_save';
 
 	/**
+	 * AJAX: read the shopper's destination and browsing location, so page HTML (which a page cache
+	 * may store) never carries them (Gate A 2.12). admin-ajax responses are never page-cached.
+	 */
+	public const CONTEXT_ACTION = 'cetech_de_shopping_context';
+
+	/**
 	 * WooCommerce session key for a guest's shopping destination. A central data-lifecycle
 	 * registration (DataLifecycleManifest::WOO_SESSION_KEYS) belongs to the lead.
 	 */

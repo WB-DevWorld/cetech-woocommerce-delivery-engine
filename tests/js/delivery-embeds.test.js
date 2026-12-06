@@ -437,3 +437,164 @@ describe('shopping destination (DE-CTX-007, advisory)', () => {
 		delete window.CetechDeCartContextEditor;
 	});
 });
+
+describe('Gate A 2.12: the shopper context is read in the browser, not printed in page HTML', () => {
+	const accra = { country: 'GH', state: 'AA', city: 'Accra', postcode: '', canonical_location_key: 'gh-accra' };
+
+	function contextFetch(calls, context) {
+		return async (_url, init) => {
+			const body = new URLSearchParams(String(init.body || ''));
+			calls.push(body);
+			if (body.get('action') === 'cetech_de_shopping_context') {
+				if (context instanceof Error) {
+					throw context;
+				}
+				return { json: async () => context };
+			}
+			const items = {};
+			JSON.parse(body.get('items') || '[]').forEach((item) => {
+				items[`${item.product_id}:${item.variation_id}:${item.quantity}`] = okPayload(item.product_id);
+			});
+			return { json: async () => ({ success: true, data: { items } }) };
+		};
+	}
+
+	const byAction = (calls, action) => calls.filter((c) => c.get('action') === action);
+
+	function hookSelector(country) {
+		return `
+			<form class="cart" method="post">
+				<input class="qty" name="quantity" value="1" />
+				<fieldset class="cetech-de-product-delivery-selector" data-cetech-de-selector="1" data-product-id="101" data-cetech-de-active-choice="delivery">
+					<div data-cetech-de-location-panel="1">${locationFields()}</div>
+					<div data-cetech-de-status></div>
+					<div data-cetech-de-options></div>
+				</fieldset>
+				<button type="submit" name="add-to-cart" value="101">Add to cart</button>
+			</form>`.replace('<option value="GH">', country ? '<option value="GH" selected>' : '<option value="GH">');
+	}
+
+	beforeEach(() => {
+		window.cetechDeEmbeds.contextAction = 'cetech_de_shopping_context';
+		window.cetechDeEmbeds.contextNonce = 'n-context';
+	});
+
+	it('reads once per page, shows the saved destination and seeds the components with no location', async () => {
+		document.body.innerHTML = destinationBlock() + destinationBlock() + cartForm() + embeddedSelector() + infoBlock();
+		const calls = [];
+		window.fetch = contextFetch(calls, { success: true, data: { destination: { label: 'Accra', location: accra }, location: accra } });
+		loadEmbeds();
+		loadSelector();
+		await tick();
+		await tick();
+		await tick();
+
+		const reads = byAction(calls, 'cetech_de_shopping_context');
+		expect(reads).toHaveLength(1);
+		expect(reads[0].get('nonce')).toBe('n-context');
+		document.querySelectorAll('[data-cetech-de-destination]').forEach((root) => {
+			expect(root.querySelector('[data-cetech-de-destination-value]').textContent).toBe('Accra');
+			expect(root.getAttribute('data-cetech-de-destination-set')).toBe('1');
+			expect(root.querySelector('[name="cetech_de_destination_country"]').value).toBe('GH');
+			expect(root.querySelector('[name="cetech_de_destination_state"]').value).toBe('AA');
+			expect(root.querySelector('[name="cetech_de_destination_city"]').value).toBe('Accra');
+			expect(root.querySelector('[name="cetech_de_destination_location_key"]').value).toBe('gh-accra');
+		});
+
+		const selector = document.querySelector('[data-cetech-de-selector]');
+		expect(selector.querySelector('[name="cetech_de_matching_city"]').value).toBe('Accra');
+		expect(selector.querySelector('[name="cetech_de_matching_location_key"]').value).toBe('gh-accra');
+		const options = byAction(calls, 'cetech_de_embed_delivery_options');
+		expect(options).toHaveLength(1);
+		expect(options[0].get('city')).toBe('Accra');
+		const info = document.querySelector('[data-cetech-de-info]');
+		expect(info.querySelector('[data-cetech-de-info-heading]').textContent).toBe('Delivery to Accra');
+		expect(info.textContent).toContain('Delivery fee: ₵50.00');
+	});
+
+	it('keeps the product page\'s own browsing location and still refreshes the information', async () => {
+		document.body.innerHTML = destinationBlock() + hookSelector(true) + infoBlock();
+		const tema = { country: 'GH', state: 'AA', city: 'Tema', postcode: '', canonical_location_key: 'gh-tema' };
+		const calls = [];
+		window.fetch = contextFetch(calls, { success: true, data: { destination: { label: 'Accra', location: accra }, location: tema } });
+		const selector = document.querySelector('[data-cetech-de-selector]');
+		selector.querySelector('[name="cetech_de_matching_city"]').value = 'Tema';
+		loadEmbeds();
+		loadSelector();
+		await tick();
+		await tick();
+		await tick();
+
+		expect(selector.querySelector('[name="cetech_de_matching_city"]').value).toBe('Tema');
+		const options = byAction(calls, 'cetech_de_embed_delivery_options');
+		expect(options).toHaveLength(1);
+		expect(options[0].get('city')).toBe('Tema');
+		expect(document.querySelector('[data-cetech-de-destination-value]').textContent).toBe('Accra');
+	});
+
+	it('with nothing saved, or a failed read, the page stays as the server printed it', async () => {
+		for (const context of [{ success: true, data: { destination: null, location: null } }, { success: false, data: { message: '' } }, new Error('offline')]) {
+			document.body.innerHTML = destinationBlock() + cartForm() + embeddedSelector() + infoBlock();
+			const before = document.body.innerHTML;
+			const calls = [];
+			window.fetch = contextFetch(calls, context);
+			loadEmbeds();
+			loadSelector();
+			await tick();
+			await tick();
+
+			expect(byAction(calls, 'cetech_de_shopping_context')).toHaveLength(1);
+			expect(byAction(calls, 'cetech_de_embed_delivery_options')).toHaveLength(0);
+			expect(document.querySelector('[data-cetech-de-destination-value]').textContent).toBe('Choose a location');
+			expect(document.querySelector('[data-cetech-de-destination]').getAttribute('data-cetech-de-destination-set')).toBe('0');
+			expect(document.querySelector('[data-cetech-de-info-options]').textContent).toContain('Server rendered');
+			expect(before).toContain('Choose a location');
+		}
+	});
+
+	it('does not read on a page without an embed', async () => {
+		document.body.innerHTML = hookSelector(false);
+		const calls = [];
+		window.fetch = contextFetch(calls, { success: true, data: { destination: null, location: accra } });
+		loadEmbeds();
+		await tick();
+
+		expect(calls).toHaveLength(0);
+	});
+
+	it('leaves a destination panel the shopper already opened, and shows the label only', () => {
+		document.body.innerHTML = destinationBlock();
+		const api = loadEmbeds();
+		const root = document.querySelector('[data-cetech-de-destination]');
+		root.querySelector('[data-cetech-de-destination-panel]').hidden = false;
+		root.querySelector('[name="cetech_de_destination_city"]').value = 'Tema';
+
+		expect(api.showDestination(root, { label: 'Accra', location: accra })).toBe(true);
+		expect(root.querySelector('[data-cetech-de-destination-value]').textContent).toBe('Accra');
+		expect(root.querySelector('[name="cetech_de_destination_city"]').value).toBe('Tema');
+	});
+
+	it('never sets a place key for a region the picker cannot show', () => {
+		document.body.innerHTML = destinationBlock();
+		const api = loadEmbeds();
+		const root = document.querySelector('[data-cetech-de-destination]');
+
+		api.showDestination(root, { label: 'Kumasi', location: { country: 'GH', state: 'AH', city: 'Kumasi', canonical_location_key: 'gh-kumasi' } });
+
+		expect(root.querySelector('[name="cetech_de_destination_country"]').value).toBe('GH');
+		expect(root.querySelector('[name="cetech_de_destination_state"]').value).toBe('');
+		expect(root.querySelector('[name="cetech_de_destination_location_key"]').value).toBe('');
+		expect(root.querySelector('[data-cetech-de-destination-value]').textContent).toBe('Kumasi');
+	});
+
+	it('the label is text, never markup', () => {
+		document.body.innerHTML = destinationBlock();
+		const api = loadEmbeds();
+		const root = document.querySelector('[data-cetech-de-destination]');
+
+		api.showDestination(root, { label: '<img src=x onerror="window.__pwned=1">', location: {} });
+
+		expect(root.querySelector('img')).toBeNull();
+		expect(window.__pwned).toBeUndefined();
+	});
+});

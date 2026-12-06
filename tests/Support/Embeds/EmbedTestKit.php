@@ -29,9 +29,6 @@ final class EmbedTestKit {
 
 	public ShopperLocationPrecisionFixture $fx;
 
-	/** @var list<string> */
-	public array $personal = [];
-
 	private static ?int $saved_init = null;
 
 	public function __construct() {
@@ -145,15 +142,11 @@ final class EmbedTestKit {
 		return new ShoppingDestinationStore( new EmbedLocationPolicy( $this->fx->resolver ) );
 	}
 
-	public function service( ?ProductDeliverySelectorRenderer $renderer = null, ?ShoppingDestinationStore $destination = null ): DeliveryComponentService {
+	public function service( ?ProductDeliverySelectorRenderer $renderer = null ): DeliveryComponentService {
 		return new DeliveryComponentService(
 			new FeatureFlags(),
 			new Requirements(),
-			$renderer ?? $this->renderer(),
-			$destination ?? $this->destination_store(),
-			function (): void {
-				$this->personal[] = 'personal';
-			}
+			$renderer ?? $this->renderer()
 		);
 	}
 

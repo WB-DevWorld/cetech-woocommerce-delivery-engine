@@ -52,8 +52,7 @@ final class EmbedsModule implements PluginModule {
 			static fn ( ServiceContainer $c ): DeliveryComponentService => new DeliveryComponentService(
 				$c->get( FeatureFlags::class ),
 				$c->get( Requirements::class ),
-				$c->get( ProductDeliverySelectorRenderer::class ),
-				$c->get( ShoppingDestinationStore::class )
+				$c->get( ProductDeliverySelectorRenderer::class )
 			)
 		);
 		$container->singleton(

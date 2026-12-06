@@ -40,7 +40,6 @@ final class DeliveryComponentServiceTest extends TestCase {
 			self::assertSame( '', $service->render( $component, DeliveryEmbedContext::for_current_product() ), $component );
 		}
 		self::assertSame( [], $GLOBALS['cetech_de_test_enqueued_scripts'] );
-		self::assertSame( [], $this->kit->personal );
 	}
 
 	public function test_embeds_need_the_product_selector_switch_too(): void {
@@ -70,7 +69,7 @@ final class DeliveryComponentServiceTest extends TestCase {
 		self::assertContains( EmbedNames::SCRIPT_HANDLE, $GLOBALS['cetech_de_test_enqueued_scripts'] );
 		self::assertContains( EmbedNames::STYLE_HANDLE, $GLOBALS['cetech_de_test_enqueued_styles'] );
 		self::assertContains( ProductDeliverySelectorRenderer::STYLE_HANDLE, $GLOBALS['cetech_de_test_enqueued_styles'] );
-		self::assertSame( [ 'personal' ], $this->kit->personal, 'a page showing the shopper\'s location is not cacheable' );
+		$this->assertNoShopperLocation( $html, 'the shopper remembered Accra; the embed may be page-cached' );
 	}
 
 	public function test_a_second_selector_for_the_same_product_shows_the_information_only(): void {
@@ -161,14 +160,14 @@ final class DeliveryComponentServiceTest extends TestCase {
 
 		self::assertStringContainsString( 'data-cetech-de-embed-mode="info"', $html );
 		self::assertStringContainsString( 'data-product-id="101"', $html );
-		self::assertStringContainsString( '>Delivery to Accra<', $html );
 		self::assertStringContainsString( 'Standard Delivery', $html );
-		self::assertStringContainsString( 'data-cetech-de-price="', $html );
-		self::assertMatchesRegularExpression( '/Delivery fee: [^<]*50\.00/', $html );
 		self::assertStringContainsString( 'Store Pickup — Accra showroom', $html );
 		self::assertStringContainsString( 'Independence Avenue', $html );
 		self::assertStringNotContainsString( '<input', $html );
 		self::assertStringNotContainsString( 'data-cetech-de-form-bridge', $html );
+		// Gate A 2.12: the remembered Accra and its fee arrive through the options AJAX, not the page HTML.
+		$this->assertNoShopperLocation( $html, 'information may be page-cached' );
+		self::assertMatchesRegularExpression( '/data-cetech-de-info-heading="1" hidden>/', $html );
 	}
 
 	public function test_information_without_a_location_shows_the_estimate_but_no_fee(): void {
@@ -182,7 +181,6 @@ final class DeliveryComponentServiceTest extends TestCase {
 		self::assertStringNotContainsString( 'Delivery fee', $html );
 		self::assertMatchesRegularExpression( '/data-cetech-de-info-heading="1" hidden>/', $html );
 		self::assertStringContainsString( '>Free<', $html, 'pickup is free unless the server prices it' );
-		self::assertSame( [], $this->kit->personal );
 	}
 
 	public function test_no_product_or_an_invalid_product_id_renders_nothing(): void {
@@ -242,44 +240,80 @@ final class DeliveryComponentServiceTest extends TestCase {
 		self::assertStringContainsString( 'id="cetech-de-destination-1-panel"', $first );
 		self::assertStringContainsString( 'id="cetech-de-destination-2-panel"', $second );
 		self::assertContains( \CetechDeliveryEngine\Presentation\Frontend\CartCustomerContextEditorRenderer::SCRIPT_HANDLE, $GLOBALS['cetech_de_test_enqueued_scripts'], 'reuses the cart editor place picker' );
-		self::assertSame( [], $this->kit->personal );
 	}
 
-	public function test_a_saved_destination_is_shown_escaped_and_marks_the_page_personal(): void {
+	/** Gate A 2.12: a saved destination is never printed; the script reads it and shows it. */
+	public function test_a_saved_destination_is_not_printed_so_the_page_may_be_cached(): void {
 		$this->kit->embeds_on();
-		$store = $this->kit->destination_store();
-		$store->save( $this->kit->fx->matching_accra() );
+		$blank = $this->kit->service()->render( EmbedNames::COMPONENT_DESTINATION, DeliveryEmbedContext::for_current_product() );
 
-		$html = $this->kit->service( null, $store )->render( EmbedNames::COMPONENT_DESTINATION, DeliveryEmbedContext::for_current_product() );
+		$this->kit->destination_store()->save( $this->kit->fx->matching_accra() );
+		$this->kit->remember_accra();
+		$html = $this->kit->service()->render( EmbedNames::COMPONENT_DESTINATION, DeliveryEmbedContext::for_current_product() );
 
-		self::assertStringContainsString( 'data-cetech-de-destination-value="1">Accra<', $html );
-		self::assertStringContainsString( 'data-cetech-de-destination-set="1"', $html );
-		self::assertSame( [ 'personal' ], $this->kit->personal );
-
-		$this->kit->session()->set( EmbedNames::DESTINATION_SESSION_KEY, [ 'country' => 'GH', 'city' => '<b onmouseover="x">Town</b>' ] );
-		$hostile = $this->kit->service( null, $this->kit->destination_store() )->render( EmbedNames::COMPONENT_DESTINATION, DeliveryEmbedContext::for_current_product() );
-		self::assertStringNotContainsString( '<b ', $hostile );
-		self::assertStringNotContainsString( 'onmouseover="x"', $hostile );
+		self::assertSame( $blank, $html, 'every visitor gets the same markup' );
+		self::assertStringContainsString( 'data-cetech-de-destination-value="1">Choose a location<', $html );
+		self::assertStringContainsString( 'data-cetech-de-destination-set="0"', $html );
+		$this->assertNoShopperLocation( $html, 'destination' );
+		self::assertStringNotContainsString( 'value="Accra"', $html );
 	}
 
-	public function test_the_shopping_destination_seeds_the_product_page_default(): void {
+	/** DE-CTX-007 + 2.12: the destination seeds new choices in the browser, not in the product page HTML. */
+	public function test_the_shopping_destination_is_not_printed_into_the_product_page(): void {
 		$this->kit->embeds_on();
 		$this->kit->on_product_page();
-		$store = $this->kit->destination_store();
-		$store->save( $this->kit->fx->matching_accra() );
+		$this->kit->destination_store()->save( $this->kit->fx->matching_accra() );
 
-		$plain = $this->kit->renderer();
-		self::assertNull( $plain->shopper_location(), 'no browsing location and no embeds registration' );
-
+		$plain    = $this->hook_output( $this->kit->renderer() );
 		$renderer = $this->kit->renderer();
-		$this->kit->service( $renderer, $store )->register();
-		self::assertSame( 'Accra', $renderer->shopper_location()?->city );
-		self::assertMatchesRegularExpression( '/name="cetech_de_matching_city"[^>]*value="Accra"/', $this->hook_output( $renderer ) );
+		$this->kit->service( $renderer )->register();
 
-		$this->kit->remember_accra();
+		self::assertNull( $renderer->shopper_location(), 'the destination is not a server-side default' );
+		self::assertSame( $plain, $this->hook_output( $renderer ) );
+		$this->assertNoShopperLocation( $plain, 'product page' );
+
 		$tema = $this->kit->fx->matching_tema();
 		( new \CetechDeliveryEngine\Application\CustomerContext\CustomerBrowsingLocationStore() )->save( $tema );
-		self::assertSame( $tema->city, $renderer->shopper_location()?->city, 'the shopper\'s own browsing location wins' );
+		self::assertSame( $tema->city, $renderer->shopper_location()?->city, 'the browsing location stays the M2 product-page default' );
+	}
+
+	public function test_no_component_marks_the_page_uncacheable(): void {
+		$root = dirname( __DIR__, 3 ) . '/src/';
+		$files = array_merge( glob( $root . 'Presentation/Embeds/*.php' ) ?: [], [ $root . 'Presentation/Frontend/ProductDeliverySelectorRenderer.php', $root . 'Bootstrap/Module/EmbedsModule.php' ] );
+		self::assertGreaterThan( 5, count( $files ) );
+		foreach ( $files as $file ) {
+			$source = (string) file_get_contents( $file );
+			foreach ( [ 'DONOTCACHEPAGE', 'nocache_headers', 'Cache-Control' ] as $needle ) {
+				self::assertStringNotContainsString( $needle, $source, basename( $file ) . ' must not use ' . $needle );
+			}
+		}
+	}
+
+	/** Every component, rendered for a shopper with a destination and a browsing location, prints neither. */
+	public function test_every_component_prints_the_same_markup_with_or_without_a_shopper_location(): void {
+		$render = function (): array {
+			$this->kit->embeds_on();
+			$this->kit->on_product_page();
+			$service = $this->kit->service();
+			$out     = [];
+			foreach ( [ EmbedNames::COMPONENT_SELECTOR, EmbedNames::COMPONENT_INFO, EmbedNames::COMPONENT_DESTINATION ] as $component ) {
+				$out[ $component ] = self::visible( $service, $component );
+			}
+			$out['elsewhere'] = $service->render( EmbedNames::COMPONENT_INFO, DeliveryEmbedContext::from_shortcode( [ 'product_id' => '101' ] ) );
+
+			return $out;
+		};
+
+		$anonymous = $render();
+		$this->kit->destination_store()->save( $this->kit->fx->matching_accra() );
+		$this->kit->remember_accra();
+		$personal = $render();
+
+		self::assertSame( $anonymous, $personal );
+		foreach ( $personal as $component => $html ) {
+			self::assertNotSame( '', $html, $component );
+			$this->assertNoShopperLocation( $html, $component );
+		}
 	}
 
 	public function test_content_scan_matches_only_selectors_for_this_product(): void {
@@ -446,5 +480,22 @@ final class DeliveryComponentServiceTest extends TestCase {
 		$renderer->render_form_controls();
 
 		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Nothing about the shopper's Accra or Tema in page HTML: no place key, no pre-filled City / Town,
+	 * no "Delivery to <place>" heading and no fee priced for the place. (The fixture pickup point is
+	 * called "Accra showroom"; that is the store's, not the shopper's.)
+	 */
+	private function assertNoShopperLocation( string $html, string $message ): void {
+		foreach ( [ $this->kit->fx->matching_accra(), $this->kit->fx->matching_tema() ] as $place ) {
+			if ( '' !== $place->canonical_location_key ) {
+				self::assertStringNotContainsString( $place->canonical_location_key, $html, $message . ': place key' );
+			}
+			self::assertDoesNotMatchRegularExpression( '/value="' . preg_quote( $place->city, '/' ) . '"/', $html, $message . ': pre-filled place' );
+			self::assertStringNotContainsString( '>Delivery to ' . $place->city . '<', $html, $message . ': heading' );
+		}
+		self::assertStringNotContainsString( 'Delivery fee', $html, $message . ': fee for the place' );
+		self::assertStringNotContainsString( 'data-cetech-de-destination-set="1"', $html, $message );
 	}
 }
