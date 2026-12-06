@@ -22,21 +22,24 @@ use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
  * - Every text is produced by PromiseDateRangeFormatter, so the wording is identical everywhere.
  * - No promise (null provider result, unknown fact, provider failure) means the caller keeps the
  *   M2 duration text exactly as it is today. Store Pickup keeps its M2 readiness text.
+ * - Product pages stay page-cacheable (Gate A follow-up 2.12): a product-page response that a page
+ *   cache may store (WP Rocket on staging) never carries a date. The promised window reaches the
+ *   product page only in the selector's AJAX option payloads (variation and matching-location
+ *   endpoints), which are never page-cached. Cart, checkout, thank-you, My Account and emails are
+ *   not page-cached and keep server rendering.
  */
 final class PromiseSurfaceTexts {
 
 	/** @var \Closure(): bool */
 	private \Closure $enabled;
 
-	/** @var \Closure(): void */
-	private \Closure $mark_uncacheable;
+	/** @var \Closure(): bool */
+	private \Closure $page_cacheable;
 
 	/** @var \Closure(): \DateTimeImmutable */
 	private \Closure $clock;
 
 	private ?\DateTimeImmutable $at = null;
-
-	private bool $marked_uncacheable = false;
 
 	/** @var array<string, PromiseDisplay|null> */
 	private array $promises = [];
@@ -49,7 +52,7 @@ final class PromiseSurfaceTexts {
 
 	/**
 	 * @param callable(): bool                      $enabled          The `enable_promised_dates` switch.
-	 * @param (callable(): void)|null               $mark_uncacheable Called when a date is placed in a page response (see PromisePageCacheGuard).
+	 * @param (callable(): bool)|null               $page_cacheable   True when the current response may be stored by a page cache (see PromisePageCacheGuard); null means never.
 	 * @param (callable(): \DateTimeImmutable)|null $clock            Only for tests; defaults to the current time.
 	 */
 	public function __construct(
@@ -58,11 +61,11 @@ final class PromiseSurfaceTexts {
 		private PromiseDateRangeFormatter $formatter,
 		private FrozenOrderPromiseReader $frozen_reader,
 		private PromiseDateRequestFactory $requests,
-		?callable $mark_uncacheable = null,
+		?callable $page_cacheable = null,
 		?callable $clock = null
 	) {
 		$this->enabled          = \Closure::fromCallable( $enabled );
-		$this->mark_uncacheable = null === $mark_uncacheable ? static function (): void {} : \Closure::fromCallable( $mark_uncacheable );
+		$this->page_cacheable   = null === $page_cacheable ? static fn (): bool => false : \Closure::fromCallable( $page_cacheable );
 		$this->clock            = null === $clock
 			? static fn (): \DateTimeImmutable => new \DateTimeImmutable( 'now', new \DateTimeZone( 'UTC' ) )
 			: \Closure::fromCallable( $clock );
@@ -77,11 +80,13 @@ final class PromiseSurfaceTexts {
 	}
 
 	/**
-	 * Product page: the Delivery card shows the promised window instead of the M2 duration when a
-	 * rule applies; otherwise the option is returned unchanged.
+	 * Product page: in the selector's AJAX option payloads the Delivery card shows the promised
+	 * window instead of the M2 duration when a rule applies. A response a page cache may store (the
+	 * product page HTML, an embed on any page) keeps the M2 text and asks nothing, so it stays
+	 * cacheable and never serves a stale date. Otherwise the option is returned unchanged.
 	 */
 	public function decorate_product_option( ProductDeliveryOption $option, ProductRuleResolutionResult $resolution ): ProductDeliveryOption {
-		if ( ! $option->is_available || ! $this->enabled() ) {
+		if ( ! $option->is_available || ! $this->enabled() || $this->page_cacheable() ) {
 			return $option;
 		}
 
@@ -90,8 +95,6 @@ final class PromiseSurfaceTexts {
 		if ( null === $text ) {
 			return $option;
 		}
-
-		$this->mark_page_uncacheable();
 
 		return $option->withPromiseEstimate( DeliveryEstimatePrecedence::with_promise( $text, $option->estimate_text ), true );
 	}
@@ -235,14 +238,14 @@ final class PromiseSurfaceTexts {
 		return $this->at;
 	}
 
-	private function mark_page_uncacheable(): void {
-		if ( $this->marked_uncacheable ) {
-			return;
-		}
-		$this->marked_uncacheable = true;
+	/**
+	 * A failing check counts as cacheable: when in doubt no date goes into the HTML.
+	 */
+	private function page_cacheable(): bool {
 		try {
-			( $this->mark_uncacheable )();
-		} catch ( \Throwable ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- a cache hint never breaks the page.
+			return false !== ( $this->page_cacheable )();
+		} catch ( \Throwable ) {
+			return true;
 		}
 	}
 }

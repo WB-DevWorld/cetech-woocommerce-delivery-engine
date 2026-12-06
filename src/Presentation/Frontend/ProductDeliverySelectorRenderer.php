@@ -41,12 +41,30 @@ use WC_Product;
  * M2 D2: the customer chooses Delivery or Store Pickup first (both always offered, an unconfigured one
  * disabled with a reason); the only valid choice is pre-selected; after a card is chosen the chooser
  * collapses to one compact line with a single "Change" control.
+ * M7 embeds (DE-EMBED-001): the same markup can be produced for an explicit product, and a display-only
+ * delivery information block reuses it. The embeds module (switch `enable_delivery_embeds`) may set a
+ * placement guard; without it, the product-page hooks behave as before. Embed markup carries no shopper
+ * location, so a page cache may store it; the embeds script fills the location in the browser.
+ * Gate A 2.12: with `enable_promised_dates` on, the script asks for the options once on load when the
+ * page already holds a country, so a simple product gets its promised window from the AJAX payload.
  */
 final class ProductDeliverySelectorRenderer {
 
 	public const STYLE_HANDLE = 'cetech-de-product-delivery-selector';
 
 	public const SCRIPT_HANDLE = 'cetech-de-product-delivery-selector';
+
+	/** @var (\Closure(WC_Product): bool)|null Returns false when an embed places this product's selector elsewhere. */
+	private ?\Closure $placement_guard = null;
+
+	/** True while embed markup renders: no shopper location goes into page HTML. */
+	private bool $location_withheld = false;
+
+	/** @var array<int, true> Products whose selector a product-page hook rendered on this request. */
+	private array $hook_rendered = [];
+
+	/** @var array<int, true> Products whose selector an embed claimed on this request. */
+	private array $embed_claimed = [];
 
 	public function __construct(
 		private FeatureFlags $feature_flags,
@@ -105,46 +123,131 @@ final class ProductDeliverySelectorRenderer {
 		$product    = $this->resolve_product();
 		$product_id = $product instanceof WC_Product ? (int) $product->get_id() : 0;
 
-		wp_localize_script(
-			self::SCRIPT_HANDLE,
-			'cetechDeMatchingLocation',
-			[
-				'ajaxUrl'   => function_exists( 'admin_url' ) ? admin_url( 'admin-ajax.php' ) : '',
-				'action'    => MatchingLocationOptionsEndpoint::ACTION,
-				'nonce'     => function_exists( 'wp_create_nonce' ) ? wp_create_nonce( MatchingLocationOptionsEndpoint::ACTION ) : '',
-				'productId' => $product_id,
-				'i18n'      => [
-					'needLocation' => CustomerStorefrontCopy::where_do_you_want_this_item(),
-					'needPrecision' => CustomerStorefrontCopy::select_city_town_for_exact_fee(),
-					'needPrecisionRegion' => CustomerStorefrontCopy::select_region_for_exact_fee(),
-					'unavailable' => __( 'Delivery is not available to this location.', 'cetech-woocommerce-delivery-engine' ),
-					'loading'     => __( 'Updating delivery options…', 'cetech-woocommerce-delivery-engine' ),
-					'error'       => __( 'Delivery options are temporarily unavailable. Please try again.', 'cetech-woocommerce-delivery-engine' ),
-					'delivery'    => CustomerStorefrontCopy::delivery(),
-					'storePickup' => CustomerStorefrontCopy::store_pickup(),
-					'estimated'   => __( 'Estimated delivery', 'cetech-woocommerce-delivery-engine' ),
-					'selectOption' => __( 'Please select a delivery option for this product.', 'cetech-woocommerce-delivery-engine' ),
-					'enterLocation' => __( 'Please enter a delivery location for this product.', 'cetech-woocommerce-delivery-engine' ),
-					'free'          => CustomerStorefrontCopy::free(),
-					'deliveryFee'   => CustomerStorefrontCopy::delivery_fee(),
-					'change'        => CustomerStorefrontCopy::change(),
-					'pickupAt'      => CustomerStorefrontCopy::pickup_at( '%s' ),
-					'pickupNotAvailable'   => CustomerStorefrontCopy::pickup_not_available(),
-					'deliveryNotAvailable' => CustomerStorefrontCopy::delivery_not_available(),
-				],
-				'postField' => CartDeliverySelectionCapture::POST_FIELD,
-				'contextField' => ClassicPdpContextPayload::POST_FIELD,
-				'storeNamespace' => \CetechDeliveryEngine\Integrations\Blocks\BlocksCheckoutAdapter::NAMESPACE,
-				'geography' => [
-					'childrenAction' => \CetechDeliveryEngine\Application\Geography\StorefrontGeographyEndpoint::CHILDREN_ACTION,
-					'searchAction'   => \CetechDeliveryEngine\Application\Geography\StorefrontGeographyEndpoint::SEARCH_ACTION,
-					'postcodeAction' => \CetechDeliveryEngine\Application\Geography\StorefrontGeographyEndpoint::POSTCODE_ACTION,
-					'childrenNonce'  => function_exists( 'wp_create_nonce' ) ? wp_create_nonce( \CetechDeliveryEngine\Application\Geography\StorefrontGeographyEndpoint::CHILDREN_ACTION ) : '',
-					'searchNonce'    => function_exists( 'wp_create_nonce' ) ? wp_create_nonce( \CetechDeliveryEngine\Application\Geography\StorefrontGeographyEndpoint::SEARCH_ACTION ) : '',
-					'postcodeNonce'  => function_exists( 'wp_create_nonce' ) ? wp_create_nonce( \CetechDeliveryEngine\Application\Geography\StorefrontGeographyEndpoint::POSTCODE_ACTION ) : '',
-				],
-			]
-		);
+		wp_localize_script( self::SCRIPT_HANDLE, 'cetechDeMatchingLocation', $this->matching_location_config( $product_id ) );
+	}
+
+	/**
+	 * The selector script's `cetechDeMatchingLocation` config.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function matching_location_config( int $product_id ): array {
+		return [
+			'ajaxUrl'   => function_exists( 'admin_url' ) ? admin_url( 'admin-ajax.php' ) : '',
+			'action'    => MatchingLocationOptionsEndpoint::ACTION,
+			'nonce'     => function_exists( 'wp_create_nonce' ) ? wp_create_nonce( MatchingLocationOptionsEndpoint::ACTION ) : '',
+			'productId' => $product_id,
+			'i18n'      => [
+				'needLocation' => CustomerStorefrontCopy::where_do_you_want_this_item(),
+				'needPrecision' => CustomerStorefrontCopy::select_city_town_for_exact_fee(),
+				'needPrecisionRegion' => CustomerStorefrontCopy::select_region_for_exact_fee(),
+				'unavailable' => __( 'Delivery is not available to this location.', 'cetech-woocommerce-delivery-engine' ),
+				'loading'     => __( 'Updating delivery options…', 'cetech-woocommerce-delivery-engine' ),
+				'error'       => __( 'Delivery options are temporarily unavailable. Please try again.', 'cetech-woocommerce-delivery-engine' ),
+				'delivery'    => CustomerStorefrontCopy::delivery(),
+				'storePickup' => CustomerStorefrontCopy::store_pickup(),
+				'estimated'   => __( 'Estimated delivery', 'cetech-woocommerce-delivery-engine' ),
+				'selectOption' => __( 'Please select a delivery option for this product.', 'cetech-woocommerce-delivery-engine' ),
+				'enterLocation' => __( 'Please enter a delivery location for this product.', 'cetech-woocommerce-delivery-engine' ),
+				'free'          => CustomerStorefrontCopy::free(),
+				'deliveryFee'   => CustomerStorefrontCopy::delivery_fee(),
+				'change'        => CustomerStorefrontCopy::change(),
+				'pickupAt'      => CustomerStorefrontCopy::pickup_at( '%s' ),
+				'pickupNotAvailable'   => CustomerStorefrontCopy::pickup_not_available(),
+				'deliveryNotAvailable' => CustomerStorefrontCopy::delivery_not_available(),
+			],
+			'postField' => CartDeliverySelectionCapture::POST_FIELD,
+			'contextField' => ClassicPdpContextPayload::POST_FIELD,
+			'storeNamespace' => \CetechDeliveryEngine\Integrations\Blocks\BlocksCheckoutAdapter::NAMESPACE,
+			'geography' => [
+				'childrenAction' => \CetechDeliveryEngine\Application\Geography\StorefrontGeographyEndpoint::CHILDREN_ACTION,
+				'searchAction'   => \CetechDeliveryEngine\Application\Geography\StorefrontGeographyEndpoint::SEARCH_ACTION,
+				'postcodeAction' => \CetechDeliveryEngine\Application\Geography\StorefrontGeographyEndpoint::POSTCODE_ACTION,
+				'childrenNonce'  => function_exists( 'wp_create_nonce' ) ? wp_create_nonce( \CetechDeliveryEngine\Application\Geography\StorefrontGeographyEndpoint::CHILDREN_ACTION ) : '',
+				'searchNonce'    => function_exists( 'wp_create_nonce' ) ? wp_create_nonce( \CetechDeliveryEngine\Application\Geography\StorefrontGeographyEndpoint::SEARCH_ACTION ) : '',
+				'postcodeNonce'  => function_exists( 'wp_create_nonce' ) ? wp_create_nonce( \CetechDeliveryEngine\Application\Geography\StorefrontGeographyEndpoint::POSTCODE_ACTION ) : '',
+			],
+		] + $this->promise_refresh_config();
+	}
+
+	/**
+	 * Gate A 2.12: product HTML keeps the M2 card (it may be page-cached), so with promised dates on
+	 * the selector asks once on load. With the switch off the key is absent: the config is unchanged.
+	 *
+	 * @return array<string, bool>
+	 */
+	private function promise_refresh_config(): array {
+		return $this->feature_flags->is_enabled( 'enable_promised_dates' ) ? [ 'refreshOnLoad' => true ] : [];
+	}
+
+	/**
+	 * Embeds only: lets the product-page hooks yield when an embed places this product's selector.
+	 *
+	 * @param callable(WC_Product): bool $guard
+	 */
+	public function set_placement_guard( callable $guard ): void {
+		$this->placement_guard = \Closure::fromCallable( $guard );
+	}
+
+	/** The shopper's browsing location (session), which the product-page hooks pre-fill as in M2. */
+	public function shopper_location(): ?MatchingLocation {
+		return $this->browsing_store instanceof CustomerBrowsingLocationStore ? $this->browsing_store->get() : null;
+	}
+
+	/** The location this render may print: none while embed markup renders. */
+	private function page_location(): ?MatchingLocation {
+		return $this->location_withheld ? null : $this->shopper_location();
+	}
+
+	/**
+	 * One interactive selector per product per page: the first placement wins. Returns true (and
+	 * records the claim) when an embed may render the selector for this product.
+	 */
+	public function claim_embed_selector( int $product_id ): bool {
+		if ( $product_id <= 0 || isset( $this->hook_rendered[ $product_id ] ) || isset( $this->embed_claimed[ $product_id ] ) ) {
+			return false;
+		}
+
+		$this->embed_claimed[ $product_id ] = true;
+
+		return true;
+	}
+
+	/**
+	 * The product-page selector markup for an explicit product (same server rendering as the hooks),
+	 * without the shopper's location: the markup may be page-cached, so the browser fills it in.
+	 *
+	 * @param bool $interactive          Radios that submit with the add-to-cart form (cart capture on).
+	 * @param bool $allow_variable_shell Variable products need the product page's variations form.
+	 */
+	public function product_markup_html( WC_Product $product, bool $interactive, bool $allow_variable_shell ): string {
+		return $this->without_shopper_location( fn () => $this->render_product_markup( $product, $interactive, $allow_variable_shell ) );
+	}
+
+	/**
+	 * Display-only delivery information for an explicit product: estimate and pickup locations,
+	 * with no shopper location in the markup. The embeds script asks the server for the fee
+	 * once it knows the shopper's location. No inputs.
+	 */
+	public function delivery_info_html( WC_Product $product ): string {
+		return $this->without_shopper_location( fn () => $this->render_info_markup( $product ) );
+	}
+
+	/**
+	 * @param \Closure(): void $render
+	 */
+	private function without_shopper_location( \Closure $render ): string {
+		$withheld                = $this->location_withheld;
+		$this->location_withheld = true;
+		ob_start();
+		try {
+			$render();
+		} finally {
+			$html                    = (string) ob_get_clean();
+			$this->location_withheld = $withheld;
+		}
+
+		return $html;
 	}
 
 	public function render_variable_notice(): void {
@@ -160,6 +263,10 @@ final class ProductDeliverySelectorRenderer {
 		$product = $this->resolve_product();
 
 		if ( null === $product || ! $product->is_type( 'variable' ) ) {
+			return;
+		}
+
+		if ( ! $this->hook_placement_allowed( $product ) ) {
 			return;
 		}
 
@@ -207,6 +314,24 @@ final class ProductDeliverySelectorRenderer {
 			return;
 		}
 
+		if ( ! $this->hook_placement_allowed( $product ) ) {
+			return;
+		}
+
+		$this->hook_rendered[ (int) $product->get_id() ] = true;
+		$this->render_product_markup( $product, $interactive, true );
+	}
+
+	/** Without the embeds guard the hooks render exactly as before. */
+	private function hook_placement_allowed( WC_Product $product ): bool {
+		if ( null === $this->placement_guard ) {
+			return true;
+		}
+
+		return ! isset( $this->embed_claimed[ (int) $product->get_id() ] ) && ( $this->placement_guard )( $product );
+	}
+
+	private function render_product_markup( WC_Product $product, bool $interactive, bool $allow_variable_shell ): void {
 		$variation_id = $product->is_type( 'variation' ) ? $product->get_id() : null;
 		$product_id = null !== $variation_id ? $product->get_parent_id() : $product->get_id();
 		$decision = $this->emergency_control?->product_decision( $product_id, $variation_id );
@@ -215,8 +340,8 @@ final class ProductDeliverySelectorRenderer {
 		}
 
 		if ( $product->is_type( 'variable' ) ) {
-			if ( $this->is_variable_ecr_enabled() ) {
-				$this->render_variable_shell();
+			if ( $this->is_variable_ecr_enabled() && $allow_variable_shell ) {
+				$this->render_variable_shell( $product );
 
 				return;
 			}
@@ -266,14 +391,14 @@ final class ProductDeliverySelectorRenderer {
 		}
 	}
 
-	private function render_variable_shell(): void {
-		$product = $this->resolve_product();
+	private function render_variable_shell( ?WC_Product $product = null ): void {
+		$product = $product ?? $this->resolve_product();
 		$product_id = $product instanceof WC_Product ? (int) $product->get_id() : 0;
 
 		echo '<div class="cetech-de-product-delivery-selector cetech-de-product-delivery-selector--variable" data-cetech-de-variable-selector="1" data-cetech-de-selector="1" data-product-id="' . esc_attr( (string) $product_id ) . '" data-cetech-de-has-delivery="0" data-cetech-de-has-pickup="0">';
 		echo '<fieldset class="cetech-de-delivery-selector__fieldset">';
 		echo '<legend class="cetech-de-delivery-selector__title">' . esc_html( CustomerStorefrontCopy::delivery_and_pickup() ) . '</legend>';
-		$browsing = $this->browsing_store instanceof CustomerBrowsingLocationStore ? $this->browsing_store->get() : null;
+		$browsing = $this->page_location();
 		$force_locality = false;
 		if ( $this->precision instanceof ShopperDeliveryLocationPrecision && $browsing instanceof MatchingLocation ) {
 			$precision = $this->precision->evaluate( $browsing );
@@ -345,7 +470,7 @@ final class ProductDeliverySelectorRenderer {
 			return;
 		}
 
-		$browsing  = $this->browsing_store instanceof CustomerBrowsingLocationStore ? $this->browsing_store->get() : null;
+		$browsing  = $this->page_location();
 		$requires  = $this->location_options instanceof LocationAwareDeliveryOptions
 			? $this->location_options->delivery_requires_matching_location( $available )
 			: false;
@@ -583,6 +708,114 @@ final class ProductDeliverySelectorRenderer {
 			echo '<span class="cetech-de-delivery-option__unavailable-reason">' . esc_html( $option->unavailable_reason ) . '</span>';
 		}
 
+		echo '</li>';
+	}
+
+	/**
+	 * Delivery information (embeds): the server's options for this product, priced for the shopper's
+	 * location where one is known. Nothing here is a control; nothing is calculated in the browser.
+	 */
+	private function render_info_markup( WC_Product $product ): void {
+		$variation_id = $product->is_type( 'variation' ) ? $product->get_id() : null;
+		$product_id   = null !== $variation_id ? $product->get_parent_id() : $product->get_id();
+		$decision     = $this->emergency_control?->product_decision( $product_id, $variation_id );
+		if ( null !== $decision && ! $decision->allowed ) {
+			$this->render_notice( EmergencyControlResponse::shopper_message( $decision ) );
+
+			return;
+		}
+
+		if ( $product->is_type( 'variable' ) ) {
+			$this->render_notice( __( 'Delivery options may update after selecting a product option.', 'cetech-woocommerce-delivery-engine' ) );
+
+			return;
+		}
+
+		if ( ! $product->is_type( 'simple' ) && ! $product->is_type( 'variation' ) ) {
+			return;
+		}
+
+		$target_type = null !== $variation_id ? ProductTargetType::Variation->value : ProductTargetType::Product->value;
+		$result      = $this->configuration_source->resolve( $target_type, (int) $product->get_id() )->result;
+		if ( ! $result->success ) {
+			return;
+		}
+
+		$available = array_values(
+			array_filter(
+				$this->options_builder->buildFromResolution( $result ),
+				static fn ( ProductDeliveryOption $option ): bool => $option->is_available
+			)
+		);
+		if ( [] === $available ) {
+			$this->render_notice( __( 'Delivery options are not available for this product.', 'cetech-woocommerce-delivery-engine' ) );
+
+			return;
+		}
+
+		$location = $this->page_location();
+		$shown    = $available;
+		$locality = '';
+		$status   = '';
+		if ( $this->location_options instanceof LocationAwareDeliveryOptions && $location instanceof MatchingLocation && $this->location_options->delivery_requires_matching_location( $available ) ) {
+			$currency  = function_exists( 'get_woocommerce_currency' ) ? (string) get_woocommerce_currency() : 'GHS';
+			$shown     = $this->location_options->filter( $available, $location, $currency, ProductPageQuoteContext::from_request( (int) $product->get_id(), 0, $this->current_quantity() ) );
+			$locality  = $location->publicLocalityLabel();
+			$precision = $this->precision instanceof ShopperDeliveryLocationPrecision ? $this->precision->evaluate( $location ) : null;
+			if ( $precision instanceof ShopperLocationPrecision && ! $precision->sufficient ) {
+				$status = $precision->public_message;
+			} elseif ( [] === ProductDeliveryOptionsBuilder::groupByChoice( CustomerVisibleDeliveryOptionGate::selectable_pdp_cards( $shown ) )[ FulfilmentChoice::Delivery->value ] ) {
+				$status = __( 'Delivery is not available to this location.', 'cetech-woocommerce-delivery-engine' );
+			}
+		}
+
+		$groups = ProductDeliveryOptionsBuilder::groupByChoice( CustomerVisibleDeliveryOptionGate::selectable_pdp_cards( $shown ) );
+
+		echo '<div class="cetech-de-product-delivery-selector cetech-de-product-delivery-info" data-cetech-de-info="1" data-product-id="' . esc_attr( (string) $product->get_id() ) . '">';
+		echo '<h3 class="cetech-de-delivery-selector__title">' . esc_html( CustomerStorefrontCopy::delivery_and_pickup() ) . '</h3>';
+		echo '<p class="cetech-de-delivery-option-group__heading" data-cetech-de-info-heading="1"' . ( '' === $locality ? ' hidden' : '' ) . '>' . esc_html( '' === $locality ? '' : CustomerStorefrontCopy::delivery_to( $locality ) ) . '</p>';
+		echo '<p class="cetech-de-delivery-selector__status" role="status" aria-live="polite" data-cetech-de-info-status="1">' . esc_html( $status ) . '</p>';
+		echo '<ul class="cetech-de-delivery-options" data-cetech-de-info-options="1">';
+		foreach ( $groups[ FulfilmentChoice::Delivery->value ] as $option ) {
+			$this->render_info_option( $option );
+		}
+		foreach ( $groups[ FulfilmentChoice::StorePickup->value ] as $option ) {
+			$this->render_info_option( $option );
+		}
+		echo '</ul>';
+		echo '</div>';
+	}
+
+	private function render_info_option( ProductDeliveryOption $option ): void {
+		$is_pickup = FulfilmentChoice::StorePickup->value === $option->fulfilment_choice;
+		if ( $is_pickup ) {
+			$place = trim( (string) ( $option->pickup_location_label ?? '' ) );
+			$place = '' !== $place ? $place : trim( (string) ( $option->delivery_offer_public_label ?? '' ) );
+			$label = CustomerStorefrontCopy::pickup_at( $place );
+		} else {
+			$label = trim( (string) ( $option->delivery_offer_public_label ?? '' ) );
+		}
+
+		if ( '' === $label ) {
+			return;
+		}
+
+		echo '<li class="cetech-de-delivery-option' . ( $is_pickup ? ' cetech-de-delivery-option--pickup' : '' ) . '" data-cetech-de-choice="' . esc_attr( sanitize_html_class( $option->fulfilment_choice ) ) . '">';
+		echo '<span class="cetech-de-delivery-option__body">';
+		echo '<span class="cetech-de-delivery-option__label">' . esc_html( $label ) . '</span>';
+		if ( $is_pickup && null !== $option->pickup_address && '' !== $option->pickup_address ) {
+			$address = PickupLocationAddressFormatter::format( $option->pickup_address );
+			if ( '' !== $address ) {
+				echo '<span class="cetech-de-delivery-option__meta">' . esc_html( $address ) . '</span>';
+			}
+		}
+		$this->render_estimate_line( $option );
+		if ( $is_pickup && '' === trim( (string) ( $option->price_text ?? '' ) ) ) {
+			echo '<span class="cetech-de-delivery-option__price">' . esc_html( CustomerStorefrontCopy::free() ) . '</span>';
+		} else {
+			$this->render_price( $option );
+		}
+		echo '</span>';
 		echo '</li>';
 	}
 

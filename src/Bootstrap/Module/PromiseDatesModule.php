@@ -55,7 +55,7 @@ final class PromiseDatesModule implements PluginModule {
 				$c->get( PromiseDateRangeFormatter::class ),
 				$c->get( FrozenOrderPromiseReader::class ),
 				$c->get( PromiseDateRequestFactory::class ),
-				[ PromisePageCacheGuard::class, 'mark' ]
+				[ PromisePageCacheGuard::class, 'may_be_page_cached' ]
 			)
 		);
 	}

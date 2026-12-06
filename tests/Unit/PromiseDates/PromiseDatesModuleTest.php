@@ -83,16 +83,34 @@ final class PromiseDatesModuleTest extends TestCase {
 		self::assertInstanceOf( PromiseDateRequestFactory::class, $container->get( PromiseDateRequestFactory::class ) );
 		$texts = $container->get( PromiseSurfaceTexts::class );
 		self::assertNull( $texts->text_for_cart_item( PromiseDatesTestKit::cart_item() ), 'The default provider has no rules, so the M2 text stays.' );
-		self::assertTrue( is_callable( [ PromisePageCacheGuard::class, 'mark' ] ) );
+		self::assertTrue( is_callable( [ PromisePageCacheGuard::class, 'may_be_page_cached' ] ) );
+		self::assertFalse( method_exists( PromisePageCacheGuard::class, 'mark' ), 'Nothing marks a page uncacheable any more.' );
 	}
 
-	public function test_page_cache_guard_leaves_ajax_and_rest_responses_alone(): void {
-		$GLOBALS['cetech_de_test_doing_ajax'] = true;
-		try {
-			self::assertSame( function_exists( 'wp_doing_ajax' ), PromisePageCacheGuard::is_uncached_request() );
-		} finally {
-			unset( $GLOBALS['cetech_de_test_doing_ajax'] );
+	public function test_the_wired_texts_withhold_product_dates_from_a_page_response_but_not_from_the_cart(): void {
+		$container = $this->container( true );
+		$provider  = new FakePromiseDateProvider( PromiseDatesTestKit::window() );
+		$container->singleton( \CetechDeliveryEngine\Application\PromiseDates\PromiseDateProvider::class, static fn (): FakePromiseDateProvider => $provider );
+		$texts  = $container->get( PromiseSurfaceTexts::class );
+		$option = PromiseDatesSurfaceHarness::delivery_card();
+		$rule   = new \CetechDeliveryEngine\Application\ProductRule\ResolvedProductDeliveryRule( 11, 'product', PromiseDatesTestKit::PRODUCT_ID, null, 1, 'in_warehouse', 'delivery', [ PromiseDatesTestKit::OFFER_ID ], 5, null, null, 1 );
+		$result = new \CetechDeliveryEngine\Application\ProductRule\ProductRuleResolutionResult( true, null, 'product', PromiseDatesTestKit::PRODUCT_ID, null, [], '', [], [ 'in_warehouse' => $rule ], [], [], [], null );
+
+		self::assertTrue( PromisePageCacheGuard::may_be_page_cached(), 'A unit test request is a normal page response.' );
+		self::assertSame( $option, $texts->decorate_product_option( $option, $result ), 'Product page HTML keeps the M2 card.' );
+		self::assertSame( [], $provider->calls, 'A cacheable product page asks nothing.' );
+		self::assertNotNull( $texts->text_for_cart_item( PromiseDatesTestKit::cart_item() ), 'The cart is not page-cached and keeps server rendering.' );
+	}
+
+	public function test_page_cache_guard_treats_ajax_rest_and_json_as_uncached_and_everything_else_as_cacheable(): void {
+		self::assertSame( ! PromisePageCacheGuard::is_uncached_request(), PromisePageCacheGuard::may_be_page_cached() );
+		self::assertFalse( PromisePageCacheGuard::is_uncached_request(), 'No AJAX, REST or JSON request in a unit test.' );
+
+		$source = (string) file_get_contents( dirname( __DIR__, 3 ) . '/src/Presentation/Frontend/PromiseDates/PromisePageCacheGuard.php' );
+		foreach ( [ "wp_doing_ajax()", "REST_REQUEST", "wp_is_json_request()" ] as $signal ) {
+			self::assertStringContainsString( $signal, $source );
 		}
+		self::assertStringNotContainsString( "define( 'DONOTCACHEPAGE'", $source );
 	}
 
 	private function container( bool $on ): ServiceContainer {
