@@ -4,16 +4,22 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Bootstrap\Module;
 
+use CetechDeliveryEngine\Application\Order\{PromiseOrderFreeze, PromiseOrderFreezeReader};
 use CetechDeliveryEngine\Application\PromiseDates\FrozenOrderPromiseReader;
 use CetechDeliveryEngine\Application\PromiseDates\NullFrozenOrderPromiseReader;
 use CetechDeliveryEngine\Application\PromiseDates\NullPromiseDateProvider;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateProvider;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateRangeFormatter;
+use CetechDeliveryEngine\Application\PromiseRules\FrozenShipmentEstimate;
 use CetechDeliveryEngine\Application\PromiseRules\PromiseRulesDateProvider;
+use CetechDeliveryEngine\Application\PromiseRules\PromiseSiteTimezone;
+use CetechDeliveryEngine\Application\ServicePromise\Configuration\PromiseConfigurationService;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Bootstrap\ServiceContainer;
 use CetechDeliveryEngine\Domain\Operation\OperationConnectionFactory;
-use CetechDeliveryEngine\Integrations\PromiseRules\StoredPromiseRuleSource;
+use CetechDeliveryEngine\Integrations\PromiseRules\{ConfigurationServicePromiseRuleStore, EnginePromiseRulesGateway, StoredPromiseRuleSource};
 use CetechDeliveryEngine\Integrations\ServicePromise\NativePromiseRuntimeCapture;
+use CetechDeliveryEngine\Presentation\Admin\PromiseRules\{FrozenPromiseOrderMetaBox, NativePromiseRulesGateway, PromiseRulesScreenGateway};
 
 /**
  * Owned by lane L2 (promise rules, engine and order freeze); see docs/m3-m8/LANE-PLAN.md.
@@ -30,10 +36,34 @@ final class PromiseRulesModule implements PluginModule {
 	public function register( ServiceContainer $container ): void {
 		// Switch off (or no switch service): no rule applies and every surface keeps the M2 duration.
 		$container->singleton( PromiseDateProvider::class, static fn ( ServiceContainer $c ): PromiseDateProvider => self::switched_on( $c ) ? self::rules_provider( $c ) : new NullPromiseDateProvider() );
-		$container->singleton( FrozenOrderPromiseReader::class, static fn (): FrozenOrderPromiseReader => new NullFrozenOrderPromiseReader() );
+		$container->singleton( FrozenOrderPromiseReader::class, static fn ( ServiceContainer $c ): FrozenOrderPromiseReader => self::switched_on( $c ) ? $c->get( PromiseOrderFreezeReader::class ) : new NullFrozenOrderPromiseReader() );
+		$container->singleton( PromiseOrderFreezeReader::class, static fn (): PromiseOrderFreezeReader => new PromiseOrderFreezeReader() );
+		$container->singleton( PromiseOrderFreeze::class, static fn ( ServiceContainer $c ): PromiseOrderFreeze => new PromiseOrderFreeze(
+			$c->get( PromiseDateProvider::class ),
+			static fn (): bool => self::switched_on( $c ),
+			static fn (): string => ( new NativePromiseRuntimeCapture() )->capture()['runtime_id']
+		) );
+		// While the switch is off the reader is the Null one, so the planner keeps its M2 estimate text.
+		$container->singleton( FrozenShipmentEstimate::class, static fn ( ServiceContainer $c ): FrozenShipmentEstimate => new FrozenShipmentEstimate( $c->get( FrozenOrderPromiseReader::class ), self::formatter( $c ) ) );
+		// Lane L2b's staff rules screen (PromiseRulesScreenFactory) resolves its gateway from this binding.
+		// Admin-only and staff-driven: staff author rules before customer dates are switched on.
+		$container->singleton( PromiseRulesScreenGateway::class, static function ( ServiceContainer $c ): PromiseRulesScreenGateway {
+			$service = $c->get( PromiseConfigurationService::class );
+			$connections = $c->has( OperationConnectionFactory::class ) ? $c->get( OperationConnectionFactory::class ) : new \CetechDeliveryEngine\Infrastructure\WordPress\OperationConnectionFactory();
+			return new EnginePromiseRulesGateway( new ConfigurationServicePromiseRuleStore( $service ), new NativePromiseRulesGateway( $service, static fn (): bool => self::switched_on( $c ) ), $connections );
+		} );
+		$container->singleton( FrozenPromiseOrderMetaBox::class, static fn ( ServiceContainer $c ): FrozenPromiseOrderMetaBox => new FrozenPromiseOrderMetaBox( $c->get( PromiseOrderFreezeReader::class ), self::formatter( $c ) ) );
 	}
 
+	/** Freeze at placement and the staff order view exist only while the switch is on. */
 	public function boot( ServiceContainer $container ): void {
+		if ( ! self::switched_on( $container ) || ! function_exists( 'add_action' ) ) { return; }
+		$container->get( PromiseOrderFreeze::class )->register();
+		if ( function_exists( 'is_admin' ) && is_admin() ) { $container->get( FrozenPromiseOrderMetaBox::class )->register(); }
+	}
+
+	private static function formatter( ServiceContainer $container ): PromiseDateRangeFormatter {
+		return $container->has( PromiseDateRangeFormatter::class ) ? $container->get( PromiseDateRangeFormatter::class ) : new PromiseDateRangeFormatter();
 	}
 
 	private static function switched_on( ServiceContainer $container ): bool {
@@ -50,7 +80,8 @@ final class PromiseRulesModule implements PluginModule {
 		return new PromiseRulesDateProvider(
 			new StoredPromiseRuleSource( $connections ),
 			static fn (): bool => self::switched_on( $container ),
-			static fn (): \DateTimeZone => function_exists( 'wp_timezone' ) ? wp_timezone() : new \DateTimeZone( 'UTC' ),
+			// Fixed offsets are normalized (+00:00 is UTC); a zone the engine cannot use gives no promise.
+			static fn (): \DateTimeZone => PromiseSiteTimezone::site() ?? throw new \RuntimeException( 'The site time zone cannot be used for promised dates.' ),
 			static fn (): array => ( new NativePromiseRuntimeCapture() )->capture()
 		);
 	}

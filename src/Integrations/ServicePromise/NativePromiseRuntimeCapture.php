@@ -7,27 +7,26 @@ namespace CetechDeliveryEngine\Integrations\ServicePromise;
 use CetechDeliveryEngine\Application\ServicePromise\Calculation\PromiseRuntimeIdentity;
 
 /**
- * Host capture of the promise runtime identity (PromiseRuntimeIdentity format 2).
+ * Host capture of the promise runtime identity (PromiseRuntimeIdentity format 3).
  *
- * Computed once per PHP process and then served from a static memo, so a product page that asks
- * several times pays for one capture. The facts are shared by PHP-FPM and the CLI on one host, so
- * a promise captured at checkout stays usable by a later cron or CLI process.
- *
- * It never refuses: a host without `/proc` (Windows), or one whose `open_basedir` hides
- * `/usr/share/zoneinfo`, gets the weaker transition fingerprint instead.
+ * - **Memo.** Computed once and then served from a static memo. Under PHP-FPM static properties
+ *   reset per request, so that is once per request; a product page that asks several times pays
+ *   for one capture.
+ * - **No file access.** It reads no file: only what PHP reports (the tzdata version and zone
+ *   transitions) and the WordPress site time zone. PHP-FPM with `open_basedir` and an unrestricted
+ *   CLI on one host therefore derive the same identity, so a promise captured at checkout stays
+ *   usable by a later cron or CLI process.
+ * - **Never refuses**, including on hosts without `/proc`.
  */
 final class NativePromiseRuntimeCapture {
-
-	/** Debian and IANA installs name the release here; the first readable one wins. */
-	private const RELEASE_FILES = [ '/usr/share/zoneinfo/tzdata.zi', '/usr/share/zoneinfo/+VERSION' ];
 
 	private static ?array $process = null;
 	private ?\Closure $reader;
 	private ?array $memo = null;
 
 	/**
-	 * @param (callable(): array{timezone_version: string, system_release: ?string, transitions: ?string})|null $reader
-	 *        Only for tests; the default reads this host once per process.
+	 * @param (callable(): array{timezone_version: string, site_zone: string, transitions: string})|null $reader
+	 *        Only for tests; the default reads this process once.
 	 */
 	public function __construct( ?callable $reader = null ) {
 		$this->reader = null === $reader ? null : \Closure::fromCallable( $reader );
@@ -42,49 +41,26 @@ final class NativePromiseRuntimeCapture {
 		return $this->memo ??= PromiseRuntimeIdentity::derive( ( $this->reader )() );
 	}
 
-	/** @return array{timezone_version: string, system_release: ?string, transitions: ?string} */
-	public static function native_facts(): array {
-		$version = timezone_version_get();
-		$release = null;
-		$transitions = null;
-		// Debian's `0.system` date extension reads the host database, whose release the version
-		// string does not name. Bundled timelib data is named by the version string itself.
-		if ( '0.system' === $version ) {
-			$release = self::system_release();
-			if ( null === $release ) { $transitions = PromiseRuntimeIdentity::transition_digest(); }
-		}
-
-		return [ 'timezone_version' => $version, 'system_release' => $release, 'transitions' => $transitions ];
-	}
-
 	/**
-	 * Reads one short line, never a whole database. Unreadable files (missing, or outside
-	 * `open_basedir`) give null rather than a warning.
-	 *
-	 * @param list<string>|null $files Only for tests.
+	 * @param string|null $site_zone Only for tests; defaults to the WordPress site time zone (UTC without WordPress).
+	 * @return array{timezone_version: string, site_zone: string, transitions: string}
 	 */
-	public static function system_release( ?array $files = null ): ?string {
-		foreach ( $files ?? self::RELEASE_FILES as $file ) {
-			$line = self::first_line( $file );
-			if ( null === $line ) { continue; }
-			if ( 1 === preg_match( '/\A(?:#\s*version\s+)?([0-9]{4}[a-z]{1,2})\s*\z/D', $line, $match ) ) { return $match[1]; }
-		}
+	public static function native_facts( ?string $site_zone = null ): array {
+		$version = timezone_version_get();
+		$zone = $site_zone ?? self::site_zone();
 
-		return null;
+		return [ 'timezone_version' => $version, 'site_zone' => $zone, 'transitions' => PromiseRuntimeIdentity::transition_digest( PromiseRuntimeIdentity::zones( $version, $zone ) ) ];
 	}
 
-	private static function first_line( string $file ): ?string {
-		$line = false;
-		set_error_handler( static fn(): bool => true );
-		try {
-			if ( ! is_file( $file ) || ! is_readable( $file ) ) { return null; }
-			$handle = fopen( $file, 'rb' );
-			if ( false === $handle ) { return null; }
-			try { $line = fgets( $handle, 128 ); } finally { fclose( $handle ); }
-		} finally {
-			restore_error_handler();
+	private static function site_zone(): string {
+		if ( function_exists( 'wp_timezone_string' ) ) {
+			$zone = wp_timezone_string();
+			if ( is_string( $zone ) && '' !== trim( $zone ) && strlen( $zone ) <= 128 ) {
+				// The same normalized zone the engine calculates in (+00:00 is UTC); an unusable offset keeps its raw name.
+				try { return \CetechDeliveryEngine\Application\PromiseRules\PromiseSiteTimezone::normalize( $zone ); } catch ( \InvalidArgumentException ) { return $zone; }
+			}
 		}
 
-		return false === $line ? null : rtrim( $line, "\r\n" );
+		return 'UTC';
 	}
 }
