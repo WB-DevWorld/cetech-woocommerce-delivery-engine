@@ -37,7 +37,7 @@ This section supersedes the older sections below where they disagree.
 | #219 | L2a rules gateway (stacked on #214, #215) | PASS (`ce8f0bd`, third review; B2 fixed by the lead: the real-database test takes revisions from results) | MariaDB green (both runs); WordPress red before #216 | after #214, #215 |
 | #220 | L1 "Change" panel wording (2.13) | PASS (`d552e9f`) | WordPress job red before #216 | after #216 |
 | #221 | L1 cacheable product pages (2.12, L1 half) | PASS (`862c867`) | WordPress job red before #216 | after #216 |
-| #223 | L5 cacheable product pages (2.12, L5 half): selector fetches dates on first load; embeds print the same markup for everyone and fill the destination in the browser (stacked on #210, #221) | in review (`f8d629a`) | running | after #210, #221 |
+| #223 | L5 cacheable product pages (2.12, L5 half): selector fetches dates on first load; embeds print the same markup for everyone and fill the destination in the browser (stacked on #210, #221) | PASS (`f8d629a`) | WordPress job red before #216 | after #210, #221 |
 
 Into `master` for Frank: #217 (the same WP-CLI pin, all green), #203 (CI trigger), #191 (M3 intake). Into `fix/m2-2026-10`: #202.
 
@@ -62,6 +62,7 @@ After #216 merges, a branch whose WordPress job failed needs `batch` merged in, 
 - #218: end time in the repeated hour when clocks go back; the " Reference: …" customer text needs Frank; a runbook note that an expired pause is never recorded as resumed while the switch is off.
 - #220: Classic alternatives now read "label — date" (Frank to confirm the wording); reselection lists stay on M2 unless a lease on `CartDeliveryReselectionRenderer` is granted.
 - #221 review: N1, the uncached-request guard also trusts `wp_is_json_request()` (the client's Accept header), so a product-page GET with `Accept: application/json` could put a date into HTML a cold page cache stores; decide on AJAX and REST only. N2 (Gate A item): until the L5 half lands, simple products show M2 text on the product page with the switch on, and the embed's `DONOTCACHEPAGE` (#210) still makes embed pages uncacheable. N3: WP Rocket check and m2.6 speed comparison on staging.
+- #223 review: the selector-after-embed pre-fill step and the overwrite guard need real tests (mutations survived); the guest nonce is printed into cacheable pages (check with the WP Rocket measurement).
 - #223 (L5): the M2 product-page hook still prints the shopper's browsing location and fee into product HTML (unchanged since M2, even with every switch off); a page cache could serve it to another shopper. Gate A item: move it to the browser using the new `cetech_de_shopping_context` read. Known gaps: the info embed shows M2 text when the shopper has no location; a destination outside the base country pre-fills the country only. Not yet tested in a browser.
 - #219: a real-database test for a v2 published over a live v1, then reassigned (the `ci.yml` pin becomes 3). The version list skips the receipt checks of the single read; one calendar per save (data lifecycle); on `+00:00` sites the runtime identity now records `UTC` (no promise was captured on staging: every M3–M8 switch is off there).
 
