@@ -50,6 +50,31 @@ final class PromiseConfigurationReadService {
 		$this->authorize( $identity, $binding, $scope, PromiseVersionCommand::target_key( $binding, $kind, $logical_id ) ); return $result;
 	}
 
+	/**
+	 * Every version of one logical object, oldest first, with plain reads (no row locks): the
+	 * object's head facts and, per version, its state, revisions, declared dates, author, reason,
+	 * lifecycle times and body. Used by the guided rules list (lane L2a's gateway for L2b).
+	 *
+	 * @return array{object_revision: int, published_version_id: int, versions: list<array<string, mixed>>}
+	 */
+	public function versions( OperationIdentity $identity, PromiseSiteBinding $binding, string $kind, string $logical_id, array $scope ): array {
+		PromiseShape::choice( $kind, [ 'policy', 'calendar' ] ); $scope = PromiseVersionCommand::scope( $scope ); if ( 'calendar' === $kind && 'global' !== $scope['kind'] ) { self::deny(); }
+		$this->authorize( $identity, $binding, $scope, PromiseVersionCommand::target_key( $binding, $kind, $logical_id ) );
+		$result = $this->owned( $binding, static function ( WpdbPromiseRepository $repo ) use ( $binding, $kind, $logical_id, $scope ): array {
+			$object = $repo->find_object( $kind, $logical_id );
+			if ( null === $object ) { return [ 'object_revision' => 0, 'published_version_id' => 0, 'versions' => [] ]; }
+			$head = PromiseStoredObject::from_row( $object, $binding ); $out = [];
+			foreach ( $repo->find_versions_for_object( $head->id() ) as $row ) {
+				$stored = PromiseStoredVersion::from_row( $row, $binding ); $stored->assert_parent( $head ); $body = $stored->body();
+				if ( $body instanceof ServicePromisePolicy && PromiseVersionCommand::policy_scope( $body ) !== $scope ) { self::deny(); }
+				$out[] = [ 'domain_version' => $row['domain_version'], 'version_uuid' => $row['version_uuid'], 'state' => $stored->state(), 'row_revision' => $stored->revision(), 'declared_from' => $row['declared_from'], 'declared_until' => $row['declared_until'],
+					'author_user_id' => $row['author_user_id'], 'reason' => $row['reason'], 'created_at' => $row['created_at'], 'changed_at' => $row['retired_at'] ?? $row['published_at'] ?? $row['scheduled_at'] ?? $row['sealed_at'] ?? $row['created_at'], 'body_json' => $body->to_private_json() ];
+			}
+			return [ 'object_revision' => $head->revision(), 'published_version_id' => $object['published_version_id'] ?? 0, 'versions' => $out ];
+		} );
+		$this->authorize( $identity, $binding, $scope, PromiseVersionCommand::target_key( $binding, $kind, $logical_id ) ); return $result;
+	}
+
 	public function assignment( OperationIdentity $identity, PromiseSiteBinding $binding, array $key ): array {
 		$key = PromiseAssignmentCommand::key( $key ); $scope = [ 'kind' => $key['scope_kind'], 'target_id' => $key['scope_id'] ]; $target = PromiseAssignmentCommand::target_key( $binding, $key );
 		$this->authorize( $identity, $binding, $scope, $target );
