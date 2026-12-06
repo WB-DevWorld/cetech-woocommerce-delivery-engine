@@ -34,7 +34,7 @@ This section supersedes the older sections below where they disagree.
 | #212 | M2 regression record | PASS (`3216d64`; wording `936c9a7`) | WordPress job red before #216 | after #216 |
 | #214 | L2a freeze at placement | PASS (`ea3d235`); lead fixes N3, N4 in `960ee75` | WordPress job red before #216 | after #216 |
 | #218 | L3 pause follow-ups; removes the "Pause" pre-selection hazard on staging | PASS (`a175969`) | WordPress job red before #216 | after #216 |
-| #219 | L2a rules gateway (stacked on #214, #215) | CHANGES NEEDED at `f15c5da` (B2: the new real-database test hard-coded in-memory revisions); lead fix `ce8f0bd` pushed, re-review and MariaDB re-run pending | MariaDB failed at `f15c5da` | after #214, #215 |
+| #219 | L2a rules gateway (stacked on #214, #215) | PASS (`ce8f0bd`, third review; B2 fixed by the lead: the real-database test takes revisions from results) | MariaDB green (both runs); WordPress red before #216 | after #214, #215 |
 | #220 | L1 "Change" panel wording (2.13) | PASS (`d552e9f`) | WordPress job red before #216 | after #216 |
 | #221 | L1 cacheable product pages (2.12, L1 half) | PASS (`862c867`) | WordPress job red before #216 | after #216 |
 
