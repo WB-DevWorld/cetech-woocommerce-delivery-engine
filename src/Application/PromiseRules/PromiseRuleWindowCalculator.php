@@ -48,13 +48,13 @@ final class PromiseRuleWindowCalculator {
 		return [ 'from' => self::day( $from, $zone ), 'to' => self::day( $until, $zone ) ];
 	}
 
-	/** An instant at exactly local midnight is the end of the previous day (a close of `24:00`). */
+	/**
+	 * The local calendar day of an instant. An instant at exactly local midnight belongs to the day
+	 * it starts: the calculator returns a completion that ends one opening as the start of the next
+	 * opening, so with whole-day openings (guided rules) a window ending at 00:00 on Thursday is a
+	 * Thursday delivery.
+	 */
 	public static function day( RuleTime $instant, \DateTimeZone $zone ): string {
-		$local = \DateTimeImmutable::createFromFormat( '!Y-m-d H:i:s.u', $instant->sql(), new \DateTimeZone( 'UTC' ) )->setTimezone( $zone );
-		if ( '00:00:00.000000' === $local->format( 'H:i:s.u' ) ) {
-			$local = \DateTimeImmutable::createFromFormat( '!Y-m-d H:i:s.u', RuleTime::from_epoch_microseconds( $instant->epoch_microseconds() - 1 )->sql(), new \DateTimeZone( 'UTC' ) )->setTimezone( $zone );
-		}
-
-		return $local->format( 'Y-m-d' );
+		return \DateTimeImmutable::createFromFormat( '!Y-m-d H:i:s.u', $instant->sql(), new \DateTimeZone( 'UTC' ) )->setTimezone( $zone )->format( 'Y-m-d' );
 	}
 }

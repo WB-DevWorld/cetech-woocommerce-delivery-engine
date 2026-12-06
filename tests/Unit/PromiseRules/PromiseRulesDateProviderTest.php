@@ -159,11 +159,12 @@ final class PromiseRulesDateProviderTest extends TestCase {
 		self::assertSame( '2026-12-03', $provider->promise_for( self::request( null, '2026-11-30 14:00:59.000000' ) )?->from_date );
 	}
 
-	public function test_days_are_site_time_zone_calendar_days_and_midnight_ends_the_previous_day(): void {
+	public function test_days_are_site_time_zone_calendar_days_and_midnight_starts_its_day(): void {
 		self::assertSame( '2026-12-02', PromiseRuleWindowCalculator::day( RuleTime::parse( '2026-12-02 10:00:00.000000' ), new \DateTimeZone( 'Europe/London' ) ) );
 		self::assertSame( '2026-12-03', PromiseRuleWindowCalculator::day( RuleTime::parse( '2026-12-02 10:30:00.000000' ), new \DateTimeZone( 'Pacific/Kiritimati' ) ) );
-		self::assertSame( '2026-12-02', PromiseRuleWindowCalculator::day( RuleTime::parse( '2026-12-02 10:00:00.000000' ), new \DateTimeZone( 'Pacific/Kiritimati' ) ) );
-		self::assertSame( '2026-12-01', PromiseRuleWindowCalculator::day( RuleTime::parse( '2026-12-02 00:00:00.000000' ), new \DateTimeZone( 'UTC' ) ) );
+		self::assertSame( '2026-12-03', PromiseRuleWindowCalculator::day( RuleTime::parse( '2026-12-02 10:00:00.000000' ), new \DateTimeZone( 'Pacific/Kiritimati' ) ) );
+		self::assertSame( '2026-12-02', PromiseRuleWindowCalculator::day( RuleTime::parse( '2026-12-02 00:00:00.000000' ), new \DateTimeZone( 'UTC' ) ) );
+		self::assertSame( '2026-12-01', PromiseRuleWindowCalculator::day( RuleTime::parse( '2026-12-01 23:59:59.999999' ), new \DateTimeZone( 'UTC' ) ) );
 		self::assertSame( '2026-12-02', PromiseRuleWindowCalculator::day( RuleTime::parse( '2026-12-02 00:00:00.000001' ), new \DateTimeZone( 'UTC' ) ) );
 		self::assertSame( '2026-12-01', PromiseRuleWindowCalculator::day( RuleTime::parse( '2026-12-01 23:00:00.000000' ), new \DateTimeZone( '+00:00' ) ) );
 		$promise = $this->provider( $this->source( [ 'site-wide' => self::site_wide() ] ), true, '+00:00' )->promise_for( self::request( null ) );
