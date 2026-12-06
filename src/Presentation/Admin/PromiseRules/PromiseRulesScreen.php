@@ -323,11 +323,8 @@ final class PromiseRulesScreen {
 		$outcome = $this->gateway->publish( $key, $this->form()->value( 'revision' ), $this->form()->value( 'reason' ) );
 		if ( $outcome->is_accepted() && $outcome->value instanceof PromiseRuleVersionSummary && $outcome->value->is_live() ) {
 			$summary = $outcome->value;
-			$text    = PromiseRuleVersionSummary::SCHEDULED === $summary->state
-				/* translators: 1: version number, 2: start date and time. */
-				? sprintf( __( 'Version %1$d is scheduled. It applies from %2$s.', 'cetech-woocommerce-delivery-engine' ), $summary->version, $this->wording->local( $summary->effective_from ) )
-				/* translators: %d: version number. */
-				: sprintf( __( 'Version %d is published.', 'cetech-woocommerce-delivery-engine' ), $summary->version );
+			/* translators: %d: version number. */
+			$text    = sprintf( __( 'Version %d is published.', 'cetech-woocommerce-delivery-engine' ), $summary->version );
 			if ( ! $this->customer_dates_on() ) {
 				$text .= ' ' . __( 'Customer dates are off, so customers keep seeing each Delivery Option\'s own estimate until they are turned on.', 'cetech-woocommerce-delivery-engine' );
 			}
@@ -627,7 +624,7 @@ final class PromiseRulesScreen {
 		echo '<p>' . esc_html(
 			$starts_later
 				/* translators: %s: start date and time. */
-				? sprintf( __( 'Its start is in the future, so publishing schedules it: it applies from %s.', 'cetech-woocommerce-delivery-engine' ), $this->wording->local( $rule->effective_from ) )
+				? __( 'Its start is in the future. A rule version takes effect when you publish it. Future start dates are not available yet, so edit this version with a start that has passed before you publish it.', 'cetech-woocommerce-delivery-engine' )
 				: __( 'Its start has passed, so publishing makes it apply straight away to new orders.', 'cetech-woocommerce-delivery-engine' )
 		) . ' ';
 		echo esc_html(
@@ -640,11 +637,8 @@ final class PromiseRulesScreen {
 		$this->action_form_start( 'publish', $summary );
 		$this->input( PromiseRuleForm::id( 'publish-reason' ), 'reason', __( 'Reason for publishing', 'cetech-woocommerce-delivery-engine' ), [] !== $this->errors ? $form->value( 'reason' ) : '', 'text', __( 'Kept with the version history. Customers never see it.', 'cetech-woocommerce-delivery-engine' ), [ 'maxlength' => (string) PromiseRuleForm::REASON_LENGTH ] );
 		echo '<p class="cetech-de-promise-rules-actions"><button type="submit" class="button button-primary">' . esc_html(
-			$starts_later
-				/* translators: %d: version number. */
-				? sprintf( __( 'Schedule version %d', 'cetech-woocommerce-delivery-engine' ), $summary->version )
-				/* translators: %d: version number. */
-				: sprintf( __( 'Publish version %d', 'cetech-woocommerce-delivery-engine' ), $summary->version )
+			/* translators: %d: version number. */
+			sprintf( __( 'Publish version %d', 'cetech-woocommerce-delivery-engine' ), $summary->version )
 		) . '</button></p></form>';
 		echo '</section>';
 	}
@@ -866,7 +860,7 @@ final class PromiseRulesScreen {
 		// 5. Effective dates.
 		$when_help = PromiseRuleForm::id( 'when-help' );
 		echo '<fieldset class="cetech-de-promise-rules-group" aria-describedby="' . esc_attr( $when_help ) . '"><legend>' . esc_html__( '5. When this version applies', 'cetech-woocommerce-delivery-engine' ) . '</legend>';
-		echo '<p class="description" id="' . esc_attr( $when_help ) . '">' . esc_html__( 'Orders placed from the start apply this version. A version whose start is still in the future is scheduled when you publish it. Leave both end fields blank for no end.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p class="description" id="' . esc_attr( $when_help ) . '">' . esc_html__( 'Orders placed from the start apply this version. A rule version takes effect when you publish it. Future start dates are not available yet. Leave both end fields blank for no end.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		echo '<div class="cetech-de-promise-rules-pair">';
 		$this->input( PromiseRuleForm::id( 'from-date' ), 'from_date', __( 'Starts on', 'cetech-woocommerce-delivery-engine' ), $form->value( 'from_date' ), 'date', '', [], [ $when_help ] );
 		$this->input( PromiseRuleForm::id( 'from-time' ), 'from_time', __( 'Starts at (24-hour)', 'cetech-woocommerce-delivery-engine' ), $form->value( 'from_time' ), 'time', '', [ 'step' => '60' ], [ $zone_id ] );

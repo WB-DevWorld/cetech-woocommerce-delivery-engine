@@ -211,8 +211,9 @@ final class PromiseRulesScreenTest extends TestCase {
 		self::assertStringContainsString( 'Fri 25 Dec 2026 to Sat 26 Dec 2026 (Test closure)', $html );
 		self::assertStringContainsString( 'Default, for any Delivery Area and fulfilment profile: 2 to 4 working days', $html );
 		self::assertStringContainsString( 'Area North, In store: 0 to 1 working days', $html );
-		self::assertStringContainsString( 'Its start is in the future, so publishing schedules it', $html );
-		self::assertStringContainsString( '>Schedule version 3</button>', $html );
+		self::assertStringContainsString( 'Its start is in the future. A rule version takes effect when you publish it. Future start dates are not available yet', $html );
+		self::assertStringNotContainsString( 'schedul', strtolower( $html ) );
+		self::assertStringContainsString( '>Publish version 3</button>', $html );
 		self::assertStringContainsString( 'name="rules_step" value="publish" /><input type="hidden" name="version_key" value="v-new" /><input type="hidden" name="revision" value="rev-v-new" />', $html );
 	}
 
@@ -373,7 +374,7 @@ final class PromiseRulesScreenTest extends TestCase {
 		$this->gateway->answers[ PromiseRulesScreenGateway::PUBLISH ] = PromiseRulesResult::accepted( $scheduled );
 		$html = $this->html( $this->post( [ 'version_key' => 'v-3', 'revision' => 'rev-v-3', 'reason' => 'Test reason' ], 'publish' ) );
 		self::assertSame( [ 'v-3', 'rev-v-3', 'Test reason' ], $this->gateway->calls[0][1] );
-		self::assertStringContainsString( 'Version 3 is scheduled. It applies from Tue 1 Dec 2026, 09:00. Customer dates are off', $html );
+		self::assertStringContainsString( 'Version 3 is published. Customer dates are off', $html );
 
 		$this->gateway->dates_on = true;
 		$this->gateway->answers[ PromiseRulesScreenGateway::PUBLISH ] = PromiseRulesResult::accepted( FakePromiseRulesGateway::summary( 'v-3', 3, PromiseRuleVersionSummary::PUBLISHED ) );
