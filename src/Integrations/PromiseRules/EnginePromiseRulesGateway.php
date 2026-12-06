@@ -73,9 +73,14 @@ final class EnginePromiseRulesGateway implements PromiseRulesScreenGateway {
 			if ( null === $key ) { return PromiseRulesResult::invalid( [ PromiseRuleForm::id( 'option' ) => self::tr( 'Add this Delivery Option under "Apply these rules to" before giving it its own rule.' ) ] ); }
 			$head = $this->policy_version( $binding, $rule->scope, 1 );
 			if ( ( '' === $expected_revision ) !== ( 0 === (int) $head['object_revision'] ) || ( '' !== $expected_revision && self::revision( (int) $head['object_revision'] ) !== $expected_revision ) ) { return PromiseRulesResult::conflict( $this->latest( $binding, $rule->scope ) ); }
+			// The lifecycle keeps at most one open (draft, sealed or scheduled) version per rule.
+			$open = $this->open_version( $binding, $rule->scope );
+			if ( null !== $open ) { return PromiseRulesResult::invalid( [ PromiseRuleForm::id( 'name' ) => self::open_version_message( (int) $open['domain_version'], (string) $open['state'] ) ] ); }
 			$number = (int) $head['next_version'];
 			try { $engine = GuidedPromiseRuleMapper::to_engine( $rule, $binding->site_key(), $key, $number, bin2hex( random_bytes( 4 ) ) ); } catch ( GuidedRuleInvalid $invalid ) { return PromiseRulesResult::invalid( $invalid->field_errors ); }
-			$now = $this->instant(); $note = self::reason( $change_note, 'Guided promise rule draft' );
+			$now = $this->instant();
+			if ( $engine['policy']->effective_from()->compare( RuleTime::parse( $now ) ) > 0 ) { return PromiseRulesResult::invalid( [ PromiseRuleForm::id( 'from-date' ) => self::future_start_message() ] ); }
+			$note = self::reason( $change_note, 'Guided promise rule draft' );
 			// The version's own calendar object (unique to this save) is created and published at once: nothing
 			// reads it until a published rule that names it is assigned. Then the draft rule. If the rule is
 			// refused, the calendar stays an unused orphan and the next save makes its own.
@@ -97,24 +102,35 @@ final class EnginePromiseRulesGateway implements PromiseRulesScreenGateway {
 			if ( null === $key ) { return PromiseRulesResult::invalid( [ PromiseRuleForm::id( 'option' ) => self::tr( 'Add this Delivery Option under "Apply these rules to" before publishing its rule.' ) ] ); }
 			$read = $this->policy_version( $binding, $scope, $number ); if ( null === $read['version'] ) { return PromiseRulesResult::conflict( $this->latest( $binding, $scope ) ); }
 			if ( self::revision( (int) $read['object_revision'] ) !== $expected_revision ) { return PromiseRulesResult::conflict( $this->latest( $binding, $scope ) ); }
-			$policy = ServicePromisePolicy::from_json( $read['version']['body_json'] ); $note = self::reason( $reason, 'Guided promise rule published' );
-			// Its own calendar first: sealed and published now (its declared start is its creation time).
+			$policy = ServicePromisePolicy::from_json( $read['version']['body_json'] ); $note = self::reason( $reason, 'Guided promise rule published' ); $state_now = (string) $read['version']['state'];
+			if ( 'scheduled' === $state_now ) { return PromiseRulesResult::invalid( [ PromiseRuleForm::id( 'publish-reason' ) => self::open_version_message( $number, 'scheduled' ) ] ); }
+			if ( 'retired' === $state_now ) { return PromiseRulesResult::invalid( [ PromiseRuleForm::id( 'publish-reason' ) => sprintf( self::tr( 'Version %d is retired and cannot be published again. Use "Edit as a new draft" on it, save, then publish the new draft.' ), $number ) ] ); }
+			if ( 'published' !== $state_now ) {
+				// No future starts (lead's Gate A decision): a version takes effect when it is published.
+				if ( $policy->effective_from()->compare( RuleTime::parse( $this->instant() ) ) > 0 ) { return PromiseRulesResult::invalid( [ PromiseRuleForm::id( 'publish-reason' ) => self::future_start_message() ] ); }
+				// The lifecycle publishes a draft only over the version that was live when it was drafted.
+				$stale = $this->retired_predecessor( $binding, $scope, $number, (int) $read['published_version_id'] );
+				if ( null !== $stale ) {
+					return PromiseRulesResult::invalid( [ PromiseRuleForm::id( 'publish-reason' ) => sprintf( self::tr( 'Version %1$d was drafted while version %2$d was in use. Version %2$d has since been retired, so version %1$d can no longer be published. Retire version %1$d, then use "Edit as a new draft" on it, save, and publish the new draft.' ), $number, $stale ) ] );
+				}
+			}
+			// Its own calendar first (published at save time; a calendar left in draft by an older save is published now).
 			$calendar_id = $policy->calendars()[0]->calendar_id();
 			foreach ( [ 'draft' => 'promise.version.seal', 'sealed' => 'promise.version.publish' ] as $from => $operation ) {
 				$calendar = $this->service->inspect_version( $binding, 'calendar', $calendar_id, 1, [ 'kind' => 'global', 'target_id' => 0 ] );
 				if ( $from === ( $calendar['version']['state'] ?? null ) ) { $state = $this->transition( $binding, 'calendar', $calendar_id, $calendar, $operation, $note ); if ( 'accepted' !== $state ) { return $this->failure( $state, $binding, $scope ); } }
 			}
-			// Then the rule: sealed, then published now, or scheduled for a future start, or activated once a scheduled start has passed.
-			$start_passed = $policy->effective_from()->compare( RuleTime::parse( $this->instant() ) ) <= 0; $logical = GuidedPromiseRuleMapper::policy_logical_id( $scope );
-			foreach ( [ 'draft' => 'promise.version.seal', 'sealed' => $start_passed ? 'promise.version.publish' : 'promise.version.schedule', 'scheduled' => $start_passed ? 'promise.version.activate' : null ] as $from => $operation ) {
+			// Then the rule: sealed, then published now. Publishing cuts over from the previous published version.
+			$logical = GuidedPromiseRuleMapper::policy_logical_id( $scope );
+			foreach ( [ 'draft' => 'promise.version.seal', 'sealed' => 'promise.version.publish' ] as $from => $operation ) {
 				$current = $this->policy_version( $binding, $scope, $number );
-				if ( null !== $operation && $from === ( $current['version']['state'] ?? null ) ) { $state = $this->transition( $binding, 'policy', $logical, $current, $operation, $note ); if ( 'accepted' !== $state ) { return $this->failure( $state, $binding, $scope ); } }
+				if ( $from === ( $current['version']['state'] ?? null ) ) { $state = $this->transition( $binding, 'policy', $logical, $current, $operation, $note ); if ( 'accepted' !== $state ) { return $this->failure( $state, $binding, $scope ); } }
 			}
 			$after = $this->policy_version( $binding, $scope, $number );
-			if ( ! in_array( $after['version']['state'] ?? null, [ 'published', 'scheduled' ], true ) ) { return PromiseRulesResult::unconfirmed(); }
-			// A scheduled version is assigned when it is activated (publish again once its start has passed).
-			$assignment = 'published' === $after['version']['state'] ? $this->service->inspect_assignment( $binding, $key ) : null;
-			if ( null !== $assignment && ( 'assigned' !== $assignment['mode'] || $assignment['policy_reference'] !== $policy->reference()->private_facts() ) ) {
+			if ( 'published' !== ( $after['version']['state'] ?? null ) ) { return PromiseRulesResult::unconfirmed(); }
+			// Only a published version is assigned. Publishing an already published version repairs a missed assignment.
+			$assignment = $this->service->inspect_assignment( $binding, $key );
+			if ( 'assigned' !== $assignment['mode'] || $assignment['policy_reference'] !== $policy->reference()->private_facts() ) {
 				$state = $this->service->assignment( $binding, RequestContext::create()->request_id, [ 'key' => $key, 'mode' => 'assigned', 'policy_reference' => $policy->reference()->private_facts(), 'expected_revision' => (int) $assignment['revision'], 'expected_generation' => (int) $assignment['generation'], 'reason' => $note ] );
 				if ( 'accepted' !== $state ) { return $this->failure( $state, $binding, $scope ); }
 			}
@@ -237,6 +253,36 @@ final class EnginePromiseRulesGateway implements PromiseRulesScreenGateway {
 		return new PromiseRuleVersionSummary( $scope->key() . ':v' . (int) $row['domain_version'], (int) $row['domain_version'], $state, $facts['service']['customer_label'], $scope,
 			GuidedPromiseRuleMapper::local( $facts['effective_from'], $zone ), null === $facts['effective_until'] ? null : GuidedPromiseRuleMapper::local( $facts['effective_until'], $zone ),
 			(int) ( $row['author_user_id'] ?? 0 ), $changed, self::revision( $object_revision ), (string) ( $row['reason'] ?? '' ) );
+	}
+
+	/** The rule's open (draft, sealed or scheduled) version, from the plain version list; null when the slot is free. */
+	private function open_version( PromiseSiteBinding $binding, PromiseRuleScope $scope ): ?array {
+		$read = $this->service->inspect_versions( $binding, 'policy', GuidedPromiseRuleMapper::policy_logical_id( $scope ), [ 'kind' => 'global', 'target_id' => 0 ] );
+		foreach ( $read['versions'] as $row ) { if ( in_array( $row['state'], [ 'draft', 'sealed', 'scheduled' ], true ) ) { return $row; } }
+		return null;
+	}
+
+	/**
+	 * The domain version that was live when version $number was drafted, when it is no longer the
+	 * live version (it was retired); null when the draft may still be published.
+	 */
+	private function retired_predecessor( PromiseSiteBinding $binding, PromiseRuleScope $scope, int $number, int $published_version_id ): ?int {
+		$read = $this->service->inspect_versions( $binding, 'policy', GuidedPromiseRuleMapper::policy_logical_id( $scope ), [ 'kind' => 'global', 'target_id' => 0 ] ); $by_id = []; $draft = null;
+		foreach ( $read['versions'] as $row ) { $by_id[ (int) $row['version_id'] ] = (int) $row['domain_version']; if ( $number === (int) $row['domain_version'] ) { $draft = $row; } }
+		$predecessor = (int) ( $draft['predecessor_version_id'] ?? 0 );
+		return ( null === $draft || $predecessor === $published_version_id || 0 === $predecessor ) ? null : ( $by_id[ $predecessor ] ?? null );
+	}
+
+	private static function open_version_message( int $version, string $state ): string {
+		return 'scheduled' === $state
+			/* translators: %d: version number. */
+			? sprintf( self::tr( 'Version %d is scheduled. Scheduled versions are not available yet: retire version %d, then save the rule again.' ), $version, $version )
+			/* translators: %d: version number. */
+			: sprintf( self::tr( 'Version %1$d is still a draft. Publish version %1$d, or retire it, before saving another version of this rule.' ), $version );
+	}
+
+	private static function future_start_message(): string {
+		return self::tr( 'A rule version takes effect when you publish it. Future start dates are not available yet.' );
 	}
 
 	/** @return array{0: PromiseRuleScope, 1: int} */

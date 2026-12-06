@@ -12,10 +12,22 @@ use CetechDeliveryEngine\Integrations\PromiseRules\PromiseRuleStore;
 use CetechDeliveryEngine\Integrations\ServicePromise\PromiseNativeServiceRegistry;
 
 /**
- * A small in-memory stand-in for PromiseConfigurationService's lifecycle: object revisions and
- * published versions with compare-and-swap preconditions, the state machine (create, seal,
- * publish, schedule, activate, retire; publishing retires the previous published version) and
- * exact assignments. Bodies are validated by parsing them, as the real command does.
+ * A small in-memory stand-in for PromiseConfigurationService's lifecycle, with the rules of
+ * PromiseLifecycleOperationProfile that the gateway can meet:
+ *
+ * - compare-and-swap on the object revision and the published version;
+ * - **one open version per object**: no create while a draft, sealed or scheduled version exists
+ *   (`stale_revision`);
+ * - the state machine (create, seal, publish, schedule, activate, retire); a wrong state is
+ *   `stale_revision`; publishing or activating before the declared start is `invalid_input`;
+ * - **predecessor**: a version records the version published when it was created, and is published
+ *   (or activated) only while that version is still the published one (`stale_revision`); publishing
+ *   retires it;
+ * - **activation**: only while the object is unchanged since scheduling, the published version is the
+ *   same, the original author is allowed and the payload names that author (`stale_revision`);
+ * - exact assignments with revision and generation compare-and-swap.
+ *
+ * Version and row ids are the domain version numbers. Bodies are validated by parsing them.
  */
 final class InMemoryPromiseRuleStore implements PromiseRuleStore {
 	/** @var array<string, array{revision: int, published: int, versions: array<int, array<string, mixed>>}> */
@@ -29,6 +41,8 @@ final class InMemoryPromiseRuleStore implements PromiseRuleStore {
 	/** Refuse (`invalid_input`) the first later operation whose log line starts with this, for example `promise.version.create policy:`. */
 	public ?string $refuse_operation = null;
 	public string $now = '2026-11-30 10:00:00.000000';
+	/** The author (user 7) whose versions these are; false models a revoked original author. */
+	public bool $original_author_allowed = true;
 
 	public function adoption_status(): array { return $this->status; }
 	public function binding( string $site_key ): PromiseSiteBinding { return PromiseSiteBinding::bind( 1, $site_key ); }
@@ -53,36 +67,43 @@ final class InMemoryPromiseRuleStore implements PromiseRuleStore {
 		$this->operations[] = $operation . ' ' . $payload['kind'] . ':' . $payload['logical_id'] . ':v' . $payload['domain_version'];
 		if ( null !== $this->refuse_next ) { $code = $this->refuse_next; $this->refuse_next = null; return $code; }
 		if ( null !== $this->refuse_operation && str_starts_with( end( $this->operations ), $this->refuse_operation ) ) { $this->refuse_operation = null; return 'invalid_input'; }
-		$id =$payload['kind'] . ':' . $payload['logical_id']; $object = $this->objects[ $id ] ?? [ 'revision' => 0, 'published' => 0, 'versions' => [] ];
+		$id = $payload['kind'] . ':' . $payload['logical_id']; $object = $this->objects[ $id ] ?? [ 'revision' => 0, 'published' => 0, 'versions' => [] ];
 		$p = $payload['preconditions'];
 		if ( $p['object_revision'] !== $object['revision'] || $p['published_version_id'] !== $object['published'] ) { return 'stale_revision'; }
 		$n = $payload['domain_version'];
 		if ( 'promise.version.create' === $operation ) {
-			if ( $n !== count( $object['versions'] ) + 1 ) { return 'stale_revision'; }
+			if ( $n !== count( $object['versions'] ) + 1 || null !== self::open( $object ) ) { return 'stale_revision'; }
 			$body = 'policy' === $payload['kind'] ? ServicePromisePolicy::from_json( $payload['body_json'] ) : BusinessCalendarVersion::from_json( $payload['body_json'] );
 			if ( $body->digest() !== $payload['body_digest'] ) { return 'invalid_input'; }
-			$object['versions'][ $n ] = [ 'domain_version' => $n, 'version_uuid' => $payload['version_uuid'], 'body_digest' => $payload['body_digest'], 'body_json' => $payload['body_json'], 'state' => 'draft', 'row_revision' => 1, 'declared_from' => $payload['declared_from'], 'declared_until' => $payload['declared_until'], 'author_user_id' => 7, 'reason' => $payload['reason'], 'scheduled_author_user_id' => null, 'changed_at' => $this->now ];
+			$object['versions'][ $n ] = [ 'version_id' => $n, 'predecessor_version_id' => $object['published'], 'domain_version' => $n, 'version_uuid' => $payload['version_uuid'], 'body_digest' => $payload['body_digest'], 'body_json' => $payload['body_json'], 'state' => 'draft', 'row_revision' => 1, 'declared_from' => $payload['declared_from'], 'declared_until' => $payload['declared_until'], 'author_user_id' => 7, 'reason' => $payload['reason'], 'scheduled_author_user_id' => null, 'schedule_expected_revision' => null, 'schedule_expected_published' => null, 'changed_at' => $this->now ];
 		} else {
 			$version = $object['versions'][ $n ] ?? null;
 			if ( null === $version || $p['version_revision'] !== $version['row_revision'] || $payload['version_uuid'] !== $version['version_uuid'] ) { return 'stale_revision'; }
-			$from = [ 'promise.version.seal' => 'draft', 'promise.version.publish' => 'sealed', 'promise.version.schedule' => 'sealed', 'promise.version.activate' => 'scheduled', 'promise.version.retire' => null ][ $operation ];
-			if ( null !== $from && $from !== $version['state'] ) { return 'invalid_input'; }
-			if ( 'promise.version.retire' === $operation && 'retired' === $version['state'] ) { return 'invalid_input'; }
+			$from = [ 'promise.version.seal' => 'draft', 'promise.version.publish' => 'sealed', 'promise.version.schedule' => 'sealed', 'promise.version.activate' => 'scheduled', 'promise.version.retire' => $version['state'] ][ $operation ];
+			if ( $from !== $version['state'] || 'retired' === $version['state'] ) { return 'stale_revision'; }
 			$future = $version['declared_from'] > $this->now;
 			if ( in_array( $operation, [ 'promise.version.publish', 'promise.version.activate' ], true ) && $future ) { return 'invalid_input'; }
 			if ( 'promise.version.schedule' === $operation && ! $future ) { return 'invalid_input'; }
+			if ( 'promise.version.activate' === $operation && ( $version['schedule_expected_revision'] !== $object['revision'] || $version['schedule_expected_published'] !== $object['published'] || ! $this->original_author_allowed || $payload['scheduled_author_user_id'] !== $version['author_user_id'] ) ) { return 'stale_revision'; }
+			if ( in_array( $operation, [ 'promise.version.publish', 'promise.version.activate' ], true ) && $version['predecessor_version_id'] !== $object['published'] ) { return 'stale_revision'; }
 			$state = [ 'promise.version.seal' => 'sealed', 'promise.version.publish' => 'published', 'promise.version.schedule' => 'scheduled', 'promise.version.activate' => 'published', 'promise.version.retire' => 'retired' ][ $operation ];
 			if ( 'published' === $state ) {
-				if ( $object['published'] > 0 ) { $object['versions'][ $object['published'] ]['state'] = 'retired'; }
+				if ( $object['published'] > 0 ) { $object['versions'][ $object['published'] ]['state'] = 'retired'; ++$object['versions'][ $object['published'] ]['row_revision']; }
 				$object['published'] = $n;
 			}
 			if ( 'retired' === $state && $object['published'] === $n ) { $object['published'] = 0; }
 			$version['state'] = $state; ++$version['row_revision']; $version['changed_at'] = $this->now;
-			if ( 'scheduled' === $state ) { $version['scheduled_author_user_id'] = 7; }
+			if ( 'scheduled' === $state ) { $version['scheduled_author_user_id'] = $version['author_user_id']; $version['schedule_expected_revision'] = $object['revision'] + 1; $version['schedule_expected_published'] = $object['published']; }
 			$object['versions'][ $n ] = $version;
 		}
 		++$object['revision']; $this->objects[ $id ] = $object;
 		return 'accepted';
+	}
+
+	/** The open (draft, sealed or scheduled) version number of an object, or null. */
+	private static function open( array $object ): ?int {
+		foreach ( $object['versions'] as $n => $version ) { if ( in_array( $version['state'], [ 'draft', 'sealed', 'scheduled' ], true ) ) { return $n; } }
+		return null;
 	}
 
 	public function assignment( PromiseSiteBinding $binding, string $token, array $payload ): string {

@@ -70,7 +70,25 @@ final class EnginePromiseRulesGatewayTest extends TestCase {
 		$stale = $this->gateway()->save_draft( self::draft(), '', 'Again from scratch' );
 		self::assertSame( PromiseRulesResult::CONFLICT, $stale->state ); self::assertSame( 'site:v1', $stale->latest?->key );
 		self::assertSame( PromiseRulesResult::CONFLICT, $this->gateway()->save_draft( self::draft(), 'r0', 'Old' )->state );
-		self::assertSame( 'site:v2', $this->gateway()->save_draft( self::draft(), 'r1', 'Second' )->value->key );
+		// One open version per rule (the real lifecycle): a second save while version 1 is a draft gets a plain message.
+		$before = count( $this->store->objects ); $operations = count( $this->store->operations );
+		$held = $this->gateway()->save_draft( self::draft(), 'r1', 'Second' );
+		self::assertSame( PromiseRulesResult::INVALID, $held->state );
+		self::assertSame( 'Version 1 is still a draft. Publish version 1, or retire it, before saving another version of this rule.', $held->field_errors[ PromiseRuleForm::id( 'name' ) ] );
+		self::assertSame( [ $before, $operations ], [ count( $this->store->objects ), count( $this->store->operations ) ], 'Nothing is stored, not even a calendar.' );
+		// Once version 1 is retired the slot is free again.
+		self::assertTrue( $this->gateway()->retire( 'site:v1', 'r1', 'Start again' )->is_accepted() );
+		self::assertSame( 'site:v2', $this->gateway()->save_draft( self::draft(), 'r2', 'Second' )->value->key );
+	}
+
+	public function test_a_scheduled_version_holds_the_slot_and_cannot_be_published_from_the_screen(): void {
+		$this->gateway()->save_draft( self::draft(), '', 'First' );
+		$this->store->objects['policy:guided-site']['versions'][1]['state'] = 'scheduled'; // as left by an older build
+		$held = $this->gateway()->save_draft( self::draft(), 'r1', 'Second' );
+		self::assertSame( 'Version 1 is scheduled. Scheduled versions are not available yet: retire version 1, then save the rule again.', $held->field_errors[ PromiseRuleForm::id( 'name' ) ] );
+		$publish = $this->gateway()->publish( 'site:v1', 'r1', 'Activate' );
+		self::assertSame( PromiseRulesResult::INVALID, $publish->state ); self::assertStringContainsString( 'retire version 1', $publish->field_errors[ PromiseRuleForm::id( 'publish-reason' ) ] );
+		self::assertSame( [], $this->store->assignments );
 	}
 
 	public function test_a_refused_rule_after_its_calendar_was_stored_does_not_block_the_next_save(): void {
@@ -112,13 +130,39 @@ final class EnginePromiseRulesGatewayTest extends TestCase {
 		self::assertContains( 'site:v1=retired', $states ); self::assertContains( 'site:v2=published', $states );
 	}
 
-	public function test_a_future_start_is_scheduled_and_assigned_when_activated(): void {
-		$this->gateway()->save_draft( self::draft( null, '2026-12-01 00:00' ), '', 'December rule' );
-		$scheduled = $this->gateway()->publish( 'site:v1', 'r1', 'From December' );
-		self::assertSame( PromiseRuleVersionSummary::SCHEDULED, $scheduled->value->state ); self::assertSame( [], $this->store->assignments );
+	public function test_future_start_dates_are_refused_with_a_plain_message_and_nothing_is_stored(): void {
+		$future = $this->gateway()->save_draft( self::draft( null, '2026-12-01 00:00' ), '', 'December rule' );
+		self::assertSame( PromiseRulesResult::INVALID, $future->state );
+		self::assertSame( 'A rule version takes effect when you publish it. Future start dates are not available yet.', $future->field_errors[ PromiseRuleForm::id( 'from-date' ) ] );
+		self::assertSame( [], $this->store->operations );
+		// A start that has passed by the time of saving is accepted, and publishing applies it at once.
 		$this->store->now = '2026-12-01 09:00:00.000000';
-		$active = $this->gateway()->publish( 'site:v1', 'r3', 'Activate' );
-		self::assertSame( PromiseRuleVersionSummary::PUBLISHED, $active->value->state ); self::assertCount( 1, $this->store->assignments );
+		self::assertTrue( $this->gateway()->save_draft( self::draft( null, '2026-12-01 00:00' ), '', 'December rule' )->is_accepted() );
+		self::assertSame( PromiseRuleVersionSummary::PUBLISHED, $this->gateway()->publish( 'site:v1', 'r1', 'Live' )->value->state );
+		self::assertCount( 1, $this->store->assignments );
+	}
+
+	public function test_a_draft_over_a_since_retired_version_gets_a_plain_message(): void {
+		$gateway = $this->gateway();
+		$gateway->save_draft( self::draft(), '', 'First' ); $gateway->publish( 'site:v1', 'r1', 'Live' );
+		$gateway->save_draft( self::draft(), 'r3', 'Second' );
+		self::assertTrue( $gateway->retire( 'site:v1', 'r4', 'Withdrawn' )->is_accepted() );
+		$operations = count( $this->store->operations );
+		$refused = $gateway->publish( 'site:v2', 'r5', 'Replace' );
+		self::assertSame( PromiseRulesResult::INVALID, $refused->state );
+		self::assertStringStartsWith( 'Version 2 was drafted while version 1 was in use. Version 1 has since been retired', $refused->field_errors[ PromiseRuleForm::id( 'publish-reason' ) ] );
+		self::assertSame( $operations, count( $this->store->operations ), 'Nothing is attempted.' );
+		// The way out the message names: retire version 2, save again (no predecessor now), publish.
+		self::assertTrue( $gateway->retire( 'site:v2', 'r5', 'Superseded' )->is_accepted() );
+		self::assertSame( 'site:v3', $gateway->save_draft( self::draft(), 'r6', 'Third' )->value->key );
+		self::assertSame( PromiseRuleVersionSummary::PUBLISHED, $gateway->publish( 'site:v3', 'r7', 'Live again' )->value->state );
+	}
+
+	public function test_publishing_a_published_version_again_repairs_a_missed_assignment(): void {
+		$this->gateway()->save_draft( self::draft(), '', 'First' ); $this->gateway()->publish( 'site:v1', 'r1', 'Live' );
+		$this->store->assignments = [];
+		self::assertSame( PromiseRuleVersionSummary::PUBLISHED, $this->gateway()->publish( 'site:v1', 'r3', 'Repair' )->value->state );
+		self::assertSame( 1, $this->store->assignments[ PromiseAssignmentCommand::key_hash( PromiseRuleKeys::site_wide() ) ]['policy_reference']['version'] );
 	}
 
 	public function test_delivery_option_rules_use_the_registry_key_and_need_setup(): void {
@@ -205,16 +249,6 @@ final class EnginePromiseRulesGatewayTest extends TestCase {
 		// Retiring the option rule leaves its assignment on a retired version: the site-wide rule applies again.
 		$gateway->retire( 'delivery_option:12:v1', 'r3', 'Test over' );
 		self::assertSame( '2026-12-04', $this->promise( 12 )?->to_date );
-	}
-
-	public function test_a_scheduled_rule_is_not_used_until_it_is_activated(): void {
-		$this->store->status['binding']['site_key'] = PromiseRulesFixtures::SITE_KEY; $gateway = $this->gateway();
-		$gateway->save_draft( self::draft( null, '2026-12-01 00:00' ), '', 'December test rule' );
-		$gateway->publish( 'site:v1', 'r1', 'From December' );
-		self::assertNull( $this->promise( 12, null, true, '2026-12-01 10:00:00' ), 'Scheduled and unassigned: no date until activation.' );
-		$this->store->now = '2026-12-01 09:00:00.000000';
-		$gateway->publish( 'site:v1', 'r3', 'Activate' );
-		self::assertSame( '2026-12-03', $this->promise( 12, null, true, '2026-12-01 10:00:00' )?->from_date );
 	}
 
 	public function test_no_access_discloses_nothing(): void {

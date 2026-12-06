@@ -53,7 +53,11 @@ final class PromiseConfigurationReadService {
 	/**
 	 * Every version of one logical object, oldest first, with plain reads (no row locks): the
 	 * object's head facts and, per version, its state, revisions, declared dates, author, reason,
-	 * lifecycle times and body. Used by the guided rules list (lane L2a's gateway for L2b).
+	 * lifecycle times and body, and its row id and predecessor row id (the version live when it was
+	 * drafted). Used by the guided rules list and its open-slot and predecessor checks (lane L2a's
+	 * gateway for L2b). Unlike version(), it does not verify each row's receipts
+	 * (assert_object_ack(), accepted_receipt()): it is a staff listing, and load and publish re-read
+	 * the exact version through version(), which does.
 	 *
 	 * @return array{object_revision: int, published_version_id: int, versions: list<array<string, mixed>>}
 	 */
@@ -67,7 +71,7 @@ final class PromiseConfigurationReadService {
 			foreach ( $repo->find_versions_for_object( $head->id() ) as $row ) {
 				$stored = PromiseStoredVersion::from_row( $row, $binding ); $stored->assert_parent( $head ); $body = $stored->body();
 				if ( $body instanceof ServicePromisePolicy && PromiseVersionCommand::policy_scope( $body ) !== $scope ) { self::deny(); }
-				$out[] = [ 'domain_version' => $row['domain_version'], 'version_uuid' => $row['version_uuid'], 'state' => $stored->state(), 'row_revision' => $stored->revision(), 'declared_from' => $row['declared_from'], 'declared_until' => $row['declared_until'],
+				$out[] = [ 'version_id' => (int) $row['id'], 'predecessor_version_id' => (int) ( $row['predecessor_version_id'] ?? 0 ), 'domain_version' => $row['domain_version'], 'version_uuid' => $row['version_uuid'], 'state' => $stored->state(), 'row_revision' => $stored->revision(), 'declared_from' => $row['declared_from'], 'declared_until' => $row['declared_until'],
 					'author_user_id' => $row['author_user_id'], 'reason' => $row['reason'], 'created_at' => $row['created_at'], 'changed_at' => $row['retired_at'] ?? $row['published_at'] ?? $row['scheduled_at'] ?? $row['sealed_at'] ?? $row['created_at'], 'body_json' => $body->to_private_json() ];
 			}
 			return [ 'object_revision' => $head->revision(), 'published_version_id' => $object['published_version_id'] ?? 0, 'versions' => $out ];
