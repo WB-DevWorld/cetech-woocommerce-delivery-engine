@@ -32,13 +32,16 @@ final readonly class EmergencyPauseSnapshot {
 		return new self( EmergencyPauseRecord::from_stored( $site, $row->value ), $row->value, $row->option_id );
 	}
 
-	/** The state in the shape every existing checkout guard reads. */
-	public function control_state(): EmergencyControlState {
+	/**
+	 * The state in the shape every existing checkout guard reads, at the time this snapshot
+	 * was observed, so the end time is judged by the same clock as the observation.
+	 */
+	public function control_state( ?int $now = null ): EmergencyControlState {
 		$bytes = $this->effective_json ?? $this->stored;
 		if ( null === $bytes ) {
 			return EmergencyControlState::absent( $this->record->site_id );
 		}
 
-		return EmergencyControlState::from_physical( $this->record->site_id, max( 1, $this->row_id ), $bytes );
+		return EmergencyControlState::from_physical( $this->record->site_id, max( 1, $this->row_id ), $bytes, $now );
 	}
 }
