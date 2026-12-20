@@ -47,7 +47,13 @@ else
   bash "$ROOT/scripts/ci-stage-production-tree.sh" "$PLUGIN_STAGE"
 fi
 
-curl -sSLo "$WORK/wp-cli.phar" https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+# WP-CLI is pinned: the unpinned latest build moved to 3.0 on 2026-12-01 and the clean-site
+# plugin activation then left the plugin inactive. Change the version and checksum together.
+WP_CLI_VERSION="2.12.0"
+WP_CLI_SHA256="ce34ddd838f7351d6759068d09793f26755463b4a4610a5a5c0a97b68220d85c"
+curl -fsSLo "$WORK/wp-cli.phar" "https://github.com/wp-cli/wp-cli/releases/download/v${WP_CLI_VERSION}/wp-cli-${WP_CLI_VERSION}.phar"
+echo "${WP_CLI_SHA256}  $WORK/wp-cli.phar" | sha256sum -c - >/dev/null || { echo "BLOCKED: wp-cli ${WP_CLI_VERSION} checksum mismatch" >&2; exit 1; }
+echo "wp-cli=${WP_CLI_VERSION}"
 php "$WORK/wp-cli.phar" --info >/dev/null
 WP=(php "$WORK/wp-cli.phar" --allow-root)
 

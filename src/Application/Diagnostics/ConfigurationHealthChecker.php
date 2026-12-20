@@ -1899,13 +1899,15 @@ final class ConfigurationHealthChecker {
 	 * @param list<ConfigurationDiagnostic> $diagnostics
 	 */
 	private function check_privacy( array &$diagnostics ): void {
+		// The plugin's own read-only REST API (src/Presentation/Rest, lane L7) is intended and is
+		// reported on its own below; any other registration under src/ still warns.
 		if ( $this->plugin_registers_public_rest_routes() ) {
 			$this->add(
 				$diagnostics,
 				DiagnosticSeverity::Warning,
 				'public_rest_route_detected',
 				__( 'Public REST route detected', 'cetech-woocommerce-delivery-engine' ),
-				__( 'The plugin codebase contains register_rest_route usage. Verify no private configuration is exposed.', 'cetech-woocommerce-delivery-engine' ),
+				__( 'The plugin codebase contains register_rest_route usage outside its own REST API. Verify no private configuration is exposed.', 'cetech-woocommerce-delivery-engine' ),
 				'privacy'
 			);
 		} else {
@@ -1913,8 +1915,28 @@ final class ConfigurationHealthChecker {
 				$diagnostics,
 				DiagnosticSeverity::Info,
 				'no_public_rest_routes_in_src',
-				__( 'No public REST routes in plugin source', 'cetech-woocommerce-delivery-engine' ),
-				__( 'Static inspection found no register_rest_route calls under src/.', 'cetech-woocommerce-delivery-engine' ),
+				__( 'No unexpected REST routes in plugin source', 'cetech-woocommerce-delivery-engine' ),
+				__( 'Static inspection found no register_rest_route calls under src/ outside the Delivery Engine REST API.', 'cetech-woocommerce-delivery-engine' ),
+				'privacy'
+			);
+		}
+
+		if ( $this->feature_flags->is_enabled( \CetechDeliveryEngine\Bootstrap\Module\RestApiModule::SWITCH ) ) {
+			$this->add(
+				$diagnostics,
+				DiagnosticSeverity::Info,
+				'delivery_engine_rest_api_on',
+				__( 'Delivery Engine REST API is on', 'cetech-woocommerce-delivery-engine' ),
+				__( 'Read-only routes are registered under /wp-json/cetech-de/v1. Orders and shipments need a staff account; the public Delivery Options list is rate-limited. No supplier, origin, cost, rate card or customer address is published.', 'cetech-woocommerce-delivery-engine' ),
+				'privacy'
+			);
+		} else {
+			$this->add(
+				$diagnostics,
+				DiagnosticSeverity::Info,
+				'delivery_engine_rest_api_off',
+				__( 'Delivery Engine REST API is off', 'cetech-woocommerce-delivery-engine' ),
+				__( 'No Delivery Engine REST routes are registered. They stay unregistered until the REST API switch is turned on in Delivery Settings.', 'cetech-woocommerce-delivery-engine' ),
 				'privacy'
 			);
 		}
@@ -2141,34 +2163,16 @@ final class ConfigurationHealthChecker {
 		return $int > 0 ? (string) $int : '*';
 	}
 
+	/**
+	 * Whether any file under src/ outside the plugin's own REST layer registers a REST route. Only
+	 * real calls count, so this file's own messages no longer match.
+	 */
 	private function plugin_registers_public_rest_routes(): bool {
 		if ( ! defined( 'CETECH_DE_PATH' ) ) {
 			return false;
 		}
 
-		$src_path = CETECH_DE_PATH . 'src';
-
-		if ( ! is_dir( $src_path ) ) {
-			return false;
-		}
-
-		$iterator = new \RecursiveIteratorIterator(
-			new \RecursiveDirectoryIterator( $src_path, \FilesystemIterator::SKIP_DOTS )
-		);
-
-		foreach ( $iterator as $file ) {
-			if ( ! $file instanceof \SplFileInfo || 'php' !== $file->getExtension() ) {
-				continue;
-			}
-
-			$contents = file_get_contents( $file->getPathname() );
-
-			if ( false !== $contents && str_contains( $contents, 'register_rest_route' ) ) {
-				return true;
-			}
-		}
-
-		return false;
+		return [] !== ( new \CetechDeliveryEngine\Application\Api\RestRouteSourceScan( CETECH_DE_PATH . 'src' ) )->foreign_route_files();
 	}
 
 	private function zone_has_canonical_coverage( int $zone_id ): bool {
