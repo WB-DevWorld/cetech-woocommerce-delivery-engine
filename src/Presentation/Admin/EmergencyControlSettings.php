@@ -10,8 +10,14 @@ use CetechDeliveryEngine\Domain\Contracts\ContractError;
 use CetechDeliveryEngine\Domain\Contracts\RequestContext;
 use CetechDeliveryEngine\Application\EmergencyControl\EmergencyControlCommand;
 use CetechDeliveryEngine\Domain\EmergencyControl\EmergencyControlReadResult;
+use CetechDeliveryEngine\Presentation\Admin\EmergencyPause\EmergencyPauseControlScreen;
 
-/** Separate audited control: ordinary feature-flag saves never write its state. */
+/**
+ * Separate audited control: ordinary feature-flag saves never write its state.
+ *
+ * With the decision 4 pause screen (behind `enable_emergency_pause_control`), this section shows
+ * that screen instead, and this class's own form is refused because the earlier writer is closed.
+ */
 final class EmergencyControlSettings {
 
 	public const ACTION = 'cetech_de_change_checkout_control';
@@ -20,11 +26,17 @@ final class EmergencyControlSettings {
 	public function __construct(
 		private readonly EmergencyControlService $service,
 		private readonly AdminActionHandler $actions,
-		private readonly bool $writer_enabled = true
+		private readonly bool $writer_enabled = true,
+		private readonly ?EmergencyPauseControlScreen $pause_screen = null
 	) {}
 
 	public function handle_actions(): void {
+		$this->pause_screen?->handle_actions();
 		if ( ! $this->actions->verify_post( self::ACTION, self::ACTION, 'manage_delivery_settings', DeliverySettingsPage::SLUG ) ) { return; }
+		if ( null !== $this->pause_screen ) {
+			$this->actions->notices()->flash_error( __( 'This checkout control form has been replaced by the emergency checkout pause. Nothing changed. Use the pause form below.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->actions->redirect( DeliverySettingsPage::SLUG );
+		}
 		if ( ! $this->writer_enabled ) {
 			$this->actions->notices()->flash_error( __( 'Checkout controls cannot be changed right now.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->actions->redirect( DeliverySettingsPage::SLUG );
@@ -63,6 +75,10 @@ final class EmergencyControlSettings {
 	}
 
 	public function render(): void {
+		if ( null !== $this->pause_screen ) {
+			$this->pause_screen->render();
+			return;
+		}
 		$raw = null;
 		$site = $this->site();
 		$view = EmergencyControlProjection::for_settings( $site, RequestContext::create(),
@@ -116,7 +132,10 @@ final class EmergencyControlSettings {
 			$input[$key] = function_exists( 'wp_unslash' ) ? wp_unslash( $post[$key] ) : $post[$key];
 		}
 		foreach ( [ 'opened_row_id', 'opened_revision' ] as $key ) {
-			if ( 1 !== preg_match( '/^(?:0|[1-9][0-9]{0,18})$/D', $input[$key] ) || (string) (int) $input[$key] !== $input[$key] ) { throw new \InvalidArgumentException( 'Invalid control form.' ); }
+			// Range is checked on the digits before any cast: PHP 8.5 warns when an out-of-range
+			// numeric string is cast to int, so the earlier cast-and-compare check warned here.
+			if ( ! is_string( $input[$key] ) || 1 !== preg_match( '/^(?:0|[1-9][0-9]{0,18})$/D', $input[$key] )
+				|| ( strlen( $input[$key] ) === strlen( (string) PHP_INT_MAX ) && strcmp( $input[$key], (string) PHP_INT_MAX ) > 0 ) ) { throw new \InvalidArgumentException( 'Invalid control form.' ); }
 			$input[$key] = (int) $input[$key];
 		}
 		$bytes = base64_decode( $input['opened_bytes'], true );

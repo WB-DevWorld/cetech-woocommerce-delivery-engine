@@ -13,6 +13,12 @@ use Throwable;
 /** Explicit site-control serializers. No product identity or arbitrary context. */
 final class EmergencyControlProjection {
 	public const CONTRACT_VERSION = 1;
+	/** Frank's decision 4: the fixed customer message while checkout is paused. */
+	public const PAUSED_MESSAGE = 'Delivery checkout is temporarily paused; please try again shortly.';
+
+	public static function paused_message(): string {
+		return function_exists( '__' ) ? __( 'Delivery checkout is temporarily paused; please try again shortly.', 'cetech-woocommerce-delivery-engine' ) : self::PAUSED_MESSAGE;
+	}
 
 	public static function for_shopper( EmergencyAdmissionResult $decision, RequestContext $request ): array {
 		$category = self::category( $decision );
@@ -21,7 +27,7 @@ final class EmergencyControlProjection {
 			'status' => $decision->allowed ? 'accepted' : 'refused',
 			'message_key' => null === $category ? null : 'cetech.checkout.' . $category,
 			'message' => match ( $category ) {
-				'paused' => 'Delivery and pickup checkouts are temporarily paused. Please try again later.',
+				'paused' => self::paused_message(),
 				'revalidation_required' => 'Your delivery choices need to be checked again. Return to checkout and review them.',
 				'unavailable' => 'Checkout could not be confirmed. Please try again later.',
 				default => null,
