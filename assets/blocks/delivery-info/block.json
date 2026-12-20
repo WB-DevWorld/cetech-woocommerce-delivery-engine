@@ -1,0 +1,35 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "cetech-de/delivery-info",
+	"version": "1.0.0",
+	"title": "Delivery information",
+	"category": "widgets",
+	"icon": "info-outline",
+	"description": "Delivery estimate, the fee where it is known for the shopper's location, and pickup locations for a product. Display only.",
+	"keywords": [ "delivery", "pickup", "estimate" ],
+	"textdomain": "cetech-woocommerce-delivery-engine",
+	"attributes": {
+		"productId": {
+			"type": "integer",
+			"default": 0
+		},
+		"layout": {
+			"type": "string",
+			"enum": [ "default", "compact" ],
+			"default": "default"
+		}
+	},
+	"usesContext": [ "postId", "postType" ],
+	"supports": {
+		"html": false,
+		"reusable": true,
+		"align": [ "wide", "full" ],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"editorScript": "cetech-de-delivery-embeds-editor",
+	"render": "file:./render.php"
+}

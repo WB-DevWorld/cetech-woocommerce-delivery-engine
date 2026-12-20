@@ -1,0 +1,288 @@
+/*
+ * Delivery promises: guided rule screen (lane L2b).
+ * WCAG 2.2 AA: visible focus, 24x24 px minimum targets (44 px on small screens), no meaning by colour
+ * alone, and a single-column layout that works at 320 px.
+ */
+.cetech-de-promise-rules {
+	max-width: min(56rem, 100%);
+	overflow-wrap: anywhere;
+}
+
+.cetech-de-promise-rules *,
+.cetech-de-promise-rules *::before,
+.cetech-de-promise-rules *::after {
+	box-sizing: border-box;
+}
+
+.cetech-de-promise-rules-state {
+	font-size: 1.05em;
+	margin: 1em 0;
+}
+
+.cetech-de-promise-rules form,
+.cetech-de-promise-rules fieldset,
+.cetech-de-promise-rules input,
+.cetech-de-promise-rules select {
+	max-width: 100%;
+	min-width: 0;
+}
+
+.cetech-de-promise-rules-group {
+	margin: 1.25rem 0;
+	padding: 1rem;
+	border: 1px solid #c3c4c7;
+	background: #fff;
+}
+
+.cetech-de-promise-rules-group > legend {
+	padding: 0 .35rem;
+	font-size: 1.1em;
+	font-weight: 600;
+}
+
+.cetech-de-promise-rules-choice,
+.cetech-de-promise-rules-row {
+	margin: .75rem 0;
+	padding: .75rem;
+	border: 1px solid #dcdcde;
+}
+
+.cetech-de-promise-rules-row > legend,
+.cetech-de-promise-rules-choice > legend {
+	padding: 0 .25rem;
+	font-weight: 600;
+}
+
+.cetech-de-promise-rules-field {
+	margin: .6rem 0;
+}
+
+.cetech-de-promise-rules-field label {
+	display: block;
+	margin-bottom: .25rem;
+	font-weight: 600;
+}
+
+.cetech-de-promise-rules-field input:not([type="checkbox"]):not([type="radio"]),
+.cetech-de-promise-rules-field select {
+	display: block;
+	width: 100%;
+	max-width: 26rem;
+	min-height: 2.25rem;
+}
+
+.cetech-de-promise-rules-check {
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+	margin: .5rem 0;
+	min-height: 2.25rem;
+}
+
+.cetech-de-promise-rules-check input[type="checkbox"],
+.cetech-de-promise-rules-check input[type="radio"] {
+	width: 1.5rem;
+	height: 1.5rem;
+	margin: 0;
+	flex: 0 0 auto;
+}
+
+.cetech-de-promise-rules-day {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: .25rem 1.5rem;
+	padding: .5rem 0;
+	border-bottom: 1px solid #f0f0f1;
+}
+
+.cetech-de-promise-rules-day .cetech-de-promise-rules-check {
+	flex: 1 1 14rem;
+}
+
+.cetech-de-promise-rules-day .cetech-de-promise-rules-field {
+	flex: 1 1 14rem;
+}
+
+.cetech-de-promise-rules-pair {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1.5rem;
+}
+
+.cetech-de-promise-rules-pair .cetech-de-promise-rules-field {
+	flex: 1 1 12rem;
+}
+
+.cetech-de-promise-rules .button {
+	min-height: 2.25rem;
+	min-width: 2.25rem;
+	white-space: normal;
+	height: auto;
+	line-height: 1.5;
+	margin: .25rem .25rem .25rem 0;
+}
+
+.cetech-de-promise-rules a:focus-visible,
+.cetech-de-promise-rules button:focus-visible,
+.cetech-de-promise-rules input:focus-visible,
+.cetech-de-promise-rules select:focus-visible,
+.cetech-de-promise-rules-summary:focus {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+/* Errors are marked in text ("Error:") and by a thick left border, never by colour alone. */
+.cetech-de-promise-rules-field.has-error,
+.cetech-de-promise-rules-check.has-error {
+	padding-left: .75rem;
+	border-left: 4px solid #b32d2e;
+}
+
+.cetech-de-promise-rules-error {
+	margin: .25rem 0;
+	color: #b32d2e;
+}
+
+.cetech-de-promise-rules-summary,
+.cetech-de-promise-rules-conflict,
+.cetech-de-promise-rules-review,
+.cetech-de-promise-rules-preview {
+	margin: 1rem 0;
+	padding: 1rem;
+	border: 1px solid #c3c4c7;
+	border-left-width: 4px;
+	background: #fff;
+}
+
+.cetech-de-promise-rules-summary {
+	border-left-color: #b32d2e;
+}
+
+.cetech-de-promise-rules-conflict {
+	border-left-color: #dba617;
+}
+
+.cetech-de-promise-rules-review,
+.cetech-de-promise-rules-preview {
+	border-left-color: #2271b1;
+}
+
+.cetech-de-promise-rules-summary h2,
+.cetech-de-promise-rules-conflict h2,
+.cetech-de-promise-rules-review h2 {
+	margin-top: 0;
+}
+
+.cetech-de-promise-rules-summary a {
+	display: inline-block;
+	min-height: 1.5rem;
+	padding: .15rem 0;
+}
+
+.cetech-de-promise-rules-facts dt {
+	margin-top: .5rem;
+	font-weight: 600;
+}
+
+.cetech-de-promise-rules-facts dd {
+	margin: .15rem 0 0 1rem;
+}
+
+.cetech-de-promise-rules-table {
+	width: 100%;
+	table-layout: fixed;
+}
+
+.cetech-de-promise-rules-table th,
+.cetech-de-promise-rules-table td {
+	vertical-align: top;
+	overflow-wrap: anywhere;
+}
+
+.cetech-de-promise-rules-table thead th:nth-child(1) { width: 18%; }
+.cetech-de-promise-rules-table thead th:nth-child(2) { width: 22%; }
+.cetech-de-promise-rules-table thead th:nth-child(3) { width: 18%; }
+.cetech-de-promise-rules-table thead th:nth-child(4) { width: 17%; }
+.cetech-de-promise-rules-table thead th:nth-child(5) { width: 25%; }
+
+.cetech-de-promise-rules-action {
+	margin: 0 0 .5rem;
+}
+
+.cetech-de-promise-rules-cell-label {
+	display: none;
+}
+
+@media (max-width: 782px) {
+	.cetech-de-promise-rules .button {
+		display: block;
+		width: 100%;
+		min-height: 2.75rem;
+		padding: .5rem .75rem;
+		text-align: center;
+	}
+
+	.cetech-de-promise-rules-group {
+		padding: .75rem;
+	}
+
+	.cetech-de-promise-rules-field input:not([type="checkbox"]):not([type="radio"]),
+	.cetech-de-promise-rules-field select {
+		max-width: 100%;
+		min-height: 2.75rem;
+	}
+
+	.cetech-de-promise-rules-check {
+		min-height: 2.75rem;
+	}
+
+	.cetech-de-promise-rules-table {
+		display: block;
+		border: 0;
+		background: transparent;
+	}
+
+	.cetech-de-promise-rules-table thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	.cetech-de-promise-rules-table tbody {
+		display: block;
+	}
+
+	.cetech-de-promise-rules .cetech-de-promise-rules-table tbody tr {
+		display: block;
+		margin: 0 0 1rem;
+		padding: .5rem .75rem;
+		border: 1px solid #c3c4c7;
+		background: #fff;
+	}
+
+	.cetech-de-promise-rules-table tbody th,
+	.cetech-de-promise-rules-table tbody td {
+		display: block;
+		width: auto;
+		padding: .4rem 0;
+		border: 0;
+	}
+
+	.cetech-de-promise-rules-table tbody th {
+		font-size: 1.05rem;
+		font-weight: 600;
+	}
+
+	.cetech-de-promise-rules-table .cetech-de-promise-rules-cell-label {
+		display: block;
+		margin-bottom: .15rem;
+		font-weight: 600;
+	}
+}
