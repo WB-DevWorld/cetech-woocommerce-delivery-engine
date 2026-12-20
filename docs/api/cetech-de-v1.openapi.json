@@ -1,0 +1,937 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://spec.openapis.org/oas/3.1/dialect/base",
+  "info": {
+    "title": "CETECH Delivery Engine read-only REST API",
+    "version": "1.0.0",
+    "summary": "Order delivery blocks, shipments and public Delivery Options under /wp-json/cetech-de/v1.",
+    "description": "Read-only (GET only) and registered only while the Delivery Engine REST API switch (`enable_rest_api`, default off) is on. With the switch off no route exists and WordPress answers `rest_no_route`.\n\nStability: experimental. Field names within version 1 of a payload do not change; a breaking change gets a new block `version` or a new namespace version (`cetech-de/v2`). The classification (stable, experimental, internal) and the deprecation policy are for the product owner to confirm (DE-API-011).\n\nFirst cut, by design: `GET /orders/{id}/delivery`, `GET /shipments` (changed-since list with a keyset cursor), `GET /shipments/{id}` and the public `GET /delivery-options`. The same order delivery block is also added to WooCommerce's own order response (`/wp-json/wc/v3/orders`) under `cetech_delivery` (see `x-woocommerce-order-extension`). Writes, idempotency keys and webhooks are later work.\n\nPrivacy (DE-API-009, DE-SEC-004): no payload carries supplier, origin or logistics-profile ids, internal costs, rate-card ids or codes, public or private notes, the customer's delivery address, the matching location, or the internal group id. A group is referred to by an opaque `group_ref`.\n\n`group_ref` is a keyed hash of the order and the internal group. It is stable only while the site's authentication salts are unchanged: rotating them (security plugins and incident response do) changes every `group_ref`. Key a group on `shipping_line_id` first and use `group_ref` to join shipments to groups.\n\nEvery response carries `X-Request-ID` (a safe incoming `X-Request-ID` is kept, otherwise a UUID is generated). Every error has the shape `{ code, message, data: { status, request_id } }`.\n\nPull-reader guidance: poll `GET /shipments?changed_since=…` with the last `updated_at` you saw **minus 2 minutes**, and follow `next_cursor` until it is null. The overlap is required, not optional: `updated_at` has one-second precision and is set before the write commits, so a row that commits late can carry an earlier `updated_at` than rows you have already passed, and a cursor alone would miss it. A shipment that changes while you page appears again later, so repeated reads are harmless; de-duplicate on `id` and `updated_at`.",
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "{site}/wp-json/cetech-de/v1",
+      "variables": {
+        "site": {
+          "default": "https://example.com",
+          "description": "The WordPress site URL."
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "wooCommerceKey": []
+    },
+    {
+      "applicationPassword": []
+    },
+    {
+      "cookieNonce": []
+    }
+  ],
+  "paths": {
+    "/orders/{id}/delivery": {
+      "get": {
+        "operationId": "getOrderDelivery",
+        "summary": "The delivery block of one order",
+        "description": "One entry per delivery group: the WooCommerce shipping line that charged it, the fulfilment choice, the public label, the customer-paid amount and tax, the pickup location's public name and address, the shipments and the frozen promised window. Built from the order's own lines and frozen snapshots; never recalculated.",
+        "tags": [
+          "Orders"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The order delivery block.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryBlock"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/shipments": {
+      "get": {
+        "operationId": "listShipments",
+        "summary": "Shipments changed since a time",
+        "description": "Ordered by `updated_at`, then `id`. Use either `page` or `cursor` (the previous page's `next_cursor`); not both with a page above 1. `X-WP-Total` counts every shipment matching `changed_since`.",
+        "tags": [
+          "Shipments"
+        ],
+        "parameters": [
+          {
+            "name": "changed_since",
+            "in": "query",
+            "description": "RFC 3339 date-time with an offset (`Z` or `±hh:mm`). Inclusive. A time without an offset is refused. Pass the last `updated_at` you saw minus 2 minutes (see the overlap note above).",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "example": "2026-11-28T09:30:00Z"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `next_cursor` of the previous page, passed back unchanged.",
+            "schema": {
+              "type": "string",
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/per_page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of shipments.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-WP-Total": {
+                "$ref": "#/components/headers/X-WP-Total"
+              },
+              "X-WP-TotalPages": {
+                "$ref": "#/components/headers/X-WP-TotalPages"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShipmentList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/shipments/{id}": {
+      "get": {
+        "operationId": "getShipment",
+        "summary": "One shipment, with its items",
+        "tags": [
+          "Shipments"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The shipment.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/delivery-options": {
+      "get": {
+        "operationId": "listDeliveryOptions",
+        "summary": "Public Delivery Options",
+        "description": "Active Delivery Options with a public label, in the store's display order: label and description only, no rates or costs. No account needed; limited to 30 requests per minute per client (the REMOTE_ADDR address; an IPv6 client by its /64), counted for the route whatever the case of the requested path. Beyond that: HTTP 429 with Retry-After.",
+        "tags": [
+          "Delivery Options"
+        ],
+        "security": [
+          {}
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/per_page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of Delivery Options.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-WP-Total": {
+                "$ref": "#/components/headers/X-WP-Total"
+              },
+              "X-WP-TotalPages": {
+                "$ref": "#/components/headers/X-WP-TotalPages"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryOptionList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DeliveryBlock": {
+        "type": "object",
+        "description": "The delivery block of one order: one entry per delivery group. Built from the order's own shipping lines and frozen snapshots; never recalculated.",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "order_id",
+          "currency",
+          "groups"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "enum": [
+              1
+            ],
+            "description": "Block format. A change that removes or renames a field raises it."
+          },
+          "order_id": {
+            "type": "integer",
+            "description": "The WooCommerce order id."
+          },
+          "currency": {
+            "type": "string",
+            "description": "The order currency (ISO 4217), as charged. No conversion."
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeliveryGroup"
+            }
+          }
+        }
+      },
+      "DeliveryGroup": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "group_ref",
+          "shipping_line_id",
+          "fulfilment_choice",
+          "label",
+          "delivery_option",
+          "amount",
+          "tax",
+          "currency",
+          "pickup_location",
+          "promised_window",
+          "shipments"
+        ],
+        "properties": {
+          "group_ref": {
+            "type": "string",
+            "pattern": "^grp_[a-f0-9]{24}$",
+            "description": "Opaque reference of the group within this order; not the internal group id. Stable only while the site authentication salts are unchanged: rotating them changes every group_ref. Key on shipping_line_id first."
+          },
+          "shipping_line_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The WooCommerce shipping line that charged this group; null when the order has no line for it."
+          },
+          "fulfilment_choice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "delivery",
+              "store_pickup",
+              null
+            ]
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The public label the customer saw, for example the shipping line title."
+          },
+          "delivery_option": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The public Delivery Option label frozen on the order."
+          },
+          "amount": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Customer-paid amount of the shipping line, excluding tax, as a decimal string."
+          },
+          "tax": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Tax on the shipping line, as a decimal string."
+          },
+          "currency": {
+            "type": "string"
+          },
+          "pickup_location": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "For store pickup: the pickup location's public name and public address. Never a customer address.",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "address"
+            ],
+            "properties": {
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "address": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "promised_window": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "The promised delivery window frozen when the order was placed, as calendar dates in a named time zone.",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "to",
+              "timezone"
+            ],
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date"
+              },
+              "to": {
+                "type": "string",
+                "format": "date"
+              },
+              "timezone": {
+                "type": "string"
+              }
+            }
+          },
+          "shipments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShipmentReference"
+            }
+          }
+        }
+      },
+      "ShipmentReference": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "shipment_number",
+          "status",
+          "status_label"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "shipment_number": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "awaiting_fulfilment",
+              "processing",
+              "dispatched",
+              "in_transit",
+              "delayed",
+              "delivered",
+              "cancelled"
+            ]
+          },
+          "status_label": {
+            "type": "string",
+            "description": "Translated status label. Compare `status`, not this."
+          }
+        }
+      },
+      "Shipment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "shipment_number",
+          "order_id",
+          "group_ref",
+          "fulfilment_choice",
+          "status",
+          "status_label",
+          "delivery_option",
+          "carrier",
+          "tracking_number",
+          "tracking_url",
+          "estimate_text",
+          "dispatched_at",
+          "delivered_at",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "shipment_number": {
+            "type": "string"
+          },
+          "order_id": {
+            "type": "integer"
+          },
+          "group_ref": {
+            "type": "string",
+            "pattern": "^grp_[a-f0-9]{24}$",
+            "description": "Joins the shipment to its group in the order delivery block. Changes if the site authentication salts are rotated."
+          },
+          "fulfilment_choice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "delivery",
+              "store_pickup",
+              null
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "awaiting_fulfilment",
+              "processing",
+              "dispatched",
+              "in_transit",
+              "delayed",
+              "delivered",
+              "cancelled"
+            ]
+          },
+          "status_label": {
+            "type": "string"
+          },
+          "delivery_option": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "carrier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tracking_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tracking_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "estimate_text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dispatched_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "delivered_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "UTC, to the second. The changed-since list orders by this, then by id. Re-read with an overlap (for example changed_since two minutes before the last value seen): a row that commits late can carry an earlier time."
+          },
+          "items": {
+            "type": "array",
+            "description": "Only on GET /shipments/{id}.",
+            "items": {
+              "$ref": "#/components/schemas/ShipmentItem"
+            }
+          }
+        }
+      },
+      "ShipmentItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "order_item_id",
+          "product_id",
+          "variation_id",
+          "quantity",
+          "name"
+        ],
+        "properties": {
+          "order_item_id": {
+            "type": "integer"
+          },
+          "product_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "variation_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Product name as recorded on the shipment."
+          }
+        }
+      },
+      "ShipmentList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "shipments",
+          "next_cursor"
+        ],
+        "properties": {
+          "shipments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Shipment"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass back as `cursor` for the next page; null on the last page."
+          }
+        }
+      },
+      "DeliveryOption": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string",
+            "description": "Public label."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Public description."
+          }
+        }
+      },
+      "DeliveryOptionList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "delivery_options"
+        ],
+        "properties": {
+          "delivery_options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeliveryOption"
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "code",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Stable machine code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Translated, human-readable message."
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "status",
+              "request_id"
+            ],
+            "properties": {
+              "status": {
+                "type": "integer"
+              },
+              "request_id": {
+                "type": "string",
+                "description": "Also in the X-Request-ID response header."
+              },
+              "retry_after": {
+                "type": "integer",
+                "description": "Seconds; only on 429, which also sends Retry-After."
+              }
+            }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "page": {
+        "name": "page",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        }
+      },
+      "per_page": {
+        "name": "per_page",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        }
+      }
+    },
+    "headers": {
+      "X-Request-ID": {
+        "description": "The request id, also in `data.request_id` of errors.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "X-WP-Total": {
+        "description": "Items matching the request.",
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "X-WP-TotalPages": {
+        "description": "Pages at this per_page.",
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "Retry-After": {
+        "description": "Seconds until the rate-limit window ends.",
+        "schema": {
+          "type": "integer"
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Invalid parameter: `cetech_de_rest_invalid_changed_since`, `cetech_de_rest_invalid_cursor`, `cetech_de_rest_invalid_paging`, or WordPress's `rest_invalid_param`.",
+        "headers": {
+          "X-Request-ID": {
+            "$ref": "#/components/headers/X-Request-ID"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unauthenticated": {
+        "description": "`cetech_de_rest_unauthenticated`: no signed-in user.",
+        "headers": {
+          "X-Request-ID": {
+            "$ref": "#/components/headers/X-Request-ID"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "`cetech_de_rest_forbidden`: the user holds none of `read_private_shop_orders`, `edit_shop_orders`, `manage_shipments`, or is a restricted marketplace vendor.",
+        "headers": {
+          "X-Request-ID": {
+            "$ref": "#/components/headers/X-Request-ID"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "`cetech_de_rest_order_not_found` or `cetech_de_rest_shipment_not_found`.",
+        "headers": {
+          "X-Request-ID": {
+            "$ref": "#/components/headers/X-Request-ID"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "`cetech_de_rest_rate_limited`.",
+        "headers": {
+          "X-Request-ID": {
+            "$ref": "#/components/headers/X-Request-ID"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "`cetech_de_rest_unavailable`: the records could not be read, or a response was blocked by the privacy check.",
+        "headers": {
+          "X-Request-ID": {
+            "$ref": "#/components/headers/X-Request-ID"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "wooCommerceKey": {
+        "type": "http",
+        "scheme": "basic",
+        "description": "A WooCommerce REST key (consumer key and secret) over HTTPS. Its user needs read access to orders. A read key may only GET."
+      },
+      "applicationPassword": {
+        "type": "http",
+        "scheme": "basic",
+        "description": "A WordPress application password of a user with read access to orders or shipments."
+      },
+      "cookieNonce": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-WP-Nonce",
+        "description": "A signed-in staff browser session with the `wp_rest` nonce."
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Orders"
+    },
+    {
+      "name": "Shipments"
+    },
+    {
+      "name": "Delivery Options"
+    }
+  ],
+  "x-error-codes": [
+    "cetech_de_rest_unauthenticated",
+    "cetech_de_rest_forbidden",
+    "cetech_de_rest_order_not_found",
+    "cetech_de_rest_shipment_not_found",
+    "cetech_de_rest_rate_limited",
+    "cetech_de_rest_unavailable",
+    "cetech_de_rest_invalid_changed_since",
+    "cetech_de_rest_invalid_cursor",
+    "cetech_de_rest_invalid_paging"
+  ],
+  "x-woocommerce-order-extension": {
+    "description": "While the switch is on, WooCommerce's order responses (`GET /wp-json/wc/v3/orders` and `/orders/{id}`) gain this field. `_fields` is honoured: when `_fields` leaves out `cetech_delivery`, the block is not built. Cost: each order in the response adds 2 indexed database queries (its shipments), so a page of 100 orders adds about 200. If the block cannot be built the field is null and the WooCommerce response is otherwise unchanged.",
+    "route": "/wc/v3/orders",
+    "field": "cetech_delivery",
+    "schema": {
+      "oneOf": [
+        {
+          "$ref": "#/components/schemas/DeliveryBlock"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}
