@@ -57,6 +57,32 @@ The lead splits L2 into L2a (engine) and L2b (screen), so the screen does not wa
 
 See `docs/m3-m8/TIME-LEDGER.md`. Block 1 open since 13:57 UTC.
 
+## Wave A progress (2026-11-28 21:00 UTC)
+
+| PR | Lane | State |
+|---|---|---|
+| #206 | contract | merged `4761f8ca` |
+| #207 | L1 promise surfaces | verifier PASS; CI green on both runs; **merged** `111a9020` |
+| #208 | L2a runtime identity and provider | in review. L2a continues on `fix/m3m8-l2a-promise-freeze`: freeze, `lead_time_variants`, one connection per request |
+| #209 | L7 read-only REST API | in review |
+| #210 | L5 shortcodes, blocks, shopping destination | in review |
+| — | L2b rules screen, L3 pause | working |
+
+**Gate A follow-ups (owner in brackets):**
+
+1. **Speed (L5 + L1).** Promised dates must reach the product page through the selector's AJAX payload, so product HTML stays page-cacheable. Today L1's guard defines `DONOTCACHEPAGE` whenever a date is printed, and L5's shopping-destination display does the same. Neither may stay on for ordinary product pages before `enable_promised_dates` or `enable_delivery_embeds` is switched on. Measure on staging against the m2.6 baseline.
+2. **Change panel (L1, new lease).** `CartCustomerContextEditorRenderer` still shows M2 text in its "Change" panel alternatives, and so does the Blocks option list.
+3. **Data-lifecycle registrations (lead, one pull request after the lane merges):**
+   - L5: session key and user meta `cetech_de_shopping_destination`;
+   - L7: transient prefix `cetech_de_api_rl_` and cache group `cetech_de_api_rate`;
+   - any keys from L2a or L3.
+4. **Shipments cursor (lead).** Every shipment writer must bump `updated_at`, or the `changed_since` cursor misses changes; `WpdbShipmentRepository::update()` does not. The verifier is listing the writers. The `(updated_at, id)` index waits for the first Wave B migration.
+5. **Questions for Frank (ask together):**
+   - order and email wording "Estimated delivery: Delivery between …";
+   - the REST rate limit (30 per minute), the "experimental" API label (`DE-API-011`), and whether Delivery Option ids may be public;
+   - whether `/wc/v3/orders` `meta_data` may keep exposing `_cetech_de_*` snapshots to authorised readers.
+6. **Staging check.** Confirm WP Rocket honours `DONOTCACHEPAGE`.
+
 ## Phase 1 status (2026-11-28 15:40 UTC)
 
 **Done.** `1.0.0-m3.0-dev.2` is **installed on staging**:

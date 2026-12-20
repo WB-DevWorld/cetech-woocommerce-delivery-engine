@@ -91,7 +91,11 @@ final class PromiseConfigurationService {
 		if ( ! $this->authority->authorize( $identity, $binding, $scope, 0 ) ) { self::deny(); }
 		return [ 'hypothetical' => true, 'admission' => false, 'destination_complete' => true, 'views' => $views ];
 	}
-	private static function hypothetical_input( PromiseSiteBinding $binding, ServicePromisePolicy $policy, RuleTime $at, array $runtime, string $principal ): PromiseInput {
+	/**
+	 * A hypothetical, quote-free input for one policy at one instant. Shared by the staff preview
+	 * and the promised-date provider (PromiseRulesDateProvider), so both calculate the same way.
+	 */
+	public static function hypothetical_input( PromiseSiteBinding $binding, ServicePromisePolicy $policy, RuleTime $at, array $runtime, string $principal ): PromiseInput {
 		$facts = $policy->private_facts(); $expires = RuleTime::from_epoch_microseconds( $at->epoch_microseconds() + 300000000 ); $deadline = $expires;
 		if ( null !== $policy->effective_until() && $policy->effective_until()->compare( $deadline ) < 0 ) { $deadline = $policy->effective_until(); }
 		$day = null; $math = new PromiseCalendarArithmetic();

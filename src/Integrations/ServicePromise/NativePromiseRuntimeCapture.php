@@ -4,60 +4,87 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Integrations\ServicePromise;
 
-/** Host capture only. The digest names actual runtime/tzdata bytes, never an arbitrary label. */
-final class NativePromiseRuntimeCapture {
-	private const MAX_FILE_BYTES = 134217728;
-	private const MAX_TZ_BYTES = 16777216;
-	private const MAX_ZONES = 2048;
-	private const MAX_MAPPED_BYTES = 268435456;
+use CetechDeliveryEngine\Application\ServicePromise\Calculation\PromiseRuntimeIdentity;
 
+/**
+ * Host capture of the promise runtime identity (PromiseRuntimeIdentity format 2).
+ *
+ * Computed once per PHP process and then served from a static memo, so a product page that asks
+ * several times pays for one capture. The facts are shared by PHP-FPM and the CLI on one host, so
+ * a promise captured at checkout stays usable by a later cron or CLI process.
+ *
+ * It never refuses: a host without `/proc` (Windows), or one whose `open_basedir` hides
+ * `/usr/share/zoneinfo`, gets the weaker transition fingerprint instead.
+ */
+final class NativePromiseRuntimeCapture {
+
+	/** Debian and IANA installs name the release here; the first readable one wins. */
+	private const RELEASE_FILES = [ '/usr/share/zoneinfo/tzdata.zi', '/usr/share/zoneinfo/+VERSION' ];
+
+	private static ?array $process = null;
+	private ?\Closure $reader;
+	private ?array $memo = null;
+
+	/**
+	 * @param (callable(): array{timezone_version: string, system_release: ?string, transitions: ?string})|null $reader
+	 *        Only for tests; the default reads this host once per process.
+	 */
+	public function __construct( ?callable $reader = null ) {
+		$this->reader = null === $reader ? null : \Closure::fromCallable( $reader );
+	}
+
+	/** @return array{timezone_data_version: string, runtime_id: string, digest: string} */
 	public function capture(): array {
+		if ( null === $this->reader ) {
+			return self::$process ??= PromiseRuntimeIdentity::derive( self::native_facts() );
+		}
+
+		return $this->memo ??= PromiseRuntimeIdentity::derive( ( $this->reader )() );
+	}
+
+	/** @return array{timezone_version: string, system_release: ?string, transitions: ?string} */
+	public static function native_facts(): array {
 		$version = timezone_version_get();
-		if ( extension_loaded( 'timezonedb' ) || ( '0.system' !== $version && 1 !== preg_match( '/\A[0-9]{4}\.[0-9]{1,3}\z/D', $version ) ) ) { self::refuse(); }
-		$binary = realpath( PHP_BINARY );
-		if ( false === $binary ) { self::refuse(); }
-		$runtime = [ 'php_version' => PHP_VERSION, 'php_version_id' => PHP_VERSION_ID, 'sapi' => PHP_SAPI, 'integer_bytes' => PHP_INT_SIZE, 'binary_digest' => self::file_digest( $binary, self::MAX_FILE_BYTES ), 'mapped_runtime_images' => $this->mapped_images(), 'timezone_data_version' => $version ];
-		// Debian's 0.system date extension consumes the host TZif database. Bundled timelib
-		// data is part of the attested interpreter binary and needs no unrelated system file.
+		$release = null;
+		$transitions = null;
+		// Debian's `0.system` date extension reads the host database, whose release the version
+		// string does not name. Bundled timelib data is named by the version string itself.
 		if ( '0.system' === $version ) {
-			$root = realpath( '/usr/share/zoneinfo' );
-			if ( false === $root || ! is_dir( $root ) ) { self::refuse(); }
-			$zones = \DateTimeZone::listIdentifiers( \DateTimeZone::ALL_WITH_BC ); sort( $zones, SORT_STRING );
-			if ( [] === $zones || count( $zones ) > self::MAX_ZONES ) { self::refuse(); }
-			$total = 0; $files = [];
-			foreach ( $zones as $zone ) {
-				if ( 1 !== preg_match( '/\A[a-zA-Z0-9_+.-]+(?:\/[a-zA-Z0-9_+.-]+)*\z/D', $zone ) || str_contains( $zone, '..' ) ) { self::refuse(); }
-				$file = realpath( $root . '/' . $zone );
-				if ( false === $file || ! str_starts_with( $file, $root . '/' ) ) { self::refuse(); }
-				$size = filesize( $file ); if ( false === $size || $size < 44 || $size > self::MAX_TZ_BYTES - $total ) { self::refuse(); } $total += $size;
-				$handle = fopen( $file, 'rb' ); if ( false === $handle ) { self::refuse(); }
-				try { if ( 'TZif' !== fread( $handle, 4 ) && ! in_array( $zone, [ 'leapseconds', 'tzdata.zi' ], true ) ) { self::refuse(); } } finally { fclose( $handle ); }
-				$files[] = [ 'zone' => $zone, 'bytes' => $size, 'digest' => self::file_digest( $file, self::MAX_TZ_BYTES ) ];
-			}
-			$runtime['timezone_files'] = $files;
+			$release = self::system_release();
+			if ( null === $release ) { $transitions = PromiseRuntimeIdentity::transition_digest(); }
 		}
-		$json = json_encode( $runtime, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES );
-		$digest = hash( 'sha256', 'cetech-native-promise-runtime-v1:' . $json );
-		return [ 'timezone_data_version' => $version, 'runtime_id' => 'php-' . PHP_VERSION_ID . '-' . substr( $runtime['binary_digest'], 0, 24 ), 'digest' => $digest ];
+
+		return [ 'timezone_version' => $version, 'system_release' => $release, 'transitions' => $transitions ];
 	}
-	/** The kernel's actual mapped executable files include dynamically loaded date/timelib code. */
-	private function mapped_images(): array {
-		$handle = fopen( '/proc/self/maps', 'rb' ); if ( false === $handle ) { self::refuse(); }
-		try { $maps = stream_get_contents( $handle, 2097153 ); if ( false === $maps || strlen( $maps ) > 2097152 || ! feof( $handle ) ) { self::refuse(); } } finally { fclose( $handle ); }
-		$files = [];
-		foreach ( explode( "\n", $maps ) as $line ) {
-			if ( '' === $line ) { continue; }
-			if ( 1 !== preg_match( '/\A[a-f0-9]+-[a-f0-9]+\s+([-rwxps]{4})\s+[a-f0-9]+\s+[a-f0-9]+:[a-f0-9]+\s+[0-9]+(?:\s+(\S.*))?\s*\z/D', $line, $match ) ) { self::refuse(); }
-			if ( ! str_contains( $match[1], 'x' ) || ! isset( $match[2] ) || ! str_starts_with( $match[2], '/' ) ) { continue; }
-			$path = realpath( $match[2] ); if ( false === $path ) { self::refuse(); } $files[$path] = true;
+
+	/**
+	 * Reads one short line, never a whole database. Unreadable files (missing, or outside
+	 * `open_basedir`) give null rather than a warning.
+	 *
+	 * @param list<string>|null $files Only for tests.
+	 */
+	public static function system_release( ?array $files = null ): ?string {
+		foreach ( $files ?? self::RELEASE_FILES as $file ) {
+			$line = self::first_line( $file );
+			if ( null === $line ) { continue; }
+			if ( 1 === preg_match( '/\A(?:#\s*version\s+)?([0-9]{4}[a-z]{1,2})\s*\z/D', $line, $match ) ) { return $match[1]; }
 		}
-		if ( [] === $files || count( $files ) > 256 ) { self::refuse(); } ksort( $files, SORT_STRING ); $total = 0; $images = [];
-		foreach ( array_keys( $files ) as $file ) { $size = filesize( $file ); if ( false === $size || $size < 1 || $size > self::MAX_MAPPED_BYTES - $total ) { self::refuse(); } $total += $size; $images[] = [ 'name' => basename( $file ), 'bytes' => $size, 'digest' => self::file_digest( $file, self::MAX_FILE_BYTES ) ]; }
-		usort( $images, static fn( array $a, array $b ): int => strcmp( $a['name'], $b['name'] ) ?: strcmp( $a['digest'], $b['digest'] ) ); return $images;
+
+		return null;
 	}
-	private static function file_digest( string $file, int $limit ): string {
-		$size = filesize( $file ); if ( false === $size || $size < 1 || $size > $limit || ! is_file( $file ) || ! is_readable( $file ) ) { self::refuse(); }
-		$hash = hash_file( 'sha256', $file ); if ( false === $hash || filesize( $file ) !== $size ) { self::refuse(); } return $hash;
+
+	private static function first_line( string $file ): ?string {
+		$line = false;
+		set_error_handler( static fn(): bool => true );
+		try {
+			if ( ! is_file( $file ) || ! is_readable( $file ) ) { return null; }
+			$handle = fopen( $file, 'rb' );
+			if ( false === $handle ) { return null; }
+			try { $line = fgets( $handle, 128 ); } finally { fclose( $handle ); }
+		} finally {
+			restore_error_handler();
+		}
+
+		return false === $line ? null : rtrim( $line, "\r\n" );
 	}
-	private static function refuse(): never { throw new \RuntimeException( 'The native promise runtime cannot be attested.' ); }
 }

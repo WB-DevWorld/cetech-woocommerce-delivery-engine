@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Domain\EmergencyControl;
 
+use CetechDeliveryEngine\Domain\EmergencyPause\EmergencyPauseRecord;
 use CetechDeliveryEngine\Domain\Operation\OperationJson;
 
 /** Exact physical bytes stay private; current absence is a virtual legacy view. */
@@ -21,6 +22,12 @@ final readonly class EmergencyControlState implements \JsonSerializable {
 	public static function from_physical( int $site, int $row_id, string $json ): self {
 		try {
 			if ( $site < 1 || $row_id < 1 || '' === $json || strlen( $json ) > self::MAX_BYTES ) { self::invalid(); }
+			// Format 2 is the decision 4 pause state (free-text reason, optional end time). Every
+			// reader of this option, including the operation-session readers, keeps its meaning.
+			if ( EmergencyPauseRecord::is_current_format( $json ) ) {
+				$record = EmergencyPauseRecord::from_json( $site, $json );
+				return new self( $site, $record->state, $record->revision, $row_id, true, $record->control_reason_code(), $record->changed_by, $record->changed_at, $json );
+			}
 			// One flat object: depth 2, eight nodes including the root, no text payload.
 			$shape = json_decode( $json, false, 2, JSON_THROW_ON_ERROR );
 			if ( ! $shape instanceof \stdClass || count( get_object_vars( $shape ) ) + 1 > 16 ) { self::invalid(); }

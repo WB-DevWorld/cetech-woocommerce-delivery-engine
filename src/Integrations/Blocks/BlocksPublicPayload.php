@@ -8,6 +8,7 @@ use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidationResult;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidator;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
@@ -21,6 +22,9 @@ use CetechDeliveryEngine\Presentation\Shared\DeliveryPresentationLabels;
 
 /**
  * Customer-safe Store API payloads. Never includes supplier, origin, cost, or internal ids.
+ *
+ * M3 (DE-PROMISE): while `enable_promised_dates` is on, a Delivery line's estimate fields carry the
+ * promised window from PromiseDateSurfaces when one applies; otherwise the stored M2 text.
  */
 final class BlocksPublicPayload {
 
@@ -60,6 +64,7 @@ final class BlocksPublicPayload {
 		$summary = CartDeliverySelectionSessionData::normalizeSummary(
 			$cart_item[ CartDeliverySelectionCapture::CART_SUMMARY_KEY ] ?? null
 		) ?? [];
+		$summary = PromiseDateSurfaces::summary_for_cart_item( $cart_item, $summary );
 
 		$choice = is_array( $intent ) ? sanitize_key( (string) ( $intent['fulfilment_choice'] ?? '' ) ) : '';
 		$availability = is_array( $intent ) ? sanitize_key( (string) ( $intent['fulfilment_availability'] ?? '' ) ) : '';
