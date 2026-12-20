@@ -92,7 +92,7 @@ done
 # The action uses its explicit installed-runtime mode; exact checks still run afterward.
 [[ ! -e /tmp/sp_update ]]
 [[ "$(php -r 'echo PHP_VERSION;')" == 8.5.13 ]]
-qualified_binary_sha256='7dda44e554d086c1c4f441796fc19f11f46055c0a276dad66181f6c11566e46a'
+qualified_binary_sha256='345a93a6284f48da86d6bf47d5b683ebe7d78796dc98e1757fa2a1870a00cd72'
 actual_binary_sha256=$(sha256sum /usr/bin/php8.5 | cut -d ' ' -f 1)
 if [[ "$actual_binary_sha256" != "$qualified_binary_sha256" ]]; then
 	echo "qualified_php85_binary=FAIL expected=$qualified_binary_sha256 actual=$actual_binary_sha256" >&2

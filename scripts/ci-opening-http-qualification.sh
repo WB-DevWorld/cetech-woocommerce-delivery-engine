@@ -539,6 +539,9 @@ for _ in range(30):
             runtime["expected_qualification_runtime"] = {key: actual == expected_hash for key, (actual, expected_hash) in comparisons.items() if expected_hash}
             Path(os.environ["CETECH_DE_HTTP_PRIVATE_DIR"], "runtime.json").write_text(json.dumps(runtime) + "\n", encoding="utf-8")
             if any(actual != expected_hash for actual, expected_hash in comparisons.values() if expected_hash):
+                for key, (actual, expected_hash) in comparisons.items():
+                    if expected_hash and actual != expected_hash:
+                        print(f"qualified_php85_runtime_{key}=FAIL expected={expected_hash} actual={actual}", file=sys.stderr)
                 raise SystemExit("HTTP qualification runtime fingerprint differs from the pinned CI profile")
         os.kill(pid, 0)
         break
