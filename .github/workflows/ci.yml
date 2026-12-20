@@ -211,7 +211,7 @@ jobs:
       - name: Assert exact qualified PHP survived tool configuration
         run: |
           test "$(php -r 'echo PHP_VERSION;')" = '8.5.13'
-          printf '%s  %s\n' '7dda44e554d086c1c4f441796fc19f11f46055c0a276dad66181f6c11566e46a' "$(command -v php8.5)" | sha256sum --check --status
+          printf '%s  %s\n' '345a93a6284f48da86d6bf47d5b683ebe7d78796dc98e1757fa2a1870a00cd72' "$(command -v php8.5)" | sha256sum --check --status
       - name: Verify crash diagnostic output boundary
         run: |
           python3 scripts/qualification/test-opening-http-native-stack.py
@@ -223,7 +223,7 @@ jobs:
           CETECH_DE_NATIVE_OPENING_QUALIFICATION: '1'
           CETECH_DE_HTTP_OPENING_QUALIFICATION: '1'
           CETECH_DE_HTTP_CRASH_DIAGNOSTIC: '1'
-          CETECH_DE_HTTP_EXPECT_BINARY_SHA256: '7dda44e554d086c1c4f441796fc19f11f46055c0a276dad66181f6c11566e46a'
+          CETECH_DE_HTTP_EXPECT_BINARY_SHA256: '345a93a6284f48da86d6bf47d5b683ebe7d78796dc98e1757fa2a1870a00cd72'
           CETECH_DE_HTTP_LISTENER_JIT: disable
           CETECH_DE_HTTP_EXPECT_INI_SHA256: '18468a95951fe17444a8e0341c577edba8e28b0e31a33a0892a32d91ce7d973a'
           CETECH_DE_HTTP_EXPECT_ORIGINAL_INI_SHA256: 'a0e4940c0a48d65a50eca849f62d052a7e3e4727a720308c65d7d9dfc840adaf'
