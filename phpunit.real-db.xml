@@ -22,6 +22,7 @@
             <group>rule-lifecycle-real-db</group>
             <group>data-lifecycle-real-db</group>
             <group>emergency-control-real-db</group>
+            <group>emergency-pause-real-db</group>
             <group>quote-storage-real-db</group>
             <group>quote-lifecycle-real-db</group>
             <group>quote-provider-real-db</group>

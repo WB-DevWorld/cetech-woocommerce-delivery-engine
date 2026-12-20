@@ -111,6 +111,11 @@
 			}
 			var self = this;
 			var form = this.root.closest ? this.root.closest('form.cart, .variations_form') : null;
+			if (!form) {
+				// M7 embeds: a shell outside the form is bridged to it (data-cetech-de-form-owner).
+				var owner = this.root.getAttribute('data-cetech-de-form-owner');
+				form = owner ? document.getElementById(owner) : null;
+			}
 			if (!form || form.getAttribute('data-cetech-de-variable-qty-bound') === '1') {
 				return;
 			}

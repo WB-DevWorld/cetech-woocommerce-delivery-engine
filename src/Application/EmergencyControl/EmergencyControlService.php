@@ -19,19 +19,27 @@ use CetechDeliveryEngine\Domain\Operation\OperationProfileRegistry;
 use CetechDeliveryEngine\Domain\Operation\OperationSession;
 use CetechDeliveryEngine\Infrastructure\Persistence\EmergencyControlStore;
 
-/** Physical state is authoritative. Neither reads nor replay republish old values. */
+/**
+ * Physical state is authoritative. Neither reads nor replay republish old values.
+ *
+ * With a portable reader (the decision 4 pause, behind `enable_emergency_pause_control`), every
+ * read and confirmation goes to it and this class's own operation-session writer is closed, so
+ * the store has exactly one writer. Without one, behaviour is unchanged.
+ */
 final class EmergencyControlService implements EmergencyAdmissionControlInterface {
 	private \Closure $authorize;
 	private EmergencyControlStore $store;
 	private OperationReadiness $readiness;
-	public function __construct( private OperationConnectionFactory $factory, callable $admin_authorizer, ?EmergencyControlStore $store = null, ?OperationReadiness $readiness = null, private ?OperationPhaseObserver $observer = null, private bool $trusted_equivalent_route = false ) {
+	public function __construct( private OperationConnectionFactory $factory, callable $admin_authorizer, ?EmergencyControlStore $store = null, ?OperationReadiness $readiness = null, private ?OperationPhaseObserver $observer = null, private bool $trusted_equivalent_route = false, private ?EmergencyAdmissionControlInterface $portable = null ) {
 		$this->authorize = \Closure::fromCallable( $admin_authorizer ); $this->store = $store ?? new EmergencyControlStore(); $this->readiness = $readiness ?? new DatabaseOperationReadiness();
 	}
-	public function read( int $site, ?RequestContext $request = null ): EmergencyControlReadResult { return $this->observe( $site, null, null, $request ?? RequestContext::create() ); }
+	public function portable(): bool { return null !== $this->portable; }
+	public function read( int $site, ?RequestContext $request = null ): EmergencyControlReadResult { return null !== $this->portable ? $this->portable->read( $site, $request ) : $this->observe( $site, null, null, $request ?? RequestContext::create() ); }
 	/** The callback is only a cheap request-local facts comparison, never Woo work. */
-	public function confirm_enabled( int $site, int $expected_revision, ?callable $unchanged_facts = null, ?RequestContext $request = null ): EmergencyControlReadResult { return $this->observe( $site, $expected_revision, $unchanged_facts, $request ?? RequestContext::create() ); }
-	public function transition( OperationIdentity $identity, mixed $payload, RequestContext $request ): OperationAttemptResult { return $this->execute( false, $identity, $payload, $request ); }
-	public function reconcile( OperationIdentity $identity, mixed $payload, RequestContext $request ): OperationAttemptResult { return $this->execute( true, $identity, $payload, $request ); }
+	public function confirm_enabled( int $site, int $expected_revision, ?callable $unchanged_facts = null, ?RequestContext $request = null ): EmergencyControlReadResult { return null !== $this->portable ? $this->portable->confirm_enabled( $site, $expected_revision, $unchanged_facts, $request ) : $this->observe( $site, $expected_revision, $unchanged_facts, $request ?? RequestContext::create() ); }
+	public function transition( OperationIdentity $identity, mixed $payload, RequestContext $request ): OperationAttemptResult { return null !== $this->portable ? self::closed_writer( $request ) : $this->execute( false, $identity, $payload, $request ); }
+	public function reconcile( OperationIdentity $identity, mixed $payload, RequestContext $request ): OperationAttemptResult { return null !== $this->portable ? self::closed_writer( $request ) : $this->execute( true, $identity, $payload, $request ); }
+	private static function closed_writer( RequestContext $request ): OperationAttemptResult { return new OperationAttemptResult( OperationOutcome::rejected( new ContractError( 'not_authorized', $request, 'contact_support' ) ) ); }
 	private function execute( bool $reconcile, OperationIdentity $identity, mixed $payload, RequestContext $request ): OperationAttemptResult {
 		$profile = new EmergencyControlOperationProfile( $this->authorize, $this->store, $this->trusted_equivalent_route );
 		$tracked = new class( $this->factory ) implements OperationConnectionFactory {

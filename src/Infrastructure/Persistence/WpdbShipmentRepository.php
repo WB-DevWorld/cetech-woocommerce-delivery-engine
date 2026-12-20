@@ -311,6 +311,8 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 				throw new \RuntimeException( 'Failed to persist shipment item.' );
 			}
 		}
+
+		$this->touch( $shipment_id );
 	}
 
 	public function findItems( int $shipment_id ): array {
@@ -411,7 +413,8 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 			throw new \RuntimeException( 'Failed to append shipment event.' );
 		}
 
-		$id     = (int) $wpdb->insert_id;
+		$id = (int) $wpdb->insert_id;
+		$this->touch( $event->shipment_id );
 		$stored = $this->find_event_by_id( $id );
 
 		if ( null === $stored ) {
@@ -419,6 +422,25 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 		}
 
 		return $stored;
+	}
+
+	/**
+	 * Marks the parent shipment as changed now, so "changed since" readers see item and event
+	 * writes as well as field writes. Runs inside the caller's transaction when there is one.
+	 */
+	private function touch( int $shipment_id ): void {
+		if ( $shipment_id <= 0 ) {
+			return;
+		}
+
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$touched = $wpdb->update( $this->table_name(), [ 'updated_at' => gmdate( 'Y-m-d H:i:s' ) ], [ 'id' => $shipment_id ], [ '%s' ], [ '%d' ] );
+
+		if ( false === $touched ) {
+			throw new \RuntimeException( sprintf( 'Failed to mark shipment %d as changed.', $shipment_id ) );
+		}
 	}
 
 	public function findEvents( int $shipment_id ): array {
@@ -497,6 +519,7 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 
 				if ( ShipmentAggregateWriteResult::CREATED !== $status && $changed ) {
 					$status = ShipmentAggregateWriteResult::REPAIRED;
+					$this->touch( $existing->id );
 				}
 
 				$reloaded = $this->findById( $existing->id );
@@ -909,7 +932,9 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 			'public_note'                   => $shipment->public_note,
 			'private_note'                  => $shipment->private_note,
 			'wc_fulfillment_id'             => $shipment->wc_fulfillment_id,
-			'updated_at'                    => '' !== $shipment->updated_at && ! $for_insert ? $shipment->updated_at : $now,
+			// Every write stamps the time of the write, never a value loaded earlier: readers that page
+			// by "changed since" (the REST shipments cursor) must see each change.
+			'updated_at'                    => $now,
 		];
 
 		$formats = [
