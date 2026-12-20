@@ -199,7 +199,7 @@ jobs:
         run: bash scripts/ci-restore-qualified-php85.sh
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2, reviewed installer behavior
         with:
-          php-version: '8.5.11'
+          php-version: '8.5.13'
           tools: composer:v2
           coverage: none
           extensions: mysqli, pdo_mysql, zip, mbstring, intl, xml, curl, gd, soap, bcmath
@@ -210,7 +210,7 @@ jobs:
           runner: self-hosted
       - name: Assert exact qualified PHP survived tool configuration
         run: |
-          test "$(php -r 'echo PHP_VERSION;')" = '8.5.11'
+          test "$(php -r 'echo PHP_VERSION;')" = '8.5.13'
           printf '%s  %s\n' '7dda44e554d086c1c4f441796fc19f11f46055c0a276dad66181f6c11566e46a' "$(command -v php8.5)" | sha256sum --check --status
       - name: Verify crash diagnostic output boundary
         run: |
