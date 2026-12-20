@@ -1,0 +1,35 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "cetech-de/delivery-selector",
+	"version": "1.0.0",
+	"title": "Delivery selector",
+	"category": "widgets",
+	"icon": "car",
+	"description": "Delivery and pickup choices for a product, rendered by the server. On the product's own page the choice is sent with Add to cart.",
+	"keywords": [ "delivery", "pickup", "shipping" ],
+	"textdomain": "cetech-woocommerce-delivery-engine",
+	"attributes": {
+		"productId": {
+			"type": "integer",
+			"default": 0
+		},
+		"layout": {
+			"type": "string",
+			"enum": [ "default", "compact" ],
+			"default": "default"
+		}
+	},
+	"usesContext": [ "postId", "postType" ],
+	"supports": {
+		"html": false,
+		"reusable": true,
+		"align": [ "wide", "full" ],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"editorScript": "cetech-de-delivery-embeds-editor",
+	"render": "file:./render.php"
+}
