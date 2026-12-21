@@ -10,6 +10,8 @@ name: Delivery Engine CI
 
 on:
   pull_request:
+    # ready_for_review: a draft skips the slow WordPress job, so marking it ready runs everything.
+    types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - master
       # Temporary milestone integration branches (AGENTS.md "Branches"):
@@ -33,6 +35,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  slow-jobs:
+    # Only the slow WordPress/WooCommerce job reads this. Every other job always runs.
+    name: Decide slow jobs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      wordpress: ${{ steps.decide.outputs.wordpress }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The merge commit and its first parent, the base branch.
+          fetch-depth: 2
+      - name: Decide whether the WordPress/WooCommerce job runs
+        id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+        shell: bash
+        run: bash scripts/ci-decide-slow-jobs.sh >> "$GITHUB_OUTPUT"
+
   php83-min:
     name: PHP 8.3 Minimum Supported
     runs-on: ubuntu-latest
@@ -244,8 +266,107 @@ jobs:
           php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
             'CetechDeliveryEngine\Tests\Integration\ServicePromise\PromiseRulesGatewayRealDatabaseTest' 3
 
+  php85-more-databases:
+    # The MariaDB 11.4 job's proofs again on the other servers shops run. MySQL 8.4 is
+    # WordPress's recommended database. MariaDB 11.8 turns innodb_snapshot_isolation on by default.
+    name: PHP 8.5 ${{ matrix.server }} Geography/Operations/Rule Lifecycle/Migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - server: MySQL 8.4
+            image: mysql:8.4
+            version: '/^8\.4\.(?!.*mariadb)/i'
+            health: mysqladmin ping -h 127.0.0.1 --silent
+          - server: MariaDB 11.8
+            image: mariadb:11.8
+            version: '/^11\.8\..*mariadb/i'
+            health: healthcheck.sh --connect --innodb_initialized
+    services:
+      database:
+        image: ${{ matrix.image }}
+        env:
+          # Throwaway per-run password. The MariaDB image accepts the MYSQL_ names too.
+          MYSQL_ROOT_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+          MYSQL_DATABASE: cetech_geo11
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="${{ matrix.health }}"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+          extensions: mysqli, pdo_mysql, zip
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Fail if the expected database is not reachable
+        env:
+          CETECH_DE_REAL_DB_HOST: 127.0.0.1
+          CETECH_DE_REAL_DB_PORT: 3306
+          CETECH_DE_REAL_DB_USER: root
+          CETECH_DE_REAL_DB_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+          CETECH_DE_REAL_DB_NAME: cetech_geo11
+          EXPECTED_VERSION: ${{ matrix.version }}
+        run: |
+          php -r '
+            require "vendor/autoload.php";
+            $db = CetechDeliveryEngine\Tests\Support\RealMysqliWpdb::try_connect();
+            $version = null === $db ? "" : (string) $db->get_var( "SELECT VERSION()" );
+            if ( 1 !== preg_match( getenv( "EXPECTED_VERSION" ), $version ) ) {
+              fwrite( STDERR, "Database preflight failed on PHP 8.5: got \"{$version}\"\n" );
+              exit( 1 );
+            }
+            echo "database_preflight=ok version={$version}\n";
+          '
+      - name: Real database / the same proofs as the MariaDB 11.4 job
+        env:
+          CETECH_DE_REAL_DB_HOST: 127.0.0.1
+          CETECH_DE_REAL_DB_PORT: 3306
+          CETECH_DE_REAL_DB_USER: root
+          CETECH_DE_REAL_DB_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+          CETECH_DE_REAL_DB_NAME: cetech_geo11
+        run: |
+          junit="${RUNNER_TEMP}/cetech-de-real-db.junit.xml"
+          vendor/bin/phpunit -c phpunit.real-db.xml --log-junit "$junit"
+          # Same minimum per class as the MariaDB 11.4 job, so a skipped proof fails here too.
+          while read -r class minimum; do
+            php scripts/ci-assert-junit-counts.php "$junit" 5 \
+              "CetechDeliveryEngine\\Tests\\Integration\\${class}" "$minimum"
+          done <<'PROOFS'
+          Operation\OperationStoreRealDatabaseTest 56
+          RuleLifecycle\RuleLifecycleRealDatabaseTest 44
+          DataLifecycle\DataLifecycleRealDatabaseTest 30
+          EmergencyControl\EmergencyControlRealDatabaseTest 30
+          EmergencyPause\EmergencyPauseRealDatabaseTest 8
+          DeliveryQuote\DeliveryQuoteStorageRealDatabaseTest 30
+          DeliveryQuote\DeliveryQuoteLifecycleRealDatabaseTest 46
+          DeliveryQuote\LegacyPriceProviderRealDatabaseTest 41
+          DeliveryQuote\DeliveryQuoteCartReferenceRealDatabaseTest 32
+          DeliveryQuote\DeliveryQuotePlacementCoreRealDatabaseTest 10
+          ServicePromise\ServicePromisePersistenceRealDatabaseTest 15
+          ServicePromise\PromiseHandoffSourcesRealDatabaseTest 16
+          ServicePromise\PromisePrimedSourceLifetimeRealDatabaseTest 4
+          ServicePromise\PromiseQualificationBoundsRealDatabaseTest 3
+          DeliveryPromotion\PromotionBudgetRealDatabaseTest 9
+          DeliveryPromotion\PromotionRuleEligibilityRealDatabaseTest 6
+          DeliveryPromotion\PromotionBudgetInstallationRealDatabaseTest 12
+          DeliveryPromotion\PromotionBudgetAllocationRealDatabaseTest 10
+          ServicePromise\PromiseRulesGatewayRealDatabaseTest 3
+          PROOFS
+
   php85-wordpress:
     name: PHP 8.5 WordPress/WooCommerce
+    needs: slow-jobs
+    if: ${{ needs.slow-jobs.outputs.wordpress != 'skip' }}
     runs-on: ubuntu-24.04
     # P05 appends separate native/CPT/browser proofs to the unchanged retained suite.
     timeout-minutes: 60
@@ -508,10 +629,12 @@ jobs:
     timeout-minutes: 5
     if: ${{ always() }}
     needs:
+      - slow-jobs
       - php83-min
       - php84-compat
       - php85-primary
       - php85-mariadb
+      - php85-more-databases
       - php85-wordpress
       - javascript-tests
       - control-plane
@@ -519,17 +642,26 @@ jobs:
       - name: Require PHP 8.3 minimum and PHP 8.5 production target
         run: |
           set -euo pipefail
+          echo "slow-jobs=${{ needs.slow-jobs.result }} wordpress=${{ needs.slow-jobs.outputs.wordpress }}"
           echo "php83=${{ needs.php83-min.result }}"
           echo "php84=${{ needs.php84-compat.result }}"
           echo "php85-primary=${{ needs.php85-primary.result }}"
           echo "php85-mariadb=${{ needs.php85-mariadb.result }}"
+          echo "php85-more-databases=${{ needs.php85-more-databases.result }}"
           echo "php85-wordpress=${{ needs.php85-wordpress.result }}"
           echo "javascript=${{ needs.javascript-tests.result }}"
           echo "control-plane=${{ needs.control-plane.result }}"
+          test "${{ needs.slow-jobs.result }}" = "success"
           test "${{ needs.php83-min.result }}" = "success"
           test "${{ needs.php84-compat.result }}" = "success"
           test "${{ needs.php85-primary.result }}" = "success"
           test "${{ needs.php85-mariadb.result }}" = "success"
-          test "${{ needs.php85-wordpress.result }}" = "success"
+          test "${{ needs.php85-more-databases.result }}" = "success"
+          # A skipped WordPress job passes only when the decision job chose to skip it.
+          if [ "${{ needs.slow-jobs.outputs.wordpress }}" = "skip" ]; then
+            test "${{ needs.php85-wordpress.result }}" = "skipped"
+          else
+            test "${{ needs.php85-wordpress.result }}" = "success"
+          fi
           test "${{ needs.javascript-tests.result }}" = "success"
           test "${{ needs.control-plane.result }}" = "success"
