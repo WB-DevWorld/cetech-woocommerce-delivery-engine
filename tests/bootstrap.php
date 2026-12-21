@@ -707,6 +707,17 @@ if ( ! function_exists( 'checked' ) ) {
 	}
 }
 
+if ( ! function_exists( 'disabled' ) ) {
+	function disabled( mixed $disabled, mixed $current = true, bool $display = true ): string {
+		$result = (string) $disabled === (string) $current ? ' disabled="disabled"' : '';
+		if ( $display ) {
+			echo $result;
+		}
+
+		return $result;
+	}
+}
+
 if ( ! function_exists( 'submit_button' ) ) {
 	/**
 	 * @param mixed $other_attributes

@@ -24,6 +24,7 @@ final class CodAwaitingShipmentSubscriber {
 		}
 
 		add_action( 'woocommerce_checkout_order_created', [ $this, 'handle_order' ], 20, 1 );
+		add_action( 'woocommerce_order_status_on-hold', [ $this, 'handle_status' ], 25, 2 );
 		add_action( 'woocommerce_order_status_processing', [ $this, 'handle_status' ], 25, 2 );
 		add_action( 'woocommerce_order_status_completed', [ $this, 'handle_status' ], 25, 2 );
 		add_action( 'woocommerce_order_status_cancelled', [ $this, 'handle_status' ], 25, 2 );
