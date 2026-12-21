@@ -518,7 +518,7 @@ final class WpdbCanonicalLocationRepository extends AbstractWpdbRepository imple
 		$aliases   = TableNames::for( GeographySchema::ALIASES_SUFFIX );
 		$now       = gmdate( 'Y-m-d H:i:s' );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->query( 'START TRANSACTION' );
+		AbstractWpdbRepository::begin_shared_transaction();
 		try {
 			if ( $this->has_unfinished_hierarchy_preparation( $generation_token )
 				|| $this->prepared_hierarchy_is_inconsistent( $generation_token ) ) {
@@ -553,12 +553,12 @@ final class WpdbCanonicalLocationRepository extends AbstractWpdbRepository imple
 			$this->promote_staged_aliases_set_based( $aliases, $generation_token, $now );
 
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$wpdb->query( 'COMMIT' );
+			AbstractWpdbRepository::commit_shared_transaction();
 
 			return (int) $activated;
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$wpdb->query( 'ROLLBACK' );
+			AbstractWpdbRepository::rollback_shared_transaction();
 			throw $e;
 		}
 	}
@@ -593,7 +593,7 @@ final class WpdbCanonicalLocationRepository extends AbstractWpdbRepository imple
 		$aliases   = TableNames::for( GeographySchema::ALIASES_SUFFIX );
 		$now       = gmdate( 'Y-m-d H:i:s' );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->query( 'START TRANSACTION' );
+		AbstractWpdbRepository::begin_shared_transaction();
 		try {
 			$sql = "DELETE FROM `{$locations}` WHERE generation_token = %s AND status = %s";
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -626,10 +626,10 @@ final class WpdbCanonicalLocationRepository extends AbstractWpdbRepository imple
 			}
 
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$wpdb->query( 'COMMIT' );
+			AbstractWpdbRepository::commit_shared_transaction();
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$wpdb->query( 'ROLLBACK' );
+			AbstractWpdbRepository::rollback_shared_transaction();
 			throw $e;
 		}
 	}

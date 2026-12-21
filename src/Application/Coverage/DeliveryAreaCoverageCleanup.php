@@ -30,7 +30,7 @@ final class DeliveryAreaCoverageCleanup {
 		$wpdb = $GLOBALS['wpdb'] ?? null;
 		$use_txn = is_object( $wpdb ) && method_exists( $wpdb, 'query' );
 		if ( $use_txn ) {
-			$wpdb->query( 'START TRANSACTION' );
+			\CetechDeliveryEngine\Infrastructure\Persistence\AbstractWpdbRepository::begin_shared_transaction();
 		}
 
 		try {
@@ -42,13 +42,13 @@ final class DeliveryAreaCoverageCleanup {
 				throw new \RuntimeException( 'Destination zone delete failed.' );
 			}
 			if ( $use_txn ) {
-				$wpdb->query( 'COMMIT' );
+				\CetechDeliveryEngine\Infrastructure\Persistence\AbstractWpdbRepository::commit_shared_transaction();
 			}
 
 			return true;
 		} catch ( \Throwable $e ) {
 			if ( $use_txn ) {
-				$wpdb->query( 'ROLLBACK' );
+				\CetechDeliveryEngine\Infrastructure\Persistence\AbstractWpdbRepository::rollback_shared_transaction();
 			}
 
 			return false;

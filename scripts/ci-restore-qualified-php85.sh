@@ -16,14 +16,14 @@ fi
 
 qualified_work=$(mktemp -d "$RUNNER_TEMP/cetech-qualified-php85.XXXXXX")
 trap 'rm -rf "$qualified_work"' EXIT
-qualified_archive="$qualified_work/php8511-debug.tar.zst"
+qualified_archive="$qualified_work/php8513-debug.tar.zst"
 curl --fail --location --retry 2 --connect-timeout 15 --max-time 180 --silent --show-error \
-	'https://github.com/shivammathur/php-ubuntu/releases/download/builds/php_8.5.11-nts-dbgsym%2Bubuntu24.04.tar.zst' \
+	'https://github.com/shivammathur/php-ubuntu/releases/download/builds/php_8.5.13-nts-dbgsym%2Bubuntu24.04.tar.zst' \
 	--output "$qualified_archive"
 # Upstream re-uploads this asset under the same name (last seen 2026-11-24), which changes the
 # archive bytes without changing the program: the php8.5 binary inside is pinned separately below.
 # Re-pin only after checking that binary hash, the member dates and the merge_status helper text.
-qualified_archive_sha256='698dafb6d620fc09c2bcf4ec11276437dd52c8b00a637c872bc583f00e796443'
+qualified_archive_sha256='9ae3fdc750f185e36eaf0e43f6c427d80101207dad4bb68bdb8d94ef6f624a5b'
 actual_archive_sha256=$(sha256sum "$qualified_archive" | cut -d ' ' -f 1)
 if [[ "$actual_archive_sha256" != "$qualified_archive_sha256" ]]; then
 	echo "qualified_php85_archive=FAIL expected=$qualified_archive_sha256 actual=$actual_archive_sha256 bytes=$(stat -c %s "$qualified_archive")" >&2
@@ -91,8 +91,8 @@ done
 
 # The action uses its explicit installed-runtime mode; exact checks still run afterward.
 [[ ! -e /tmp/sp_update ]]
-[[ "$(php -r 'echo PHP_VERSION;')" == 8.5.11 ]]
-qualified_binary_sha256='7dda44e554d086c1c4f441796fc19f11f46055c0a276dad66181f6c11566e46a'
+[[ "$(php -r 'echo PHP_VERSION;')" == 8.5.13 ]]
+qualified_binary_sha256='345a93a6284f48da86d6bf47d5b683ebe7d78796dc98e1757fa2a1870a00cd72'
 actual_binary_sha256=$(sha256sum /usr/bin/php8.5 | cut -d ' ' -f 1)
 if [[ "$actual_binary_sha256" != "$qualified_binary_sha256" ]]; then
 	echo "qualified_php85_binary=FAIL expected=$qualified_binary_sha256 actual=$actual_binary_sha256" >&2
