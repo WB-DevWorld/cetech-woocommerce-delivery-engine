@@ -176,6 +176,62 @@ jobs:
             --log-junit "${RUNNER_TEMP}/cetech-de-real-db.junit.xml"
           php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5
 
+  php85-mysql84:
+    # MySQL 8.4 is WordPress's recommended database; MariaDB alone hid MySQL-only failures.
+    # The server is started in a step so its root credential is random per run, never in the file.
+    name: PHP 8.5 MySQL 8.4 Geography/Migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CETECH_DE_REAL_DB_HOST: 127.0.0.1
+      CETECH_DE_REAL_DB_PORT: 3306
+      CETECH_DE_REAL_DB_USER: root
+      CETECH_DE_REAL_DB_NAME: cetech_geo11
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start a disposable MySQL 8.4 server
+        run: |
+          set -euo pipefail
+          cred="$(openssl rand -hex 24)"
+          echo "::add-mask::${cred}"
+          echo "CETECH_DE_REAL_DB_PASSWORD=${cred}" >> "${GITHUB_ENV}"
+          docker run -d --name mysql84 -p 3306:3306 \
+            -e "MYSQL_ROOT_PASSWORD=${cred}" -e MYSQL_DATABASE=cetech_geo11 mysql:8.4
+          for i in $(seq 1 60); do
+            if docker exec -e "MYSQL_PWD=${cred}" mysql84 mysql -uroot -h127.0.0.1 -e 'SELECT 1' >/dev/null 2>&1; then
+              echo "mysql84_ready=$(docker exec -e "MYSQL_PWD=${cred}" mysql84 mysql -uroot -h127.0.0.1 -N -e 'SELECT VERSION()')"
+              exit 0
+            fi
+            sleep 3
+          done
+          docker logs mysql84 | tail -40
+          exit 1
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+          extensions: pdo_mysql, zip
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Fail if MySQL is not reachable
+        run: |
+          php -r '
+            require "vendor/autoload.php";
+            $db = CetechDeliveryEngine\Tests\Support\RealMysqliWpdb::try_connect();
+            if ( ! $db instanceof CetechDeliveryEngine\Tests\Support\RealMysqliWpdb ) {
+              fwrite(STDERR, "MySQL 8.4 preflight failed on PHP 8.5\n");
+              exit(1);
+            }
+            echo "mysql84_preflight=ok\n";
+          '
+      - name: Real MySQL 8.4 / geography / migration proofs
+        run: |
+          vendor/bin/phpunit \
+            -c phpunit.real-db.xml \
+            --log-junit "${RUNNER_TEMP}/cetech-de-real-db-mysql84.junit.xml"
+          php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db-mysql84.junit.xml" 5
+
   php85-wordpress:
     name: PHP 8.5 WordPress/WooCommerce
     runs-on: ubuntu-24.04
@@ -303,6 +359,7 @@ jobs:
       - php84-compat
       - php85-primary
       - php85-mariadb
+      - php85-mysql84
       - php85-wordpress
       - javascript-tests
       - control-plane
@@ -314,6 +371,7 @@ jobs:
           echo "php84=${{ needs.php84-compat.result }}"
           echo "php85-primary=${{ needs.php85-primary.result }}"
           echo "php85-mariadb=${{ needs.php85-mariadb.result }}"
+          echo "php85-mysql84=${{ needs.php85-mysql84.result }}"
           echo "php85-wordpress=${{ needs.php85-wordpress.result }}"
           echo "javascript=${{ needs.javascript-tests.result }}"
           echo "control-plane=${{ needs.control-plane.result }}"
@@ -321,6 +379,7 @@ jobs:
           test "${{ needs.php84-compat.result }}" = "success"
           test "${{ needs.php85-primary.result }}" = "success"
           test "${{ needs.php85-mariadb.result }}" = "success"
+          test "${{ needs.php85-mysql84.result }}" = "success"
           test "${{ needs.php85-wordpress.result }}" = "success"
           test "${{ needs.javascript-tests.result }}" = "success"
           test "${{ needs.control-plane.result }}" = "success"
