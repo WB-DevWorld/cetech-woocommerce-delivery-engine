@@ -1,5 +1,7 @@
 # Commerce Bridge interface: what the Delivery Engine gives an order reader
 
+> **Status (2026-12-21).** Written before the read-only API was built. For what the API returns now, `docs/api/README.md` and the OpenAPI document are the contract. Milestones named below belong to the scope withdrawn on 2026-12-20.
+
 Written 2026-11-28 for phase 0 of the M3–M8 batch (authorization §7, "Commerce Bridge interface").
 
 The Commerce Bridge is a separate system in the same GitHub organisation. Its repository is private and was read only, at its default branch head of 25 November 2026 (version 0.11.0); nothing there was changed. This public note keeps to what the Delivery Engine (DE) offers and what any order reader needs from it. The detailed reading notes on the Bridge, with file references, were handed to Frank outside this repository, because describing a private repository's code in a public one is Frank's call.

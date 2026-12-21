@@ -1,5 +1,7 @@
 # Registry proposals for Frank (M3–M8 batch)
 
+> **Status (2026-12-21).** Not accepted or rejected. The M3–M8 scope behind these proposals was withdrawn on 2026-12-20, so the milestones and lanes named here are not current. The embeds and the shopping destination are built on the batch branch; the rest waits for the replan.
+
 The authorization (§7) says new requirement IDs go in a proposal file for Frank, not into `docs/product/CAPABILITY-REGISTRY.yaml`. The registry is also frozen at 372 rows: `scripts/verify-product-control-plane.mjs` fails on any other count.
 
 Nothing here changes the registry. Frank accepts, changes or rejects each proposal. After acceptance, the registry row, the decision-register entry and the `.md` rendering change together in one pull request.
