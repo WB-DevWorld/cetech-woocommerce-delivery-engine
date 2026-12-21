@@ -15,7 +15,8 @@ use CetechDeliveryEngine\Presentation\Admin\DeliverySettingsPage;
  *
  * While checkout is paused it states, in words, the state, the reason, who paused it and since
  * when, and the end time. When the state cannot be read it says so, because checkout with
- * delivery or pickup choices is refused until it can. While checkout is open it shows nothing.
+ * delivery or pickup choices is refused until it can. While checkout is open it says so only
+ * on the Settings page that holds the pause screen.
  */
 final class EmergencyPauseBanner {
 
@@ -64,6 +65,11 @@ final class EmergencyPauseBanner {
 		}
 		$record = $snapshot->record;
 		if ( ! $record->paused() ) {
+			// On the pause screen itself the open state is stated too; elsewhere it adds nothing.
+			if ( DeliverySettingsPage::SLUG === self::current_page() ) {
+				echo '<div class="notice notice-info cetech-de-emergency-pause-banner"><p><strong>' . esc_html( $this->view->state_sentence( $record ) ) . '</strong></p></div>';
+			}
+
 			return;
 		}
 		echo '<div class="notice notice-error cetech-de-emergency-pause-banner">';

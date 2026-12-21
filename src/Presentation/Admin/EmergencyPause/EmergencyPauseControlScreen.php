@@ -103,6 +103,7 @@ final class EmergencyPauseControlScreen {
 				'reason_required'       => __( 'Enter a reason for the pause.', 'cetech-woocommerce-delivery-engine' ),
 				'reason_too_short'      => __( 'The reason must be at least 3 characters long.', 'cetech-woocommerce-delivery-engine' ),
 				'reason_too_long'       => __( 'The reason must be at most 500 characters long.', 'cetech-woocommerce-delivery-engine' ),
+				'reason_too_large'      => __( 'The reason is too long to save. Emoji and some rare symbols take extra room, so a reason with many of them must be shorter.', 'cetech-woocommerce-delivery-engine' ),
 				'reason_not_plain_text' => __( 'Write the reason as plain text on one line, without HTML.', 'cetech-woocommerce-delivery-engine' ),
 				'end_time_past'         => __( 'The end time must be in the future.', 'cetech-woocommerce-delivery-engine' ),
 				'state_too_large'       => __( 'The reason is too long to save. Shorten it and try again.', 'cetech-woocommerce-delivery-engine' ),
@@ -214,7 +215,7 @@ final class EmergencyPauseControlScreen {
 		$end_id    = 'cetech-de-' . $prefix . '-end-time';
 		echo '<p><label for="' . esc_attr( $reason_id ) . '">' . esc_html__( 'Reason (required)', 'cetech-woocommerce-delivery-engine' ) . '</label><br />';
 		echo '<input type="text" class="large-text" id="' . esc_attr( $reason_id ) . '" name="reason" required minlength="' . esc_attr( (string) EmergencyPauseReason::MIN_CHARACTERS ) . '" maxlength="' . esc_attr( (string) EmergencyPauseReason::MAX_CHARACTERS ) . '" aria-describedby="' . esc_attr( $reason_id . '-help' ) . '" value="' . esc_attr( $reason ) . '" />';
-		echo '<span id="' . esc_attr( $reason_id . '-help' ) . '" class="description">' . esc_html__( 'Plain text, 3 to 500 characters. Staff see this reason; customers see only the fixed pause message.', 'cetech-woocommerce-delivery-engine' ) . '</span></p>';
+		echo '<span id="' . esc_attr( $reason_id . '-help' ) . '" class="description">' . esc_html__( 'Plain text on one line, 3 to 500 characters. Emoji and some rare symbols take extra room, so a reason with many of them must be shorter. Staff see this reason; customers see only the fixed pause message.', 'cetech-woocommerce-delivery-engine' ) . '</span></p>';
 		echo '<p><label for="' . esc_attr( $end_id ) . '">' . esc_html__( 'End time (optional)', 'cetech-woocommerce-delivery-engine' ) . '</label><br />';
 		echo '<input type="datetime-local" id="' . esc_attr( $end_id ) . '" name="end_time" aria-describedby="' . esc_attr( $end_id . '-help' ) . '" value="' . esc_attr( $end_time ) . '" />';
 		/* translators: %s: the site time zone, for example UTC or Africa/Accra. */

@@ -92,6 +92,15 @@ final class EmergencyPauseBannerTest extends TestCase {
 		self::assertSame( '', $this->render(), 'Open again from the end time.' );
 	}
 
+	public function test_the_pause_screen_itself_states_the_open_state(): void {
+		$_GET = [ 'page' => 'cetech-delivery-engine-settings' ];
+		$html = $this->render();
+		self::assertStringContainsString( 'class="notice notice-info cetech-de-emergency-pause-banner"', $html );
+		self::assertStringContainsString( '<strong>Delivery checkout is open.</strong>', $html );
+		$this->pause( null );
+		self::assertStringContainsString( '<strong>Delivery checkout is paused.</strong>', $this->render() );
+	}
+
 	public function test_an_unreadable_state_is_a_warning_banner(): void {
 		$this->f->store->fail_reads = true;
 		$html = $this->render();

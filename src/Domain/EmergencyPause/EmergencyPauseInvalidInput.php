@@ -11,6 +11,7 @@ final class EmergencyPauseInvalidInput extends \InvalidArgumentException {
 		'reason_required',
 		'reason_too_short',
 		'reason_too_long',
+		'reason_too_large',
 		'reason_not_plain_text',
 		'end_time_invalid',
 		'end_time_past',

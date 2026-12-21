@@ -19,13 +19,19 @@ final readonly class EmergencyControlState implements \JsonSerializable {
 		if ( $site < 1 ) { self::invalid(); }
 		return new self( $site, 'enabled', 1, 0, false, 'legacy_default', null, null, '' );
 	}
-	public static function from_physical( int $site, int $row_id, string $json ): self {
+	/** @param int|null $now Unix time for a format 2 end time; the current time when omitted. */
+	public static function from_physical( int $site, int $row_id, string $json, ?int $now = null ): self {
 		try {
 			if ( $site < 1 || $row_id < 1 || '' === $json || strlen( $json ) > self::MAX_BYTES ) { self::invalid(); }
 			// Format 2 is the decision 4 pause state (free-text reason, optional end time). Every
 			// reader of this option, including the operation-session readers, keeps its meaning.
 			if ( EmergencyPauseRecord::is_current_format( $json ) ) {
 				$record = EmergencyPauseRecord::from_json( $site, $json );
+				// A pause whose end time has passed is open from that moment, whether or not the
+				// automatic resume has been written yet (it is not while the writer kill switch is
+				// set). The view matches what the pause service writes: open, one revision later.
+				// The original bytes stay the compare-and-swap precondition.
+				if ( $record->expired( $now ?? time() ) ) { $record = $record->auto_resume( (int) $record->ends_at ); }
 				return new self( $site, $record->state, $record->revision, $row_id, true, $record->control_reason_code(), $record->changed_by, $record->changed_at, $json );
 			}
 			// One flat object: depth 2, eight nodes including the root, no text payload.
