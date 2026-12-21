@@ -1,5 +1,7 @@
 # M3–M8 time ledger
 
+> **Closed (2026-12-21).** This ledger measured the M3–M8 authorization that was withdrawn on 2026-12-20. Its last entry is 6 December; later work is not counted here.
+
 Allowance: 72 hours of active work (Frank's authorization, 28 November 2026, section 2).
 
 Rules:

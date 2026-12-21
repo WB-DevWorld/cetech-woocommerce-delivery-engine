@@ -1,5 +1,7 @@
 # M3–M8 lane plan and file ownership
 
+> **Historical (2026-12-21).** The scope this plan served was withdrawn on 2026-12-20. Its waves, leases, gates and reserved migration numbers are not in force. The code comments and tests that cite §3 still describe the module seam and display contract as built. Current state: `RUN-STATE.md`.
+
 Written 2026-11-28 in phase 0 by the lead (Claude Code, integration editor, WS3). Authority: Frank's M3–M8 authorization of 28 November 2026 (§6 phases, §7 scope, §9 lanes). The leases below are recorded in `CURRENT-WORK.md`; this file is the working detail.
 
 ## 1. What phase 0 found that shapes the plan
