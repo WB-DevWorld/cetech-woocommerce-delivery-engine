@@ -68,7 +68,7 @@ class RuntimePolicyTest(unittest.TestCase):
         start = shell.index('        if os.environ.get("CETECH_DE_HTTP_CRASH_DIAGNOSTIC") == "1":')
         end = shell.index('        os.kill(pid, 0)', start)
         guard = compile(textwrap.dedent(shell[start:end]), "actual-runtime-readiness-guard", "exec")
-        runtime = {"sapi": "cli-server", "php_version": "8.5.11", "extensions": {"Core": "8.5.11"},
+        runtime = {"sapi": "cli-server", "php_version": "8.5.13", "extensions": {"Core": "8.5.13"},
                    "php_binary_sha256": "c" * 64, "full_ini_sha256": "b" * 64,
                    "full_ini_jit1235_sha256": "a" * 64, "safe_ini": {"opcache.jit": "disable"},
                    "opcache_state_at_existing_probe": {"opcache_enabled": True,
@@ -79,7 +79,7 @@ class RuntimePolicyTest(unittest.TestCase):
                    "CETECH_DE_HTTP_EXPECT_BINARY_SHA256": "c" * 64,
                    "CETECH_DE_HTTP_EXPECT_INI_SHA256": "b" * 64,
                    "CETECH_DE_HTTP_EXPECT_ORIGINAL_INI_SHA256": "a" * 64,
-                   "CETECH_DE_HTTP_EXPECT_EXTENSIONS_SHA256": hashlib.sha256(b'{"Core":"8.5.11"}').hexdigest(),
+                   "CETECH_DE_HTTP_EXPECT_EXTENSIONS_SHA256": hashlib.sha256(b'{"Core":"8.5.13"}').hexdigest(),
                    "CETECH_DE_HTTP_PRIVATE_DIR": temp}
             with patch.dict(os.environ, env):
                 exec(guard, {"os": os, "json": json, "hashlib": hashlib, "Path": Path, "runtime": runtime})
