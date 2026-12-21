@@ -11,6 +11,7 @@ use CetechDeliveryEngine\Tests\Support\DeliveryCommercial\PromotionBudgetSqlFixt
 use CetechDeliveryEngine\Tests\Support\Operation\{OperationProofBarrier as Barrier, OperationProofProcess as Process};
 use CetechDeliveryEngine\Tests\Support\DataLifecycle\DataLifecycleProofDatabase as DB;
 use CetechDeliveryEngine\Tests\Support\DeliveryQuote\QuoteLifecycleProofFactory as Factory;
+use CetechDeliveryEngine\Tests\Support\RealDatabaseDialect;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
@@ -45,7 +46,7 @@ final class PromotionBudgetRealDatabaseTest extends TestCase {
 		$left_id = json_decode( (string) file_get_contents( $d . '/left' ), true, 4, JSON_THROW_ON_ERROR )['connection_id']; $right_id = json_decode( (string) file_get_contents( $d . '/right' ), true, 4, JSON_THROW_ON_ERROR )['connection_id']; Barrier::signal( $d . '/go-right' );
 		Process::wait_for( $d . '/right-dispatch' ); $dispatch = json_decode( (string) file_get_contents( $d . '/right-dispatch' ), true, 4, JSON_THROW_ON_ERROR ); self::assertSame( $right_id, $dispatch['connection_id'] ); self::assertSame( $right->pid(), $dispatch['process_id'] );
 		$deadline = microtime( true ) + 1.5; $waiting = false;
-		do { $waiting = (int) DB::scalar( $this->db, "SELECT COUNT(*) FROM information_schema.INNODB_LOCK_WAITS w JOIN information_schema.INNODB_TRX r ON r.trx_id=w.requesting_trx_id JOIN information_schema.INNODB_TRX b ON b.trx_id=w.blocking_trx_id WHERE r.trx_mysql_thread_id={$right_id} AND b.trx_mysql_thread_id={$left_id} AND r.trx_state='LOCK WAIT'" ) > 0; if ( $waiting ) { break; }
+		do { $waiting = (int) DB::scalar( $this->db, RealDatabaseDialect::lock_wait_sql( $this->db, (int) $left_id, (int) $right_id ) ) > 0; if ( $waiting ) { break; }
 			// MariaDB11.4 trx0i_s.cc requires >100ms idle between cache reads.
 			// Reading every10ms resets last_read and can preserve an empty observation forever.
 			$remaining = $deadline - microtime( true ); if ( $remaining <= 0 ) { break; } usleep( (int) min( 120000, ceil( $remaining * 1000000 ) ) ); } while ( microtime( true ) < $deadline );
