@@ -202,7 +202,7 @@ jobs:
           set -euo pipefail
           schema="$($WP option get cetech_de_db_version)"
           migration="$($WP option get cetech_de_last_migration_status --format=json 2>/dev/null || echo none)"
-          tables="$($WP db query "SHOW TABLES LIKE 'wp\\_cetech\\_de\\_%'" --skip-column-names | wc -l)"
+          tables="$($WP db query "SHOW TABLES LIKE 'wp\\_delivery\\_engine\\_%'" --skip-column-names | wc -l)"
           echo "schema=$schema tables=$tables"
           echo "last_migration_status=$migration"
           [[ -n "$schema" ]] || { echo "::error::cetech_de_db_version is empty"; exit 1; }
