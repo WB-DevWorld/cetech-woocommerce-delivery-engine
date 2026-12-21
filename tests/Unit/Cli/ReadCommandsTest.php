@@ -48,6 +48,7 @@ final class ReadCommandsTest extends RestTestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
+		$GLOBALS['cetech_de_test_options'] = []; // Another suite may have left a switch on; the base class restores it.
 		$this->services = new ServiceContainer();
 		$this->out      = new RecordingCliOutput();
 		$this->bind( FeatureFlags::class, new FeatureFlags() );
