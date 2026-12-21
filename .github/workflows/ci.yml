@@ -10,8 +10,14 @@ name: Delivery Engine CI
 
 on:
   pull_request:
+    # ready_for_review re-runs everything when a draft is marked ready.
+    types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - master
+      # Temporary milestone integration branches (AGENTS.md "Branches") and the M2
+      # release line: pull requests into them are tested on the merge result too.
+      - 'batch/**'
+      - 'fix/m2-2026-10'
   push:
     branches:
       - master
@@ -30,6 +36,49 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Decides whether the 30-minute WordPress/WooCommerce job runs. It always runs on
+  # pushes. On pull requests it is skipped only while the PR is a draft (a draft can't
+  # be merged; marking it ready re-runs the whole workflow on the merge result) or when
+  # the PR changes documentation only. Every other job runs on every event.
+  changes:
+    name: Decide slow jobs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      wordpress: ${{ steps.decide.outputs.wordpress }}
+      reason: ${{ steps.decide.outputs.reason }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Decide
+        id: decide
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          wordpress=true
+          reason=push
+          if [[ "$EVENT" == "pull_request" ]]; then
+            reason=runtime-change
+            if [[ "$DRAFT" == "true" ]]; then
+              wordpress=false; reason=draft
+            else
+              changed="$(git diff --name-only "$BASE_SHA" "$GITHUB_SHA")"
+              printf '%s\n' "$changed"
+              runtime="$(printf '%s\n' "$changed" | grep -v -E '^docs/|\.md$|^\.github/ISSUE_TEMPLATE/' | grep -c . || true)"
+              if [[ -n "$changed" && "$runtime" -eq 0 ]]; then
+                wordpress=false; reason=docs-only
+              fi
+            fi
+          fi
+          echo "wordpress=$wordpress reason=$reason"
+          echo "wordpress=$wordpress" >> "$GITHUB_OUTPUT"
+          echo "reason=$reason" >> "$GITHUB_OUTPUT"
+
   php83-min:
     name: PHP 8.3 Minimum Supported
     runs-on: ubuntu-latest
@@ -239,6 +288,8 @@ jobs:
 
   php85-wordpress:
     name: PHP 8.5 WordPress/WooCommerce
+    needs: changes
+    if: ${{ needs.changes.outputs.wordpress == 'true' }}
     runs-on: ubuntu-24.04
     # P05 appends separate native/CPT/browser proofs to the unchanged retained suite.
     timeout-minutes: 60
@@ -501,6 +552,7 @@ jobs:
     timeout-minutes: 5
     if: ${{ always() }}
     needs:
+      - changes
       - php83-min
       - php84-compat
       - php85-primary
@@ -523,6 +575,13 @@ jobs:
           test "${{ needs.php84-compat.result }}" = "success"
           test "${{ needs.php85-primary.result }}" = "success"
           test "${{ needs.php85-mariadb.result }}" = "success"
-          test "${{ needs.php85-wordpress.result }}" = "success"
+          echo "slow-job decision=${{ needs.changes.result }} wordpress=${{ needs.changes.outputs.wordpress }} reason=${{ needs.changes.outputs.reason }}"
+          test "${{ needs.changes.result }}" = "success"
+          # Skipped is accepted only when the decision job chose to skip (draft or docs only).
+          if [[ "${{ needs.changes.outputs.wordpress }}" == "false" ]]; then
+            test "${{ needs.php85-wordpress.result }}" = "skipped"
+          else
+            test "${{ needs.php85-wordpress.result }}" = "success"
+          fi
           test "${{ needs.javascript-tests.result }}" = "success"
           test "${{ needs.control-plane.result }}" = "success"
