@@ -42,7 +42,7 @@ def packet_set():
         case("HTTP-FIXTURE-MU-AND-CREDENTIAL-FILES-REMOVED", {"fixture_mu_removed": True, "private_directory_removed": True}),
     ]
     sources = {"cetech-woocommerce-delivery-engine.php": "1" * 64, "src/Bounded.php": "2" * 64, "uninstall.php": "3" * 64}
-    extensions = {"Core": "8.5.11", "Zend OPcache": "8.5.11"}
+    extensions = {"Core": "8.5.13", "Zend OPcache": "8.5.13"}
     fingerprints = {"php_binary_sha256": "4" * 64, "full_ini_sha256": "5" * 64, "full_ini_jit1235_sha256": "6" * 64, "extensions_sha256": VERIFIER.canonical_hash(extensions)}
     expected = VERIFIER.Authority(
         "a" * 40, "b" * 40, "c" * 40, sources, specs, vocabulary, driver,
@@ -78,7 +78,7 @@ def packet_set():
         new_http.append(case(case_id, {"before": before, "after": after, "observations": dict.fromkeys(flags, True), "http_status": 303 if "native_303_termination" in flags else 200}))
 
     def envelope(kind, cases):
-        environment = {"php": "8.5.11", "wordpress": "7.1.2", "woocommerce": "11.1.2", "database_version": "11.4.13-MariaDB-ubu2404", "hpos": "no" if kind == "cpt" else "yes", **VERIFIER.ENVIRONMENT_SCOPE[kind]}
+        environment = {"php": "8.5.13", "wordpress": "7.1.2", "woocommerce": "11.1.2", "database_version": "11.4.13-MariaDB-ubu2404", "hpos": "no" if kind == "cpt" else "yes", **VERIFIER.ENVIRONMENT_SCOPE[kind]}
         if kind != "cpt":
             environment["schema" if kind == "http" else "schema_before"] = "12"
         result = {"format": "cetech-opening-http-qualification-v1" if kind == "http" else "cetech-opening-native-qualification-v1", "source_head": expected.source_head, "candidate_head": expected.candidate_head, "source_tree": expected.source_tree, "installed_php_sources": sources.copy(), "installed_php_sources_hash": VERIFIER.canonical_hash(sources), "environment": environment, "status": "PASS", "cases": cases}
@@ -91,7 +91,7 @@ def packet_set():
     http = envelope("http", http_old[:2] + new_http + http_old[2:])
     http.update({"identity_verified": True, "mode": "prepare", "principal_role": "cetech_http_import_" + "a" * 16, "principal_user_id": 7})
     http["diagnostic_runtime"] = {
-        "sapi": "cli-server", "php_version": "8.5.11", "php_binary_sha256": "4" * 64,
+        "sapi": "cli-server", "php_version": "8.5.13", "php_binary_sha256": "4" * 64,
         "extensions": extensions, "extensions_sha256": VERIFIER.canonical_hash(extensions), "full_ini_sha256": "5" * 64,
         "full_ini_jit1235_sha256": "6" * 64, "historical_ini_comparison_available": False,
         "safe_ini": {"memory_limit": "-1", "max_execution_time": "30", "opcache.enable": "1", "opcache.enable_cli": "0", "opcache.jit": "disable", "opcache.jit_buffer_size": "256M", "opcache.optimization_level": "0x7FFEBFFF", "opcache.protect_memory": "0"},
