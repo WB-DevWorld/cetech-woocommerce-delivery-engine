@@ -67,7 +67,7 @@ jobs:
             if [[ "$DRAFT" == "true" ]]; then
               wordpress=false; reason=draft
             else
-              changed="$(git diff --name-only "$BASE_SHA" "$GITHUB_SHA")"
+              changed="$(git diff --name-only --no-renames "$BASE_SHA" "$GITHUB_SHA")"
               printf '%s\n' "$changed"
               runtime="$(printf '%s\n' "$changed" | grep -v -E '^docs/|\.md$|^\.github/ISSUE_TEMPLATE/' | grep -c . || true)"
               if [[ -n "$changed" && "$runtime" -eq 0 ]]; then
