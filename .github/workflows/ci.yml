@@ -12,6 +12,9 @@ on:
   pull_request:
     branches:
       - master
+      # The M2 release line: pull requests into it are tested on the merge result too.
+      # Without this, a PR from a branch outside the push patterns ran no checks.
+      - 'fix/m2-2026-10'
   push:
     branches:
       - master
