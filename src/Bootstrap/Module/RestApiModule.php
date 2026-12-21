@@ -5,15 +5,21 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Bootstrap\Module;
 
 use CetechDeliveryEngine\Application\Api\DeliveryOptions\DeliveryOptionsReadModel;
+use CetechDeliveryEngine\Application\Api\Idempotency\IdempotentWrites;
+use CetechDeliveryEngine\Application\Api\Idempotency\WpdbIdempotencyStore;
 use CetechDeliveryEngine\Application\Api\OrderDelivery\OrderDeliveryBlockReader;
 use CetechDeliveryEngine\Application\Api\PublicGroupReference;
 use CetechDeliveryEngine\Application\Api\Shipments\ShipmentChangeFeed;
 use CetechDeliveryEngine\Application\Api\Shipments\ShipmentPublicView;
 use CetechDeliveryEngine\Application\Api\Shipments\ShipmentReadModel;
+use CetechDeliveryEngine\Application\Api\Shipments\ShipmentWriteModel;
 use CetechDeliveryEngine\Application\Api\Shipments\WpdbShipmentChangeFeed;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
 use CetechDeliveryEngine\Application\PromiseDates\FrozenOrderPromiseReader;
 use CetechDeliveryEngine\Application\PromiseDates\NullFrozenOrderPromiseReader;
+use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentEvaluator;
+use CetechDeliveryEngine\Application\Shipment\ShipmentService;
+use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Bootstrap\ServiceContainer;
 use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
@@ -21,6 +27,7 @@ use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
 use CetechDeliveryEngine\Domain\Zone\DestinationZoneRepositoryInterface;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\DeliveryOptionsController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\OrderDeliveryController;
+use CetechDeliveryEngine\Presentation\Rest\Controllers\ShipmentWritesController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\ShipmentsController;
 use CetechDeliveryEngine\Presentation\Rest\RateLimit\PublicRateLimiter;
 use CetechDeliveryEngine\Presentation\Rest\RateLimit\WordPressRateLimitStore;
@@ -36,7 +43,7 @@ use CetechDeliveryEngine\Presentation\Rest\WooCommerceOrderResponse;
  * REST routes stay behind the `enable_rest_api` switch (default off).
  *
  * Switch off: no route, no filter, no hook; the plugin behaves exactly as before. Switch on:
- * - the read-only `cetech-de/v1` routes on `rest_api_init`;
+ * - the `cetech-de/v1` routes on `rest_api_init`;
  * - the request id and error shape on `rest_post_dispatch` (own namespace only);
  * - the order delivery block on `woocommerce_rest_prepare_shop_order_object`;
  * - WooCommerce REST key authentication for `cetech-de/` request URIs. This one filter is added in
@@ -76,6 +83,19 @@ final class RestApiModule implements PluginModule {
 				$c->get( ShipmentPublicView::class )
 			)
 		);
+		$container->singleton( IdempotentWrites::class, static fn (): IdempotentWrites => new IdempotentWrites( new WpdbIdempotencyStore() ) );
+		$container->singleton(
+			ShipmentWriteModel::class,
+			static fn ( ServiceContainer $c ): ShipmentWriteModel => new ShipmentWriteModel(
+				$c->get( FeatureFlags::class ),
+				$c->get( ShipmentRepositoryInterface::class ),
+				$c->get( ShipmentStatusService::class ),
+				$c->get( ShipmentService::class ),
+				$c->get( CodAwaitingShipmentEvaluator::class ),
+				$c->get( OrderDeliverySnapshotReader::class ),
+				$c->get( ShipmentPublicView::class )
+			)
+		);
 		$container->singleton( DeliveryOptionsReadModel::class, static fn ( ServiceContainer $c ): DeliveryOptionsReadModel => new DeliveryOptionsReadModel( $c->get( DeliveryOfferRepositoryInterface::class ) ) );
 		$container->singleton( PublicRateLimiter::class, static fn (): PublicRateLimiter => new PublicRateLimiter( new WordPressRateLimitStore() ) );
 		$container->singleton( RestAuthorization::class, static fn ( ServiceContainer $c ): RestAuthorization => new RestAuthorization( $c->get( PublicRateLimiter::class ) ) );
@@ -87,6 +107,7 @@ final class RestApiModule implements PluginModule {
 				[
 					new OrderDeliveryController( $c->get( RestAuthorization::class ), $c->get( OrderDeliveryBlockReader::class ) ),
 					new ShipmentsController( $c->get( RestAuthorization::class ), $c->get( ShipmentReadModel::class ) ),
+					new ShipmentWritesController( $c->get( RestAuthorization::class ), $c->get( ShipmentWriteModel::class ), $c->get( IdempotentWrites::class ) ),
 					new DeliveryOptionsController( $c->get( RestAuthorization::class ), $c->get( DeliveryOptionsReadModel::class ) ),
 				]
 			)
