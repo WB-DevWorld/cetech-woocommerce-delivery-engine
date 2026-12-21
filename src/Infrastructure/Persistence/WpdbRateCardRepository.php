@@ -141,22 +141,35 @@ final class WpdbRateCardRepository extends AbstractWpdbRepository implements Rat
 			'%"rate_card_id": ' . $rate_card_id . '}',
 		];
 
+		// Line snapshots are order item meta (OrderDeliverySnapshotPersister), which WooCommerce keeps
+		// in its own item meta table under both HPOS and posts storage. Counting wp_postmeta always
+		// gave 0, so a rate card used by past orders could be deleted without a warning.
+		$table = self::order_item_meta_table( $wpdb );
 		$total = 0;
 
 		foreach ( $patterns as $pattern ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$count = (int) $wpdb->get_var(
 				$wpdb->prepare(
-					"SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value LIKE %s",
+					"SELECT COUNT(*) FROM `{$table}` WHERE meta_key = %s AND meta_value LIKE %s",
 					OrderDeliverySnapshot::META_LINE_SNAPSHOT,
 					$pattern
 				)
 			);
 
-			$total = max( $total, $count );
+			$total += $count;
 		}
 
 		return $total;
+	}
+
+	/** WooCommerce registers `$wpdb->order_itemmeta`; the prefixed default covers early or test loads. */
+	private static function order_item_meta_table( object $wpdb ): string {
+		$table = isset( $wpdb->order_itemmeta ) && is_string( $wpdb->order_itemmeta ) && '' !== $wpdb->order_itemmeta
+			? $wpdb->order_itemmeta
+			: ( is_string( $wpdb->prefix ?? null ) ? $wpdb->prefix : 'wp_' ) . 'woocommerce_order_itemmeta';
+
+		return preg_replace( '/[^A-Za-z0-9_]/', '', $table ) ?? 'wp_woocommerce_order_itemmeta';
 	}
 
 	public function countByLogisticsProfileId( int $logistics_profile_id ): int {

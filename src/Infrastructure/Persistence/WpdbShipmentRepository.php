@@ -519,17 +519,17 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->query( 'START TRANSACTION' );
+		AbstractWpdbRepository::begin_shared_transaction();
 
 		try {
 			$result = $work();
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$wpdb->query( 'COMMIT' );
+			AbstractWpdbRepository::commit_shared_transaction();
 
 			return $result;
 		} catch ( \Throwable $exception ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$wpdb->query( 'ROLLBACK' );
+			AbstractWpdbRepository::rollback_shared_transaction();
 
 			throw $exception;
 		}
