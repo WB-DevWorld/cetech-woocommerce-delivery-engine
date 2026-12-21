@@ -40,6 +40,15 @@ final class RestOrderFixtures {
 
 	public const INTERNAL_ROUTE = 'private-route-air';
 
+	/**
+	 * The Delivery Area the fixture lines are frozen to (zone id 4).
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function area(): array {
+		return [ 'id' => 4, 'internal_code' => 'accra-east', 'internal_name' => 'Accra East (staff)', 'public_label' => 'Accra East', 'status' => 'active' ];
+	}
+
 	public static function context(): CustomerCartContext {
 		return PerItemContextFixtures::deliveryContext( 10, PerItemContextFixtures::deliveryEastLegon() );
 	}
@@ -197,7 +206,7 @@ final class RestOrderFixtures {
 		];
 	}
 
-	private static function delivery_line( string $group_id, string $label ): OrderDeliveryLineSnapshot {
+	public static function delivery_line( string $group_id, string $label ): OrderDeliveryLineSnapshot {
 		$context = self::context();
 
 		return new OrderDeliveryLineSnapshot(
@@ -269,7 +278,7 @@ final class RestOrderFixtures {
 		);
 	}
 
-	private static function product_item( int $id, OrderDeliveryLineSnapshot $snapshot ): \WC_Order_Item_Product {
+	public static function product_item( int $id, OrderDeliveryLineSnapshot $snapshot ): \WC_Order_Item_Product {
 		return new \WC_Order_Item_Product(
 			[
 				'id'   => $id,

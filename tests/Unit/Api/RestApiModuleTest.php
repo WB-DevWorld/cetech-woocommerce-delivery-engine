@@ -12,6 +12,7 @@ use CetechDeliveryEngine\Bootstrap\Module\RestApiModule;
 use CetechDeliveryEngine\Bootstrap\ServiceContainer;
 use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
+use CetechDeliveryEngine\Domain\Zone\DestinationZoneRepositoryInterface;
 use CetechDeliveryEngine\Presentation\Rest\RestApi;
 use CetechDeliveryEngine\Presentation\Rest\WooCommerceKeyAuthentication;
 use CetechDeliveryEngine\Presentation\Rest\WooCommerceOrderResponse;
@@ -19,6 +20,7 @@ use CetechDeliveryEngine\Tests\Support\Rest\InMemoryDeliveryOfferRepository;
 use CetechDeliveryEngine\Tests\Support\Rest\RestOrderFixtures;
 use CetechDeliveryEngine\Tests\Support\Rest\RestTestCase;
 use CetechDeliveryEngine\Tests\Unit\Shipment\ShipmentCreationFixtures;
+use CetechDeliveryEngine\Tests\Unit\Runtime\InMemoryDestinationZoneRepository;
 
 /**
  * The switch (rule 6): with `enable_rest_api` off the module adds no route, filter or hook, so the
@@ -99,6 +101,7 @@ final class RestApiModuleTest extends RestTestCase {
 		$shipments = ShipmentCreationFixtures::repository();
 		$container->singleton( ShipmentRepositoryInterface::class, static fn (): ShipmentRepositoryInterface => $shipments );
 		$container->singleton( DeliveryOfferRepositoryInterface::class, static fn (): DeliveryOfferRepositoryInterface => new InMemoryDeliveryOfferRepository() );
+		$container->singleton( DestinationZoneRepositoryInterface::class, static fn (): DestinationZoneRepositoryInterface => new InMemoryDestinationZoneRepository() );
 
 		return $container;
 	}

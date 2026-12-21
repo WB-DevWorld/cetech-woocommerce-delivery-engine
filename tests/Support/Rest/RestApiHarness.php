@@ -20,6 +20,7 @@ use CetechDeliveryEngine\Presentation\Rest\RateLimit\PublicRateLimiter;
 use CetechDeliveryEngine\Presentation\Rest\RateLimit\RateLimitStore;
 use CetechDeliveryEngine\Presentation\Rest\RestApi;
 use CetechDeliveryEngine\Presentation\Rest\RestAuthorization;
+use CetechDeliveryEngine\Tests\Unit\Runtime\InMemoryDestinationZoneRepository;
 use CetechDeliveryEngine\Tests\Unit\Shipment\ShipmentCreationFixtures;
 
 /**
@@ -31,6 +32,8 @@ final class RestApiHarness {
 	public ShipmentRepositoryInterface $shipments;
 
 	public InMemoryDeliveryOfferRepository $offers;
+
+	public InMemoryDestinationZoneRepository $zones;
 
 	/** @var list<string> */
 	public array $caps = [ 'read_private_shop_orders' ];
@@ -55,6 +58,8 @@ final class RestApiHarness {
 				InMemoryDeliveryOfferRepository::row( 2, 'Next Day', null, 5 ),
 			]
 		);
+		$this->zones = new InMemoryDestinationZoneRepository();
+		$this->zones->save( RestOrderFixtures::area() );
 		$references = new \CetechDeliveryEngine\Application\Api\PublicGroupReference( static fn (): string => hash( 'sha256', 'fixture-site-key|site-a' ) );
 		$view       = new ShipmentPublicView( $references );
 		$counts     = new class() implements RateLimitStore {
@@ -103,7 +108,8 @@ final class RestApiHarness {
 			$references,
 			$view,
 			null,
-			fn ( int $id ): mixed => $this->orders[ $id ] ?? false
+			fn ( int $id ): mixed => $this->orders[ $id ] ?? false,
+			$this->zones
 		);
 		$this->api = new RestApi(
 			[

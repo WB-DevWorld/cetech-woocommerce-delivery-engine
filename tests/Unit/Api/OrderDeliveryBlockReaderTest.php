@@ -7,16 +7,21 @@ namespace CetechDeliveryEngine\Tests\Unit\Api;
 use CetechDeliveryEngine\Application\Api\OrderDelivery\OrderDeliveryBlockReader;
 use CetechDeliveryEngine\Application\Api\PublicGroupReference;
 use CetechDeliveryEngine\Application\Api\Shipments\ShipmentPublicView;
+use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshot;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
 use CetechDeliveryEngine\Application\PromiseDates\FrozenOrderPromiseReader;
 use CetechDeliveryEngine\Application\PromiseDates\NullFrozenOrderPromiseReader;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDisplay;
+use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
+use CetechDeliveryEngine\Domain\CustomerContext\DeliveryAddress;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
 use CetechDeliveryEngine\Tests\Support\Rest\RestOrderFixtures;
 use CetechDeliveryEngine\Tests\Support\Rest\RestTestCase;
 use CetechDeliveryEngine\Tests\Support\Rest\RestTestOrder;
 use CetechDeliveryEngine\Tests\Support\Rest\RestTestShippingItem;
+use CetechDeliveryEngine\Tests\Unit\CustomerContext\PerItemContextFixtures;
+use CetechDeliveryEngine\Tests\Unit\Runtime\InMemoryDestinationZoneRepository;
 use CetechDeliveryEngine\Tests\Unit\Shipment\ShipmentCreationFixtures;
 
 /**
@@ -27,9 +32,13 @@ final class OrderDeliveryBlockReaderTest extends RestTestCase {
 
 	private ShipmentRepositoryInterface $shipments;
 
+	private InMemoryDestinationZoneRepository $zones;
+
 	protected function setUp(): void {
 		parent::setUp();
 		$this->shipments = ShipmentCreationFixtures::repository();
+		$this->zones     = new InMemoryDestinationZoneRepository();
+		$this->zones->save( RestOrderFixtures::area() );
 	}
 
 	public function test_one_entry_per_delivery_engine_line_with_the_lines_own_charge(): void {
@@ -154,6 +163,70 @@ final class OrderDeliveryBlockReaderTest extends RestTestCase {
 		self::assertSame( RestOrderFixtures::ORDER_ID, $reader->for_order_id( RestOrderFixtures::ORDER_ID )['order_id'] ?? null );
 	}
 
+	public function test_delivery_groups_carry_the_area_code_and_name_and_the_town_only(): void {
+		$groups = $this->reader()->for_order( RestOrderFixtures::order() )['groups'];
+
+		self::assertSame( [ 'code' => 'accra-east', 'name' => 'Accra East' ], $groups[0]['delivery_area'] );
+		self::assertSame( [ 'name' => 'East Legon' ], $groups[0]['place'] );
+		self::assertSame( $groups[0]['delivery_area'], $groups[1]['delivery_area'] );
+		self::assertNull( $groups[2]['delivery_area'], 'Pickup has no Delivery Area.' );
+		self::assertNull( $groups[2]['place'] );
+	}
+
+	public function test_each_group_of_a_multi_destination_order_has_its_own_town(): void {
+		$other = CustomerCartContext::delivery( 10, null, DeliveryAddress::fromInput( PerItemContextFixtures::spintexAddress() ) );
+		$group = 'in_warehouse|delivery|10-spintex';
+		$line  = RestOrderFixtures::delivery_line( RestOrderFixtures::first_group_id(), 'Standard Delivery' );
+		$data  = array_merge( $line->toArray(), [ 'delivery_group_id' => $group, 'matching_location' => $other->delivery_address?->matching->toArray(), 'delivery_address' => $other->delivery_address?->toArray(), 'matching_identity' => $other->matching_identity, 'delivery_location_identity' => $other->delivery_location_identity ] );
+		$order = new RestTestOrder(
+			[
+				'id'             => 81,
+				'items'          => [
+					RestOrderFixtures::product_item( 1, $line ),
+					new \WC_Order_Item_Product( [ 'id' => 2, 'name' => 'Two', 'meta' => [ OrderDeliverySnapshot::META_LINE_SNAPSHOT => (string) wp_json_encode( $data ), OrderDeliverySnapshot::META_LINE_SNAPSHOT_VERSION => $line->snapshot_version ] ] ),
+				],
+				'shipping_items' => [
+					new RestTestShippingItem( 1, 'Delivery', '10', '0', meta: [ 'cetech_de_group_id' => RestOrderFixtures::first_group_id() ] ),
+					new RestTestShippingItem( 2, 'Delivery', '10', '0', meta: [ 'cetech_de_group_id' => $group ] ),
+				],
+			]
+		);
+
+		self::assertSame( [ [ 'name' => 'East Legon' ], [ 'name' => 'Spintex' ] ], array_column( $this->reader()->for_order( $order )['groups'], 'place' ) );
+	}
+
+	public function test_an_order_placed_before_per_item_destinations_uses_the_orders_own_town(): void {
+		$group = 'in_warehouse|delivery|10';
+		$data  = array_merge( RestOrderFixtures::delivery_line( $group, 'Standard Delivery' )->toArray(), [ 'snapshot_version' => '1' ] );
+		unset( $data['customer_context_version'], $data['matching_location'], $data['delivery_address'], $data['matching_identity'], $data['delivery_location_identity'], $data['pickup_location_id'] );
+		$item  = new \WC_Order_Item_Product( [ 'id' => 1, 'name' => 'One', 'meta' => [ OrderDeliverySnapshot::META_LINE_SNAPSHOT => (string) wp_json_encode( $data ), OrderDeliverySnapshot::META_LINE_SNAPSHOT_VERSION => '1' ] ] );
+		$lines = [ new RestTestShippingItem( 1, 'Delivery', '10', '0', meta: [ 'cetech_de_group_id' => $group ] ) ];
+
+		$place = fn ( array $cities ): mixed => $this->reader()->for_order( new RestTestOrder( [ 'id' => 82, 'items' => [ $item ], 'shipping_items' => $lines ] + $cities ) )['groups'][0]['place'];
+
+		self::assertSame( [ 'name' => 'Tema' ], $place( [ 'shipping_city' => 'Tema', 'billing_city' => 'Accra' ] ) );
+		self::assertSame( [ 'name' => 'Accra' ], $place( [ 'billing_city' => 'Accra' ] ) );
+		self::assertNull( $place( [] ) );
+	}
+
+	public function test_area_name_falls_back_to_the_staff_name_and_a_deleted_area_is_null(): void {
+		$this->zones->save( array_merge( RestOrderFixtures::area(), [ 'public_label' => null ] ) );
+		self::assertSame( [ 'code' => 'accra-east', 'name' => 'Accra East (staff)' ], $this->reader()->for_order( RestOrderFixtures::order() )['groups'][0]['delivery_area'] );
+
+		$this->zones->hardDelete( 4 );
+		$group = $this->reader()->for_order( RestOrderFixtures::order() )['groups'][0];
+		self::assertNull( $group['delivery_area'] );
+		self::assertSame( [ 'name' => 'East Legon' ], $group['place'] );
+	}
+
+	public function test_a_group_known_only_from_its_shipment_takes_the_area_from_the_shipment(): void {
+		$this->shipments->create( RestOrderFixtures::shipment( RestOrderFixtures::ORDER_ID, 'in_warehouse|delivery|44', ShipmentStatus::Processing, 3 ) );
+		$groups = $this->reader()->for_order( RestOrderFixtures::order() )['groups'];
+
+		self::assertSame( 'accra-east', $groups[3]['delivery_area']['code'] ?? null );
+		self::assertNull( $groups[3]['place'] );
+	}
+
 	private function reader( ?FrozenOrderPromiseReader $promises = null, ?callable $loader = null ): OrderDeliveryBlockReader {
 		return new OrderDeliveryBlockReader(
 			new OrderDeliverySnapshotReader(),
@@ -162,7 +235,8 @@ final class OrderDeliveryBlockReaderTest extends RestTestCase {
 			self::references(),
 			new ShipmentPublicView( self::references() ),
 			null,
-			$loader
+			$loader,
+			$this->zones
 		);
 	}
 }
