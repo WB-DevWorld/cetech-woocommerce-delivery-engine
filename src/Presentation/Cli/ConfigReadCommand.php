@@ -13,8 +13,8 @@ use CetechDeliveryEngine\Domain\Configuration\ConfigurationScope;
 use CetechDeliveryEngine\Presentation\Admin\FeatureFlagLabels;
 
 /**
- * Read-only `wp cetech-de config` commands. `config export` and `config import` stay in
- * BulkJobCliCommand.
+ * Read-only `wp cetech-de config` commands. `config export` stays in BulkJobCliCommand, and
+ * `config import` is in ConfigImportCommand.
  */
 final class ConfigReadCommand extends CliCommand {
 

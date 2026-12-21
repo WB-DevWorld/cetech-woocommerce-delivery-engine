@@ -20,6 +20,12 @@ final class RecordingCliOutput implements CliOutput {
 	/** @var list<string> */
 	public array $errors = [];
 	public int $exit_code = 0;
+	/** What a person at the terminal answers; null when nobody is there. */
+	public ?bool $answer = null;
+	/** Runs while the question is open, for changes made meanwhile. */
+	public ?\Closure $while_asking = null;
+	/** @var list<string> */
+	public array $questions = [];
 
 	public function rows( string $format, array $rows, array $columns ): void {
 		$this->rows    = $rows;
@@ -41,6 +47,19 @@ final class RecordingCliOutput implements CliOutput {
 	public function error( string $message ): void {
 		$this->errors[]  = $message;
 		$this->exit_code = 1;
+	}
+
+	public function interactive(): bool {
+		return null !== $this->answer;
+	}
+
+	public function ask( string $question ): bool {
+		$this->questions[] = $question;
+		if ( null !== $this->while_asking ) {
+			( $this->while_asking )();
+		}
+
+		return true === $this->answer;
 	}
 
 	public function halt( int $exit_code ): void {

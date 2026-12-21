@@ -96,11 +96,8 @@ final class BulkJobCliCommand {
 		);
 		\WP_CLI::add_command(
 			'cetech-de config',
-			new class( $exporter, $engine ) {
-				public function __construct(
-					private ConfigurationExporter $exporter,
-					private BulkJobEngine $engine
-				) {
+			new class( $exporter ) {
+				public function __construct( private ConfigurationExporter $exporter ) {
 				}
 				/**
 				 * @param list<string>          $args
@@ -119,29 +116,6 @@ final class BulkJobCliCommand {
 						return;
 					}
 					\WP_CLI::log( $json );
-				}
-
-				/**
-				 * @param list<string>          $args
-				 * @param array<string, string> $assoc
-				 */
-				public function import( array $args, array $assoc ): void {
-					$file = (string) ( $assoc['file'] ?? ( $args[0] ?? '' ) );
-					if ( '' === $file || ! is_readable( $file ) ) {
-						\WP_CLI::error( 'Provide --file=path-to-package.json' );
-					}
-					$json    = (string) file_get_contents( $file );
-					$package = \CetechDeliveryEngine\Application\Bulk\Portability\ConfigurationPackage::from_json( $json );
-					$job     = $this->engine->create_preview(
-						BulkOperationType::ConfigImport,
-						get_current_user_id(),
-						[ 'scope' => BulkTargetScope::SelectedIds->value ],
-						[
-							'package'       => $package->to_array(),
-							'conflict_mode' => (string) ( $assoc['mode'] ?? 'skip_conflicts' ),
-						]
-					);
-					\WP_CLI::success( $job->job_code . ' ' . $job->status->value );
 				}
 			}
 		);

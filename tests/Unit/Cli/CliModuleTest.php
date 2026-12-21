@@ -19,6 +19,7 @@ final class CliModuleTest extends TestCase {
 		'cetech-de config switches',
 		'cetech-de config effective',
 		'cetech-de config validate',
+		'cetech-de config import',
 		'cetech-de simulate product',
 		'cetech-de simulate area',
 		'cetech-de simulate price',
@@ -26,8 +27,14 @@ final class CliModuleTest extends TestCase {
 		'cetech-de shipment list',
 		'cetech-de shipment get',
 		'cetech-de shipment history',
+		'cetech-de shipment set-status',
+		'cetech-de shipment set-tracking',
+		'cetech-de shipment set-estimate',
 		'cetech-de pause status',
 		'cetech-de pause history',
+		'cetech-de pause start',
+		'cetech-de pause change',
+		'cetech-de pause resume',
 	];
 
 	public function test_outside_wp_cli_it_binds_and_registers_nothing(): void {

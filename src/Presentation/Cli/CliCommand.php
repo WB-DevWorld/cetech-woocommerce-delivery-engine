@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Presentation\Cli;
 
 use CetechDeliveryEngine\Bootstrap\ServiceContainer;
+use CetechDeliveryEngine\Presentation\Admin\AdminPageAccess;
 
 /**
  * Shared behaviour of the `wp cetech-de` command groups.
@@ -68,6 +69,35 @@ abstract class CliCommand {
 	 */
 	protected function service( string $id ): object {
 		return $this->services->get( $id );
+	}
+
+	/**
+	 * The person a change is recorded for. A change needs `--user` and the capability that the
+	 * same change needs in wp-admin, so history always names someone who may make it.
+	 */
+	protected function actor_or_fail( string $capability ): int {
+		$user = function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0;
+		if ( $user < 1 ) {
+			throw new CliFailure( 'Add --user=<login> so that the change is recorded under a person.' );
+		}
+		if ( AdminPageAccess::current_user_is_restricted() || ! current_user_can( $capability ) ) {
+			throw new CliFailure( sprintf( 'This user may not make this change. It needs the "%s" permission.', $capability ) );
+		}
+
+		return $user;
+	}
+
+	/** Continues only with `--yes` or an explicit yes at the terminal. */
+	protected function confirm_or_fail( CliArguments $input, string $question ): void {
+		if ( $input->flag( 'yes' ) ) {
+			return;
+		}
+		if ( ! $this->out->interactive() ) {
+			throw new CliFailure( 'Nothing was changed. Add --yes to confirm, or --dry-run to look first.' );
+		}
+		if ( ! $this->out->ask( $question ) ) {
+			throw new CliFailure( 'Nothing was changed.' );
+		}
 	}
 
 	protected function product_or_fail( int $id ): object {

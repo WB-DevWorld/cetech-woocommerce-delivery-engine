@@ -53,6 +53,16 @@ final class WpCliOutput implements CliOutput {
 		\WP_CLI::error( $message );
 	}
 
+	public function interactive(): bool {
+		return defined( 'STDIN' ) && stream_isatty( STDIN );
+	}
+
+	public function ask( string $question ): bool {
+		fwrite( STDERR, $question . ' [y/n] ' );
+
+		return in_array( strtolower( trim( (string) fgets( STDIN ) ) ), [ 'y', 'yes' ], true );
+	}
+
 	public function halt( int $exit_code ): void {
 		\WP_CLI::halt( $exit_code );
 	}
