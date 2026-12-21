@@ -121,6 +121,18 @@ final class OperationConnectionAdapterRealDatabaseTest extends TestCase {
 		self::assertTrue( $transport->close() );
 	}
 
+	public function test_a_locking_read_returns_a_row_committed_after_the_snapshot(): void {
+		$transport = OperationConnectionMysqliTransport::connect( self::setting( 'HOST', '127.0.0.1' ), DB_USER, DB_PASSWORD, DB_NAME, (int) self::setting( 'PORT', '3306' ) );
+		$table = "`{$this->prefix}options`";
+		self::assertTrue( $transport->execute( 'START TRANSACTION' )->acknowledged );
+		self::assertSame( 'http://example.test', $transport->execute( "SELECT option_value FROM {$table} WHERE option_name='siteurl'" )->rows[0]['option_value'] );
+		$this->database->query( "UPDATE {$table} SET option_value='newer' WHERE option_name='siteurl'" );
+		$locked = $transport->execute( "SELECT option_value FROM {$table} WHERE option_name='siteurl' FOR UPDATE" );
+		self::assertTrue( $locked->acknowledged, 'Error ' . $locked->errno );
+		self::assertSame( 'newer', $locked->rows[0]['option_value'] );
+		self::assertTrue( $transport->close() );
+	}
+
 	private function assert_refused(): void {
 		try {
 			( new OperationConnectionFactory() )->open();

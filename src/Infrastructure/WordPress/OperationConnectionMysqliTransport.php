@@ -10,6 +10,9 @@ namespace CetechDeliveryEngine\Infrastructure\WordPress;
  */
 final class OperationConnectionMysqliTransport implements OperationConnectionTransport {
 
+	/** ER_UNKNOWN_SYSTEM_VARIABLE. */
+	private const VARIABLE_MISSING = 1193;
+
 	/** ER_SP_DOES_NOT_EXIST. */
 	private const SAVEPOINT_MISSING = 1305;
 
@@ -40,7 +43,7 @@ final class OperationConnectionMysqliTransport implements OperationConnectionTra
 			$transport = new self( $handle );
 			// Connection-local budgets; no global driver/reporting/session policy.
 			$result = $transport->execute( 'SET SESSION innodb_lock_wait_timeout=2, lock_wait_timeout=2' );
-			if ( ! $result->acknowledged || null === $transport->transaction_state() ) {
+			if ( ! $result->acknowledged || ! $transport->read_latest_rows_when_locking() || null === $transport->transaction_state() ) {
 				$transport->close();
 				throw new \RuntimeException( 'Operation connection is unavailable.' );
 			}
@@ -112,6 +115,19 @@ final class OperationConnectionMysqliTransport implements OperationConnectionTra
 			'in_transaction' => $in_transaction,
 			'autocommit'     => 1 === (int) $row['autocommit'],
 		];
+	}
+
+	/**
+	 * MariaDB 11.8 turns `innodb_snapshot_isolation` on by default. A locking read then fails with
+	 * error 1020 when another writer committed first, instead of returning the row whose newer
+	 * revision the caller must refuse as stale. MySQL and older MariaDB do not have the variable.
+	 */
+	private function read_latest_rows_when_locking(): bool {
+		if ( ! $this->is_mariadb() ) {
+			return true;
+		}
+		$result = $this->execute( 'SET SESSION innodb_snapshot_isolation=0' );
+		return $result->acknowledged || self::VARIABLE_MISSING === $result->errno;
 	}
 
 	private function is_mariadb(): bool {
