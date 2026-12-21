@@ -111,6 +111,20 @@ final class DeliveryComponentServiceTest extends TestCase {
 		self::assertStringNotContainsString( '<input', $embed );
 	}
 
+	public function test_an_information_embed_before_the_hook_leaves_the_selector_pre_filled(): void {
+		$this->kit->embeds_on();
+		$this->kit->on_product_page();
+		$this->kit->remember_accra();
+		$expected = $this->hook_output( $this->kit->renderer() );
+		self::assertStringContainsString( 'value="Accra"', $expected, 'the hook selector starts from the remembered place' );
+
+		$renderer = $this->kit->renderer();
+		$service  = $this->kit->service( $renderer );
+		$service->register();
+		$this->assertNoShopperLocation( self::visible( $service, EmbedNames::COMPONENT_INFO ), 'the embed itself prints no place' );
+		self::assertSame( $expected, $this->hook_output( $renderer ), 'rendering an embed first must not empty the hook selector' );
+	}
+
 	public function test_hook_placement_yields_when_the_page_places_an_embed_selector(): void {
 		$this->kit->embeds_on();
 		$this->kit->on_product_page();
