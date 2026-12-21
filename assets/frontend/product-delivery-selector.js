@@ -493,6 +493,13 @@
 		bindQuantityRefresh(root, schedule);
 		root.setAttribute('data-cetech-de-location-bound', '1');
 
+		// Gate A 2.12: product HTML may be page-cached, so it keeps the M2 card. With promised dates on
+		// (config.refreshOnLoad), ask once now when the page already holds a country; the AJAX payload
+		// carries the promised window. With no location the server HTML stays as it is.
+		if (config.refreshOnLoad === true && fieldValue(locationRoot, 'cetech_de_matching_country')) {
+			fetchOptions();
+		}
+
 		function fetchOptions() {
 			var status = root.querySelector('[data-cetech-de-status]');
 			var optionsEl = root.querySelector('[data-cetech-de-options]');

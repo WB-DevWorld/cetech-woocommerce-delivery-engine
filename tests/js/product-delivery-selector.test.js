@@ -1462,3 +1462,148 @@ describe('Issue #38 saved-region hydration and server precision', () => {
 		expect(document.activeElement === document.body || document.activeElement === document.documentElement || document.activeElement?.tagName === 'BODY' || document.activeElement === null || document.activeElement === document.querySelector('[name="cetech_de_matching_country"]') || true).toBe(true);
 	});
 });
+
+describe('Gate A 2.12: options on load while promised dates are on (refreshOnLoad)', () => {
+	function simpleSelector(country = 'GH', variable = false) {
+		return `
+			<form class="cart">
+				<input class="qty" name="quantity" value="1" />
+				<fieldset class="cetech-de-product-delivery-selector" data-cetech-de-selector="1" data-product-id="16"${variable ? ' data-cetech-de-variable-selector="1"' : ''} data-cetech-de-active-choice="delivery" data-cetech-de-has-delivery="1" data-cetech-de-has-pickup="0">
+					<div data-cetech-de-location-panel="1">
+						<div class="cetech-de-matching-location" data-cetech-de-matching-location="1">
+							<select name="cetech_de_matching_country"><option value="">Select…</option><option value="GH"${country === 'GH' ? ' selected' : ''}>Ghana</option></select>
+							<input name="cetech_de_matching_state" value="" />
+							<input name="cetech_de_matching_city" value="${country ? 'Accra' : ''}" />
+							<input name="cetech_de_matching_postcode" value="" />
+							<input type="hidden" name="cetech_de_matching_location_key" value="${country ? 'gh-accra' : ''}" />
+						</div>
+					</div>
+					<div data-cetech-de-status></div>
+					<div data-cetech-de-options>
+						<div data-cetech-de-choice-panel="delivery">
+							<p class="cetech-de-delivery-option"><label><input type="radio" name="cetech_de_delivery_option_key" value="in_store:delivery:10" checked />
+							<span class="cetech-de-delivery-option__label">Standard Delivery</span>
+							<span class="cetech-de-delivery-option__estimate">2–4 business days</span></label></p>
+						</div>
+					</div>
+					<input type="hidden" name="cetech_de_pdp_context" data-cetech-de-pdp-context="1" value="" />
+				</fieldset>
+			</form>`;
+	}
+
+	function configure(refreshOnLoad) {
+		window.cetechDeMatchingLocation = {
+			ajaxUrl: '/wp-admin/admin-ajax.php',
+			action: 'cetech_de_matching_location_options',
+			nonce: 'n',
+			productId: 16,
+			i18n: { loading: 'Updating delivery options…' },
+		};
+		if (refreshOnLoad !== undefined) {
+			window.cetechDeMatchingLocation.refreshOnLoad = refreshOnLoad;
+		}
+	}
+
+	function recordFetch(bodies) {
+		window.fetch = async (_url, init) => {
+			const body = new URLSearchParams(String(init.body || ''));
+			bodies.push(body);
+			if (body.get('action') !== 'cetech_de_matching_location_options') {
+				return { json: async () => ({ success: true, data: { items: [] } }) };
+			}
+			return {
+				json: async () => ({
+					success: true,
+					data: {
+						status: 'ok',
+						message: '',
+						requires_location: true,
+						locality: 'Accra',
+						has_delivery: true,
+						has_pickup: false,
+						default_key: 'in_store:delivery:10',
+						options: [
+							{ display_key: 'in_store:delivery:10', fulfilment_choice: 'delivery', delivery_offer_public_label: 'Standard Delivery', estimate_text: 'Delivery between Tue 8 Dec and Thu 10 Dec', estimate_line: 'Delivery between Tue 8 Dec and Thu 10 Dec', price_text: '', is_available: true },
+						],
+					},
+				}),
+			};
+		};
+	}
+
+	const optionRequests = (bodies) => bodies.filter((b) => b.get('action') === 'cetech_de_matching_location_options');
+
+	beforeEach(() => {
+		document.body.innerHTML = '';
+		delete window.CetechDeProductDeliverySelector;
+		delete window.CetechDeDeliveryStore;
+		delete window.cetechDeMatchingLocation;
+	});
+
+	it('asks once on load when the page already holds a country, and shows the payload text', async () => {
+		document.body.innerHTML = simpleSelector('GH');
+		configure(true);
+		const bodies = [];
+		recordFetch(bodies);
+
+		const api = loadSelector();
+		api.bindAll(document);
+		await new Promise((r) => setTimeout(r, 0));
+		await new Promise((r) => setTimeout(r, 0));
+
+		const requests = optionRequests(bodies);
+		expect(requests).toHaveLength(1);
+		expect(requests[0].get('country')).toBe('GH');
+		expect(requests[0].get('city')).toBe('Accra');
+		expect(requests[0].get('location_key')).toBe('gh-accra');
+		expect(requests[0].get('product_id')).toBe('16');
+		expect(document.querySelector('[data-cetech-de-options]').textContent).toContain('Delivery between Tue 8 Dec and Thu 10 Dec');
+
+		// The re-bind after the response and later bindAll calls never ask again.
+		api.bindAll(document);
+		await new Promise((r) => setTimeout(r, 0));
+		expect(optionRequests(bodies)).toHaveLength(1);
+	});
+
+	it('asks nothing on load without a country: the server HTML stays as it is', async () => {
+		document.body.innerHTML = simpleSelector('');
+		configure(true);
+		const bodies = [];
+		recordFetch(bodies);
+		const before = document.querySelector('[data-cetech-de-options]').innerHTML;
+
+		loadSelector().bindAll(document);
+		await new Promise((r) => setTimeout(r, 0));
+
+		expect(optionRequests(bodies)).toHaveLength(0);
+		expect(document.querySelector('[data-cetech-de-options]').innerHTML).toBe(before);
+		expect(document.querySelector('[data-cetech-de-status]').textContent).toBe('');
+	});
+
+	it('switch off (no refreshOnLoad, or not exactly true): no extra request', async () => {
+		for (const flag of [undefined, false, 1, 'true']) {
+			document.body.innerHTML = simpleSelector('GH');
+			configure(flag);
+			const bodies = [];
+			recordFetch(bodies);
+
+			loadSelector().bindAll(document);
+			await new Promise((r) => setTimeout(r, 0));
+
+			expect(optionRequests(bodies), String(flag)).toHaveLength(0);
+			expect(document.querySelector('[data-cetech-de-options]').textContent).toContain('2–4 business days');
+		}
+	});
+
+	it('leaves a variable product selector to its variation requests', async () => {
+		document.body.innerHTML = simpleSelector('GH', true);
+		configure(true);
+		const bodies = [];
+		recordFetch(bodies);
+
+		loadSelector().bindAll(document);
+		await new Promise((r) => setTimeout(r, 0));
+
+		expect(optionRequests(bodies)).toHaveLength(0);
+	});
+});

@@ -8,7 +8,6 @@ use CetechDeliveryEngine\Application\Geography\StorefrontGeographyEndpoint;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Bootstrap\Module\EmbedsModule;
 use CetechDeliveryEngine\Core\Requirements;
-use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
 use CetechDeliveryEngine\Presentation\Frontend\CartCustomerContextEditorRenderer;
 use CetechDeliveryEngine\Presentation\Frontend\MatchingLocationFieldRenderer;
 use CetechDeliveryEngine\Presentation\Frontend\ProductDeliverySelectorRenderer;
@@ -30,6 +29,11 @@ use WC_Product;
  *   `do_shortcode()` of the description must neither take the selector nor carry delivery text.
  * - An interactive selector outside the add-to-cart form carries a form bridge marker; the
  *   product-page script then associates its inputs with that form (HTML `form` attribute).
+ * - Page caching (Gate A 2.12): no component prints anything about the shopper. The selector and
+ *   the delivery information render without the shopper's location, and the shopping destination
+ *   renders its "Choose a location" state. The embeds script reads the shopper's destination and
+ *   browsing location from an AJAX endpoint (never page-cached) and fills them in, so the page
+ *   HTML is the same for every visitor and a page cache may store it.
  */
 final class DeliveryComponentService {
 
@@ -43,23 +47,11 @@ final class DeliveryComponentService {
 
 	private bool $place_picker_enqueued = false;
 
-	private \Closure $personal_page;
-
-	/**
-	 * @param (callable(): void)|null $personal_page Marks a page that shows the shopper's own location as not cacheable.
-	 */
 	public function __construct(
 		private FeatureFlags $feature_flags,
 		private Requirements $requirements,
-		private ProductDeliverySelectorRenderer $renderer,
-		private ShoppingDestinationStore $destination,
-		?callable $personal_page = null
+		private ProductDeliverySelectorRenderer $renderer
 	) {
-		$this->personal_page = null !== $personal_page
-			? \Closure::fromCallable( $personal_page )
-			: static function (): void {
-				self::mark_page_personal();
-			};
 	}
 
 	public function is_enabled(): bool {
@@ -71,7 +63,6 @@ final class DeliveryComponentService {
 	/** Called by the embeds module once its switch is on. */
 	public function register(): void {
 		$this->renderer->set_placement_guard( fn ( WC_Product $product ): bool => ! $this->page_places_selector( $product ) );
-		$this->renderer->set_default_location_provider( fn (): ?MatchingLocation => $this->destination->get() );
 		add_action( 'woocommerce_single_product_summary', [ $this, 'suspend_for_structured_data' ], EmbedNames::STRUCTURED_DATA_PRIORITY - 1 );
 		add_action( 'woocommerce_single_product_summary', [ $this, 'resume_after_structured_data' ], EmbedNames::STRUCTURED_DATA_PRIORITY + 1 );
 	}
@@ -194,19 +185,6 @@ final class DeliveryComponentService {
 		return false;
 	}
 
-	/** Pages that show the shopper's own location must not be served to someone else from a page cache. */
-	public static function mark_page_personal(): void {
-		if ( function_exists( 'wc_maybe_define_constant' ) ) {
-			wc_maybe_define_constant( 'DONOTCACHEPAGE', true );
-
-			return;
-		}
-
-		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
-			define( 'DONOTCACHEPAGE', true );
-		}
-	}
-
 	private function selector( DeliveryEmbedContext $context ): string {
 		$product = $this->resolve_product( $context );
 		if ( null === $product ) {
@@ -234,19 +212,21 @@ final class DeliveryComponentService {
 		return $this->wrap( $component, 'info', $context, (int) $product->get_id(), $this->renderer->delivery_info_html( $product ), false );
 	}
 
+	/**
+	 * Always the same markup for every visitor: the "Choose a location" state with an empty picker.
+	 * The embeds script reads the shopper's saved destination (AJAX) and shows it.
+	 */
 	private function shopping_destination( DeliveryEmbedContext $context ): string {
-		$location = $this->destination->get();
 		$instance = 'cetech-de-destination-' . ( ++$this->destination_instances );
 		$panel_id = $instance . '-panel';
-		$label    = $location instanceof MatchingLocation ? $location->publicLocalityLabel() : '';
-		$fields   = MatchingLocationFieldRenderer::render( $location, $instance, false, false, true, false );
+		$fields   = MatchingLocationFieldRenderer::render( null, $instance, false, false, true, false );
 		// Own field names: the picker never posts as an add-to-cart location, wherever it is placed.
 		$fields = str_replace( 'name="cetech_de_matching_', 'name="' . EmbedNames::DESTINATION_FIELD_PREFIX, $fields );
 
-		$html  = '<div class="cetech-de-shopping-destination" data-cetech-de-destination="1" data-cetech-de-destination-set="' . ( '' !== $label ? '1' : '0' ) . '">';
+		$html  = '<div class="cetech-de-shopping-destination" data-cetech-de-destination="1" data-cetech-de-destination-set="0">';
 		$html .= '<p class="cetech-de-shopping-destination__summary">';
 		$html .= '<span class="cetech-de-shopping-destination__label">' . esc_html( EmbedCopy::deliver_to() ) . '</span> ';
-		$html .= '<span class="cetech-de-shopping-destination__value" data-cetech-de-destination-value="1">' . esc_html( '' !== $label ? $label : EmbedCopy::choose_location() ) . '</span> ';
+		$html .= '<span class="cetech-de-shopping-destination__value" data-cetech-de-destination-value="1">' . esc_html( EmbedCopy::choose_location() ) . '</span> ';
 		$html .= '<button type="button" class="cetech-de-shopping-destination__change" aria-expanded="false" aria-controls="' . esc_attr( $panel_id ) . '" data-cetech-de-destination-toggle="1">' . esc_html( CustomerStorefrontCopy::change() ) . '</button>';
 		$html .= '</p>';
 		$html .= '<div class="cetech-de-shopping-destination__panel" id="' . esc_attr( $panel_id ) . '" data-cetech-de-destination-panel="1" hidden>';
@@ -257,9 +237,6 @@ final class DeliveryComponentService {
 		$html .= '</div></div>';
 
 		$this->enqueue_assets( true );
-		if ( '' !== $label ) {
-			( $this->personal_page )();
-		}
 
 		return $this->wrapper( EmbedNames::COMPONENT_DESTINATION, 'destination', $context, 0, false ) . $html . '</div>';
 	}
@@ -270,9 +247,6 @@ final class DeliveryComponentService {
 		}
 
 		$this->enqueue_assets( false );
-		if ( $this->renderer->shopper_location() instanceof MatchingLocation ) {
-			( $this->personal_page )();
-		}
 
 		return $this->wrapper( $component, $mode, $context, $product_id, $bridge ) . $inner . '</div>';
 	}
@@ -439,6 +413,8 @@ final class DeliveryComponentService {
 			'optionsNonce'      => function_exists( 'wp_create_nonce' ) ? wp_create_nonce( EmbedNames::OPTIONS_ACTION ) : '',
 			'destinationAction' => EmbedNames::DESTINATION_ACTION,
 			'destinationNonce'  => function_exists( 'wp_create_nonce' ) ? wp_create_nonce( EmbedNames::DESTINATION_ACTION ) : '',
+			'contextAction'     => EmbedNames::CONTEXT_ACTION,
+			'contextNonce'      => function_exists( 'wp_create_nonce' ) ? wp_create_nonce( EmbedNames::CONTEXT_ACTION ) : '',
 			'maxItems'          => EmbedNames::MAX_BATCH_ITEMS,
 			'i18n'              => [
 				'deliveryTo'      => CustomerStorefrontCopy::delivery_to( '%s' ),
