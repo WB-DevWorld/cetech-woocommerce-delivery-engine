@@ -116,6 +116,7 @@ $required_classes = [
 	'CetechDeliveryEngine\\Infrastructure\\Persistence\\WpdbShipmentRepository',
 	'CetechDeliveryEngine\\Application\\Shipment\\ShipmentStatusService',
 	'CetechDeliveryEngine\\Application\\Shipment\\PaidOrderShipmentSubscriber',
+	'CetechDeliveryEngine\\Application\\Shipment\\CashOnDeliveryGateways',
 	'CetechDeliveryEngine\\Application\\Shipment\\CodAwaitingShipmentStore',
 	'CetechDeliveryEngine\\Application\\Shipment\\CodAwaitingShipmentEvaluator',
 	'CetechDeliveryEngine\\Application\\Shipment\\CodAwaitingShipmentQuery',
