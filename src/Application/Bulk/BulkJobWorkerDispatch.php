@@ -14,6 +14,7 @@ use CetechDeliveryEngine\Application\Bulk\Portability\ConfigurationImportUndo;
 use CetechDeliveryEngine\Application\Bulk\Portability\ConfigurationPackage;
 use CetechDeliveryEngine\Domain\Bulk\BulkJob;
 use CetechDeliveryEngine\Domain\Bulk\BulkJobItem;
+use CetechDeliveryEngine\Domain\Enum\BulkJobStatus;
 use CetechDeliveryEngine\Domain\Enum\BulkOperationType;
 use CetechDeliveryEngine\Domain\RateCard\RateCardBulkMutator;
 
@@ -122,8 +123,9 @@ trait BulkJobWorkerDispatch {
 			$sku_type      = CatalogTargetDefinition::TARGET_VARIATION === $item->target_type
 				? CatalogTargetDefinition::TARGET_VARIATION
 				: CatalogTargetDefinition::TARGET_PRODUCT;
-			if ( $target_id <= 0 && '' !== $item->external_key ) {
-				$resolved = $this->targets->find_id_by_sku( $item->external_key, $sku_type );
+			$sku = (string) ( $item->result['sku'] ?? '' );
+			if ( $target_id <= 0 && '' !== $sku && CatalogScopeMutator::TARGET_GLOBAL !== $item->target_type ) {
+				$resolved = $this->targets->find_id_by_sku( $sku, $sku_type );
 				if ( null === $resolved ) {
 					return $this->missing_processor( 'sku_not_found', 'No catalog item matches this SKU.' );
 				}
@@ -184,6 +186,14 @@ trait BulkJobWorkerDispatch {
 		}
 		$parsed = $this->csv->parse_csv( $csv );
 		$rows   = $parsed['rows'];
+		if ( [] === $rows && [] !== $parsed['errors'] ) {
+			$this->jobs->save_job(
+				$job->with_status( BulkJobStatus::Failed )->with_error( 'csv_unreadable', self::fit_reason( implode( ' ', $parsed['errors'] ) ) )
+			);
+			$this->queue->cancel_job_ticks( (int) $job->id );
+
+			return;
+		}
 		$after  = (int) $job->checkpoint_cursor;
 		$limit  = $job->batch_size;
 		$slice  = array_slice( $rows, $after, $limit );
@@ -198,11 +208,12 @@ trait BulkJobWorkerDispatch {
 				(int) $job->id,
 				(string) ( $row['target_type'] ?? 'product' ),
 				$target_id,
-				(string) ( $row['sku'] ?? '' )
+				// The line, not the SKU: several rows may change one product or the site-wide defaults.
+				self::csv_line_label( (int) $row['line'] )
 			)->with( [ 'result' => $row ] );
 		}
 		if ( [] !== $items ) {
-			$this->jobs->insert_items( $items );
+			$this->jobs->insert_items( $items, false );
 		}
 		$complete = count( $slice ) < $limit;
 		$job      = $job->with_progress(
@@ -219,6 +230,32 @@ trait BulkJobWorkerDispatch {
 		);
 		$this->jobs->save_job( $job );
 		$this->requeue_if_needed( $job, $started, (string) $job->claim_token );
+	}
+
+	private static function csv_line_label( int $line ): string {
+		return sprintf( 'Line %d', $line );
+	}
+
+	/**
+	 * A reason for a CSV row starts with its line, so staff can find the row in their file.
+	 *
+	 * @param array<string, mixed> $outcome
+	 * @return array<string, mixed>
+	 */
+	private static function name_csv_line( BulkJobItem $item, array $outcome ): array {
+		$line   = (int) ( $item->result['line'] ?? 0 );
+		$reason = (string) ( $outcome['error_summary'] ?? '' );
+		$label  = self::csv_line_label( $line ) . ': ';
+		if ( $line > 0 && '' !== $reason ) {
+			$outcome['error_summary'] = self::fit_reason( str_starts_with( $reason, $label ) ? $reason : $label . $reason );
+		}
+
+		return $outcome;
+	}
+
+	/** A row can have many faults. The stored reason holds 500 characters, and a longer one stops the job. */
+	private static function fit_reason( string $reason ): string {
+		return mb_strlen( $reason ) > 500 ? mb_substr( $reason, 0, 497 ) . '...' : $reason;
 	}
 
 	private function enumerate_config( BulkJob $job, float $started ): void {
