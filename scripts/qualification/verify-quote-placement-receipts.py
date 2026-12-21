@@ -257,7 +257,7 @@ def report_common(report, expected, kind):
         expected_keys.add("schema" if kind == "http" else "schema_before")
     closed(environment, expected_keys, "Missing or unknown native runtime")
     require(all(environment[key] == value for key, value in ENVIRONMENT_SCOPE[kind].items()), "Native qualification scope differs")
-    for key, value in {"php": "8.5.11", "wordpress": "7.1.2", "woocommerce": "11.1.2", "hpos": "no" if kind == "cpt" else "yes"}.items():
+    for key, value in {"php": "8.5.13", "wordpress": "7.1.2", "woocommerce": "11.1.2", "hpos": "no" if kind == "cpt" else "yes"}.items():
         require(environment.get(key) == value, "Pinned native runtime differs")
     require(isinstance(environment.get("database_version"), str) and re.fullmatch(r"11\.4\.13-MariaDB(?:-[A-Za-z0-9_.]+)*", environment["database_version"]), "Pinned database runtime differs")
     if kind != "cpt":
@@ -340,7 +340,7 @@ def runtime_evidence(runtime, fingerprints):
     policy = runtime["qualification_runtime_policy"]
     closed(policy, POLICY, "Unknown HTTP runtime policy")
     require(all(type(policy[key]) is type(value) and policy[key] == value for key, value in POLICY.items()), "HTTP runtime policy differs")
-    require(runtime["sapi"] == "cli-server" and runtime["php_version"] == "8.5.11" and runtime["historical_ini_comparison_available"] is False, "HTTP primary runtime differs")
+    require(runtime["sapi"] == "cli-server" and runtime["php_version"] == "8.5.13" and runtime["historical_ini_comparison_available"] is False, "HTTP primary runtime differs")
     require(all(sha256(runtime[key]) for key in ("php_binary_sha256", "full_ini_sha256", "full_ini_jit1235_sha256", "extensions_sha256")), "Malformed HTTP runtime fingerprint")
     closed(fingerprints, RUNTIME_PINS, "Missing immutable HTTP runtime authority")
     require(all(sha256(fingerprints[key]) and runtime[key] == fingerprints[key] for key in RUNTIME_PINS), "HTTP immutable runtime fingerprint differs")
