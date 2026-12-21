@@ -109,7 +109,9 @@ final class EmergencyPauseService implements EmergencyAdmissionControlInterface 
 			return EmergencyControlReadResult::unavailable( 'not_authorized', $request );
 		}
 		try {
-			return EmergencyControlReadResult::ready( $this->observe()->control_state() );
+			$now = $this->now();
+
+			return EmergencyControlReadResult::ready( $this->observe( $now )->control_state( $now ) );
 		} catch ( \Throwable ) {
 			return EmergencyControlReadResult::unavailable( 'temporarily_unavailable', $request );
 		}
@@ -274,9 +276,9 @@ final class EmergencyPauseService implements EmergencyAdmissionControlInterface 
 		return null === $row ? EmergencyPauseSnapshot::absent( $site ) : EmergencyPauseSnapshot::stored( $site, $row );
 	}
 
-	private function observe(): EmergencyPauseSnapshot {
+	private function observe( ?int $now = null ): EmergencyPauseSnapshot {
 		$snapshot = $this->load();
-		$now      = $this->now();
+		$now    ??= $this->now();
 		if ( ! $snapshot->record->expired( $now ) ) {
 			return $snapshot;
 		}

@@ -15,6 +15,7 @@ use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotIntegrity;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
 use CetechDeliveryEngine\Application\ProductRule\ProductRuleResolutionResult;
 use CetechDeliveryEngine\Application\ProductRule\ResolvedProductDeliveryRule;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateProvider;
 use CetechDeliveryEngine\Application\Runtime\ProductDeliveryConfigurationSourceInterface;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOptionsBuilder;
@@ -44,6 +45,10 @@ use WC_Order_Item_Product;
  * the product page renderer and option payloads, the Classic cart line, the cart item data rows,
  * the Classic checkout plan, the Blocks Store API line, the thank-you / My Account summary and
  * both customer email formats.
+ *
+ * Unless a test says otherwise the product page surfaces are read as in the selector's AJAX option
+ * payloads, the only place a product-page date is placed (Gate A follow-up 2.12); a product page
+ * response that may be page-cached keeps its M2 card (PromiseDatesCacheableProductPageTest).
  */
 abstract class PromiseDatesSurfaceHarness extends TestCase {
 
@@ -90,7 +95,7 @@ abstract class PromiseDatesSurfaceHarness extends TestCase {
 	 *
 	 * @param array<string, \CetechDeliveryEngine\Application\PromiseDates\PromiseDisplay> $frozen
 	 */
-	protected function promise_dates( string $state, ?FakePromiseDateProvider $provider = null, array $frozen = [] ): void {
+	protected function promise_dates( string $state, ?PromiseDateProvider $provider = null, array $frozen = [] ): void {
 		$GLOBALS['cetech_de_test_actions'] = [];
 		$GLOBALS['cetech_de_test_filters'] = [];
 		if ( 'never' === $state ) {

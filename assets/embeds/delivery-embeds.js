@@ -9,6 +9,9 @@
  * - Delivery information re-renders from the server's options when the location changes.
  * - The shopping destination ("Deliver to") is advisory: saving it seeds new choices on this page
  *   (a product-page selector the shopper has not edited) and never touches the cart.
+ * - Page caching (Gate A 2.12): the server prints the same HTML for every visitor. Once per page this
+ *   script reads the shopper's destination and starting location (AJAX, never page-cached), shows the
+ *   destination, and seeds the components that hold no location yet.
  */
 (function (window, document) {
 	'use strict';
@@ -463,6 +466,105 @@
 		});
 	}
 
+	function setControl(root, field, value) {
+		var el = control(root, field);
+		if (!el || !value) {
+			return false;
+		}
+		if (el.tagName === 'SELECT' && !Array.prototype.some.call(el.options, function (option) { return option.value === value; })) {
+			return false;
+		}
+		el.value = value;
+		return true;
+	}
+
+	/**
+	 * Shows the shopper's saved destination in a "Deliver to" component the server printed in its
+	 * "Choose a location" state. A panel the shopper has opened is left alone.
+	 */
+	function showDestination(root, destination) {
+		if (!root || !destination || !destination.label) {
+			return false;
+		}
+		var value = root.querySelector('[data-cetech-de-destination-value]');
+		if (value) {
+			value.textContent = String(destination.label);
+		}
+		root.setAttribute('data-cetech-de-destination-set', '1');
+		var panel = root.querySelector('[data-cetech-de-destination-panel]');
+		if (panel && !panel.hidden) {
+			return true;
+		}
+		// Pre-fill the picker where its choices allow; the place key only when every part was applied.
+		var l = normalizeLocation(destination.location);
+		if (!setControl(root, 'country', l.country)) {
+			return true;
+		}
+		reveal(root, 'region', true);
+		var complete = true;
+		if (l.state) {
+			complete = setControl(root, 'region', l.state);
+		}
+		if (complete && l.city) {
+			reveal(root, 'locality', true);
+			complete = setControl(root, 'locality', l.city);
+		}
+		if (l.postcode && setControl(root, 'postcode', l.postcode)) {
+			reveal(root, 'postcode', true);
+		}
+		var key = root.querySelector('[data-cetech-de-location-key]');
+		if (key && complete) {
+			key.value = l.canonical_location_key;
+		}
+		return true;
+	}
+
+	var pageContext = null;
+
+	/** One read per page: the shopper's destination and the location new choices start from. */
+	function readPageContext() {
+		if (pageContext) {
+			return pageContext;
+		}
+		var c = config();
+		if (!c.ajaxUrl || !c.contextAction || typeof window.fetch !== 'function') {
+			pageContext = Promise.resolve(null);
+			return pageContext;
+		}
+		var body = new window.URLSearchParams();
+		body.set('action', c.contextAction);
+		body.set('nonce', c.contextNonce || '');
+		pageContext = window.fetch(c.ajaxUrl, {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+			body: body.toString()
+		}).then(function (response) {
+			return response.json();
+		}).then(function (payload) {
+			return payload && payload.success && payload.data ? payload.data : null;
+		}).catch(function () {
+			return null;
+		});
+		return pageContext;
+	}
+
+	/** Fills the page from the shopper's context: the destination, then components with no location yet. */
+	function applyPageContext(store, context) {
+		if (!context) {
+			return;
+		}
+		if (context.destination) {
+			Array.prototype.forEach.call(document.querySelectorAll('[data-cetech-de-destination]'), function (root) {
+				showDestination(root, context.destination);
+			});
+		}
+		var start = context.location ? normalizeLocation(context.location) : null;
+		if (start && start.country && !store.location()) {
+			store.setLocation(start, { source: 'page' });
+		}
+	}
+
 	function bindPlacePicker(root) {
 		var editor = window.CetechDeCartContextEditor;
 		if (editor && typeof editor.bindDestination === 'function') {
@@ -511,14 +613,24 @@
 		});
 	}
 
-	/** Seeds a selector the shopper has not edited with the new destination; its own script asks the server. */
-	function seedSelector(root, location) {
+	/**
+	 * Seeds a selector the shopper has not edited with the new destination; its own script asks the
+	 * server. With onlyEmpty, a selector that already holds a country (the product page's own
+	 * browsing location) is left as it is.
+	 */
+	function seedSelector(root, location, onlyEmpty) {
 		if (!root || root.getAttribute('data-cetech-de-location-edited') === '1') {
 			return false;
 		}
 		var locationRoot = root.querySelector('[data-cetech-de-matching-location]');
 		if (!locationRoot) {
 			return false;
+		}
+		if (onlyEmpty) {
+			var held = locationRoot.querySelector('[name="cetech_de_matching_country"]');
+			if (held && held.value) {
+				return false;
+			}
 		}
 		var l = normalizeLocation(location);
 		setField(locationRoot, 'cetech_de_matching_country', l.country);
@@ -568,11 +680,11 @@
 			});
 		});
 		store.subscribe(function (location, meta) {
-			if (!meta || meta.source !== 'destination') {
+			if (!meta || (meta.source !== 'destination' && meta.source !== 'page')) {
 				return;
 			}
 			Array.prototype.forEach.call(document.querySelectorAll('[data-cetech-de-selector]'), function (root) {
-				seedSelector(root, location);
+				seedSelector(root, location, meta.source === 'page');
 			});
 		});
 	}
@@ -589,6 +701,9 @@
 		renderInfo: renderInfo,
 		refreshInfo: refreshInfo,
 		seedSelector: seedSelector,
+		showDestination: showDestination,
+		readPageContext: readPageContext,
+		applyPageContext: applyPageContext,
 		saveDestination: saveDestination,
 		readDestination: readDestination,
 		cartFormFor: cartFormFor,
@@ -598,6 +713,11 @@
 
 	function boot() {
 		bindAll(store, document);
+		if (document.querySelector('[data-cetech-de-destination], [data-cetech-de-embed]')) {
+			readPageContext().then(function (context) {
+				applyPageContext(store, context);
+			});
+		}
 	}
 
 	if (document.readyState === 'loading') {

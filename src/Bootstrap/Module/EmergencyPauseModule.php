@@ -26,16 +26,22 @@ use CetechDeliveryEngine\Support\Logger;
 /**
  * Owned by lane L3 (emergency pause, Frank's decision 4); see docs/m3-m8/LANE-PLAN.md.
  *
- * Switch off (the default): this module binds nothing and adds no hooks, so the earlier
- * checkout control works exactly as before.
+ * Switch off (the default): this module binds nothing and adds no hooks. Checkout admission
+ * and the earlier audited form on the Settings page work as before; that form now opens on the
+ * current state, never on a change (see EmergencyControlSettings).
  *
- * Switch on: every reader of the checkout control (checkout admission on Classic, Blocks and the
- * Store API, the promise rules guard, diagnostics) reads the portable store through
- * `EmergencyControlService`; the earlier operation-session writer is closed; the Settings
- * page's checkout control section shows the pause screen; and Delivery Engine admin screens
- * show the pause banner. `CETECH_DE_EMERGENCY_WRITER_DISABLED`, when defined true, still closes
- * every writer: the state and history are shown, but nobody can change them, and a passed end
- * time opens checkout without being recorded until the constant is removed.
+ * Switch on: the readers that resolve `EmergencyControlService` (checkout admission on Classic,
+ * Blocks and the Store API, the promise rules guard, diagnostics) read the portable store; the
+ * earlier operation-session writer is closed; the Settings page's checkout control section shows
+ * the pause screen; and Delivery Engine admin screens show the pause banner. The quote and
+ * promise operation readers still read the same option through `EmergencyControlStore`, and
+ * `EmergencyControlState` applies the end time for them at read time.
+ *
+ * `CETECH_DE_EMERGENCY_WRITER_DISABLED` (any truthy value) still closes every writer: the state
+ * and history are shown, but nobody can change them. A passed end time still opens checkout:
+ * every reader of the option, including the quote and promise operation readers that use
+ * `EmergencyControlState` directly, treats an expired pause as open at read time, and the
+ * automatic resume is written (and audited) once the constant is removed.
  */
 final class EmergencyPauseModule implements PluginModule {
 

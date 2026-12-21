@@ -39,11 +39,13 @@ final class WpdbShipmentPromiseRepository {
  /**
   * An ETA revision changes the parent shipment: bump its `updated_at` (seconds, UTC) in the same
   * transaction, so `changed_since` cursors (REST shipments, PR #209) see the revision. Zero
-  * affected rows is accepted (the same second); a failed statement refuses the whole revision.
+  * affected rows is accepted (the same second, or a later stamp); a failed statement refuses the
+  * whole revision. No SQL function: OperationConnection refuses calls outside its allowlist
+  * (GREATEST is not on it), which refused every revision in a real session.
   */
  public function touch_shipment(int $shipment_id,string $at):void{
   $this->owned();if($shipment_id<1||1!==preg_match('/\A[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}/',$at)){self::fail();}
-  $shipments=WpdbOperationRecordRepository::table_name($this->session,ShipmentSchema::SHIPMENTS_SUFFIX);$affected=$this->session->query($this->session->prepare("UPDATE `{$shipments}` SET updated_at=GREATEST(updated_at,%s) WHERE id=%d",substr($at,0,19),$shipment_id));
+  $shipments=WpdbOperationRecordRepository::table_name($this->session,ShipmentSchema::SHIPMENTS_SUFFIX);$affected=$this->session->query($this->session->prepare("UPDATE `{$shipments}` SET updated_at=%s WHERE id=%d AND updated_at<%s",substr($at,0,19),$shipment_id,substr($at,0,19)));
   if(!in_array($affected,[0,1],true)){self::fail();}
  }
  private function insert(string $table,array $row):int{$fields=[];$formats=[];$args=[];foreach($row as $name=>$value){$fields[]='`'.$name.'`';$formats[]=null===$value?'NULL':(is_int($value)?'%d':'%s');if(null!==$value){$args[]=$value;}}$sql=$this->session->prepare("INSERT INTO `{$table}` (".implode(',',$fields).') VALUES ('.implode(',',$formats).')',...$args);if(1!==$this->session->query($sql)||$this->session->insert_id()<1){self::fail();}return $this->session->insert_id();}

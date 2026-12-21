@@ -150,4 +150,26 @@ final class EmergencyPauseModuleTest extends TestCase {
 		self::assertFalse( $pause->can_change( 7 ), 'Even an administrator cannot change it.' );
 		self::assertSame( 'writer_disabled', $pause->pause( 7, 1, 'Courier strike', null )->status );
 	}
+
+	#[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+	#[\PHPUnit\Framework\Attributes\PreserveGlobalState( false )]
+	public function test_with_the_kill_switch_a_passed_end_time_opens_every_reader_without_a_write(): void {
+		define( 'CETECH_DE_EMERGENCY_WRITER_DISABLED', '1' );
+		$GLOBALS['cetech_de_test_options'][ self::SWITCH_OPTION ] = 1;
+		$container = $this->container();
+		( new EmergencyPauseModule() )->register( $container );
+		$store = new InMemoryEmergencyPauseStore();
+		// Paused two minutes ago with an end time one minute ago, by the machine clock.
+		$store->put( \CetechDeliveryEngine\Domain\EmergencyPause\EmergencyPauseRecord::absent( 1 )->pause( 7, time() - 120, 'Courier strike', time() - 60 )->to_json() );
+		$stored = $store->value;
+		$container->singleton( EmergencyPauseStore::class, static fn (): EmergencyPauseStore => $store );
+
+		$admission = $container->get( EmergencyControlService::class )->read( 1 );
+		self::assertTrue( $admission->state?->enabled(), 'Checkout admission is open.' );
+		$quote_view = \CetechDeliveryEngine\Domain\EmergencyControl\EmergencyControlState::from_physical( 1, 41, (string) $store->value );
+		self::assertTrue( $quote_view->enabled(), 'The quote and promise readers are open too.' );
+		self::assertSame( $admission->state?->revision, $quote_view->revision );
+		self::assertSame( $stored, $store->value, 'The closed writer wrote nothing.' );
+		self::assertSame( 0, $store->writes );
+	}
 }

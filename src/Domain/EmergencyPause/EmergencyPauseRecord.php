@@ -111,7 +111,10 @@ final readonly class EmergencyPauseRecord {
 			return self::absent( $state->site_id );
 		}
 		if ( self::is_current_format( $state->original_bytes() ) ) {
-			return self::from_json( $state->site_id, $state->original_bytes() );
+			$record = self::from_json( $state->site_id, $state->original_bytes() );
+
+			// The state read a passed end time as open; describe the same open state.
+			return $record->paused() && $state->enabled() ? $record->auto_resume( (int) $record->ends_at ) : $record;
 		}
 		if ( $state->enabled() ) {
 			return new self( 1, $state->site_id, self::STATE_OPEN, $state->revision, '', $state->reason_code, null, null, null, $state->actor_user_id, $state->changed_at_epoch, 'resume' );
