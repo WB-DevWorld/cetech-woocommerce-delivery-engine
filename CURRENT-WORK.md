@@ -381,6 +381,19 @@ Read-only checks on staging after the install, through the plugin's own classes:
 
 Not done: the browser checks from the staff kit (T2 catalog download and import preview, C2 a region without a town, the wording on the Delivery Options and Site-wide Defaults forms); no tag, no prerelease, no acceptance; training is untouched; `master` does not carry #196, #197 or #200. Rollback is the m2.5 package (same schema) and, only if data was lost, the database dump above.
 
+### Version 1.0.0-m2.7 — 2026-12-21
+
+#233, approved by Frank on 2026-12-21, merged into `fix/m2-2026-10` as `32840ea`. CI was green on all ten checks, including the new MySQL 8.4 real-database job. It carries three product fixes from the December assessment:
+- the rate-card delete warning now counts past orders in WooCommerce order item meta (before, it always counted 0);
+- coverage, geography and shipment writes now join an open transaction instead of committing it early;
+- `MigrationRunner` takes a per-site `GET_LOCK` when a migration is pending, so two requests cannot run the same upgrade.
+
+It also brought over the CI pins from master (WP-CLI 2.12.0, PHP 8.5.13).
+
+The base now carries version `1.0.0-m2.7`: plugin header, `CETECH_DE_VERSION`, `Stable tag` and the two inspection-test pins. Schema stays 6, and nothing changes in migrations, feature flags or data. Claude Code is the editor on `fix/m2-version-m2-7`. Central-file lease: plugin bootstrap/version identity.
+
+Not built and not installed. The package is built only after this PR merges and its CI is green. Frank wants one staging test before go-live (2026-12-21). Nothing goes onto staging without Frank's word and a backup first. The live shop does not run the plugin yet, so go-live is a first install.
+
 ### Version 1.0.0-m2.6 — 2026-11-26
 
 Staff testing of `1.0.0-m2.5` on staging (24–26 November) led to three product fixes, merged by Frank into `fix/m2-2026-10` on 2026-11-26: the catalog CSV export on a large catalog (#196), truthful delivery-estimate help text (#197) and the place label when no town is chosen (#200). The CI repair (#198) is in the same range and changes no packaged file. The base now carries version `1.0.0-m2.6` (plugin header, `CETECH_DE_VERSION`, `Stable tag`, and the two inspection-test pins) so the next `release-package.yml` build packages those fixes under their own version (D7). Schema stays 6; there is no migration, feature-flag or data change. Frank asked on 2026-11-26 to continue the work after the merges; Claude Code is the editor on `fix/m2-version-m2-6`, from `fix/m2-2026-10` head `85f0228` (CI run 45804808852 green). Central-file lease for this task: plugin bootstrap/version identity.
