@@ -139,6 +139,47 @@ final class PromiseDateRequestFactory {
 		);
 	}
 
+	/**
+	 * One alternative Delivery Option offered for a captured cart line (the "Change" panel of the
+	 * Classic cart editor and of the Blocks line editor). Same product, variation, destination and
+	 * quantity as the line; the alternative's own Delivery Option and fulfilment availability. The
+	 * line's logistics profile is used only for an alternative of the same fulfilment availability
+	 * (the same resolved rule); otherwise it stays unknown rather than borrowed from another rule.
+	 *
+	 * @param array<string, mixed> $cart_item
+	 */
+	public function for_cart_alternative( array $cart_item, ProductDeliveryOption $option, \DateTimeImmutable $at ): ?PromiseDateRequest {
+		if ( ! empty( $cart_item[ CartDeliverySelectionCapture::CART_NEEDS_RESELECTION_KEY ] ) ) {
+			return null;
+		}
+
+		if ( ! $option->is_available || FulfilmentChoice::Delivery->value !== $option->fulfilment_choice || null === $option->delivery_offer_id || $option->delivery_offer_id < 1 ) {
+			return null;
+		}
+
+		$intent = CartDeliverySelectionSessionData::normalizeIntent( $cart_item[ CartDeliverySelectionCapture::CART_SELECTION_KEY ] ?? null );
+		if ( null === $intent ) {
+			return null;
+		}
+
+		$product_id   = (int) ( $intent['product_id'] ?? 0 );
+		$product_id   = $product_id > 0 ? $product_id : (int) ( $cart_item['product_id'] ?? 0 );
+		$variation_id = isset( $intent['variation_id'] ) ? (int) $intent['variation_id'] : (int) ( $cart_item['variation_id'] ?? 0 );
+		$same_rule    = (string) ( $intent['fulfilment_availability'] ?? '' ) === $option->fulfilment_availability;
+		$profile      = $same_rule && isset( $intent['logistics_profile_id'] ) ? (int) $intent['logistics_profile_id'] : null;
+
+		return $this->request(
+			$product_id,
+			max( 0, $variation_id ),
+			$option->delivery_offer_id,
+			$this->zone( $this->cart_item_destination( $cart_item ) ),
+			$profile,
+			$option->fulfilment_availability,
+			$at,
+			(int) ( $cart_item['quantity'] ?? 1 )
+		);
+	}
+
 	private function request(
 		int $product_id,
 		int $variation_id,

@@ -15,6 +15,7 @@ use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotIntegrity;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
 use CetechDeliveryEngine\Application\ProductRule\ProductRuleResolutionResult;
 use CetechDeliveryEngine\Application\ProductRule\ResolvedProductDeliveryRule;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateProvider;
 use CetechDeliveryEngine\Application\Runtime\ProductDeliveryConfigurationSourceInterface;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOptionsBuilder;
@@ -90,7 +91,7 @@ abstract class PromiseDatesSurfaceHarness extends TestCase {
 	 *
 	 * @param array<string, \CetechDeliveryEngine\Application\PromiseDates\PromiseDisplay> $frozen
 	 */
-	protected function promise_dates( string $state, ?FakePromiseDateProvider $provider = null, array $frozen = [] ): void {
+	protected function promise_dates( string $state, ?PromiseDateProvider $provider = null, array $frozen = [] ): void {
 		$GLOBALS['cetech_de_test_actions'] = [];
 		$GLOBALS['cetech_de_test_filters'] = [];
 		if ( 'never' === $state ) {

@@ -119,6 +119,36 @@ describe('Blocks promised dates display', () => {
 		expect(offer.textContent).toBe('Standard Delivery · Accra · ' + PROMISE);
 	});
 
+	it('prints each Change panel alternative with its server promise text verbatim', () => {
+		install([line(PROMISE, {
+			available_options: [
+				{ display_key: 'in_warehouse:delivery:7', label: 'Standard Delivery', estimate_text: PROMISE, estimate_line: PROMISE, selected: true, fulfilment_choice: 'delivery' },
+				{ display_key: 'in_warehouse:delivery:8', label: 'Express Delivery', estimate_text: ONE_DAY, estimate_line: ONE_DAY, selected: false, fulfilment_choice: 'delivery' },
+				{ display_key: 'in_warehouse:delivery:9', label: 'Economy Delivery', estimate_text: M2, estimate_line: 'Estimated delivery: ' + M2, selected: false, fulfilment_choice: 'delivery' }
+			]
+		})]);
+		loadScript().renderDomUi();
+
+		const options = Array.from(document.querySelectorAll('select[name="cetech_de_delivery_option_key"] option')).map((o) => o.textContent);
+		expect(options).toEqual([
+			'Standard Delivery — ' + PROMISE,
+			'Express Delivery — ' + ONE_DAY,
+			'Economy Delivery — ' + M2
+		]);
+		expect(document.body.textContent).not.toContain('Estimated delivery: ' + PROMISE);
+	});
+
+	it('prints a single Change panel option with its server promise text verbatim', () => {
+		install([line(PROMISE, {
+			available_options: [
+				{ display_key: 'in_warehouse:delivery:7', label: 'Standard Delivery', estimate_text: PROMISE, estimate_line: PROMISE, selected: true, fulfilment_choice: 'delivery' }
+			]
+		})]);
+		loadScript().renderDomUi();
+
+		expect(document.querySelector('.cetech-de-blocks-editor__method-summary').textContent).toBe('Standard Delivery — ' + PROMISE);
+	});
+
 	it('escapes the server text instead of interpreting it as markup', () => {
 		const hostile = 'Delivery on <img src=x onerror=alert(1)>';
 		install([line(hostile)]);

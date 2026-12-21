@@ -86,6 +86,7 @@ final class PromiseSurfaceTextsTest extends TestCase {
 		self::assertFalse( $texts->enabled() );
 		self::assertNull( $texts->text_for_cart_item( PromiseDatesTestKit::cart_item() ) );
 		self::assertNull( $texts->frozen_text( 501, PromiseDatesTestKit::GROUP_ID, 'delivery' ) );
+		self::assertNull( $texts->text_for_cart_alternative( PromiseDatesTestKit::cart_item(), PromiseDatesSurfaceHarness::delivery_card() ) );
 		self::assertSame( [], $provider->calls );
 
 		PromiseDateSurfaces::install( $texts );

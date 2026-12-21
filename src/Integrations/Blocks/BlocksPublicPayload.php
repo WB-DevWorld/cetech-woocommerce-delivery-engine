@@ -9,6 +9,7 @@ use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidationResul
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidator;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
+use CetechDeliveryEngine\Application\Selector\DeliveryEstimatePrecedence;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
@@ -263,14 +264,21 @@ final class BlocksPublicPayload {
 				$label = '' !== $label ? $label : __( 'Store pickup', 'cetech-woocommerce-delivery-engine' );
 			}
 
+			// M3 (DE-PROMISE): an alternative with a promise shows the same window text as the line;
+			// otherwise (and always with `enable_promised_dates` off) its M2 text, unchanged.
+			$estimate = (string) DeliveryEstimatePrecedence::with_promise(
+				PromiseDateSurfaces::text_for_cart_alternative( $cart_item, $option ),
+				$option->estimate_text
+			);
+
 			$options[] = [
 				'display_key'       => $option->display_key,
 				'label'             => '' !== $label ? $label : __( 'Delivery option', 'cetech-woocommerce-delivery-engine' ),
 				'fulfilment_choice' => $option->fulfilment_choice,
-				'estimate_text'     => self::nullable_string( DeliveryPresentationLabels::strip_estimated_prefix( (string) $option->estimate_text ) ),
+				'estimate_text'     => self::nullable_string( DeliveryPresentationLabels::strip_estimated_prefix( $estimate ) ),
 				'estimate_line'     => self::nullable_string(
 					DeliveryPresentationLabels::format_product_estimate_line(
-						(string) $option->estimate_text,
+						$estimate,
 						$option->fulfilment_choice
 					)
 				),

@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Application\PromiseDates;
 
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
+use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 
 /**
  * The bridge from the static customer copy helpers (CustomerStorefrontCopy,
@@ -86,6 +87,18 @@ final class PromiseDateSurfaces {
 		$summary['estimate_text'] = $promise;
 
 		return $summary;
+	}
+
+	/**
+	 * The promised window for one alternative Delivery Option in a cart line's "Change" panel, or
+	 * null when nothing is installed or no promise applies (the panel then prints its M2 text).
+	 *
+	 * @param array<string, mixed> $cart_item
+	 */
+	public static function text_for_cart_alternative( array $cart_item, ProductDeliveryOption $option ): ?string {
+		$texts = self::current();
+
+		return null === $texts ? null : $texts->text_for_cart_alternative( $cart_item, $option );
 	}
 
 	/**
