@@ -1,12 +1,56 @@
-# M3–M8 run state
+# M3–M8 batch: run state
 
-Read this first in every session, then continue from **Next action**.
+**The original M3–M8 scope is no longer valid** (Frank, 2026-12-20). The project is being replanned. This file says what the batch branch contains and what is still open. The plan that produced it, including its waves, gates and lanes, is history and must not be continued from here.
 
-Authority: Frank's authorization and starter prompt of 28 November 2026 (kept outside the repository, in Frank's `Claude outputs/` folder as `claude-code-starter-prompt-m3-m8.md`). It is summarised in `CURRENT-WORK.md` (section "M3–M8 batch"). Scope: M3, M4, M7 and M8 to production readiness on staging. M5 and M6 are out of scope.
+Last updated: 2026-12-21, about 20:15 UTC, from live GitHub and the batch source at `ac10e3df`.
 
-Last updated: 2026-12-06 (see "Current state" below).
+## What the batch contains
 
-## Current state (2026-12-06) — read this section first
+Source identity `1.0.0-m3.0-dev.2`, schema target 12 (the same target as `master`; the batch adds no migration). It holds `1.0.0-m2.6` and these additions:
+
+| Area | Built | Switch (default off) | Pull requests |
+|---|---|---|---|
+| Promised delivery dates | Dates on the product page, cart, checkout, order pages and emails, falling back to the M2 duration when no rule applies. The date is frozen on the order at placement. Product pages stay page-cacheable | `enable_promised_dates` | #206, #207, #208, #214, #220, #221, #223 |
+| Promise rules | Guided staff screen; saved rules are the ones the engine uses. A version takes effect when published; future start dates are refused | `enable_promised_dates` | #215, #219 |
+| Emergency pause | Administrators only, with reason, optional end time, banner and audit trail | `enable_emergency_pause_control` | #211, #218 |
+| Shortcodes and blocks | Delivery selector, delivery information, advisory shopping destination | `enable_delivery_embeds` | #210, #223 |
+| REST API | Read-only `cetech-de/v1`, and a delivery block on WooCommerce's order response | `enable_rest_api` | #209 |
+| Shipments | Every write moves `updated_at` | none | #213 |
+| CI and records | Checks on pull requests into `batch/**`, WP-CLI pin, PHP 8.5.13 pin, M2 regression record | none | #204, #212, #216, #222, #231 |
+
+**Not built:** the price hold at checkout, pickup hours and capacity, events and webhooks, API writes, new command-line tools and the mobile layouts. They belonged to the withdrawn plan. Whether they return is for the replan.
+
+**Evidence.** Every pull request above is merged. The last full green CI run on the batch is on `5c8d57f8` (#214). On `ac10e3df` (#219) every job is green except the WordPress job, which was still running at the time of writing. No staff member has tested these features.
+
+## What stands between the batch and `master`
+
+1. **MySQL 8.** Guarded checkout writes are refused on MySQL 8 because two stores read a variable that MySQL 8 removed. The fix is PR #234, open. The batch CI has no MySQL 8.4 job yet.
+2. **`db.php` drop-in.** `OperationConnectionFactory` and `QuoteNativeReceiptGuard` refuse to run when a site has `wp-content/db.php`. Not fixed.
+3. **Extra database connection.** The operation connection is opened per request, and its cost has not been measured. Not fixed.
+4. **The M2 line's newer fixes.** The batch still has the three faults that PR #233 fixes on the M2 line: the rate-card delete guard counts in the wrong table, several writes start a transaction inside an open one, and nothing stops two requests running migrations at once. They need a forward port after #233 merges. A trial merge conflicts only in `CURRENT-WORK.md`.
+5. **Data lifecycle.** The shopping-destination session key and user meta, and the REST rate-limit keys, are not registered in `DataLifecycleManifest`, so uninstall does not know them.
+6. **Version.** The source still says `1.0.0-m3.0-dev.2`, the identity of the package installed on staging from older code. It needs a new number before any package is built.
+7. **Staff acceptance.** The M2 regression run on this line (`scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.2.md`) was mostly blocked by staging settings and has not been repeated.
+8. **Approval.** The `master` ruleset requires all eight checks on an up-to-date branch and one approving review. Frank approves this merge.
+
+#203 and #191 are open against `master`, but the batch already contains their commits. They close with the batch, or can be merged earlier without conflict. #224 (README and navigation) is separate.
+
+## Smaller open points
+
+Re-checked in the source on 2026-12-21:
+
+- `EmergencyControlProjection::for_diagnostic_log()` has no caller, so checkout refusals are not logged.
+- `PromisePageCacheGuard::is_uncached_request()` still trusts `wp_is_json_request()`, which reads the client's `Accept` header.
+
+The other follow-ups are listed under "Follow-ups recorded" in the 6 December section and have not been re-checked.
+
+---
+
+# History
+
+Everything below is kept as written at the time. Its "next actions" and pull request states are out of date.
+
+## State on 2026-12-06
 
 This section supersedes the older sections below where they disagree.
 
