@@ -241,6 +241,8 @@ jobs:
             'CetechDeliveryEngine\Tests\Integration\DeliveryPromotion\PromotionBudgetInstallationRealDatabaseTest' 12
           php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
             'CetechDeliveryEngine\Tests\Integration\DeliveryPromotion\PromotionBudgetAllocationRealDatabaseTest' 10
+          php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
+            'CetechDeliveryEngine\Tests\Integration\ServicePromise\PromiseRulesGatewayRealDatabaseTest' 2
 
   php85-wordpress:
     name: PHP 8.5 WordPress/WooCommerce

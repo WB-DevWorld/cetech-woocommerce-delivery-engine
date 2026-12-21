@@ -55,7 +55,10 @@ final class NativePromiseRuntimeCapture {
 	private static function site_zone(): string {
 		if ( function_exists( 'wp_timezone_string' ) ) {
 			$zone = wp_timezone_string();
-			if ( is_string( $zone ) && '' !== trim( $zone ) && strlen( $zone ) <= 128 ) { return $zone; }
+			if ( is_string( $zone ) && '' !== trim( $zone ) && strlen( $zone ) <= 128 ) {
+				// The same normalized zone the engine calculates in (+00:00 is UTC); an unusable offset keeps its raw name.
+				try { return \CetechDeliveryEngine\Application\PromiseRules\PromiseSiteTimezone::normalize( $zone ); } catch ( \InvalidArgumentException ) { return $zone; }
+			}
 		}
 
 		return 'UTC';

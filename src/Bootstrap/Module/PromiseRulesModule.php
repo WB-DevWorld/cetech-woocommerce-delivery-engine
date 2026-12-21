@@ -12,12 +12,14 @@ use CetechDeliveryEngine\Application\PromiseDates\PromiseDateProvider;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateRangeFormatter;
 use CetechDeliveryEngine\Application\PromiseRules\FrozenShipmentEstimate;
 use CetechDeliveryEngine\Application\PromiseRules\PromiseRulesDateProvider;
+use CetechDeliveryEngine\Application\PromiseRules\PromiseSiteTimezone;
+use CetechDeliveryEngine\Application\ServicePromise\Configuration\PromiseConfigurationService;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Bootstrap\ServiceContainer;
 use CetechDeliveryEngine\Domain\Operation\OperationConnectionFactory;
-use CetechDeliveryEngine\Integrations\PromiseRules\StoredPromiseRuleSource;
+use CetechDeliveryEngine\Integrations\PromiseRules\{ConfigurationServicePromiseRuleStore, EnginePromiseRulesGateway, StoredPromiseRuleSource};
 use CetechDeliveryEngine\Integrations\ServicePromise\NativePromiseRuntimeCapture;
-use CetechDeliveryEngine\Presentation\Admin\PromiseRules\FrozenPromiseOrderMetaBox;
+use CetechDeliveryEngine\Presentation\Admin\PromiseRules\{FrozenPromiseOrderMetaBox, NativePromiseRulesGateway, PromiseRulesScreenGateway};
 
 /**
  * Owned by lane L2 (promise rules, engine and order freeze); see docs/m3-m8/LANE-PLAN.md.
@@ -43,6 +45,13 @@ final class PromiseRulesModule implements PluginModule {
 		) );
 		// While the switch is off the reader is the Null one, so the planner keeps its M2 estimate text.
 		$container->singleton( FrozenShipmentEstimate::class, static fn ( ServiceContainer $c ): FrozenShipmentEstimate => new FrozenShipmentEstimate( $c->get( FrozenOrderPromiseReader::class ), self::formatter( $c ) ) );
+		// Lane L2b's staff rules screen (PromiseRulesScreenFactory) resolves its gateway from this binding.
+		// Admin-only and staff-driven: staff author rules before customer dates are switched on.
+		$container->singleton( PromiseRulesScreenGateway::class, static function ( ServiceContainer $c ): PromiseRulesScreenGateway {
+			$service = $c->get( PromiseConfigurationService::class );
+			$connections = $c->has( OperationConnectionFactory::class ) ? $c->get( OperationConnectionFactory::class ) : new \CetechDeliveryEngine\Infrastructure\WordPress\OperationConnectionFactory();
+			return new EnginePromiseRulesGateway( new ConfigurationServicePromiseRuleStore( $service ), new NativePromiseRulesGateway( $service, static fn (): bool => self::switched_on( $c ) ), $connections );
+		} );
 		$container->singleton( FrozenPromiseOrderMetaBox::class, static fn ( ServiceContainer $c ): FrozenPromiseOrderMetaBox => new FrozenPromiseOrderMetaBox( $c->get( PromiseOrderFreezeReader::class ), self::formatter( $c ) ) );
 	}
 
@@ -71,7 +80,8 @@ final class PromiseRulesModule implements PluginModule {
 		return new PromiseRulesDateProvider(
 			new StoredPromiseRuleSource( $connections ),
 			static fn (): bool => self::switched_on( $container ),
-			static fn (): \DateTimeZone => function_exists( 'wp_timezone' ) ? wp_timezone() : new \DateTimeZone( 'UTC' ),
+			// Fixed offsets are normalized (+00:00 is UTC); a zone the engine cannot use gives no promise.
+			static fn (): \DateTimeZone => PromiseSiteTimezone::site() ?? throw new \RuntimeException( 'The site time zone cannot be used for promised dates.' ),
 			static fn (): array => ( new NativePromiseRuntimeCapture() )->capture()
 		);
 	}

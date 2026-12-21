@@ -159,15 +159,37 @@ final class PromiseRulesDateProviderTest extends TestCase {
 		self::assertSame( '2026-12-03', $provider->promise_for( self::request( null, '2026-11-30 14:00:59.000000' ) )?->from_date );
 	}
 
-	public function test_days_are_site_time_zone_calendar_days_and_midnight_ends_the_previous_day(): void {
+	public function test_days_are_site_time_zone_calendar_days_and_midnight_starts_its_day(): void {
 		self::assertSame( '2026-12-02', PromiseRuleWindowCalculator::day( RuleTime::parse( '2026-12-02 10:00:00.000000' ), new \DateTimeZone( 'Europe/London' ) ) );
 		self::assertSame( '2026-12-03', PromiseRuleWindowCalculator::day( RuleTime::parse( '2026-12-02 10:30:00.000000' ), new \DateTimeZone( 'Pacific/Kiritimati' ) ) );
-		self::assertSame( '2026-12-02', PromiseRuleWindowCalculator::day( RuleTime::parse( '2026-12-02 10:00:00.000000' ), new \DateTimeZone( 'Pacific/Kiritimati' ) ) );
-		self::assertSame( '2026-12-01', PromiseRuleWindowCalculator::day( RuleTime::parse( '2026-12-02 00:00:00.000000' ), new \DateTimeZone( 'UTC' ) ) );
+		self::assertSame( '2026-12-03', PromiseRuleWindowCalculator::day( RuleTime::parse( '2026-12-02 10:00:00.000000' ), new \DateTimeZone( 'Pacific/Kiritimati' ) ) );
+		self::assertSame( '2026-12-02', PromiseRuleWindowCalculator::day( RuleTime::parse( '2026-12-02 00:00:00.000000' ), new \DateTimeZone( 'UTC' ) ) );
+		self::assertSame( '2026-12-01', PromiseRuleWindowCalculator::day( RuleTime::parse( '2026-12-01 23:59:59.999999' ), new \DateTimeZone( 'UTC' ) ) );
 		self::assertSame( '2026-12-02', PromiseRuleWindowCalculator::day( RuleTime::parse( '2026-12-02 00:00:00.000001' ), new \DateTimeZone( 'UTC' ) ) );
 		self::assertSame( '2026-12-01', PromiseRuleWindowCalculator::day( RuleTime::parse( '2026-12-01 23:00:00.000000' ), new \DateTimeZone( '+00:00' ) ) );
 		$promise = $this->provider( $this->source( [ 'site-wide' => self::site_wide() ] ), true, '+00:00' )->promise_for( self::request( null ) );
 		self::assertSame( '+00:00', $promise?->timezone );
+	}
+
+	public function test_minute_rules_end_at_midnight_on_the_day_the_work_ends(): void {
+		self::assertSame( '2026-12-01', PromiseRuleWindowCalculator::day( RuleTime::parse( '2026-12-02 00:00:00.000000' ), new \DateTimeZone( 'UTC' ), true ) );
+		self::assertSame( '2026-12-02', PromiseRuleWindowCalculator::day( RuleTime::parse( '2026-12-02 00:00:00.000001' ), new \DateTimeZone( 'UTC' ), true ) );
+		$key = PromiseRuleKeys::site_wide(); $zone = new \DateTimeZone( 'Europe/London' ); $runtime = ( new NativePromiseRuntimeCapture() )->capture();
+		$minutes = static function ( array $openings, int $amount ) use ( $key ): array {
+			$weekly = []; foreach ( \CetechDeliveryEngine\Domain\ServicePromise\BusinessCalendarVersion::WEEKDAYS as $day ) { $weekly[ $day ] = in_array( $day, [ 'sat', 'sun' ], true ) ? [] : $openings; }
+			$calendar = \CetechDeliveryEngine\Domain\ServicePromise\BusinessCalendarVersion::from_array( [ 'weekly_openings' => $weekly ] + R::calendar()->private_facts() );
+			$facts = R::policy( $key, $amount, $amount, [ 'cutoff' => null ], $calendar )->private_facts(); $facts['graph']['components'][0]['duration']['unit'] = 'business_minutes';
+			return [ \CetechDeliveryEngine\Domain\ServicePromise\ServicePromisePolicy::from_array( $facts ), $calendar ];
+		};
+		// An evening shift to 24:00: work from Monday 20:00 for 240 minutes ends at Monday's close, so the
+		// window starts on Monday. (It ends on Tuesday: an order a few minutes later, still within the
+		// calculation's admission window, finishes in Tuesday's shift.)
+		[ $policy, $calendar ] = $minutes( [ [ 'open' => '18:00', 'close' => '24:00' ] ], 240 );
+		self::assertSame( [ 'from' => '2026-11-30', 'to' => '2026-12-01' ], ( new PromiseRuleWindowCalculator() )->window( R::binding(), $policy, [ $calendar ], RuleTime::parse( '2026-11-30 20:00:00.000000' ), $runtime, $zone ) );
+		// Whole-day openings: Friday 12:00 plus 720 minutes ends at Friday 24:00, a Friday, never the closed
+		// Saturday; a few minutes later it runs past the weekend into Monday.
+		[ $policy, $calendar ] = $minutes( [ [ 'open' => '00:00', 'close' => '24:00' ] ], 720 );
+		self::assertSame( [ 'from' => '2026-12-04', 'to' => '2026-12-07' ], ( new PromiseRuleWindowCalculator() )->window( R::binding(), $policy, [ $calendar ], RuleTime::parse( '2026-12-04 12:00:00.000000' ), $runtime, $zone ) );
 	}
 
 	public function test_the_snapshot_shape_round_trips_for_the_order_freeze(): void {

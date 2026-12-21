@@ -72,7 +72,10 @@ There is no migration. One convention (`PromiseRuleKeys`) serves the provider an
 - The provider uses the existing `DeterministicPromiseCalculator`, on the same hypothetical, quote-free input as the staff preview (`PromiseConfigurationService::hypothetical_input()`, made public, not changed). A date shown to a customer is therefore the date staff previewed.
 - Working days, holidays and cut-offs come from the rule's business calendar and cut-off.
 - The useful anchor is `order_accepted`: "if the order is placed now". The provider takes the earliest `from` and latest `until` over the policy's endpoint terminal components.
-- **Dates** are calendar days in `wp_timezone()` (staging: `+00:00`). An instant at exactly local midnight counts as the end of the previous day, which covers a close of `24:00`.
+- **Dates** are calendar days in the site time zone, normalized by `PromiseSiteTimezone` (§8.4; staging's `+00:00` is `UTC`). An instant at exactly local midnight is assigned by the duration unit of its component (`PromiseRuleWindowCalculator::day()`):
+  - **Day units** (`business_days`, `calendar_days`; every guided rule): midnight belongs to the day it starts. A business-day completion is the start of an opening, so with whole-day openings (`00:00`–`24:00`) a completion moved past a weekend to Monday 00:00 is a Monday delivery. The earlier "midnight ends the previous day" rule turned that into a Sunday, a closed day.
+  - **Minute units** (`business_minutes`, `elapsed_minutes`; technical-editor rules only): the completion is the exact end of the work, so midnight is the end of the previous day. Work ending at a `24:00` close is that day's, never the next (closed) day's.
+  - Any other instant is simply its local calendar day.
 - **Null** (the surface keeps the M2 duration, `DE-PROMISE-009`) when:
   - the switch is off;
   - the request is for pickup (M2 readiness text until lane L6);
@@ -179,3 +182,51 @@ Follow-ups:
    In `Plugin.php` (around line 1264), construct it with `$container->get( FrozenShipmentEstimate::class )`, which `PromiseRulesModule` binds. With the switch off it returns the planner's own text, so behaviour is unchanged.
 2. **Pause source.** Point `NativePromiseConfigurationAuthority`'s `mutation_allowed` closure at L3's pause state once L3 merges (§6).
 3. **Speed.** Measure product-page cost on staging with the switch on (§2.7).
+4. **L2b wording (Gate A, §8.3).** Done in this PR (lead, `f15c5da`): the screen no longer mentions scheduling. The publish result always reads "Version %d is published.", the button always reads "Publish version %d", and the "When" help reads "A rule version takes effect when you publish it. Future start dates are not available yet." Merge #215 first, because this PR edits its screen file.
+5. **Real-database proof.** `tests/Integration/ServicePromise/PromiseRulesGatewayRealDatabaseTest` (2 tests) runs in the existing `service-promise-persistence-real-db` group; its count is pinned in `ci.yml`. The real lifecycle inserts a new rule at revision 1, so the first save returns `r2`; the test takes each revision from the previous result, and `InMemoryPromiseRuleStore` starts new objects at revision 1 too. Still to add: a v2 published over a live v1, then reassigned (the pin becomes 3).
+
+## 8. The guided rules screen on the engine (lane L2b's port)
+
+Lane L2b's screen (`PromiseRulesScreen`) talks only to its port `PromiseRulesScreenGateway`. `PromiseRulesModule` binds that port to `EnginePromiseRulesGateway`; `PromiseRulesScreenFactory` already prefers a bound gateway, so neither `PromiseConfigurationPage` nor `Plugin.php` changes. If the binding cannot be built (no configuration service), the factory keeps L2b's "not available yet" adapter.
+
+### 8.1 Storage through the store port
+
+- `EnginePromiseRulesGateway` writes only through `PromiseRuleStore`, and every list, load and publish read goes through it too. The production adapter, `ConfigurationServicePromiseRuleStore`, delegates every call to `PromiseConfigurationService`, so the permission checks, the pause coupling (§6), locking, receipts and revision compare-and-swap are the existing lifecycle's. The gateway adds no authority of its own, and it checks access before and after every operation.
+- **One read outside the port:** the preview's "with the rules published now" side reads published rules exactly as customers would, through `StoredPromiseRuleSource` on the operation connection factory (read-only, behind the gateway's access check).
+- **One guided version** is one `ServicePromisePolicy` version (format 1, or format 2 with lead-time variants, §3) plus **its own** `BusinessCalendarVersion` object, `<policy id>-v<n>-cal-<8 hex>`, unique to the save that made it. Publishing a new version therefore never retires the calendar the live version uses, and a save whose calendar was stored but whose rule was refused leaves an unused orphan calendar instead of blocking the next save of version `n`.
+- Logical ids: `guided-site` for the site-wide rule, `guided-offer-<Delivery Option id>` for an option's rule. Both are stored with the `global` scope.
+- Tokens: a version key is `<scope key>:v<n>` (`site:v3`, `delivery_option:12:v2`); a revision is `r<object revision>` of the scope's policy object.
+
+### 8.2 Save, publish, retire
+
+| Screen action | Engine operations | Assignment |
+|---|---|---|
+| Save draft | refused with a plain message while the rule has an open version (below) or the start is in the future (§8.3); otherwise the version's calendar: create, seal, **publish** (nothing reads it until a policy that names it is assigned); then the policy: create (draft) | none |
+| Publish a draft | policy: seal, publish (the cut-over retires the previous published version) | set to this exact version, **only once it is published** |
+| Publish an already published version | none | repaired if it does not name this version (a missed assignment after a refused or unconfirmed second step) |
+| Retire | policy: retire (frees the open slot when it is the draft) | unchanged; it now names a retired version, which the provider reads as `unavailable`, so the next wider rule (or the M2 text) applies |
+
+The gateway meets these real lifecycle rules (`PromiseLifecycleOperationProfile`) with plain messages, never the concurrent-edit message:
+- **One open version per rule.** A create is refused while the rule has a draft, sealed or scheduled version. The gateway checks first: "Version 1 is still a draft. Publish version 1, or retire it, before saving another version of this rule." (for a scheduled version left by an older build: "Version 1 is scheduled. Scheduled versions are not available yet: retire version 1, then save the rule again."). Nothing is stored, not even a calendar.
+- **Predecessor.** A draft records the version that was live when it was drafted and can be published only while that version is still the live one. If it was retired meanwhile: "Version 2 was drafted while version 1 was in use. Version 1 has since been retired, so version 2 can no longer be published. Retire version 2, then use "Edit as a new draft" on it, save, and publish the new draft."
+- The in-memory store used by the unit tests (`InMemoryPromiseRuleStore`) enforces these rules and the activation guards (unchanged object since scheduling, original author), proved by `InMemoryPromiseRuleStoreTest`; `PromiseRulesGatewayRealDatabaseTest` runs the gateway on the real lifecycle.
+
+- The calendar is published at save time so that "publish" is one policy cut-over; a calendar left in draft by an older save is sealed and published before its policy.
+- The version list uses a new plain read, `PromiseConfigurationService::inspect_versions()` → `PromiseConfigurationReadService::versions()` → `WpdbPromiseRepository::find_versions_for_object()` (no row locks), with the same authorization before and after the read as `inspect_version()`. It returns each row's id and predecessor id for the checks above. It does not verify each row's receipts as `version()` does; load and publish re-read the exact version through `version()`.
+- Each save adds one published calendar object, and a refused save leaves an unused one. That is negligible at M3 volumes; the data-lifecycle and retention work should know about it.
+- Refusals map to the screen: `stale_revision` → the concurrent-edit message with the latest version; `not_authorized` → refused; `invalid_input` → a field error naming the start, end and checkout pause; anything else → "not confirmed".
+
+### 8.3 No future start dates (lead's Gate A decision)
+
+The lifecycle has no automatic activation: `promise.version.activate` needs the original author's present grant in an admin request and an object unchanged since scheduling, so a cron cannot run it, and a scheduled version holds the rule's only open slot. So, for M3:
+- Saving a rule whose start is in the future is refused on the start field: "A rule version takes effect when you publish it. Future start dates are not available yet." Nothing is stored.
+- Publishing a draft publishes it at once; the gateway never schedules. A draft whose start lies in the future (from an older build) is refused with the same message.
+- The screen says the same: a version takes effect when it is published, and future start dates are not available yet (request 4 in §7, done).
+
+### 8.4 Site time zone
+
+`PromiseSiteTimezone` turns the WordPress zone into an IANA name the engine accepts: city names are kept; `+00:00`, `UTC`, `Z` and `GMT` become `UTC`; other whole-hour offsets become `Etc/GMT∓N`; other offsets (for example `+05:30`) are refused with a staff message pointing to Settings → General. The provider, the preview, the guided rule's calendar and the runtime identity all use the same normalized name. The runtime capture normalizes once per process inside its existing memo (§1), so it reads no file and costs nothing per call.
+
+### 8.5 Switch off
+
+With `enable_promised_dates` off, staff can still prepare, test and publish rules (the screen says customer dates are off), but nothing customer-facing reads them: the date provider and the frozen-order reader are the Null ones, and no checkout or order-screen hook is added. `PromiseRulesModuleTest` proves this.
