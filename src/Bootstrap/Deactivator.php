@@ -27,6 +27,9 @@ final class Deactivator {
 		// makes the last snapshot and any refresh cursor stale.
 		( new \CetechDeliveryEngine\Infrastructure\WordPress\WpCronNeedsAttentionRefreshScheduler() )->clear();
 
+		// Recorded events and unsent deliveries stay; sending continues after reactivation.
+		\CetechDeliveryEngine\Infrastructure\Events\EventWorkerSchedule::clear();
+
 		flush_rewrite_rules();
 	}
 }

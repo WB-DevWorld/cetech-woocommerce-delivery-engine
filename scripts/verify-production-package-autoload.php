@@ -539,7 +539,9 @@ $is_schema9_release = str_contains( $header_source, '1.0.0-dev.wave2-quote-stora
 	|| 1 === preg_match( '/^define\(\s*\'CETECH_DE_VERSION\',\s*\'1\.0\.0-dev\.wave2-promise-contract\.1\'\s*\);\s*$/m', $header_source );
 $is_schema10_release = 1 === preg_match( '/^define\(\s*\'CETECH_DE_VERSION\',\s*\'1\.0\.0-dev\.wave2-promise-(?:storage|calculation|handoff)\.1\'\s*\);\s*$/m', $header_source );
 $is_schema11_release = 1 === preg_match( '/^define\(\s*\'CETECH_DE_VERSION\',\s*\'1\.0\.0-dev\.(?:wave2-promise-(?:native|qualification)\.1|economics-facts\.1|delivery-promotion-fixed\.1|currency-convert-once\.1|commercial-handoff\.1|fixed-promotion-format\.1|promotion-authority\.1|promotion-sql\.1)\'\s*\);\s*$/m', $header_source );
-$is_schema12_release = 1 === preg_match( '/^define\(\s*\'CETECH_DE_VERSION\',\s*\'1\.0\.0-(?:dev\.promotion-(?:install|preparation)\.1|m3\.0-dev\.[0-9]+|m[378]\.[0-9]+)\'\s*\);\s*$/m', $header_source );
+// Schema 13 keeps everything a schema-12 package must have, so it passes those checks too.
+$is_schema13_release = 1 === preg_match( '/^define\(\s*\'CETECH_DE_VERSION\',\s*\'1\.0\.0-(?:m3\.0-dev\.[0-9]+|m[378]\.[0-9]+)\'\s*\);\s*$/m', $header_source );
+$is_schema12_release = 1 === preg_match( '/^define\(\s*\'CETECH_DE_VERSION\',\s*\'1\.0\.0-(?:dev\.promotion-(?:install|preparation)\.1)\'\s*\);\s*$/m', $header_source ) || $is_schema13_release;
 $is_schema8_release = str_contains( $header_source, '1.0.0-dev.wave1-rule-lifecycle' )
 	|| str_contains( $header_source, '1.0.0-dev.wave1-snapshot-readers' )
 	|| str_contains( $header_source, '1.0.0-dev.wave1-data-lifecycle' )
@@ -559,8 +561,8 @@ $target = 'unknown';
 if ( class_exists( 'CetechDeliveryEngine\\Core\\Versioning\\SchemaVersion' ) ) {
 	$target = ( new ReflectionClass( 'CetechDeliveryEngine\\Core\\Versioning\\SchemaVersion' ) )->getConstant( 'TARGET' );
 	if ( $is_schema8_release || $is_schema9_release || $is_schema10_release || $is_schema11_release || $is_schema12_release ) {
-		if ( ( $is_schema12_release ? '12' : ( $is_schema11_release ? '11' : ( $is_schema10_release ? '10' : ( $is_schema9_release ? '9' : '8' ) ) ) ) !== $target ) {
-			$failures[] = 'SchemaVersion::TARGET does not match this schema-8/9/10/11/12 package.';
+		if ( ( $is_schema13_release ? '13' : ( $is_schema12_release ? '12' : ( $is_schema11_release ? '11' : ( $is_schema10_release ? '10' : ( $is_schema9_release ? '9' : '8' ) ) ) ) ) !== $target ) {
+			$failures[] = 'SchemaVersion::TARGET does not match this schema-8/9/10/11/12/13 package.';
 		}
 		if ( $is_schema9_release || $is_schema10_release || $is_schema11_release || $is_schema12_release ) {
 			foreach ( \CetechDeliveryEngine\Infrastructure\Persistence\DeliveryQuoteSchema::SUFFIXES as $suffix ) {
@@ -580,19 +582,31 @@ if ( class_exists( 'CetechDeliveryEngine\\Core\\Versioning\\SchemaVersion' ) ) {
 			}
 		}
 		if ( $is_schema11_release || $is_schema12_release ) {
-			if ( ( $is_schema12_release ? 41 : 39 ) !== count( \CetechDeliveryEngine\Bootstrap\DataLifecycleManifest::DOMAIN_TABLE_SUFFIXES ) || 38 !== count( \CetechDeliveryEngine\Bootstrap\DataLifecycleManifest::RETAINED_PROMISE_DOMAIN_TABLE_SUFFIXES ) || [ 'shipment_promises' ] !== \CetechDeliveryEngine\Infrastructure\Persistence\ShipmentPromiseSchema::SUFFIXES || ! str_contains( implode( "\n", \CetechDeliveryEngine\Infrastructure\Persistence\ShipmentPromiseSchema::create_table_statements( 'DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci' ) ), 'shipment_promises' ) ) {
+			if ( ( $is_schema13_release ? 44 : ( $is_schema12_release ? 41 : 39 ) ) !== count( \CetechDeliveryEngine\Bootstrap\DataLifecycleManifest::DOMAIN_TABLE_SUFFIXES ) || 38 !== count( \CetechDeliveryEngine\Bootstrap\DataLifecycleManifest::RETAINED_PROMISE_DOMAIN_TABLE_SUFFIXES ) || [ 'shipment_promises' ] !== \CetechDeliveryEngine\Infrastructure\Persistence\ShipmentPromiseSchema::SUFFIXES || ! str_contains( implode( "\n", \CetechDeliveryEngine\Infrastructure\Persistence\ShipmentPromiseSchema::create_table_statements( 'DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci' ) ), 'shipment_promises' ) ) {
 				$failures[] = 'Schema-11 shipment promise storage or retained store partition differs.';
 			}
 		}
 		if ( $is_schema12_release ) {
 			$manifest = \CetechDeliveryEngine\Bootstrap\DataLifecycleManifest::class;
 			$budget = \CetechDeliveryEngine\Infrastructure\Persistence\FixedPromotionBudgetSchema::class;
-			if ( 39 !== count( $manifest::RETAINED_SHIPMENT_PROMISE_DOMAIN_TABLE_SUFFIXES ) || $budget::SUFFIXES !== $manifest::PROMOTION_BUDGET_TABLE_SUFFIXES || $manifest::DOMAIN_TABLE_SUFFIXES !== [ ...$manifest::RETAINED_SHIPMENT_PROMISE_DOMAIN_TABLE_SUFFIXES, ...$budget::SUFFIXES ] || 41 !== count( array_unique( $manifest::DOMAIN_TABLE_SUFFIXES ) ) ) { $failures[] = 'Schema-12 budget or retained history partition differs.'; }
+			if ( 39 !== count( $manifest::RETAINED_SHIPMENT_PROMISE_DOMAIN_TABLE_SUFFIXES ) || $budget::SUFFIXES !== $manifest::PROMOTION_BUDGET_TABLE_SUFFIXES || $manifest::RETAINED_PROMOTION_BUDGET_DOMAIN_TABLE_SUFFIXES !== [ ...$manifest::RETAINED_SHIPMENT_PROMISE_DOMAIN_TABLE_SUFFIXES, ...$budget::SUFFIXES ] || 41 !== count( array_unique( $manifest::RETAINED_PROMOTION_BUDGET_DOMAIN_TABLE_SUFFIXES ) ) ) { $failures[] = 'Schema-12 budget or retained history partition differs.'; }
 			$ddl = $budget::create_table_statements( 'DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci', 'wp_delivery_engine_' );
 			foreach ( $budget::SUFFIXES as $suffix ) { if ( ! isset( $ddl[$suffix] ) || ! str_contains( $ddl[$suffix], 'CREATE TABLE wp_delivery_engine_' . $suffix ) || ! str_contains( $ddl[$suffix], 'ENGINE=InnoDB' ) ) { $failures[] = 'Missing schema-12 budget definition.'; } }
 			$migration_file = $package_root . '/database/migrations/20261021213000_create_promotion_budget_tables.php';
 			$migration = is_readable( $migration_file ) ? require $migration_file : null;
 			if ( ! $migration instanceof \CetechDeliveryEngine\Core\Versioning\VerifiableMigrationInterface || '12' !== $migration->get_version() || \CetechDeliveryEngine\Infrastructure\Persistence\FixedPromotionBudgetInstallationReadiness::MIGRATION_ID !== $migration->get_id() ) { $failures[] = 'Schema-12 verified migration is absent or inconsistent.'; }
+		}
+		if ( $is_schema13_release ) {
+			$manifest = \CetechDeliveryEngine\Bootstrap\DataLifecycleManifest::class;
+			$events   = \CetechDeliveryEngine\Infrastructure\Persistence\EventOutboxSchema::class;
+			if ( $events::SUFFIXES !== $manifest::EVENT_TABLE_SUFFIXES || $manifest::DOMAIN_TABLE_SUFFIXES !== [ ...$manifest::RETAINED_PROMOTION_BUDGET_DOMAIN_TABLE_SUFFIXES, ...$events::SUFFIXES ] ) {
+				$failures[] = 'Schema-13 event storage or retained history partition differs.';
+			}
+			$migration_file = $package_root . '/database/migrations/' . $events::MIGRATION_ID . '.php';
+			$migration      = is_readable( $migration_file ) ? require $migration_file : null;
+			if ( ! $migration instanceof \CetechDeliveryEngine\Core\Versioning\VerifiableMigrationInterface || '13' !== $migration->get_version() || $events::MIGRATION_ID !== $migration->get_id() ) {
+				$failures[] = 'Schema-13 verified migration is absent or inconsistent.';
+			}
 		}
 		foreach ( [ 'rule_family_guards', 'logical_rules', 'rule_versions' ] as $suffix ) {
 			if ( ! str_contains( implode( "\n", \CetechDeliveryEngine\Infrastructure\Persistence\RuleLifecycleSchema::create_table_statements( 'DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci' ) ), $suffix ) ) {

@@ -103,7 +103,7 @@ def authority():
     for name in PRODUCERS:
         require((SOURCE.parent.parent / name).read_bytes() == placement.git("show", retained.source_head + ":" + name), "Uncommitted P04 producer authority")
     schema = placement.git("show", retained.source_head + ":src/Core/Versioning/SchemaVersion.php").decode()
-    require(len(re.findall(r"public const TARGET\s*=\s*'12'\s*;", schema)) == 1, "P04 schema authority differs")
+    require(len(re.findall(r"public const TARGET\s*=\s*'13'\s*;", schema)) == 1, "P04 schema authority differs")
     http_cases, http_scope = http_protocol()
     return Authority(prior, protocol(), http_cases, http_scope)
 

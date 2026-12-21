@@ -26,7 +26,7 @@ final class PluginModulesTest extends TestCase {
 		$modules  = PluginModules::all();
 		$defaults = ( new FeatureFlags() )->defaults();
 
-		self::assertSame( [ 'promise_rules', 'promise_dates', 'emergency_pause', 'delivery_embeds', 'rest_api' ], array_map( static fn ( PluginModule $m ): string => $m->id(), $modules ) );
+		self::assertSame( [ 'promise_rules', 'promise_dates', 'emergency_pause', 'delivery_embeds', 'rest_api', 'events' ], array_map( static fn ( PluginModule $m ): string => $m->id(), $modules ) );
 		foreach ( $modules as $module ) {
 			$switch = constant( $module::class . '::SWITCH' );
 			self::assertArrayHasKey( $switch, $defaults, $module->id() );
@@ -36,8 +36,8 @@ final class PluginModulesTest extends TestCase {
 
 	public function test_batch_switches_exist_and_ship_off(): void {
 		$defaults = ( new FeatureFlags() )->defaults();
-		self::assertCount( 27, $defaults );
-		foreach ( [ 'enable_promised_dates', 'enable_emergency_pause_control', 'enable_delivery_embeds', 'enable_rest_api' ] as $switch ) {
+		self::assertCount( 28, $defaults );
+		foreach ( [ 'enable_promised_dates', 'enable_emergency_pause_control', 'enable_delivery_embeds', 'enable_rest_api', 'enable_webhooks' ] as $switch ) {
 			self::assertFalse( $defaults[ $switch ], $switch );
 		}
 		self::assertSame( [ 'enable_classic_checkout_adapter' => true ], array_filter( $defaults ) );
