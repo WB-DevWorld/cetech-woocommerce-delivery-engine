@@ -19,7 +19,7 @@ final class PromiseNativeCaptureTest extends TestCase {
 	public function test_actual_runtime_bytes_are_stable_and_do_not_use_default_timezone_or_arbitrary_version_label(): void {
 		$collector = new NativePromiseRuntimeCapture(); $before = $collector->capture(); $old = date_default_timezone_get();
 		try { date_default_timezone_set( 'Pacific/Auckland' ); self::assertSame( $before, $collector->capture() ); } finally { date_default_timezone_set( $old ); }
-		self::assertSame( timezone_version_get(), $before['timezone_data_version'] ); self::assertMatchesRegularExpression( '/\Atz-[A-Za-z0-9_.]+(?:-[0-9]{4}[a-z]{1,2}|-tr[a-f0-9]{12})?-c[0-9]+\z/', $before['runtime_id'] ); self::assertNotSame( hash( 'sha256', $before['timezone_data_version'] ), $before['digest'] );
+		self::assertSame( timezone_version_get(), $before['timezone_data_version'] ); self::assertMatchesRegularExpression( '/\Atz-[A-Za-z0-9_.]+-z[a-f0-9]{12}-c[0-9]+\z/', $before['runtime_id'] ); self::assertNotSame( hash( 'sha256', $before['timezone_data_version'] ), $before['digest'] );
 		self::assertSame( $before, ( new NativePromiseRuntimeCapture() )->capture() );
 	}
 	public function test_registry_is_closed_sorted_and_has_no_label_or_default_service_authority(): void {

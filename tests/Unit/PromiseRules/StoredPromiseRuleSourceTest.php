@@ -52,13 +52,13 @@ final class StoredPromiseRuleSourceTest extends TestCase {
 
 	public function test_capture_reads_through_the_owned_read_service_and_surfaces_storage_failure(): void {
 		$factory = self::never_opened(); $source = new StoredPromiseRuleSource( $factory, static fn(): string => self::option(), static fn(): int => 1 );
-		try { $source->capture( R::binding(), PromiseRuleKeys::site_wide(), RuleTime::parse( R::MONDAY_MORNING ) ); self::fail( 'An unreadable store escaped as a rule.' ); }
+		try { $source->capture_all( R::binding(), PromiseRuleKeys::all( R::registry() ), RuleTime::parse( R::MONDAY_MORNING ) ); self::fail( 'An unreadable store escaped as a rule.' ); }
 		catch ( OperationStorageException ) { self::assertSame( 1, $factory->opens ); }
-		$this->expectException( \InvalidArgumentException::class ); $source->capture( R::binding(), [ 'scope_kind' => 'global' ], RuleTime::parse( R::MONDAY_MORNING ) );
+		$this->expectException( \InvalidArgumentException::class ); $source->capture_all( R::binding(), [ [ 'scope_kind' => 'global' ] ], RuleTime::parse( R::MONDAY_MORNING ) );
 	}
 
 	public function test_read_grant_covers_one_exact_global_key_and_nothing_else(): void {
-		$binding = R::binding(); $key = PromiseRuleKeys::site_wide(); $grant = new PromiseRulesReadAuthorizer( $binding, $key, StoredPromiseRuleSource::PRINCIPAL );
+		$binding = R::binding(); $key = PromiseRuleKeys::site_wide(); $grant = new PromiseRulesReadAuthorizer( $binding, [ $key ], StoredPromiseRuleSource::PRINCIPAL );
 		$identity = static fn( array $changes = [] ): OperationIdentity => new OperationIdentity( $changes['site'] ?? 1, $changes['authority'] ?? PromiseRulesReadAuthorizer::AUTHORITY, $changes['principal'] ?? StoredPromiseRuleSource::PRINCIPAL, $changes['operation'] ?? 'promise.assignment.read', 1, $changes['target'] ?? PromiseAssignmentCommand::target_key( $binding, $key ), 'promise-rules-date' );
 		$global = [ 'kind' => 'global', 'target_id' => 0 ];
 		self::assertTrue( $grant->authorize( $identity(), $binding, $global, 0 ) );
@@ -75,7 +75,7 @@ final class StoredPromiseRuleSourceTest extends TestCase {
 
 	public function test_a_refused_grant_opens_no_storage(): void {
 		$factory = self::never_opened(); $binding = R::binding(); $key = PromiseRuleKeys::site_wide();
-		$reader = new \CetechDeliveryEngine\Application\ServicePromise\Persistence\PromiseVersionReadService( $binding, $factory, new PromiseRulesReadAuthorizer( $binding, R::offer_key(), StoredPromiseRuleSource::PRINCIPAL ) );
+		$reader = new \CetechDeliveryEngine\Application\ServicePromise\Persistence\PromiseVersionReadService( $binding, $factory, new PromiseRulesReadAuthorizer( $binding, [ R::offer_key() ], StoredPromiseRuleSource::PRINCIPAL ) );
 		$this->expectException( OperationRefusal::class );
 		try { $reader->capture_assignment( new OperationIdentity( 1, PromiseRulesReadAuthorizer::AUTHORITY, StoredPromiseRuleSource::PRINCIPAL, 'promise.assignment.read', 1, PromiseAssignmentCommand::target_key( $binding, $key ), 'promise-rules-date' ), $key, RuleTime::parse( R::MONDAY_MORNING ) ); }
 		finally { self::assertSame( 0, $factory->opens ); }
@@ -91,5 +91,22 @@ final class StoredPromiseRuleSourceTest extends TestCase {
 		self::assertSame( [ 'scope_kind' => 'global', 'scope_id' => 0, 'service_kind' => 'merchant', 'service_code' => 'site_wide', 'endpoint' => 'site-wide-doorstep', 'endpoint_kind' => 'doorstep' ], PromiseRuleKeys::site_wide() );
 		$aliased = new PromiseNativeServiceRegistry( [ [ 'native_service_id' => 5, 'service_kind' => 'merchant', 'service_code' => 'site_wide', 'origin_endpoint' => 'test-origin', 'origin_kind' => 'origin', 'destination_endpoint' => 'site-wide-doorstep', 'destination_kind' => 'doorstep' ] ] );
 		self::assertSame( [ 'site' ], array_column( PromiseRuleKeys::candidates( $aliased, 5 ), 'scope' ), 'An option mapped onto the reserved key is read once, as site-wide.' );
+	}
+
+	public function test_every_key_is_read_in_one_storage_session(): void {
+		$factory = self::never_opened(); $source = new StoredPromiseRuleSource( $factory, static fn(): string => self::option(), static fn(): int => 1 );
+		try { $source->capture_all( R::binding(), PromiseRuleKeys::all( R::registry() ), RuleTime::parse( R::MONDAY_MORNING ) ); } catch ( OperationStorageException ) { self::addToAssertionCount( 1 ); }
+		self::assertSame( 1, $factory->opens, 'Two keys, one connection.' );
+		self::assertSame( [ R::offer_key(), PromiseRuleKeys::site_wide() ], PromiseRuleKeys::all( R::registry() ) );
+	}
+
+	public function test_a_set_grant_covers_its_keys_only(): void {
+		$binding = R::binding(); $grant = new PromiseRulesReadAuthorizer( $binding, [ R::offer_key(), PromiseRuleKeys::site_wide(), [ 'scope_kind' => 'product', 'scope_id' => 41 ] + R::offer_key() ], StoredPromiseRuleSource::PRINCIPAL );
+		$global = [ 'kind' => 'global', 'target_id' => 0 ];
+		foreach ( [ R::offer_key(), PromiseRuleKeys::site_wide() ] as $key ) {
+			self::assertTrue( $grant->authorize( new OperationIdentity( 1, PromiseRulesReadAuthorizer::AUTHORITY, StoredPromiseRuleSource::PRINCIPAL, 'promise.assignment.read', 1, PromiseAssignmentCommand::target_key( $binding, $key ), 'promise-rules-date' ), $binding, $global, 0 ) );
+		}
+		$product = [ 'scope_kind' => 'product', 'scope_id' => 41 ] + R::offer_key();
+		self::assertFalse( $grant->authorize( new OperationIdentity( 1, PromiseRulesReadAuthorizer::AUTHORITY, StoredPromiseRuleSource::PRINCIPAL, 'promise.assignment.read', 1, PromiseAssignmentCommand::target_key( $binding, $product ), 'promise-rules-date' ), $binding, [ 'kind' => 'product', 'target_id' => 41 ], 0 ) );
 	}
 }

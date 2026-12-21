@@ -18,6 +18,12 @@ interface PromiseRuleSource {
 	/** @return array{binding: PromiseSiteBinding, registry: PromiseNativeServiceRegistry}|null Null when promise rules are not configured for this site. */
 	public function configuration(): ?array;
 
-	/** The exact assignment for one key at one instant, with its published policy and calendars when assigned. */
-	public function capture( PromiseSiteBinding $binding, array $key, RuleTime $at ): PromiseEffectiveAssignment;
+	/**
+	 * The exact assignments for several keys at one instant, with their published policies and
+	 * calendars when assigned, read in ONE storage session (lead's decision 3).
+	 *
+	 * @param list<array> $keys
+	 * @return list<PromiseEffectiveAssignment> In the order of $keys.
+	 */
+	public function capture_all( PromiseSiteBinding $binding, array $keys, RuleTime $at ): array;
 }

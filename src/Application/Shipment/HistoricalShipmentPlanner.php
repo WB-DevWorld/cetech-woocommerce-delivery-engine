@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Application\Shipment;
 
 use CetechDeliveryEngine\Application\Order\OrderDeliveryGroupSnapshot;
+use CetechDeliveryEngine\Application\PromiseRules\FrozenShipmentEstimate;
 use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 use CetechDeliveryEngine\Domain\Enum\ShipmentCreationErrorCode;
@@ -17,6 +18,15 @@ use CetechDeliveryEngine\Domain\Enum\ShipmentCreationErrorCode;
 final class HistoricalShipmentPlanner {
 
 	private const SELECTED_OFFER_METHOD_ID = 'delivery_engine_selected_offer';
+
+	/**
+	 * @param FrozenShipmentEstimate|null $frozen The M3 promise frozen on the order at placement
+	 *                                            (historical order data, not current configuration).
+	 *                                            When a group froze a promise, it becomes the
+	 *                                            shipment's original estimate; otherwise the M2
+	 *                                            snapshot estimate text is kept.
+	 */
+	public function __construct( private readonly ?FrozenShipmentEstimate $frozen = null ) {}
 
 	public function plan( HistoricalOrderShipmentContext $context ): ShipmentPlanResult {
 		if ( $context->package_unreadable ) {
@@ -213,6 +223,9 @@ final class HistoricalShipmentPlanner {
 
 		$label     = [] !== $labels ? (string) array_key_first( $labels ) : null;
 		$eta       = [] !== $etas ? (string) array_key_first( $etas ) : null;
+		if ( null !== $this->frozen ) {
+			$eta = $this->frozen->original_text( $context->order_id, $group_id, $eta );
+		}
 		$rate_id   = 1 === count( $rate_ids ) ? (int) array_key_first( $rate_ids ) : null;
 		$rate_code = 1 === count( $rate_codes ) ? (string) array_key_first( $rate_codes ) : null;
 

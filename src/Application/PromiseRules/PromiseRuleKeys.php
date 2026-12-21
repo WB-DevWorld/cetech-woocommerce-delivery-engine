@@ -52,6 +52,23 @@ final class PromiseRuleKeys {
 	}
 
 	/**
+	 * Every key a request may need: each doorstep Delivery Option key in the registry, then the
+	 * site-wide key; unique, at most 201 (the registry holds at most 200 entries).
+	 *
+	 * @return list<array>
+	 */
+	public static function all( PromiseNativeServiceRegistry $registry ): array {
+		$out = [];
+		foreach ( $registry->private_facts()['entries'] as $entry ) {
+			$key = self::for_delivery_option( $registry, $entry['native_service_id'] );
+			if ( null !== $key ) { $out[ json_encode( $key, JSON_THROW_ON_ERROR ) ] = $key; }
+		}
+		$site = self::site_wide(); $out[ json_encode( $site, JSON_THROW_ON_ERROR ) ] = $site;
+
+		return array_values( $out );
+	}
+
+	/**
 	 * Candidate keys, most specific first.
 	 *
 	 * @return list<array{scope: string, key: array}>
