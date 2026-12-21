@@ -28,7 +28,7 @@ Source identity `1.0.0-m3.0-dev.2`, schema target 12 (the same target as `master
 2. **`db.php` drop-in.** `OperationConnectionFactory` and `QuoteNativeReceiptGuard` refuse to run when a site has `wp-content/db.php`. Not fixed.
 3. **Extra database connection.** The operation connection is opened per request, and its cost has not been measured. Not fixed.
 4. **The M2 line's newer fixes.** The batch still has the three faults that PR #233 fixes on the M2 line: the rate-card delete guard counts in the wrong table, several writes start a transaction inside an open one, and nothing stops two requests running migrations at once. They need a forward port after #233 merges. A trial merge conflicts only in `CURRENT-WORK.md`.
-5. **Data lifecycle.** The shopping-destination session key and user meta, and the REST rate-limit keys, are not registered in `DataLifecycleManifest`, so uninstall does not know them.
+5. **Data lifecycle.** The shopping-destination session key and user meta, and the request-limit keys of the shortcodes and the REST API, are missing from the stored-data inventory in `DataLifecycleManifest`. Uninstall keeps such data by design, so this is a gap in the record, not a loss of data.
 6. **Version.** The source still says `1.0.0-m3.0-dev.2`, the identity of the package installed on staging from older code. It needs a new number before any package is built.
 7. **Staff acceptance.** The M2 regression run on this line (`scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.2.md`) was mostly blocked by staging settings and has not been repeated.
 8. **Approval.** The `master` ruleset requires all eight checks on an up-to-date branch and one approving review. Frank approves this merge.
