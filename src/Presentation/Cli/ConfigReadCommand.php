@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Presentation\Cli;
 
 use CetechDeliveryEngine\Application\Bulk\Portability\ConfigImportConflictMode;
-use CetechDeliveryEngine\Application\Bulk\Portability\ConfigurationImporter;
-use CetechDeliveryEngine\Application\Bulk\Portability\ConfigurationPackage;
-use CetechDeliveryEngine\Application\Bulk\Portability\ImportPackageGuard;
 use CetechDeliveryEngine\Application\Configuration\Admin\ScopedConfigurationAdminService;
 use CetechDeliveryEngine\Application\Configuration\OperationalReadinessAssessor;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
@@ -213,44 +210,14 @@ final class ConfigReadCommand extends CliCommand {
 				$format  = $input->format();
 				$modes   = array_map( static fn ( ConfigImportConflictMode $m ): string => $m->value, ConfigImportConflictMode::cases() );
 				$mode    = ConfigImportConflictMode::from( $input->choice( 'mode', $modes ) ?? ConfigImportConflictMode::SkipConflicts->value );
-				$package = self::package( $input->argument( 0, 'The package file' ) )->without_private_sources();
+				$package = ConfigPackageCheck::load( $input->argument( 0, 'The package file' ) )->without_private_sources();
+				$check   = ConfigPackageCheck::run( $this->services, $package, $mode, false );
 
-				$importer = $this->service( ConfigurationImporter::class );
-				$rows     = [];
-				$counts   = [ 'changed' => 0, 'skipped' => 0, 'failed' => 0 ];
-				foreach ( $importer->flatten( $package ) as $item ) {
-					$result             = $importer->apply_item( $item['section'], $item['row'], $mode, true, false );
-					$outcome            = (string) $result['outcome'];
-					$counts[ $outcome ] = ( $counts[ $outcome ] ?? 0 ) + 1;
-					$rows[]             = [
-						'section' => $item['section'],
-						'code'    => $item['code'],
-						'outcome' => $outcome,
-						'reason'  => $result['error_code'] ?? null,
-						'detail'  => $result['error_summary'] ?? null,
-					];
-				}
+				$this->out->rows( $format, $check->rows, [ 'section', 'code', 'outcome', 'reason', 'detail' ] );
+				$this->out->note( $format, sprintf( 'Would change: %d. Would skip: %d. Would fail: %d. Nothing was imported.', $check->changed, $check->skipped, $check->failed ) );
 
-				$this->out->rows( $format, $rows, [ 'section', 'code', 'outcome', 'reason', 'detail' ] );
-				$this->out->note( $format, sprintf( 'Would change: %d. Would skip: %d. Would fail: %d. Nothing was imported.', $counts['changed'], $counts['skipped'], $counts['failed'] ) );
-
-				return $counts['failed'] > 0 ? 1 : 0;
+				return $check->failed > 0 ? 1 : 0;
 			}
 		);
-	}
-
-	private static function package( string $file ): ConfigurationPackage {
-		// Plain local files only: a wrapper such as http:// or phar:// is refused.
-		if ( str_contains( $file, '://' ) || ! is_file( $file ) || ! is_readable( $file ) ) {
-			throw new CliFailure( 'The package file cannot be read.' );
-		}
-		try {
-			$json = (string) file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-			ImportPackageGuard::assert_json_size( $json );
-
-			return ConfigurationPackage::from_json( $json );
-		} catch ( \InvalidArgumentException $invalid ) {
-			throw new CliFailure( $invalid->getMessage() );
-		}
 	}
 }

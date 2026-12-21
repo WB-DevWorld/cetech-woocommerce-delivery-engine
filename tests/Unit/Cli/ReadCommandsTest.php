@@ -27,6 +27,7 @@ use CetechDeliveryEngine\Domain\Enum\ShipmentEventType;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentEvent;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
+use CetechDeliveryEngine\Domain\Zone\DestinationZoneRepositoryInterface;
 use CetechDeliveryEngine\Presentation\Cli\ConfigReadCommand;
 use CetechDeliveryEngine\Presentation\Cli\PauseReadCommand;
 use CetechDeliveryEngine\Presentation\Cli\ShipmentReadCommand;
@@ -139,6 +140,41 @@ final class ReadCommandsTest extends RestTestCase {
 		self::assertArrayNotHasKey( 'suppliers', $importer->package->sections );
 		self::assertSame( [ 'changed', 'failed' ], array_column( (array) $this->out->rows, 'outcome' ) );
 		self::assertSame( 1, $this->out->exit_code );
+	}
+
+	public function test_validate_accepts_a_row_that_points_at_another_new_row_of_the_package(): void {
+		$importer = new class() {
+			public function flatten( ConfigurationPackage $package ): array {
+				$card = static fn ( string $code, string $offer, string $area ): array => [ 'section' => 'rate_cards', 'code' => $code, 'row' => [ 'delivery_offer_code' => $offer, 'destination_zone_code' => $area ] ];
+				return [
+					[ 'section' => 'delivery_areas', 'code' => 'new-area', 'row' => [] ],
+					[ 'section' => 'delivery_area_rules', 'code' => 'r', 'row' => [ 'zone_code' => 'new-area' ] ],
+					$card( 'both-known', 'stored-offer', 'new-area' ),
+					$card( 'no-area', 'stored-offer', 'typo' ),
+					$card( 'no-offer', 'typo', 'new-area' ),
+				];
+			}
+			public function apply_item( string $section, array $row, ConfigImportConflictMode $mode, bool $dry_run, bool $allow_private ): array {
+				return 'delivery_areas' === $section ? [ 'outcome' => 'changed' ] : [ 'outcome' => 'failed', 'error_code' => 'missing_reference', 'error_summary' => 'No.' ];
+			}
+		};
+		$known = static fn ( string $stored ): object => new class( $stored ) {
+			public function __construct( private string $stored ) {}
+			public function findByCode( string $code ): ?array { return $code === $this->stored ? [ 'id' => 1 ] : null; }
+		};
+		$this->bind( ConfigurationImporter::class, $importer );
+		$this->bind( DeliveryOfferRepositoryInterface::class, $known( 'stored-offer' ) );
+		$this->bind( DestinationZoneRepositoryInterface::class, $known( 'stored-area' ) );
+		$file = (string) tempnam( sys_get_temp_dir(), 'cde' );
+		file_put_contents( $file, ConfigurationPackage::create( '1', '12', [], false )->to_json() );
+		try {
+			( new ConfigReadCommand( $this->services, $this->out ) )->validate( [ $file ], [] );
+		} finally {
+			unlink( $file );
+		}
+
+		self::assertSame( [ 'changed', 'changed', 'changed', 'failed', 'failed' ], array_column( (array) $this->out->rows, 'outcome' ) );
+		self::assertSame( 'added_by_this_package', $this->out->rows[2]['reason'] );
 	}
 
 	public function test_validate_refuses_stream_wrappers_and_missing_files(): void {
