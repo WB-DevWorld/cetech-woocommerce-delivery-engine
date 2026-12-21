@@ -5,7 +5,7 @@
     "title": "CETECH Delivery Engine read-only REST API",
     "version": "1.0.0",
     "summary": "Order delivery blocks, shipments and public Delivery Options under /wp-json/cetech-de/v1.",
-    "description": "Read-only (GET only) and registered only while the Delivery Engine REST API switch (`enable_rest_api`, default off) is on. With the switch off no route exists and WordPress answers `rest_no_route`.\n\nStability: experimental. Field names within version 1 of a payload do not change; a breaking change gets a new block `version` or a new namespace version (`cetech-de/v2`). The classification (stable, experimental, internal) and the deprecation policy are for the product owner to confirm (DE-API-011).\n\nFirst cut, by design: `GET /orders/{id}/delivery`, `GET /shipments` (changed-since list with a keyset cursor), `GET /shipments/{id}` and the public `GET /delivery-options`. The same order delivery block is also added to WooCommerce's own order response (`/wp-json/wc/v3/orders`) under `cetech_delivery` (see `x-woocommerce-order-extension`). Writes, idempotency keys and webhooks are later work.\n\nPrivacy (DE-API-009, DE-SEC-004): no payload carries supplier, origin or logistics-profile ids, internal costs, rate-card ids or codes, public or private notes, the customer's delivery address, the matching location, or the internal group id. A group is referred to by an opaque `group_ref`.\n\n`group_ref` is a keyed hash of the order and the internal group. It is stable only while the site's authentication salts are unchanged: rotating them (security plugins and incident response do) changes every `group_ref`. Key a group on `shipping_line_id` first and use `group_ref` to join shipments to groups.\n\nEvery response carries `X-Request-ID` (a safe incoming `X-Request-ID` is kept, otherwise a UUID is generated). Every error has the shape `{ code, message, data: { status, request_id } }`.\n\nPull-reader guidance: poll `GET /shipments?changed_since=…` with the last `updated_at` you saw **minus 2 minutes**, and follow `next_cursor` until it is null. The overlap is required, not optional: `updated_at` has one-second precision and is set before the write commits, so a row that commits late can carry an earlier `updated_at` than rows you have already passed, and a cursor alone would miss it. A shipment that changes while you page appears again later, so repeated reads are harmless; de-duplicate on `id` and `updated_at`.",
+    "description": "Read-only (GET only) and registered only while the Delivery Engine REST API switch (`enable_rest_api`, default off) is on. With the switch off no route exists and WordPress answers `rest_no_route`.\n\nStability: experimental. Field names within version 1 of a payload do not change; a breaking change gets a new block `version` or a new namespace version (`cetech-de/v2`). The classification (stable, experimental, internal) and the deprecation policy are for the product owner to confirm (DE-API-011).\n\nFirst cut, by design: `GET /orders/{id}/delivery`, `GET /shipments` (changed-since list with a keyset cursor), `GET /shipments/{id}` and the public `GET /delivery-options`. The same order delivery block is also added to WooCommerce's own order response (`/wp-json/wc/v3/orders`) under `cetech_delivery` (see `x-woocommerce-order-extension`). Writes, idempotency keys and webhooks are later work.\n\nPrivacy (DE-API-009, DE-SEC-004): no payload carries supplier, origin or logistics-profile ids, internal costs, rate-card ids or codes, public or private notes, the customer's delivery address, the matching location, or the internal group id. The one exception, by the product owner's decision of 4 December 2026, is the town name: the order delivery block, which only staff and authorised API clients can read, gives each delivery group's Delivery Area code and name (`delivery_area`) and town name (`place`). A group is referred to by an opaque `group_ref`.\n\n`group_ref` is a keyed hash of the order and the internal group. It is stable only while the site's authentication salts are unchanged: rotating them (security plugins and incident response do) changes every `group_ref`. Key a group on `shipping_line_id` first and use `group_ref` to join shipments to groups.\n\nEvery response carries `X-Request-ID` (a safe incoming `X-Request-ID` is kept, otherwise a UUID is generated). Every error has the shape `{ code, message, data: { status, request_id } }`.\n\nPull-reader guidance: poll `GET /shipments?changed_since=…` with the last `updated_at` you saw **minus 2 minutes**, and follow `next_cursor` until it is null. The overlap is required, not optional: `updated_at` has one-second precision and is set before the write commits, so a row that commits late can carry an earlier `updated_at` than rows you have already passed, and a cursor alone would miss it. A shipment that changes while you page appears again later, so repeated reads are harmless; de-duplicate on `id` and `updated_at`.",
     "license": {
       "name": "Proprietary"
     }
@@ -302,6 +302,8 @@
           "tax",
           "currency",
           "pickup_location",
+          "delivery_area",
+          "place",
           "promised_window",
           "shipments"
         ],
@@ -383,6 +385,47 @@
                   "string",
                   "null"
                 ]
+              }
+            }
+          },
+          "delivery_area": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "The Delivery Area the group was priced for. Null for pickup, and when the area was deleted or not recorded.",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "name"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "The area code set by staff. Key on this."
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The area name today: its public label, or its staff name when it has none."
+              }
+            }
+          },
+          "place": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "The town the group is delivered to, as the customer chose it. Name only: never a street, postcode or recipient. Null for pickup, and when no town was chosen.",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
               }
             }
           },
@@ -920,7 +963,7 @@
     "cetech_de_rest_invalid_paging"
   ],
   "x-woocommerce-order-extension": {
-    "description": "While the switch is on, WooCommerce's order responses (`GET /wp-json/wc/v3/orders` and `/orders/{id}`) gain this field. `_fields` is honoured: when `_fields` leaves out `cetech_delivery`, the block is not built. Cost: each order in the response adds 2 indexed database queries (its shipments), so a page of 100 orders adds about 200. If the block cannot be built the field is null and the WooCommerce response is otherwise unchanged.",
+    "description": "While the switch is on, WooCommerce's order responses (`GET /wp-json/wc/v3/orders` and `/orders/{id}`) gain this field. `_fields` is honoured: when `_fields` leaves out `cetech_delivery`, the block is not built. Cost: each order in the response adds 2 indexed database queries (its shipments), so a page of 100 orders adds about 200, plus one query per different Delivery Area in the response. If the block cannot be built the field is null and the WooCommerce response is otherwise unchanged.",
     "route": "/wc/v3/orders",
     "field": "cetech_delivery",
     "schema": {
