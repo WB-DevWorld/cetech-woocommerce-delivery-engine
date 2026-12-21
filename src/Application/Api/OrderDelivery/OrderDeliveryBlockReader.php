@@ -7,12 +7,14 @@ namespace CetechDeliveryEngine\Application\Api\OrderDelivery;
 use CetechDeliveryEngine\Application\Api\PublicGroupReference;
 use CetechDeliveryEngine\Application\Api\Shipments\ShipmentPublicView;
 use CetechDeliveryEngine\Application\Order\OrderDeliveryGroupSnapshot;
+use CetechDeliveryEngine\Application\Order\OrderDeliveryLineSnapshot;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
 use CetechDeliveryEngine\Application\PromiseDates\FrozenOrderPromiseReader;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDisplay;
 use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
 use CetechDeliveryEngine\Domain\Shipment\Shipment;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
+use CetechDeliveryEngine\Domain\Zone\DestinationZoneRepositoryInterface;
 
 /**
  * The published, versioned delivery block of one order (DE-API-001/002/009; Commerce Bridge note §3).
@@ -22,7 +24,9 @@ use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
  * - the frozen order and line snapshots (fulfilment choice, Delivery Option label, the pickup
  *   location's public name and address);
  * - the shipment records of the order;
- * - the frozen promised window, when one was frozen.
+ * - the frozen promised window, when one was frozen;
+ * - the Delivery Area the order was priced for (the frozen area id decides which one; its code and
+ *   name are read from the area record, so a later rename shows the new name) and the town name.
  * Nothing is recalculated from current configuration, and no internal id leaves the server.
  */
 final class OrderDeliveryBlockReader {
@@ -36,6 +40,9 @@ final class OrderDeliveryBlockReader {
 
 	private readonly OrderShippingLineReader $lines;
 
+	/** @var array<int, array{code: string, name: ?string}|null> Areas already read in this request. */
+	private array $areas = [];
+
 	/**
 	 * @param (callable(int): mixed)|null $order_loader Production uses wc_get_order().
 	 */
@@ -46,7 +53,8 @@ final class OrderDeliveryBlockReader {
 		private readonly PublicGroupReference $references,
 		private readonly ShipmentPublicView $shipment_view,
 		?OrderShippingLineReader $lines = null,
-		?callable $order_loader = null
+		?callable $order_loader = null,
+		private readonly ?DestinationZoneRepositoryInterface $zones = null
 	) {
 		$this->lines        = $lines ?? new OrderShippingLineReader();
 		$this->order_loader = null === $order_loader
@@ -131,8 +139,8 @@ final class OrderDeliveryBlockReader {
 	}
 
 	/**
-	 * @param array{labels?: list<string>, choices?: list<string>, pickup_name?: string, pickup_address?: string} $facts
-	 * @param list<Shipment>                                                                                         $shipments
+	 * @param array{labels?: list<string>, choices?: list<string>, pickup_name?: string, pickup_address?: string, area_id?: int, town?: string} $facts
+	 * @param list<Shipment>                                                                                                                         $shipments
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -175,6 +183,8 @@ final class OrderDeliveryBlockReader {
 			'tax'               => $line?->total_tax,
 			'currency'          => $currency,
 			'pickup_location'   => $pickup,
+			'delivery_area'     => 'delivery' === $choice ? $this->area( $facts['area_id'] ?? $this->shipment_area_id( $shipments ) ) : null,
+			'place'             => 'delivery' === $choice && isset( $facts['town'] ) ? [ 'name' => $facts['town'] ] : null,
 			'promised_window'   => $promise instanceof PromiseDisplay
 				? [
 					'from'     => $promise->from_date,
@@ -212,10 +222,48 @@ final class OrderDeliveryBlockReader {
 	}
 
 	/**
-	 * Public facts per group from the frozen line snapshots. Delivery addresses, matching locations,
-	 * rule, rate-card and zone ids in those snapshots are never read here.
+	 * @param list<Shipment> $shipments
+	 */
+	private function shipment_area_id( array $shipments ): ?int {
+		foreach ( $shipments as $shipment ) {
+			if ( null !== $shipment->destination_zone_id && $shipment->destination_zone_id > 0 ) {
+				return $shipment->destination_zone_id;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * The code and name of a Delivery Area; null when the area no longer exists.
 	 *
-	 * @return array<string, array{labels?: list<string>, choices?: list<string>, pickup_name?: string, pickup_address?: string}>
+	 * @return array{code: string, name: ?string}|null
+	 */
+	private function area( ?int $area_id ): ?array {
+		if ( null === $area_id || null === $this->zones ) {
+			return null;
+		}
+		if ( ! array_key_exists( $area_id, $this->areas ) ) {
+			$row  = $this->zones->findById( $area_id );
+			$code = self::text( isset( $row['internal_code'] ) ? (string) $row['internal_code'] : null );
+
+			$this->areas[ $area_id ] = null === $code ? null : [
+				'code' => $code,
+				'name' => self::text( isset( $row['public_label'] ) ? (string) $row['public_label'] : null )
+					?? self::text( isset( $row['internal_name'] ) ? (string) $row['internal_name'] : null ),
+			];
+		}
+
+		return $this->areas[ $area_id ];
+	}
+
+	/**
+	 * Public facts per group from the frozen line snapshots. Of the delivery address and matching
+	 * location only the town name is read; street, postcode, recipient, phone and location
+	 * identities never are, nor are rule and rate-card ids. The area id is used only to look up the
+	 * area's code and name.
+	 *
+	 * @return array<string, array{labels?: list<string>, choices?: list<string>, pickup_name?: string, pickup_address?: string, area_id?: int, town?: string}>
 	 */
 	private function line_facts( \WC_Order $order ): array {
 		$facts = [];
@@ -234,6 +282,15 @@ final class OrderDeliveryBlockReader {
 				$facts[ $group_id ]['labels'][] = $label;
 			}
 			$facts[ $group_id ]['choices'][] = $snapshot->fulfilment_choice;
+			if ( 'delivery' === $snapshot->fulfilment_choice ) {
+				if ( null !== $snapshot->destination_zone_id ) {
+					$facts[ $group_id ]['area_id'] ??= $snapshot->destination_zone_id;
+				}
+				$town = $this->town( $order, $snapshot );
+				if ( null !== $town ) {
+					$facts[ $group_id ]['town'] ??= $town;
+				}
+			}
 			if ( 'store_pickup' === $snapshot->fulfilment_choice ) {
 				$name    = self::text( $snapshot->pickup_location_label );
 				$address = self::text( $snapshot->pickup_address );
@@ -247,6 +304,24 @@ final class OrderDeliveryBlockReader {
 		}
 
 		return $facts;
+	}
+
+	/**
+	 * The town this line was delivered to. A line without a per-item destination (snapshot version
+	 * 1) went to the order's own address, so the order's town is used for it.
+	 */
+	private function town( \WC_Order $order, OrderDeliveryLineSnapshot $snapshot ): ?string {
+		foreach ( [ $snapshot->delivery_address, $snapshot->matching_location ] as $place ) {
+			$town = is_string( $place['city'] ?? null ) ? self::text( $place['city'] ) : null;
+			if ( null !== $town ) {
+				return $town;
+			}
+		}
+		if ( null !== $snapshot->customer_context_version ) {
+			return null;
+		}
+
+		return self::text( (string) $order->get_shipping_city() ) ?? self::text( (string) $order->get_billing_city() );
 	}
 
 	private static function text( ?string $value ): ?string {

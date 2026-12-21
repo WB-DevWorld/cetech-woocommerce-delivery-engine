@@ -18,6 +18,7 @@ use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Bootstrap\ServiceContainer;
 use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
+use CetechDeliveryEngine\Domain\Zone\DestinationZoneRepositoryInterface;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\DeliveryOptionsController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\OrderDeliveryController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\ShipmentsController;
@@ -60,7 +61,10 @@ final class RestApiModule implements PluginModule {
 				$c->get( ShipmentRepositoryInterface::class ),
 				$c->has( FrozenOrderPromiseReader::class ) ? $c->get( FrozenOrderPromiseReader::class ) : new NullFrozenOrderPromiseReader(),
 				$c->get( PublicGroupReference::class ),
-				$c->get( ShipmentPublicView::class )
+				$c->get( ShipmentPublicView::class ),
+				null,
+				null,
+				$c->get( DestinationZoneRepositoryInterface::class )
 			)
 		);
 		$container->singleton( ShipmentChangeFeed::class, static fn (): ShipmentChangeFeed => new WpdbShipmentChangeFeed() );

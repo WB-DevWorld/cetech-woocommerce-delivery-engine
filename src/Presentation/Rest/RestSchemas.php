@@ -87,7 +87,7 @@ final class RestSchemas {
 		return [
 			'type'                 => 'object',
 			'additionalProperties' => false,
-			'required'             => [ 'group_ref', 'shipping_line_id', 'fulfilment_choice', 'label', 'delivery_option', 'amount', 'tax', 'currency', 'pickup_location', 'promised_window', 'shipments' ],
+			'required'             => [ 'group_ref', 'shipping_line_id', 'fulfilment_choice', 'label', 'delivery_option', 'amount', 'tax', 'currency', 'pickup_location', 'delivery_area', 'place', 'promised_window', 'shipments' ],
 			'properties'           => [
 				'group_ref'         => [
 					'type'        => 'string',
@@ -109,6 +109,25 @@ final class RestSchemas {
 					'properties'           => [
 						'name'    => [ 'type' => [ 'string', 'null' ] ],
 						'address' => [ 'type' => [ 'string', 'null' ] ],
+					],
+				],
+				'delivery_area'     => [
+					'type'                 => [ 'object', 'null' ],
+					'description'          => 'The Delivery Area the group was priced for. Null for pickup, and when the area was deleted or not recorded.',
+					'additionalProperties' => false,
+					'required'             => [ 'code', 'name' ],
+					'properties'           => [
+						'code' => [ 'type' => 'string', 'description' => 'The area code set by staff. Key on this.' ],
+						'name' => [ 'type' => [ 'string', 'null' ], 'description' => 'The area name today: its public label, or its staff name when it has none.' ],
+					],
+				],
+				'place'             => [
+					'type'                 => [ 'object', 'null' ],
+					'description'          => 'The town the group is delivered to, as the customer chose it. Name only: never a street, postcode or recipient. Null for pickup, and when no town was chosen.',
+					'additionalProperties' => false,
+					'required'             => [ 'name' ],
+					'properties'           => [
+						'name' => [ 'type' => 'string' ],
 					],
 				],
 				'promised_window'   => [
