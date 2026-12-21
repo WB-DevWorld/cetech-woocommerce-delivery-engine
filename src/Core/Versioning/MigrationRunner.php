@@ -14,9 +14,13 @@ final class MigrationRunner {
 	/** @var list<MigrationInterface> */
 	private array $migrations = [];
 
+	private MigrationLock $lock;
+
 	public function __construct(
-		private Logger $logger
+		private Logger $logger,
+		?MigrationLock $lock = null
 	) {
+		$this->lock = $lock ?? new WpdbMigrationLock();
 	}
 
 	/**
@@ -60,16 +64,47 @@ final class MigrationRunner {
 			return;
 		}
 
-		foreach ( $this->migrations as $migration ) {
-			if ( version_compare( $migration->get_version(), $current, '<=' ) ) {
-				continue;
-			}
+		if ( ! $this->has_pending( $current ) ) {
+			return;
+		}
 
-			if ( ! $this->apply_migration( $migration, $current ) ) {
-				return;
+		// Only a pending upgrade takes the lock. A request that does not get it serves on the
+		// current schema and leaves the upgrade to the holder.
+		if ( ! $this->lock->acquire() ) {
+			$this->logger->info( 'Another request is applying migrations; skipped here.', [ 'schema_version' => $current ] );
+			return;
+		}
+
+		try {
+			// The holder before us may have finished the upgrade already: read past this request's
+			// option cache (the version option is not autoloaded, so it is cached on its own).
+			if ( function_exists( 'wp_cache_delete' ) ) {
+				wp_cache_delete( SchemaVersion::OPTION_NAME, 'options' );
 			}
 			$current = SchemaVersion::get();
+			foreach ( $this->migrations as $migration ) {
+				if ( version_compare( $migration->get_version(), $current, '<=' ) ) {
+					continue;
+				}
+
+				if ( ! $this->apply_migration( $migration, $current ) ) {
+					return;
+				}
+				$current = SchemaVersion::get();
+			}
+		} finally {
+			$this->lock->release();
 		}
+	}
+
+	private function has_pending( string $current ): bool {
+		foreach ( $this->migrations as $migration ) {
+			if ( version_compare( $migration->get_version(), $current, '>' ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private function assert_unambiguous_chain(): void {
