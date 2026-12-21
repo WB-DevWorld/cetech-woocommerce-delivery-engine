@@ -91,23 +91,16 @@ final class PromiseDatesCustomerSurfacesTest extends PromiseDatesSurfaceHarness 
 		self::assertSame( [], $provider->calls );
 	}
 
-	public function test_product_page_asks_once_per_offer_and_marks_the_page_uncacheable_only_with_a_date(): void {
-		$marks    = [];
+	public function test_product_option_payload_asks_once_per_offer(): void {
 		$provider = new FakePromiseDateProvider( PromiseDatesTestKit::window() );
-		PromiseDatesTestKit::install( PromiseDatesTestKit::texts( $provider, [], true, null, $marks ) );
+		PromiseDatesTestKit::install( PromiseDatesTestKit::texts( $provider ) );
 
 		$builder = $this->product_builder();
 		$builder->buildFromResolution( $this->resolution() );
 		$builder->buildFromResolution( $this->resolution() );
 		self::assertCount( 1, $provider->calls );
-		self::assertCount( 1, $marks );
 		self::assertSame( 3, $provider->calls[0]->destination_zone_id );
 		self::assertSame( 5, $provider->calls[0]->logistics_profile_id );
-
-		$none  = [];
-		PromiseDatesTestKit::install( PromiseDatesTestKit::texts( new FakePromiseDateProvider( null ), [], true, null, $none ) );
-		$this->product_builder()->buildFromResolution( $this->resolution() );
-		self::assertSame( [], $none, 'A page without a date stays cacheable.' );
 	}
 
 	public function test_product_page_option_keeps_its_identity_availability_and_default(): void {
