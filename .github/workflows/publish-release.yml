@@ -1,0 +1,128 @@
+name: Publish Release
+
+# Pushing a version tag (for example v1.0.0-m2.7) builds that exact commit and attaches the
+# verified ZIP and its checksum to a DRAFT GitHub release. A person still reviews and
+# publishes the draft; nothing is installed anywhere.
+#
+# Guards, in line with AGENTS.md "Release truth":
+# - the tag must equal the plugin header Version and CETECH_DE_VERSION;
+# - the tagged commit must have a successful "Delivery Engine CI" run;
+# - an existing release for the tag is never replaced or added to.
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Check tag, version and CI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      prerelease: ${{ steps.check.outputs.prerelease }}
+    steps:
+      - name: Checkout the tag
+        uses: actions/checkout@v4
+      - name: Check
+        id: check
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$*"; exit 1; }
+          version="${TAG#v}"
+          header="$(grep -m1 -oP '^\s*\*\s*Version:\s*\K\S+' cetech-woocommerce-delivery-engine.php)"
+          constant="$(grep -m1 -oP "define\(\s*'CETECH_DE_VERSION',\s*'\K[^']+" cetech-woocommerce-delivery-engine.php)"
+          [[ "$header" == "$version" ]] || fail "tag $TAG but plugin header Version is $header"
+          [[ "$constant" == "$version" ]] || fail "tag $TAG but CETECH_DE_VERSION is $constant"
+          sha="$(git rev-parse HEAD)"
+          ci="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow 'Delivery Engine CI' --commit "$sha" \
+            --limit 20 --json status,conclusion --jq '[.[] | select(.status == "completed") | .conclusion] | join(",")')"
+          [[ ",$ci," == *",success,"* ]] || fail "no successful Delivery Engine CI run for $sha (found: ${ci:-none})"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            fail "a release for $TAG already exists; release artifacts are never replaced"
+          fi
+          prerelease=false
+          [[ "$version" == *-* ]] && prerelease=true
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG commit=$sha version=$version prerelease=$prerelease ci=$ci"
+
+  package:
+    name: Build and verify ZIP
+    needs: preflight
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout the tag
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Setup PHP 8.5 CETECH production target
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+      - name: Show source provenance
+        shell: pwsh
+        run: |
+          git status --short
+          git rev-parse HEAD
+          git log -1 --format='%H %cI %s'
+      - name: Build and verify WordPress-installable ZIP
+        shell: pwsh
+        run: ./scripts/build-v1-rc-package.ps1 -Version '${{ needs.preflight.outputs.version }}'
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ needs.preflight.outputs.version }}
+          path: |
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error
+          retention-days: 90
+
+  draft-release:
+    name: Create the draft release
+    needs: [preflight, package]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download the package
+        uses: actions/download-artifact@v4
+        with:
+          name: release-${{ needs.preflight.outputs.version }}
+          path: package
+      - name: Verify and create the draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.preflight.outputs.version }}
+          PRERELEASE: ${{ needs.preflight.outputs.prerelease }}
+        run: |
+          set -euo pipefail
+          zip="package/cetech-woocommerce-delivery-engine-v${VERSION}.zip"
+          [[ -s "$zip" ]] || { echo "::error::missing $zip"; ls -la package; exit 1; }
+          printf '%s\n' "$(tr -d '\r' < "$zip.sha256")" > "$zip.sha256"
+          ( cd package && sha256sum -c "$(basename "$zip").sha256" )
+          flags=(--draft --verify-tag --title "$TAG")
+          [[ "$PRERELEASE" == "true" ]] && flags+=(--prerelease)
+          notes="Built by the Publish Release workflow from tag $TAG ($GITHUB_SHA), run $GITHUB_RUN_ID.
+          SHA-256: $(cut -d' ' -f1 "$zip.sha256")
+          Draft: review the notes and publish by hand. Publishing is not an install approval."
+          gh release create "$TAG" "$zip" "$zip.sha256" --repo "$GITHUB_REPOSITORY" "${flags[@]}" --notes "$notes"

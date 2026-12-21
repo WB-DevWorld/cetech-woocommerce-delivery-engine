@@ -1,0 +1,252 @@
+name: Package on Merge
+
+# Every commit that lands on a release line gets a downloadable, checksummed ZIP, and that
+# exact ZIP is installed on two throwaway WordPress + WooCommerce sites (the staging shape:
+# PHP 8.3 + MariaDB 11.8; and PHP 8.5 + MySQL 8.4). Nothing here touches staging, training
+# or the live shop, and no feature switch is changed: the plugin installs with its defaults.
+#
+# This is not a release. Release ZIPs still come from "Build Release Package" (by hand) or
+# "Publish Release" (from a tag). These per-merge builds carry the commit in their name, for
+# example cetech-woocommerce-delivery-engine-v1.0.0-m3.0-dev.1+b6203e4.zip, and are kept
+# for 90 days so finished work stays installable even if development pauses.
+
+on:
+  push:
+    branches:
+      - master
+      - 'fix/m2-2026-10'
+  # A change to the packaging itself is tested before it merges.
+  pull_request:
+    paths:
+      - '.github/workflows/package-on-merge.yml'
+      - 'scripts/build-v1-rc-package.ps1'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch, tag or commit SHA to package and install-check'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  # One run per commit; never cancel, so every merge keeps its package.
+  group: package-on-merge-${{ inputs.ref || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: Build and verify ZIP
+    runs-on: windows-latest
+    timeout-minutes: 25
+    outputs:
+      artifact: ${{ steps.identity.outputs.artifact }}
+      version: ${{ steps.identity.outputs.version }}
+      build: ${{ steps.identity.outputs.build }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 0
+      - name: Setup PHP 8.5 CETECH production target
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+      - name: Show source provenance
+        shell: pwsh
+        run: |
+          git status --short
+          git rev-parse HEAD
+          git log -1 --format='%H %cI %s'
+      - name: Read plugin identity
+        id: identity
+        shell: pwsh
+        run: |
+          $header = Select-String -LiteralPath 'cetech-woocommerce-delivery-engine.php' -Pattern '^\s*\*\s*Version:\s*(\S+)' | Select-Object -First 1
+          if (-not $header) { throw 'No Version: line in the plugin header.' }
+          $version = $header.Matches[0].Groups[1].Value
+          $constant = Select-String -LiteralPath 'cetech-woocommerce-delivery-engine.php' -Pattern "define\(\s*'CETECH_DE_VERSION',\s*'([^']+)'" | Select-Object -First 1
+          if (-not $constant -or $constant.Matches[0].Groups[1].Value -ne $version) {
+            throw "CETECH_DE_VERSION does not match the header version $version."
+          }
+          $short = (git rev-parse --short=7 HEAD).Trim()
+          $build = "$version+$short"
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "build=$build" >> $env:GITHUB_OUTPUT
+          "artifact=cetech-delivery-engine-$build" >> $env:GITHUB_OUTPUT
+          Write-Host "version=$version build=$build"
+      - name: Build and verify WordPress-installable ZIP
+        shell: pwsh
+        run: ./scripts/build-v1-rc-package.ps1 -Version '${{ steps.identity.outputs.build }}'
+      - name: List package
+        shell: pwsh
+        run: |
+          Get-ChildItem -LiteralPath dist | Format-Table Name, Length, LastWriteTime
+          Get-ChildItem -LiteralPath dist -Filter '*.sha256' | ForEach-Object { Get-Content $_.FullName }
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.identity.outputs.artifact }}
+          path: |
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error
+          retention-days: 90
+
+  install-check:
+    name: Install on a throwaway site (${{ matrix.label }})
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: PHP 8.3 + MariaDB 11.8 (staging shape)
+            php: '8.3'
+            db_image: mariadb:11.8
+          - label: PHP 8.5 + MySQL 8.4
+            php: '8.5'
+            db_image: mysql:8.4
+    services:
+      db:
+        image: ${{ matrix.db_image }}
+        env:
+          MARIADB_ROOT_PASSWORD: wordpress
+          MARIADB_DATABASE: wordpress
+          MYSQL_ROOT_PASSWORD: wordpress
+          MYSQL_DATABASE: wordpress
+        ports:
+          - 3306:3306
+    env:
+      PLUGIN_SLUG: cetech-woocommerce-delivery-engine
+      WP_VERSION: '7.1.2'
+      WOO_VERSION: '11.1.2'
+      # WP-CLI is pinned for the same reason as in ci.yml: 3.0 broke clean-site activation.
+      CLI_VERSION: '2.12.0'
+      CLI_SHA256: ce34ddd838f7351d6759068d09793f26755463b4a4610a5a5c0a97b68220d85c
+      SITE: ${{ github.workspace }}/site
+    steps:
+      - name: Setup PHP ${{ matrix.php }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli
+          tools: none
+          coverage: none
+      - name: Download the package
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.package.outputs.artifact }}
+          path: package
+      - name: Verify checksum and layout
+        shell: bash
+        run: |
+          set -euo pipefail
+          zip="package/${PLUGIN_SLUG}-v${{ needs.package.outputs.build }}.zip"
+          [[ -s "$zip" ]] || { echo "::error::missing $zip"; ls -la package; exit 1; }
+          # The checksum file is written on Windows; normalise line endings first.
+          printf '%s\n' "$(tr -d '\r' < "$zip.sha256")" > "$zip.sha256"
+          ( cd package && sha256sum -c "$(basename "$zip").sha256" )
+          unzip -Z1 "$zip" | grep -qx "$PLUGIN_SLUG/$PLUGIN_SLUG.php" \
+            || { echo "::error::ZIP has no $PLUGIN_SLUG/$PLUGIN_SLUG.php at its root"; exit 1; }
+          echo "ZIP=$GITHUB_WORKSPACE/$zip" >> "$GITHUB_ENV"
+      - name: Wait for the database
+        shell: bash
+        run: |
+          for i in $(seq 1 60); do
+            if php -r 'exit(@mysqli_connect("127.0.0.1","root","wordpress","wordpress",3306) ? 0 : 1);'; then
+              php -r '$m=mysqli_connect("127.0.0.1","root","wordpress","wordpress",3306); echo "database ", $m->server_info, PHP_EOL;'
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::database did not accept connections"; exit 1
+      - name: Install pinned WP-CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSLo "$RUNNER_TEMP/wp-cli.phar" "https://github.com/wp-cli/wp-cli/releases/download/v${CLI_VERSION}/wp-cli-${CLI_VERSION}.phar"
+          echo "${CLI_SHA256}  $RUNNER_TEMP/wp-cli.phar" | sha256sum -c -
+          echo "WP=php $RUNNER_TEMP/wp-cli.phar --path=$SITE" >> "$GITHUB_ENV"
+      - name: Create a clean WordPress + WooCommerce site
+        shell: bash
+        run: |
+          set -euo pipefail
+          $WP core download --version="$WP_VERSION"
+          $WP config create --dbname=wordpress --dbuser=root --dbpass=wordpress --dbhost=127.0.0.1:3306 --skip-check
+          $WP config set WP_DEBUG true --raw
+          $WP config set WP_DEBUG_LOG true --raw
+          $WP config set WP_DEBUG_DISPLAY false --raw
+          $WP core install --url=http://127.0.0.1:8080 --title='Throwaway' --admin_user=admin \
+            --admin_password="$(openssl rand -hex 16)" --admin_email=admin@example.test --skip-email
+          $WP plugin install woocommerce --version="$WOO_VERSION" --activate
+      - name: Install and activate the packaged plugin
+        shell: bash
+        run: |
+          set -euo pipefail
+          $WP plugin install "$ZIP" --activate
+          status="$($WP plugin get "$PLUGIN_SLUG" --field=status)"
+          version="$($WP plugin get "$PLUGIN_SLUG" --field=version)"
+          echo "status=$status version=$version"
+          [[ "$status" == "active" ]] || { echo "::error::plugin is $status after activation"; exit 1; }
+          [[ "$version" == "${{ needs.package.outputs.version }}" ]] \
+            || { echo "::error::installed version $version, expected ${{ needs.package.outputs.version }}"; exit 1; }
+      - name: Check the schema was created
+        shell: bash
+        run: |
+          set -euo pipefail
+          schema="$($WP option get cetech_de_db_version)"
+          migration="$($WP option get cetech_de_last_migration_status --format=json 2>/dev/null || echo none)"
+          tables="$($WP db query "SHOW TABLES LIKE 'wp\\_cetech\\_de\\_%'" --skip-column-names | wc -l)"
+          echo "schema=$schema tables=$tables"
+          echo "last_migration_status=$migration"
+          [[ -n "$schema" ]] || { echo "::error::cetech_de_db_version is empty"; exit 1; }
+          [[ "$tables" -gt 0 ]] || { echo "::error::no Delivery Engine tables were created"; exit 1; }
+      - name: Deactivate and activate again
+        shell: bash
+        run: |
+          set -euo pipefail
+          $WP plugin deactivate "$PLUGIN_SLUG"
+          $WP plugin activate "$PLUGIN_SLUG"
+          [[ "$($WP plugin get "$PLUGIN_SLUG" --field=status)" == "active" ]]
+      - name: Load the home page and the shop
+        shell: bash
+        run: |
+          set -euo pipefail
+          ( cd "$SITE" && php -S 127.0.0.1:8080 >"$RUNNER_TEMP/php-server.log" 2>&1 & )
+          for i in $(seq 1 30); do curl -fs -o /dev/null http://127.0.0.1:8080/ && break; sleep 1; done
+          for path in / '/?post_type=product'; do
+            code="$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080$path")"
+            echo "$path -> $code"
+            [[ "$code" == "200" ]] || { echo "::error::$path returned $code"; exit 1; }
+          done
+      - name: Fail on PHP fatal errors
+        if: always()
+        shell: bash
+        run: |
+          log="$SITE/wp-content/debug.log"
+          if [[ -f "$log" ]]; then
+            echo "debug.log lines: $(wc -l < "$log")"
+            grep -n "$PLUGIN_SLUG" "$log" | head -50 || true
+            if grep -q 'PHP Fatal error' "$log"; then
+              grep -n 'PHP Fatal error' "$log" | head -20
+              echo "::error::PHP fatal error during the install check"; exit 1
+            fi
+          else
+            echo "no debug.log written"
+          fi
+      - name: Keep the logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: install-check-logs-${{ matrix.php }}-${{ strategy.job-index }}-${{ needs.package.outputs.build }}
+          path: |
+            site/wp-content/debug.log
+            ${{ runner.temp }}/php-server.log
+          if-no-files-found: ignore
+          retention-days: 14
