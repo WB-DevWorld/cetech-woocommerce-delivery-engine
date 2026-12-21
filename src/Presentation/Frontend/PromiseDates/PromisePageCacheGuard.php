@@ -11,15 +11,16 @@ namespace CetechDeliveryEngine\Presentation\Frontend\PromiseDates;
  * staging) can serve the same product HTML for hours. So a product-page date is never placed in a
  * response a page cache may store: PromiseSurfaceTexts asks may_be_page_cached() and, when it is
  * true, leaves the Delivery card on its M2 text. The date reaches the product page only through the
- * selector's AJAX option payloads (variation and matching-location endpoints); AJAX, REST and JSON
- * responses are never page-cached. Nothing here defines `DONOTCACHEPAGE`, so product pages remain
+ * selector's AJAX option payloads (variation and matching-location endpoints); AJAX and REST
+ * responses are never page-cached. A JSON `Accept` header proves nothing: the client chooses it, and
+ * a product page requested with one is still HTML that a cold page cache may store. Nothing here defines `DONOTCACHEPAGE`, so product pages remain
  * cacheable whether or not `enable_promised_dates` is on (Gate A follow-up 2.12).
  */
 final class PromisePageCacheGuard {
 
 	/**
 	 * True for a normal page response (product page HTML, an embed on any page), which a page cache
-	 * may store; false for AJAX, REST and JSON responses.
+	 * may store; false for AJAX and REST responses.
 	 */
 	public static function may_be_page_cached(): bool {
 		return ! self::is_uncached_request();
@@ -30,10 +31,6 @@ final class PromisePageCacheGuard {
 			return true;
 		}
 
-		if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
-			return true;
-		}
-
-		return function_exists( 'wp_is_json_request' ) && wp_is_json_request();
+		return defined( 'REST_REQUEST' ) && (bool) REST_REQUEST;
 	}
 }
