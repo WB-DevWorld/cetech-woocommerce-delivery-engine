@@ -28,7 +28,7 @@ def packet():
     report = {
         "format": "cetech-opening-promise-calculation-v1", "source_head": p02["source_head"], "candidate_head": p02["candidate_head"], "source_tree": p02["source_tree"],
         "installed_php_sources": p02["installed_php_sources"].copy(), "installed_php_sources_hash": p02["installed_php_sources_hash"],
-        "environment": {"php": "8.5.11", "timezone_data_version": "0.system", "context": V.CONTEXT, "runtime_origin": V.RUNTIME_ORIGIN},
+        "environment": {"php": "8.5.13", "timezone_data_version": "0.system", "context": V.CONTEXT, "runtime_origin": V.RUNTIME_ORIGIN},
         "limits": V.LIMITS.copy(), "status": "PASS",
         "preceding_receipts": {kind: {"sha256": hashes[kind], "cases": len(prior["cases"])} for kind, prior in zip(("native", "cpt", "http", "p02"), list(retained) + [p02])},
         "cases": [{"id": case_id, "status": "PASS", "evidence": dict.fromkeys(fields, True), "fingerprints": {"kind": kind, "input_digest": "8" * 64, "result_digest": "9" * 64, "calendar_digests": ["a" * 64], "steps": 100000}} for case_id, fields, kind in expected.cases],

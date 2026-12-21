@@ -520,7 +520,7 @@ for _ in range(30):
         if payload != expected:
             raise SystemExit("HTTP qualification listener identity did not match the owned disposable site")
         if os.environ.get("CETECH_DE_HTTP_CRASH_DIAGNOSTIC") == "1":
-            if not isinstance(runtime, dict) or runtime.get("sapi") != "cli-server" or runtime.get("php_version") != "8.5.11":
+            if not isinstance(runtime, dict) or runtime.get("sapi") != "cli-server" or runtime.get("php_version") != "8.5.13":
                 raise SystemExit("HTTP diagnostic listener runtime differs from the recorded crash environment")
             extensions_hash = hashlib.sha256(json.dumps(runtime.get("extensions", {}), sort_keys=True, separators=(",", ":")).encode()).hexdigest()
             comparisons = {
@@ -539,7 +539,8 @@ for _ in range(30):
             runtime["expected_qualification_runtime"] = {key: actual == expected_hash for key, (actual, expected_hash) in comparisons.items() if expected_hash}
             Path(os.environ["CETECH_DE_HTTP_PRIVATE_DIR"], "runtime.json").write_text(json.dumps(runtime) + "\n", encoding="utf-8")
             if any(actual != expected_hash for actual, expected_hash in comparisons.values() if expected_hash):
-                raise SystemExit("HTTP qualification runtime fingerprint differs from the pinned CI profile")
+                mismatches = " ".join(f"{key}:expected={expected_hash},actual={actual}" for key, (actual, expected_hash) in comparisons.items() if expected_hash and actual != expected_hash)
+                raise SystemExit("HTTP qualification runtime fingerprint differs from the pinned CI profile: " + mismatches)
         os.kill(pid, 0)
         break
     except (OSError, ValueError):
