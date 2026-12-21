@@ -18,7 +18,7 @@ class EmergencyControlStore {
 	public function assert_ready( OperationSession $session, int $site ): void {
 		// Reuse only the native options structural verifier, never its write allowlist.
 		( new DataLifecycleOptionsStore() )->assert_ready( $session, $site );
-		$row = $session->get_row( 'SELECT @@SESSION.tx_isolation AS isolation_level, @@SESSION.innodb_lock_wait_timeout AS lock_wait_seconds' );
+		$row = OperationSessionIsolation::read( $session );
 		if ( ! is_array( $row ) || 'REPEATABLE-READ' !== strtoupper( (string) ( $row['isolation_level'] ?? '' ) ) || '2' !== (string) ( $row['lock_wait_seconds'] ?? '' ) ) { self::refuse(); }
 	}
 	public function current( OperationSession $session ): EmergencyControlState {
