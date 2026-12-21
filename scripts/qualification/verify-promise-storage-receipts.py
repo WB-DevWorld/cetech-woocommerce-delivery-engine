@@ -75,7 +75,7 @@ def verify(report, retained_reports, retained_hashes, expected):
     require(report["limits"] == LIMITS, "P02 scope differs")
     environment = report["environment"]
     closed(environment, {"php", "wordpress", "woocommerce", "database_version", "hpos", "schema_before", "context", "background_requests"}, "Unknown P02 runtime")
-    for key, value in {"php": "8.5.13", "wordpress": "7.1.2", "woocommerce": "11.1.2", "hpos": "yes", "schema_before": "12", "context": CONTEXT, "background_requests": BACKGROUND}.items():
+    for key, value in {"php": "8.5.13", "wordpress": "7.1.2", "woocommerce": "11.1.2", "hpos": "yes", "schema_before": "13", "context": CONTEXT, "background_requests": BACKGROUND}.items():
         require(environment[key] == value, "Pinned P02 runtime differs")
     require(isinstance(environment["database_version"], str) and re.fullmatch(r"11\.4\.13-MariaDB(?:-[A-Za-z0-9_.]+)*", environment["database_version"]), "Pinned P02 database differs")
     closed(report["retained_receipts"], {"native", "cpt", "http"}, "Unknown preceding receipts")
