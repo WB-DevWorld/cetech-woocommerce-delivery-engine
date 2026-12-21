@@ -69,7 +69,7 @@ def verify(report, p02_report, retained_reports, hashes, expected):
     require(report["limits"] == LIMITS, "P03 pure scope differs")
     environment = report["environment"]
     closed(environment, {"php", "timezone_data_version", "context", "runtime_origin"}, "Unknown P03 runtime")
-    require(environment["php"] == "8.5.11" and environment["context"] == CONTEXT and environment["runtime_origin"] == RUNTIME_ORIGIN, "Pinned P03 runtime or explicit fixture origin differs")
+    require(environment["php"] == "8.5.13" and environment["context"] == CONTEXT and environment["runtime_origin"] == RUNTIME_ORIGIN, "Pinned P03 runtime or explicit fixture origin differs")
     require(isinstance(environment["timezone_data_version"], str) and 0 < len(environment["timezone_data_version"].encode()) <= 128 and re.fullmatch(r"[A-Za-z0-9._+-]+", environment["timezone_data_version"]), "P03 timezone-data label is unknown")
     closed(report["preceding_receipts"], {"native", "cpt", "http", "p02"}, "Unknown P03 prerequisite linkage")
     for index, kind in enumerate(("native", "cpt", "http", "p02")):
