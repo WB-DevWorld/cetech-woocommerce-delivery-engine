@@ -55,7 +55,10 @@ final class DataLifecycleManifest {
 	public const RETAINED_SHIPMENT_PROMISE_DOMAIN_TABLE_SUFFIXES = [ ...self::RETAINED_PROMISE_DOMAIN_TABLE_SUFFIXES, ...self::SHIPMENT_PROMISE_TABLE_SUFFIXES ];
 	/** E08 registers unconditional preservation only; no allocation, redemption or cleanup grant. */
 	public const PROMOTION_BUDGET_TABLE_SUFFIXES = [ 'promotion_budget_accounts', 'promotion_budget_reservations' ];
-	public const DOMAIN_TABLE_SUFFIXES = [ ...self::RETAINED_SHIPMENT_PROMISE_DOMAIN_TABLE_SUFFIXES, ...self::PROMOTION_BUDGET_TABLE_SUFFIXES ];
+	public const RETAINED_PROMOTION_BUDGET_DOMAIN_TABLE_SUFFIXES = [ ...self::RETAINED_SHIPMENT_PROMISE_DOMAIN_TABLE_SUFFIXES, ...self::PROMOTION_BUDGET_TABLE_SUFFIXES ];
+	/** L8 registers preservation only: no event, webhook or delivery row is cleaned up yet. */
+	public const EVENT_TABLE_SUFFIXES = [ 'event_outbox', 'webhook_subscriptions', 'webhook_deliveries' ];
+	public const DOMAIN_TABLE_SUFFIXES = [ ...self::RETAINED_PROMOTION_BUDGET_DOMAIN_TABLE_SUFFIXES, ...self::EVENT_TABLE_SUFFIXES ];
 
 	public const CAPABILITIES = [
 		'view_delivery_engine', 'manage_delivery_settings', 'manage_site_wide_defaults',
@@ -78,7 +81,7 @@ final class DataLifecycleManifest {
 		'cetech_de_enable_effective_configuration_runtime', 'cetech_de_enable_variable_product_ecr_runtime',
 		'cetech_de_demo_data_on_activation',
 		'cetech_de_enable_promised_dates', 'cetech_de_enable_emergency_pause_control', 'cetech_de_enable_delivery_embeds',
-		'cetech_de_enable_rest_api',
+		'cetech_de_enable_rest_api', 'cetech_de_enable_webhooks',
 	];
 
 	/** Original value/autoload disposition survives ordinary and explicit maintenance. */
@@ -93,6 +96,7 @@ final class DataLifecycleManifest {
 		...self::FEATURE_FLAG_OPTIONS, self::COORDINATOR_OPTION, self::UNINSTALL_STATUS, self::CHECKOUT_CONTROL_OPTION,
 		'cetech_de_quote_placement_adoption',
 		'cetech_de_service_promise_adoption',
+		'cetech_de_event_cursors',
 	];
 	public const CONDITIONAL_OPTIONS = [ self::CAPABILITIES_MARKER, self::UNINSTALL_INTENT ];
 	public const OPTIONS = [ ...self::PRESERVED_OPTIONS, ...self::CONDITIONAL_OPTIONS ];
@@ -142,6 +146,7 @@ final class DataLifecycleManifest {
 		'promise_objects' => 'promise_storage', 'promise_versions' => 'promise_storage', 'promise_assignments' => 'promise_storage',
 		'shipment_promises' => 'shipment_promise',
 		'promotion_budget_accounts' => 'promotion_budget', 'promotion_budget_reservations' => 'promotion_budget',
+		'event_outbox' => 'events', 'webhook_subscriptions' => 'events', 'webhook_deliveries' => 'events',
 	];
 
 	private function __construct() {
@@ -161,9 +166,10 @@ final class DataLifecycleManifest {
 			$promise = in_array( $suffix, self::PROMISE_TABLE_SUFFIXES, true );
 			$shipment_promise = in_array( $suffix, self::SHIPMENT_PROMISE_TABLE_SUFFIXES, true );
 			$promotion_budget = in_array( $suffix, self::PROMOTION_BUDGET_TABLE_SUFFIXES, true );
-			$entries[] = self::entry( 'table.' . $suffix, $owner, 'plugin_table', $suffix, 'observe_domain_table_v1', $promotion_budget ? 'schema12' : ( $shipment_promise ? 'schema11' : ( $promise ? 'schema10' : ( $quote ? 'schema9' : 'schema8' ) ) ),
+			$events = in_array( $suffix, self::EVENT_TABLE_SUFFIXES, true );
+			$entries[] = self::entry( 'table.' . $suffix, $owner, 'plugin_table', $suffix, 'observe_domain_table_v1', $events ? 'schema13' : ( $promotion_budget ? 'schema12' : ( $shipment_promise ? 'schema11' : ( $promise ? 'schema10' : ( $quote ? 'schema9' : 'schema8' ) ) ) ),
 				protections: self::table_protections( $suffix ),
-				sources: [ self::table_source( $owner, $suffix ) ], proofs: $promotion_budget ? [ 'E08-01', 'E08-02', 'E08-03' ] : ( $shipment_promise ? [ 'W2P-28', 'W2P-32' ] : ( $promise ? [ 'W2P-18', 'W2P-32' ] : ( $quote ? [ 'W2Q-09', 'W2Q-39' ] : [ 'C06-01', 'C06-02', 'C06-24' ] ) ) ) );
+				sources: [ self::table_source( $owner, $suffix ) ], proofs: $events ? [ 'L8-01' ] : ( $promotion_budget ? [ 'E08-01', 'E08-02', 'E08-03' ] : ( $shipment_promise ? [ 'W2P-28', 'W2P-32' ] : ( $promise ? [ 'W2P-18', 'W2P-32' ] : ( $quote ? [ 'W2Q-09', 'W2Q-39' ] : [ 'C06-01', 'C06-02', 'C06-24' ] ) ) ) ) );
 		}
 		foreach ( self::OPTIONS as $name ) {
 			$policy = match ( $name ) {
@@ -235,12 +241,13 @@ final class DataLifecycleManifest {
 			'geography_liveness' => [ 'cetech_de_geography_pack_liveness', 'cetech-delivery-engine-geography-liveness' ],
 			'schema6_tick' => [ 'cetech_de_schema6_coverage_upgrade_tick', 'cetech-delivery-engine-schema6' ],
 			'data_lifecycle_tick' => [ self::CLEANUP_HOOK, self::CLEANUP_GROUP ],
+			'events_run' => [ 'cetech_de_events_run', 'cetech-delivery-engine-events' ],
 		] as $id => [ $hook, $group ] ) {
 			$protections = [ 'scheduler_storage_is_shared', 'no_global_drain_or_table_delete', 'only_owned_pending_dispatch_api' ];
 			if ( in_array( $id, [ 'geography_tick', 'geography_download' ], true ) ) { $protections[] = 'pack_group_suffix_is_bounded_owner_pack_id'; }
 			$entries[] = self::entry( 'queue.' . $id, 'owned_dispatch', 'action_scheduler_api', $hook, 'observe_owned_hook_group_v1', 'owned_action_arguments',
 				protections: $protections, hook: $hook, group: $group,
-				sources: [ 'src/Application/Bulk/Queue/ActionSchedulerQueue.php', 'src/Application/Geography/GeographyPackService.php', 'src/Application/Geography/Schema6CoverageUpgradeService.php' ],
+				sources: [ 'src/Application/Bulk/Queue/ActionSchedulerQueue.php', 'src/Application/Geography/GeographyPackService.php', 'src/Application/Geography/Schema6CoverageUpgradeService.php', 'src/Infrastructure/Events/EventWorkerSchedule.php' ],
 				proofs: [ 'C06-01', 'C06-21', 'C06-24' ] );
 		}
 		foreach ( [
@@ -297,12 +304,14 @@ final class DataLifecycleManifest {
 			'promise_storage' => 'src/Infrastructure/Persistence/PromiseStorageSchema.php',
 			'shipment_promise' => 'src/Infrastructure/Persistence/ShipmentPromiseSchema.php',
 			'promotion_budget' => 'src/Infrastructure/Persistence/FixedPromotionBudgetSchema.php',
+			'events' => 'src/Infrastructure/Persistence/EventOutboxSchema.php',
 			default => 'database/migrations/20260705160000_create_configuration_tables.php',
 		};
 	}
 
 	/** @return list<string> */
 	private static function table_protections( string $suffix ): array {
+		if ( in_array( $suffix, self::EVENT_TABLE_SUFFIXES, true ) ) { return [ 'preserve_all_rows_and_identities', 'preserve_event_source_keys_delivery_outcomes_and_encrypted_secrets', 'no_event_or_webhook_cleanup_grant' ]; }
 		if ( in_array( $suffix, self::PROMOTION_BUDGET_TABLE_SUFFIXES, true ) ) { return [ 'preserve_all_rows_and_identities', 'preserve_known_and_unknown_budget_formats_and_all_money_and_claim_history', 'no_promotion_budget_cleanup_release_redemption_or_rewrite_grant' ]; }
 		if ( 'shipment_promises' === $suffix ) { return [ 'preserve_all_rows_and_identities', 'preserve_original_acknowledged_promise_packet_and_separate_current_receipts', 'no_shipment_promise_cleanup_or_rewrite_grant' ]; }
 		$promise_reference = match ( $suffix ) {
@@ -343,6 +352,7 @@ final class DataLifecycleManifest {
 		if ( self::CHECKOUT_CONTROL_OPTION === $name ) { return 'emergency_control'; }
 		if ( in_array( $name, self::FEATURE_FLAG_OPTIONS, true ) ) { return 'feature_flags'; }
 		if ( in_array( $name, [ self::COORDINATOR_OPTION, self::UNINSTALL_STATUS, self::UNINSTALL_INTENT ], true ) ) { return 'data_lifecycle'; }
+		if ( 'cetech_de_event_cursors' === $name ) { return 'events'; }
 		if ( str_contains( $name, 'shipment' ) ) { return 'shipment'; }
 		if ( str_contains( $name, 'geography' ) || str_contains( $name, 'coverage' ) || str_contains( $name, 'country_identity' ) ) { return 'geography'; }
 		if ( in_array( $name, [ 'cetech_de_db_version', 'cetech_de_last_migration_status', self::CAPABILITIES_MARKER ], true ) ) { return 'bootstrap'; }
@@ -369,6 +379,7 @@ final class DataLifecycleManifest {
 			'cetech_de_country_identity_repair_revision', 'cetech_de_country_identity_repair_lock' => 'src/Application/Geography/CountryIdentityReconciler.php',
 			'cetech_de_country_identity_repair' => 'src/Bootstrap/Uninstaller.php',
 			'cetech_de_coverage_migration_report' => 'src/Application/Geography/LegacyDestinationCoverageMigrator.php',
+			'cetech_de_event_cursors' => 'src/Infrastructure/Events/OptionEventCursorStore.php',
 			'cetech_de_geography_revision' => 'src/Application/Geography/GeographyPackService.php',
 			default => 'src/Bootstrap/DataLifecycleManifest.php',
 		};
