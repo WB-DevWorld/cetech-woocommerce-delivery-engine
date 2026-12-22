@@ -381,6 +381,16 @@ Read-only checks on staging after the install, through the plugin's own classes:
 
 Not done: the browser checks from the staff kit (T2 catalog download and import preview, C2 a region without a town, the wording on the Delivery Options and Site-wide Defaults forms); no tag, no prerelease, no acceptance; training is untouched; `master` does not carry #196, #197 or #200. Rollback is the m2.5 package (same schema) and, only if data was lost, the database dump above.
 
+### Version 1.0.0-m2.8 — 2026-12-22
+
+`1.0.0-m2.7` was built on 2026-12-21 and never installed: `release-package.yml` run 50906406790 built it from `9b3ed46`, 2,144,985 bytes, SHA-256 `42ffdb737e25bcb1f615f091ab1aedb5529aa8ed64703ce89644ade7b2971dbe`. Frank is testing on staging only once before go-live, so the two fixes that followed go into the same staff test under `1.0.0-m2.8`:
+- Cash on Delivery methods other than WooCommerce's own `cod` (#237);
+- a real undo for configuration imports, with replace mode keeping every rule (#244).
+
+The base now carries version `1.0.0-m2.8` in four places: the plugin header, `CETECH_DE_VERSION`, `Stable tag`, and the two inspection-test pins. Schema stays 6, and there is no migration. #237 adds the option `cetech_de_cash_on_delivery_gateways`, and uninstall removes it. Claude Code is the editor on `fix/m2-version-m2-8`. Central-file lease: plugin bootstrap/version identity.
+
+Not built and not installed. If #256 (product CSV rows and Delivery Area rules) merges before the build, the package includes it. Nothing goes onto staging without Frank's word and a backup first.
+
 ### Version 1.0.0-m2.7 — 2026-12-21
 
 #233, approved by Frank on 2026-12-21, merged into `fix/m2-2026-10` as `32840ea`. CI was green on all ten checks, including the new MySQL 8.4 real-database job. It carries three product fixes from the December assessment:
