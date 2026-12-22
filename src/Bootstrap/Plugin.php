@@ -1716,7 +1716,9 @@ final class Plugin {
 				$container->get( SupplierRepositoryInterface::class ),
 				$container->get( OriginRepositoryInterface::class ),
 				$container->get( ScopedConfigurationRepositoryInterface::class ),
-				$container->get( SiteWideDefaultsSettings::class )
+				$container->get( SiteWideDefaultsSettings::class ),
+				$container->get( ProductDeliveryRuleRepositoryInterface::class ),
+				$container->get( CoverageGroupRepositoryInterface::class )
 			)
 		);
 
