@@ -3,6 +3,7 @@
 declare(strict_types=1);
 namespace CetechDeliveryEngine\Tests\Support\DeliveryQuote;
 use CetechDeliveryEngine\Tests\Support\DataLifecycle\DataLifecycleProofDatabase;
+use CetechDeliveryEngine\Tests\Support\RealDatabaseDialect;
 
 /** Only finite physical fixture DML; legacy DDL remains captured from production migrations. */
 final class QuoteProviderProofDatabase {
@@ -27,7 +28,7 @@ final class QuoteProviderProofDatabase {
 	}
 	/** Physical WordPress source subsets, with the real ownership/index column names. */
 	public static function install_wordpress_sources(\mysqli $database,string $prefix):void {
-		DataLifecycleProofDatabase::validate_prefix($prefix);
+		DataLifecycleProofDatabase::validate_prefix($prefix);RealDatabaseDialect::allow_wordpress_zero_dates($database);
 		$ddl=[
 			'posts'=>"ID bigint unsigned NOT NULL AUTO_INCREMENT,post_author bigint unsigned NOT NULL DEFAULT 0,post_date datetime NOT NULL DEFAULT '0000-00-00 00:00:00',post_date_gmt datetime NOT NULL DEFAULT '0000-00-00 00:00:00',post_content longtext NOT NULL,post_title text NOT NULL,post_excerpt text NOT NULL,post_status varchar(20) NOT NULL DEFAULT 'publish',comment_status varchar(20) NOT NULL DEFAULT 'open',ping_status varchar(20) NOT NULL DEFAULT 'open',post_password varchar(255) NOT NULL DEFAULT '',post_name varchar(200) NOT NULL DEFAULT '',to_ping text NOT NULL,pinged text NOT NULL,post_modified datetime NOT NULL DEFAULT '0000-00-00 00:00:00',post_modified_gmt datetime NOT NULL DEFAULT '0000-00-00 00:00:00',post_content_filtered longtext NOT NULL,post_parent bigint unsigned NOT NULL DEFAULT 0,guid varchar(255) NOT NULL DEFAULT '',menu_order int NOT NULL DEFAULT 0,post_type varchar(20) NOT NULL DEFAULT 'post',post_mime_type varchar(100) NOT NULL DEFAULT '',comment_count bigint NOT NULL DEFAULT 0,PRIMARY KEY(ID),KEY post_parent(post_parent),KEY type_status_date(post_type,post_status,post_date,ID)",
 			'postmeta'=>"meta_id bigint unsigned NOT NULL AUTO_INCREMENT,post_id bigint unsigned NOT NULL DEFAULT 0,meta_key varchar(255) DEFAULT NULL,meta_value longtext DEFAULT NULL,PRIMARY KEY(meta_id),KEY post_id(post_id),KEY meta_key(meta_key(191))",

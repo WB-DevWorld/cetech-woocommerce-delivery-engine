@@ -22,6 +22,7 @@ use CetechDeliveryEngine\Tests\Support\DeliveryQuote\QuoteProviderProofTransport
 use CetechDeliveryEngine\Tests\Support\Operation\{OperationProofBarrier, OperationProofProcess};
 use CetechDeliveryEngine\Infrastructure\WordPress\{OperationConnection, OperationConnectionMysqliTransport};
 use CetechDeliveryEngine\Tests\Support\ServicePromise\PromisePersistenceFixtures as F;
+use CetechDeliveryEngine\Tests\Support\RealDatabaseDialect;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -152,7 +153,7 @@ final class PromiseHandoffSourcesRealDatabaseTest extends TestCase {
 			// MariaDB 11.4 trx0i_s.cc refreshes this cache only after 100 ms without a read;
 			// every read resets that idle timer, so 10 ms polling can preserve a pre-wait snapshot.
 			// https://github.com/MariaDB/server/blob/mariadb-11.4.13/storage/innobase/trx/trx0i_s.cc
-			do { $blocked = (int) DB::scalar( $this->database, "SELECT COUNT(*) FROM information_schema.INNODB_LOCK_WAITS waits JOIN information_schema.INNODB_TRX blocker ON blocker.trx_id=waits.blocking_trx_id WHERE blocker.trx_mysql_thread_id={$owner}" ) > 0; if ( $blocked ) { break; } usleep( 150000 ); } while ( hrtime( true ) < $end );
+			do { $blocked = (int) DB::scalar( $this->database, RealDatabaseDialect::lock_wait_sql( $this->database, $owner ) ) > 0; if ( $blocked ) { break; } usleep( 150000 ); } while ( hrtime( true ) < $end );
 			self::assertTrue( $blocked, 'Actual source mutation did not wait on the original fence owner.' ); self::assertTrue( $session->rollback() ); self::assertTrue( $session->retire() ); $result = $worker->finish(); self::assertSame( 'accepted', $result['state'] ); self::assertTrue( $result['all_retired'] ); self::assertFalse( $this->verify( $context ) );
 		} finally { if ( $session->in_transaction() ) { $session->rollback(); } $session->retire(); unset( $worker ); OperationProofBarrier::cleanup( $directory ); }
 	}

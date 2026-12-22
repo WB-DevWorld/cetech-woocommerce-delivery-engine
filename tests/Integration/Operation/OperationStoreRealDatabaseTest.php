@@ -113,7 +113,7 @@ final class OperationStoreRealDatabaseTest extends TestCase {
 	public static function unsupported_literal_modes(): array { return [ [ 'ANSI_QUOTES' ], [ 'ANSI' ], [ 'NO_BACKSLASH_ESCAPES' ], [ 'ANSI_QUOTES,NO_BACKSLASH_ESCAPES' ] ]; }
 	public function test_actual_quoted_function_cannot_run_its_native_effect_through_owned_select(): void {
 		$name = $this->prefix . 'effect'; $table = $this->prefix . 'operation_fixture_counter'; $native = null; $connection = null;
-		OperationProofDatabase::execute( $this->database, "CREATE FUNCTION `{$name}`(requested_value INT) RETURNS INT MODIFIES SQL DATA BEGIN UPDATE `{$table}` SET value=requested_value WHERE id=1; RETURN requested_value; END" );
+		OperationProofDatabase::execute( $this->database, "CREATE FUNCTION `{$name}`(requested_value INT) RETURNS INT DETERMINISTIC MODIFIES SQL DATA BEGIN UPDATE `{$table}` SET value=requested_value WHERE id=1; RETURN requested_value; END" );
 		try {
 			$native = OperationConnectionMysqliTransport::connect( (string) getenv( 'CETECH_DE_REAL_DB_HOST' ), (string) getenv( 'CETECH_DE_REAL_DB_USER' ), (string) getenv( 'CETECH_DE_REAL_DB_PASSWORD' ), (string) getenv( 'CETECH_DE_REAL_DB_NAME' ), (int) ( getenv( 'CETECH_DE_REAL_DB_PORT' ) ?: 3306 ) ); self::assertTrue( $native->execute( "SET SESSION sql_mode=''" )->acknowledged ); $transport = new OperationProofTransport( $native ); $connection = new OperationConnection( 1, $this->prefix, $transport ); self::assertTrue( $connection->begin() );
 			foreach ( [ "SELECT `{$name}`(7)", "SHOW TABLES WHERE {$name}(7)", "SHOW TABLES WHERE `{$name}`(7)" ] as $sql ) { $before = $transport->calls; self::assertFalse( $connection->get_row( $sql ) ); self::assertSame( $before, $transport->calls ); }
