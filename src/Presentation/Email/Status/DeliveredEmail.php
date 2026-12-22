@@ -24,7 +24,7 @@ final class DeliveredEmail extends ShipmentStatusEmail {
 		return __( 'Your items were delivered', 'cetech-woocommerce-delivery-engine' );
 	}
 
-	protected function message(): string {
+	protected function default_message(): string {
 		return __( 'We’ve recorded the items below as delivered. If you didn’t receive them, or something is wrong, reply to this email and we’ll look into it.', 'cetech-woocommerce-delivery-engine' );
 	}
 }

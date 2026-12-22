@@ -24,7 +24,7 @@ final class ReadyForCollectionEmail extends ShipmentStatusEmail {
 		return __( 'Your items are ready for collection', 'cetech-woocommerce-delivery-engine' );
 	}
 
-	protected function message(): string {
-		return __( 'Your items are set aside and ready for you to collect. Please bring your order number.', 'cetech-woocommerce-delivery-engine' );
+	protected function default_message(): string {
+		return __( 'Your items are set aside and ready for you to collect. Please bring your order number and the name on the order. We’ll keep your items for 7 days. If you need longer, or someone else will collect them, please tell us.', 'cetech-woocommerce-delivery-engine' );
 	}
 }

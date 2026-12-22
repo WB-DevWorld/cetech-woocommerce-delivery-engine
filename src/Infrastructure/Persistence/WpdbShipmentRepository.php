@@ -190,6 +190,14 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 
 			$where .= ' AND `status` = %s';
 			$args[] = $status->value;
+
+			if ( isset( $criteria['in_status_since_before'] ) ) {
+				$events = TableNames::for( ShipmentSchema::EVENTS_SUFFIX );
+				$where .= " AND NOT EXISTS ( SELECT 1 FROM `{$events}` WHERE `{$events}`.`shipment_id` = `{$table}`.`id` AND `{$events}`.`event_type` = %s AND `{$events}`.`to_status` = %s AND `{$events}`.`event_at` >= %s )";
+				$args[] = ShipmentEventType::StatusChanged->value;
+				$args[] = $status->value;
+				$args[] = (string) $criteria['in_status_since_before'];
+			}
 		}
 
 		if ( isset( $criteria['order_id'] ) ) {

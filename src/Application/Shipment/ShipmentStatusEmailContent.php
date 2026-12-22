@@ -125,6 +125,7 @@ final class ShipmentStatusEmailContent {
 
 		return [
 			[ __( 'Collect from', 'cetech-woocommerce-delivery-engine' ), implode( ', ', $place ) ],
+			[ __( 'We’ll keep them until', 'cetech-woocommerce-delivery-engine' ), CollectionHold::last_day( $this->shipments->findEvents( $shipment->id ) ) ],
 			[ __( 'Instructions', 'cetech-woocommerce-delivery-engine' ), (string) $line?->pickup_instructions ],
 			[ __( 'Amount to pay at collection', 'cetech-woocommerce-delivery-engine' ), $this->amount_to_pay( $order, $items ) ],
 		];

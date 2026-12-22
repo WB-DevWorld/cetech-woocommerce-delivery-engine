@@ -24,7 +24,7 @@ final class DispatchedEmail extends ShipmentStatusEmail {
 		return __( 'Your order has been dispatched', 'cetech-woocommerce-delivery-engine' );
 	}
 
-	protected function message(): string {
+	protected function default_message(): string {
 		return __( 'The items below have been dispatched. They have not been delivered yet.', 'cetech-woocommerce-delivery-engine' );
 	}
 }

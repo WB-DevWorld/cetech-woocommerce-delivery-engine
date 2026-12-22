@@ -725,8 +725,15 @@ final class FakeWpdb {
 			throw new \RuntimeException( 'Unsupported SQL: ' . $sql );
 		}
 
-		$where_sql = (string) $matches[3];
-		$or_any    = [];
+		$where_sql  = (string) $matches[3];
+		$or_any     = [];
+		$not_exists = null;
+
+		// The one correlated subquery the repository uses: shipments without a recent status event.
+		if ( preg_match( "/ AND NOT EXISTS \( SELECT 1 FROM `(\w+)` WHERE `\\1`\.`shipment_id` = `\w+`\.`id` AND `\\1`\.`event_type` = '(\w+)' AND `\\1`\.`to_status` = '(\w+)' AND `\\1`\.`event_at` >= '([^']+)' \)/", $where_sql, $missing ) ) {
+			$where_sql  = str_replace( $missing[0], '', $where_sql );
+			$not_exists = array_slice( $missing, 1 );
+		}
 
 		if ( preg_match( '/AND\s+\((.*)\)\s*$/is', $where_sql, $or_match ) ) {
 			$or_sql    = (string) $or_match[1];
@@ -883,6 +890,7 @@ final class FakeWpdb {
 			'like'      => $like,
 			'eq_column' => $eq_column,
 			'order'     => $order,
+			'not_exists' => $not_exists,
 			'limit'   => isset( $matches[5] ) && '' !== $matches[5] ? (int) $matches[5] : null,
 			'offset'  => isset( $matches[6] ) && '' !== $matches[6] ? (int) $matches[6] : 0,
 		];
@@ -1563,6 +1571,16 @@ final class FakeWpdb {
 			foreach ( $parsed['eq_column'] ?? [] as $left => $right ) {
 				if ( (string) ( $row[ $left ] ?? '' ) !== (string) ( $row[ $right ] ?? '' ) ) {
 					continue 2;
+				}
+			}
+
+			if ( isset( $parsed['not_exists'] ) ) {
+				[ $events, $type, $to, $since ] = $parsed['not_exists'];
+
+				foreach ( $this->tables[ $events ] ?? [] as $event ) {
+					if ( (int) $event['shipment_id'] === (int) $row['id'] && $event['event_type'] === $type && $event['to_status'] === $to && $event['event_at'] >= $since ) {
+						continue 2;
+					}
 				}
 			}
 

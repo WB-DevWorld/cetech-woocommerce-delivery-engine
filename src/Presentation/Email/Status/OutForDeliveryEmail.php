@@ -24,7 +24,7 @@ final class OutForDeliveryEmail extends ShipmentStatusEmail {
 		return __( 'Your order is out for delivery', 'cetech-woocommerce-delivery-engine' );
 	}
 
-	protected function message(): string {
+	protected function default_message(): string {
 		return __( 'Your items are with the rider and on the way to you. Please keep your phone close in case the rider needs directions.', 'cetech-woocommerce-delivery-engine' );
 	}
 }

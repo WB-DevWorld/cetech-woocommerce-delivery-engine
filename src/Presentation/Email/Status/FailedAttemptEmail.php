@@ -24,7 +24,7 @@ final class FailedAttemptEmail extends ShipmentStatusEmail {
 		return __( 'We couldn’t deliver your order this time', 'cetech-woocommerce-delivery-engine' );
 	}
 
-	protected function message(): string {
+	protected function default_message(): string {
 		return __( 'We tried to deliver the items below but couldn’t complete the delivery. Please reply to this email with the best phone number and time to reach you, so we can arrange another attempt.', 'cetech-woocommerce-delivery-engine' );
 	}
 }
