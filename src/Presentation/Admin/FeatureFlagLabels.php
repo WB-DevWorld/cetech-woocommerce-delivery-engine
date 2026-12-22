@@ -126,6 +126,10 @@ final class FeatureFlagLabels {
 				'label'       => 'Record store pickups',
 				'description' => 'Lets staff mark store pickups as ready for collection and collected. Needs shipment records. Orders made while this is off get no pickup record automatically.',
 			],
+			'enable_shipment_status_emails' => [
+				'label'       => 'Shipment status emails',
+				'description' => 'Emails the customer when staff record that an order is dispatched, out for delivery, delivered, not delivered, delayed or ready for collection. Needs shipment records. Each email can be switched off or reworded in WooCommerce → Settings → Emails.',
+			],
 			'demo_data_on_activation' => [
 				'label'       => 'Demo data on activation',
 				'description' => 'Not used. This release does not seed demo Delivery Areas, Delivery Options, or Delivery Charges.',

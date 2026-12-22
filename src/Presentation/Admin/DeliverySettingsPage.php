@@ -52,6 +52,8 @@ final class DeliverySettingsPage {
 		'enable_order_delivery_snapshot_persistence',
 		'enable_shipment_records',
 		'enable_tracking_links',
+		'enable_pickup_collection',
+		'enable_shipment_status_emails',
 	];
 
 	public function __construct(
@@ -726,6 +728,16 @@ final class DeliverySettingsPage {
 				'flag'        => 'enable_tracking_links',
 				'label'       => __( 'Enable customer tracking links', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Allows customers to use Track shipment when a shipment has a valid tracking URL. This does not contact carriers or update tracking automatically.', 'cetech-woocommerce-delivery-engine' ),
+			],
+			[
+				'flag'        => 'enable_pickup_collection',
+				'label'       => __( 'Record store pickups', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Lets staff mark store pickups as ready for collection and collected. Needs shipment records.', 'cetech-woocommerce-delivery-engine' ),
+			],
+			[
+				'flag'        => 'enable_shipment_status_emails',
+				'label'       => __( 'Email customers about shipment status', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Sends an email when staff record that an order is dispatched, out for delivery, delivered, not delivered, delayed or ready for collection. Needs shipment records. Change the wording in WooCommerce → Settings → Emails.', 'cetech-woocommerce-delivery-engine' ),
 			],
 		];
 	}
