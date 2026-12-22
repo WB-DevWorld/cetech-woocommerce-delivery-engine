@@ -144,14 +144,14 @@ final class WpdbBulkJobRepository extends AbstractWpdbRepository implements Bulk
 		return AbstractWpdbRepository::run_shared_unit( $work );
 	}
 
-	public function insert_items( array $items ): array {
+	public function insert_items( array $items, bool $one_per_target = true ): array {
 		$this->throw_if_transaction_unresolved();
 		$saved = [];
 		foreach ( $items as $item ) {
 			if ( ! $item instanceof BulkJobItem ) {
 				continue;
 			}
-			$existing = $item->target_id > 0
+			$existing = $one_per_target && $item->target_id > 0
 				? $this->find_item_by_target( $item->job_id, $item->target_type, $item->target_id )
 				: $this->find_item( $item->job_id, $item->target_type, $item->target_id, $item->external_key );
 			if ( null !== $existing ) {

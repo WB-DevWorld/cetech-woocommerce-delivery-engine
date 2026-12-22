@@ -656,6 +656,10 @@ final class BulkToolsPage {
 		}
 		AdminPageLayout::render_summary_stats( $stats );
 
+		if ( 'csv_unreadable' === $job->error_code ) {
+			echo '<div class="notice notice-error inline"><p>' . esc_html( (string) $job->error_summary ) . '</p></div>';
+		}
+
 		$definition = $this->display_target_definition( $job );
 		if ( $definition instanceof CatalogTargetDefinition ) {
 			echo '<p class="cetech-de-bulk-variation-note">' . esc_html( BulkJobAdminCopy::variation_policy_notice( $definition->variation_policy, $phase ) ) . '</p>';
