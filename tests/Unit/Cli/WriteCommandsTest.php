@@ -373,7 +373,7 @@ final class WriteCommandsTest extends RestTestCase {
 		$this->bind( BulkJobEngine::class, $engine );
 		$this->bind( ConfigurationImporter::class, new class( $outcome ) {
 			public function __construct( private string $outcome ) {}
-			public function flatten( ConfigurationPackage $package ): array { return [ [ 'section' => 'delivery_options', 'code' => 'x', 'row' => [] ] ]; }
+			public function flatten( ConfigurationPackage $package ): array { return [ [ 'section' => 'delivery_options', 'code' => 'x', 'row' => [], 'fault' => null ] ]; }
 			public function apply_item(): array { return [ 'outcome' => $this->outcome ]; }
 		} );
 
