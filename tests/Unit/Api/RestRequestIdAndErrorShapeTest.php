@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Tests\Unit\Api;
 
 use CetechDeliveryEngine\Application\Api\ApiRequestError;
+use CetechDeliveryEngine\Application\Api\ApiWriteRefusal;
 use CetechDeliveryEngine\Presentation\Rest\RequestIds;
 use CetechDeliveryEngine\Presentation\Rest\RestErrors;
 use CetechDeliveryEngine\Presentation\Rest\RestResponseDecorator;
@@ -114,9 +115,12 @@ final class RestRequestIdAndErrorShapeTest extends RestTestCase {
 	}
 
 	public function test_every_own_error_is_structured_and_translatable(): void {
-		$errors = [ RestErrors::unauthenticated(), RestErrors::forbidden(), RestErrors::order_not_found(), RestErrors::shipment_not_found(), RestErrors::rate_limited( 1 ), RestErrors::unavailable() ];
+		$errors = [ RestErrors::unauthenticated(), RestErrors::forbidden(), RestErrors::order_not_found(), RestErrors::shipment_not_found(), RestErrors::rate_limited( 1 ), RestErrors::unavailable(), RestErrors::write_failed() ];
 		foreach ( ApiRequestError::CODES as $code ) {
 			$errors[] = RestErrors::invalid( new ApiRequestError( $code ) );
+		}
+		foreach ( ApiWriteRefusal::CODES as $code ) {
+			$errors[] = RestErrors::refused( new ApiWriteRefusal( $code ) );
 		}
 		$codes = [];
 		foreach ( $errors as $error ) {

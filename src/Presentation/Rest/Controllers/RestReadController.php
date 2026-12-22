@@ -12,9 +12,9 @@ use CetechDeliveryEngine\Presentation\Rest\RestErrors;
 use CetechDeliveryEngine\Presentation\Rest\RestSchemas;
 
 /**
- * Base of the read-only `cetech-de/v1` controllers. A controller only translates HTTP to and from
+ * Base of the `cetech-de/v1` controllers. A controller only translates HTTP to and from
  * an application read model (DE-API-002): it parses parameters, calls the read model, and shapes
- * the response. Every route is GET with a permission callback and a schema.
+ * the response. Every route has a permission callback and a schema.
  */
 abstract class RestReadController {
 
@@ -65,17 +65,26 @@ abstract class RestReadController {
 	 * @param array<string, mixed> $args
 	 */
 	protected function register_get( string $route, callable $callback, callable $permission, array $args = [] ): void {
+		$this->register( RestApi::READABLE, $route, $callback, $permission, [ $this, 'get_public_item_schema' ], $args );
+	}
+
+	/**
+	 * The only place in the plugin that registers a REST route.
+	 *
+	 * @param array<string, mixed> $args
+	 */
+	protected function register( string $method, string $route, callable $callback, callable $permission, callable $schema, array $args ): void {
 		register_rest_route(
 			RestApi::NAMESPACE,
 			$route,
 			[
 				[
-					'methods'             => RestApi::READABLE,
+					'methods'             => $method,
 					'callback'            => $callback,
 					'permission_callback' => $permission,
 					'args'                => $args,
 				],
-				'schema' => [ $this, 'get_public_item_schema' ],
+				'schema' => $schema,
 			]
 		);
 	}

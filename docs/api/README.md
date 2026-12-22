@@ -4,7 +4,7 @@ The contract is `cetech-de-v1.openapi.json` (OpenAPI 3.1) in this folder. A unit
 
 Events and webhooks are described in [EVENTS.md](EVENTS.md).
 
-The API is read-only and exists only while the Delivery Engine REST API switch (`enable_rest_api`) is on. The switch ships off. Stability is **experimental** until the product owner classifies it (DE-API-011).
+The API reads delivery records and makes two shipment changes. It exists only while the Delivery Engine REST API switch (`enable_rest_api`) is on. The switch ships off. Stability is **experimental** until the product owner classifies it (DE-API-011).
 
 ## Routes
 
@@ -13,9 +13,29 @@ The API is read-only and exists only while the Delivery Engine REST API switch (
 | `GET /wp-json/cetech-de/v1/orders/{id}/delivery` | Staff: `read_private_shop_orders`, `edit_shop_orders` or `manage_shipments` |
 | `GET /wp-json/cetech-de/v1/shipments` | Staff |
 | `GET /wp-json/cetech-de/v1/shipments/{id}` | Staff |
+| `POST /wp-json/cetech-de/v1/shipments/{id}/status` | Staff with `update_shipment_status` |
+| `POST /wp-json/cetech-de/v1/orders/{id}/shipments` | Staff with `manage_shipments` |
 | `GET /wp-json/cetech-de/v1/delivery-options` | Public, rate-limited |
 
 The same order delivery block is also added to WooCommerce's own order response (`/wp-json/wc/v3/orders`) as `cetech_delivery`, so a reader with an existing WooCommerce REST key needs no new route.
+
+## Writes
+
+- **Send an `Idempotency-Key` with every write.** Use one new key for each intended change (8 to 128 letters, digits or `. _ : -`), and repeat the request with the same key until it is answered.
+  - A repeat of an accepted request gets the first answer again, with `Idempotency-Replayed: true`. Nothing runs twice.
+  - The stored answer shows the shipment as it was then. Read the shipment for its state now.
+  - Answers are kept for 7 days, per user. Only a hash of the key is stored.
+  - The same key with a different request is refused with 422.
+  - A refused request changes nothing and does not use up its key.
+  - After a timeout, a 500 `cetech_de_rest_write_failed` or a 409 `cetech_de_rest_request_in_progress`, repeat with the same key.
+- **Changing a status** follows the same rules as the shipment screen in WordPress and is recorded in the shipment history under the calling user.
+  - Send `expected_status` to be refused with 409 when somebody else changed the shipment first. The answer names the `current_status`.
+  - `delayed`, `cancelled` and leaving `delayed` need a `reason`. Moving a status backwards stays with staff in WordPress.
+- **Creating shipments** is for pay-on-delivery orders only. Prepaid orders get theirs when payment completes.
+  - One shipment is created per delivery group, from the delivery record frozen on the order. Existing shipments are returned, never duplicated.
+  - An order with a Service Promise is refused with `cetech_de_rest_staff_creation_required`: staff create its shipments in WordPress.
+- **What a write never does:** it does not change the WooCommerce order's status, payment, prices or totals.
+- **Give the integration its own user** with only the capabilities it needs, and a WooCommerce key with read/write permission.
 
 ## Points to design for
 
