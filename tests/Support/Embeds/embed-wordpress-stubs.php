@@ -99,3 +99,28 @@ if ( ! class_exists( 'WC_Structured_Data', false ) ) {
 		}
 	}
 }
+
+if ( ! function_exists( 'get_user_by' ) ) {
+	function get_user_by( string $field, string $value ): object|false {
+		$id = 'email' === $field ? ( $GLOBALS['cetech_de_test_users_by_email'][ $value ] ?? 0 ) : 0;
+
+		return $id > 0 ? (object) [ 'ID' => $id ] : false;
+	}
+}
+
+if ( ! function_exists( 'metadata_exists' ) ) {
+	function metadata_exists( string $type, int $object_id, string $key ): bool {
+		return 'user' === $type && isset( $GLOBALS['cetech_de_test_user_meta'][ $object_id ][ $key ] );
+	}
+}
+
+if ( ! function_exists( 'delete_user_meta' ) ) {
+	function delete_user_meta( int $user_id, string $key ): bool {
+		if ( ! empty( $GLOBALS['cetech_de_test_user_meta_delete_fails'] ) || ! isset( $GLOBALS['cetech_de_test_user_meta'][ $user_id ][ $key ] ) ) {
+			return false;
+		}
+		unset( $GLOBALS['cetech_de_test_user_meta'][ $user_id ][ $key ] );
+
+		return true;
+	}
+}
