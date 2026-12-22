@@ -471,7 +471,7 @@ final class ShipmentsPage {
 		$this->render_items( $detail );
 		AdminPageLayout::close_section();
 
-		AdminPageLayout::open_section( __( 'Tracking', 'cetech-woocommerce-delivery-engine' ) );
+		AdminPageLayout::open_section( $shipment->isPickup() ? __( 'Customer note', 'cetech-woocommerce-delivery-engine' ) : __( 'Tracking', 'cetech-woocommerce-delivery-engine' ) );
 		if ( $this->can_edit_tracking() ) {
 			$this->render_tracking_form( $shipment );
 		} else {
@@ -718,7 +718,7 @@ final class ShipmentsPage {
 			$rows[] = [ __( 'Original estimate', 'cetech-woocommerce-delivery-engine' ), esc_html( (string) $shipment->eta_original ) ];
 			$rows[] = [ __( 'Current estimate', 'cetech-woocommerce-delivery-engine' ), esc_html( (string) $shipment->eta_current ) ];
 		} else {
-			$rows[] = [ __( 'Estimated delivery', 'cetech-woocommerce-delivery-engine' ), esc_html( ShipmentPresentation::list_eta_label( $shipment ) ) ];
+			$rows[] = [ $shipment->isPickup() ? __( 'Estimated time to prepare', 'cetech-woocommerce-delivery-engine' ) : __( 'Estimated delivery', 'cetech-woocommerce-delivery-engine' ), esc_html( ShipmentPresentation::list_eta_label( $shipment ) ) ];
 		}
 
 		$rows[] = [ __( 'Customer delivery charge', 'cetech-woocommerce-delivery-engine' ), ShipmentPresentation::customer_delivery_charge( $shipment ) ];
@@ -980,7 +980,7 @@ final class ShipmentsPage {
 		echo $this->status_html( $shipment );
 		echo '</p>';
 
-		$targets = ShipmentStatusTransitionPolicy::normal_targets( $shipment->status );
+		$targets = ShipmentStatusTransitionPolicy::normal_targets( $shipment->status, $shipment->fulfilment_choice );
 
 		if ( [] !== $targets ) {
 			echo '<h3>' . esc_html__( 'Available actions', 'cetech-woocommerce-delivery-engine' ) . '</h3>';
@@ -1062,7 +1062,7 @@ final class ShipmentsPage {
 	}
 
 	private function render_eta_form( Shipment $shipment ): void {
-		AdminPageLayout::open_section( __( 'Estimated delivery', 'cetech-woocommerce-delivery-engine' ) );
+		AdminPageLayout::open_section( $shipment->isPickup() ? __( 'Estimated time to prepare', 'cetech-woocommerce-delivery-engine' ) : __( 'Estimated delivery', 'cetech-woocommerce-delivery-engine' ) );
 		if ( ! PromiseShipmentLegacyEtaGuard::allows_text_edit( $shipment ) ) {
 			echo '<p>' . esc_html__( 'Read the original recorded delivery estimate and update its separate current estimate in the protected Service Promises editor.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 			echo '<p><a class="button" href="' . esc_url( add_query_arg( [ 'page' => PromiseConfigurationPage::SLUG, 'shipment_id' => (string) $shipment->id ], admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Open protected shipment estimate editor', 'cetech-woocommerce-delivery-engine' ) . '</a></p>';
@@ -1168,6 +1168,28 @@ final class ShipmentsPage {
 		echo '<input type="hidden" name="shipment_id" value="' . esc_attr( (string) $shipment->id ) . '" />';
 		echo '<input type="hidden" name="cetech_de_action" value="' . esc_attr( self::ACTION_SAVE_TRACKING ) . '" />';
 		AdminFormHelper::nonce_field( self::ACTION_SAVE_TRACKING );
+
+		if ( $shipment->isPickup() ) {
+			AdminPageLayout::open_form_panel(
+				__( 'Note for the customer', 'cetech-woocommerce-delivery-engine' ),
+				__( 'Saving the note does not change the status.', 'cetech-woocommerce-delivery-engine' )
+			);
+			AdminFormHelper::textarea_field(
+				'public_note',
+				__( 'Public pickup note', 'cetech-woocommerce-delivery-engine' ),
+				(string) $shipment->public_note,
+				4,
+				__( 'Visible to the customer.', 'cetech-woocommerce-delivery-engine' )
+			);
+			AdminPageLayout::close_form_panel();
+
+			echo '<p class="submit">';
+			echo '<button type="submit" class="button button-primary">' . esc_html__( 'Save note', 'cetech-woocommerce-delivery-engine' ) . '</button>';
+			echo '</p>';
+			echo '</form>';
+
+			return;
+		}
 
 		AdminPageLayout::open_form_panel(
 			__( 'Tracking details', 'cetech-woocommerce-delivery-engine' ),

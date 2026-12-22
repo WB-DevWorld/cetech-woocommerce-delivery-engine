@@ -49,12 +49,12 @@ final class HistoricalShipmentPlanner {
 		$plans          = [];
 
 		foreach ( $groups as $group_id => $group ) {
-			if ( $group['is_pickup'] ) {
+			if ( $group['is_pickup'] && ! $context->record_pickups ) {
 				++$pickup_skipped;
 				continue;
 			}
 
-			$plan = $this->plan_delivery_group( $context, $group_id, $group );
+			$plan = $this->plan_group( $context, $group_id, $group );
 
 			if ( $plan instanceof ShipmentPlanResult ) {
 				return $plan;
@@ -121,7 +121,7 @@ final class HistoricalShipmentPlanner {
 	/**
 	 * @param array{group_id: string, is_pickup: bool, display_index: int, package_amount: ?string, fulfilment_choice: string} $group
 	 */
-	private function plan_delivery_group(
+	private function plan_group(
 		HistoricalOrderShipmentContext $context,
 		string $group_id,
 		array $group
@@ -136,7 +136,9 @@ final class HistoricalShipmentPlanner {
 		$choice       = $parsed['choice'];
 		$offer_id     = DeliveryGroupIdentity::offerIdFromSegment( $parsed['offer_segment'] );
 
-		if ( FulfilmentChoice::Delivery->value !== $choice ) {
+		$is_pickup    = $group['is_pickup'];
+
+		if ( ( $is_pickup ? FulfilmentChoice::StorePickup : FulfilmentChoice::Delivery )->value !== $choice ) {
 			return ShipmentPlanResult::failure( ShipmentCreationErrorCode::MalformedGroupSnapshot );
 		}
 
@@ -187,8 +189,10 @@ final class HistoricalShipmentPlanner {
 				$zone_id = $snapshot->destination_zone_id;
 			}
 
-			if ( null !== $snapshot->delivery_offer_public_label ) {
-				$labels[ $snapshot->delivery_offer_public_label ] = true;
+			$public_label = $is_pickup ? $snapshot->pickup_location_label : $snapshot->delivery_offer_public_label;
+
+			if ( null !== $public_label && '' !== $public_label ) {
+				$labels[ $public_label ] = true;
 			}
 
 			if ( null !== $snapshot->estimate_text ) {
@@ -217,13 +221,14 @@ final class HistoricalShipmentPlanner {
 			return ShipmentPlanResult::failure( ShipmentCreationErrorCode::MissingOrderItem );
 		}
 
-		if ( count( $labels ) > 1 || count( $etas ) > 1 ) {
+		// Two products collected at one place may have different readiness times. A delivery group may not.
+		if ( count( $labels ) > 1 || ( ! $is_pickup && count( $etas ) > 1 ) ) {
 			return ShipmentPlanResult::failure( ShipmentCreationErrorCode::MalformedGroupSnapshot );
 		}
 
 		$label     = [] !== $labels ? (string) array_key_first( $labels ) : null;
-		$eta       = [] !== $etas ? (string) array_key_first( $etas ) : null;
-		if ( null !== $this->frozen ) {
+		$eta       = 1 === count( $etas ) ? (string) array_key_first( $etas ) : null;
+		if ( ! $is_pickup && null !== $this->frozen ) {
 			$eta = $this->frozen->original_text( $context->order_id, $group_id, $eta );
 		}
 		$rate_id   = 1 === count( $rate_ids ) ? (int) array_key_first( $rate_ids ) : null;
@@ -231,12 +236,16 @@ final class HistoricalShipmentPlanner {
 
 		$amount = $this->resolve_paid_amount( $context, $group_id, $group['package_amount'] );
 
+		if ( null === $amount && $is_pickup && null === $this->normalize_amount( $group['package_amount'] ) ) {
+			$amount = '0.0000'; // No pickup charge was saved on the order.
+		}
+
 		if ( null === $amount ) {
 			return ShipmentPlanResult::failure( ShipmentCreationErrorCode::ShippingAmountMismatch );
 		}
 
 		$display = max( 1, $group['display_index'] );
-		$number  = sprintf( '%s-D%d', $context->order_number !== '' ? $context->order_number : (string) $context->order_id, $display );
+		$number  = sprintf( $is_pickup ? '%s-P%d' : '%s-D%d', $context->order_number !== '' ? $context->order_number : (string) $context->order_id, $display );
 
 		return new ShipmentPlan(
 			$context->order_id,

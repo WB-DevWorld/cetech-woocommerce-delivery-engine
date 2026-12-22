@@ -47,7 +47,8 @@ final class ShipmentPublicView {
 			'fulfilment_choice' => self::choice( $shipment->fulfilment_choice ),
 			'status'            => $shipment->status->value,
 			'status_label'      => $shipment->status->label(),
-			'delivery_option'   => self::text( $shipment->delivery_offer_public_label ),
+			// A pickup stores its location name in this column. The order delivery block carries it.
+			'delivery_option'   => $shipment->isPickup() ? null : self::text( $shipment->delivery_offer_public_label ),
 			'carrier'           => self::text( $shipment->tracking_carrier_display ),
 			'tracking_number'   => self::text( $shipment->tracking_number ),
 			'tracking_url'      => self::tracking_url( $shipment->tracking_url ),

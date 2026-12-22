@@ -13,10 +13,10 @@ use WC_Order;
 /**
  * Bounded operational shipment issues for Needs Attention.
  *
- * Delayed shipments are listed from the status index. Cancel/refund review uses
+ * Delayed, failed-attempt and returned shipments are listed from the status index. Cancel/refund review uses
  * the compact operations-issue option. No all-order or all-shipment scans.
  * COR-033: list() returns one bounded page; total() is the real number of open
- * issues (index entries on live, non-cancelled shipments plus delayed shipments,
+ * issues (index entries on live, non-cancelled shipments plus delayed, failed and returned shipments,
  * counted once), so the badge and the page disclose how much a page omits.
  */
 final class ShipmentOperationsIssueQuery {
@@ -54,16 +54,12 @@ final class ShipmentOperationsIssueQuery {
 			$by_id[ $shipment_id ] = $this->item( $open['shipment'], $open['codes'] );
 		}
 
-		$delayed = $this->shipments->list(
-			[ 'status' => ShipmentStatus::Delayed->value ],
-			1,
-			$limit
-		);
-
-		foreach ( $delayed->items as $shipment ) {
-			$existing = $by_id[ $shipment->id ]['codes'] ?? [];
-			$codes    = array_values( array_unique( array_merge( $existing, [ 'delayed' ] ) ) );
-			$by_id[ $shipment->id ] = $this->item( $shipment, $codes );
+		foreach ( ShipmentStatusTransitionPolicy::attention_statuses() as $status ) {
+			foreach ( $this->shipments->list( [ 'status' => $status->value ], 1, $limit )->items as $shipment ) {
+				$existing = $by_id[ $shipment->id ]['codes'] ?? [];
+				$codes    = array_values( array_unique( array_merge( $existing, [ $status->value ] ) ) );
+				$by_id[ $shipment->id ] = $this->item( $shipment, $codes );
+			}
 		}
 
 		return array_values( array_slice( $by_id, 0, $limit ) );
@@ -78,16 +74,20 @@ final class ShipmentOperationsIssueQuery {
 		}
 
 		$indexed = $this->indexed_open_issues( null );
-		$delayed = $this->shipments->list( [ 'status' => ShipmentStatus::Delayed->value ], 1, 1 )->total;
+		$listed  = 0;
 		$overlap = 0;
 
+		foreach ( ShipmentStatusTransitionPolicy::attention_statuses() as $status ) {
+			$listed += $this->shipments->list( [ 'status' => $status->value ], 1, 1 )->total;
+		}
+
 		foreach ( $indexed as $open ) {
-			if ( ShipmentStatus::Delayed === $open['shipment']->status ) {
+			if ( in_array( $open['shipment']->status, ShipmentStatusTransitionPolicy::attention_statuses(), true ) ) {
 				++$overlap;
 			}
 		}
 
-		return count( $indexed ) + $delayed - $overlap;
+		return count( $indexed ) + $listed - $overlap;
 	}
 
 	public function count(): int {
@@ -201,6 +201,8 @@ final class ShipmentOperationsIssueQuery {
 	private function reason_label( string $code ): string {
 		return match ( $code ) {
 			'delayed' => __( 'This shipment is delayed or has an operational issue.', 'cetech-woocommerce-delivery-engine' ),
+			ShipmentStatus::FailedAttempt->value => __( 'A delivery attempt failed. Arrange another attempt or bring the goods back to the store.', 'cetech-woocommerce-delivery-engine' ),
+			ShipmentStatus::ReturnedToStore->value => __( 'The goods came back to the store. Send them again or cancel the shipment.', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentOperationsIssueStore::CODE_ORDER_CANCELLED_AFTER_PROGRESS => __( 'The WooCommerce order is cancelled, but this shipment has already progressed.', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentOperationsIssueStore::CODE_REFUND_REQUIRES_REVIEW => __( 'A refund needs a physical fulfilment review for this shipment.', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentOperationsIssueStore::CODE_STATUS_SYNC_FAILED => __( 'Automatic shipment status sync from the WooCommerce order failed.', 'cetech-woocommerce-delivery-engine' ),

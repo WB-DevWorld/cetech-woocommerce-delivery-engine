@@ -160,7 +160,7 @@ final class OrderDeliveryBlockReader {
 			$label = self::text( $package_group?->shipping_method_label );
 		}
 		$option = self::text( $facts['labels'][0] ?? null );
-		if ( null === $option && [] !== $shipments ) {
+		if ( null === $option && [] !== $shipments && ! $shipments[0]->isPickup() ) {
 			$option = self::text( $shipments[0]->delivery_offer_public_label );
 		}
 		$pickup = null;

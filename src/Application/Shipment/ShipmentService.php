@@ -83,7 +83,13 @@ final class ShipmentService {
 			return ShipmentCreationResult::of( ShipmentCreationOutcome::InvalidSnapshot, [], $error );
 		}
 
-		if ( [] === $plan_result->plans ) {
+		// An order that reaches "completed" is finished. A pickup record that starts now would tell
+		// staff to prepare goods the customer already has.
+		$plans = 'completed' === $this->order_status( $order )
+			? array_values( array_filter( $plan_result->plans, static fn ( ShipmentPlan $plan ): bool => ! $plan->is_pickup() ) )
+			: $plan_result->plans;
+
+		if ( [] === $plans ) {
 			$metadata_order = $this->metadata_order( $order );
 			if ( null !== $metadata_order ) { $this->failures->mark_succeeded( $metadata_order ); }
 			$this->refresh_cod_awaiting( $order );
@@ -96,7 +102,7 @@ final class ShipmentService {
 			$shipments = [];
 			$statuses  = [];
 
-			foreach ( $plan_result->plans as $plan ) {
+			foreach ( $plans as $plan ) {
 				$write       = $this->persist_plan( $plan, $source, null, $order );
 				$shipments[] = $write->shipment;
 				$statuses[]  = $write->status;
@@ -242,6 +248,11 @@ final class ShipmentService {
 			? $actor_user_id
 			: null;
 
+		// Service promises cover deliveries only, so a pickup record never goes through them.
+		if ( $plan->is_pickup() ) {
+			return $this->shipments->ensureCompleteAggregate( $draft, $items, $created_source, $created_actor );
+		}
+
 		if ( null !== $this->promise_service && null !== $order ) {
 			$promise = $this->promise_service->create_aggregate( $order, $draft, $items, $created_source, $created_actor );
 			if ( null !== $promise ) { return $promise; }
@@ -344,10 +355,13 @@ final class ShipmentService {
 	}
 
 	private function is_ineligible( WC_Order $order ): bool {
-		$status = method_exists( $order, 'get_status' ) ? (string) $order->get_status() : '';
-		$status = str_starts_with( $status, 'wc-' ) ? substr( $status, 3 ) : $status;
+		return in_array( $this->order_status( $order ), self::INELIGIBLE_STATUSES, true );
+	}
 
-		return in_array( $status, self::INELIGIBLE_STATUSES, true );
+	private function order_status( WC_Order $order ): string {
+		$status = method_exists( $order, 'get_status' ) ? (string) $order->get_status() : '';
+
+		return str_starts_with( $status, 'wc-' ) ? substr( $status, 3 ) : $status;
 	}
 
 	private function record_failure( WC_Order $order, ShipmentCreationErrorCode $error, ShipmentEventSource $source ): void {

@@ -15,6 +15,7 @@ final class HistoricalOrderShipmentContext {
 	/**
 	 * @param list<HistoricalShipmentLineContext> $lines
 	 * @param list<HistoricalShippingLineContext> $shipping_lines
+	 * @param bool $record_pickups Whether the shop records pickups now (`enable_pickup_collection`).
 	 */
 	public function __construct(
 		public readonly int $order_id,
@@ -23,7 +24,8 @@ final class HistoricalOrderShipmentContext {
 		public readonly bool $package_meta_present,
 		public readonly bool $package_unreadable,
 		public readonly array $lines,
-		public readonly array $shipping_lines
+		public readonly array $shipping_lines,
+		public readonly bool $record_pickups = false
 	) {
 	}
 

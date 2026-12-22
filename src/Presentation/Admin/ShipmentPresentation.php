@@ -29,6 +29,13 @@ final class ShipmentPresentation {
 	public static function delivery_option_label( Shipment $shipment ): string {
 		$label = trim( (string) $shipment->delivery_offer_public_label );
 
+		if ( $shipment->isPickup() ) {
+			return '' === $label
+				? __( 'Store pickup', 'cetech-woocommerce-delivery-engine' )
+				/* translators: %s: pickup location name */
+				: sprintf( __( 'Store pickup: %s', 'cetech-woocommerce-delivery-engine' ), $label );
+		}
+
 		if ( '' !== $label ) {
 			return $label;
 		}
@@ -47,6 +54,10 @@ final class ShipmentPresentation {
 	}
 
 	public static function tracking_state_label( Shipment $shipment ): string {
+		if ( $shipment->isPickup() ) {
+			return '—';
+		}
+
 		return self::has_tracking( $shipment )
 			? __( 'Tracking available', 'cetech-woocommerce-delivery-engine' )
 			: __( 'Not added', 'cetech-woocommerce-delivery-engine' );

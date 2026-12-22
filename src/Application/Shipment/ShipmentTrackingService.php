@@ -50,6 +50,12 @@ final class ShipmentTrackingService {
 			return ShipmentTrackingSaveResult::failure( $this->error_message( $exception->getMessage() ) );
 		}
 
+		if ( $current->isPickup() && ( null !== $carrier || null !== $number || null !== $url || null !== $dispatch ) ) {
+			return ShipmentTrackingSaveResult::failure(
+				__( 'A store pickup has no carrier, tracking or dispatch date. Only the public note can be saved.', 'cetech-woocommerce-delivery-engine' )
+			);
+		}
+
 		$updated = $current->withTrackingDetails( $number, $url, $carrier, $dispatch, $note );
 
 		if ( $this->same_tracking( $current, $updated ) ) {
