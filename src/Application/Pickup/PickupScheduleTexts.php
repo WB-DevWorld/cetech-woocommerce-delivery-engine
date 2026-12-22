@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Pickup;
 
-use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
-use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
-use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 use CetechDeliveryEngine\Domain\Pickup\PickupAvailability;
 use CetechDeliveryEngine\Domain\Pickup\PickupCollectionDay;
 use CetechDeliveryEngine\Domain\Pickup\PickupRefusal;
@@ -108,16 +105,16 @@ final class PickupScheduleTexts {
 		);
 	}
 
-	/** The Pickup Location a cart line is collected from, or null for any other line. */
+	/**
+	 * The Pickup Location a cart line is collected from, or null for any other line.
+	 *
+	 * A line without the customer context is answered null as well: its order would not record the
+	 * location, so no day could be held for it and none may be shown.
+	 */
 	public static function cart_item_location( array $cart_item ): ?int {
 		$context = CustomerCartContext::fromCartItem( $cart_item );
-		if ( $context instanceof CustomerCartContext ) {
-			return $context->isPickupComplete() ? $context->pickup_location_id : null;
-		}
-		$intent = CartDeliverySelectionSessionData::normalizeIntent( $cart_item[ CartDeliverySelectionCapture::CART_SELECTION_KEY ] ?? null );
-		$id     = (int) ( $intent['pickup_location_id'] ?? 0 );
 
-		return FulfilmentChoice::StorePickup->value === ( $intent['fulfilment_choice'] ?? '' ) && $id > 0 ? $id : null;
+		return $context instanceof CustomerCartContext && $context->isPickupComplete() ? $context->pickup_location_id : null;
 	}
 
 	private function availability( int $location_id ): PickupAvailability {

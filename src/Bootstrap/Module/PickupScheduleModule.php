@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Bootstrap\Module;
 
+use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotGate;
 use CetechDeliveryEngine\Application\Pickup\PickupScheduleService;
 use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Application\Pickup\PickupScheduleTexts;
@@ -17,6 +18,7 @@ use CetechDeliveryEngine\Integrations\Pickup\PickupScheduleCheckoutHooks;
 use CetechDeliveryEngine\Presentation\Admin\Pickup\OrderCollectionDayView;
 use CetechDeliveryEngine\Presentation\Admin\Pickup\PickupScheduleSection;
 use CetechDeliveryEngine\Presentation\Frontend\PromiseDates\PromiseCartLineScope;
+use CetechDeliveryEngine\Presentation\Frontend\PromiseDates\PromisePageCacheGuard;
 use CetechDeliveryEngine\Support\Logger;
 
 /**
@@ -82,7 +84,7 @@ final class PickupScheduleModule implements PluginModule {
 
 	/** A page cache may store an ordinary page view. The cart, the checkout and any submitted form are never stored. */
 	public static function may_be_page_cached(): bool {
-		if ( wp_doing_ajax() || is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		if ( is_admin() || PromisePageCacheGuard::is_uncached_request() ) {
 			return false;
 		}
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- compared only.
@@ -93,8 +95,11 @@ final class PickupScheduleModule implements PluginModule {
 		return ! did_action( 'wp' ) || ! ( ( function_exists( 'is_cart' ) && is_cart() ) || ( function_exists( 'is_checkout' ) && is_checkout() ) );
 	}
 
+	/** An order's locations are read from its saved delivery details, so without those no day could be held. */
 	private static function switched_on( ServiceContainer $container ): bool {
-		return $container->has( FeatureFlags::class ) && $container->get( FeatureFlags::class )->is_enabled( self::SWITCH );
+		$flags = $container->has( FeatureFlags::class ) ? $container->get( FeatureFlags::class ) : null;
+
+		return null !== $flags && $flags->is_enabled( self::SWITCH ) && $flags->is_enabled( OrderDeliverySnapshotGate::SNAPSHOT_FLAG );
 	}
 
 	/** Until the database update has run there is nowhere to read or hold a day, so nothing changes. */

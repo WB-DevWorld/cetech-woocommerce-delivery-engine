@@ -272,6 +272,21 @@ if ( ! function_exists( 'wp_unslash' ) ) {
 	}
 }
 
+if ( ! function_exists( 'map_deep' ) ) {
+	function map_deep( mixed $value, callable $callback ): mixed {
+		return is_array( $value ) ? array_map( static fn ( mixed $item ): mixed => map_deep( $item, $callback ), $value ) : $callback( $value );
+	}
+}
+
+if ( ! function_exists( 'wp_timezone' ) ) {
+	function wp_timezone(): DateTimeZone {
+		$name    = (string) get_option( 'timezone_string', '' );
+		$minutes = (int) round( 60 * (float) get_option( 'gmt_offset', 0 ) );
+
+		return new DateTimeZone( '' !== $name ? $name : ( 0 === $minutes ? 'UTC' : sprintf( '%s%02d:%02d', $minutes < 0 ? '-' : '+', intdiv( abs( $minutes ), 60 ), abs( $minutes ) % 60 ) ) );
+	}
+}
+
 if ( ! function_exists( 'wp_verify_nonce' ) ) {
 	function wp_verify_nonce( string $nonce, string $action ): bool {
 		return $nonce === 'test-nonce-' . $action;
