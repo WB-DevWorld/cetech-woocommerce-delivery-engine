@@ -2,7 +2,7 @@
 
 **The original M3–M8 scope is no longer valid** (Frank, 2026-12-20). The project is being replanned. This file says what the batch branch contains and what is still open. The plan that produced it, including its waves, gates and lanes, is history and must not be continued from here.
 
-Last updated: 2026-12-22, about 21:55 UTC, from live GitHub and the batch source at `8dae5457`, together with the pull request that carries this text.
+Last updated: 2026-12-22, about 22:50 UTC, from live GitHub and the batch source at `0667ea94`, together with the pull request that carries this text.
 
 ## What the batch contains
 
