@@ -15,6 +15,8 @@ Frank (`wbdevworld`) said on 2026-12-20 that the original M3–M8 scope is no lo
 
 - **Cross-workstream reassignment (Frank, 2026-12-21).** The cash-on-delivery recognition fix moves from WS2 to Claude, because the plugin recognises only WooCommerce's standard cash-on-delivery method. Scope: `src/Application/Shipment/Cod*`, the paid-date check in `ShipmentService`, one settings field in `DeliverySettingsPage`, their wiring in `Plugin.php` and `Uninstaller.php`, and tests. It goes first to `fix/m2-2026-10` from `claude/project-thread-sr2i0j` and stops at a pull request for Frank's approval. The batch takes the same change afterwards in its own pull request, with one new option name in `DataLifecycleManifest.php`. No WS2 branch or open pull request exists for it.
 
+- **Cross-workstream reassignment (Frank, 2026-12-22).** Pickup opening hours, closures and capacity move from WS2 to Claude. The work is on `claude/project-thread-u75hra` and goes to the batch. It adds a database change (version 14), so it stops at a pull request for Frank's approval.
+
 # Historical: M3–M8 batch — `batch/m3-m8-2026-11` — 2026-11-28
 
 Frank (`wbdevworld`, WS3 owner and integration authority) approved the M3–M8 authorization and starter prompt on 2026-11-28. Its scope is to bring M3 (promised dates, emergency pause), M4 (quote held at checkout), M7 (embeds, mobile, pickup hours and capacity) and M8 (API, CLI, webhooks, certification, rename preparation) to production readiness, switched on and accepted on staging. M5 and M6 are out: the promotion, economics, currency, return, refund and label code stays in the tree, switched off and untouched. The run state is `docs/m3-m8/RUN-STATE.md`; the lane plan and file leases are `docs/m3-m8/LANE-PLAN.md`.

@@ -40,7 +40,7 @@ Source identity `1.0.0-m3.0-dev.2`, schema target 12 (the same target as `master
 
 ## Migration numbers
 
-The batch is at schema 12. Version 13 (timestamp `20261222130000`) is reserved for delivery events and webhooks, #242. The next free version is 14. The runner skips a migration at or below the stored version, so numbers must reach the batch in order.
+The batch is at schema 12. Version 13 (timestamp `20261222130000`) is reserved for delivery events and webhooks, #242. Version 14 (timestamp `20261222140000`) is reserved for pickup opening hours, closures and capacity, and must not merge before 13. The next free version is 15. The runner skips a migration at or below the stored version, so numbers must reach the batch in order.
 
 ## Smaller open points
 
