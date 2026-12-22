@@ -532,6 +532,27 @@ describe('Gate A 2.12: the shopper context is read in the browser, not printed i
 		expect(document.querySelector('[data-cetech-de-destination-value]').textContent).toBe('Accra');
 	});
 
+	it('does not overwrite a location the selector already asked for before the context arrives', async () => {
+		// With promised dates on, the selector asks at load, so its location is in the store first.
+		window.cetechDeMatchingLocation.refreshOnLoad = true;
+		document.body.innerHTML = hookSelector(true) + infoBlock();
+		const calls = [];
+		window.fetch = contextFetch(calls, { success: true, data: { destination: null, location: accra } });
+		const selector = document.querySelector('[data-cetech-de-selector]');
+		selector.querySelector('[name="cetech_de_matching_city"]').value = 'Tema';
+		loadEmbeds();
+		loadSelector();
+		await tick();
+		await tick();
+		await tick();
+
+		expect(byAction(calls, 'cetech_de_shopping_context')).toHaveLength(1);
+		expect(selector.querySelector('[name="cetech_de_matching_city"]').value).toBe('Tema');
+		expect(selector.querySelector('[name="cetech_de_matching_location_key"]').value).toBe('');
+		const options = byAction(calls, 'cetech_de_embed_delivery_options');
+		expect(options.map((c) => c.get('city'))).toEqual(['Tema']);
+	});
+
 	it('with nothing saved, or a failed read, the page stays as the server printed it', async () => {
 		for (const context of [{ success: true, data: { destination: null, location: null } }, { success: false, data: { message: '' } }, new Error('offline')]) {
 			document.body.innerHTML = destinationBlock() + cartForm() + embeddedSelector() + infoBlock();

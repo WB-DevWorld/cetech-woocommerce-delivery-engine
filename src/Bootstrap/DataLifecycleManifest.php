@@ -115,12 +115,16 @@ final class DataLifecycleManifest {
 	];
 	public const USER_KEYS = [
 		'cetech_de_dismissed_notices', '_cetech_de_shipments_reviewed_event_id', 'cetech_de_bulk_list_per_page',
+		// Signed-in shopper's advisory destination (EmbedNames::DESTINATION_USER_META_KEY).
+		'cetech_de_shopping_destination',
 	];
 	public const WOO_SESSION_KEYS = [
 		'cetech_de_quote_payment_continuation',
 		'cetech_de_browsing_matching_location', 'cetech_de_delivery_selection',
 		'cetech_de_delivery_selection_summary', 'cetech_de_delivery_selection_hash',
 		'cetech_de_needs_reselection', 'cetech_de_customer_context', 'cetech_de_customer_location',
+		// Guest's advisory destination (EmbedNames::DESTINATION_SESSION_KEY).
+		'cetech_de_shopping_destination',
 	];
 
 	private const TABLE_OWNERS = [
@@ -187,13 +191,13 @@ final class DataLifecycleManifest {
 		foreach ( self::USER_KEYS as $name ) {
 			$entries[] = self::entry( 'user.' . $name, 'user_preferences', 'wp_user_api', $name, 'observe_user_key_v1', 'wordpress_user_value',
 				scope: 'shared_observe_only', protections: [ 'preserve_user_grants_and_preferences', 'retained_event_cursor_reference' ],
-				sources: [ 'src/Core/AdminNoticeManager.php', 'src/Application/Shipment/ShipmentActivityCursor.php', 'src/Presentation/Admin/BulkAdminListPreferences.php' ],
+				sources: [ 'src/Core/AdminNoticeManager.php', 'src/Application/Shipment/ShipmentActivityCursor.php', 'src/Presentation/Admin/BulkAdminListPreferences.php', 'src/Presentation/Embeds/ShoppingDestinationStore.php' ],
 				proofs: [ 'C06-01', 'C06-24', 'C06-26' ] );
 		}
 		foreach ( self::WOO_SESSION_KEYS as $name ) {
 			$entries[] = self::entry( 'session.' . $name, 'customer_context', 'woo_session', $name, 'observe_woo_session_v1', 'woo_session_value',
 				protections: [ 'woo_owns_storage_and_expiry', 'no_shared_session_deletion' ],
-				sources: [ 'src/Application/Cart/CartDeliverySelectionCapture.php', 'src/Domain/CustomerContext/CustomerCartContext.php' ], proofs: [ 'C06-01', 'C06-06' ] );
+				sources: [ 'src/Application/Cart/CartDeliverySelectionCapture.php', 'src/Domain/CustomerContext/CustomerCartContext.php', 'src/Presentation/Embeds/ShoppingDestinationStore.php' ], proofs: [ 'C06-01', 'C06-06' ] );
 		}
 		foreach ( [
 			'activation_notice' => [ self::ACTIVATION_NOTICE, 60, 'activation_notice_removal' ],
@@ -201,12 +205,14 @@ final class DataLifecycleManifest {
 			'admin_draft' => [ 'cetech_de_admin_draft_', 60, 'preserve' ],
 			'scoped_draft' => [ 'cetech_de_scoped_draft_', 900, 'preserve' ],
 			'geography_rate_bucket' => [ 'cetech_de_geo_rl_', 60, 'preserve' ],
+			'embed_rate_bucket' => [ 'cetech_de_embed_rl_', 60, 'preserve' ],
+			'api_rate_bucket' => [ 'cetech_de_api_rl_', 60, 'preserve' ],
 			'legacy_geography_response' => [ 'cetech_de_geo_', 120, 'preserve' ],
 		] as $id => [ $key, $ttl, $explicit ] ) {
 			$entries[] = self::entry( 'transient.' . $id, 'legacy_ephemeral', 'wp_transient', $key, 'observe_legacy_transient_v1', 'wordpress_transient_pair',
 				normal: 'owner_expiry_only', explicit: $explicit, ttl: $ttl,
 				protections: [ 'unfenced_pair_not_worker_eligible', 'existing_owner_expiry_and_consumption' ],
-				sources: [ 'src/Presentation/Admin/AdminNoticeService.php', 'src/Presentation/Admin/ScopedConfigurationPage.php', 'src/Application/Geography/StorefrontGeographyEndpoint.php' ],
+				sources: [ 'src/Presentation/Admin/AdminNoticeService.php', 'src/Presentation/Admin/ScopedConfigurationPage.php', 'src/Application/Geography/StorefrontGeographyEndpoint.php', 'src/Presentation/Embeds/DeliveryEmbedOptionsEndpoint.php', 'src/Presentation/Rest/RateLimit/PublicRateLimiter.php' ],
 				proofs: [ 'C06-01', 'C06-06', 'C06-23', 'C06-24' ] );
 		}
 		$entries[] = self::entry( self::CACHE_CLASS, 'geography_cache', 'native_options_envelope_v1', self::CACHE_PREFIX,
@@ -242,6 +248,7 @@ final class DataLifecycleManifest {
 		foreach ( [
 			'legacy_geography_object_cache' => [ 'cetech_de_geography', 'object_cache_provider' ],
 			'managed_geography_object_cache' => [ 'cetech_de_geography_managed_v1', 'object_cache_provider' ],
+			'api_rate_object_cache' => [ 'cetech_de_api_rate', 'object_cache_provider' ],
 			'wordpress_options_cache' => [ 'options_alloptions_notoptions', 'object_cache_provider' ],
 			'woo_diagnostic_log' => [ 'cetech-delivery-engine', 'woo_or_php_logger' ],
 			'wordpress_roles' => [ 'wordpress_role_permissions', 'wordpress_role_api' ],

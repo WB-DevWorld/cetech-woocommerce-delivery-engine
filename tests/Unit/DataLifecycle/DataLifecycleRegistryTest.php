@@ -16,6 +16,9 @@ use CetechDeliveryEngine\Infrastructure\Persistence\OperationStoreSchema;
 use CetechDeliveryEngine\Infrastructure\Persistence\RuleLifecycleSchema;
 use CetechDeliveryEngine\Infrastructure\Persistence\PromiseStorageSchema;
 use PHPUnit\Framework\Attributes\DataProvider;
+use CetechDeliveryEngine\Presentation\Embeds\EmbedNames;
+use CetechDeliveryEngine\Presentation\Rest\RateLimit\PublicRateLimiter;
+use CetechDeliveryEngine\Presentation\Rest\RateLimit\WordPressRateLimitStore;
 use PHPUnit\Framework\TestCase;
 
 final class DataLifecycleRegistryTest extends TestCase {
@@ -118,7 +121,7 @@ final class DataLifecycleRegistryTest extends TestCase {
 	public function test_old_transient_clocks_and_other_owned_stores_are_not_worker_grants(): void {
 		$registry = DataLifecycleRegistry::standard();
 		$expected_ttl = [ 'activation_notice' => 60, 'admin_notice' => 60, 'admin_draft' => 60, 'scoped_draft' => 900,
-			'geography_rate_bucket' => 60, 'legacy_geography_response' => 120 ];
+			'geography_rate_bucket' => 60, 'embed_rate_bucket' => 60, 'api_rate_bucket' => 60, 'legacy_geography_response' => 120 ];
 		foreach ( $expected_ttl as $id => $ttl ) {
 			$class = $registry->get( 'transient.' . $id );
 			self::assertSame( [ DataLifecyclePolicy::OwnerExpiryOnly, $ttl, false ], [ $class->normal_policy, $class->expires_after_seconds, $class->cleanup_eligible() ] );
@@ -134,6 +137,20 @@ final class DataLifecycleRegistryTest extends TestCase {
 		self::assertSame( DataLifecycleManifest::CLEANUP_GROUP, $registry->get( 'queue.data_lifecycle_tick' )->owned_group );
 		self::assertSame( 'cetech-delivery-engine-geography-{pack_id}', $registry->get( 'queue.geography_tick' )->owned_group );
 		self::assertSame( 'cetech-delivery-engine-geography-{pack_id}', $registry->get( 'queue.geography_download' )->owned_group );
+	}
+
+	public function test_embed_and_api_stores_are_registered_under_the_keys_the_code_writes(): void {
+		$registry = DataLifecycleRegistry::standard();
+		foreach ( [
+			'user.' . EmbedNames::DESTINATION_USER_META_KEY => EmbedNames::DESTINATION_USER_META_KEY,
+			'session.' . EmbedNames::DESTINATION_SESSION_KEY => EmbedNames::DESTINATION_SESSION_KEY,
+			'transient.embed_rate_bucket' => EmbedNames::OPTIONS_RATE_PREFIX,
+			'transient.api_rate_bucket' => PublicRateLimiter::KEY_PREFIX,
+			'shared.api_rate_object_cache' => WordPressRateLimitStore::CACHE_GROUP,
+		] as $id => $key ) {
+			$class = $registry->get( $id );
+			self::assertSame( [ $key, false, DataLifecyclePolicy::Preserve ], [ $class->storage_key, $class->cleanup_eligible(), $class->explicit_uninstall_policy ], $id );
+		}
 	}
 
 	#[DataProvider( 'missing_store_provider' )]
@@ -226,7 +243,7 @@ final class DataLifecycleRegistryTest extends TestCase {
 		$list = $standard->classes();
 		array_pop( $list );
 		self::assertSame( $standard->policy_digest(), DataLifecycleRegistry::standard()->policy_digest() );
-		self::assertCount( 155, $standard->classes() );
+		self::assertCount( 160, $standard->classes() );
 	}
 
 	public function test_diagnostics_do_not_emit_selectors_paths_storage_names_or_caller_content(): void {
@@ -285,7 +302,7 @@ final class DataLifecycleRegistryTest extends TestCase {
 		$error = stream_get_contents( $pipes[2] );
 		fclose( $pipes[1] ); fclose( $pipes[2] );
 		self::assertSame( 0, proc_close( $process ), $error );
-		self::assertSame( [ 44, 51, 18, 155, false, false, false, true, true, false, 39, 2, false ], json_decode( $output, true, 16, JSON_THROW_ON_ERROR ) );
+		self::assertSame( [ 44, 51, 18, 160, false, false, false, true, true, false, 39, 2, false ], json_decode( $output, true, 16, JSON_THROW_ON_ERROR ) );
 	}
 
 	private function sorted( array $values ): array {

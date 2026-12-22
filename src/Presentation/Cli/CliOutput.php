@@ -39,6 +39,12 @@ interface CliOutput {
 	/** To standard error, then ends the command with exit code 1. */
 	public function error( string $message ): void;
 
+	/** Whether a person is there to answer a question. */
+	public function interactive(): bool;
+
+	/** Asks on standard error and returns true only for an explicit yes. */
+	public function ask( string $question ): bool;
+
 	/** Ends the command with this exit code. */
 	public function halt( int $exit_code ): void;
 }

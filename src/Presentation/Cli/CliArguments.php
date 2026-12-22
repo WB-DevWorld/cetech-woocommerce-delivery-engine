@@ -32,6 +32,11 @@ final class CliArguments {
 		return true === $value || in_array( $value, [ '1', 'true', 'yes' ], true );
 	}
 
+	/** Whether the option was given at all, even with an empty value. */
+	public function given( string $name ): bool {
+		return array_key_exists( $name, $this->named );
+	}
+
 	public function text( string $name, string $default = '' ): string {
 		$value = $this->named[ $name ] ?? $default;
 		if ( is_int( $value ) ) {
