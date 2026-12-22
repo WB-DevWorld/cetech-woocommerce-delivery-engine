@@ -2,11 +2,11 @@
 
 **The original M3–M8 scope is no longer valid** (Frank, 2026-12-20). The project is being replanned. This file says what the batch branch contains and what is still open. The plan that produced it, including its waves, gates and lanes, is history and must not be continued from here.
 
-Last updated: 2026-12-22, about 11:50 UTC, from live GitHub and the batch source at `db5eac7e`, together with the pull request that carries this text.
+Last updated: 2026-12-22, about 21:55 UTC, from live GitHub and the batch source at `8dae5457`, together with the pull request that carries this text.
 
 ## What the batch contains
 
-Source identity `1.0.0-m3.0-dev.3`, schema target 13. `master` is at 12; the batch adds one migration, for delivery events. It holds `1.0.0-m2.6` and these additions:
+Source identity `1.0.0-m3.0-dev.4`, schema target 13. `master` is at 12; the batch adds one migration, for delivery events. It holds `1.0.0-m2.6` and these additions:
 
 | Area | Built | Switch (default off) | Pull requests |
 |---|---|---|---|
@@ -22,17 +22,19 @@ Source identity `1.0.0-m3.0-dev.3`, schema target 13. `master` is at 12; the bat
 | MySQL 8 | Guarded checkout writes read the isolation level on MySQL 8 as well as MariaDB | none | #234 |
 | M2 line fixes | Rate-card delete guard, transactions that join an open one, one migration run at a time (#233 on the M2 line) | none | #248 |
 | Checkout connection | Works on sites with a `db.php` drop-in; an emergency-pause read no longer takes a lock | none | #238 |
+| Delivery and pickup statuses | Out for delivery, failed attempt, returned to store, ready for collection and collected. The delivery statuses work whenever shipment records are on; the switch covers pickup records only | `enable_pickup_collection` | #260 |
+| Status emails | Six customer emails sent on status changes | `enable_shipment_status_emails` | #263 |
 | Command-line tools | WP-CLI commands that read status, configuration, shipments and the pause, and commands for imports, shipments and the pause | none | #240, #250, #254, #261 |
 | Personal data | WordPress's export and erase tools cover the saved shopping destination | none | #252 |
 | CI and records | Checks on pull requests into `batch/**`, WP-CLI pin, PHP 8.5.13 pin, M2 regression record | none | #204, #212, #216, #222, #231, #235, #241, #251, #259 |
 
-**Not in the batch:** the price hold at checkout and the mobile layouts. Two pull requests into it are open, and both need Frank's approval: delivery and pickup statuses (#260), and pickup hours, closures and capacity (#258, draft).
+**Not in the batch:** the price hold at checkout and the mobile layouts. One pull request into it is open and needs Frank's approval: pickup hours, closures and capacity (#258).
 
-**Evidence.** Every CI job was green on the batch at `db5eac7e`, including the real-database tests on MariaDB 11.4, MariaDB 11.8 and MySQL 8.4. The package built from #259 installed on two throwaway sites (PHP 8.3 with MariaDB 11.8, PHP 8.5 with MySQL 8.4). No staff member has tested these features.
+**Evidence.** Every CI job was green on #262 (`72320377`), including the real-database tests on MariaDB 11.4, MariaDB 11.8 and MySQL 8.4. The `1.0.0-m3.0-dev.3` package built from it (commit `123007d0`) installed on two throwaway sites (PHP 8.3 with MariaDB 11.8, PHP 8.5 with MySQL 8.4). That package does not contain #260 or #263. No staff member has tested these features.
 
 ## What stands between the batch and `master`
 
-1. **Staging package.** `1.0.0-m3.0-dev.3` has to be built from the batch and installed on staging, with Frank's go-ahead and a fresh backup. Staging last recorded `1.0.0-m3.0-dev.2` at schema 12, so the install runs one migration, to 13.
+1. **Staging package.** `1.0.0-m3.0-dev.4` has to be built from the batch and installed on staging, with Frank's go-ahead and a fresh backup. Staging was last read on 2026-11-30, at `1.0.0-m3.0-dev.2` and schema 12. Read both again first. From schema 12 the install runs one migration, to 13.
 2. **Staff acceptance.** The M2 regression run on this line (`scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.2.md`) was mostly blocked by staging settings and has not been repeated.
 3. **Approval.** The `master` ruleset requires all eight checks on an up-to-date branch and one approving review. Frank approves this merge.
 
@@ -51,6 +53,14 @@ The batch is at schema 13 (delivery events and webhooks, #242). Version 14 (time
 - A fresh Cash on Delivery order (#253).
 - WP Rocket with promised dates and shortcodes switched on: a cached product page must not show one shopper's date or destination to another.
 - WordPress's export and erase tools for a shopper with a saved destination (#252).
+- All six status emails, sent by the real WooCommerce and read in a mail app (#263).
+- One pickup order from checkout to Collected with `enable_pickup_collection` on, and the pickup card on the customer's order page on a phone (#260).
+
+### Going back after the staging test
+
+- The sure way back is the backup taken before the install. It loses orders placed since.
+- The migration to 13 only adds three empty tables. From the code, `1.0.0-m3.0-dev.2` should run on schema 13; this has not been tried.
+- An older version cannot read a shipment record that holds one of the new statuses from #260, and its shipment list fails. Before reinstalling an older version, set every such record back to an old status.
 
 ## Smaller open points
 
