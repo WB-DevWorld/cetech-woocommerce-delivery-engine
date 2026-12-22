@@ -6,6 +6,8 @@ namespace CetechDeliveryEngine\Presentation\Cli;
 
 use CetechDeliveryEngine\Application\Bulk\BulkJobEngine;
 use CetechDeliveryEngine\Application\Bulk\Portability\ConfigurationExporter;
+use CetechDeliveryEngine\Domain\Bulk\BulkJob;
+use CetechDeliveryEngine\Domain\Enum\BulkJobStatus;
 use CetechDeliveryEngine\Domain\Enum\BulkOperationType;
 use CetechDeliveryEngine\Domain\Enum\BulkTargetScope;
 use CetechDeliveryEngine\Domain\Enum\BulkVariationPolicy;
@@ -19,6 +21,21 @@ final class BulkJobCliCommand {
 		private readonly BulkJobEngine $engine,
 		private readonly ConfigurationExporter $exporter
 	) {
+	}
+
+	/** One line about a job. For an undo it also says what was put back, because an undo can finish without restoring everything. */
+	public static function describe( BulkJob $job ): string {
+		$line = $job->job_code . ' ' . $job->status->value . ' ' . $job->processed_count . '/' . $job->total_count;
+		if ( BulkOperationType::Rollback === $job->operation_type ) {
+			$line .= sprintf(
+				' (restored %d, skipped %d, failed %d)',
+				(int) ( $job->summary['rollback_restored'] ?? 0 ),
+				(int) ( $job->summary['rollback_skipped'] ?? 0 ),
+				(int) ( $job->summary['rollback_failed'] ?? 0 )
+			);
+		}
+
+		return $line;
 	}
 
 	public function register(): void {
@@ -67,7 +84,7 @@ final class BulkJobCliCommand {
 					if ( ! $job ) {
 						\WP_CLI::error( 'Unknown job.' );
 					}
-					\WP_CLI::log( $job->job_code . ' ' . $job->status->value . ' ' . $job->processed_count . '/' . $job->total_count );
+					\WP_CLI::log( BulkJobCliCommand::describe( $job ) );
 				}
 				/**
 				 * @param list<string> $args
@@ -83,14 +100,17 @@ final class BulkJobCliCommand {
 				 */
 				public function continue( array $args ): void {
 					$job = $this->engine->continue_job( (int) ( $args[0] ?? 0 ) );
-					\WP_CLI::success( $job->job_code . ' ' . $job->status->value . ' ' . $job->processed_count . '/' . $job->total_count );
+					if ( BulkJobStatus::PartiallyRolledBack === $job->status ) {
+						\WP_CLI::error( BulkJobCliCommand::describe( $job ) . '. The undo is not complete. Open this job in Bulk Tools for the reasons.' );
+					}
+					\WP_CLI::success( BulkJobCliCommand::describe( $job ) );
 				}
 				/**
 				 * @param list<string> $args
 				 */
 				public function rollback( array $args ): void {
 					$job = $this->engine->rollback( (int) ( $args[0] ?? 0 ), get_current_user_id() );
-					\WP_CLI::success( $job->job_code . ' ' . $job->status->value );
+					\WP_CLI::success( sprintf( '%s %s. It runs in the background, or run it now: wp cetech-de bulk continue %d', $job->job_code, $job->status->value, $job->id ) );
 				}
 			}
 		);
