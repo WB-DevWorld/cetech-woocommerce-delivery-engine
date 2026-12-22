@@ -1,9 +1,9 @@
 # Current status — `v1.0.0-m2.5` is the release baseline; the batch is not yet on `master` — 2026-12-21
 
 - **Release baseline: `v1.0.0-m2.5`** (tag on `8af9dcd13ba2f8e02d6d1c950e6d5cc0092a8bda`, GitHub prerelease, schema 6). It is still the newest tag. `1.0.0-m2.6` was built and installed on staging on 2026-11-26 but never tagged. Do not infer a later release. Stage 15 has not started.
-- **M2 line, `fix/m2-2026-10`** (`c22d2e74`): the only line staff have tested. Fixes for its next version are in PR #233, open.
+- **M2 line, `fix/m2-2026-10`** (`32840eab`): the only line staff have tested. The fixes for its next version, 1.0.0-m2.7, are merged (#233); the version change is PR #245, open.
 - **`master`** (`b6203e4e`): source identity `1.0.0-m3.0-dev.1`, schema target 12. Since 26 November it took only CI repairs (#217, #229) and the pull request template (#232).
-- **Batch, `batch/m3-m8-2026-11`** (`ac10e3df`): source identity `1.0.0-m3.0-dev.2`, schema target 12. It adds promised delivery dates, staff promise rules, an administrators-only emergency pause, shortcodes and blocks, and a read-only REST API. Each has its own switch, off by default. It has no staff acceptance and is not on `master`. Details and what is still open: `docs/m3-m8/RUN-STATE.md`.
+- **Batch, `batch/m3-m8-2026-11`** (`468e8baa` before this change): source identity `1.0.0-m3.0-dev.2`, schema target 12. It adds promised delivery dates, staff promise rules, an administrators-only emergency pause, shortcodes and blocks, and a read-only REST API. Each has its own switch, off by default. It has no staff acceptance and is not on `master`. Details and what is still open: `docs/m3-m8/RUN-STATE.md`.
 - **Staging** was last recorded at `1.0.0-m3.0-dev.2`, schema 12, installed on 2026-11-28 from `fc2c347`. That package was built before the batch features were merged. Staging has not been re-read for this record.
 - **Production** has taken nothing: the live shop does not run the plugin. A go-live needs Frank's dated written approval naming the ZIP hash, the window and the rollback package.
 - **Scope.** The original M3–M8 scope was withdrawn on 2026-12-20 and the project is being replanned. The M3 intake and the M3–M8 lane plan are historical. Carried-over topics are in issues #225 to #228.

@@ -24,7 +24,7 @@ final class PublicRateLimiter {
 
 	public const WINDOW_SECONDS = 60;
 
-	/** Transient prefix (to be registered in DataLifecycleManifest by the lead). */
+	/** Transient prefix (registered in DataLifecycleManifest). */
 	public const KEY_PREFIX = 'cetech_de_api_rl_';
 
 	private const CONTEXT = 'cetech-de/v1/rate-limit';

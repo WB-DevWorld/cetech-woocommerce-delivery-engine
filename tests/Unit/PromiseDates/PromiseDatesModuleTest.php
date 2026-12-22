@@ -13,6 +13,7 @@ use CetechDeliveryEngine\Bootstrap\Module\PromiseDatesModule;
 use CetechDeliveryEngine\Bootstrap\ServiceContainer;
 use CetechDeliveryEngine\Presentation\Frontend\PromiseDates\PromiseCartLineScope;
 use CetechDeliveryEngine\Presentation\Frontend\PromiseDates\PromisePageCacheGuard;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -102,15 +103,41 @@ final class PromiseDatesModuleTest extends TestCase {
 		self::assertNotNull( $texts->text_for_cart_item( PromiseDatesTestKit::cart_item() ), 'The cart is not page-cached and keeps server rendering.' );
 	}
 
-	public function test_page_cache_guard_treats_ajax_rest_and_json_as_uncached_and_everything_else_as_cacheable(): void {
+	public function test_page_cache_guard_treats_ajax_and_rest_as_uncached_and_everything_else_as_cacheable(): void {
 		self::assertSame( ! PromisePageCacheGuard::is_uncached_request(), PromisePageCacheGuard::may_be_page_cached() );
-		self::assertFalse( PromisePageCacheGuard::is_uncached_request(), 'No AJAX, REST or JSON request in a unit test.' );
+		self::assertFalse( PromisePageCacheGuard::is_uncached_request(), 'No AJAX or REST request in a unit test.' );
 
-		$source = (string) file_get_contents( dirname( __DIR__, 3 ) . '/src/Presentation/Frontend/PromiseDates/PromisePageCacheGuard.php' );
-		foreach ( [ "wp_doing_ajax()", "REST_REQUEST", "wp_is_json_request()" ] as $signal ) {
-			self::assertStringContainsString( $signal, $source );
-		}
+		$source = (string) file_get_contents( self::guard_path() );
 		self::assertStringNotContainsString( "define( 'DONOTCACHEPAGE'", $source );
+	}
+
+	/** @param non-empty-string $setup */
+	#[DataProvider( 'request_signals' )]
+	public function test_page_cache_guard_trusts_the_server_side_request_type_only( string $setup, bool $cacheable ): void {
+		$code = $setup . ' require ' . var_export( self::guard_path(), true ) . '; echo json_encode( \\' . PromisePageCacheGuard::class . '::may_be_page_cached() );';
+		$process = proc_open( [ PHP_BINARY, '-n', '-r', $code ], [ 0 => [ 'pipe', 'r' ], 1 => [ 'pipe', 'w' ], 2 => [ 'pipe', 'w' ] ], $pipes );
+		self::assertIsResource( $process );
+		fclose( $pipes[0] );
+		$output = (string) stream_get_contents( $pipes[1] );
+		$error  = (string) stream_get_contents( $pipes[2] );
+		fclose( $pipes[1] );
+		fclose( $pipes[2] );
+		self::assertSame( 0, proc_close( $process ), $error );
+		self::assertSame( $cacheable, json_decode( $output, true ) );
+	}
+
+	/** @return array<string, array{string, bool}> */
+	public static function request_signals(): array {
+		return [
+			'normal page'                       => [ 'function wp_doing_ajax() { return false; }', true ],
+			'page asked for with a JSON Accept' => [ 'function wp_doing_ajax() { return false; } function wp_is_json_request() { return true; }', true ],
+			'admin-ajax'                        => [ 'function wp_doing_ajax() { return true; }', false ],
+			'REST'                              => [ 'define( "REST_REQUEST", true );', false ],
+		];
+	}
+
+	private static function guard_path(): string {
+		return dirname( __DIR__, 3 ) . '/src/Presentation/Frontend/PromiseDates/PromisePageCacheGuard.php';
 	}
 
 	private function container( bool $on ): ServiceContainer {
