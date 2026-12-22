@@ -31,6 +31,7 @@
             <group>promotion-commercial-real-db</group>
             <group>attention-snapshot-real-db</group>
             <group>events-real-db</group>
+            <group>pickup-schedule-real-db</group>
         </include>
     </groups>
 </phpunit>

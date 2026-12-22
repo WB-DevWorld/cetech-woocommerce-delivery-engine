@@ -12,9 +12,9 @@ use PHPUnit\Framework\TestCase;
 
 final class SchemaV6InspectionTest extends TestCase {
 
-	public function test_current_schema_target_is_thirteen(): void {
-		self::assertSame( '13', SchemaVersion::TARGET );
-		self::assertSame( '13', SchemaVersion::target() );
+	public function test_current_schema_target_is_fourteen(): void {
+		self::assertSame( '14', SchemaVersion::TARGET );
+		self::assertSame( '14', SchemaVersion::target() );
 	}
 
 	public function test_plugin_version_is_reunified_m3_dev_identity(): void {

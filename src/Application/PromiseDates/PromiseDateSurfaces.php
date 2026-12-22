@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Application\PromiseDates;
 
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
+use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 
 /**
@@ -19,6 +20,9 @@ use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
  * The cart-line scope serves helpers that receive a line's summary but not the line itself (the
  * Classic cart line and the cart item data rows): PromiseCartLineScope opens it just before those
  * WooCommerce hooks run for a line and closes it just after.
+ *
+ * A Store Pickup line takes its text from PickupScheduleSurfaces instead, under its own switch: the
+ * planned collection day, where the location's schedule gives one.
  */
 final class PromiseDateSurfaces {
 
@@ -74,6 +78,13 @@ final class PromiseDateSurfaces {
 	 * @return array<string, string|null>
 	 */
 	public static function summary_for_cart_item( array $cart_item, array $summary ): array {
+		$planned = PickupScheduleSurfaces::planned_for_cart_item( $cart_item );
+		if ( null !== $planned ) {
+			$summary['estimate_text'] = $planned;
+
+			return $summary;
+		}
+
 		$texts = self::current();
 		if ( null === $texts ) {
 			return $summary;
@@ -96,6 +107,11 @@ final class PromiseDateSurfaces {
 	 * @param array<string, mixed> $cart_item
 	 */
 	public static function text_for_cart_alternative( array $cart_item, ProductDeliveryOption $option ): ?string {
+		$planned = PickupScheduleSurfaces::planned_for_alternative( $option->pickup_location_id );
+		if ( null !== $planned ) {
+			return $planned;
+		}
+
 		$texts = self::current();
 
 		return null === $texts ? null : $texts->text_for_cart_alternative( $cart_item, $option );
@@ -105,7 +121,7 @@ final class PromiseDateSurfaces {
 	 * @param array<string, mixed> $cart_item
 	 */
 	public static function enter_cart_line( array $cart_item ): void {
-		self::$cart_line = null !== self::current() ? $cart_item : null;
+		self::$cart_line = PickupScheduleSurfaces::active() || null !== self::current() ? $cart_item : null;
 	}
 
 	public static function leave_cart_line(): void {
