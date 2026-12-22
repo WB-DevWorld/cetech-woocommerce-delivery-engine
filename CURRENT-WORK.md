@@ -366,6 +366,34 @@ With Frank's go-ahead the remaining Part C items ran on 1.0.0-m2.2: C1's Paystac
 ### 1.0.0-m2.2 built and installed on training — 2026-10-30
 
 `release-package.yml` run 41049374601 built `cetech-woocommerce-delivery-engine-v1.0.0-m2.2.zip` from `fix/m2-2026-10` head `c9ca3da2bc58dc002c95692586976c65c76ccdbf` (merge of #173; CI run 41049297742 green): SHA-256 `0376a61b1f03ca9d47b3981c0c34715804f2cbc675bf58a7ddfac955e0b24091`, 2,090,279 bytes, verified locally (hash, identity `1.0.0-m2.2`, no test or build folders, vendor autoload, autoload verifier). Training-ops `backup` run 41049542371 (`20261030T113926Z`), then `install` run 41049784670 with `package_run_id` 41049374601: backup `20261030T114144Z`, installed, `object_cache_flushed=yes`, `wp_rocket=purged version=3.23.5.1` (first run of the #170 purge step), post-install `1.0.0-m2.2` active, `cetech_de_db_version` 6. The Part C re-run of C10, C12 and C13 on this build passes (see `scripts/qualification/m2/acceptance-cases.md`). Training truth: `1.0.0-m2.2`.
+### 1.0.0-m2.6 built and installed on staging — 2026-11-26
+
+#201 (version) merged into `fix/m2-2026-10`; head `ef02a2208e628640c7c0d8a885163916bd74de0d`, CI run 45808519915 green on all checks. On Frank's "Yes, build it", `release-package.yml` run 45809038681 built `cetech-woocommerce-delivery-engine-v1.0.0-m2.6.zip` from that commit: 2,140,567 bytes, SHA-256 `7e237d70e6d9456a65db3ea069300bdcd06dc69c355ea1ba06e4d1133fab64db`, verified locally (hash against both `.sha256` files, one top-level folder, header / `CETECH_DE_VERSION` / `Stable tag` = `1.0.0-m2.6`, schema target 6, production-package verifier exit 0, 531 plugin PHP files lint clean, against the m2.5 ZIP one file added and none removed, the #196, #197 and #200 changes present in the packaged files).
+
+On Frank's "Yes, install it" (staging only), following the m2.5 procedure: pre-install read `1.0.0-m2.5` active, `cetech_de_db_version` 6; package hash re-checked on the server; backup `20261126T112130Z` under `/home/ubuntu/backups/` (database dump `staging-db-before-m2.6-20261126T112130Z.sql.gz`, 64,301,513 bytes, SHA-256 `e6b84e7a18bda7039fb26a407ebba51fc3188e87ff513b067d8dfc08e4adfc18`, gzip and dump trailer checked; plugin folder `cetech-plugin-m2.5-20261126T112130Z.tar.gz`, 1,656,532 bytes, SHA-256 `784b5c44f560fb64a47a1d26c50d3fbd5e5f5ccb294df2f3d002f770f5cfe5b5`); `wp plugin install --force` at 11:22 UTC; post-install `1.0.0-m2.6` active, `cetech_de_db_version` 6, no migration. Object cache flushed (the first flush hit the same transient Redis error as on 3 November, the retry succeeded); WP Rocket's domain, minify and cache-busting caches cleared through its own functions; the uploaded ZIP removed from `/tmp`.
+
+Read-only checks on staging after the install, through the plugin's own classes:
+
+- Place label (#200), on the site's WooCommerce names: a region without a town reads "Ashanti", a country alone "Ghana", with a town "Accra". No "GH".
+- Catalog CSV export (#196), run into memory from the command line: 8,625 rows in 87 pages, 1,050,818 bytes, 52.2 s, 9,472 queries (about 1.1 per row), first page ready after 0.67 s, peak memory 132.8 MB. This shows the work completes and starts sending at once on the real catalog; the command line has no web time limit and no opcode cache, so it does not prove the browser download.
+- Estimate wording (#197): the shared help-text class is loaded.
+- The Needs Attention snapshot was still the m2.5 one at the time of the check; a snapshot from another plugin version is ignored and refreshed in the background.
+
+Not done: the browser checks from the staff kit (T2 catalog download and import preview, C2 a region without a town, the wording on the Delivery Options and Site-wide Defaults forms); no tag, no prerelease, no acceptance; training is untouched; `master` does not carry #196, #197 or #200. Rollback is the m2.5 package (same schema) and, only if data was lost, the database dump above.
+
+### Version 1.0.0-m2.7 — 2026-12-21
+
+#233, approved by Frank on 2026-12-21, merged into `fix/m2-2026-10` as `32840ea`. CI was green on all ten checks, including the new MySQL 8.4 real-database job. It carries three product fixes from the December assessment:
+- the rate-card delete warning now counts past orders in WooCommerce order item meta (before, it always counted 0);
+- coverage, geography and shipment writes now join an open transaction instead of committing it early;
+- `MigrationRunner` takes a per-site `GET_LOCK` when a migration is pending, so two requests cannot run the same upgrade.
+
+It also brought over the CI pins from master (WP-CLI 2.12.0, PHP 8.5.13).
+
+The base now carries version `1.0.0-m2.7`: plugin header, `CETECH_DE_VERSION`, `Stable tag` and the two inspection-test pins. Schema stays 6, and nothing changes in migrations, feature flags or data. Claude Code is the editor on `fix/m2-version-m2-7`. Central-file lease: plugin bootstrap/version identity.
+
+Not built and not installed. The package is built only after this PR merges and its CI is green. Frank wants one staging test before go-live (2026-12-21). Nothing goes onto staging without Frank's word and a backup first. The live shop does not run the plugin yet, so go-live is a first install.
+
 ### Version 1.0.0-m2.6 — 2026-11-26
 
 Staff testing of `1.0.0-m2.5` on staging (24–26 November) led to three product fixes, merged by Frank into `fix/m2-2026-10` on 2026-11-26: the catalog CSV export on a large catalog (#196), truthful delivery-estimate help text (#197) and the place label when no town is chosen (#200). The CI repair (#198) is in the same range and changes no packaged file. The base now carries version `1.0.0-m2.6` (plugin header, `CETECH_DE_VERSION`, `Stable tag`, and the two inspection-test pins) so the next `release-package.yml` build packages those fixes under their own version (D7). Schema stays 6; there is no migration, feature-flag or data change. Frank asked on 2026-11-26 to continue the work after the merges; Claude Code is the editor on `fix/m2-version-m2-6`, from `fix/m2-2026-10` head `85f0228` (CI run 45804808852 green). Central-file lease for this task: plugin bootstrap/version identity.
@@ -459,3 +487,12 @@ Run 40930052523 (workflow at `a4e0950686274b53af5ecd496294f9ef17c79776`, approve
 ### Classic cart and checkout reselection controls printed unfiltered — 2026-10-30
 
 M2 acceptance on training (1.0.0-m2.1, WoodMart, Classic checkout; `docs/training/m2-acceptance/1.0.0-m2.1/part-c-notes.md`, ledger rows C10/C12/C13) found that a cart line whose delivery options changed showed the reselection message, the option labels and the "Update delivery option" button but no radio inputs and no `form` binding on the button, so the customer could not choose again in the Classic cart or the checkout review. Cause: `CartDeliveryReselectionRenderer` appended the block through the `woocommerce_cart_item_name` filter, and both the WoodMart and the stock WooCommerce templates print that filter through `wp_kses_post()`, whose post allowlist has no `input` element and no `form` attribute on `button`. The renderer now prints the same block through hooks WooCommerce echoes unfiltered: the `woocommerce_after_cart_item_name` action in the cart, and the `woocommerce_checkout_cart_item_quantity` and `woocommerce_widget_cart_item_quantity` filters in the checkout review and the mini-cart (the block is appended after the quantity markup). The radios keep `required` and the `form="…-reselect"` binding to the deferred external form, which is still printed by `woocommerce_after_cart`, `woocommerce_after_checkout_form` and `woocommerce_after_mini_cart`; the `woocommerce_cart_item_name` filter is no longer used. The renderer tests now pass the block through the two `wp_kses_post()` rules that strip it (to pin the failure mode) and assert the hooked outputs keep the radios, labels, button and binding. No schema change. Not yet re-run on training: C10/C13 "choose again" and the C12 location move wait for the next package.
+
+## 2026-12-21 — Cash on Delivery recognition reassigned from WS2
+
+Frank (`wbdevworld`) authorised on 2026-12-21 that Claude takes over this one fix from WS2 (Emmanuel). No WS2 branch or open pull request existed for it. Editor: Claude Code, branch `claude/project-thread-sr2i0j`, from `fix/m2-2026-10` `c22d2e7`. Scope: `src/Application/Shipment/Cod*`, `CashOnDeliveryGateways` (new), the paid-date check in `ShipmentService`, one field in `DeliverySettingsPage`, their wiring and uninstall entries, tests. No schema, version or checkout change; nothing installed. It touches payments, so it stops at a pull request for Frank's approval.
+
+- Recognised as Cash on Delivery: WooCommerce's `cod`, gateways that extend `WC_Gateway_COD`, methods ticked under Settings > Shipments, and ids added by the `cetech_de_cash_on_delivery_gateway_ids` filter. Nothing is guessed from a name.
+- WooCommerce stamps a paid date on any order other than `cod` that reaches Processing. For the other recognised methods that date now counts only once the order is Completed, or when WooCommerce reports the payment complete, so the order waits for staff as a `cod` order does.
+- On hold orders are now evaluated for the Needs Attention queue.
+- The batch line needs the same change and the new option `cetech_de_cash_on_delivery_gateways` in `DataLifecycleManifest.php`.

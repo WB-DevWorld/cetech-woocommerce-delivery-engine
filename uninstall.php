@@ -118,6 +118,7 @@ delete_option( 'cetech_de_global_configuration_version' );
 delete_option( 'cetech_de_v3_config_migration_report' );
 delete_option( 'cetech_de_capabilities_version' );
 delete_option( 'cetech_de_shipment_creation_failure_order_ids' );
+delete_option( 'cetech_de_cash_on_delivery_gateways' );
 delete_option( 'cetech_de_schema6_coverage_upgrade' );
 delete_option( 'cetech_de_country_identity_repair_revision' );
 delete_option( 'cetech_de_country_identity_repair_lock' );
