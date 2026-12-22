@@ -30,7 +30,8 @@ final class CodAwaitingShipmentEvaluator {
 		private readonly HistoricalOrderShipmentContextFactory $context_factory,
 		private readonly HistoricalShipmentPlanner $planner,
 		private readonly ShipmentRepositoryInterface $shipments,
-		private readonly CodAwaitingShipmentStore $store
+		private readonly CodAwaitingShipmentStore $store,
+		private readonly CashOnDeliveryGateways $gateways = new CashOnDeliveryGateways()
 	) {
 	}
 
@@ -63,7 +64,7 @@ final class CodAwaitingShipmentEvaluator {
 			return false;
 		}
 
-		if ( $this->has_persisted_paid_date( $order ) ) {
+		if ( $this->has_payment_evidence( $order ) ) {
 			return false;
 		}
 
@@ -96,14 +97,37 @@ final class CodAwaitingShipmentEvaluator {
 			return false;
 		}
 
-		return 'cod' === strtolower( trim( (string) $order->get_payment_method() ) );
+		return $this->gateways->includes( (string) $order->get_payment_method() );
 	}
 
 	public function is_ineligible_status( WC_Order $order ): bool {
-		$status = method_exists( $order, 'get_status' ) ? (string) $order->get_status() : '';
-		$status = str_starts_with( $status, 'wc-' ) ? substr( $status, 3 ) : $status;
+		return in_array( $this->status( $order ), self::INELIGIBLE_STATUSES, true );
+	}
 
-		return in_array( $status, self::INELIGIBLE_STATUSES, true );
+	private function status( WC_Order $order ): string {
+		$status = method_exists( $order, 'get_status' ) ? (string) $order->get_status() : '';
+
+		return str_starts_with( $status, 'wc-' ) ? substr( $status, 3 ) : $status;
+	}
+
+	/**
+	 * Whether the paid date really means the customer has paid.
+	 *
+	 * WooCommerce stamps a paid date on any order that reaches Processing, except
+	 * for its own `cod` method. For every other door-payment method that date only
+	 * counts once the order is Completed. Money confirmed earlier still arrives
+	 * through woocommerce_payment_complete, which does not depend on this check.
+	 */
+	public function has_payment_evidence( WC_Order $order ): bool {
+		if ( ! $this->has_persisted_paid_date( $order ) ) {
+			return false;
+		}
+
+		if ( ! $this->is_cash_on_delivery( $order ) || $this->gateways->is_core( (string) $order->get_payment_method() ) ) {
+			return true;
+		}
+
+		return 'completed' === $this->status( $order );
 	}
 
 	public function has_persisted_paid_date( WC_Order $order ): bool {
@@ -137,7 +161,9 @@ final class CodAwaitingShipmentEvaluator {
 	}
 
 	public function payment_method_label( WC_Order $order ): string {
-		if ( $this->is_cash_on_delivery( $order ) ) {
+		$method = method_exists( $order, 'get_payment_method' ) ? trim( (string) $order->get_payment_method() ) : '';
+
+		if ( $this->gateways->is_core( $method ) ) {
 			return __( 'Cash on Delivery', 'cetech-woocommerce-delivery-engine' );
 		}
 
@@ -148,8 +174,6 @@ final class CodAwaitingShipmentEvaluator {
 				return $title;
 			}
 		}
-
-		$method = method_exists( $order, 'get_payment_method' ) ? trim( (string) $order->get_payment_method() ) : '';
 
 		return '' !== $method ? $method : __( 'Payment method unavailable', 'cetech-woocommerce-delivery-engine' );
 	}

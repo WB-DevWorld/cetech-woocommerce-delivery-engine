@@ -258,6 +258,7 @@ use CetechDeliveryEngine\Presentation\Frontend\CheckoutDeliveryPlanRenderer;
 use CetechDeliveryEngine\Presentation\Frontend\ProductDeliverySelectorRenderer;
 use CetechDeliveryEngine\Presentation\Frontend\VariableDeliverySelectorAssets;
 use CetechDeliveryEngine\Application\Selector\VariationDeliveryOptionsEndpoint;
+use CetechDeliveryEngine\Application\Shipment\CashOnDeliveryGateways;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentEvaluator;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentQuery;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentStore;
@@ -1288,13 +1289,19 @@ final class Plugin {
 		);
 
 		$this->container->singleton(
+			CashOnDeliveryGateways::class,
+			static fn (): CashOnDeliveryGateways => new CashOnDeliveryGateways()
+		);
+
+		$this->container->singleton(
 			CodAwaitingShipmentEvaluator::class,
 			static fn ( ServiceContainer $container ): CodAwaitingShipmentEvaluator => new CodAwaitingShipmentEvaluator(
 				$container->get( FeatureFlags::class ),
 				$container->get( HistoricalOrderShipmentContextFactory::class ),
 				$container->get( HistoricalShipmentPlanner::class ),
 				$container->get( ShipmentRepositoryInterface::class ),
-				$container->get( CodAwaitingShipmentStore::class )
+				$container->get( CodAwaitingShipmentStore::class ),
+				$container->get( CashOnDeliveryGateways::class )
 			)
 		);
 
@@ -1792,7 +1799,8 @@ final class Plugin {
 				$container->get( RoleAccessService::class ),
 				$container->get( IntegrationStatusCatalog::class ),
 				$container->get( EmergencyControlSettings::class ),
-				$container->get( QuotePlacementSettings::class )
+				$container->get( QuotePlacementSettings::class ),
+				$container->get( CashOnDeliveryGateways::class )
 			)
 		);
 

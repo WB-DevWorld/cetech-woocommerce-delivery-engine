@@ -11,6 +11,7 @@ use CetechDeliveryEngine\Application\Configuration\OperationalStateService;
 use CetechDeliveryEngine\Application\Configuration\SetupWizardProgress;
 use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultsSettings;
 use CetechDeliveryEngine\Application\Runtime\ProductDeliveryRuntimeConfigurationRouter;
+use CetechDeliveryEngine\Application\Shipment\CashOnDeliveryGateways;
 use CetechDeliveryEngine\Application\Shipping\ShippingRateCalculationGate;
 use CetechDeliveryEngine\Application\Shipping\WooCommerceShippingReadiness;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
@@ -67,7 +68,8 @@ final class DeliverySettingsPage {
 		private ?RoleAccessService $role_access = null,
 		private ?IntegrationStatusCatalog $integration_status = null,
 		private ?EmergencyControlSettings $emergency_control = null,
-		private ?QuotePlacementSettings $quote_placement = null
+		private ?QuotePlacementSettings $quote_placement = null,
+		private ?CashOnDeliveryGateways $cash_on_delivery = null
 	) {
 	}
 
@@ -219,6 +221,7 @@ final class DeliverySettingsPage {
 		foreach ( $this->shipment_release_settings() as $setting ) {
 			$this->render_setting_checkbox( $setting, $flags );
 		}
+		$this->render_cash_on_delivery_methods();
 		echo '<tr><th scope="row"></th><td>';
 		echo '<p class="description">' . esc_html__(
 			'Customer Track shipment still requires shipment records to be on, a tracking link setting that is on, and a safe http or https tracking URL. Turning on tracking links alone does not create shipment records or change checkout.',
@@ -320,6 +323,13 @@ final class DeliverySettingsPage {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$delete_on_uninstall = isset( $_POST['delete_data_on_uninstall'] );
 		update_option( Uninstaller::DELETE_DATA_OPTION, $delete_on_uninstall ? 1 : 0, false );
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( null !== $this->cash_on_delivery && isset( $_POST['cash_on_delivery_present'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing
+			$methods = $_POST['cash_on_delivery_methods'] ?? [];
+			$this->cash_on_delivery->save_chosen( is_array( $methods ) ? wp_unslash( $methods ) : [] );
+		}
 
 		if ( null !== $this->role_access && $this->role_access->can_edit() && isset( $_POST['access'] ) && is_array( $_POST['access'] ) ) {
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing
@@ -718,6 +728,42 @@ final class DeliverySettingsPage {
 				'description' => __( 'Allows customers to use Track shipment when a shipment has a valid tracking URL. This does not contact carriers or update tracking automatically.', 'cetech-woocommerce-delivery-engine' ),
 			],
 		];
+	}
+
+	private function render_cash_on_delivery_methods(): void {
+		$methods = $this->cash_on_delivery?->installed() ?? [];
+
+		if ( [] === $methods ) {
+			return;
+		}
+
+		echo '<tr><th scope="row">' . esc_html__( 'Cash on Delivery methods', 'cetech-woocommerce-delivery-engine' ) . '</th><td>';
+		echo '<input type="hidden" name="cash_on_delivery_present" value="1" />';
+		echo '<fieldset><legend class="screen-reader-text">' . esc_html__( 'Cash on Delivery methods', 'cetech-woocommerce-delivery-engine' ) . '</legend>';
+
+		foreach ( $methods as $method ) {
+			$label = $method['label'];
+
+			if ( $method['automatic'] ) {
+				/* translators: %s: payment method name */
+				$label = sprintf( __( '%s (always included)', 'cetech-woocommerce-delivery-engine' ), $label );
+			}
+
+			printf(
+				'<label><input type="checkbox" name="cash_on_delivery_methods[]" value="%1$s" %2$s %3$s /> %4$s</label><br />',
+				esc_attr( $method['id'] ),
+				checked( $method['recognised'], true, false ),
+				disabled( $method['automatic'], true, false ),
+				esc_html( $label )
+			);
+		}
+
+		echo '</fieldset>';
+		echo '<p class="description">' . esc_html__(
+			'Tick every payment method where the customer pays when the order arrives. These orders wait in Needs Attention for staff to create the shipment. Leave methods that take payment online unticked.',
+			'cetech-woocommerce-delivery-engine'
+		) . '</p>';
+		echo '</td></tr>';
 	}
 
 	private function runtime_settings(): array {

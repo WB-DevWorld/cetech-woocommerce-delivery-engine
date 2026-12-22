@@ -56,7 +56,7 @@ final class ShipmentService {
 			return ShipmentCreationResult::of( ShipmentCreationOutcome::NotPaid );
 		}
 
-		if ( ! $this->is_payment_confirmed( $order, $from_payment_complete_event ) ) {
+		if ( ! $this->is_payment_confirmed( $order, $source, $from_payment_complete_event ) ) {
 			$this->refresh_cod_awaiting( $order );
 
 			return ShipmentCreationResult::of( ShipmentCreationOutcome::NotPaid );
@@ -304,10 +304,15 @@ final class ShipmentService {
 	/**
 	 * Payment-complete is the authoritative WooCommerce signal.
 	 * Status fallbacks require persisted paid-date evidence, not WC_Order::is_paid().
+	 * A staff retry follows an attempt that was already allowed, so its paid date is enough.
 	 */
-	private function is_payment_confirmed( WC_Order $order, bool $from_payment_complete_event ): bool {
+	private function is_payment_confirmed( WC_Order $order, ShipmentEventSource $source, bool $from_payment_complete_event ): bool {
 		if ( $from_payment_complete_event ) {
 			return true;
+		}
+
+		if ( ShipmentEventSource::Retry !== $source && $this->cod_awaiting instanceof CodAwaitingShipmentEvaluator ) {
+			return $this->cod_awaiting->has_payment_evidence( $order );
 		}
 
 		return $this->has_persisted_paid_date( $order );
