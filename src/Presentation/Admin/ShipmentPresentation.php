@@ -110,9 +110,9 @@ final class ShipmentPresentation {
 		return match ( $status ) {
 			ShipmentStatus::AwaitingFulfilment => 'cetech-de-badge cetech-de-badge--awaiting',
 			ShipmentStatus::Processing         => 'cetech-de-badge cetech-de-badge--processing',
-			ShipmentStatus::Dispatched, ShipmentStatus::InTransit => 'cetech-de-badge cetech-de-badge--transit',
-			ShipmentStatus::Delayed            => 'cetech-de-badge cetech-de-badge--attention',
-			ShipmentStatus::Delivered          => 'cetech-de-badge cetech-de-badge--ready',
+			ShipmentStatus::Dispatched, ShipmentStatus::InTransit, ShipmentStatus::OutForDelivery, ShipmentStatus::ReadyForCollection => 'cetech-de-badge cetech-de-badge--transit',
+			ShipmentStatus::Delayed, ShipmentStatus::FailedAttempt, ShipmentStatus::ReturnedToStore => 'cetech-de-badge cetech-de-badge--attention',
+			ShipmentStatus::Delivered, ShipmentStatus::Collected => 'cetech-de-badge cetech-de-badge--ready',
 			ShipmentStatus::Cancelled          => 'cetech-de-badge cetech-de-badge--cancelled',
 		};
 	}
@@ -121,40 +121,37 @@ final class ShipmentPresentation {
 	 * @return list<array{value: string, label: string}>
 	 */
 	public static function status_filter_options(): array {
-		return [
+		$order = [
+			ShipmentStatus::AwaitingFulfilment,
+			ShipmentStatus::Processing,
+			ShipmentStatus::Dispatched,
+			ShipmentStatus::InTransit,
+			ShipmentStatus::OutForDelivery,
+			ShipmentStatus::FailedAttempt,
+			ShipmentStatus::ReturnedToStore,
+			ShipmentStatus::Delayed,
+			ShipmentStatus::Delivered,
+			ShipmentStatus::ReadyForCollection,
+			ShipmentStatus::Collected,
+			ShipmentStatus::Cancelled,
+		];
+		$options = [
 			[
 				'value' => '',
 				'label' => __( 'All statuses', 'cetech-woocommerce-delivery-engine' ),
 			],
-			[
-				'value' => ShipmentStatus::AwaitingFulfilment->value,
-				'label' => ShipmentStatus::AwaitingFulfilment->label(),
-			],
-			[
-				'value' => ShipmentStatus::Processing->value,
-				'label' => ShipmentStatus::Processing->label(),
-			],
-			[
-				'value' => ShipmentStatus::Dispatched->value,
-				'label' => ShipmentStatus::Dispatched->label(),
-			],
-			[
-				'value' => ShipmentStatus::InTransit->value,
-				'label' => ShipmentStatus::InTransit->label(),
-			],
-			[
-				'value' => ShipmentStatus::Delayed->value,
-				'label' => __( 'Delayed / issue', 'cetech-woocommerce-delivery-engine' ),
-			],
-			[
-				'value' => ShipmentStatus::Delivered->value,
-				'label' => ShipmentStatus::Delivered->label(),
-			],
-			[
-				'value' => ShipmentStatus::Cancelled->value,
-				'label' => ShipmentStatus::Cancelled->label(),
-			],
 		];
+
+		foreach ( $order as $status ) {
+			$options[] = [
+				'value' => $status->value,
+				'label' => ShipmentStatus::Delayed === $status
+					? __( 'Delayed / issue', 'cetech-woocommerce-delivery-engine' )
+					: $status->label(),
+			];
+		}
+
+		return $options;
 	}
 
 	public static function event_type_label( string $event_type ): string {

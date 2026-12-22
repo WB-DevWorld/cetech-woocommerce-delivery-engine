@@ -118,6 +118,10 @@ final class FeatureFlagLabels {
 				'label'       => 'Delivery Engine REST API',
 				'description' => 'Turns on the read-only Delivery Engine REST API for authorised users and systems.',
 			],
+			'enable_pickup_collection' => [
+				'label'       => 'Record store pickups',
+				'description' => 'Lets staff mark store pickups as ready for collection and collected. Needs shipment records. Orders made while this is off get no pickup record automatically.',
+			],
 			'demo_data_on_activation' => [
 				'label'       => 'Demo data on activation',
 				'description' => 'Not used. This release does not seed demo Delivery Areas, Delivery Options, or Delivery Charges.',

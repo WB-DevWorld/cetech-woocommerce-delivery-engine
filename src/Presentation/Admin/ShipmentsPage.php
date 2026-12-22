@@ -992,7 +992,7 @@ final class ShipmentsPage {
 
 			echo '</div>';
 		} else {
-			echo '<p class="description">' . esc_html__( 'Delivered and cancelled shipments have no ordinary next step. Use Correct status only if the recorded status is wrong.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'Delivered, collected and cancelled records have no ordinary next step. Use Correct status only if the recorded status is wrong.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		}
 
 		$this->render_correction_form( $shipment );
@@ -1042,7 +1042,7 @@ final class ShipmentsPage {
 		echo '<select id="cetech-de-correct-status" name="target_status" required>';
 
 		foreach ( ShipmentStatus::cases() as $status ) {
-			if ( $status === $shipment->status ) {
+			if ( $status === $shipment->status || ! $status->applies_to( $shipment->fulfilment_choice ) ) {
 				continue;
 			}
 
@@ -1110,6 +1110,7 @@ final class ShipmentsPage {
 				ShipmentStatus::Processing => __( 'Resume as Processing', 'cetech-woocommerce-delivery-engine' ),
 				ShipmentStatus::Dispatched => __( 'Resume as Dispatched', 'cetech-woocommerce-delivery-engine' ),
 				ShipmentStatus::InTransit => __( 'Resume as In transit', 'cetech-woocommerce-delivery-engine' ),
+				ShipmentStatus::OutForDelivery => __( 'Resume as Out for delivery', 'cetech-woocommerce-delivery-engine' ),
 				ShipmentStatus::Delivered => __( 'Mark as Delivered', 'cetech-woocommerce-delivery-engine' ),
 				ShipmentStatus::Cancelled => __( 'Cancel shipment', 'cetech-woocommerce-delivery-engine' ),
 				default => sprintf(
@@ -1120,7 +1121,13 @@ final class ShipmentsPage {
 			};
 		}
 
+		if ( ShipmentStatus::ReturnedToStore === $from && ShipmentStatus::Processing === $to ) {
+			return __( 'Prepare to send again', 'cetech-woocommerce-delivery-engine' );
+		}
+
 		return match ( $to ) {
+			ShipmentStatus::FailedAttempt => __( 'Record a failed delivery attempt', 'cetech-woocommerce-delivery-engine' ),
+			ShipmentStatus::ReturnedToStore => __( 'Mark as Returned to store', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentStatus::Processing => __( 'Mark as Processing', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentStatus::Dispatched => __( 'Mark as Dispatched', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentStatus::InTransit => __( 'Mark as In transit', 'cetech-woocommerce-delivery-engine' ),
@@ -1138,6 +1145,14 @@ final class ShipmentsPage {
 	private function status_reason_label( ShipmentStatus $target ): string {
 		if ( ShipmentStatus::Delayed === $target ) {
 			return __( 'Reason for delay or issue', 'cetech-woocommerce-delivery-engine' );
+		}
+
+		if ( ShipmentStatus::FailedAttempt === $target ) {
+			return __( 'What happened at the delivery attempt', 'cetech-woocommerce-delivery-engine' );
+		}
+
+		if ( ShipmentStatus::ReturnedToStore === $target ) {
+			return __( 'Why the goods came back', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		if ( ShipmentStatus::Cancelled === $target ) {
