@@ -118,6 +118,10 @@ final class FeatureFlagLabels {
 				'label'       => 'Delivery Engine REST API',
 				'description' => 'Turns on the read-only Delivery Engine REST API for authorised users and systems.',
 			],
+			'enable_webhooks' => [
+				'label'       => 'Delivery events and webhooks',
+				'description' => 'Records delivery events and sends them, signed, to the webhook addresses that have been added. Nothing is sent until an address is added.',
+			],
 			'demo_data_on_activation' => [
 				'label'       => 'Demo data on activation',
 				'description' => 'Not used. This release does not seed demo Delivery Areas, Delivery Options, or Delivery Charges.',

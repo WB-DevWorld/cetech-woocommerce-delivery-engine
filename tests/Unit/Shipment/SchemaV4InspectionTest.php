@@ -11,9 +11,9 @@ use PHPUnit\Framework\TestCase;
 
 final class SchemaV4InspectionTest extends TestCase {
 
-	public function test_current_schema_target_is_twelve_and_schema_four_tables_remain(): void {
-		self::assertSame( '12', SchemaVersion::TARGET );
-		self::assertSame( '12', SchemaVersion::target() );
+	public function test_current_schema_target_is_thirteen_and_schema_four_tables_remain(): void {
+		self::assertSame( '13', SchemaVersion::TARGET );
+		self::assertSame( '13', SchemaVersion::target() );
 	}
 
 	public function test_plugin_version_is_reunified_m3_dev_identity(): void {
@@ -115,7 +115,7 @@ final class SchemaV4InspectionTest extends TestCase {
 
 		self::assertStringContainsString( 'delivery_group_id varchar(191) NOT NULL', $sql );
 		self::assertStringContainsString( 'idempotency_key varchar(255) NOT NULL', $sql );
-		self::assertSame( 12, (int) SchemaVersion::TARGET );
+		self::assertSame( 13, (int) SchemaVersion::TARGET );
 		self::assertLessThanOrEqual(
 			\CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity::COLUMN_LENGTH,
 			\CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity::worstCaseLength( true )
