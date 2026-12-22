@@ -2,11 +2,11 @@
 
 **The original M3–M8 scope is no longer valid** (Frank, 2026-12-20). The project is being replanned. This file says what the batch branch contains and what is still open. The plan that produced it, including its waves, gates and lanes, is history and must not be continued from here.
 
-Last updated: 2026-12-22, about 01:25 UTC, from live GitHub and the batch source at `3ef41386`, together with the pull request that carries this text.
+Last updated: 2026-12-22, about 03:05 UTC, from live GitHub and the batch source at `ab97e064`, together with the pull request that carries this text.
 
 ## What the batch contains
 
-Source identity `1.0.0-m3.0-dev.2`, schema target 12 (the same target as `master`; the batch adds no migration). It holds `1.0.0-m2.6` and these additions:
+Source identity `1.0.0-m3.0-dev.2`, schema target 13. `master` is at 12; the batch adds one migration, for delivery events. It holds `1.0.0-m2.6` and these additions:
 
 | Area | Built | Switch (default off) | Pull requests |
 |---|---|---|---|
@@ -14,33 +14,43 @@ Source identity `1.0.0-m3.0-dev.2`, schema target 12 (the same target as `master
 | Promise rules | Guided staff screen; saved rules are the ones the engine uses. A version takes effect when published; future start dates are refused | `enable_promised_dates` | #215, #219 |
 | Emergency pause | Administrators only, with reason, optional end time, banner and audit trail | `enable_emergency_pause_control` | #211, #218 |
 | Shortcodes and blocks | Delivery selector, delivery information, advisory shopping destination | `enable_delivery_embeds` | #210, #223 |
-| REST API | Read-only `cetech-de/v1`, and a delivery block on WooCommerce's order response, with area code, area name and town | `enable_rest_api` | #209, #239 |
+| REST API | `cetech-de/v1`: reads, two shipment writes with idempotency keys (change a status; create the shipments of a pay-on-delivery order), and a delivery block on WooCommerce's order response | `enable_rest_api` | #209, #239, #247 |
+| Delivery events and webhooks | Events recorded in three new tables and sent as signed webhooks | `enable_webhooks` | #242 |
+| Bulk imports | Undo of a configuration import restores the earlier records; replace mode keeps every Delivery Area rule | none | #243 |
 | Shipments | Every write moves `updated_at`, stamped from the database clock | none | #213, #248 |
 | MySQL 8 | Guarded checkout writes read the isolation level on MySQL 8 as well as MariaDB | none | #234 |
 | M2 line fixes | Rate-card delete guard, transactions that join an open one, one migration run at a time (#233 on the M2 line) | none | #248 |
 | Checkout connection | Works on sites with a `db.php` drop-in; an emergency-pause read no longer takes a lock | none | #238 |
 | Command-line tools | WP-CLI commands that read status, configuration, shipments and the pause, and commands for imports, shipments and the pause | none | #240, #250 |
-| Personal data | WordPress's export and erase tools cover the saved shopping destination | none | this change |
-| CI and records | Checks on pull requests into `batch/**`, WP-CLI pin, PHP 8.5.13 pin, M2 regression record | none | #204, #212, #216, #222, #231, #235 |
+| Personal data | WordPress's export and erase tools cover the saved shopping destination | none | #252 |
+| CI and records | Checks on pull requests into `batch/**`, WP-CLI pin, PHP 8.5.13 pin, M2 regression record | none | #204, #212, #216, #222, #231, #235, #241 |
 
-**Not in the batch:** the price hold at checkout, pickup hours and capacity, and the mobile layouts. Delivery events and webhooks (#242), a real undo for bulk imports (#243) and shipment writes through the API (#247) are open pull requests.
+**Not in the batch:** the price hold at checkout and the mobile layouts. Open pull requests into it: Cash on Delivery methods (#253), the import command with the undo fixes (#254), product CSV rows and impossible area rules (#255), and pickup hours, closures and capacity (#258).
 
-**Evidence.** All seven test jobs were green on #248 (`ff8ca675`), the last full run checked for this record. No staff member has tested these features.
+**Evidence.** All seven test jobs were green on #242 (`44fae4c8`), the last full run checked for this record. No staff member has tested these features.
 
 ## What stands between the batch and `master`
 
-1. **`master` has moved.** It took #236 (package on every merge, install check) at `0af0f303`. That has to come into the batch before the final pull request.
-2. **MySQL 8.4 in CI.** The real-database tests can now run on MySQL (#241), but the batch has no MySQL job yet. PR #251 adds it, open.
-3. **Cash on Delivery.** The M2 line now recognises other methods (#237). The batch still recognises only WooCommerce's own and needs the same change.
-4. **Version.** The source still says `1.0.0-m3.0-dev.2`, the identity of the package installed on staging from older code. It needs a new number before any package is built.
-5. **Staff acceptance.** The M2 regression run on this line (`scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.2.md`) was mostly blocked by staging settings and has not been repeated.
-6. **Approval.** The `master` ruleset requires all eight checks on an up-to-date branch and one approving review. Frank approves this merge.
+1. **MySQL 8.4 in CI.** The real-database tests can now run on MySQL (#241), but the batch has no MySQL job yet. PR #251 adds it, open.
+2. **Cash on Delivery.** The M2 line now recognises other methods (#237). The same change for the batch is PR #253, open.
+3. **Version.** The source still says `1.0.0-m3.0-dev.2`, the identity of the package installed on staging from older code. It needs a new number before any package is built.
+4. **Staff acceptance.** The M2 regression run on this line (`scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.2.md`) was mostly blocked by staging settings and has not been repeated.
+5. **Approval.** The `master` ruleset requires all eight checks on an up-to-date branch and one approving review. Frank approves this merge.
+
+`master` was merged into the batch at `0af0f303` (#236). Anything `master` takes after that has to come in before the final pull request.
 
 #203 and #191 are open against `master`, but the batch already contains their commits. They close with the batch, or can be merged earlier without conflict. #224 (README and navigation) and #249 (CI triggers) are separate.
 
 ## Migration numbers
 
-The batch is at schema 12. Version 13 (timestamp `20261222130000`) is reserved for delivery events and webhooks, #242. Version 14 (timestamp `20261222140000`) is reserved for pickup opening hours, closures and capacity, and must not merge before 13. The next free version is 15. The runner skips a migration at or below the stored version, so numbers must reach the batch in order.
+The batch is at schema 13 (delivery events and webhooks, #242). Version 14 (timestamp `20261222140000`) is reserved for pickup opening hours, closures and capacity, #258. The next free version is 15. The runner skips a migration at or below the stored version, so numbers must reach the batch in order.
+
+## Checks to include in the staging test
+
+- A real checkout with `enable_webhooks` on, to confirm that `order.delivery_frozen` is recorded (#242).
+- The M2 regression rows that were blocked in November.
+- WP Rocket with promised dates and shortcodes switched on: a cached product page must not show one shopper's date or destination to another.
+- WordPress's export and erase tools for a shopper with a saved destination (#252).
 
 ## Smaller open points
 

@@ -2,7 +2,7 @@
 
 Frank (`wbdevworld`) said on 2026-12-20 that the original M3–M8 scope is no longer valid and that the project is being replanned. The section "M3–M8 batch" below is therefore history: its scope, waves, gates and lane leases are not current instructions. No replacement scope is recorded here yet. What the batch contains and what is still open is in `docs/m3-m8/RUN-STATE.md`.
 
-- **Branch lines.** `batch/m3-m8-2026-11` holds the code built since 28 November and is being prepared for `master`. `fix/m2-2026-10` is the M2 line, the only line staff have tested; the fixes for its next version, 1.0.0-m2.7, are merged there (#233) and copied into the batch.
+- **Branch lines.** `batch/m3-m8-2026-11` holds the code built since 28 November and is being prepared for `master`. `fix/m2-2026-10` is the M2 line, the only line staff have tested; its source is now at 1.0.0-m2.8. Its fixes are copied into the batch one pull request at a time.
 - **Who merges (Frank, 2026-12-21).** Claude merges documentation, tests, fixes and features itself once checks are green. Frank approves anything that touches checkout, prices, payments, permissions, the database or the live shop. The batch goes into `master` only with Frank's approval. This replaces the merging rule in the section below.
 - **Environments.** A version goes on staging only with Frank's go-ahead for that version (Frank, 2026-12-21). The live shop does not run the plugin and is not touched.
 - **Active file ownership on the batch.**
@@ -15,7 +15,7 @@ Frank (`wbdevworld`) said on 2026-12-20 that the original M3–M8 scope is no lo
 
 - **Cross-workstream reassignment (Frank, 2026-12-21).** The cash-on-delivery recognition fix moves from WS2 to Claude, because the plugin recognises only WooCommerce's standard cash-on-delivery method. Scope: `src/Application/Shipment/Cod*`, the paid-date check in `ShipmentService`, one settings field in `DeliverySettingsPage`, their wiring in `Plugin.php` and `Uninstaller.php`, and tests. It goes first to `fix/m2-2026-10` from `claude/project-thread-sr2i0j` and stops at a pull request for Frank's approval. The batch takes the same change afterwards in its own pull request, with one new option name in `DataLifecycleManifest.php`. No WS2 branch or open pull request exists for it.
 
-- **Cross-workstream reassignment (Frank, 2026-12-22).** Pickup opening hours, closures and capacity move from WS2 to Claude. The work is on `claude/project-thread-u75hra` and goes to the batch. It adds a database change (version 14), so it stops at a pull request for Frank's approval.
+- **Cross-workstream reassignment (Frank, 2026-12-22).** Pickup opening hours, closures and capacity move from WS2 to Claude. The work is PR #258 into the batch, from `claude/project-thread-u75hra`. It adds a database change (version 14), so it stops at a pull request for Frank's approval.
 
 # Historical: M3–M8 batch — `batch/m3-m8-2026-11` — 2026-11-28
 
