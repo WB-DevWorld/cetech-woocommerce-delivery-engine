@@ -57,14 +57,14 @@ final class EmbedNames {
 	public const CONTEXT_ACTION = 'cetech_de_shopping_context';
 
 	/**
-	 * WooCommerce session key for a guest's shopping destination. A central data-lifecycle
-	 * registration (DataLifecycleManifest::WOO_SESSION_KEYS) belongs to the lead.
+	 * WooCommerce session key for a guest's shopping destination. Registered in
+	 * DataLifecycleManifest::WOO_SESSION_KEYS.
 	 */
 	public const DESTINATION_SESSION_KEY = 'cetech_de_shopping_destination';
 
 	/**
-	 * User meta key for a signed-in shopper's shopping destination. A central data-lifecycle
-	 * registration (DataLifecycleManifest::USER_KEYS) belongs to the lead.
+	 * User meta key for a signed-in shopper's shopping destination. Registered in
+	 * DataLifecycleManifest::USER_KEYS.
 	 */
 	public const DESTINATION_USER_META_KEY = 'cetech_de_shopping_destination';
 
@@ -75,8 +75,8 @@ final class EmbedNames {
 	public const MAX_BATCH_ITEMS = 10;
 
 	/**
-	 * Per-IP throttle of the options endpoint: transient `<prefix><md5(ip)>`, one minute. A central
-	 * data-lifecycle registration (like `cetech_de_geo_rl_`) belongs to the lead.
+	 * Per-IP throttle of the options endpoint: transient `<prefix><md5(ip)>`, one minute.
+	 * Registered in DataLifecycleManifest, like `cetech_de_geo_rl_`.
 	 */
 	public const OPTIONS_RATE_PREFIX = 'cetech_de_embed_rl_';
 

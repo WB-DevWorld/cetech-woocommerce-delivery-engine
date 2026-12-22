@@ -2,7 +2,7 @@
 
 **The original M3–M8 scope is no longer valid** (Frank, 2026-12-20). The project is being replanned. This file says what the batch branch contains and what is still open. The plan that produced it, including its waves, gates and lanes, is history and must not be continued from here.
 
-Last updated: 2026-12-21, about 20:05 UTC, from live GitHub and the batch source at `ac10e3df`.
+Last updated: 2026-12-21, about 21:40 UTC, from live GitHub and the batch source at `468e8baa`, together with the pull request that carries this text.
 
 ## What the batch contains
 
@@ -14,33 +14,36 @@ Source identity `1.0.0-m3.0-dev.2`, schema target 12 (the same target as `master
 | Promise rules | Guided staff screen; saved rules are the ones the engine uses. A version takes effect when published; future start dates are refused | `enable_promised_dates` | #215, #219 |
 | Emergency pause | Administrators only, with reason, optional end time, banner and audit trail | `enable_emergency_pause_control` | #211, #218 |
 | Shortcodes and blocks | Delivery selector, delivery information, advisory shopping destination | `enable_delivery_embeds` | #210, #223 |
-| REST API | Read-only `cetech-de/v1`, and a delivery block on WooCommerce's order response | `enable_rest_api` | #209 |
-| Shipments | Every write moves `updated_at` | none | #213 |
-| CI and records | Checks on pull requests into `batch/**`, WP-CLI pin, PHP 8.5.13 pin, M2 regression record | none | #204, #212, #216, #222, #231 |
+| REST API | Read-only `cetech-de/v1`, and a delivery block on WooCommerce's order response, with area code, area name and town | `enable_rest_api` | #209, #239 |
+| Shipments | Every write moves `updated_at`, stamped from the database clock | none | #213, and this change |
+| MySQL 8 | Guarded checkout writes read the isolation level on MySQL 8 as well as MariaDB | none | #234 |
+| M2 line fixes | Rate-card delete guard, transactions that join an open one, one migration run at a time (#233 on the M2 line) | none | this change |
+| CI and records | Checks on pull requests into `batch/**`, WP-CLI pin, PHP 8.5.13 pin, M2 regression record | none | #204, #212, #216, #222, #231, #235 |
 
-**Not built:** the price hold at checkout, pickup hours and capacity, events and webhooks, API writes, new command-line tools and the mobile layouts. They belonged to the withdrawn plan. Whether they return is for the replan.
+**Not in the batch:** the price hold at checkout, pickup hours and capacity, API writes and the mobile layouts. Delivery events and webhooks (#242), read-only command-line tools (#240) and a real undo for bulk imports (#243) are open pull requests.
 
-**Evidence.** Every pull request above is merged. The last full green CI run on the batch is on `5c8d57f8` (#214). On `ac10e3df` (#219) every job is green except the WordPress job, which was still running at the time of writing. No staff member has tested these features.
+**Evidence.** All seven test jobs were green on #235 (`a36dfdf7`), the last full run checked for this record. No staff member has tested these features.
 
 ## What stands between the batch and `master`
 
-1. **MySQL 8.** Guarded checkout writes are refused on MySQL 8 because two stores read a variable that MySQL 8 removed. The fix is PR #234, open. The batch CI has no MySQL 8.4 job yet.
-2. **`db.php` drop-in.** `OperationConnectionFactory` and `QuoteNativeReceiptGuard` refuse to run when a site has `wp-content/db.php`. Not fixed.
-3. **Extra database connection.** The operation connection is opened per request, and its cost has not been measured. Not fixed.
-4. **The M2 line's newer fixes.** The batch still has the three faults that PR #233 fixes on the M2 line: the rate-card delete guard counts in the wrong table, several writes start a transaction inside an open one, and nothing stops two requests running migrations at once. They need a forward port after #233 merges. A trial merge conflicts only in `CURRENT-WORK.md`.
-5. **Data lifecycle.** The shopping-destination session key and user meta, and the request-limit keys of the shortcodes and the REST API, are missing from the stored-data inventory in `DataLifecycleManifest`. Uninstall keeps such data by design, so this is a gap in the record, not a loss of data.
-6. **Version.** The source still says `1.0.0-m3.0-dev.2`, the identity of the package installed on staging from older code. It needs a new number before any package is built.
-7. **Staff acceptance.** The M2 regression run on this line (`scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.2.md`) was mostly blocked by staging settings and has not been repeated.
-8. **Approval.** The `master` ruleset requires all eight checks on an up-to-date branch and one approving review. Frank approves this merge.
+1. **`db.php` drop-in and the extra database connection.** On a site with `wp-content/db.php` the guarded checkout writes refuse to run, and the operation connection opens on every pause read. The fix is PR #238, open.
+2. **MySQL 8.4 in CI.** The batch has no MySQL 8.4 job yet. #241 makes the real-database tests portable. The M2 line's `php85-mysql84` job was left out of this merge on purpose, because those tests must be portable first.
+3. **Cash on Delivery.** The plugin recognises only WooCommerce's own method. PR #237 fixes the M2 line; the batch needs the same change afterwards.
+4. **Version.** The source still says `1.0.0-m3.0-dev.2`, the identity of the package installed on staging from older code. It needs a new number before any package is built.
+5. **Staff acceptance.** The M2 regression run on this line (`scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.2.md`) was mostly blocked by staging settings and has not been repeated.
+6. **Approval.** The `master` ruleset requires all eight checks on an up-to-date branch and one approving review. Frank approves this merge.
 
-#203 and #191 are open against `master`, but the batch already contains their commits. They close with the batch, or can be merged earlier without conflict. #224 (README and navigation) is separate.
+#203 and #191 are open against `master`, but the batch already contains their commits. They close with the batch, or can be merged earlier without conflict. #224 (README and navigation) and #236 (package and install checks) are separate.
+
+## Migration numbers
+
+The batch is at schema 12. Version 13 (timestamp `20261222130000`) is reserved for delivery events and webhooks, #242. The next free version is 14. The runner skips a migration at or below the stored version, so numbers must reach the batch in order.
 
 ## Smaller open points
 
-Re-checked in the source on 2026-12-21:
-
 - `EmergencyControlProjection::for_diagnostic_log()` has no caller, so checkout refusals are not logged.
-- `PromisePageCacheGuard::is_uncached_request()` still trusts `wp_is_json_request()`, which reads the client's `Accept` header.
+
+Closed on 2026-12-21 with this change: the page-cache guard no longer trusts `wp_is_json_request()` (#221 N1); the selector pre-fill and the overwrite guard have tests (#223); shipment writes use the database clock (#213); the stored-data inventory lists the shopping destination and the request-limit keys. The test for a second rule version published over a live one (#219) is in #241.
 
 The other follow-ups are listed under "Follow-ups recorded" in the 6 December section and have not been re-checked.
 
