@@ -22,6 +22,7 @@ final class PluginModules {
 			new EmergencyPauseModule(),
 			new EmbedsModule(),
 			new RestApiModule(),
+			new EventsModule(),
 			new CliModule(),
 		];
 	}

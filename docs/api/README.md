@@ -2,6 +2,8 @@
 
 The contract is `cetech-de-v1.openapi.json` (OpenAPI 3.1) in this folder. A unit test (`tests/Unit/Api/OpenApiDocumentTest.php`) fails when the document, the registered routes, the route schemas or real payloads disagree. This page lists the points a reader must design for.
 
+Events and webhooks are described in [EVENTS.md](EVENTS.md).
+
 The API reads delivery records and makes two shipment changes. It exists only while the Delivery Engine REST API switch (`enable_rest_api`) is on. The switch ships off. Stability is **experimental** until the product owner classifies it (DE-API-011).
 
 ## Routes
