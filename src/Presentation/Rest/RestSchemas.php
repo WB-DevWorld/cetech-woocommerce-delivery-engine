@@ -28,6 +28,7 @@ final class RestSchemas {
 		'Shipment',
 		'ShipmentItem',
 		'ShipmentList',
+		'OrderShipments',
 		'DeliveryOption',
 		'DeliveryOptionList',
 		'Error',
@@ -49,6 +50,7 @@ final class RestSchemas {
 			'Shipment'           => self::shipment( $ref ),
 			'ShipmentItem'       => self::shipment_item(),
 			'ShipmentList'       => self::shipment_list( $ref ),
+			'OrderShipments'     => self::order_shipments( $ref ),
 			'DeliveryOption'     => self::delivery_option(),
 			'DeliveryOptionList' => self::delivery_option_list( $ref ),
 			'Error'              => self::error(),
@@ -200,7 +202,7 @@ final class RestSchemas {
 				'updated_at'        => array_merge( $nullable_time, [ 'description' => 'UTC, to the second. The changed-since list orders by this, then by id. Re-read with an overlap (for example changed_since two minutes before the last value seen): a row that commits late can carry an earlier time.' ] ),
 				'items'             => [
 					'type'        => 'array',
-					'description' => 'Only on GET /shipments/{id}.',
+					'description' => 'Not in the GET /shipments list.',
 					'items'       => self::nested( 'ShipmentItem', self::shipment_item(), $ref ),
 				],
 			],
@@ -239,6 +241,29 @@ final class RestSchemas {
 					'items' => self::nested( 'Shipment', self::shipment( $ref ), $ref ),
 				],
 				'next_cursor' => [ 'type' => [ 'string', 'null' ], 'description' => 'Pass back as `cursor` for the next page; null on the last page.' ],
+			],
+		];
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public static function order_shipments( ?\Closure $ref = null ): array {
+		return [
+			'type'                 => 'object',
+			'additionalProperties' => false,
+			'required'             => [ 'order_id', 'outcome', 'shipments' ],
+			'properties'           => [
+				'order_id'  => [ 'type' => 'integer' ],
+				'outcome'   => [
+					'type'        => 'string',
+					'enum'        => [ 'created', 'already_exists', 'pickup_only' ],
+					'description' => 'created: at least one shipment is new. already_exists: every shipment was there before. pickup_only: the order has only store pickup and the shop does not record pickups, so it gets no shipment. Where the shop records them, a pickup is one of the shipments, with fulfilment_choice store_pickup.',
+				],
+				'shipments' => [
+					'type'  => 'array',
+					'items' => self::nested( 'Shipment', self::shipment( $ref ), $ref ),
+				],
 			],
 		];
 	}
@@ -292,9 +317,11 @@ final class RestSchemas {
 					'additionalProperties' => true,
 					'required'             => [ 'status', 'request_id' ],
 					'properties'           => [
-						'status'      => [ 'type' => 'integer' ],
-						'request_id'  => [ 'type' => 'string', 'description' => 'Also in the X-Request-ID response header.' ],
-						'retry_after' => [ 'type' => 'integer', 'description' => 'Seconds; only on 429, which also sends Retry-After.' ],
+						'status'         => [ 'type' => 'integer' ],
+						'request_id'     => [ 'type' => 'string', 'description' => 'Also in the X-Request-ID response header.' ],
+						'retry_after'    => [ 'type' => 'integer', 'description' => 'Seconds; on 429 and while the first request with an Idempotency-Key is still running. Retry-After carries it too.' ],
+						'current_status' => array_merge( self::status(), [ 'description' => 'The shipment status now; on a refused status change.' ] ),
+						'order_status'   => [ 'type' => 'string', 'description' => 'The WooCommerce order status; when it prevents creating shipments.' ],
 					],
 				],
 			],

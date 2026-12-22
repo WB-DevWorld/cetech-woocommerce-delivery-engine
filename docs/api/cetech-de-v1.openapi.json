@@ -2,10 +2,10 @@
   "openapi": "3.1.0",
   "jsonSchemaDialect": "https://spec.openapis.org/oas/3.1/dialect/base",
   "info": {
-    "title": "CETECH Delivery Engine read-only REST API",
+    "title": "CETECH Delivery Engine REST API",
     "version": "1.0.0",
-    "summary": "Order delivery blocks, shipments and public Delivery Options under /wp-json/cetech-de/v1.",
-    "description": "Read-only (GET only) and registered only while the Delivery Engine REST API switch (`enable_rest_api`, default off) is on. With the switch off no route exists and WordPress answers `rest_no_route`.\n\nStability: experimental. Field names within version 1 of a payload do not change; a breaking change gets a new block `version` or a new namespace version (`cetech-de/v2`). The classification (stable, experimental, internal) and the deprecation policy are for the product owner to confirm (DE-API-011).\n\nFirst cut, by design: `GET /orders/{id}/delivery`, `GET /shipments` (changed-since list with a keyset cursor), `GET /shipments/{id}` and the public `GET /delivery-options`. The same order delivery block is also added to WooCommerce's own order response (`/wp-json/wc/v3/orders`) under `cetech_delivery` (see `x-woocommerce-order-extension`). Writes, idempotency keys and webhooks are later work.\n\nPrivacy (DE-API-009, DE-SEC-004): no payload carries supplier, origin or logistics-profile ids, internal costs, rate-card ids or codes, public or private notes, the customer's delivery address, the matching location, or the internal group id. The one exception, by the product owner's decision of 4 December 2026, is the town name: the order delivery block, which only staff and authorised API clients can read, gives each delivery group's Delivery Area code and name (`delivery_area`) and town name (`place`). A group is referred to by an opaque `group_ref`.\n\n`group_ref` is a keyed hash of the order and the internal group. It is stable only while the site's authentication salts are unchanged: rotating them (security plugins and incident response do) changes every `group_ref`. Key a group on `shipping_line_id` first and use `group_ref` to join shipments to groups.\n\nEvery response carries `X-Request-ID` (a safe incoming `X-Request-ID` is kept, otherwise a UUID is generated). Every error has the shape `{ code, message, data: { status, request_id } }`.\n\nPull-reader guidance: poll `GET /shipments?changed_since=…` with the last `updated_at` you saw **minus 2 minutes**, and follow `next_cursor` until it is null. The overlap is required, not optional: `updated_at` has one-second precision and is set before the write commits, so a row that commits late can carry an earlier `updated_at` than rows you have already passed, and a cursor alone would miss it. A shipment that changes while you page appears again later, so repeated reads are harmless; de-duplicate on `id` and `updated_at`.",
+    "summary": "Order delivery blocks, shipments, shipment writes and public Delivery Options under /wp-json/cetech-de/v1.",
+    "description": "Registered only while the Delivery Engine REST API switch (`enable_rest_api`, default off) is on. With the switch off no route exists and WordPress answers `rest_no_route`.\n\nStability: experimental. Field names within version 1 of a payload do not change; a breaking change gets a new block `version` or a new namespace version (`cetech-de/v2`). The classification (stable, experimental, internal) and the deprecation policy are for the product owner to confirm (DE-API-011).\n\nReads: `GET /orders/{id}/delivery`, `GET /shipments` (changed-since list with a keyset cursor), `GET /shipments/{id}` and the public `GET /delivery-options`. The same order delivery block is also added to WooCommerce's own order response (`/wp-json/wc/v3/orders`) under `cetech_delivery` (see `x-woocommerce-order-extension`). Writes: `POST /shipments/{id}/status` and `POST /orders/{id}/shipments` (pay-on-delivery orders). Webhooks are later work.\n\nWrites need an `Idempotency-Key` header. Use one new key per intended change and repeat the request with the same key until it is answered. An accepted answer is kept for 7 days for the same user, key and request, and a repeat gets that same answer with `Idempotency-Replayed: true`; nothing runs again. The answer shows the shipment as it was then, so read the shipment for its state now. A refused write changes nothing and does not use up the key. After a timeout, a 500 or a 409 `cetech_de_rest_request_in_progress`, repeat with the same key. Neither write changes the WooCommerce order's status, payment, prices or totals.\n\nPrivacy (DE-API-009, DE-SEC-004): no payload carries supplier, origin or logistics-profile ids, internal costs, rate-card ids or codes, public or private notes, the customer's delivery address, the matching location, or the internal group id. The one exception, by the product owner's decision of 4 December 2026, is the town name: the order delivery block, which only staff and authorised API clients can read, gives each delivery group's Delivery Area code and name (`delivery_area`) and town name (`place`). A group is referred to by an opaque `group_ref`.\n\n`group_ref` is a keyed hash of the order and the internal group. It is stable only while the site's authentication salts are unchanged: rotating them (security plugins and incident response do) changes every `group_ref`. Key a group on `shipping_line_id` first and use `group_ref` to join shipments to groups.\n\nEvery response carries `X-Request-ID` (a safe incoming `X-Request-ID` is kept, otherwise a UUID is generated). Every error has the shape `{ code, message, data: { status, request_id } }`.\n\nPull-reader guidance: poll `GET /shipments?changed_since=…` with the last `updated_at` you saw **minus 2 minutes**, and follow `next_cursor` until it is null. The overlap is required, not optional: `updated_at` has one-second precision and is set before the write commits, so a row that commits late can carry an earlier `updated_at` than rows you have already passed, and a cursor alone would miss it. A shipment that changes while you page appears again later, so repeated reads are harmless; de-duplicate on `id` and `updated_at`.",
     "license": {
       "name": "Proprietary"
     }
@@ -195,6 +195,256 @@
           },
           "500": {
             "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/shipments/{id}/status": {
+      "post": {
+        "operationId": "changeShipmentStatus",
+        "summary": "Change the status of a shipment",
+        "description": "Needs `update_shipment_status`. The same rules as the shipment screen in WordPress apply, and the change is recorded in the shipment history under the calling user. Asking for the status the shipment already has is accepted and changes nothing. Corrections, which move a status backwards, stay with staff in WordPress. Send `expected_status` to be refused with 409 when somebody else changed the shipment first.",
+        "tags": [
+          "Shipments"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/idempotency_key"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "awaiting_fulfilment",
+                      "processing",
+                      "dispatched",
+                      "in_transit",
+                      "delayed",
+                      "delivered",
+                      "cancelled",
+                      "out_for_delivery",
+                      "failed_attempt",
+                      "returned_to_store",
+                      "ready_for_collection",
+                      "collected"
+                    ],
+                    "description": "The new status."
+                  },
+                  "expected_status": {
+                    "type": "string",
+                    "enum": [
+                      "awaiting_fulfilment",
+                      "processing",
+                      "dispatched",
+                      "in_transit",
+                      "delayed",
+                      "delivered",
+                      "cancelled",
+                      "out_for_delivery",
+                      "failed_attempt",
+                      "returned_to_store",
+                      "ready_for_collection",
+                      "collected"
+                    ],
+                    "description": "The status the caller believes the shipment has now. When it differs, the change is refused."
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "description": "Staff-only reason kept in the shipment history. Needed to move a shipment to delayed, failed_attempt, returned_to_store or cancelled, or out of delayed."
+                  }
+                }
+              },
+              "example": {
+                "status": "dispatched",
+                "expected_status": "processing"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The shipment after the change.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/Idempotency-Replayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`cetech_de_rest_invalid_idempotency_key`, `cetech_de_rest_invalid_status`, `cetech_de_rest_reason_required`, or WordPress's `rest_invalid_param` or `rest_missing_callback_param`.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/WriteForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "`cetech_de_rest_status_conflict` or `cetech_de_rest_status_change_not_allowed` (both with `data.current_status`), `cetech_de_rest_shipments_disabled`, or `cetech_de_rest_request_in_progress` (with `Retry-After`).",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/IdempotencyKeyReused"
+          },
+          "500": {
+            "$ref": "#/components/responses/WriteFailed"
+          }
+        }
+      }
+    },
+    "/orders/{id}/shipments": {
+      "post": {
+        "operationId": "createOrderShipments",
+        "summary": "Create the shipments of a pay-on-delivery order",
+        "description": "Needs `manage_shipments`. Creates one shipment per delivery group from the delivery record frozen on the order, exactly as the staff action in WordPress does. Shipments that already exist are returned unchanged, never duplicated. Only for pay-on-delivery orders: shipments of prepaid orders are created when payment completes. No request body is read.",
+        "tags": [
+          "Shipments"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/idempotency_key"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Nothing new was needed: `outcome` is `already_exists` or `pickup_only`.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/Idempotency-Replayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderShipments"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Shipments were created: `outcome` is `created`.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "Idempotency-Replayed": {
+                "$ref": "#/components/headers/Idempotency-Replayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderShipments"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`cetech_de_rest_invalid_idempotency_key`, or WordPress's `rest_invalid_param`.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/WriteForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "`cetech_de_rest_not_pay_on_delivery`, `cetech_de_rest_order_not_eligible` (with `data.order_status`), `cetech_de_rest_no_delivery_record`, `cetech_de_rest_staff_creation_required`, `cetech_de_rest_shipments_disabled`, or `cetech_de_rest_request_in_progress` (with `Retry-After`).",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/IdempotencyKeyReused"
+          },
+          "500": {
+            "$ref": "#/components/responses/WriteFailed"
           }
         }
       }
@@ -488,7 +738,12 @@
               "in_transit",
               "delayed",
               "delivered",
-              "cancelled"
+              "cancelled",
+              "out_for_delivery",
+              "failed_attempt",
+              "returned_to_store",
+              "ready_for_collection",
+              "collected"
             ]
           },
           "status_label": {
@@ -553,7 +808,12 @@
               "in_transit",
               "delayed",
               "delivered",
-              "cancelled"
+              "cancelled",
+              "out_for_delivery",
+              "failed_attempt",
+              "returned_to_store",
+              "ready_for_collection",
+              "collected"
             ]
           },
           "status_label": {
@@ -621,7 +881,7 @@
           },
           "items": {
             "type": "array",
-            "description": "Only on GET /shipments/{id}.",
+            "description": "Not in the GET /shipments list.",
             "items": {
               "$ref": "#/components/schemas/ShipmentItem"
             }
@@ -686,6 +946,35 @@
               "null"
             ],
             "description": "Pass back as `cursor` for the next page; null on the last page."
+          }
+        }
+      },
+      "OrderShipments": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "order_id",
+          "outcome",
+          "shipments"
+        ],
+        "properties": {
+          "order_id": {
+            "type": "integer"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "created",
+              "already_exists",
+              "pickup_only"
+            ],
+            "description": "created: at least one shipment is new. already_exists: every shipment was there before. pickup_only: the order has only store pickup and the shop does not record pickups, so it gets no shipment. Where the shop records them, a pickup is one of the shipments, with fulfilment_choice store_pickup."
+          },
+          "shipments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Shipment"
+            }
           }
         }
       },
@@ -763,7 +1052,29 @@
               },
               "retry_after": {
                 "type": "integer",
-                "description": "Seconds; only on 429, which also sends Retry-After."
+                "description": "Seconds; on 429 and while the first request with an Idempotency-Key is still running. Retry-After carries it too."
+              },
+              "current_status": {
+                "type": "string",
+                "enum": [
+                  "awaiting_fulfilment",
+                  "processing",
+                  "dispatched",
+                  "in_transit",
+                  "delayed",
+                  "delivered",
+                  "cancelled",
+                  "out_for_delivery",
+                  "failed_attempt",
+                  "returned_to_store",
+                  "ready_for_collection",
+                  "collected"
+                ],
+                "description": "The shipment status now; on a refused status change."
+              },
+              "order_status": {
+                "type": "string",
+                "description": "The WooCommerce order status; when it prevents creating shipments."
               }
             }
           }
@@ -798,6 +1109,19 @@
           "maximum": 100,
           "default": 20
         }
+      },
+      "idempotency_key": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "description": "Chosen by the caller, one per intended change, for example a UUID. Only a hash of it is stored.",
+        "schema": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+        },
+        "example": "erp-dn-000123-dispatched"
       }
     },
     "headers": {
@@ -820,9 +1144,18 @@
         }
       },
       "Retry-After": {
-        "description": "Seconds until the rate-limit window ends.",
+        "description": "Seconds to wait before trying again.",
         "schema": {
           "type": "integer"
+        }
+      },
+      "Idempotency-Replayed": {
+        "description": "`true` when this is the stored answer of an earlier request with the same key. Absent otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "true"
+          ]
         }
       }
     },
@@ -919,18 +1252,63 @@
             }
           }
         }
+      },
+      "WriteForbidden": {
+        "description": "`cetech_de_rest_forbidden`: the user lacks the capability this write needs, or is a restricted marketplace vendor. A WooCommerce key without write permission is refused by WooCommerce itself.",
+        "headers": {
+          "X-Request-ID": {
+            "$ref": "#/components/headers/X-Request-ID"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "IdempotencyKeyReused": {
+        "description": "`cetech_de_rest_idempotency_key_reused`: the key was already used for a different request. Use a new key.",
+        "headers": {
+          "X-Request-ID": {
+            "$ref": "#/components/headers/X-Request-ID"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "WriteFailed": {
+        "description": "`cetech_de_rest_write_failed`: the change could not be confirmed; repeat the request with the same key. Or `cetech_de_rest_unavailable`: the answer was blocked by the privacy check; read the shipment instead.",
+        "headers": {
+          "X-Request-ID": {
+            "$ref": "#/components/headers/X-Request-ID"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       }
     },
     "securitySchemes": {
       "wooCommerceKey": {
         "type": "http",
         "scheme": "basic",
-        "description": "A WooCommerce REST key (consumer key and secret) over HTTPS. Its user needs read access to orders. A read key may only GET."
+        "description": "A WooCommerce REST key (consumer key and secret) over HTTPS. Its user needs read access to orders. A read key may only GET; the writes need a read/write key whose user holds the capability named on the route."
       },
       "applicationPassword": {
         "type": "http",
         "scheme": "basic",
-        "description": "A WordPress application password of a user with read access to orders or shipments."
+        "description": "A WordPress application password of a user with read access to orders or shipments; the writes need the capability named on the route."
       },
       "cookieNonce": {
         "type": "apiKey",
@@ -958,9 +1336,22 @@
     "cetech_de_rest_shipment_not_found",
     "cetech_de_rest_rate_limited",
     "cetech_de_rest_unavailable",
+    "cetech_de_rest_write_failed",
     "cetech_de_rest_invalid_changed_since",
     "cetech_de_rest_invalid_cursor",
-    "cetech_de_rest_invalid_paging"
+    "cetech_de_rest_invalid_paging",
+    "cetech_de_rest_invalid_idempotency_key",
+    "cetech_de_rest_idempotency_key_reused",
+    "cetech_de_rest_request_in_progress",
+    "cetech_de_rest_shipments_disabled",
+    "cetech_de_rest_invalid_status",
+    "cetech_de_rest_reason_required",
+    "cetech_de_rest_status_conflict",
+    "cetech_de_rest_status_change_not_allowed",
+    "cetech_de_rest_not_pay_on_delivery",
+    "cetech_de_rest_order_not_eligible",
+    "cetech_de_rest_no_delivery_record",
+    "cetech_de_rest_staff_creation_required"
   ],
   "x-woocommerce-order-extension": {
     "description": "While the switch is on, WooCommerce's order responses (`GET /wp-json/wc/v3/orders` and `/orders/{id}`) gain this field. `_fields` is honoured: when `_fields` leaves out `cetech_delivery`, the block is not built. Cost: each order in the response adds 2 indexed database queries (its shipments), so a page of 100 orders adds about 200, plus one query per different Delivery Area in the response. If the block cannot be built the field is null and the WooCommerce response is otherwise unchanged.",
