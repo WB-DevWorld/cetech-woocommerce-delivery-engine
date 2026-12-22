@@ -25,8 +25,14 @@ use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
 use CetechDeliveryEngine\Domain\Enum\ShipmentEventSource;
 use CetechDeliveryEngine\Domain\Enum\ShipmentEventType;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
+use CetechDeliveryEngine\Domain\LogisticsProfile\LogisticsProfileRepositoryInterface;
+use CetechDeliveryEngine\Domain\Pickup\PickupLocationRepositoryInterface;
+use CetechDeliveryEngine\Domain\RateCard\RateCardRepositoryInterface;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentEvent;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
+use CetechDeliveryEngine\Domain\Supplier\OriginRepositoryInterface;
+use CetechDeliveryEngine\Domain\Supplier\SupplierRepositoryInterface;
+use CetechDeliveryEngine\Domain\Zone\DestinationRuleRepositoryInterface;
 use CetechDeliveryEngine\Domain\Zone\DestinationZoneRepositoryInterface;
 use CetechDeliveryEngine\Presentation\Cli\ConfigReadCommand;
 use CetechDeliveryEngine\Presentation\Cli\PauseReadCommand;
@@ -121,7 +127,7 @@ final class ReadCommandsTest extends RestTestCase {
 			public ?ConfigurationPackage $package = null;
 			public function flatten( ConfigurationPackage $package ): array {
 				$this->package = $package;
-				return [ [ 'section' => 'rate_cards', 'code' => 'A', 'row' => [] ], [ 'section' => 'rate_cards', 'code' => 'B', 'row' => [] ] ];
+				return [ [ 'section' => 'rate_cards', 'code' => 'A', 'row' => [], 'fault' => null ], [ 'section' => 'rate_cards', 'code' => 'B', 'row' => [], 'fault' => null ] ];
 			}
 			public function apply_item( string $section, array $row, ConfigImportConflictMode $mode, bool $dry_run, bool $allow_private ): array {
 				$this->calls[] = [ $section, $mode, $dry_run, $allow_private ];
@@ -146,10 +152,10 @@ final class ReadCommandsTest extends RestTestCase {
 	public function test_validate_accepts_a_row_that_points_at_another_new_row_of_the_package(): void {
 		$importer = new class() {
 			public function flatten( ConfigurationPackage $package ): array {
-				$card = static fn ( string $code, string $offer, string $area ): array => [ 'section' => 'rate_cards', 'code' => $code, 'row' => [ 'delivery_offer_code' => $offer, 'destination_zone_code' => $area ] ];
+				$card = static fn ( string $code, string $offer, string $area ): array => [ 'section' => 'rate_cards', 'code' => $code, 'row' => [ 'delivery_offer_code' => $offer, 'destination_zone_code' => $area ], 'fault' => null ];
 				return [
-					[ 'section' => 'delivery_areas', 'code' => 'new-area', 'row' => [] ],
-					[ 'section' => 'delivery_area_rules', 'code' => 'r', 'row' => [ 'zone_code' => 'new-area' ] ],
+					[ 'section' => 'delivery_areas', 'code' => 'new-area', 'row' => [], 'fault' => null ],
+					[ 'section' => 'delivery_area_rules', 'code' => 'r', 'row' => [ 'zone_code' => 'new-area' ], 'fault' => null ],
 					$card( 'both-known', 'stored-offer', 'new-area' ),
 					$card( 'no-area', 'stored-offer', 'typo' ),
 					$card( 'no-offer', 'typo', 'new-area' ),
@@ -176,6 +182,24 @@ final class ReadCommandsTest extends RestTestCase {
 
 		self::assertSame( [ 'changed', 'changed', 'changed', 'failed', 'failed' ], array_column( (array) $this->out->rows, 'outcome' ) );
 		self::assertSame( 'added_by_this_package', $this->out->rows[2]['reason'] );
+	}
+
+	/** The real importer: a new area with one rule that can never match must fail here, as it does in the import. */
+	public function test_validate_fails_an_unusable_rule_of_an_area_the_package_adds(): void {
+		$rules = [ [ 'zone_code' => 'new-area', 'rule_type' => 'country', 'rule_value' => 'GH' ], [ 'zone_code' => 'new-area', 'rule_type' => 'state', 'rule_value' => 'AH' ] ];
+		foreach ( [ 'skip_conflicts' => [ 'changed', 'failed', 'failed' ], 'replace' => [ 'changed', 'failed' ] ] as $mode => $outcomes ) {
+			$this->out = new RecordingCliOutput();
+			$this->validate_with_the_real_importer( [ 'delivery_areas' => [ [ 'internal_code' => 'new-area' ] ], 'delivery_area_rules' => $rules ], $mode );
+			self::assertSame( $outcomes, array_column( (array) $this->out->rows, 'outcome' ), $mode );
+			self::assertSame( 'invalid_rule', $this->out->rows[1]['reason'], $mode );
+			self::assertSame( 1, $this->out->exit_code, $mode );
+		}
+
+		$rules[1]['rule_type'] = 'region';
+		$this->out             = new RecordingCliOutput();
+		$this->validate_with_the_real_importer( [ 'delivery_areas' => [ [ 'internal_code' => 'new-area' ] ], 'delivery_area_rules' => $rules ], 'skip_conflicts' );
+		self::assertSame( [ 'changed', 'changed', 'changed' ], array_column( (array) $this->out->rows, 'outcome' ) );
+		self::assertSame( 0, $this->out->exit_code );
 	}
 
 	public function test_validate_refuses_stream_wrappers_and_missing_files(): void {
@@ -361,6 +385,34 @@ final class ReadCommandsTest extends RestTestCase {
 		self::assertStringStartsWith( '--at must look like', $this->out->errors[1] );
 		$command->date( [], [ 'option' => '5' ] );
 		self::assertSame( 'Delivery Option "5" was not found.', $this->out->errors[2] );
+	}
+
+	/** @param array<string, mixed> $sections */
+	private function validate_with_the_real_importer( array $sections, string $mode ): void {
+		$offers = $this->createStub( DeliveryOfferRepositoryInterface::class );
+		$zones  = $this->createStub( DestinationZoneRepositoryInterface::class );
+		$this->bind( DeliveryOfferRepositoryInterface::class, $offers );
+		$this->bind( DestinationZoneRepositoryInterface::class, $zones );
+		$this->bind(
+			ConfigurationImporter::class,
+			new ConfigurationImporter(
+				$offers,
+				$zones,
+				$this->createStub( DestinationRuleRepositoryInterface::class ),
+				$this->createStub( RateCardRepositoryInterface::class ),
+				$this->createStub( LogisticsProfileRepositoryInterface::class ),
+				$this->createStub( PickupLocationRepositoryInterface::class ),
+				$this->createStub( SupplierRepositoryInterface::class ),
+				$this->createStub( OriginRepositoryInterface::class )
+			)
+		);
+		$file = (string) tempnam( sys_get_temp_dir(), 'cde' );
+		file_put_contents( $file, ConfigurationPackage::create( '1', '12', $sections, false )->to_json() );
+		try {
+			( new ConfigReadCommand( $this->services, $this->out ) )->validate( [ $file ], [ 'mode' => $mode ] );
+		} finally {
+			unlink( $file );
+		}
 	}
 
 	private function health( DiagnosticSeverity ...$severities ): void {
