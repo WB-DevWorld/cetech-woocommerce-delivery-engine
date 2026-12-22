@@ -21,7 +21,29 @@ Every command starts with `wp cetech-de`. `wp help cetech-de <command>` lists it
 
 `simulate product` makes the same request as a shopper's browser. Like any such request, it records the automatic resume when a checkout pause has reached its end time.
 
-`bulk` and `config import` create background jobs, so they are not read commands.
+## Commands that change something
+
+| Command | What it changes | Permission |
+|---|---|---|
+| `config import <file> [--mode]` | Delivery Options, Delivery Areas, Rate Cards and the other package sections | `import_delivery_data` |
+| `shipment set-status <id> <status> [--reason] [--correction]` | The shipment status | `update_shipment_status` |
+| `shipment set-tracking <id> [--carrier] [--tracking-number] [--tracking-url] [--dispatch-date] [--public-note]` | Only the details you give. An empty value clears one | `manage_shipments` |
+| `shipment set-estimate <id> <estimate> --reason` | The current estimate. The original one is kept | `update_shipment_status` |
+| `pause start --reason [--ends-at]` | Closes checkout for every customer | `manage_options` |
+| `pause change [--reason] [--ends-at] [--clear-end]` | The reason or end time of the current pause | `manage_options` |
+| `pause resume` | Opens checkout | `manage_options` |
+
+- Each one needs `--user=<login>`. The change is recorded under that person, who needs the same permission as in wp-admin.
+- Each one asks before it changes anything. In a script, add `--yes`; without it nothing changes and the command exits with 1.
+- `--dry-run` shows the change without making it.
+- If the shipment or the pause changed while you were deciding, nothing is written.
+- Shipment commands need the `enable_shipment_records` switch, and pause commands need `enable_emergency_pause_control`.
+- `CETECH_DE_EMERGENCY_WRITER_DISABLED` in `wp-config.php` also locks the pause commands.
+- Times are in the shop's time zone.
+
+**An import cannot be undone.** `bulk rollback` does not remove or restore imported configuration. Run `config export --file=before.json` first. A package with a row that would fail is refused whole.
+
+`bulk` commands work on background jobs from Bulk Tools and are unchanged.
 
 ## Use in scripts
 
