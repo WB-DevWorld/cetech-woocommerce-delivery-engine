@@ -87,6 +87,10 @@ final class BulkJobEngine {
 		if ( ! $job->status->allows_apply() ) {
 			throw new \InvalidArgumentException( 'This job is not ready to apply.' );
 		}
+		if ( BulkOperationType::CatalogCsvImport === $job->operation_type && $this->jobs->count_items( $job_id ) < $job->total_count ) {
+			// Older versions kept one row per product and dropped the others without saying so.
+			throw new \InvalidArgumentException( 'This preview is from an older plugin version and left out some rows of the file. Upload the CSV again.' );
+		}
 		if ( ! $this->queue->is_available() ) {
 			return $this->jobs->save_job(
 				$job->with_status( BulkJobStatus::Failed )->with_error(
@@ -183,7 +187,7 @@ final class BulkJobEngine {
 					]
 				);
 			}
-			$this->jobs->insert_items( $copies );
+			$this->jobs->insert_items( $copies, false );
 		}
 
 		$child = $child->with_progress(

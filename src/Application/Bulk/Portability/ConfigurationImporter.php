@@ -70,10 +70,14 @@ final class ConfigurationImporter {
 	 * entry, because replacing an area's list is one step: row by row, each rule would remove the
 	 * one before it.
 	 *
-	 * @return list<array{section: string, code: string, row: array<string, mixed>}>
+	 * "fault" says why a row must be refused; pass it to apply_item().
+	 *
+	 * @return list<array{section: string, code: string, row: array<string, mixed>, fault: ?string}>
 	 */
 	public function flatten( ConfigurationPackage $package, ConfigImportConflictMode $mode ): array {
-		$items = [];
+		$items  = [];
+		$rules  = $package->sections['delivery_area_rules'] ?? null;
+		$faults = is_array( $rules ) ? ImportedRuleCheck::faults_by_area( $rules ) : [];
 		foreach ( self::SECTION_ORDER as $section ) {
 			$rows = $package->sections[ $section ] ?? null;
 			if ( ! is_array( $rows ) ) {
@@ -84,6 +88,7 @@ final class ConfigurationImporter {
 					'section' => $section,
 					'code'    => 'site_wide_defaults',
 					'row'     => is_array( $rows ) ? $rows : [],
+					'fault'   => null,
 				];
 				continue;
 			}
@@ -96,6 +101,7 @@ final class ConfigurationImporter {
 							'zone_code' => (string) $area,
 							'rules'     => $area_rules,
 						],
+						'fault'   => $faults[ $area ] ?? null,
 					];
 				}
 				continue;
@@ -108,10 +114,18 @@ final class ConfigurationImporter {
 				if ( '' === $code && 'delivery_area_rules' === $section ) {
 					$code = (string) ( $row['zone_code'] ?? '' ) . ':' . (string) ( $row['rule_type'] ?? '' ) . ':' . (string) ( $row['rule_value'] ?? '' );
 				}
+				$fault = null;
+				if ( 'delivery_area_rules' === $section ) {
+					$fault = $faults[ (string) ( $row['zone_code'] ?? '' ) ] ?? null;
+				} elseif ( 'delivery_areas' === $section && ! empty( $row['is_fallback'] ) && isset( $faults[ $code ] ) ) {
+					// A fallback area without rules covers every address that no other area covers.
+					$fault = $faults[ $code ] . ' Without them this fallback area would cover every other address, so it was not imported either.';
+				}
 				$items[] = [
 					'section' => $section,
 					'code'    => $code,
 					'row'     => $row,
+					'fault'   => $fault,
 				];
 			}
 		}
@@ -150,9 +164,13 @@ final class ConfigurationImporter {
 	 * A written row also returns "undo" and "after_fingerprint", which rollback_item() needs.
 	 *
 	 * @param array<string, mixed> $row
+	 * @param string|null          $fault The row's "fault" from flatten().
 	 * @return array<string, mixed>
 	 */
-	public function apply_item( string $section, array $row, ConfigImportConflictMode $mode, bool $dry_run, bool $allow_private ): array {
+	public function apply_item( string $section, array $row, ConfigImportConflictMode $mode, bool $dry_run, bool $allow_private, ?string $fault = null ): array {
+		if ( null !== $fault ) {
+			return $this->with_entity( $this->fail( 'invalid_rule', $fault ), $section, $row );
+		}
 		if ( in_array( $section, [ 'suppliers', 'origins' ], true ) && ! $allow_private ) {
 			return $this->with_entity(
 				[
@@ -293,6 +311,13 @@ final class ConfigurationImporter {
 		$zone = $this->zones->findByCode( (string) ( $row['zone_code'] ?? '' ) );
 		if ( ! is_array( $zone ) ) {
 			return $this->fail( 'missing_reference', 'Delivery Area rule references an unknown area code.' );
+		}
+		// Previews made by an older version carry no fault, so each rule is checked here as well.
+		foreach ( is_array( $row['rules'] ?? null ) ? $row['rules'] : [ $row ] as $rule ) {
+			$fault = ImportedRuleCheck::fault( is_array( $rule ) ? $rule : [] );
+			if ( null !== $fault ) {
+				return $this->fail( 'invalid_rule', 'Delivery Area rule not imported: ' . $fault );
+			}
 		}
 		$zone_id = (int) ( $zone['id'] ?? 0 );
 		$existing = $this->rules->listByZoneId( $zone_id );

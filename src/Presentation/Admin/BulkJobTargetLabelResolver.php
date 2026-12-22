@@ -7,6 +7,7 @@ namespace CetechDeliveryEngine\Presentation\Admin;
 use CetechDeliveryEngine\Domain\Bulk\BulkJobItem;
 use CetechDeliveryEngine\Domain\Configuration\ConfigurationScope;
 use CetechDeliveryEngine\Domain\Enum\ConfigurationScopeType;
+use CetechDeliveryEngine\Domain\FulfilmentProfile\FulfilmentProfileRegistry;
 use CetechDeliveryEngine\Infrastructure\Persistence\ScopedConfigurationSchema;
 use CetechDeliveryEngine\Infrastructure\Persistence\TableNames;
 
@@ -119,6 +120,9 @@ final class BulkJobTargetLabelResolver {
 	 * @return array{primary: string, secondary: string, raw_id: string}
 	 */
 	public function display( BulkJobItem $item ): array {
+		if ( (int) ( $item->result['line'] ?? 0 ) > 0 ) {
+			return $this->csv_row_display( $item );
+		}
 		if ( ! in_array( $item->target_type, [ 'product', 'variation', '' ], true ) ) {
 			return $this->entity_display( $item );
 		}
@@ -186,6 +190,46 @@ final class BulkJobTargetLabelResolver {
 			'secondary' => implode( ' · ', $secondary_parts ),
 			'raw_id'    => (string) $item->target_id,
 		];
+	}
+
+	/**
+	 * A CSV row: what it changes, then where to find it in the file.
+	 *
+	 * @return array{primary: string, secondary: string, raw_id: string}
+	 */
+	private function csv_row_display( BulkJobItem $item ): array {
+		$data = $item->result;
+		$sku  = (string) ( $data['sku'] ?? '' );
+		unset( $data['line'] );
+		if ( 'global' === $item->target_type ) {
+			$display = [
+				'primary'   => __( 'Site-wide defaults', 'cetech-woocommerce-delivery-engine' ),
+				'secondary' => '',
+				'raw_id'    => '0',
+			];
+		} elseif ( $item->target_id > 0 ) {
+			$display = $this->display( $item->with( [ 'external_key' => $sku, 'result' => $data ] ) );
+		} else {
+			$display = [
+				'primary'   => '' !== $sku ? $sku : __( 'No product given', 'cetech-woocommerce-delivery-engine' ),
+				'secondary' => '',
+				'raw_id'    => '0',
+			];
+		}
+
+		$slice   = (string) ( $data['slice'] ?? '' );
+		$details = [
+			$display['secondary'],
+			'' !== $slice ? ( FulfilmentProfileRegistry::get( $slice )?->label ?? $slice ) : '',
+			sprintf(
+				/* translators: %d: line number in the CSV file */
+				__( 'Line %d', 'cetech-woocommerce-delivery-engine' ),
+				(int) $item->result['line']
+			),
+		];
+		$display['secondary'] = implode( ' · ', array_filter( $details, static fn ( string $detail ): bool => '' !== $detail ) );
+
+		return $display;
 	}
 
 	/**
