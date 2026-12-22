@@ -7,6 +7,7 @@ namespace CetechDeliveryEngine\Application\Shipment;
 use CetechDeliveryEngine\Application\Order\OrderDeliveryLineReadResult;
 use CetechDeliveryEngine\Application\Order\OrderDeliveryPackageReadResult;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
+use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use WC_Order;
 use WC_Order_Item_Product;
 
@@ -16,7 +17,8 @@ use WC_Order_Item_Product;
 final class HistoricalOrderShipmentContextFactory {
 
 	public function __construct(
-		private readonly OrderDeliverySnapshotReader $reader
+		private readonly OrderDeliverySnapshotReader $reader,
+		private readonly ?FeatureFlags $flags = null
 	) {
 	}
 
@@ -81,7 +83,8 @@ final class HistoricalOrderShipmentContextFactory {
 			$package_read->has_meta,
 			$package_unreadable,
 			$lines,
-			$shipping_lines
+			$shipping_lines,
+			true === $this->flags?->is_enabled( 'enable_pickup_collection' )
 		);
 	}
 }

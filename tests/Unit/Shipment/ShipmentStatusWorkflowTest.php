@@ -58,9 +58,23 @@ final class ShipmentStatusWorkflowTest extends TestCase {
 			[ ShipmentStatus::Processing, ShipmentStatus::Delayed ],
 			[ ShipmentStatus::Processing, ShipmentStatus::Cancelled ],
 			[ ShipmentStatus::Dispatched, ShipmentStatus::InTransit ],
+			[ ShipmentStatus::Dispatched, ShipmentStatus::OutForDelivery ],
 			[ ShipmentStatus::Dispatched, ShipmentStatus::Delayed ],
+			[ ShipmentStatus::InTransit, ShipmentStatus::OutForDelivery ],
 			[ ShipmentStatus::InTransit, ShipmentStatus::Delivered ],
 			[ ShipmentStatus::InTransit, ShipmentStatus::Delayed ],
+			[ ShipmentStatus::OutForDelivery, ShipmentStatus::Delivered ],
+			[ ShipmentStatus::OutForDelivery, ShipmentStatus::FailedAttempt ],
+			[ ShipmentStatus::OutForDelivery, ShipmentStatus::Delayed ],
+			[ ShipmentStatus::FailedAttempt, ShipmentStatus::OutForDelivery ],
+			[ ShipmentStatus::FailedAttempt, ShipmentStatus::ReturnedToStore ],
+			[ ShipmentStatus::FailedAttempt, ShipmentStatus::Delayed ],
+			[ ShipmentStatus::ReturnedToStore, ShipmentStatus::Processing ],
+			[ ShipmentStatus::ReturnedToStore, ShipmentStatus::Cancelled ],
+			[ ShipmentStatus::ReadyForCollection, ShipmentStatus::Delayed ],
+			[ ShipmentStatus::ReadyForCollection, ShipmentStatus::Cancelled ],
+			[ ShipmentStatus::Delayed, ShipmentStatus::OutForDelivery ],
+			[ ShipmentStatus::Delayed, ShipmentStatus::ReturnedToStore ],
 			[ ShipmentStatus::Delayed, ShipmentStatus::Processing ],
 			[ ShipmentStatus::Delayed, ShipmentStatus::Dispatched ],
 			[ ShipmentStatus::Delayed, ShipmentStatus::InTransit ],
@@ -420,6 +434,74 @@ final class ShipmentStatusWorkflowTest extends TestCase {
 				$this->repository->findEvents( $shipment_id ),
 				static fn ( ShipmentEvent $event ): bool => $event->event_type->is( ShipmentEventType::StatusChanged )
 			)
+		);
+	}
+
+	public function test_pickup_matrix_goes_from_preparation_to_ready_to_collected(): void {
+		$expected = [
+			'awaiting_fulfilment'  => [ 'processing', 'cancelled' ],
+			'processing'           => [ 'ready_for_collection', 'delayed', 'cancelled' ],
+			'ready_for_collection' => [ 'collected', 'delayed', 'cancelled' ],
+			'delayed'              => [ 'processing', 'ready_for_collection', 'cancelled' ],
+			'collected'            => [],
+			'cancelled'            => [],
+		];
+
+		foreach ( $expected as $from => $targets ) {
+			self::assertSame(
+				$targets,
+				array_map(
+					static fn ( ShipmentStatus $status ): string => $status->value,
+					ShipmentStatusTransitionPolicy::normal_targets( ShipmentStatus::from( $from ), 'store_pickup' )
+				),
+				$from
+			);
+		}
+
+		self::assertTrue( ShipmentStatusTransitionPolicy::is_terminal( ShipmentStatus::Collected ) );
+	}
+
+	public function test_failed_attempt_and_return_need_a_reason_and_can_be_sent_again(): void {
+		$shipment = $this->store_with_status( 4301, ShipmentStatus::OutForDelivery );
+
+		$refused = $this->status->change( $shipment->id, ShipmentStatus::FailedAttempt, ShipmentStatusChangeRequest::staff_normal( '', 9 ) );
+		self::assertSame( 'reason_required', $refused->code );
+
+		$steps = [
+			[ ShipmentStatus::FailedAttempt, 'Nobody home' ],
+			[ ShipmentStatus::ReturnedToStore, 'Rider brought it back' ],
+			[ ShipmentStatus::Processing, '' ],
+		];
+
+		foreach ( $steps as [ $to, $reason ] ) {
+			self::assertTrue( $this->status->change( $shipment->id, $to, ShipmentStatusChangeRequest::staff_normal( $reason, 9 ) )->ok, $to->value );
+		}
+
+		self::assertCount( 3, $this->status_events( $shipment->id ) );
+	}
+
+	public function test_no_path_may_mix_pickup_and_delivery_statuses(): void {
+		$delivery = $this->store_with_status( 4302, ShipmentStatus::Processing );
+		$pickup   = $this->store_pickup_with_status( 4303, ShipmentStatus::Processing );
+
+		foreach ( [
+			[ $delivery, ShipmentStatus::ReadyForCollection ],
+			[ $delivery, ShipmentStatus::Collected ],
+			[ $pickup, ShipmentStatus::Dispatched ],
+			[ $pickup, ShipmentStatus::Delivered ],
+		] as [ $shipment, $target ] ) {
+			foreach ( [ ShipmentStatusChangeRequest::staff_normal( 'Reason', 9 ), ShipmentStatusChangeRequest::staff_correction( 'Reason', 9 ) ] as $request ) {
+				self::assertSame( 'transition_not_allowed', $this->status->change( $shipment->id, $target, $request )->code );
+			}
+		}
+
+		self::assertTrue( $this->status->change( $pickup->id, ShipmentStatus::ReadyForCollection, ShipmentStatusChangeRequest::staff_normal( '', 9 ) )->ok );
+		self::assertTrue( $this->status->change( $pickup->id, ShipmentStatus::Collected, ShipmentStatusChangeRequest::staff_normal( '', 9 ) )->ok );
+	}
+
+	private function store_pickup_with_status( int $order_id, ShipmentStatus $status ): Shipment {
+		return $this->repository->create(
+			Shipment::create( $order_id, 'in_store|store_pickup|p3', status: $status, fulfilment_choice: 'store_pickup', shipment_number: $order_id . '-P1' )
 		);
 	}
 }

@@ -38,7 +38,8 @@ final class ShipmentCreationFixtures {
 		?int $rate_card_id = 9,
 		?string $rate_card_code = 'AIR-INT',
 		string $currency = 'GBP',
-		?int $zone_id = 4
+		?int $zone_id = 4,
+		?string $pickup_location = null
 	): HistoricalShipmentLineContext {
 		$parts = explode( '|', $group_id );
 		if ( count( $parts ) >= 3 ) {
@@ -72,7 +73,8 @@ final class ShipmentCreationFixtures {
 				$rate_card_id,
 				$rate_card_code,
 				'2026-08-18 12:00:00',
-				$group_id
+				$group_id,
+				pickup_location_label: $pickup_location
 			)
 		);
 	}
@@ -125,7 +127,8 @@ final class ShipmentCreationFixtures {
 		int $order_id = 1001,
 		string $order_number = '1001',
 		bool $package_meta_present = true,
-		bool $package_unreadable = false
+		bool $package_unreadable = false,
+		bool $record_pickups = false
 	): HistoricalOrderShipmentContext {
 		return new HistoricalOrderShipmentContext(
 			$order_id,
@@ -134,7 +137,8 @@ final class ShipmentCreationFixtures {
 			$package_meta_present,
 			$package_unreadable,
 			$lines,
-			$shipping_lines
+			$shipping_lines,
+			$record_pickups
 		);
 	}
 

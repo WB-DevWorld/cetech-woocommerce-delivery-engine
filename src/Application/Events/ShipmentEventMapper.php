@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Application\Events;
 
 use CetechDeliveryEngine\Application\Api\PublicGroupReference;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
+use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 use CetechDeliveryEngine\Domain\Enum\ShipmentEventSource;
 use CetechDeliveryEngine\Domain\Enum\ShipmentEventType;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
@@ -36,11 +37,12 @@ final class ShipmentEventMapper {
 		}
 		$id   = (int) $row['id'];
 		$data = [
-			'shipment_id'     => $shipment->id,
-			'shipment_number' => $shipment->shipment_number,
-			'order_id'        => $shipment->order_id,
-			'group_ref'       => $this->references->for_group( $shipment->order_id, $shipment->delivery_group_id ),
-			'recorded_by'     => ShipmentEventSource::tryFrom( (string) ( $row['source'] ?? '' ) )?->value,
+			'shipment_id'       => $shipment->id,
+			'shipment_number'   => $shipment->shipment_number,
+			'order_id'          => $shipment->order_id,
+			'group_ref'         => $this->references->for_group( $shipment->order_id, $shipment->delivery_group_id ),
+			'fulfilment_choice' => FulfilmentChoice::tryFrom( $shipment->fulfilment_choice )?->value,
+			'recorded_by'       => ShipmentEventSource::tryFrom( (string) ( $row['source'] ?? '' ) )?->value,
 		];
 
 		switch ( ShipmentEventType::tryFrom( (string) ( $row['event_type'] ?? '' ) ) ) {

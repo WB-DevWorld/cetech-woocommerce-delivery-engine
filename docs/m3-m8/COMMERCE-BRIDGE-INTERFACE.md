@@ -36,9 +36,9 @@ The registry of these keys is `DataLifecycleManifest::WOO_META_KEYS`. They are v
 ### Shipments
 
 - Shipments live in the DE's own tables (`delivery_engine_shipments`, `_items`, `_events`). They are numbered `{order number}-D{n}`, for example `50386-D1`.
-- Status codes: `awaiting_fulfilment`, `processing`, `dispatched`, `in_transit`, `delayed`, `delivered`, `cancelled`.
+- Status codes: `awaiting_fulfilment`, `processing`, `dispatched`, `in_transit`, `out_for_delivery`, `failed_attempt`, `returned_to_store`, `ready_for_collection`, `collected`, `delayed`, `delivered`, `cancelled`. A reader must accept a code it does not know.
 - A shipment is created when payment completes. The DE never changes the order status.
-- Pickup groups get no shipment, so "ready for collection" and "collected" are not recorded anywhere.
+- Pickup groups get a record numbered `{order number}-P{n}` only while the switch `enable_pickup_collection` is on (default off). Without it, "ready for collection" and "collected" are not recorded anywhere.
 - A shipment change does not save the WooCommerce order. A reader that polls by order modification date therefore does not see dispatch or delivery. This is inferred from the code and has not been run.
 
 ### Events and routes
@@ -57,7 +57,7 @@ The registry of these keys is `DataLifecycleManifest::WOO_META_KEYS`. They are v
 | Notice shipment changes without order changes | A **changed-since cursor** on the shipments read route, which fits a pull reader. Domain events (`shipment.created`, `shipment.status_changed`, `shipment.tracking_updated`, `order.delivery_frozen`) with ids and occurrence times, and signed, replay-protected webhooks with retries for when webhooks are allowed | `DE-EVENT-*` |
 | Stable field names | An OpenAPI document and JSON Schemas for the delivery block, shipments and events, versioned under the namespace | `DE-API-*` |
 | No private data | No supplier, origin, cost, rate card or precise customer address in any public payload, log or cache (constitution §15). The block shows the pickup location's public address, never a customer address beyond the town name (row on area and town) | `DE-SEC-*` |
-| Pickup collection state | Not in M8. It needs a pickup fulfilment record (ready / collected), which belongs with M7 pickup hours and capacity. Listed for Frank | `DE-PICKUP-*` |
+| Pickup collection state | Built behind `enable_pickup_collection` (default off): the pickup record's status is `ready_for_collection` or `collected` | `DE-PICKUP-*` |
 
 Not changed by the DE: order status, order totals, fee lines, billing and shipping address fields.
 

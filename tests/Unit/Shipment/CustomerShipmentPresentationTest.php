@@ -179,7 +179,7 @@ final class CustomerShipmentPresentationTest extends TestCase {
 		self::assertStringNotContainsString( 'Track shipment', $html );
 	}
 
-	public function test_pickup_is_not_a_shipment_card_and_rc4_pickup_remains(): void {
+	public function test_pickup_has_its_own_card_and_the_order_details_keep_its_address(): void {
 		$this->enable_shipment_records();
 		$order = $this->order( 907 );
 		$this->store_delivery_shipment( 907, 'g-air', '907-D1', 'Air Shipping', 741, 'Air item' );
@@ -195,7 +195,11 @@ final class CustomerShipmentPresentationTest extends TestCase {
 
 		$cards = $this->render_cards( $order );
 		self::assertStringContainsString( 'Shipment 907-D1', $cards );
-		self::assertStringNotContainsString( '907-P1', $cards );
+		self::assertStringContainsString( 'Delivery and store pickup', $cards );
+		self::assertStringContainsString( 'Pickup 907-P1', $cards );
+		self::assertStringContainsString( 'Pickup location:</span> <span class="cetech-de-customer-shipment__value">Counter pickup', $cards );
+		self::assertStringContainsString( 'Not ready yet.', $cards );
+		self::assertArrayNotHasKey( 801, $this->query->covered_order_item_ids( 907 ) );
 
 		$summary_html = $this->render_rc4_summary(
 			$order,

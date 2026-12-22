@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Domain\Shipment;
 
+use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 
 /**
@@ -140,6 +141,10 @@ final class Shipment {
 
 	public function identity(): ShipmentIdentity {
 		return new ShipmentIdentity( $this->order_id, $this->delivery_group_id );
+	}
+
+	public function isPickup(): bool {
+		return FulfilmentChoice::StorePickup->value === $this->fulfilment_choice;
 	}
 
 	public function hasPublicTracking(): bool {

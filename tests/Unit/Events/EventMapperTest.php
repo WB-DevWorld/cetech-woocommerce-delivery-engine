@@ -84,7 +84,7 @@ final class EventMapperTest extends RestTestCase {
 			$event = $this->shipment_event( [ 'event_type' => $stored ] );
 
 			self::assertSame( $type, $event?->type->value );
-			self::assertSame( [ 'shipment_id', 'shipment_number', 'order_id', 'group_ref', 'recorded_by' ], array_keys( $event->data ) );
+			self::assertSame( [ 'shipment_id', 'shipment_number', 'order_id', 'group_ref', 'fulfilment_choice', 'recorded_by' ], array_keys( $event->data ) );
 		}
 	}
 

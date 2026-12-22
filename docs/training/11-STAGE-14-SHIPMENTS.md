@@ -89,6 +89,11 @@ The **Needs Attention** menu badge counts these unresolved operational items. It
 | Processing | Staff are preparing the shipment. |
 | Dispatched | The shipment has been sent. |
 | In transit | The shipment is on the way. |
+| Out for delivery | The rider has it and is on the way to the customer. |
+| Delivery attempt failed | The rider tried and could not hand it over. Write the internal reason. |
+| Returned to store | The goods are back at the store. Send them again (Processing) or cancel. |
+| Ready for collection | Pickup only. The goods are set aside and the customer may come. |
+| Collected | Pickup only. The customer has the goods. |
 | Delayed | The shipment is late or blocked and needs attention. |
 | Delivered | The shipment is complete. |
 | Cancelled | The shipment will not be fulfilled. |
@@ -103,13 +108,17 @@ Typical happy path:
 
 **Awaiting fulfilment → Processing → Dispatched → In transit → Delivered**
 
+**Out for delivery** can come between Dispatched or In transit and Delivered.
+
+Pickup path: **Awaiting fulfilment → Processing → Ready for collection → Collected**. Choose Ready for collection only when the goods are really set aside, not when the order is paid.
+
 **Delayed** can appear when the shipment is late; recover it to a progressed status when movement resumes.
 
 Use only the supported status actions on the shipment screen. Do not invent a status.
 
 Marking **Dispatched** does not invent a dispatch date. A shipment may be dispatched with no dispatch date.
 
-**Delivered** and **Cancelled** are finished outcomes for ordinary work.
+**Delivered**, **Collected** and **Cancelled** are finished outcomes for ordinary work.
 
 ---
 
@@ -203,7 +212,7 @@ On **Delivery Engine → Shipments**:
 Rules:
 
 - One shipment per eligible historical **delivery** group.
-- Store Pickup groups are skipped. No fake pickup shipment.
+- Store Pickup groups are skipped, unless pickup records are turned on.
 - Creating the same order twice does **not** create a duplicate shipment.
 - If the shipment already exists, the screen shows it.
 
@@ -219,6 +228,8 @@ Store Pickup is not a delivery shipment.
 - A mixed order (pickup + delivery) creates a shipment only for the genuine delivery group.
 
 Do not invent a pickup shipment so the counts “look even.”
+
+If an Administrator turns on **pickup records**, each pickup gets its own record, numbered with **P** (for example 50386-P1), and staff mark it Ready for collection and Collected. A pickup has no carrier, tracking or dispatch date.
 
 ---
 

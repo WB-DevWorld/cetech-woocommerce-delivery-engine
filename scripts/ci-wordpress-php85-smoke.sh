@@ -120,7 +120,13 @@ install_site() {
 		--skip-email
 	local woo_version_args=()
 	if [[ -n "$WOO_VERSION" ]]; then woo_version_args=("--version=$WOO_VERSION"); fi
-	"${WP[@]}" plugin install woocommerce "${woo_version_args[@]}" --activate --path="$dest"
+	# WordPress.org sometimes answers 502 for a moment. Try the same version again before failing.
+	local attempt
+	for attempt in 1 2 3 4; do
+		if "${WP[@]}" plugin install woocommerce "${woo_version_args[@]}" --activate --path="$dest"; then break; fi
+		if [[ "$attempt" == 4 ]]; then echo "WooCommerce could not be installed after $attempt attempts." >&2; return 1; fi
+		sleep $((attempt * 30))
+	done
 	# WooCommerce 11 removed FeaturesController::change_feature_is_enabled().
 	# Prefer the current WP-CLI command, then fall back to remaining controller APIs / options.
 	"${WP[@]}" wc hpos enable --user=1 --path="$dest" || true

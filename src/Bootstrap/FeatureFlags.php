@@ -43,6 +43,7 @@ final class FeatureFlags {
 		'enable_rest_api'                  => false,
 		'enable_webhooks'                  => false,
 		'enable_pickup_schedule'           => false,
+		'enable_pickup_collection'         => false,
 	];
 
 	/** @var array<string, bool>|null */
