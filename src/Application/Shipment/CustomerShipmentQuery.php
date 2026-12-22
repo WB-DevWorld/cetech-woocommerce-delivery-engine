@@ -49,7 +49,8 @@ final class CustomerShipmentQuery {
 	}
 
 	/**
-	 * Order item ids already represented by a shipment or pickup card.
+	 * Order item ids already represented by a delivery shipment card. Pickup items stay in the
+	 * order's delivery details, because only those show the pickup address and preparation time.
 	 *
 	 * @return array<int, true>
 	 */
@@ -61,6 +62,10 @@ final class CustomerShipmentQuery {
 		$covered = [];
 
 		foreach ( $this->shipments->findByOrderId( $order_id ) as $shipment ) {
+			if ( $shipment->isPickup() ) {
+				continue;
+			}
+
 			foreach ( $this->shipments->findItems( $shipment->id ) as $item ) {
 				$covered[ $item->order_item_id ] = true;
 			}

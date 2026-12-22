@@ -101,7 +101,11 @@ final class CustomerShipmentRenderer {
 		echo '<ul class="cetech-de-customer-shipment__details">';
 		$this->detail_row( $card->is_pickup ? __( 'Pickup location', 'cetech-woocommerce-delivery-engine' ) : __( 'Delivery option', 'cetech-woocommerce-delivery-engine' ), $card->delivery_option_label );
 		$this->status_row( $card->status_label, $card->status_help );
-		$this->eta_row( $card );
+
+		// The order's delivery details already show a pickup's preparation time, next to its address.
+		if ( ! $card->is_pickup ) {
+			$this->eta_row( $card );
+		}
 
 		$items = $this->items_text( $card );
 
@@ -165,9 +169,7 @@ final class CustomerShipmentRenderer {
 			return;
 		}
 
-		$label = $card->is_pickup
-			? __( 'Estimated time to prepare', 'cetech-woocommerce-delivery-engine' )
-			: __( 'Estimated delivery to your address', 'cetech-woocommerce-delivery-engine' );
+		$label = __( 'Estimated delivery to your address', 'cetech-woocommerce-delivery-engine' );
 		$value = $card->eta_text;
 
 		if ( $card->eta_was_updated ) {

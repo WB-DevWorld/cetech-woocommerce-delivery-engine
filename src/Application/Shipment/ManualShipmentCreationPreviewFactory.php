@@ -94,13 +94,15 @@ final class ManualShipmentCreationPreviewFactory {
 			}
 		}
 
+		$has_pickup = [] !== array_filter( $plan_result->plans, static fn ( ShipmentPlan $plan ): bool => $plan->is_pickup() );
+
 		$code = $needs_creation
 			? ManualShipmentCreationPreview::CODE_READY
 			: ManualShipmentCreationPreview::CODE_ALREADY_EXISTS;
 
 		return new ManualShipmentCreationPreview(
 			$code,
-			ManualShipmentCreationMessages::for_preview_code( $code ),
+			$needs_creation && $has_pickup ? ManualShipmentCreationMessages::ready_with_pickup() : ManualShipmentCreationMessages::for_preview_code( $code ),
 			$facts['order_id'],
 			$facts['order_number'],
 			$facts['customer_name'],

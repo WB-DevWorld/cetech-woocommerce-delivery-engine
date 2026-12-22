@@ -240,7 +240,11 @@ If post-payment shipment creation fails:
 
 ### Store Pickup
 
-Store Pickup does **not** create a delivery shipment in Stage 14 V1.
+Store Pickup does **not** create a delivery shipment.
+
+With the switch `enable_pickup_collection` on (default off, needs `enable_shipment_records`), each saved pickup group gets a **pickup record** instead. It uses the shipment tables with `fulfilment_choice = store_pickup` and the number `{order}-P{n}`. It has its own statuses, takes no carrier, tracking or dispatch date, and shows the saved pickup location. An order that is already `completed` does not start one automatically.
+
+With the switch off:
 
 - Pickup-only order: **zero** delivery shipments is valid (not a failure).
 - Mixed order: skip the pickup group when creating delivery shipments.
@@ -260,10 +264,19 @@ awaiting_fulfilment
 processing
 dispatched
 in_transit
+out_for_delivery
+failed_attempt
+returned_to_store
+ready_for_collection
+collected
 delayed
 delivered
 cancelled
 ```
+
+No status claims more than staff have confirmed: paid is not ready, ready is not dispatched, and dispatched is not delivered.
+
+`ready_for_collection` and `collected` belong to pickups only. `dispatched`, `in_transit`, `out_for_delivery`, `failed_attempt`, `returned_to_store` and `delivered` belong to deliveries only. No path, corrections included, may mix them.
 
 Human labels are presentation only. Initial status: `awaiting_fulfilment`.
 
@@ -271,19 +284,24 @@ Human labels are presentation only. Initial status: `awaiting_fulfilment`.
 
 Do **not** automatically complete the whole WooCommerce order because one shipment becomes `delivered`.
 
-Stage 14F normal transition matrix (corrections are a separate authorised path):
+Normal transition matrix (corrections are a separate authorised path; targets that do not belong to the record's fulfilment choice are left out):
 
 ```text
 awaiting_fulfilment → processing | cancelled
-processing → dispatched | delayed | cancelled
-dispatched → in_transit | delayed
-in_transit → delivered | delayed
-delayed → processing | dispatched | in_transit | delivered | cancelled
+processing → dispatched | ready_for_collection | delayed | cancelled
+dispatched → in_transit | out_for_delivery | delayed
+in_transit → out_for_delivery | delivered | delayed
+out_for_delivery → delivered | failed_attempt | delayed
+failed_attempt → out_for_delivery | returned_to_store | delayed
+returned_to_store → processing | cancelled
+ready_for_collection → collected | delayed | cancelled
+delayed → processing | dispatched | in_transit | out_for_delivery | returned_to_store | ready_for_collection | delivered | cancelled
 delivered → (none)
+collected → (none)
 cancelled → (none)
 ```
 
-`delivered` and `cancelled` are terminal for ordinary actions. Authorised staff may apply a **corrective** status change with a mandatory internal reason. Correction reasons are not customer-visible.
+`delivered`, `collected` and `cancelled` are terminal for ordinary actions. Entering `failed_attempt` or `returned_to_store` needs an internal reason, like `delayed` and `cancelled`. Authorised staff may apply a **corrective** status change with a mandatory internal reason. Correction reasons are not customer-visible.
 
 Marking a shipment `dispatched` does **not** invent `dispatch_at`. A shipment may be dispatched with no dispatch date.
 
@@ -292,7 +310,7 @@ WooCommerce remains the money authority. Shipment status never refunds, requotes
 Conservative order sync:
 
 - WooCommerce order `cancelled` + shipment `awaiting_fulfilment` or `processing` → automatic shipment `cancelled`
-- WooCommerce order `cancelled` + shipment already `dispatched` / `in_transit` / `delayed` / `delivered` → keep operational status; Needs Attention
+- WooCommerce order `cancelled` + shipment in any later status → keep operational status; Needs Attention
 - Full refund of every quantity on one not-yet-dispatched shipment → automatic shipment `cancelled`
 - Refund exists but physical quantity cannot be proven (amount-only / no refund line items, partial quantity, mixed/ambiguous) → keep operational status; Needs Attention `refund_requires_review`
 - Partial refund, or any refund after physical progress → keep operational status; Needs Attention
@@ -422,7 +440,7 @@ Surface genuine operational shipment problems and expected operational tasks:
 - broken shipment/order linkage
 - invalid tracking URL
 - missing required historical shipment data
-- delayed / issue shipments
+- delayed / issue shipments, failed delivery attempts and goods returned to the store
 - WooCommerce order cancelled after the shipment has already progressed
 - refund that requires physical fulfilment review
 - failed automatic order-state / refund status sync
@@ -804,10 +822,10 @@ Stage 14A currently recommends (change only through an explicit reviewed archite
 - no WooCommerce Fulfillments dual-write in V1
 - historical RC.4 delivery groups as shipment source of truth
 - no reconstruction from current product settings
-- Store Pickup creates no delivery shipment in V1
+- Store Pickup creates no delivery shipment; a pickup record exists only with `enable_pickup_collection` on
 - paid-order-triggered, idempotent creation
 - manual tracking
-- seven Delivery Engine operational states
+- twelve Delivery Engine operational states
 - compact My Account order-view extension
 - no separate Deliveries endpoint for V1
 - Needs Attention for genuine operational failures

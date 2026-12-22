@@ -46,12 +46,19 @@ final class HistoricalShipmentPlanner {
 		}
 
 		$pickup_skipped = 0;
+		$pickup_number  = 0;
 		$plans          = [];
+		$pickup_plans   = [];
 
 		foreach ( $groups as $group_id => $group ) {
 			if ( $group['is_pickup'] && ! $context->record_pickups ) {
 				++$pickup_skipped;
 				continue;
+			}
+
+			// Saved pickup groups carry no usable display order of their own, so they are counted here.
+			if ( $group['is_pickup'] ) {
+				$group['display_index'] = ++$pickup_number;
 			}
 
 			$plan = $this->plan_group( $context, $group_id, $group );
@@ -60,10 +67,14 @@ final class HistoricalShipmentPlanner {
 				return $plan;
 			}
 
-			$plans[] = $plan;
+			if ( $group['is_pickup'] ) {
+				$pickup_plans[] = $plan;
+			} else {
+				$plans[] = $plan;
+			}
 		}
 
-		return ShipmentPlanResult::success( $plans, $pickup_skipped );
+		return ShipmentPlanResult::success( array_merge( $plans, $pickup_plans ), $pickup_skipped );
 	}
 
 	/**
@@ -135,7 +146,6 @@ final class HistoricalShipmentPlanner {
 		$availability = $parsed['availability'];
 		$choice       = $parsed['choice'];
 		$offer_id     = DeliveryGroupIdentity::offerIdFromSegment( $parsed['offer_segment'] );
-
 		$is_pickup    = $group['is_pickup'];
 
 		if ( ( $is_pickup ? FulfilmentChoice::StorePickup : FulfilmentChoice::Delivery )->value !== $choice ) {
@@ -221,12 +231,13 @@ final class HistoricalShipmentPlanner {
 			return ShipmentPlanResult::failure( ShipmentCreationErrorCode::MissingOrderItem );
 		}
 
-		// Two products collected at one place may have different readiness times. A delivery group may not.
-		if ( count( $labels ) > 1 || ( ! $is_pickup && count( $etas ) > 1 ) ) {
+		// A delivery group has one option and one estimate. Products collected together may differ,
+		// and then the record states neither instead of picking one.
+		if ( ! $is_pickup && ( count( $labels ) > 1 || count( $etas ) > 1 ) ) {
 			return ShipmentPlanResult::failure( ShipmentCreationErrorCode::MalformedGroupSnapshot );
 		}
 
-		$label     = [] !== $labels ? (string) array_key_first( $labels ) : null;
+		$label     = 1 === count( $labels ) ? (string) array_key_first( $labels ) : null;
 		$eta       = 1 === count( $etas ) ? (string) array_key_first( $etas ) : null;
 		if ( ! $is_pickup && null !== $this->frozen ) {
 			$eta = $this->frozen->original_text( $context->order_id, $group_id, $eta );

@@ -172,4 +172,18 @@ final class AttentionIndexTruthfulnessTest extends TestCase {
 		self::assertSame( 520, $cod->count(), 'the COD badge is no longer capped at 500' );
 		self::assertSame( 520, $failures->count() );
 	}
+
+	public function test_failed_and_returned_deliveries_are_listed_and_counted_once(): void {
+		$failed = $this->repository->create( Shipment::create( 7801, 'a|delivery|1', status: ShipmentStatus::FailedAttempt, fulfilment_choice: 'delivery' ) );
+		$this->repository->create( Shipment::create( 7802, 'a|delivery|1', status: ShipmentStatus::ReturnedToStore, fulfilment_choice: 'delivery' ) );
+		$this->repository->create( Shipment::create( 7803, 'a|delivery|1', status: ShipmentStatus::OutForDelivery, fulfilment_choice: 'delivery' ) );
+
+		$store = new ShipmentOperationsIssueStore();
+		$store->add( $failed->id, 7801, ShipmentOperationsIssueStore::CODE_REFUND_REQUIRES_REVIEW );
+		$query = new ShipmentOperationsIssueQuery( new FeatureFlags(), $this->repository, $store );
+
+		self::assertSame( 2, $query->total() );
+		self::assertCount( 2, $query->list() );
+		self::assertSame( [ ShipmentOperationsIssueStore::CODE_REFUND_REQUIRES_REVIEW, 'failed_attempt' ], $query->list()[0]['codes'] );
+	}
 }

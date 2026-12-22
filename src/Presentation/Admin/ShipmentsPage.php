@@ -281,7 +281,7 @@ final class ShipmentsPage {
 			: [ ManualShipmentCreationPreviewFactory::ORDER_ID_QUERY => (string) $order_id ];
 
 		if ( \CetechDeliveryEngine\Domain\Enum\ShipmentCreationOutcome::Created === $outcome ) {
-			$this->actions->notices()->flash_success( ManualShipmentCreationMessages::created() );
+			$this->actions->notices()->flash_success( ManualShipmentCreationMessages::created( [] !== array_filter( $result->shipments, static fn ( Shipment $shipment ): bool => $shipment->isPickup() ) ) );
 			$this->actions->redirect( self::SLUG, $redirect_args );
 		}
 
