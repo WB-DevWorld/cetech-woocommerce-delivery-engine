@@ -10,6 +10,7 @@ use CetechDeliveryEngine\Domain\Shipment\Shipment;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentConcurrentEditException;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentEvent;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
+use CetechDeliveryEngine\Support\Logger;
 
 /**
  * Authoritative shipment status mutations. Presentation and WooCommerce hooks
@@ -27,6 +28,12 @@ final class ShipmentStatusService {
 	public const REASON_SHIPMENT_QUANTITIES_REFUNDED = 'shipment_quantities_refunded';
 
 	public const CORRECTION_MARKER = 'correction';
+
+	/**
+	 * Fires after an ordinary status change is saved: ( int $shipment_id, string $status_code ).
+	 * Corrections and automatic cancellations do not fire it, because customer emails hang on it.
+	 */
+	public const STATUS_RECORDED_ACTION = 'cetech_de_shipment_status_recorded';
 
 	public function __construct(
 		private readonly ShipmentRepositoryInterface $shipments,
@@ -143,10 +150,29 @@ final class ShipmentStatusService {
 			$this->issues->clear_shipment( $saved->id );
 		}
 
+		if ( ShipmentStatusChangeMode::Normal === $request->mode ) {
+			$this->announce( $saved );
+		}
+
 		return ShipmentStatusChangeResult::success(
 			$saved,
 			__( 'Shipment status was updated.', 'cetech-woocommerce-delivery-engine' )
 		);
+	}
+
+	/** The status is already saved, so a failing listener must not report the change as failed. */
+	private function announce( Shipment $shipment ): void {
+		try {
+			do_action( self::STATUS_RECORDED_ACTION, $shipment->id, $shipment->status->value );
+		} catch ( \Throwable ) {
+			( new Logger() )->error(
+				'A listener failed after a shipment status change.',
+				[
+					'shipment_id' => $shipment->id,
+					'status'      => $shipment->status->value,
+				]
+			);
+		}
 	}
 
 	public function target_from_request( string $raw ): ?ShipmentStatus {

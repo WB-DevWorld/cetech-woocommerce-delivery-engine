@@ -44,6 +44,7 @@ final class FeatureFlags {
 		'enable_webhooks'                  => false,
 		'enable_pickup_schedule'           => false,
 		'enable_pickup_collection'         => false,
+		'enable_shipment_status_emails'    => false,
 	];
 
 	/** @var array<string, bool>|null */

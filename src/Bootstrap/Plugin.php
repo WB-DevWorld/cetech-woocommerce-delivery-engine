@@ -250,6 +250,7 @@ use CetechDeliveryEngine\Presentation\Admin\SuppliersOriginsPage;
 use CetechDeliveryEngine\Presentation\Admin\DeliverySettingsPage;
 use CetechDeliveryEngine\Presentation\Admin\SystemStatusPage;
 use CetechDeliveryEngine\Presentation\Email\CustomerOrderDeliveryEmailSummaryRenderer;
+use CetechDeliveryEngine\Presentation\Email\Status\ShipmentStatusEmails;
 use CetechDeliveryEngine\Presentation\Frontend\CartFulfilmentPackagePresentation;
 use CetechDeliveryEngine\Presentation\Frontend\CustomerOrderDeliverySummaryRenderer;
 use CetechDeliveryEngine\Presentation\Frontend\CustomerShipmentRenderer;
@@ -278,6 +279,7 @@ use CetechDeliveryEngine\Application\Shipment\ShipmentEtaService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentOperationsIssueQuery;
 use CetechDeliveryEngine\Application\Shipment\ShipmentOperationsIssueStore;
 use CetechDeliveryEngine\Application\Shipment\ShipmentService;
+use CetechDeliveryEngine\Application\Shipment\ShipmentStatusEmailContent;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentTrackingService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentWorkspaceQuery;
@@ -480,6 +482,7 @@ final class Plugin {
 		$this->container->get( CustomerShipmentRenderer::class )->register();
 		$this->container->get( PromiseShipmentSummaryRenderer::class )->register();
 		$this->container->get( CustomerOrderDeliveryEmailSummaryRenderer::class )->register();
+		$this->container->get( ShipmentStatusEmails::class )->register();
 
 		if ( is_admin() ) {
 			$this->container->get( OrderDeliverySnapshotAdminDisplay::class )->register();
@@ -1484,6 +1487,19 @@ final class Plugin {
 				$container->get( FeatureFlags::class ),
 				$container->get( Requirements::class ),
 				$container->get( CustomerOrderDeliverySummaryBuilder::class )
+			)
+		);
+
+		$this->container->singleton(
+			ShipmentStatusEmails::class,
+			static fn ( ServiceContainer $container ): ShipmentStatusEmails => new ShipmentStatusEmails(
+				$container->get( FeatureFlags::class ),
+				$container->get( Requirements::class ),
+				new ShipmentStatusEmailContent(
+					$container->get( ShipmentRepositoryInterface::class ),
+					$container->get( CustomerOrderDeliverySummaryBuilder::class ),
+					$container->get( CashOnDeliveryGateways::class )
+				)
 			)
 		);
 

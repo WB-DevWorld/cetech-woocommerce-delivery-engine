@@ -122,6 +122,16 @@ Marking **Dispatched** does not invent a dispatch date. A shipment may be dispat
 
 ---
 
+## Emails to the customer
+
+If an Administrator turns on **Email customers about shipment status** in Settings, the customer gets an email when staff record Dispatched, Out for delivery, Delivered, Delivery attempt failed, Delayed or Ready for collection. In transit, Collected, Cancelled and corrections send nothing.
+
+Record a status only when it has really happened: the email goes out straight away and cannot be taken back. The internal reason is never in the email. The public note is shown in the Delayed and Delivery attempt failed emails, so check it before you save the status.
+
+An Administrator can change the wording or switch off a single email under **WooCommerce → Settings → Emails**.
+
+---
+
 ## Delayed workflow
 
 If a shipment is **Delayed**:

@@ -381,11 +381,62 @@ if ( ! class_exists( 'WC_Email' ) ) {
 	 * Minimal WooCommerce email double: customer or non-customer routing.
 	 */
 	class WC_Email {
-		public function __construct( private bool $customer_email = true ) {
+		public $id;
+		public $title;
+		public $description;
+		public $object;
+		public $recipient;
+		public $placeholders = [];
+
+		public function __construct( public $customer_email = true ) {
 		}
 
 		public function is_customer_email(): bool {
 			return $this->customer_email;
+		}
+
+		public function setup_locale() {
+		}
+
+		public function restore_locale() {
+		}
+
+		public function is_enabled() {
+			return ! in_array( $this->id, $GLOBALS['cetech_de_test_disabled_emails'] ?? [], true );
+		}
+
+		public function get_recipient() {
+			return $this->recipient;
+		}
+
+		public function get_subject() {
+			return strtr( $this->get_default_subject(), $this->placeholders );
+		}
+
+		public function get_heading() {
+			return strtr( $this->get_default_heading(), $this->placeholders );
+		}
+
+		public function get_additional_content() {
+			return '';
+		}
+
+		public function get_content() {
+			return $this->get_content_html();
+		}
+
+		public function get_headers() {
+			return '';
+		}
+
+		public function get_attachments() {
+			return [];
+		}
+
+		public function send( $to, $subject, $message, $headers, $attachments ) {
+			$GLOBALS['cetech_de_test_sent_emails'][] = compact( 'to', 'subject', 'message' );
+
+			return true;
 		}
 	}
 }
@@ -555,6 +606,12 @@ if ( ! function_exists( 'wc_price' ) ) {
 		$formatted = number_format( (float) $price, 2, '.', '' );
 
 		return ( '' !== $currency ? $currency . ' ' : '' ) . $formatted;
+	}
+}
+
+if ( ! function_exists( 'wc_format_datetime' ) ) {
+	function wc_format_datetime( mixed $date, string $format = '' ): string {
+		return is_scalar( $date ) ? (string) $date : '';
 	}
 }
 
