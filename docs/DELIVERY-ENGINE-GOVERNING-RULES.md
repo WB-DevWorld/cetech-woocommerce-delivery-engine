@@ -228,7 +228,7 @@ Stage 14 shipments **must consume** the saved RC.4 order/group snapshots (`deliv
 - Retries must not create duplicate shipments.
 - Checkout must never depend on successful operational shipment creation after payment.
 - Primary trigger for **prepaid / online payment** is paid-order: `woocommerce_payment_complete` (the event is confirmation), plus `processing`/`completed` fallback only when persisted paid-date evidence exists. Do not treat `WC_Order::is_paid()` status as payment confirmation. Not order-created.
-- **Cash on Delivery** does not auto-create a shipment while `date_paid` is empty. A legitimate COD delivery order is an operational **action required** task: staff create the shipment from the historical order snapshot. Later `woocommerce_payment_complete` must remain idempotent. Do not fake `date_paid` to create a shipment.
+- **Cash on Delivery** does not auto-create a shipment while `date_paid` is empty. A legitimate COD delivery order is an operational **action required** task: staff create the shipment from the historical order snapshot. Later `woocommerce_payment_complete` must remain idempotent. Do not fake `date_paid` to create a shipment. This covers WooCommerce's `cod`, gateways that extend it, and methods ticked under Settings > Shipments > Cash on Delivery methods. For methods other than `cod`, WooCommerce stamps `date_paid` at Processing by itself, so there the date counts only once the order is Completed.
 
 If post-payment shipment creation fails:
 
