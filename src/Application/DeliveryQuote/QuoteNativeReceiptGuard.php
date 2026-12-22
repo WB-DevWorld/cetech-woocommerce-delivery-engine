@@ -24,9 +24,9 @@ final readonly class QuoteNativeReceiptGuard implements QuoteNativeTaxEvidenceGu
  public function verify(OperationSession $session,QuoteOwner $owner,QuoteContext $context):bool {
   try{$expected=$this->receipt->source_facts();$s=$expected['selectors'];if($owner->site_id()!==$session->site_id()||$context->digest()!==$this->receipt->bind_context($context)->digest()||!$this->receipt->matches_owner($owner)||!$this->receipt->unchanged()){return false;}$this->tables($session);$current=self::read($s,$session);return hash_equals(QuoteJson::encode($expected),QuoteJson::encode($current))&&$this->receipt->unchanged();}catch(\Throwable){return false;}
  }
- /** Called only outside an owned final unit; native route refuses unknown DB adapters. */
+ /** Called only outside an owned final unit. A db.php adapter may serve this read: verify() repeats it on the operation connection and refuses any difference. */
  public static function read_physical(array $selectors):array {
-  $db=$GLOBALS['wpdb']??null;if(!is_object($db)||!isset($db->dbh)||!$db->dbh instanceof \mysqli||!isset($db->prefix)||!is_string($db->prefix)||(defined('WP_CONTENT_DIR')&&is_file(WP_CONTENT_DIR.'/db.php'))){throw new \RuntimeException('Native quote source unavailable.');}
+  $db=$GLOBALS['wpdb']??null;if(!is_object($db)||!isset($db->dbh)||!$db->dbh instanceof \mysqli||!isset($db->prefix)||!is_string($db->prefix)){throw new \RuntimeException('Native quote source unavailable.');}
   if(($db->usermeta??null)!==$db->prefix.'usermeta'){throw new \RuntimeException('Native quote source unavailable.');}
   $selectors['site_id']=get_current_blog_id();$selectors['table_prefix']=$db->prefix;return self::read($selectors,$db);
  }
