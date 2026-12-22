@@ -23,6 +23,9 @@ final class ShipmentChangedSinceTouchTest extends TestCase {
 
 	private const OLD = '2020-01-01 00:00:00';
 
+	/** Far from PHP's clock, so a write stamped by PHP cannot pass for one stamped by the server. */
+	private const SERVER = '2031-02-03 04:05:06';
+
 	private FakeWpdb $wpdb;
 
 	private WpdbShipmentRepository $repository;
@@ -73,6 +76,48 @@ final class ShipmentChangedSinceTouchTest extends TestCase {
 
 		$repaired = $this->write_standard();
 		self::assertSame( ShipmentAggregateWriteResult::REPAIRED, $repaired->status );
+		$this->assert_touched( $shipment->id );
+	}
+
+	/**
+	 * Promise revisions stamp `updated_at` from the database clock. If these writes used PHP's clock,
+	 * a web server running behind would record a later change with an earlier time and hide it.
+	 */
+	public function test_every_write_uses_the_database_clock(): void {
+		$shipment = $this->aged_shipment();
+
+		$this->wpdb->server_utc_now = self::SERVER;
+		$loaded                     = $this->repository->findById( $shipment->id );
+		self::assertNotNull( $loaded );
+		$this->repository->update( $loaded );
+		self::assertSame( self::SERVER, $this->stored_updated_at( $shipment->id ) );
+
+		$this->wpdb->server_utc_now = '2031-02-03 04:05:07';
+		$this->repository->replaceItems( $shipment->id, [ ShipmentItem::create( 0, 44, 502, 1, 11, null, 'Bracket' ) ] );
+		self::assertSame( '2031-02-03 04:05:07', $this->stored_updated_at( $shipment->id ) );
+
+		$this->wpdb->server_utc_now = '2031-02-03 04:05:08';
+		$this->repository->appendEvent( ShipmentEvent::create( $shipment->id, ShipmentEventType::NoteAdded, ShipmentEventSource::Staff, public_note: 'Packed.' ) );
+		self::assertSame( '2031-02-03 04:05:08', $this->stored_updated_at( $shipment->id ) );
+	}
+
+	public function test_a_new_shipment_uses_the_database_clock(): void {
+		$this->wpdb->server_utc_now = self::SERVER;
+
+		$created = $this->write_standard();
+
+		self::assertSame( ShipmentAggregateWriteResult::CREATED, $created->status );
+		self::assertSame( self::SERVER, $this->stored_updated_at( $created->shipment->id ) );
+	}
+
+	public function test_an_unusable_database_time_falls_back_to_the_php_clock(): void {
+		$shipment                   = $this->aged_shipment();
+		$this->wpdb->server_utc_now = '';
+		$loaded                     = $this->repository->findById( $shipment->id );
+		self::assertNotNull( $loaded );
+
+		$this->repository->update( $loaded );
+
 		$this->assert_touched( $shipment->id );
 	}
 

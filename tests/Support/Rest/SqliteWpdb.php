@@ -7,11 +7,15 @@ namespace CetechDeliveryEngine\Tests\Support\Rest;
 /**
  * A `$wpdb` stand-in that runs the prepared SQL on an in-memory SQLite database, so ordering,
  * keyset and offset semantics are executed rather than mimicked. SQLite accepts the backtick
- * identifiers that the read-only queries use.
+ * identifiers the queries use; MySQL's `INSERT IGNORE` is `INSERT OR IGNORE` there.
  */
 final class SqliteWpdb {
 
 	public string $prefix = 'wp_';
+
+	public string $options = 'wp_options';
+
+	public string $last_error = '';
 
 	/** @var list<string> */
 	public array $queries = [];
@@ -46,6 +50,18 @@ final class SqliteWpdb {
 			},
 			$query
 		);
+	}
+
+	/** Affected rows, or false with `last_error` set, like `$wpdb`. */
+	public function query( string $sql ): int|false {
+		$this->queries[] = $sql;
+		try {
+			return (int) $this->pdo->exec( (string) preg_replace( '/\AINSERT IGNORE /', 'INSERT OR IGNORE ', $sql ) );
+		} catch ( \PDOException $error ) {
+			$this->last_error = $error->getMessage();
+
+			return false;
+		}
 	}
 
 	public function get_var( string $sql ): mixed {

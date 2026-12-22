@@ -24,21 +24,22 @@ final class RestRoutesTest extends RestTestCase {
 		$this->api = new RestApiHarness();
 	}
 
-	public function test_the_first_cut_routes_are_get_only_with_permission_and_schema(): void {
+	public function test_every_route_has_one_method_a_permission_and_a_schema(): void {
 		$routes = $this->api->routes();
 
 		self::assertSame(
 			[
-				'cetech-de/v1/orders/(?P<id>[\d]+)/delivery',
-				'cetech-de/v1/shipments',
-				'cetech-de/v1/shipments/(?P<id>[\d]+)',
-				'cetech-de/v1/delivery-options',
+				'cetech-de/v1/orders/(?P<id>[\d]+)/delivery'   => 'GET',
+				'cetech-de/v1/shipments'                       => 'GET',
+				'cetech-de/v1/shipments/(?P<id>[\d]+)'         => 'GET',
+				'cetech-de/v1/shipments/(?P<id>[\d]+)/status'  => 'POST',
+				'cetech-de/v1/orders/(?P<id>[\d]+)/shipments'  => 'POST',
+				'cetech-de/v1/delivery-options'                => 'GET',
 			],
-			array_keys( $routes )
+			array_map( static fn ( array $args ): string => $args[0]['methods'], $routes )
 		);
 		foreach ( $routes as $route => $args ) {
 			self::assertCount( 1, array_filter( $args, 'is_int', ARRAY_FILTER_USE_KEY ), $route );
-			self::assertSame( 'GET', $args[0]['methods'], $route );
 			self::assertIsCallable( $args[0]['permission_callback'], $route );
 			self::assertIsCallable( $args['schema'], $route );
 			$schema = ( $args['schema'] )();

@@ -53,6 +53,9 @@ final class FakeWpdb {
 
 	public bool $fail_next_close = false;
 
+	/** The database server's clock (UTC). Null follows PHP's clock; '' gives no usable answer. */
+	public ?string $server_utc_now = null;
+
 	/**
 	 * WordPress 6.8 wpdb::close() sets ready false, and query() returns false
 	 * before check_connection(). This does not reconnect.
@@ -473,6 +476,10 @@ final class FakeWpdb {
 		}
 		$this->last_error = '';
 		$trimmed = trim( $sql );
+
+		if ( 'SELECT UTC_TIMESTAMP()' === $trimmed ) {
+			return $this->server_utc_now ?? gmdate( 'Y-m-d H:i:s' );
+		}
 
 		if ( preg_match( '/^SHOW TABLES LIKE \'((?:\\\\\'|[^\'])*)\'\s*$/i', $trimmed, $like ) ) {
 			$name = stripcslashes( $like[1] );

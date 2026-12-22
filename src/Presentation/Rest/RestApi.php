@@ -7,10 +7,11 @@ namespace CetechDeliveryEngine\Presentation\Rest;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\RestReadController;
 
 /**
- * The read-only `cetech-de/v1` namespace (M8 item 1, DE-API-001).
+ * The `cetech-de/v1` namespace (M8 item 1, DE-API-001): reads, and two shipment writes that need an
+ * idempotency key.
  *
- * Registered only while the `enable_rest_api` switch is on (RestApiModule). Every route is GET, has
- * a permission callback and a JSON Schema, and is described in docs/api/cetech-de-v1.openapi.json.
+ * Registered only while the `enable_rest_api` switch is on (RestApiModule). Every route has a
+ * permission callback and a JSON Schema, and is described in docs/api/cetech-de-v1.openapi.json.
  * Stability: experimental until Frank classifies it (DE-API-011).
  */
 final class RestApi {
@@ -23,6 +24,9 @@ final class RestApi {
 
 	/** WP_REST_Server::READABLE, kept literal so registration does not need the server class. */
 	public const READABLE = 'GET';
+
+	/** WP_REST_Server::CREATABLE. */
+	public const CREATABLE = 'POST';
 
 	/**
 	 * @param list<RestReadController> $controllers
