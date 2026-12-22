@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Application\Selector;
 
 use CetechDeliveryEngine\Application\Pickup\PickupLocationAddressFormatter;
+use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Application\ProductRule\ProductRuleResolutionResult;
 use CetechDeliveryEngine\Application\ProductRule\ResolvedProductDeliveryRule;
 use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
@@ -341,6 +342,8 @@ final class ProductDeliveryOptionsBuilder {
 		}
 
 		$location_id = (int) ( $location['id'] ?? 0 );
+		// Closed or fully booked: still listed, so its reason can be shown, but it cannot be chosen.
+		$unavailable = PickupScheduleSurfaces::unavailable_reason( $location );
 
 		return new ProductDeliveryOption(
 			$this->display_key( $availability_slug, $choice_slug, $suffix ),
@@ -352,8 +355,8 @@ final class ProductDeliveryOptionsBuilder {
 			$label,
 			$instructions,
 			$estimate,
-			true,
-			null,
+			null === $unavailable,
+			$unavailable,
 			ProductDeliveryOption::CONTRACT_VERSION,
 			false,
 			$location_label,

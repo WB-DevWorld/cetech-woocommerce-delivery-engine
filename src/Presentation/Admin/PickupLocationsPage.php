@@ -8,6 +8,7 @@ use CetechDeliveryEngine\Core\Capabilities\Capabilities;
 use CetechDeliveryEngine\Application\Destination\WooCommerceCountryCatalog;
 use CetechDeliveryEngine\Domain\Enum\RecordStatus;
 use CetechDeliveryEngine\Domain\Pickup\PickupLocationRepositoryInterface;
+use CetechDeliveryEngine\Presentation\Admin\Pickup\PickupScheduleSection;
 use CetechDeliveryEngine\Presentation\Admin\Validation\PickupLocationValidator;
 
 final class PickupLocationsPage {
@@ -25,7 +26,8 @@ final class PickupLocationsPage {
 		private PickupLocationValidator $validator,
 		private AdminActionHandler $action_handler,
 		private ConfigurationAuditLogger $audit_logger,
-		private AdminRecordDependencyChecker $dependency_checker
+		private AdminRecordDependencyChecker $dependency_checker,
+		private ?PickupScheduleSection $schedule = null
 	) {
 	}
 
@@ -123,6 +125,7 @@ final class PickupLocationsPage {
 					'<strong>' . esc_html( (string) ( $record['location_name'] ?? '' ) ) . '</strong>',
 					esc_html( $this->validator->address_summary( isset( $record['public_address'] ) ? (string) $record['public_address'] : null ) ),
 					esc_html( '' !== $ready ? $ready : '—' ),
+					esc_html( $this->schedule?->summary( $id ) ?? '—' ),
 					AdminUiHelper::record_status_badge( (string) ( $record['status'] ?? '' ) ),
 					$this->render_actions( $id ),
 				];
@@ -133,6 +136,7 @@ final class PickupLocationsPage {
 					__( 'Location', 'cetech-woocommerce-delivery-engine' ),
 					__( 'Public address', 'cetech-woocommerce-delivery-engine' ),
 					__( 'Pickup readiness', 'cetech-woocommerce-delivery-engine' ),
+					__( 'Hours and capacity', 'cetech-woocommerce-delivery-engine' ),
 					__( 'Status', 'cetech-woocommerce-delivery-engine' ),
 					__( 'Actions', 'cetech-woocommerce-delivery-engine' ),
 				],
@@ -274,7 +278,9 @@ final class PickupLocationsPage {
 			__( 'Opening hours', 'cetech-woocommerce-delivery-engine' ),
 			(string) ( $record['public_opening_hours'] ?? '' ),
 			3,
-			__( 'Example: Mon–Fri 9:00 AM – 5:00 PM', 'cetech-woocommerce-delivery-engine' )
+			null === $this->schedule
+				? __( 'Example: Mon–Fri 9:00 AM – 5:00 PM', 'cetech-woocommerce-delivery-engine' )
+				: __( 'A note in your own words. Example: Mon–Fri 9:00 AM – 5:00 PM. To plan collection days, also fill in the opening hours below.', 'cetech-woocommerce-delivery-engine' )
 		);
 		AdminFormHelper::textarea_field(
 			'public_pickup_instructions',
@@ -284,6 +290,8 @@ final class PickupLocationsPage {
 			__( 'Tell customers where to go and what to bring when collecting. Example: Collect from the CETECH Store.', 'cetech-woocommerce-delivery-engine' )
 		);
 		AdminPageLayout::close_form_panel();
+
+		$this->schedule?->render( (int) ( $record['id'] ?? 0 ), is_array( $record['pickup_schedule'] ?? null ) ? $record['pickup_schedule'] : null );
 
 		echo '<div class="cetech-de-form-actions">';
 		echo '<a class="button" href="' . esc_url( AdminPageRenderer::list_url( self::SLUG ) ) . '">' . esc_html__( 'Cancel', 'cetech-woocommerce-delivery-engine' ) . '</a>';
@@ -319,7 +327,10 @@ final class PickupLocationsPage {
 			},
 			'pickup-location'
 		);
-		$errors = $this->validator->validate( $input, isset( $input['id'] ) ? (int) $input['id'] : null );
+		$errors = [
+			...$this->validator->validate( $input, isset( $input['id'] ) ? (int) $input['id'] : null ),
+			...( null === $this->schedule || null === $input['pickup_schedule'] ? [] : $this->schedule->errors( $input['pickup_schedule'] ) ),
+		];
 
 		if ( [] !== $errors ) {
 			$this->action_handler->notices()->stash_form_draft( self::SLUG, $input );
@@ -366,6 +377,14 @@ final class PickupLocationsPage {
 			$previous,
 			$this->repository->findById( $saved_id )
 		);
+
+		if ( null !== $this->schedule && null !== $input['pickup_schedule'] ) {
+			$problem = $this->schedule->save( $saved_id, $input['pickup_schedule'], $this->audit_logger );
+			if ( null !== $problem ) {
+				$this->action_handler->notices()->flash_warning( $problem );
+				$this->action_handler->redirect( self::SLUG, [ 'action' => 'edit', 'id' => $saved_id ] );
+			}
+		}
 
 		if ( $audit_logged ) {
 			$this->action_handler->notices()->flash_success(
@@ -445,7 +464,7 @@ final class PickupLocationsPage {
 			$this->action_handler->redirect( self::SLUG );
 		}
 
-		$dependencies = $this->dependency_checker->check_pickup_location( $id );
+		$dependencies = $this->delete_check( $id );
 
 		if ( ! $dependencies->can_delete ) {
 			$this->action_handler->notices()->flash_error( implode( ' ', $dependencies->blocking_reasons ) );
@@ -457,6 +476,7 @@ final class PickupLocationsPage {
 			$this->action_handler->redirect( self::SLUG );
 		}
 
+		$this->schedule?->forget( $id );
 		$audit_logged = $this->audit_logger->log( 'deleted', 'pickup_location', $id, $previous, null );
 
 		if ( $audit_logged ) {
@@ -494,8 +514,14 @@ final class PickupLocationsPage {
 			$id,
 			(string) ( $record['location_name'] ?? '' ),
 			(string) ( $record['internal_code'] ?? '' ),
-			$this->dependency_checker->check_pickup_location( $id )
+			$this->delete_check( $id )
 		);
+	}
+
+	private function delete_check( int $id ): AdminDeleteDependencyResult {
+		$booked = $this->schedule?->delete_blocker( $id );
+
+		return null === $booked ? $this->dependency_checker->check_pickup_location( $id ) : new AdminDeleteDependencyResult( false, [ $booked ] );
 	}
 
 	/**
@@ -570,6 +596,7 @@ final class PickupLocationsPage {
 			'public_pickup_instructions' => (string) ( $draft['public_pickup_instructions'] ?? '' ),
 			'readiness_estimate'         => (string) ( $draft['readiness_estimate'] ?? '' ),
 			'status'                     => (string) ( $draft['status'] ?? RecordStatus::Active->value ),
+			'pickup_schedule'            => $draft['pickup_schedule'] ?? null,
 		];
 	}
 
@@ -596,6 +623,7 @@ final class PickupLocationsPage {
 			'public_pickup_instructions' => isset( $_POST['public_pickup_instructions'] ) ? wp_unslash( (string) $_POST['public_pickup_instructions'] ) : '',
 			'readiness_estimate'         => isset( $_POST['readiness_estimate'] ) ? wp_unslash( (string) $_POST['readiness_estimate'] ) : '',
 			'status'                     => isset( $_POST['status'] ) ? wp_unslash( (string) $_POST['status'] ) : '',
+			'pickup_schedule'            => PickupScheduleSection::read_post(),
 		];
 	}
 
