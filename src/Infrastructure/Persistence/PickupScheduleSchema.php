@@ -18,12 +18,12 @@ final class PickupScheduleSchema {
 	public const SUFFIXES = [ self::SCHEDULES, self::RESERVATIONS ];
 
 	public const COLUMNS = [
-		self::SCHEDULES    => [ 'pickup_location_id', 'timezone', 'weekly_hours', 'closures', 'daily_capacity', 'preparation_days', 'booking_window_days', 'created_at', 'updated_at' ],
+		self::SCHEDULES    => [ 'id', 'pickup_location_id', 'timezone', 'weekly_hours', 'closures', 'daily_capacity', 'preparation_days', 'booking_window_days', 'created_at', 'updated_at' ],
 		self::RESERVATIONS => [ 'id', 'order_id', 'pickup_location_id', 'collection_date', 'state', 'held_until', 'created_at', 'updated_at' ],
 	];
 
 	public const INDEXES = [
-		self::SCHEDULES    => [ 'PRIMARY' ],
+		self::SCHEDULES    => [ 'PRIMARY', 'pickup_location' ],
 		self::RESERVATIONS => [ 'PRIMARY', 'order_location', 'location_day' ],
 	];
 
@@ -40,6 +40,7 @@ final class PickupScheduleSchema {
 
 		return [
 			self::SCHEDULES    => "CREATE TABLE {$schedules} (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   pickup_location_id bigint(20) unsigned NOT NULL,
   timezone varchar(64) DEFAULT NULL,
   weekly_hours longtext DEFAULT NULL,
@@ -49,7 +50,8 @@ final class PickupScheduleSchema {
   booking_window_days smallint(5) unsigned DEFAULT NULL,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
-  PRIMARY KEY  (pickup_location_id)
+  PRIMARY KEY  (id),
+  UNIQUE KEY pickup_location (pickup_location_id)
 ) ENGINE=InnoDB {$charset_collate};",
 			self::RESERVATIONS => "CREATE TABLE {$reservations} (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
