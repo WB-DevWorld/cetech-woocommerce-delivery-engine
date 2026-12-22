@@ -300,7 +300,7 @@ If the name is not in this table, stay on the everyday menu in [00-START-HERE](0
 
 **What it means:** Delivery Engine does not create a shipment automatically while payment is unconfirmed. That is expected.
 
-**Check first:** **Needs Attention** for “Cash on Delivery order awaiting shipment creation.”
+**Check first:** **Needs Attention** for “Cash on Delivery order awaiting shipment creation.” If the shop uses another pay-at-the-door method, an administrator ticks it under **Settings → Shipments → Cash on Delivery methods**.
 
 **Safe fixes:** Authorised staff create the shipment from the Order ID after reading the preview. Do **not** mark the order paid just to force a shipment. See playbook use case 24.
 
