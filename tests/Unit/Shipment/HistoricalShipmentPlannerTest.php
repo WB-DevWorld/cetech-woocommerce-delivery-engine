@@ -393,4 +393,39 @@ final class HistoricalShipmentPlannerTest extends TestCase {
 			]
 		);
 	}
+
+	public function test_pickups_are_planned_after_deliveries_when_the_shop_records_them(): void {
+		$first    = 'in_store|store_pickup|p3|pickup';
+		$delivery = 'international|delivery|12';
+		$second   = 'in_store|store_pickup|p4|pickup';
+
+		$result = $this->planner->plan(
+			ShipmentCreationFixtures::context(
+				[
+					ShipmentCreationFixtures::line( $first, 21, 601, 'Store Pickup', '1-2 business days', '0.00', offer_id: null, rate_card_id: null, rate_card_code: null, pickup_location: 'Main showroom' ),
+					ShipmentCreationFixtures::line( $delivery ),
+					ShipmentCreationFixtures::line( $second, 22, 602, 'Store Pickup', 'Same day', '0.00', offer_id: null, pickup_location: 'Warehouse' ),
+					ShipmentCreationFixtures::line( $second, 23, 603, 'Store Pickup', '3 days', '0.00', offer_id: null, pickup_location: 'Warehouse' ),
+				],
+				null,
+				[ ShipmentCreationFixtures::shipping_line( $delivery ) ],
+				record_pickups: true
+			)
+		);
+
+		self::assertTrue( $result->ok );
+		self::assertSame( 0, $result->pickup_groups_skipped );
+		self::assertSame( [ '1001-P1', '1001-P2' ], [ $result->plans[1]->shipment_number, $result->plans[2]->shipment_number ] );
+		self::assertSame( $delivery, $result->plans[0]->delivery_group_id );
+
+		$pickup = $result->plans[1];
+		self::assertTrue( $pickup->is_pickup() );
+		self::assertSame( 'Main showroom', $pickup->delivery_offer_public_label );
+		self::assertSame( '1-2 business days', $pickup->eta_original );
+		self::assertSame( '0.0000', $pickup->customer_paid_shipping_amount );
+		self::assertNull( $pickup->delivery_offer_id );
+
+		self::assertCount( 2, $result->plans[2]->items );
+		self::assertNull( $result->plans[2]->eta_original );
+	}
 }

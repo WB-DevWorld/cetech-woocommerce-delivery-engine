@@ -62,13 +62,26 @@ final class CustomerShipmentRenderer {
 		}
 
 		echo '<section class="cetech-de-customer-shipments" aria-labelledby="cetech-de-customer-shipments-heading">';
-		echo '<h2 id="cetech-de-customer-shipments-heading">' . esc_html__( 'Delivery shipments', 'cetech-woocommerce-delivery-engine' ) . '</h2>';
+		echo '<h2 id="cetech-de-customer-shipments-heading">' . esc_html( $this->section_title( $cards ) ) . '</h2>';
 
 		foreach ( $cards as $card ) {
 			$this->render_card( $card );
 		}
 
 		echo '</section>';
+	}
+
+	/**
+	 * @param list<CustomerShipmentCard> $cards
+	 */
+	private function section_title( array $cards ): string {
+		$pickups = count( array_filter( $cards, static fn ( CustomerShipmentCard $card ): bool => $card->is_pickup ) );
+
+		return match ( true ) {
+			0 === $pickups => __( 'Delivery shipments', 'cetech-woocommerce-delivery-engine' ),
+			count( $cards ) === $pickups => __( 'Store pickup', 'cetech-woocommerce-delivery-engine' ),
+			default => __( 'Delivery and store pickup', 'cetech-woocommerce-delivery-engine' ),
+		};
 	}
 
 	private function render_card( CustomerShipmentCard $card ): void {
@@ -78,17 +91,21 @@ final class CustomerShipmentRenderer {
 		echo '<h3 class="cetech-de-customer-shipment__title" id="' . esc_attr( $heading_id ) . '">';
 		echo esc_html(
 			sprintf(
-				/* translators: %s: customer-facing shipment reference */
-				__( 'Shipment %s', 'cetech-woocommerce-delivery-engine' ),
+				/* translators: %s: customer-facing shipment or pickup reference */
+				$card->is_pickup ? __( 'Pickup %s', 'cetech-woocommerce-delivery-engine' ) : __( 'Shipment %s', 'cetech-woocommerce-delivery-engine' ),
 				$card->reference
 			)
 		);
 		echo '</h3>';
 
 		echo '<ul class="cetech-de-customer-shipment__details">';
-		$this->detail_row( __( 'Delivery option', 'cetech-woocommerce-delivery-engine' ), $card->delivery_option_label );
-		$this->status_row( $card->status_label );
-		$this->eta_row( $card );
+		$this->detail_row( $card->is_pickup ? __( 'Pickup location', 'cetech-woocommerce-delivery-engine' ) : __( 'Delivery option', 'cetech-woocommerce-delivery-engine' ), $card->delivery_option_label );
+		$this->status_row( $card->status_label, $card->status_help );
+
+		// The order's delivery details already show a pickup's preparation time, next to its address.
+		if ( ! $card->is_pickup ) {
+			$this->eta_row( $card );
+		}
 
 		$items = $this->items_text( $card );
 
@@ -132,13 +149,19 @@ final class CustomerShipmentRenderer {
 		echo '</article>';
 	}
 
-	private function status_row( string $label ): void {
+	private function status_row( string $label, string $help = '' ): void {
 		if ( '' === $label ) {
 			return;
 		}
 
 		echo '<li><span class="label">' . esc_html__( 'Status', 'cetech-woocommerce-delivery-engine' ) . ':</span> ';
-		echo '<span class="cetech-de-customer-shipment__status">' . esc_html( $label ) . '</span></li>';
+		echo '<span class="cetech-de-customer-shipment__status">' . esc_html( $label ) . '</span>';
+
+		if ( '' !== $help ) {
+			echo ' <span class="cetech-de-customer-shipment__value">' . esc_html( $help ) . '</span>';
+		}
+
+		echo '</li>';
 	}
 
 	private function eta_row( CustomerShipmentCard $card ): void {

@@ -52,7 +52,7 @@ final class ShipmentWriteCommand extends CliCommand {
 	 * : The new status, for example processing, dispatched or delivered.
 	 *
 	 * [--reason=<text>]
-	 * : Private reason. Required for delayed, cancelled, leaving delayed, and corrections.
+	 * : Private reason. Required for delayed, failed_attempt, returned_to_store, cancelled, leaving delayed, and corrections.
 	 *
 	 * [--correction]
 	 * : Allow a change outside the normal order, to correct a mistake.
@@ -97,7 +97,10 @@ final class ShipmentWriteCommand extends CliCommand {
 				$correction = $input->flag( 'correction' );
 				$before     = $this->find( $input );
 				if ( $before->status !== $target ) {
-					if ( ! $correction && ! ShipmentStatusTransitionPolicy::allows_normal( $before->status, $target ) ) {
+					if ( ! $target->applies_to( $before->fulfilment_choice ) ) {
+						throw new CliFailure( sprintf( 'The status %s does not fit this record. Pickups are collected, deliveries are delivered.', $target->value ) );
+					}
+					if ( ! $correction && ! ShipmentStatusTransitionPolicy::allows_normal( $before->status, $target, $before->fulfilment_choice ) ) {
 						throw new CliFailure( sprintf( 'A shipment cannot normally go from %s to %s. Use --correction only to correct a mistake.', $before->status->value, $target->value ) );
 					}
 					if ( '' === $reason && ShipmentStatusTransitionPolicy::requires_reason( $before->status, $target, $correction ) ) {

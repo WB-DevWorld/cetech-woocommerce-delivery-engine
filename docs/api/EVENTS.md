@@ -13,14 +13,15 @@ An event states only what the Delivery Engine has recorded. Do not read more int
 | Event | It says | It does not say |
 |---|---|---|
 | `order.delivery_frozen` | The delivery terms are fixed on the order | That the order is paid |
-| `shipment.created` | A shipment record exists | That anything is packed, ready or sent |
+| `shipment.created` | A shipment record exists. With `fulfilment_choice` `store_pickup` it is a pickup | That anything is packed, ready or sent |
 | `shipment.status_changed` | The shipment history holds this new status | Any later status. `processing` is not dispatched, and `dispatched` is not delivered |
 | `shipment.tracking_updated` | Tracking details were added or changed | That the shipment moved |
 | `shipment.estimate_updated` | The delivery estimate changed | The new estimate |
 | `configuration.changed` | Settings of one area changed | Which values changed |
 | `checkout.paused`, `checkout.pause_updated`, `checkout.resumed` | Delivery checkout was paused, the pause changed, or it ended | The reason |
 
-- No event means "paid", "ready for pickup" or "collected".
+- No event means "paid". Only a status of `ready_for_collection` or `collected` says a pickup is ready or collected, and only once staff record it.
+- New status codes can be added. Accept codes you don't know, and don't treat them as finished.
 - `correction: true` on a status event means staff corrected a mistake, so a shipment can move backwards.
 - For current values, read the shipment or order through the [REST API](README.md). Events carry no addresses, notes, staff, prices, costs or suppliers.
 
@@ -33,7 +34,7 @@ webhook-id: evt_5dd0fe74b2a8c0d3cf91dd79044341f3
 webhook-timestamp: 1797885506
 webhook-signature: v1,<base64>
 
-{"id":"evt_5dd0fe74b2a8c0d3cf91dd79044341f3","type":"shipment.status_changed","schema_version":1,"timestamp":"2026-12-21T20:38:25Z","subject":"shipment:41","sequence":77,"data":{"shipment_id":41,"shipment_number":"DE-1001-1","order_id":1001,"group_ref":"…","recorded_by":"staff","previous_status":"processing","status":"dispatched","correction":false}}
+{"id":"evt_5dd0fe74b2a8c0d3cf91dd79044341f3","type":"shipment.status_changed","schema_version":1,"timestamp":"2026-12-21T20:38:25Z","subject":"shipment:41","sequence":77,"data":{"shipment_id":41,"shipment_number":"DE-1001-1","order_id":1001,"group_ref":"…","fulfilment_choice":"delivery","recorded_by":"staff","previous_status":"processing","status":"dispatched","correction":false}}
 ```
 
 `schema_version` rises only for a breaking change. New event types and new fields can appear without one, so ignore what you do not know.

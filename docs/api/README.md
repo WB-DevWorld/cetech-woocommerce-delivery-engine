@@ -30,7 +30,9 @@ The same order delivery block is also added to WooCommerce's own order response 
   - After a timeout, a 500 `cetech_de_rest_write_failed` or a 409 `cetech_de_rest_request_in_progress`, repeat with the same key.
 - **Changing a status** follows the same rules as the shipment screen in WordPress and is recorded in the shipment history under the calling user.
   - Send `expected_status` to be refused with 409 when somebody else changed the shipment first. The answer names the `current_status`.
-  - `delayed`, `cancelled` and leaving `delayed` need a `reason`. Moving a status backwards stays with staff in WordPress.
+  - `delayed`, `failed_attempt`, `returned_to_store`, `cancelled` and leaving `delayed` need a `reason`. Corrections stay with staff in WordPress.
+  - `ready_for_collection` and `collected` exist only for `fulfilment_choice` `store_pickup`. The dispatch, transit, attempt, return and `delivered` statuses exist only for deliveries.
+- **Accept status codes you don't know.** New ones can be added without a new API version. Show `status_label` and treat the code as "not finished".
 - **Creating shipments** is for pay-on-delivery orders only. Prepaid orders get theirs when payment completes.
   - One shipment is created per delivery group, from the delivery record frozen on the order. Existing shipments are returned, never duplicated.
   - An order with a Service Promise is refused with `cetech_de_rest_staff_creation_required`: staff create its shipments in WordPress.

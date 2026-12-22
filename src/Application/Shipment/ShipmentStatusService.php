@@ -83,6 +83,14 @@ final class ShipmentStatusService {
 
 		$correction = ShipmentStatusChangeMode::Correction === $request->mode;
 
+		// Not even a correction may give a pickup a delivery status, or the other way round.
+		if ( ! $target->applies_to( $current->fulfilment_choice ) ) {
+			return ShipmentStatusChangeResult::failure(
+				__( 'That status does not fit this record. Pickups are collected, deliveries are delivered.', 'cetech-woocommerce-delivery-engine' ),
+				'transition_not_allowed'
+			);
+		}
+
 		if ( ShipmentStatusChangeMode::Automatic === $request->mode ) {
 			if ( ShipmentStatus::Cancelled !== $target || ! ShipmentStatusTransitionPolicy::allows_automatic_cancel( $current->status ) ) {
 				return ShipmentStatusChangeResult::failure(
@@ -90,7 +98,7 @@ final class ShipmentStatusService {
 					'transition_not_allowed'
 				);
 			}
-		} elseif ( ! $correction && ! ShipmentStatusTransitionPolicy::allows_normal( $current->status, $target ) ) {
+		} elseif ( ! $correction && ! ShipmentStatusTransitionPolicy::allows_normal( $current->status, $target, $current->fulfilment_choice ) ) {
 			return ShipmentStatusChangeResult::failure(
 				__( 'That shipment status change is not allowed.', 'cetech-woocommerce-delivery-engine' ),
 				'transition_not_allowed'
@@ -156,7 +164,7 @@ final class ShipmentStatusService {
 	}
 
 	private function clears_operational_issues( ShipmentStatus $status ): bool {
-		return ShipmentStatus::Cancelled === $status || ShipmentStatus::Delivered === $status;
+		return ShipmentStatusTransitionPolicy::is_terminal( $status );
 	}
 
 	private function sanitize_reason( string $raw ): ?string {

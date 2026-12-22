@@ -11,6 +11,10 @@ This document records staff shipment status workflow, current-ETA updates, conse
 
 ---
 
+> **Later change (2026-12-22):** out for delivery, failed attempt, returned to store, ready for collection and collected were added. The current matrix is in `docs/DELIVERY-ENGINE-GOVERNING-RULES.md` §9. This record is kept as it was.
+
+---
+
 ## 1. Verdict
 
 **COMPLETE for the authorised Stage 14F scope.**

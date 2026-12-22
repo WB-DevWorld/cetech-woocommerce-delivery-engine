@@ -234,7 +234,12 @@
                       "in_transit",
                       "delayed",
                       "delivered",
-                      "cancelled"
+                      "cancelled",
+                      "out_for_delivery",
+                      "failed_attempt",
+                      "returned_to_store",
+                      "ready_for_collection",
+                      "collected"
                     ],
                     "description": "The new status."
                   },
@@ -247,14 +252,19 @@
                       "in_transit",
                       "delayed",
                       "delivered",
-                      "cancelled"
+                      "cancelled",
+                      "out_for_delivery",
+                      "failed_attempt",
+                      "returned_to_store",
+                      "ready_for_collection",
+                      "collected"
                     ],
                     "description": "The status the caller believes the shipment has now. When it differs, the change is refused."
                   },
                   "reason": {
                     "type": "string",
                     "maxLength": 1000,
-                    "description": "Staff-only reason kept in the shipment history. Needed to move a shipment to delayed or cancelled, or out of delayed."
+                    "description": "Staff-only reason kept in the shipment history. Needed to move a shipment to delayed, failed_attempt, returned_to_store or cancelled, or out of delayed."
                   }
                 }
               },
@@ -728,7 +738,12 @@
               "in_transit",
               "delayed",
               "delivered",
-              "cancelled"
+              "cancelled",
+              "out_for_delivery",
+              "failed_attempt",
+              "returned_to_store",
+              "ready_for_collection",
+              "collected"
             ]
           },
           "status_label": {
@@ -793,7 +808,12 @@
               "in_transit",
               "delayed",
               "delivered",
-              "cancelled"
+              "cancelled",
+              "out_for_delivery",
+              "failed_attempt",
+              "returned_to_store",
+              "ready_for_collection",
+              "collected"
             ]
           },
           "status_label": {
@@ -948,7 +968,7 @@
               "already_exists",
               "pickup_only"
             ],
-            "description": "created: at least one shipment is new. already_exists: every shipment was there before. pickup_only: the order has no delivery group, so it gets no shipment."
+            "description": "created: at least one shipment is new. already_exists: every shipment was there before. pickup_only: the order has only store pickup and the shop does not record pickups, so it gets no shipment. Where the shop records them, a pickup is one of the shipments, with fulfilment_choice store_pickup."
           },
           "shipments": {
             "type": "array",
@@ -1043,7 +1063,12 @@
                   "in_transit",
                   "delayed",
                   "delivered",
-                  "cancelled"
+                  "cancelled",
+                  "out_for_delivery",
+                  "failed_attempt",
+                  "returned_to_store",
+                  "ready_for_collection",
+                  "collected"
                 ],
                 "description": "The shipment status now; on a refused status change."
               },

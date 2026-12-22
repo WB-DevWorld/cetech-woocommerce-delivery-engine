@@ -1274,7 +1274,8 @@ final class Plugin {
 		$this->container->singleton(
 			HistoricalOrderShipmentContextFactory::class,
 			static fn ( ServiceContainer $container ): HistoricalOrderShipmentContextFactory => new HistoricalOrderShipmentContextFactory(
-				$container->get( OrderDeliverySnapshotReader::class )
+				$container->get( OrderDeliverySnapshotReader::class ),
+				$container->get( FeatureFlags::class )
 			)
 		);
 

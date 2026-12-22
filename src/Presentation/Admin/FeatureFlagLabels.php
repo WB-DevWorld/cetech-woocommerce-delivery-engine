@@ -122,6 +122,10 @@ final class FeatureFlagLabels {
 				'label'       => 'Delivery events and webhooks',
 				'description' => 'Records delivery events and sends them, signed, to the webhook addresses that have been added. Nothing is sent until an address is added.',
 			],
+			'enable_pickup_collection' => [
+				'label'       => 'Record store pickups',
+				'description' => 'Lets staff mark store pickups as ready for collection and collected. Needs shipment records. Orders made while this is off get no pickup record automatically.',
+			],
 			'demo_data_on_activation' => [
 				'label'       => 'Demo data on activation',
 				'description' => 'Not used. This release does not seed demo Delivery Areas, Delivery Options, or Delivery Charges.',

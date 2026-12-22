@@ -61,7 +61,7 @@ final class ShipmentWritesController extends RestReadController {
 						'enum'        => ShipmentStatus::values(),
 					],
 					'reason'          => [
-						'description' => 'Staff-only reason kept in the shipment history. Needed to move a shipment to delayed or cancelled, or out of delayed.',
+						'description' => 'Staff-only reason kept in the shipment history. Needed to move a shipment to delayed, failed_attempt, returned_to_store or cancelled, or out of delayed.',
 						'type'        => 'string',
 						'maxLength'   => ShipmentStatusService::REASON_MAX,
 					],

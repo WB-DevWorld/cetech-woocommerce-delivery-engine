@@ -258,7 +258,7 @@ final class RestSchemas {
 				'outcome'   => [
 					'type'        => 'string',
 					'enum'        => [ 'created', 'already_exists', 'pickup_only' ],
-					'description' => 'created: at least one shipment is new. already_exists: every shipment was there before. pickup_only: the order has no delivery group, so it gets no shipment.',
+					'description' => 'created: at least one shipment is new. already_exists: every shipment was there before. pickup_only: the order has only store pickup and the shop does not record pickups, so it gets no shipment. Where the shop records them, a pickup is one of the shipments, with fulfilment_choice store_pickup.',
 				],
 				'shipments' => [
 					'type'  => 'array',

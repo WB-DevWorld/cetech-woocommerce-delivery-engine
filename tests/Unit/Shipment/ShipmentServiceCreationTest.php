@@ -371,4 +371,54 @@ final class ShipmentServiceCreationTest extends TestCase {
 			$payment_method
 		);
 	}
+
+	public function test_paid_pickup_starts_as_awaiting_and_never_as_ready(): void {
+		$service = $this->service_that_records_pickups();
+		$order   = $this->paid_pickup_order( 2901, 'processing' );
+
+		$result = $service->create_for_paid_order( $order );
+
+		self::assertSame( ShipmentCreationOutcome::Created, $result->outcome );
+		self::assertCount( 1, $result->shipments );
+		self::assertSame( ShipmentStatus::AwaitingFulfilment, $result->shipments[0]->status );
+		self::assertSame( 'store_pickup', $result->shipments[0]->fulfilment_choice );
+		self::assertSame( '2901-P1', $result->shipments[0]->shipment_number );
+		self::assertSame( ShipmentCreationOutcome::AlreadyExistsComplete, $service->create_for_paid_order( $order )->outcome );
+	}
+
+	public function test_finished_order_does_not_start_a_pickup_record(): void {
+		$result = $this->service_that_records_pickups()->create_for_paid_order( $this->paid_pickup_order( 2902, 'completed' ) );
+
+		self::assertSame( ShipmentCreationOutcome::ZeroShipmentsPickupOnly, $result->outcome );
+		self::assertSame( [], $this->shipments->findByOrderId( 2902 ) );
+	}
+
+	private function service_that_records_pickups(): ShipmentService {
+		$this->flags->set( 'enable_shipment_records', true );
+		$this->flags->set( 'enable_pickup_collection', true );
+
+		return new ShipmentService(
+			$this->flags,
+			new HistoricalOrderShipmentContextFactory( new OrderDeliverySnapshotReader(), $this->flags ),
+			new HistoricalShipmentPlanner(),
+			$this->shipments,
+			$this->failures,
+			$this->audit,
+			new Logger()
+		);
+	}
+
+	private function paid_pickup_order( int $order_id, string $status ): \WC_Order {
+		$group = 'in_store|store_pickup|pickup';
+		$line  = ShipmentCreationFixtures::line( $group, 21, 602, 'Store Pickup', null, '0.00', offer_id: null, pickup_location: 'Main showroom' );
+
+		return ShipmentCreationFixtures::paid_order(
+			$order_id,
+			[ ShipmentCreationFixtures::product_item_from_line( $line ) ],
+			[],
+			ShipmentCreationFixtures::package( [ ShipmentCreationFixtures::group( $group, '0.00', 1, true ) ], 'GBP', 4, '0.00' ),
+			true,
+			$status
+		);
+	}
 }

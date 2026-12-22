@@ -390,6 +390,7 @@
           "shipment_number",
           "order_id",
           "group_ref",
+          "fulfilment_choice",
           "recorded_by",
           "status"
         ],
@@ -406,6 +407,18 @@
           "group_ref": {
             "type": "string",
             "description": "The same group reference as in the REST API. It changes if the site's salts are rotated."
+          },
+          "fulfilment_choice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "delivery",
+              "store_pickup",
+              null
+            ],
+            "description": "Tells a delivery from a store pickup. Null when the shipment does not record it."
           },
           "recorded_by": {
             "type": [
@@ -429,7 +442,12 @@
               "in_transit",
               "delayed",
               "delivered",
-              "cancelled"
+              "cancelled",
+              "out_for_delivery",
+              "failed_attempt",
+              "returned_to_store",
+              "ready_for_collection",
+              "collected"
             ]
           }
         }
@@ -442,6 +460,7 @@
           "shipment_number",
           "order_id",
           "group_ref",
+          "fulfilment_choice",
           "recorded_by",
           "previous_status",
           "status",
@@ -460,6 +479,18 @@
           "group_ref": {
             "type": "string",
             "description": "The same group reference as in the REST API. It changes if the site's salts are rotated."
+          },
+          "fulfilment_choice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "delivery",
+              "store_pickup",
+              null
+            ],
+            "description": "Tells a delivery from a store pickup. Null when the shipment does not record it."
           },
           "recorded_by": {
             "type": [
@@ -487,6 +518,11 @@
               "delayed",
               "delivered",
               "cancelled",
+              "out_for_delivery",
+              "failed_attempt",
+              "returned_to_store",
+              "ready_for_collection",
+              "collected",
               null
             ]
           },
@@ -499,7 +535,12 @@
               "in_transit",
               "delayed",
               "delivered",
-              "cancelled"
+              "cancelled",
+              "out_for_delivery",
+              "failed_attempt",
+              "returned_to_store",
+              "ready_for_collection",
+              "collected"
             ]
           },
           "correction": {
@@ -516,6 +557,7 @@
           "shipment_number",
           "order_id",
           "group_ref",
+          "fulfilment_choice",
           "recorded_by"
         ],
         "properties": {
@@ -531,6 +573,18 @@
           "group_ref": {
             "type": "string",
             "description": "The same group reference as in the REST API. It changes if the site's salts are rotated."
+          },
+          "fulfilment_choice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "delivery",
+              "store_pickup",
+              null
+            ],
+            "description": "Tells a delivery from a store pickup. Null when the shipment does not record it."
           },
           "recorded_by": {
             "type": [
