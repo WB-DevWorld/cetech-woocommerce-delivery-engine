@@ -59,7 +59,7 @@ trait BulkJobWorkerDispatch {
 			if ( ConfigImportConflictMode::Replace === $mode && 'delivery_area_rules' === $item->target_type && $this->is_partial_rule_list( $job, $row ) ) {
 				return $this->missing_processor( 'preview_outdated', 'This preview is from an older plugin version. Upload the package again to replace the rules of this Delivery Area.' );
 			}
-			$applied       = $this->importer->apply_item( $item->target_type, $row, $mode, $job->dry_run, $allow_private );
+			$applied       = $this->importer->apply_item( $item->target_type, $row, $mode, $job->dry_run, $allow_private, isset( $item->result['fault'] ) ? (string) $item->result['fault'] : null );
 			$presentation  = [
 				'section'           => $item->target_type,
 				'code'              => $item->external_key,
@@ -287,7 +287,7 @@ trait BulkJobWorkerDispatch {
 				(string) $row['section'],
 				$index,
 				(string) $row['code']
-			)->with( [ 'result' => [ 'row' => $row['row'] ] ] );
+			)->with( [ 'result' => [ 'row' => $row['row'] ] + ( null !== $row['fault'] ? [ 'fault' => $row['fault'] ] : [] ) ] );
 		}
 		if ( [] !== $items ) {
 			$this->jobs->insert_items( $items );
