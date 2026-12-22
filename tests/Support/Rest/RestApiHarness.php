@@ -5,21 +5,35 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Tests\Support\Rest;
 
 use CetechDeliveryEngine\Application\Api\DeliveryOptions\DeliveryOptionsReadModel;
+use CetechDeliveryEngine\Application\Api\Idempotency\IdempotentWrites;
 use CetechDeliveryEngine\Application\Api\OrderDelivery\OrderDeliveryBlockReader;
 use CetechDeliveryEngine\Application\Api\Shipments\ShipmentChangeCursor;
 use CetechDeliveryEngine\Application\Api\Shipments\ShipmentChangeFeed;
 use CetechDeliveryEngine\Application\Api\Shipments\ShipmentPublicView;
 use CetechDeliveryEngine\Application\Api\Shipments\ShipmentReadModel;
+use CetechDeliveryEngine\Application\Api\Shipments\ShipmentWriteModel;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
 use CetechDeliveryEngine\Application\PromiseDates\NullFrozenOrderPromiseReader;
+use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentEvaluator;
+use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentStore;
+use CetechDeliveryEngine\Application\Shipment\HistoricalOrderShipmentContextFactory;
+use CetechDeliveryEngine\Application\Shipment\HistoricalShipmentPlanner;
+use CetechDeliveryEngine\Application\Shipment\ShipmentCreationFailureStore;
+use CetechDeliveryEngine\Application\Shipment\ShipmentOperationsIssueStore;
+use CetechDeliveryEngine\Application\Shipment\ShipmentService;
+use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
+use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\DeliveryOptionsController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\OrderDeliveryController;
+use CetechDeliveryEngine\Presentation\Rest\Controllers\ShipmentWritesController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\ShipmentsController;
 use CetechDeliveryEngine\Presentation\Rest\RateLimit\PublicRateLimiter;
 use CetechDeliveryEngine\Presentation\Rest\RateLimit\RateLimitStore;
 use CetechDeliveryEngine\Presentation\Rest\RestApi;
 use CetechDeliveryEngine\Presentation\Rest\RestAuthorization;
+use CetechDeliveryEngine\Support\Logger;
+use CetechDeliveryEngine\Tests\Unit\Configuration\Admin\InMemoryAuditLogRepository;
 use CetechDeliveryEngine\Tests\Unit\Runtime\InMemoryDestinationZoneRepository;
 use CetechDeliveryEngine\Tests\Unit\Shipment\ShipmentCreationFixtures;
 
@@ -34,6 +48,12 @@ final class RestApiHarness {
 	public InMemoryDeliveryOfferRepository $offers;
 
 	public InMemoryDestinationZoneRepository $zones;
+
+	public InMemoryIdempotencyStore $idempotency;
+
+	public FeatureFlags $flags;
+
+	public int $now = 1_800_000_000;
 
 	/** @var list<string> */
 	public array $caps = [ 'read_private_shop_orders' ];
@@ -111,10 +131,18 @@ final class RestApiHarness {
 			fn ( int $id ): mixed => $this->orders[ $id ] ?? false,
 			$this->zones
 		);
-		$this->api = new RestApi(
+		$this->flags = $flags = new FeatureFlags();
+		$flags->set( 'enable_shipment_records', true );
+		$context           = new HistoricalOrderShipmentContextFactory( new OrderDeliverySnapshotReader() );
+		$planner           = new HistoricalShipmentPlanner();
+		$evaluator         = new CodAwaitingShipmentEvaluator( $flags, $context, $planner, $this->shipments, new CodAwaitingShipmentStore() );
+		$creation          = new ShipmentService( $flags, $context, $planner, $this->shipments, new ShipmentCreationFailureStore(), new InMemoryAuditLogRepository(), new Logger(), $evaluator );
+		$this->idempotency = new InMemoryIdempotencyStore();
+		$this->api         = new RestApi(
 			[
 				new OrderDeliveryController( $auth, $blocks ),
 				new ShipmentsController( $auth, new ShipmentReadModel( $this->shipments, $feed, $view ) ),
+				new ShipmentWritesController( $auth, new ShipmentWriteModel( $flags, $this->shipments, new ShipmentStatusService( $this->shipments, new ShipmentOperationsIssueStore() ), $creation, $evaluator, new OrderDeliverySnapshotReader(), $view, fn ( int $id ): mixed => $this->orders[ $id ] ?? false ), new IdempotentWrites( $this->idempotency, fn (): int => $this->now ) ),
 				new DeliveryOptionsController( $auth, new DeliveryOptionsReadModel( $this->offers ) ),
 			]
 		);
@@ -135,18 +163,40 @@ final class RestApiHarness {
 	}
 
 	/**
-	 * Dispatches like WP_REST_Server: match the route, run the permission callback, then the
-	 * callback; a WP_Error becomes the error response shape.
-	 *
+	 * @param array<string, mixed> $body
+	 */
+	public function post( string $path, array $body = [], ?string $key = 'fixture-key-0001' ): \WP_REST_Response {
+		return $this->dispatch( 'POST', $path, $body, null === $key ? [] : [ 'Idempotency-Key' => $key ] );
+	}
+
+	/**
 	 * @param array<string, mixed> $params
 	 */
 	public function get( string $path, array $params = [] ): \WP_REST_Response {
+		return $this->dispatch( 'GET', $path, $params, [] );
+	}
+
+	/**
+	 * Dispatches like WP_REST_Server: match the route, run the permission callback, then the
+	 * callback; a WP_Error becomes the error response shape.
+	 *
+	 * @param array<string, mixed>  $params
+	 * @param array<string, string> $headers
+	 */
+	private function dispatch( string $method, string $path, array $params, array $headers ): \WP_REST_Response {
 		foreach ( $this->routes() as $pattern => $args ) {
 			$route = '/' . $pattern;
 			if ( 1 !== preg_match( '@^' . $route . '$@i', $path, $matches ) ) { // As WP_REST_Server::match_request_to_handler().
 				continue;
 			}
-			$request = new \WP_REST_Request( 'GET', $path );
+			if ( $method !== $args[0]['methods'] ) {
+				continue;
+			}
+			$request = new \WP_REST_Request( $method, $path );
+			$request->set_url_params( array_filter( $matches, 'is_string', ARRAY_FILTER_USE_KEY ) );
+			foreach ( $headers as $name => $value ) {
+				$request->set_header( $name, $value );
+			}
 			foreach ( $matches as $key => $value ) {
 				if ( is_string( $key ) ) {
 					$request->set_param( $key, $value );

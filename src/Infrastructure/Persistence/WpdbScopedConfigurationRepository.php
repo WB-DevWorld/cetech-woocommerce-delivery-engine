@@ -261,7 +261,7 @@ final class WpdbScopedConfigurationRepository implements ScopedConfigurationRepo
 	}
 
 	public function deleteScope( ConfigurationScopeType $scope_type, int $scope_id, string $slice_key = ConfigurationScope::DEFAULT_SLICE_KEY ): bool {
-		if ( ConfigurationScopeType::Global === $scope_type ) {
+		if ( ConfigurationScopeType::Global === $scope_type && ConfigurationScope::DEFAULT_SLICE_KEY === $slice_key ) {
 			throw new InvalidConfigurationException( 'Global scope cannot be deleted.' );
 		}
 

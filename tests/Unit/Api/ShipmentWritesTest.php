@@ -1,0 +1,242 @@
+<?php
+
+declare(strict_types=1);
+
+namespace CetechDeliveryEngine\Tests\Unit\Api;
+
+use CetechDeliveryEngine\Application\Api\ApiWriteRefusal;
+use CetechDeliveryEngine\Application\Api\PublicPayloadGuard;
+use CetechDeliveryEngine\Application\Order\DeliveryQuoteSnapshotEnvelope;
+use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshot;
+use CetechDeliveryEngine\Domain\Enum\ShipmentEventSource;
+use CetechDeliveryEngine\Domain\Enum\ShipmentEventType;
+use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
+use CetechDeliveryEngine\Domain\Shipment\Shipment;
+use CetechDeliveryEngine\Presentation\Rest\RestErrors;
+use CetechDeliveryEngine\Tests\Support\Rest\RestApiHarness;
+use CetechDeliveryEngine\Tests\Support\Rest\RestOrderFixtures;
+use CetechDeliveryEngine\Tests\Support\Rest\RestTestCase;
+use CetechDeliveryEngine\Tests\Unit\Order\PromiseSnapshotFixtures;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+/**
+ * The two writes end to end, over the real shipment services.
+ */
+final class ShipmentWritesTest extends RestTestCase {
+
+	private const ORDER = RestOrderFixtures::ORDER_ID;
+
+	private RestApiHarness $api;
+
+	protected function setUp(): void {
+		parent::setUp();
+		$GLOBALS['cetech_de_test_options'] = [];
+		$this->api                         = new RestApiHarness();
+		$this->api->caps                   = [ 'update_shipment_status', 'manage_shipments' ];
+		$this->api->user_id                = 3;
+	}
+
+	public function test_a_status_change_is_applied_once_and_recorded_under_the_caller(): void {
+		$shipment = $this->shipment( ShipmentStatus::Processing );
+		$body     = [ 'status' => 'dispatched', 'expected_status' => 'processing', 'reason' => 'Left with the rider' ];
+
+		$first = $this->change( $shipment->id, $body );
+		$again = $this->change( $shipment->id, $body );
+
+		self::assertSame( [ 200, 'dispatched' ], [ $first->get_status(), $first->get_data()['status'] ] );
+		self::assertArrayNotHasKey( 'Idempotency-Replayed', $first->get_headers() );
+		self::assertSame( [ 200, 'true' ], [ $again->get_status(), $again->get_headers()['Idempotency-Replayed'] ?? null ] );
+		self::assertSame( $first->get_data(), $again->get_data() );
+
+		$events = array_values( array_filter( $this->api->shipments->findEvents( $shipment->id ), static fn ( $event ): bool => $event->event_type->is( ShipmentEventType::StatusChanged ) ) );
+		self::assertCount( 1, $events );
+		self::assertSame( [ ShipmentEventSource::Staff, 3, 'Left with the rider' ], [ $events[0]->source, $events[0]->actor_user_id, $events[0]->internal_note ] );
+	}
+
+	public function test_a_replay_shows_the_first_answer_after_the_shipment_moved_on(): void {
+		$shipment = $this->shipment( ShipmentStatus::Processing );
+		$this->change( $shipment->id, [ 'status' => 'dispatched' ] );
+		$this->change( $shipment->id, [ 'status' => 'in_transit' ], 'fixture-key-0002' );
+
+		self::assertSame( 'dispatched', $this->change( $shipment->id, [ 'status' => 'dispatched' ] )->get_data()['status'] );
+		self::assertSame( ShipmentStatus::InTransit, $this->api->shipments->findById( $shipment->id )?->status );
+	}
+
+	/**
+	 * @return iterable<string, array{0: ShipmentStatus, 1: array<string, mixed>, 2: int, 3: string, 4: array<string, string>}>
+	 */
+	public static function refused_status_changes(): iterable {
+		yield 'unknown status' => [ ShipmentStatus::Processing, [ 'status' => 'lost' ], 400, ApiWriteRefusal::INVALID_STATUS, [] ];
+		yield 'no status' => [ ShipmentStatus::Processing, [], 400, ApiWriteRefusal::INVALID_STATUS, [] ];
+		yield 'unknown expected status' => [ ShipmentStatus::Processing, [ 'status' => 'dispatched', 'expected_status' => 'lost' ], 400, ApiWriteRefusal::INVALID_STATUS, [] ];
+		yield 'somebody changed it first' => [ ShipmentStatus::Delayed, [ 'status' => 'dispatched', 'expected_status' => 'processing', 'reason' => 'x' ], 409, ApiWriteRefusal::STATUS_CONFLICT, [ 'current_status' => 'delayed' ] ];
+		yield 'a step is skipped' => [ ShipmentStatus::AwaitingFulfilment, [ 'status' => 'delivered' ], 409, ApiWriteRefusal::STATUS_CHANGE_NOT_ALLOWED, [ 'current_status' => 'awaiting_fulfilment' ] ];
+		yield 'backwards' => [ ShipmentStatus::Delivered, [ 'status' => 'in_transit', 'reason' => 'x' ], 409, ApiWriteRefusal::STATUS_CHANGE_NOT_ALLOWED, [ 'current_status' => 'delivered' ] ];
+		yield 'cancelled without a reason' => [ ShipmentStatus::Processing, [ 'status' => 'cancelled' ], 400, ApiWriteRefusal::REASON_REQUIRED, [] ];
+	}
+
+	/**
+	 * @param array<string, mixed>  $body
+	 * @param array<string, string> $facts
+	 */
+	#[DataProvider( 'refused_status_changes' )]
+	public function test_a_refused_status_change_changes_nothing( ShipmentStatus $from, array $body, int $http, string $code, array $facts ): void {
+		$shipment = $this->shipment( $from );
+		$response = $this->change( $shipment->id, $body );
+
+		self::assertSame( [ $http, $code ], [ $response->get_status(), $response->get_data()['code'] ] );
+		self::assertSame( [ 'status' => $http ] + $facts, $response->get_data()['data'] );
+		self::assertSame( $from, $this->api->shipments->findById( $shipment->id )?->status );
+		self::assertSame( [], $this->api->idempotency->records, 'A refusal does not use up the key.' );
+	}
+
+	public function test_the_status_it_already_has_is_accepted_without_a_new_event(): void {
+		$shipment = $this->shipment( ShipmentStatus::Dispatched );
+		$response = $this->change( $shipment->id, [ 'status' => 'dispatched', 'expected_status' => 'processing' ] );
+
+		self::assertSame( [ 200, 'dispatched' ], [ $response->get_status(), $response->get_data()['status'] ] );
+		self::assertSame( [], $this->api->shipments->findEvents( $shipment->id ) );
+	}
+
+	public function test_a_body_id_never_redirects_a_write(): void {
+		$target = $this->shipment( ShipmentStatus::Processing );
+		$other  = $this->api->shipments->create( RestOrderFixtures::shipment( 4002, 'in_warehouse|delivery|2', ShipmentStatus::Processing, 2 ) );
+		$this->change( $target->id, [ 'status' => 'dispatched', 'id' => (string) $other->id ] );
+
+		self::assertSame( ShipmentStatus::Dispatched, $this->api->shipments->findById( $target->id )?->status );
+		self::assertSame( ShipmentStatus::Processing, $this->api->shipments->findById( $other->id )?->status );
+	}
+
+	public function test_a_pay_on_delivery_order_gets_one_shipment_per_delivery_group_once(): void {
+		$this->order( 'cod' );
+		$first = $this->create();
+
+		self::assertSame( [ 201, self::ORDER, 'created' ], [ $first->get_status(), $first->get_data()['order_id'], $first->get_data()['outcome'] ] );
+		self::assertCount( 2, $first->get_data()['shipments'], 'The pickup group gets no shipment.' );
+		self::assertSame( [ 'awaiting_fulfilment', 'awaiting_fulfilment' ], array_column( $first->get_data()['shipments'], 'status' ) );
+		$replay = $this->create();
+		self::assertSame( [ 201, $first->get_data(), 'true' ], [ $replay->get_status(), $replay->get_data(), $replay->get_headers()['Idempotency-Replayed'] ?? null ] );
+
+		$new_key = $this->create( key: 'fixture-key-0002' );
+		self::assertSame( [ 200, 'already_exists' ], [ $new_key->get_status(), $new_key->get_data()['outcome'] ] );
+		self::assertSame( array_column( $first->get_data()['shipments'], 'id' ), array_column( $new_key->get_data()['shipments'], 'id' ) );
+
+		$stored = $this->api->shipments->findByOrderId( self::ORDER );
+		self::assertCount( 2, $stored );
+		foreach ( $stored as $shipment ) {
+			$events = $this->api->shipments->findEvents( $shipment->id );
+			self::assertSame( [ ShipmentEventSource::Staff, 3 ], [ $events[0]->source, $events[0]->actor_user_id ] );
+		}
+	}
+
+	public function test_creation_is_refused_for_orders_it_does_not_cover(): void {
+		$this->order( 'paystack' );
+		$prepaid = $this->create();
+		self::assertSame( [ 409, ApiWriteRefusal::NOT_PAY_ON_DELIVERY ], [ $prepaid->get_status(), $prepaid->get_data()['code'] ] );
+
+		$this->order( 'cod', 'cancelled' );
+		$cancelled = $this->create();
+		self::assertSame( [ 409, ApiWriteRefusal::ORDER_NOT_ELIGIBLE, 'cancelled' ], [ $cancelled->get_status(), $cancelled->get_data()['code'], $cancelled->get_data()['data']['order_status'] ] );
+
+		$this->api->orders[ self::ORDER ] = new \WC_Order( [ 'id' => self::ORDER, 'status' => 'processing', 'payment_method' => 'cod' ] );
+		$foreign                          = $this->create();
+		self::assertSame( [ 409, ApiWriteRefusal::NO_DELIVERY_RECORD ], [ $foreign->get_status(), $foreign->get_data()['code'] ] );
+
+		self::assertSame( RestErrors::ORDER_NOT_FOUND, $this->create( 404 )->get_data()['code'] );
+		self::assertSame( RestErrors::SHIPMENT_NOT_FOUND, $this->change( 999, [ 'status' => 'dispatched' ] )->get_data()['code'] );
+		self::assertSame( [], $this->api->shipments->findByOrderId( self::ORDER ) );
+	}
+
+	public function test_a_service_promise_order_is_left_to_staff_without_recording_a_failure(): void {
+		$order = new \WC_Order(
+			[
+				'id'             => self::ORDER,
+				'status'         => 'processing',
+				'payment_method' => 'cod',
+				'meta'           => [
+					OrderDeliverySnapshot::META_ORDER_QUOTE_SNAPSHOT   => (string) wp_json_encode( PromiseSnapshotFixtures::package() ),
+					OrderDeliverySnapshot::META_ORDER_SNAPSHOT_VERSION => '3',
+					DeliveryQuoteSnapshotEnvelope::META_FORMAT         => '2',
+				],
+			]
+		);
+		$this->api->orders[ self::ORDER ] = $order;
+		$before                           = serialize( $order );
+		$response                         = $this->create();
+
+		self::assertSame( [ 409, ApiWriteRefusal::STAFF_CREATION_REQUIRED ], [ $response->get_status(), $response->get_data()['code'] ] );
+		self::assertSame( $before, serialize( $order ) );
+	}
+
+	public function test_writes_are_refused_while_shipment_records_are_off(): void {
+		$shipment = $this->shipment( ShipmentStatus::Processing );
+		$this->order( 'cod' );
+		$this->api->flags->set( 'enable_shipment_records', false );
+
+		foreach ( [ $this->change( $shipment->id, [ 'status' => 'dispatched' ] ), $this->create( key: 'fixture-key-0002' ) ] as $response ) {
+			self::assertSame( [ 409, ApiWriteRefusal::SHIPMENTS_DISABLED ], [ $response->get_status(), $response->get_data()['code'] ] );
+		}
+	}
+
+	public function test_permission_and_key_are_checked_before_anything_is_written(): void {
+		$shipment = $this->shipment( ShipmentStatus::Processing );
+		$this->order( 'cod' );
+		self::assertSame( 400, $this->change( $shipment->id, [ 'status' => 'dispatched' ], null )->get_status() );
+		self::assertSame( 400, $this->create( key: null )->get_status() );
+
+		$this->api->caps = [ 'read_private_shop_orders', 'edit_shop_orders' ];
+		self::assertSame( 403, $this->change( $shipment->id, [ 'status' => 'dispatched' ] )->get_status() );
+		self::assertSame( 403, $this->create()->get_status() );
+		$this->api->user_id = 0;
+		self::assertSame( 401, $this->create()->get_status() );
+
+		self::assertSame( ShipmentStatus::Processing, $this->api->shipments->findById( $shipment->id )?->status );
+		self::assertSame( [], $this->api->shipments->findByOrderId( self::ORDER ) );
+		self::assertSame( [], $this->api->idempotency->records );
+	}
+
+	public function test_a_storage_failure_writes_nothing_and_asks_for_a_repeat(): void {
+		$shipment                      = $this->shipment( ShipmentStatus::Processing );
+		$this->api->idempotency->fails = true;
+		$response                      = $this->change( $shipment->id, [ 'status' => 'dispatched' ] );
+
+		self::assertSame( [ 500, RestErrors::WRITE_FAILED ], [ $response->get_status(), $response->get_data()['code'] ] );
+		self::assertSame( ShipmentStatus::Processing, $this->api->shipments->findById( $shipment->id )?->status );
+	}
+
+	public function test_no_private_value_in_an_answer_or_a_stored_record(): void {
+		$this->order( 'cod' );
+		$created  = $this->create();
+		$existing = $this->api->shipments->create( RestOrderFixtures::shipment( 4001, 'in_warehouse|delivery|1', ShipmentStatus::Processing, 1 ) );
+		$changed  = $this->change( $existing->id, [ 'status' => 'dispatched', 'reason' => RestOrderFixtures::PRIVATE_NOTE ], 'fixture-key-0002' );
+		$records  = implode( "\n", $this->api->idempotency->records );
+
+		self::assertSame( [ 201, 200, 2 ], [ $created->get_status(), $changed->get_status(), count( $this->api->idempotency->records ) ] );
+		foreach ( [ $created, $changed ] as $response ) {
+			self::assertSame( [], PublicPayloadGuard::violations( $response->get_data() ) );
+			foreach ( RestOrderFixtures::private_values() as $private ) {
+				self::assertStringNotContainsString( $private, (string) wp_json_encode( $response->get_data() ) );
+				self::assertStringNotContainsString( $private, $records );
+			}
+		}
+	}
+
+	private function shipment( ShipmentStatus $status ): Shipment {
+		return $this->api->shipments->create( RestOrderFixtures::shipment( 4001, 'in_warehouse|delivery|1', $status, 1 ) );
+	}
+
+	private function order( string $payment_method, string $status = 'processing' ): void {
+		$this->api->orders[ self::ORDER ] = RestOrderFixtures::order( payment_method: $payment_method, status: $status );
+	}
+
+	/**
+	 * @param array<string, mixed> $body
+	 */
+	private function change( int $id, array $body, ?string $key = 'fixture-key-0001' ): \WP_REST_Response {
+		return $this->api->post( '/cetech-de/v1/shipments/' . $id . '/status', $body, $key );
+	}
+
+	private function create( int $order_id = self::ORDER, ?string $key = 'fixture-key-0001' ): \WP_REST_Response {
+		return $this->api->post( '/cetech-de/v1/orders/' . $order_id . '/shipments', [], $key );
+	}
+}

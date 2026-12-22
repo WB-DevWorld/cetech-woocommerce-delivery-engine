@@ -89,11 +89,7 @@ final class CatalogScopeMutator {
 		?string $expected_precondition = null,
 		string $slice_key = ConfigurationScope::DEFAULT_SLICE_KEY
 	): array {
-		$scope_type = match ( $target_type ) {
-			CatalogTargetDefinition::TARGET_VARIATION => ConfigurationScopeType::Variation,
-			self::TARGET_GLOBAL => ConfigurationScopeType::Global,
-			default => ConfigurationScopeType::Product,
-		};
+		$scope_type      = self::scope_type( $target_type );
 		$this->slice_key = $slice_key;
 
 		if ( ConfigurationScopeType::Global === $scope_type ) {
@@ -253,12 +249,12 @@ final class CatalogScopeMutator {
 		}
 
 		if ( $delete_scope ) {
-			$this->scopes->deleteScope( $scope_type, $target_id, ConfigurationScope::DEFAULT_SLICE_KEY );
+			$this->scopes->deleteScope( $scope_type, $target_id, $this->slice_key );
 		} elseif ( $after_config instanceof ScopedConfiguration ) {
 			$this->scopes->saveScopedConfiguration( $after_config );
 		}
 
-		$saved = $this->scopes->findByScopeAndSlice( $scope_type, $target_id, ConfigurationScope::DEFAULT_SLICE_KEY );
+		$saved = $this->scopes->findByScopeAndSlice( $scope_type, $target_id, $this->slice_key );
 
 		return [
 			'outcome'                  => 'changed',
@@ -405,6 +401,14 @@ final class CatalogScopeMutator {
 		return $provenance->source_label;
 	}
 
+	private static function scope_type( string $target_type ): ConfigurationScopeType {
+		return match ( $target_type ) {
+			CatalogTargetDefinition::TARGET_VARIATION => ConfigurationScopeType::Variation,
+			self::TARGET_GLOBAL => ConfigurationScopeType::Global,
+			default => ConfigurationScopeType::Product,
+		};
+	}
+
 	/**
 	 * Conflict-aware rollback: restore only when current fingerprint matches after-job fingerprint.
 	 *
@@ -416,17 +420,17 @@ final class CatalogScopeMutator {
 		int $target_id,
 		?int $parent_product_id,
 		array $before_snapshot,
-		string $after_fingerprint
+		string $after_fingerprint,
+		string $slice_key = ConfigurationScope::DEFAULT_SLICE_KEY
 	): array {
-		$scope_type = CatalogTargetDefinition::TARGET_VARIATION === $target_type
-			? ConfigurationScopeType::Variation
-			: ConfigurationScopeType::Product;
+		$scope_type = self::scope_type( $target_type );
+		if ( ConfigurationScopeType::Global === $scope_type ) {
+			$target_id         = ConfigurationScope::GLOBAL_SCOPE_ID;
+			$parent_product_id = null;
+		}
+		$this->slice_key = $slice_key;
 
-		$current = $this->scopes->findByScopeAndSlice(
-			$scope_type,
-			$target_id,
-			ConfigurationScope::DEFAULT_SLICE_KEY
-		);
+		$current = $this->scopes->findByScopeAndSlice( $scope_type, $target_id, $slice_key );
 		$current_fp = $current instanceof ScopedConfiguration ? $current->fingerprint() : '';
 
 		if ( $current_fp !== $after_fingerprint ) {
@@ -438,8 +442,12 @@ final class CatalogScopeMutator {
 		}
 
 		if ( [] === $before_snapshot || ( empty( $before_snapshot['scalars'] ) && empty( $before_snapshot['collections'] ) ) ) {
-			if ( $current instanceof ScopedConfiguration ) {
-				$this->scopes->deleteScope( $scope_type, $target_id, ConfigurationScope::DEFAULT_SLICE_KEY );
+			if ( $current instanceof ScopedConfiguration && ! $this->scopes->deleteScope( $scope_type, $target_id, $slice_key ) ) {
+				return [
+					'outcome'       => 'rollback_failed',
+					'error_code'    => 'delete_failed',
+					'error_summary' => 'The settings this job added could not be removed.',
+				];
 			}
 
 			return [

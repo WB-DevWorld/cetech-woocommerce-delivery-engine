@@ -21,6 +21,7 @@ use CetechDeliveryEngine\Application\Bulk\Portability\ImportPackageGuard;
 use CetechDeliveryEngine\Domain\Bulk\BulkJob;
 use CetechDeliveryEngine\Domain\Bulk\BulkJobRepositoryInterface;
 use CetechDeliveryEngine\Domain\Configuration\ConfigurationFieldKey;
+use CetechDeliveryEngine\Domain\Enum\BulkJobStatus;
 use CetechDeliveryEngine\Domain\Enum\BulkOperationType;
 use CetechDeliveryEngine\Domain\Enum\BulkTargetScope;
 use CetechDeliveryEngine\Domain\Enum\BulkVariationPolicy;
@@ -606,7 +607,11 @@ final class BulkToolsPage {
 			)
 		);
 		if ( BulkOperationType::Rollback === $job->operation_type ) {
-			$notice_class = $job->status->is_terminal() ? 'notice notice-success inline' : 'notice notice-info inline';
+			$notice_class = match ( $job->status ) {
+				BulkJobStatus::RolledBack => 'notice notice-success inline',
+				BulkJobStatus::PartiallyRolledBack, BulkJobStatus::Failed => 'notice notice-warning inline',
+				default => 'notice notice-info inline',
+			};
 			echo '<div class="' . esc_attr( $notice_class ) . ' cetech-de-bulk-notice" role="status"><p>' . esc_html( BulkJobAdminCopy::rollback_notice( $job->status->is_terminal() ) ) . '</p></div>';
 		} elseif ( BulkOperationType::ValidationScan === $job->operation_type ) {
 			echo '<div class="notice notice-info inline cetech-de-bulk-notice" role="status"><p>' . esc_html( BulkJobAdminCopy::scan_only_notice() ) . '</p></div>';
