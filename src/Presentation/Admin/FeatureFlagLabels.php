@@ -122,6 +122,10 @@ final class FeatureFlagLabels {
 				'label'       => 'Delivery events and webhooks',
 				'description' => 'Records delivery events and sends them, signed, to the webhook addresses that have been added. Nothing is sent until an address is added.',
 			],
+			'enable_pickup_schedule' => [
+				'label'       => 'Pickup hours, closures and capacity',
+				'description' => 'Uses the opening hours, closed days and daily capacity set on each Pickup Location: customers see their planned collection day, and cannot choose a location that is closed or fully booked. Locations with nothing set work as before.',
+			],
 			'demo_data_on_activation' => [
 				'label'       => 'Demo data on activation',
 				'description' => 'Not used. This release does not seed demo Delivery Areas, Delivery Options, or Delivery Charges.',

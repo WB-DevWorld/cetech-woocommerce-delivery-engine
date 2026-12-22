@@ -13,6 +13,7 @@ use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidationResul
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidator;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
 use CetechDeliveryEngine\Application\CustomerContext\LocationOfferQuoteProbe;
+use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Core\Requirements;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
@@ -151,6 +152,11 @@ final class CheckoutDeliverySelectionValidator {
 			$revalidation = $this->cart_revalidator->revalidate_cart_item( $cart_item_key, $cart_item );
 
 			if ( CartDeliverySelectionRevalidationResult::STATUS_VALID !== $revalidation->status ) {
+				// A closed or fully booked pickup location says so instead of "options have changed".
+				if ( CartDeliverySelectionRevalidationResult::STATUS_UNAVAILABLE === $revalidation->status && PickupScheduleSurfaces::active() && null !== PickupScheduleSurfaces::unavailable_for_cart_item( $cart_item, [] ) ) {
+					return [ 'status' => $revalidation->status, 'message' => $revalidation->message ];
+				}
+
 				return [ 'status' => $revalidation->status ];
 			}
 

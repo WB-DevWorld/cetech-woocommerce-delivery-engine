@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Order;
 
+use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Application\Selector\DeliveryEstimatePrecedence;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentAvailability;
@@ -130,9 +131,15 @@ final class CustomerOrderDeliverySummaryBuilder {
 	}
 
 	/**
-	 * The frozen promised window for the line's delivery group, else the snapshot's own estimate.
+	 * The collection day the order holds, or the frozen promised window for the line's delivery
+	 * group, else the snapshot's own estimate.
 	 */
 	private function estimate_text( OrderDeliveryLineSnapshot $snapshot, int $order_id ): ?string {
+		$planned = PickupScheduleSurfaces::order_text( $order_id, $snapshot->pickup_location_id, $snapshot->fulfilment_choice );
+		if ( null !== $planned ) {
+			return $planned;
+		}
+
 		$promise_dates = PromiseDateSurfaces::current();
 		if ( null === $promise_dates || $order_id < 1 ) {
 			return $snapshot->estimate_text;

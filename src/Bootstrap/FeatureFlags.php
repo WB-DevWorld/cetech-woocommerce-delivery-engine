@@ -42,6 +42,7 @@ final class FeatureFlags {
 		'enable_delivery_embeds'           => false,
 		'enable_rest_api'                  => false,
 		'enable_webhooks'                  => false,
+		'enable_pickup_schedule'           => false,
 	];
 
 	/** @var array<string, bool>|null */

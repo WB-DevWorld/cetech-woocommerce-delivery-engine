@@ -237,6 +237,7 @@ use CetechDeliveryEngine\Presentation\Admin\LocationPacksPage;
 use CetechDeliveryEngine\Presentation\Admin\EffectiveConfigurationPreviewPage;
 use CetechDeliveryEngine\Presentation\Admin\PreviewVariationsEndpoint;
 use CetechDeliveryEngine\Presentation\Admin\LogisticsProfilesPage;
+use CetechDeliveryEngine\Presentation\Admin\Pickup\PickupScheduleSection;
 use CetechDeliveryEngine\Presentation\Admin\PickupLocationsPage;
 use CetechDeliveryEngine\Presentation\Admin\OrderDeliverySnapshotAdminDisplay;
 use CetechDeliveryEngine\Presentation\Admin\OrderShippingItemPresentationGuard;
@@ -1571,7 +1572,8 @@ final class Plugin {
 				$container->get( PickupLocationValidator::class ),
 				$container->get( AdminActionHandler::class ),
 				$container->get( ConfigurationAuditLogger::class ),
-				$container->get( AdminRecordDependencyChecker::class )
+				$container->get( AdminRecordDependencyChecker::class ),
+				$container->has( PickupScheduleSection::class ) ? $container->get( PickupScheduleSection::class ) : null
 			)
 		);
 
