@@ -1,0 +1,655 @@
+{
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "Delivery Engine events",
+    "version": "1.0.0",
+    "description": "Signed webhooks sent by the Delivery Engine. Experimental, and sent only while the `enable_webhooks` switch is on. See EVENTS.md for signing, retries and order of events."
+  },
+  "defaultContentType": "application/json",
+  "channels": {
+    "webhook": {
+      "address": null,
+      "description": "The https address the shop's staff added.",
+      "messages": {
+        "order.delivery_frozen": {
+          "$ref": "#/components/messages/order.delivery_frozen"
+        },
+        "shipment.created": {
+          "$ref": "#/components/messages/shipment.created"
+        },
+        "shipment.status_changed": {
+          "$ref": "#/components/messages/shipment.status_changed"
+        },
+        "shipment.tracking_updated": {
+          "$ref": "#/components/messages/shipment.tracking_updated"
+        },
+        "shipment.estimate_updated": {
+          "$ref": "#/components/messages/shipment.estimate_updated"
+        },
+        "configuration.changed": {
+          "$ref": "#/components/messages/configuration.changed"
+        },
+        "checkout.paused": {
+          "$ref": "#/components/messages/checkout.paused"
+        },
+        "checkout.pause_updated": {
+          "$ref": "#/components/messages/checkout.pause_updated"
+        },
+        "checkout.resumed": {
+          "$ref": "#/components/messages/checkout.resumed"
+        }
+      }
+    }
+  },
+  "operations": {
+    "send": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/webhook"
+      },
+      "summary": "One POST per event, signed with the Standard Webhooks `v1` scheme."
+    }
+  },
+  "components": {
+    "messages": {
+      "order.delivery_frozen": {
+        "name": "order.delivery_frozen",
+        "title": "The delivery terms are fixed on an order",
+        "summary": "The delivery terms are fixed on an order. It does not say that the order is paid.",
+        "contentType": "application/json",
+        "headers": {
+          "$ref": "#/components/schemas/headers"
+        },
+        "payload": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/envelope"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "order.delivery_frozen"
+                },
+                "data": {
+                  "$ref": "#/components/schemas/order_frozen"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "shipment.created": {
+        "name": "shipment.created",
+        "title": "A shipment record exists",
+        "summary": "A shipment record exists. It does not say that anything is packed, ready or sent.",
+        "contentType": "application/json",
+        "headers": {
+          "$ref": "#/components/schemas/headers"
+        },
+        "payload": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/envelope"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "shipment.created"
+                },
+                "data": {
+                  "$ref": "#/components/schemas/shipment_created"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "shipment.status_changed": {
+        "name": "shipment.status_changed",
+        "title": "The shipment history holds a new status",
+        "summary": "The shipment history holds a new status. Only the status named in the event is confirmed.",
+        "contentType": "application/json",
+        "headers": {
+          "$ref": "#/components/schemas/headers"
+        },
+        "payload": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/envelope"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "shipment.status_changed"
+                },
+                "data": {
+                  "$ref": "#/components/schemas/shipment_status"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "shipment.tracking_updated": {
+        "name": "shipment.tracking_updated",
+        "title": "Tracking details were added or changed",
+        "summary": "Tracking details were added or changed. It does not say that the shipment moved.",
+        "contentType": "application/json",
+        "headers": {
+          "$ref": "#/components/schemas/headers"
+        },
+        "payload": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/envelope"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "shipment.tracking_updated"
+                },
+                "data": {
+                  "$ref": "#/components/schemas/shipment_change"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "shipment.estimate_updated": {
+        "name": "shipment.estimate_updated",
+        "title": "The delivery estimate changed",
+        "summary": "The delivery estimate changed. Read the shipment for the new estimate.",
+        "contentType": "application/json",
+        "headers": {
+          "$ref": "#/components/schemas/headers"
+        },
+        "payload": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/envelope"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "shipment.estimate_updated"
+                },
+                "data": {
+                  "$ref": "#/components/schemas/shipment_change"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "configuration.changed": {
+        "name": "configuration.changed",
+        "title": "Delivery settings of one area changed",
+        "summary": "Delivery settings of one area changed. Read them again if you keep a copy.",
+        "contentType": "application/json",
+        "headers": {
+          "$ref": "#/components/schemas/headers"
+        },
+        "payload": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/envelope"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "configuration.changed"
+                },
+                "data": {
+                  "$ref": "#/components/schemas/configuration"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "checkout.paused": {
+        "name": "checkout.paused",
+        "title": "Staff paused delivery checkout",
+        "summary": "Staff paused delivery checkout.",
+        "contentType": "application/json",
+        "headers": {
+          "$ref": "#/components/schemas/headers"
+        },
+        "payload": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/envelope"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "checkout.paused"
+                },
+                "data": {
+                  "$ref": "#/components/schemas/pause"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "checkout.pause_updated": {
+        "name": "checkout.pause_updated",
+        "title": "The pause changed, for example its end time",
+        "summary": "The pause changed, for example its end time.",
+        "contentType": "application/json",
+        "headers": {
+          "$ref": "#/components/schemas/headers"
+        },
+        "payload": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/envelope"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "checkout.pause_updated"
+                },
+                "data": {
+                  "$ref": "#/components/schemas/pause"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "checkout.resumed": {
+        "name": "checkout.resumed",
+        "title": "Delivery checkout is open again",
+        "summary": "Delivery checkout is open again.",
+        "contentType": "application/json",
+        "headers": {
+          "$ref": "#/components/schemas/headers"
+        },
+        "payload": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/envelope"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "checkout.resumed"
+                },
+                "data": {
+                  "$ref": "#/components/schemas/resume"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "schemas": {
+      "headers": {
+        "type": "object",
+        "required": [
+          "webhook-id",
+          "webhook-timestamp",
+          "webhook-signature"
+        ],
+        "properties": {
+          "webhook-id": {
+            "type": "string",
+            "description": "The event id. The same on every attempt."
+          },
+          "webhook-timestamp": {
+            "type": "string",
+            "description": "Unix time of this attempt, in seconds."
+          },
+          "webhook-signature": {
+            "type": "string",
+            "description": "One or more space-separated `v1,<base64>` signatures."
+          }
+        }
+      },
+      "envelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "type",
+          "schema_version",
+          "timestamp",
+          "subject",
+          "sequence",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^evt_[0-9a-f]{32}$"
+          },
+          "type": {
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it happened, in UTC."
+          },
+          "subject": {
+            "type": "string",
+            "description": "What the event is about, for example `shipment:41`."
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Grows with every later event of the same subject."
+          },
+          "data": {
+            "type": "object"
+          }
+        }
+      },
+      "order_frozen": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "order_id",
+          "order_number",
+          "delivery_groups"
+        ],
+        "properties": {
+          "order_id": {
+            "type": "integer"
+          },
+          "order_number": {
+            "type": "string"
+          },
+          "delivery_groups": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "shipment_created": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "shipment_id",
+          "shipment_number",
+          "order_id",
+          "group_ref",
+          "fulfilment_choice",
+          "recorded_by",
+          "status"
+        ],
+        "properties": {
+          "shipment_id": {
+            "type": "integer"
+          },
+          "shipment_number": {
+            "type": "string"
+          },
+          "order_id": {
+            "type": "integer"
+          },
+          "group_ref": {
+            "type": "string",
+            "description": "The same group reference as in the REST API. It changes if the site's salts are rotated."
+          },
+          "fulfilment_choice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "delivery",
+              "store_pickup",
+              null
+            ],
+            "description": "Tells a delivery from a store pickup. Null when the shipment does not record it."
+          },
+          "recorded_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "system",
+              "staff",
+              "retry",
+              "woocommerce",
+              null
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "awaiting_fulfilment",
+              "processing",
+              "dispatched",
+              "in_transit",
+              "delayed",
+              "delivered",
+              "cancelled",
+              "out_for_delivery",
+              "failed_attempt",
+              "returned_to_store",
+              "ready_for_collection",
+              "collected"
+            ]
+          }
+        }
+      },
+      "shipment_status": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "shipment_id",
+          "shipment_number",
+          "order_id",
+          "group_ref",
+          "fulfilment_choice",
+          "recorded_by",
+          "previous_status",
+          "status",
+          "correction"
+        ],
+        "properties": {
+          "shipment_id": {
+            "type": "integer"
+          },
+          "shipment_number": {
+            "type": "string"
+          },
+          "order_id": {
+            "type": "integer"
+          },
+          "group_ref": {
+            "type": "string",
+            "description": "The same group reference as in the REST API. It changes if the site's salts are rotated."
+          },
+          "fulfilment_choice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "delivery",
+              "store_pickup",
+              null
+            ],
+            "description": "Tells a delivery from a store pickup. Null when the shipment does not record it."
+          },
+          "recorded_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "system",
+              "staff",
+              "retry",
+              "woocommerce",
+              null
+            ]
+          },
+          "previous_status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "awaiting_fulfilment",
+              "processing",
+              "dispatched",
+              "in_transit",
+              "delayed",
+              "delivered",
+              "cancelled",
+              "out_for_delivery",
+              "failed_attempt",
+              "returned_to_store",
+              "ready_for_collection",
+              "collected",
+              null
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "awaiting_fulfilment",
+              "processing",
+              "dispatched",
+              "in_transit",
+              "delayed",
+              "delivered",
+              "cancelled",
+              "out_for_delivery",
+              "failed_attempt",
+              "returned_to_store",
+              "ready_for_collection",
+              "collected"
+            ]
+          },
+          "correction": {
+            "type": "boolean",
+            "description": "True when staff corrected an earlier mistake. The shipment may move backwards."
+          }
+        }
+      },
+      "shipment_change": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "shipment_id",
+          "shipment_number",
+          "order_id",
+          "group_ref",
+          "fulfilment_choice",
+          "recorded_by"
+        ],
+        "properties": {
+          "shipment_id": {
+            "type": "integer"
+          },
+          "shipment_number": {
+            "type": "string"
+          },
+          "order_id": {
+            "type": "integer"
+          },
+          "group_ref": {
+            "type": "string",
+            "description": "The same group reference as in the REST API. It changes if the site's salts are rotated."
+          },
+          "fulfilment_choice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "delivery",
+              "store_pickup",
+              null
+            ],
+            "description": "Tells a delivery from a store pickup. Null when the shipment does not record it."
+          },
+          "recorded_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "system",
+              "staff",
+              "retry",
+              "woocommerce",
+              null
+            ]
+          }
+        }
+      },
+      "configuration": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "area"
+        ],
+        "properties": {
+          "area": {
+            "type": "string",
+            "enum": [
+              "delivery_options",
+              "delivery_areas",
+              "pickup_locations",
+              "product_settings",
+              "delivery_charges"
+            ]
+          }
+        }
+      },
+      "pause": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ends_at"
+        ],
+        "properties": {
+          "ends_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Null when no end time is recorded."
+          }
+        }
+      },
+      "resume": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "automatic"
+        ],
+        "properties": {
+          "automatic": {
+            "type": "boolean",
+            "description": "True when the pause ended by itself."
+          }
+        }
+      }
+    }
+  }
+}

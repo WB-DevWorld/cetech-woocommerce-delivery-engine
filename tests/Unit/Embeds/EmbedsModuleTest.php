@@ -14,6 +14,7 @@ use CetechDeliveryEngine\Presentation\Embeds\DeliveryEmbedOptionsEndpoint;
 use CetechDeliveryEngine\Presentation\Embeds\DeliveryEmbedShortcodes;
 use CetechDeliveryEngine\Presentation\Embeds\EmbedNames;
 use CetechDeliveryEngine\Presentation\Embeds\ShoppingDestinationEndpoint;
+use CetechDeliveryEngine\Presentation\Embeds\ShoppingDestinationPrivacy;
 use CetechDeliveryEngine\Presentation\Embeds\ShoppingDestinationStore;
 use CetechDeliveryEngine\Presentation\Frontend\ProductDeliverySelectorRenderer;
 use CetechDeliveryEngine\Tests\Support\Embeds\EmbedTestKit;
@@ -69,6 +70,8 @@ final class EmbedsModuleTest extends TestCase {
 
 		self::assertSame( array_keys( EmbedNames::shortcodes() ), array_keys( $GLOBALS['cetech_de_test_shortcodes'] ) );
 		self::assertSame( [], $GLOBALS['cetech_de_test_actions'], 'no init, AJAX or asset hooks' );
+		self::assertArrayHasKey( ShoppingDestinationPrivacy::ID, apply_filters( 'wp_privacy_personal_data_exporters', [] ), 'a saved destination can still be exported' );
+		self::assertArrayHasKey( ShoppingDestinationPrivacy::ID, apply_filters( 'wp_privacy_personal_data_erasers', [] ), 'and erased' );
 		self::assertSame( [], $GLOBALS['cetech_de_test_block_types'] );
 		self::assertSame( [], $GLOBALS['cetech_de_test_enqueued_scripts'] );
 		$renderer = $container->get( ProductDeliverySelectorRenderer::class );

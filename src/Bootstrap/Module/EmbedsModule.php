@@ -18,6 +18,7 @@ use CetechDeliveryEngine\Presentation\Embeds\DeliveryEmbedShortcodes;
 use CetechDeliveryEngine\Presentation\Embeds\EmbedLocationPolicy;
 use CetechDeliveryEngine\Presentation\Embeds\EmbedNames;
 use CetechDeliveryEngine\Presentation\Embeds\ShoppingDestinationEndpoint;
+use CetechDeliveryEngine\Presentation\Embeds\ShoppingDestinationPrivacy;
 use CetechDeliveryEngine\Presentation\Embeds\ShoppingDestinationStore;
 use CetechDeliveryEngine\Presentation\Frontend\ProductDeliverySelectorRenderer;
 
@@ -27,6 +28,8 @@ use CetechDeliveryEngine\Presentation\Frontend\ProductDeliverySelectorRenderer;
  *
  * With the switch off, the only thing added is the three shortcode tags, each rendering an empty
  * string so a page never shows raw `[...]` text. No block, script, endpoint or product-page change.
+ * WordPress's personal data tools are answered either way: a destination saved while the switch was
+ * on stays stored after it is turned off.
  */
 final class EmbedsModule implements PluginModule {
 
@@ -96,6 +99,7 @@ final class EmbedsModule implements PluginModule {
 
 	public function boot( ServiceContainer $container ): void {
 		$container->get( DeliveryEmbedShortcodes::class )->register();
+		( new ShoppingDestinationPrivacy() )->register();
 
 		if ( ! $container->get( FeatureFlags::class )->is_enabled( self::SWITCH ) ) {
 			return;

@@ -41,6 +41,7 @@ final class FeatureFlags {
 		'enable_emergency_pause_control'   => false,
 		'enable_delivery_embeds'           => false,
 		'enable_rest_api'                  => false,
+		'enable_webhooks'                  => false,
 		'enable_pickup_collection'         => false,
 	];
 
