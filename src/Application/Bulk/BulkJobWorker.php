@@ -308,15 +308,12 @@ final class BulkJobWorker {
 		$warnings   = 0;
 		$examples   = is_array( $job->summary['examples'] ?? null ) ? $job->summary['examples'] : [];
 
-		foreach ( $items as $item ) {
+		foreach ( $items as $index => $item ) {
 			if ( $this->over_budget( $started ) ) {
-				$this->jobs->save_item(
-					$item->with(
-						[
-							'status' => BulkJobItemStatus::Pending,
-						]
-					)
-				);
+				// Give back the whole rest of the batch: rows for one product apply in file order.
+				foreach ( array_slice( $items, $index ) as $unprocessed ) {
+					$this->jobs->save_item( $unprocessed->with( [ 'status' => BulkJobItemStatus::Pending ] ) );
+				}
 				break;
 			}
 
@@ -345,6 +342,7 @@ final class BulkJobWorker {
 			if ( ! is_array( $result ) ) {
 				continue;
 			}
+			$result = self::name_csv_line( $item, $result );
 			$this->cross_boundary( 'after_result' );
 
 			$status = match ( $result['outcome'] ) {
@@ -481,6 +479,7 @@ final class BulkJobWorker {
 			if ( ! is_array( $result ) ) {
 				continue;
 			}
+			$result = self::name_csv_line( $item, $result );
 			$this->cross_boundary( 'after_result' );
 			$status = match ( $result['outcome'] ) {
 				'rolled_back'      => BulkJobItemStatus::RolledBack,

@@ -32,10 +32,15 @@ interface BulkJobRepositoryInterface {
 	public function list_jobs_page( int $page, int $per_page, ?BulkJobStatus $status = null ): array;
 
 	/**
+	 * Adding an item the job already holds returns the stored one.
+	 *
 	 * @param list<BulkJobItem> $items
+	 * @param bool              $one_per_target True keeps one item per product or record. False also
+	 *                                          tells items apart by external key, for jobs that may
+	 *                                          change one product in several rows.
 	 * @return list<BulkJobItem>
 	 */
-	public function insert_items( array $items ): array;
+	public function insert_items( array $items, bool $one_per_target = true ): array;
 
 	/**
 	 * @return list<BulkJobItem>

@@ -73,7 +73,7 @@ final class WebhookSignatureTest extends TestCase {
 		self::assertNotSame( $sealed, $box->seal( $secret ) );
 		self::assertSame( $secret, $box->open( $sealed ) );
 		self::assertNull( $other->open( $sealed ) );
-		self::assertNull( $box->open( 'x' . substr( $sealed, 1 ) ) );
+		self::assertNull( $box->open( ( 'A' === $sealed[0] ? 'B' : 'A' ) . substr( $sealed, 1 ) ) );
 		self::assertNull( $box->open( '' ) );
 		$this->expectException( \RuntimeException::class );
 		( new WebhookSecretBox( static fn (): string => '' ) )->seal( $secret );

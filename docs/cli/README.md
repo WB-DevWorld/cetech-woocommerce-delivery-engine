@@ -41,9 +41,11 @@ Every command starts with `wp cetech-de`. `wp help cetech-de <command>` lists it
 - `CETECH_DE_EMERGENCY_WRITER_DISABLED` in `wp-config.php` also locks the pause commands.
 - Times are in the shop's time zone.
 
-**An import cannot be undone.** `bulk rollback` does not remove or restore imported configuration. Run `config export --file=before.json` first. A package with a row that would fail is refused whole.
+A package with a row that would fail is refused whole.
 
-`bulk` commands work on background jobs from Bulk Tools and are unchanged.
+To undo an import, run `bulk rollback <job id> --user=<login>`, then `bulk continue <undo job id>` until it is finished. It prints how much was restored, skipped and failed. `partially_rolled_back` means that the undo is not complete, and maybe that nothing was restored; the command then exits with 1. Imports made with an earlier version cannot be undone.
+
+The other `bulk` commands work on background jobs from Bulk Tools.
 
 ## Use in scripts
 

@@ -59,9 +59,8 @@ final class ConfigPackageCheck {
 		$rows     = [];
 		$added    = [];
 		$counts   = [ 'changed' => 0, 'skipped' => 0, 'failed' => 0 ];
-		// The mode is ignored by the current importer; PR #243 makes it a required argument.
 		foreach ( $importer->flatten( $package, $mode ) as $item ) {
-			$result  = $importer->apply_item( $item['section'], $item['row'], $mode, true, $allow_private );
+			$result  = $importer->apply_item( $item['section'], $item['row'], $mode, true, $allow_private, $item['fault'] );
 			$outcome = (string) $result['outcome'];
 			$reason  = $result['error_code'] ?? null;
 			$detail  = $result['error_summary'] ?? null;
