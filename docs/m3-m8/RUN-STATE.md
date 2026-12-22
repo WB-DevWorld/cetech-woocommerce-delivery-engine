@@ -2,7 +2,7 @@
 
 **The original M3–M8 scope is no longer valid** (Frank, 2026-12-20). The project is being replanned. This file says what the batch branch contains and what is still open. The plan that produced it, including its waves, gates and lanes, is history and must not be continued from here.
 
-Last updated: 2026-12-21, about 21:40 UTC, from live GitHub and the batch source at `468e8baa`, together with the pull request that carries this text.
+Last updated: 2026-12-22, about 01:25 UTC, from live GitHub and the batch source at `3ef41386`, together with the pull request that carries this text.
 
 ## What the batch contains
 
@@ -15,25 +15,28 @@ Source identity `1.0.0-m3.0-dev.2`, schema target 12 (the same target as `master
 | Emergency pause | Administrators only, with reason, optional end time, banner and audit trail | `enable_emergency_pause_control` | #211, #218 |
 | Shortcodes and blocks | Delivery selector, delivery information, advisory shopping destination | `enable_delivery_embeds` | #210, #223 |
 | REST API | Read-only `cetech-de/v1`, and a delivery block on WooCommerce's order response, with area code, area name and town | `enable_rest_api` | #209, #239 |
-| Shipments | Every write moves `updated_at`, stamped from the database clock | none | #213, and this change |
+| Shipments | Every write moves `updated_at`, stamped from the database clock | none | #213, #248 |
 | MySQL 8 | Guarded checkout writes read the isolation level on MySQL 8 as well as MariaDB | none | #234 |
-| M2 line fixes | Rate-card delete guard, transactions that join an open one, one migration run at a time (#233 on the M2 line) | none | this change |
+| M2 line fixes | Rate-card delete guard, transactions that join an open one, one migration run at a time (#233 on the M2 line) | none | #248 |
+| Checkout connection | Works on sites with a `db.php` drop-in; an emergency-pause read no longer takes a lock | none | #238 |
+| Command-line tools | WP-CLI commands that read status, configuration, shipments and the pause, and commands for imports, shipments and the pause | none | #240, #250 |
+| Personal data | WordPress's export and erase tools cover the saved shopping destination | none | this change |
 | CI and records | Checks on pull requests into `batch/**`, WP-CLI pin, PHP 8.5.13 pin, M2 regression record | none | #204, #212, #216, #222, #231, #235 |
 
-**Not in the batch:** the price hold at checkout, pickup hours and capacity, API writes and the mobile layouts. Delivery events and webhooks (#242), read-only command-line tools (#240) and a real undo for bulk imports (#243) are open pull requests.
+**Not in the batch:** the price hold at checkout, pickup hours and capacity, and the mobile layouts. Delivery events and webhooks (#242), a real undo for bulk imports (#243) and shipment writes through the API (#247) are open pull requests.
 
-**Evidence.** All seven test jobs were green on #235 (`a36dfdf7`), the last full run checked for this record. No staff member has tested these features.
+**Evidence.** All seven test jobs were green on #248 (`ff8ca675`), the last full run checked for this record. No staff member has tested these features.
 
 ## What stands between the batch and `master`
 
-1. **`db.php` drop-in and the extra database connection.** On a site with `wp-content/db.php` the guarded checkout writes refuse to run, and the operation connection opens on every pause read. The fix is PR #238, open.
-2. **MySQL 8.4 in CI.** The batch has no MySQL 8.4 job yet. #241 makes the real-database tests portable. The M2 line's `php85-mysql84` job was left out of this merge on purpose, because those tests must be portable first.
-3. **Cash on Delivery.** The plugin recognises only WooCommerce's own method. PR #237 fixes the M2 line; the batch needs the same change afterwards.
+1. **`master` has moved.** It took #236 (package on every merge, install check) at `0af0f303`. That has to come into the batch before the final pull request.
+2. **MySQL 8.4 in CI.** The real-database tests can now run on MySQL (#241), but the batch has no MySQL job yet. PR #251 adds it, open.
+3. **Cash on Delivery.** The M2 line now recognises other methods (#237). The batch still recognises only WooCommerce's own and needs the same change.
 4. **Version.** The source still says `1.0.0-m3.0-dev.2`, the identity of the package installed on staging from older code. It needs a new number before any package is built.
 5. **Staff acceptance.** The M2 regression run on this line (`scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.2.md`) was mostly blocked by staging settings and has not been repeated.
 6. **Approval.** The `master` ruleset requires all eight checks on an up-to-date branch and one approving review. Frank approves this merge.
 
-#203 and #191 are open against `master`, but the batch already contains their commits. They close with the batch, or can be merged earlier without conflict. #224 (README and navigation) and #236 (package and install checks) are separate.
+#203 and #191 are open against `master`, but the batch already contains their commits. They close with the batch, or can be merged earlier without conflict. #224 (README and navigation) and #249 (CI triggers) are separate.
 
 ## Migration numbers
 
@@ -43,7 +46,7 @@ The batch is at schema 12. Version 13 (timestamp `20261222130000`) is reserved f
 
 - `EmergencyControlProjection::for_diagnostic_log()` has no caller, so checkout refusals are not logged.
 
-Closed on 2026-12-21 with this change: the page-cache guard no longer trusts `wp_is_json_request()` (#221 N1); the selector pre-fill and the overwrite guard have tests (#223); shipment writes use the database clock (#213); the stored-data inventory lists the shopping destination and the request-limit keys. The test for a second rule version published over a live one (#219) is in #241.
+Closed on 2026-12-21 with #248: the page-cache guard no longer trusts `wp_is_json_request()` (#221 N1); the selector pre-fill and the overwrite guard have tests (#223); shipment writes use the database clock (#213); the stored-data inventory lists the shopping destination and the request-limit keys. The test for a second rule version published over a live one (#219) came with #241.
 
 The other follow-ups are listed under "Follow-ups recorded" in the 6 December section and have not been re-checked.
 
