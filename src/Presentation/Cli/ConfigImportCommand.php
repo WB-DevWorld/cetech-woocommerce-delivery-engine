@@ -17,7 +17,7 @@ use CetechDeliveryEngine\Domain\Enum\BulkTargetScope;
  *
  * It uses the same bulk job, permission and private source rule as the screen. Nothing is stored
  * until the change is confirmed, and a package with a row that would fail is refused whole.
- * There is no undo: `bulk rollback` does not remove or restore imported configuration.
+ * `bulk rollback` undoes an import.
  */
 final class ConfigImportCommand extends CliCommand {
 
@@ -31,7 +31,8 @@ final class ConfigImportCommand extends CliCommand {
 	/**
 	 * Imports a configuration package.
 	 *
-	 * An import cannot be undone. Save the current configuration with "config export" first.
+	 * To undo an import, run "bulk rollback" with its job ID, then "bulk continue" with the ID of the
+	 * undo job. Something changed after the import may be left as it is; the undo job counts it.
 	 *
 	 * ## OPTIONS
 	 *
@@ -91,7 +92,6 @@ final class ConfigImportCommand extends CliCommand {
 				if ( ! $private ) {
 					$package = $package->without_private_sources();
 				}
-				self::refuse_lost_rules( $package, $mode );
 
 				$check = ConfigPackageCheck::run( $this->services, $package, $mode, $private );
 				$dry   = $input->flag( 'dry-run' );
@@ -127,6 +127,8 @@ final class ConfigImportCommand extends CliCommand {
 					throw new CliFailure( sprintf( 'Job %s did not finish cleanly (%s). Some rows may be imported; open it in Bulk Tools.', $job->job_code, $job->error_code ?? $job->status->value ) );
 				}
 
+				$this->out->note( $format, sprintf( 'To undo this import: wp cetech-de bulk rollback %d --user=<login>', $job->id ) );
+
 				return 0;
 			}
 		);
@@ -151,22 +153,6 @@ final class ConfigImportCommand extends CliCommand {
 		}
 
 		return $job;
-	}
-
-	/**
-	 * In replace mode the importer replaces an area's whole rule list once for every rule row, so
-	 * only the last rule of an area would remain.
-	 */
-	private static function refuse_lost_rules( ConfigurationPackage $package, ConfigImportConflictMode $mode ): void {
-		if ( ConfigImportConflictMode::Replace !== $mode || ! is_array( $package->sections['delivery_area_rules'] ?? null ) ) {
-			return;
-		}
-		$areas = array_map( static fn ( mixed $rule ): string => is_array( $rule ) ? (string) ( $rule['zone_code'] ?? '' ) : '', $package->sections['delivery_area_rules'] );
-		foreach ( array_count_values( $areas ) as $area => $rules ) {
-			if ( $rules > 1 ) {
-				throw new CliFailure( sprintf( 'Nothing was imported: with --mode=replace, Delivery Area "%s" would keep only the last of its %d rules. Use --mode=update_matching.', $area, $rules ) );
-			}
-		}
 	}
 
 	private function show( string $format, ?BulkJob $job, int $skipped ): void {
