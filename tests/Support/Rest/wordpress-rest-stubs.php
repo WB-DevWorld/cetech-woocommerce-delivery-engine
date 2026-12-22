@@ -83,6 +83,19 @@ if ( ! class_exists( 'WP_REST_Request', false ) ) {
 			$this->params[ $key ] = $value;
 		}
 
+		/** @var array<string, mixed> */
+		private array $url_params = [];
+
+		/** @return array<string, mixed> */
+		public function get_url_params(): array {
+			return $this->url_params;
+		}
+
+		/** @param array<string, mixed> $params */
+		public function set_url_params( array $params ): void {
+			$this->url_params = $params;
+		}
+
 		/** @return array<string, mixed> */
 		public function get_params(): array {
 			return $this->params;
