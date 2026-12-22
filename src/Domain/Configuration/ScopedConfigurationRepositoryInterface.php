@@ -55,7 +55,7 @@ interface ScopedConfigurationRepositoryInterface {
 	public function lockScopeIdentity( ConfigurationScopeType $scope_type, int $scope_id, string $slice_key ): ?array;
 
 	/**
-	 * Remove all field/collection instructions for a non-global scope and delete the scope row.
+	 * Remove all field/collection instructions of a scope and delete the scope row. The site-wide root cannot be deleted; a fulfilment type's defaults can.
 	 */
 	public function deleteScope( ConfigurationScopeType $scope_type, int $scope_id, string $slice_key = ConfigurationScope::DEFAULT_SLICE_KEY ): bool;
 
