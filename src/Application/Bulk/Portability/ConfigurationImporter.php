@@ -11,6 +11,7 @@ use CetechDeliveryEngine\Domain\Configuration\ConfigurationScope;
 use CetechDeliveryEngine\Domain\Configuration\ScopedConfiguration;
 use CetechDeliveryEngine\Domain\Configuration\ScopedConfigurationRepositoryInterface;
 use CetechDeliveryEngine\Domain\Configuration\ScalarFieldInstruction;
+use CetechDeliveryEngine\Domain\Coverage\CoverageGroupRepositoryInterface;
 use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
 use CetechDeliveryEngine\Domain\Enum\CollectionConfigurationMode;
 use CetechDeliveryEngine\Domain\Enum\ConfigurationScopeType;
@@ -18,6 +19,7 @@ use CetechDeliveryEngine\Domain\Enum\ScalarConfigurationMode;
 use CetechDeliveryEngine\Domain\FulfilmentProfile\FulfilmentProfileRegistry;
 use CetechDeliveryEngine\Domain\LogisticsProfile\LogisticsProfileRepositoryInterface;
 use CetechDeliveryEngine\Domain\Pickup\PickupLocationRepositoryInterface;
+use CetechDeliveryEngine\Domain\ProductRule\ProductDeliveryRuleRepositoryInterface;
 use CetechDeliveryEngine\Domain\RateCard\RateCardRepositoryInterface;
 use CetechDeliveryEngine\Domain\Supplier\OriginRepositoryInterface;
 use CetechDeliveryEngine\Domain\Supplier\SupplierRepositoryInterface;
@@ -44,6 +46,8 @@ final class ConfigurationImporter {
 		'profile_defaults',
 	];
 
+	private readonly ConfigurationImportUndo $undo;
+
 	public function __construct(
 		private readonly DeliveryOfferRepositoryInterface $offers,
 		private readonly DestinationZoneRepositoryInterface $zones,
@@ -54,14 +58,21 @@ final class ConfigurationImporter {
 		private readonly SupplierRepositoryInterface $suppliers,
 		private readonly OriginRepositoryInterface $origins,
 		private readonly ?ScopedConfigurationRepositoryInterface $scopes = null,
-		private readonly ?SiteWideDefaultsSettings $settings = null
+		private readonly ?SiteWideDefaultsSettings $settings = null,
+		?ProductDeliveryRuleRepositoryInterface $product_rules = null,
+		?CoverageGroupRepositoryInterface $coverage = null
 	) {
+		$this->undo = new ConfigurationImportUndo( $offers, $zones, $rules, $rates, $logistics, $pickups, $suppliers, $origins, $scopes, $settings, $product_rules, $coverage );
 	}
 
 	/**
+	 * One entry per row to import. In replace mode the rules of one Delivery Area form a single
+	 * entry, because replacing an area's list is one step: row by row, each rule would remove the
+	 * one before it.
+	 *
 	 * @return list<array{section: string, code: string, row: array<string, mixed>}>
 	 */
-	public function flatten( ConfigurationPackage $package ): array {
+	public function flatten( ConfigurationPackage $package, ConfigImportConflictMode $mode ): array {
 		$items = [];
 		foreach ( self::SECTION_ORDER as $section ) {
 			$rows = $package->sections[ $section ] ?? null;
@@ -74,6 +85,19 @@ final class ConfigurationImporter {
 					'code'    => 'site_wide_defaults',
 					'row'     => is_array( $rows ) ? $rows : [],
 				];
+				continue;
+			}
+			if ( 'delivery_area_rules' === $section && ConfigImportConflictMode::Replace === $mode ) {
+				foreach ( self::rules_by_area( $rows ) as $area => $area_rules ) {
+					$items[] = [
+						'section' => $section,
+						'code'    => (string) $area,
+						'row'     => [
+							'zone_code' => (string) $area,
+							'rules'     => $area_rules,
+						],
+					];
+				}
 				continue;
 			}
 			foreach ( $rows as $row ) {
@@ -96,6 +120,35 @@ final class ConfigurationImporter {
 	}
 
 	/**
+	 * @param array<int|string, mixed> $rows
+	 * @return array<int|string, list<array<string, mixed>>> Rules keyed by Delivery Area code.
+	 */
+	public static function rules_by_area( array $rows ): array {
+		$areas = [];
+		foreach ( $rows as $row ) {
+			if ( is_array( $row ) ) {
+				$areas[ (string) ( $row['zone_code'] ?? '' ) ][] = $row;
+			}
+		}
+
+		return $areas;
+	}
+
+	/**
+	 * Put back what one imported row changed.
+	 *
+	 * @param array<string, mixed> $before_snapshot
+	 * @return array{outcome: string, error_code: ?string, error_summary: ?string}
+	 */
+	public function rollback_item( string $section, array $before_snapshot, string $after_fingerprint ): array {
+		$record = $before_snapshot[ ConfigurationImportUndo::SNAPSHOT_KEY ] ?? null;
+
+		return $this->undo->restore( $section, is_array( $record ) ? $record : [], $after_fingerprint );
+	}
+
+	/**
+	 * A written row also returns "undo" and "after_fingerprint", which rollback_item() needs.
+	 *
 	 * @param array<string, mixed> $row
 	 * @return array<string, mixed>
 	 */
@@ -126,12 +179,12 @@ final class ConfigurationImporter {
 
 		try {
 			$applied = match ( $section ) {
-				'delivery_options' => $this->upsert_coded( $this->offers, $row, $mode, $dry_run ),
-				'delivery_areas' => $this->upsert_coded( $this->zones, $row, $mode, $dry_run ),
-				'logistics_profiles' => $this->upsert_coded( $this->logistics, $row, $mode, $dry_run ),
-				'pickup_locations' => $this->upsert_coded( $this->pickups, $row, $mode, $dry_run ),
-				'suppliers' => $this->upsert_coded( $this->suppliers, $row, $mode, $dry_run ),
-				'origins' => $this->upsert_coded( $this->origins, $row, $mode, $dry_run ),
+				'delivery_options' => $this->upsert_coded( $section, $this->offers, $row, $mode, $dry_run ),
+				'delivery_areas' => $this->upsert_coded( $section, $this->zones, $row, $mode, $dry_run ),
+				'logistics_profiles' => $this->upsert_coded( $section, $this->logistics, $row, $mode, $dry_run ),
+				'pickup_locations' => $this->upsert_coded( $section, $this->pickups, $row, $mode, $dry_run ),
+				'suppliers' => $this->upsert_coded( $section, $this->suppliers, $row, $mode, $dry_run ),
+				'origins' => $this->upsert_coded( $section, $this->origins, $row, $mode, $dry_run ),
 				'rate_cards' => $this->upsert_rate_card( $row, $mode, $dry_run ),
 				'delivery_area_rules' => $this->upsert_rule( $row, $mode, $dry_run ),
 				'site_wide_defaults' => $this->upsert_site_wide( $row, $mode, $dry_run ),
@@ -161,7 +214,7 @@ final class ConfigurationImporter {
 	 * @param array<string, mixed> $row
 	 * @return array{outcome: string, error_code: ?string, error_summary: ?string}
 	 */
-	private function upsert_coded( object $repository, array $row, ConfigImportConflictMode $mode, bool $dry_run ): array {
+	private function upsert_coded( string $section, object $repository, array $row, ConfigImportConflictMode $mode, bool $dry_run ): array {
 		$code = trim( (string) ( $row['internal_code'] ?? '' ) );
 		if ( '' === $code ) {
 			return $this->fail( 'missing_internal_code', 'A stable internal code is required.' );
@@ -183,7 +236,9 @@ final class ConfigurationImporter {
 			}
 			$id = (int) $repository->save( $payload );
 
-			return $id > 0 ? $this->changed() : $this->fail( 'save_failed', 'Unable to add configuration row.' );
+			return $id > 0
+				? $this->written( $section, $this->undo->row_record( $id, $code, null ) )
+				: $this->fail( 'save_failed', 'Unable to add configuration row.' );
 		}
 
 		if ( ConfigImportConflictMode::SkipConflicts === $mode || ConfigImportConflictMode::AddMissing === $mode ) {
@@ -196,7 +251,9 @@ final class ConfigurationImporter {
 		}
 		$id = (int) $repository->save( $payload );
 
-		return $id > 0 ? $this->changed() : $this->fail( 'save_failed', 'Unable to update configuration row.' );
+		return $id > 0
+			? $this->written( $section, $this->undo->row_record( $id, $code, $existing ) )
+			: $this->fail( 'save_failed', 'Unable to update configuration row.' );
 	}
 
 	/**
@@ -225,7 +282,7 @@ final class ConfigurationImporter {
 		}
 		unset( $row['delivery_offer_code'], $row['destination_zone_code'], $row['logistics_profile_code'], $row['supplier_code'], $row['origin_code'] );
 
-		return $this->upsert_coded( $this->rates, $row, $mode, $dry_run );
+		return $this->upsert_coded( 'rate_cards', $this->rates, $row, $mode, $dry_run );
 	}
 
 	/**
@@ -239,19 +296,24 @@ final class ConfigurationImporter {
 		}
 		$zone_id = (int) ( $zone['id'] ?? 0 );
 		$existing = $this->rules->listByZoneId( $zone_id );
-		$incoming = [
-			'rule_type'  => (string) ( $row['rule_type'] ?? '' ),
-			'rule_value' => (string) ( $row['rule_value'] ?? '' ),
-			'match_mode' => (string) ( $row['match_mode'] ?? 'exact' ),
-			'priority'   => (int) ( $row['priority'] ?? 100 ),
-		];
-		$already = false;
-		foreach ( $existing as $rule ) {
-			if ( (string) ( $rule['rule_type'] ?? '' ) === $incoming['rule_type'] && (string) ( $rule['rule_value'] ?? '' ) === $incoming['rule_value'] ) {
-				$already = true;
-				break;
+		if ( ConfigImportConflictMode::Replace === $mode ) {
+			$rules = is_array( $row['rules'] ?? null ) ? $row['rules'] : [ $row ];
+			if ( $dry_run ) {
+				return $this->changed();
 			}
+
+			return $this->rules->replaceForZone( $zone_id, array_map( [ ConfigurationImportUndo::class, 'rule' ], array_values( $rules ) ) )
+				? $this->written( 'delivery_area_rules', $this->undo->rule_list_record( $zone_id, $existing ) )
+				: $this->fail( 'save_failed', 'Unable to save Delivery Area rules.' );
 		}
+		$incoming = ConfigurationImportUndo::rule( $row );
+		$same     = array_values(
+			array_filter(
+				$existing,
+				static fn ( array $rule ): bool => (string) ( $rule['rule_type'] ?? '' ) === $incoming['rule_type'] && (string) ( $rule['rule_value'] ?? '' ) === $incoming['rule_value']
+			)
+		);
+		$already  = [] !== $same;
 		if ( $already && ( ConfigImportConflictMode::SkipConflicts === $mode || ConfigImportConflictMode::AddMissing === $mode ) ) {
 			return $this->skipped( 'conflict_skipped', 'This Delivery Area already has that rule.' );
 		}
@@ -259,9 +321,7 @@ final class ConfigurationImporter {
 			return $this->changed();
 		}
 		$next = $existing;
-		if ( ConfigImportConflictMode::Replace === $mode ) {
-			$next = [ $incoming ];
-		} elseif ( ! $already ) {
+		if ( ! $already ) {
 			$next[] = $incoming;
 		} else {
 			foreach ( $next as $i => $rule ) {
@@ -272,7 +332,9 @@ final class ConfigurationImporter {
 		}
 		$ok = $this->rules->replaceForZone( $zone_id, $next );
 
-		return $ok ? $this->changed() : $this->fail( 'save_failed', 'Unable to save Delivery Area rules.' );
+		return $ok
+			? $this->written( 'delivery_area_rules', $this->undo->rule_record( $zone_id, $incoming['rule_type'], $incoming['rule_value'], $same ) )
+			: $this->fail( 'save_failed', 'Unable to save Delivery Area rules.' );
 	}
 
 	/**
@@ -300,7 +362,7 @@ final class ConfigurationImporter {
 			]
 		);
 
-		return $this->changed();
+		return $this->written( 'site_wide_defaults', $this->undo->site_wide_record( $current ) );
 	}
 
 	/**
@@ -362,7 +424,7 @@ final class ConfigurationImporter {
 			: ConfigurationScope::profileDefault( $key );
 		$this->scopes->saveScopedConfiguration( new ScopedConfiguration( $scope, $scalars, $collections ) );
 
-		return $this->changed();
+		return $this->written( 'profile_defaults', $this->undo->profile_record( $key, $existing ) );
 	}
 
 	/**
@@ -457,6 +519,17 @@ final class ConfigurationImporter {
 			'outcome'       => 'changed',
 			'error_code'    => null,
 			'error_summary' => null,
+		];
+	}
+
+	/**
+	 * @param array<string, mixed> $record
+	 * @return array<string, mixed>
+	 */
+	private function written( string $section, array $record ): array {
+		return $this->changed() + [
+			'undo'              => $record,
+			'after_fingerprint' => $this->undo->current_fingerprint( $section, $record ),
 		];
 	}
 
