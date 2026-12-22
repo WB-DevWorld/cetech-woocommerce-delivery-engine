@@ -214,6 +214,10 @@ final class DataLifecycleManifest {
 			'managed_geo_current_site_options_v1', 'managed_geo_envelope_v1', normal: 'managed_cache_expiry', explicit: 'managed_cache_removal', ttl: self::CACHE_TTL_SECONDS,
 			protections: [ 'current_owned_site_table_and_full_lower_hex_key', 'exact_physical_id_and_current_generation', 'valid_inline_expiry_strictly_before_cutoff', 'non_authoritative_response_only' ],
 			sources: [ 'src/Application/Geography/StorefrontGeographyEndpoint.php' ], proofs: [ 'C06-01', 'C06-06', 'C06-07', 'C06-13', 'C06-14', 'C06-29' ] );
+		$entries[] = self::entry( 'option_rows.rest_api_request', 'rest_api', 'wp_options_rows', 'cetech_de_api_req_',
+			'observe_rest_api_request_v1', 'expiry_stamp_and_json', normal: 'owner_expiry_only', ttl: 604800,
+			protections: [ 'claim_and_replay_evidence_until_expiry', 'bounded_owner_purge_of_expired_rows_only', 'not_in_the_option_api_or_autoload' ],
+			sources: [ 'src/Application/Api/Idempotency/WpdbIdempotencyStore.php', 'src/Application/Api/Idempotency/IdempotentWrites.php' ], proofs: [ 'C06-01', 'C06-06', 'C06-24' ] );
 		foreach ( [
 			'geography_generation_source' => 'country_token_checksum_txt',
 			'geography_incoming' => 'country_token_incoming_txt',

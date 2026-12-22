@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Presentation\Rest;
 
 use CetechDeliveryEngine\Application\Api\ApiRequestError;
+use CetechDeliveryEngine\Application\Api\ApiWriteRefusal;
 
 /**
  * The structured errors of `cetech-de/v1` (DE-API-010): stable machine codes, a message translated
@@ -25,6 +26,8 @@ final class RestErrors {
 
 	public const UNAVAILABLE = 'cetech_de_rest_unavailable';
 
+	public const WRITE_FAILED = 'cetech_de_rest_write_failed';
+
 	/** @var list<string> Every code this namespace issues itself, for the OpenAPI document. */
 	public const CODES = [
 		self::UNAUTHENTICATED,
@@ -33,9 +36,22 @@ final class RestErrors {
 		self::SHIPMENT_NOT_FOUND,
 		self::RATE_LIMITED,
 		self::UNAVAILABLE,
+		self::WRITE_FAILED,
 		ApiRequestError::INVALID_CHANGED_SINCE,
 		ApiRequestError::INVALID_CURSOR,
 		ApiRequestError::INVALID_PAGING,
+		ApiWriteRefusal::INVALID_IDEMPOTENCY_KEY,
+		ApiWriteRefusal::IDEMPOTENCY_KEY_REUSED,
+		ApiWriteRefusal::REQUEST_IN_PROGRESS,
+		ApiWriteRefusal::SHIPMENTS_DISABLED,
+		ApiWriteRefusal::INVALID_STATUS,
+		ApiWriteRefusal::REASON_REQUIRED,
+		ApiWriteRefusal::STATUS_CONFLICT,
+		ApiWriteRefusal::STATUS_CHANGE_NOT_ALLOWED,
+		ApiWriteRefusal::NOT_PAY_ON_DELIVERY,
+		ApiWriteRefusal::ORDER_NOT_ELIGIBLE,
+		ApiWriteRefusal::NO_DELIVERY_RECORD,
+		ApiWriteRefusal::STAFF_CREATION_REQUIRED,
 	];
 
 	private function __construct() {
@@ -47,6 +63,37 @@ final class RestErrors {
 
 	public static function forbidden(): \WP_Error {
 		return self::error( self::FORBIDDEN, __( 'This account may not read delivery records.', 'cetech-woocommerce-delivery-engine' ), 403 );
+	}
+
+	public static function write_forbidden(): \WP_Error {
+		return self::error( self::FORBIDDEN, __( 'This account may not change shipments.', 'cetech-woocommerce-delivery-engine' ), 403 );
+	}
+
+	/** The write may or may not have happened: the caller repeats it with the same key. */
+	public static function write_failed(): \WP_Error {
+		return self::error( self::WRITE_FAILED, __( 'The change could not be confirmed. Send the same request again with the same Idempotency-Key.', 'cetech-woocommerce-delivery-engine' ), 500 );
+	}
+
+	/** Nothing was changed. */
+	public static function refused( ApiWriteRefusal $refusal ): \WP_Error {
+		[ $status, $message ] = match ( $refusal->error_code ) {
+			ApiWriteRefusal::INVALID_IDEMPOTENCY_KEY   => [ 400, __( 'Send an Idempotency-Key header of 8 to 128 letters, digits or . _ : - characters, starting with a letter or digit.', 'cetech-woocommerce-delivery-engine' ) ],
+			ApiWriteRefusal::IDEMPOTENCY_KEY_REUSED    => [ 422, __( 'This Idempotency-Key was already used for a different request. Use a new key.', 'cetech-woocommerce-delivery-engine' ) ],
+			ApiWriteRefusal::REQUEST_IN_PROGRESS       => [ 409, __( 'The first request with this Idempotency-Key is still running. Try again shortly with the same key.', 'cetech-woocommerce-delivery-engine' ) ],
+			ApiWriteRefusal::SHIPMENTS_DISABLED        => [ 409, __( 'Shipment records are switched off on this shop.', 'cetech-woocommerce-delivery-engine' ) ],
+			ApiWriteRefusal::SHIPMENT_NOT_FOUND        => [ 404, __( 'No shipment has this id.', 'cetech-woocommerce-delivery-engine' ) ],
+			ApiWriteRefusal::ORDER_NOT_FOUND           => [ 404, __( 'No order has this id.', 'cetech-woocommerce-delivery-engine' ) ],
+			ApiWriteRefusal::INVALID_STATUS            => [ 400, __( 'That shipment status is not recognised.', 'cetech-woocommerce-delivery-engine' ) ],
+			ApiWriteRefusal::REASON_REQUIRED           => [ 400, __( 'This status change needs a reason.', 'cetech-woocommerce-delivery-engine' ) ],
+			ApiWriteRefusal::STATUS_CONFLICT           => [ 409, __( 'The shipment no longer has the expected status. Read it again before changing it.', 'cetech-woocommerce-delivery-engine' ) ],
+			ApiWriteRefusal::STATUS_CHANGE_NOT_ALLOWED => [ 409, __( 'The shipment cannot move from its current status to that one.', 'cetech-woocommerce-delivery-engine' ) ],
+			ApiWriteRefusal::NOT_PAY_ON_DELIVERY       => [ 409, __( 'This is not a pay-on-delivery order. Shipments of prepaid orders are created when payment completes.', 'cetech-woocommerce-delivery-engine' ) ],
+			ApiWriteRefusal::ORDER_NOT_ELIGIBLE        => [ 409, __( 'Shipments cannot be created for an order in this status.', 'cetech-woocommerce-delivery-engine' ) ],
+			ApiWriteRefusal::NO_DELIVERY_RECORD        => [ 409, __( 'This order has no usable delivery record to create shipments from.', 'cetech-woocommerce-delivery-engine' ) ],
+			ApiWriteRefusal::STAFF_CREATION_REQUIRED   => [ 409, __( 'The shipments of this order must be created by staff in WordPress.', 'cetech-woocommerce-delivery-engine' ) ],
+		};
+
+		return self::error( $refusal->error_code, $message, $status, $refusal->facts );
 	}
 
 	public static function order_not_found(): \WP_Error {

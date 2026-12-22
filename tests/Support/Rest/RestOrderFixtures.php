@@ -77,9 +77,10 @@ final class RestOrderFixtures {
 	}
 
 	/**
-	 * @param bool $with_package Whether the order-level package snapshot is present.
+	 * @param bool   $with_package   Whether the order-level package snapshot is present.
+	 * @param string $payment_method The WooCommerce gateway id; `cod` is pay on delivery.
 	 */
-	public static function order( bool $with_package = true, int $order_id = self::ORDER_ID ): RestTestOrder {
+	public static function order( bool $with_package = true, int $order_id = self::ORDER_ID, string $payment_method = '', string $status = 'processing' ): RestTestOrder {
 		$items = [
 			self::product_item( 701, self::delivery_line( self::first_group_id(), 'Standard Delivery' ) ),
 			self::product_item( 702, self::delivery_line( self::second_group_id(), 'Standard Delivery' ) ),
@@ -116,8 +117,9 @@ final class RestOrderFixtures {
 			[
 				'id'             => $order_id,
 				'order_number'   => (string) $order_id,
-				'status'         => 'processing',
+				'status'         => $status,
 				'paid'           => true,
+				'payment_method' => $payment_method,
 				'items'          => $items,
 				'shipping_items' => $shipping,
 				'meta'           => $meta,

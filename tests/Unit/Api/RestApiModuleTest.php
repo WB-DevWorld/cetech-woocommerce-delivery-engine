@@ -6,6 +6,14 @@ namespace CetechDeliveryEngine\Tests\Unit\Api;
 
 use CetechDeliveryEngine\Application\Api\PublicGroupReference;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
+use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentEvaluator;
+use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentStore;
+use CetechDeliveryEngine\Application\Shipment\HistoricalOrderShipmentContextFactory;
+use CetechDeliveryEngine\Application\Shipment\HistoricalShipmentPlanner;
+use CetechDeliveryEngine\Application\Shipment\ShipmentCreationFailureStore;
+use CetechDeliveryEngine\Application\Shipment\ShipmentOperationsIssueStore;
+use CetechDeliveryEngine\Application\Shipment\ShipmentService;
+use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Bootstrap\Module\PluginModules;
 use CetechDeliveryEngine\Bootstrap\Module\RestApiModule;
@@ -16,10 +24,12 @@ use CetechDeliveryEngine\Domain\Zone\DestinationZoneRepositoryInterface;
 use CetechDeliveryEngine\Presentation\Rest\RestApi;
 use CetechDeliveryEngine\Presentation\Rest\WooCommerceKeyAuthentication;
 use CetechDeliveryEngine\Presentation\Rest\WooCommerceOrderResponse;
+use CetechDeliveryEngine\Support\Logger;
 use CetechDeliveryEngine\Tests\Support\Rest\InMemoryDeliveryOfferRepository;
 use CetechDeliveryEngine\Tests\Support\Rest\RestOrderFixtures;
 use CetechDeliveryEngine\Tests\Support\Rest\RestTestCase;
 use CetechDeliveryEngine\Tests\Unit\Shipment\ShipmentCreationFixtures;
+use CetechDeliveryEngine\Tests\Unit\Configuration\Admin\InMemoryAuditLogRepository;
 use CetechDeliveryEngine\Tests\Unit\Runtime\InMemoryDestinationZoneRepository;
 
 /**
@@ -72,7 +82,7 @@ final class RestApiModuleTest extends RestTestCase {
 		self::assertSame( [], PluginModules::failures( $container )->all() );
 		do_action( 'rest_api_init' );
 		self::assertSame(
-			[ '/orders/(?P<id>[\d]+)/delivery', '/shipments', '/shipments/(?P<id>[\d]+)', '/delivery-options' ],
+			[ '/orders/(?P<id>[\d]+)/delivery', '/shipments', '/shipments/(?P<id>[\d]+)', '/shipments/(?P<id>[\d]+)/status', '/orders/(?P<id>[\d]+)/shipments', '/delivery-options' ],
 			array_column( $GLOBALS['cetech_de_test_rest_routes'], 'route' )
 		);
 		self::assertSame( [ RestApi::NAMESPACE ], array_values( array_unique( array_column( $GLOBALS['cetech_de_test_rest_routes'], 'namespace' ) ) ) );
@@ -100,6 +110,11 @@ final class RestApiModuleTest extends RestTestCase {
 		$container->singleton( OrderDeliverySnapshotReader::class, static fn (): OrderDeliverySnapshotReader => new OrderDeliverySnapshotReader() );
 		$shipments = ShipmentCreationFixtures::repository();
 		$container->singleton( ShipmentRepositoryInterface::class, static fn (): ShipmentRepositoryInterface => $shipments );
+		$context   = new HistoricalOrderShipmentContextFactory( new OrderDeliverySnapshotReader() );
+		$evaluator = new CodAwaitingShipmentEvaluator( $flags, $context, new HistoricalShipmentPlanner(), $shipments, new CodAwaitingShipmentStore() );
+		$container->singleton( CodAwaitingShipmentEvaluator::class, static fn (): CodAwaitingShipmentEvaluator => $evaluator );
+		$container->singleton( ShipmentStatusService::class, static fn (): ShipmentStatusService => new ShipmentStatusService( $shipments, new ShipmentOperationsIssueStore() ) );
+		$container->singleton( ShipmentService::class, static fn (): ShipmentService => new ShipmentService( $flags, $context, new HistoricalShipmentPlanner(), $shipments, new ShipmentCreationFailureStore(), new InMemoryAuditLogRepository(), new Logger(), $evaluator ) );
 		$container->singleton( DeliveryOfferRepositoryInterface::class, static fn (): DeliveryOfferRepositoryInterface => new InMemoryDeliveryOfferRepository() );
 		$container->singleton( DestinationZoneRepositoryInterface::class, static fn (): DestinationZoneRepositoryInterface => new InMemoryDestinationZoneRepository() );
 

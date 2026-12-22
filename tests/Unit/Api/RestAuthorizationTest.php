@@ -58,6 +58,32 @@ final class RestAuthorizationTest extends RestTestCase {
 		self::assertTrue( $this->authorization( $user, $caps, $restricted )->public_read( 'cetech-de/v1/delivery-options' ) );
 	}
 
+	/**
+	 * @return iterable<string, array{0: int, 1: list<string>, 2: bool, 3: true|int, 4: true|int}>
+	 */
+	public static function write_cases(): iterable {
+		yield 'anonymous' => [ 0, [ 'update_shipment_status', 'manage_shipments' ], false, 401, 401 ];
+		yield 'customer' => [ 7, [ 'read' ], false, 403, 403 ];
+		yield 'order staff without shipment capabilities' => [ 9, [ 'read_private_shop_orders', 'edit_shop_orders', 'manage_woocommerce' ], false, 403, 403 ];
+		yield 'status only' => [ 4, [ 'update_shipment_status' ], false, true, 403 ];
+		yield 'shipments only' => [ 4, [ 'manage_shipments' ], false, 403, true ];
+		yield 'both' => [ 3, [ 'update_shipment_status', 'manage_shipments' ], false, true, true ];
+		yield 'restricted wcfm vendor with stale caps' => [ 5, [ 'update_shipment_status', 'manage_shipments' ], true, 403, 403 ];
+	}
+
+	/**
+	 * @param list<string> $caps
+	 */
+	#[DataProvider( 'write_cases' )]
+	public function test_write_permissions( int $user, array $caps, bool $restricted, true|int $status, true|int $create ): void {
+		$auth    = $this->authorization( $user, $caps, $restricted );
+		$outcome = static fn ( bool|\WP_Error $result ): bool|int => $result instanceof \WP_Error ? (int) $result->get_error_data()['status'] : $result;
+
+		self::assertSame( $status, $outcome( $auth->shipment_status_write() ) );
+		self::assertSame( $create, $outcome( $auth->shipment_create() ) );
+		self::assertSame( $user, $auth->actor() );
+	}
+
 	public function test_public_read_is_refused_with_429_and_retry_after_once_over_budget(): void {
 		$store = new class() implements RateLimitStore {
 			/** @var array<string, int> */

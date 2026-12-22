@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Tests\Unit\Api;
 
+use CetechDeliveryEngine\Application\Api\ApiWriteRefusal;
 use CetechDeliveryEngine\Application\Api\DeliveryOptions\DeliveryOptionsReadModel;
 use CetechDeliveryEngine\Application\Api\Shipments\ShipmentChangeRequest;
+use CetechDeliveryEngine\Presentation\Rest\Controllers\ShipmentWritesController;
 use CetechDeliveryEngine\Presentation\Rest\RateLimit\PublicRateLimiter;
 use CetechDeliveryEngine\Presentation\Rest\RestErrors;
 use CetechDeliveryEngine\Presentation\Rest\RestSchemas;
@@ -39,19 +41,20 @@ final class OpenApiDocumentTest extends RestTestCase {
 		self::assertSame( [ 'wooCommerceKey', 'applicationPassword', 'cookieNonce' ], array_keys( $this->doc['components']['securitySchemes'] ) );
 	}
 
-	public function test_paths_are_exactly_the_registered_routes_and_get_only(): void {
+	public function test_paths_and_methods_are_exactly_the_registered_routes(): void {
 		$registered = [];
-		foreach ( array_keys( ( new RestApiHarness() )->routes() ) as $route ) {
-			$registered[] = (string) preg_replace( '/\(\?P<([a-z_]+)>[^)]+\)/', '{$1}', substr( $route, strlen( 'cetech-de/v1' ) ) );
+		foreach ( ( new RestApiHarness() )->routes() as $route => $args ) {
+			$path                = (string) preg_replace( '/\(\?P<([a-z_]+)>[^)]+\)/', '{$1}', substr( $route, strlen( 'cetech-de/v1' ) ) );
+			$registered[ $path ] = [ strtolower( $args[0]['methods'] ) ];
 		}
 
-		self::assertSame( $registered, array_keys( $this->doc['paths'] ) );
+		self::assertSame( $registered, array_map( array_keys( ... ), $this->doc['paths'] ) );
 		foreach ( $this->doc['paths'] as $path => $operations ) {
-			self::assertSame( [ 'get' ], array_keys( $operations ), $path );
+			$operation = $operations[ $registered[ $path ][0] ];
 			if ( str_contains( $path, '{id}' ) ) {
-				self::assertContains( [ '$ref' => '#/components/parameters/id' ], $operations['get']['parameters'], $path );
+				self::assertContains( [ '$ref' => '#/components/parameters/id' ], $operation['parameters'], $path );
 			}
-			self::assertArrayHasKey( '200', $operations['get']['responses'], $path );
+			self::assertArrayHasKey( '200', $operation['responses'], $path );
 		}
 	}
 
@@ -72,13 +75,15 @@ final class OpenApiDocumentTest extends RestTestCase {
 			'cetech-de/v1/orders/(?P<id>[\d]+)/delivery' => [ '/orders/{id}/delivery', 'DeliveryBlock', 'DeliveryBlock' ],
 			'cetech-de/v1/shipments'                     => [ '/shipments', 'Shipment', 'ShipmentList' ],
 			'cetech-de/v1/shipments/(?P<id>[\d]+)'       => [ '/shipments/{id}', 'Shipment', 'Shipment' ],
+			'cetech-de/v1/shipments/(?P<id>[\d]+)/status' => [ '/shipments/{id}/status', 'Shipment', 'Shipment' ],
+			'cetech-de/v1/orders/(?P<id>[\d]+)/shipments' => [ '/orders/{id}/shipments', 'OrderShipments', 'OrderShipments' ],
 			'cetech-de/v1/delivery-options'              => [ '/delivery-options', 'DeliveryOption', 'DeliveryOptionList' ],
 		];
 		foreach ( $pairs as $route => [ $path, $item, $body ] ) {
 			$schema = ( $routes[ $route ]['schema'] )();
 			unset( $schema['$schema'], $schema['title'] );
 			self::assertSame( $this->resolve( $this->doc['components']['schemas'][ $item ] ), json_decode( (string) wp_json_encode( $schema ), true ), $route );
-			self::assertSame( '#/components/schemas/' . $body, $this->doc['paths'][ $path ]['get']['responses']['200']['content']['application/json']['schema']['$ref'], $path );
+			self::assertSame( '#/components/schemas/' . $body, $this->doc['paths'][ $path ][ strtolower( $routes[ $route ][0]['methods'] ) ]['responses']['200']['content']['application/json']['schema']['$ref'], $path );
 		}
 	}
 
@@ -92,6 +97,37 @@ final class OpenApiDocumentTest extends RestTestCase {
 		self::assertSame( ShipmentChangeRequest::DEFAULT_PER_PAGE, $this->doc['components']['parameters']['per_page']['schema']['default'] );
 		$shipment_params = array_column( $this->doc['paths']['/shipments']['get']['parameters'], 'name' );
 		self::assertSame( [ 'changed_since', 'cursor' ], $shipment_params );
+	}
+
+	public function test_writes_document_the_idempotency_key_the_body_and_every_refusal(): void {
+		$routes = ( new RestApiHarness() )->routes();
+		$key    = $this->doc['components']['parameters']['idempotency_key'];
+		self::assertSame( [ ShipmentWritesController::KEY_HEADER, 'header', true ], [ $key['name'], $key['in'], $key['required'] ] );
+
+		foreach ( [ '/shipments/{id}/status', '/orders/{id}/shipments' ] as $path ) {
+			$operation = $this->doc['paths'][ $path ]['post'];
+			self::assertContains( [ '$ref' => '#/components/parameters/idempotency_key' ], $operation['parameters'], $path );
+			self::assertArrayHasKey( ShipmentWritesController::REPLAYED_HEADER, $operation['responses']['200']['headers'], $path );
+			foreach ( [ '400', '401', '403', '404', '409', '422', '500' ] as $status ) {
+				self::assertArrayHasKey( $status, $operation['responses'], $path );
+			}
+			self::assertArrayNotHasKey( 'security', $operation, 'A write is never public.' );
+		}
+
+		$body = $this->doc['paths']['/shipments/{id}/status']['post']['requestBody']['content']['application/json']['schema'];
+		$args = $routes['cetech-de/v1/shipments/(?P<id>[\d]+)/status'][0]['args'];
+		unset( $args['id'] );
+		self::assertSame( array_keys( $args ), array_keys( $body['properties'] ) );
+		self::assertSame( [ 'status' ], $body['required'] );
+		foreach ( $args as $name => $arg ) {
+			unset( $arg['required'] );
+			self::assertEquals( $arg, $body['properties'][ $name ], $name );
+		}
+
+		$text = (string) wp_json_encode( [ $this->doc['paths'], $this->doc['components']['responses'] ] );
+		foreach ( ApiWriteRefusal::CODES as $code ) {
+			self::assertStringContainsString( $code, $text );
+		}
 	}
 
 	public function test_errors_security_and_rate_limit_are_documented(): void {
@@ -121,6 +157,23 @@ final class OpenApiDocumentTest extends RestTestCase {
 			$payload = json_decode( (string) wp_json_encode( $api->get( $path )->get_data() ), true );
 			$payload = 'Error' === $component ? array_replace_recursive( $payload, [ 'data' => [ 'request_id' => 'added-by-the-decorator' ] ] ) : $payload;
 			self::assertSame( [], $this->validate( $payload, $this->resolve( $this->doc['components']['schemas'][ $component ] ), $component ), $path );
+		}
+	}
+
+	public function test_real_write_answers_validate_against_the_documented_schemas(): void {
+		$api          = new RestApiHarness();
+		$api->caps    = [ 'update_shipment_status', 'manage_shipments' ];
+		$api->orders  = [ RestOrderFixtures::ORDER_ID => RestOrderFixtures::order( payment_method: 'cod' ) ];
+		$created      = $api->post( '/cetech-de/v1/orders/' . RestOrderFixtures::ORDER_ID . '/shipments' );
+		$id           = $created->get_data()['shipments'][0]['id'];
+		$changed      = $api->post( '/cetech-de/v1/shipments/' . $id . '/status', [ 'status' => 'processing' ], 'fixture-key-0002' );
+		$refused      = $api->post( '/cetech-de/v1/shipments/' . $id . '/status', [ 'status' => 'delivered' ], 'fixture-key-0003' );
+
+		self::assertSame( [ 201, 200, 409 ], [ $created->get_status(), $changed->get_status(), $refused->get_status() ] );
+		foreach ( [ [ $created, 'OrderShipments' ], [ $changed, 'Shipment' ], [ $refused, 'Error' ] ] as [ $response, $component ] ) {
+			$payload = json_decode( (string) wp_json_encode( $response->get_data() ), true );
+			$payload = 'Error' === $component ? array_replace_recursive( $payload, [ 'data' => [ 'request_id' => 'added-by-the-decorator' ] ] ) : $payload;
+			self::assertSame( [], $this->validate( $payload, $this->resolve( $this->doc['components']['schemas'][ $component ] ), $component ) );
 		}
 	}
 

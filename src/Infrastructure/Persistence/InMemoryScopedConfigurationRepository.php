@@ -302,7 +302,7 @@ final class InMemoryScopedConfigurationRepository implements ScopedConfiguration
 		$this->increment_call_count( __FUNCTION__ );
 		++$this->write_calls;
 
-		if ( ConfigurationScopeType::Global === $scope_type ) {
+		if ( ConfigurationScopeType::Global === $scope_type && ConfigurationScope::DEFAULT_SLICE_KEY === $slice_key ) {
 			throw new InvalidConfigurationException( 'Global scope cannot be deleted.' );
 		}
 
