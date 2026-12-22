@@ -9,6 +9,7 @@ use CetechDeliveryEngine\Domain\Operation\OperationSession;
 use CetechDeliveryEngine\Infrastructure\WordPress\OperationConnection;
 use CetechDeliveryEngine\Infrastructure\WordPress\OperationConnectionMysqliTransport;
 use CetechDeliveryEngine\Tests\Support\DataLifecycle\DataLifecycleProofDatabase;
+use CetechDeliveryEngine\Tests\Support\RealDatabaseDialect;
 
 /** Every owner is a separate mysqli connection; never reconnects inside a unit. */
 final class EmergencyControlProofFactory implements OperationConnectionFactory {
@@ -22,7 +23,8 @@ final class EmergencyControlProofFactory implements OperationConnectionFactory {
 	public function open(): OperationSession {
 		$native = OperationConnectionMysqliTransport::connect( (string) ( getenv( 'CETECH_DE_REAL_DB_HOST' ) ?: '127.0.0.1' ), (string) ( getenv( 'CETECH_DE_REAL_DB_USER' ) ?: 'root' ), (string) ( getenv( 'CETECH_DE_REAL_DB_PASSWORD' ) ?: '' ), (string) ( getenv( 'CETECH_DE_REAL_DB_NAME' ) ?: '' ), (int) ( getenv( 'CETECH_DE_REAL_DB_PORT' ) ?: 3306 ) );
 		if ( ! in_array( $this->isolation, [ 'REPEATABLE READ', 'READ COMMITTED' ], true ) || ! in_array( $this->snapshot_isolation, [ 0, 1 ], true ) || $this->clock < 1 ) { $native->close(); throw new \RuntimeException( 'Invalid disposable emergency runtime.' ); }
-		foreach ( [ 'SET SESSION TRANSACTION ISOLATION LEVEL ' . $this->isolation, 'SET SESSION innodb_snapshot_isolation=' . $this->snapshot_isolation, 'SET timestamp=' . $this->clock ] as $sql ) { if ( ! $native->execute( $sql )->acknowledged ) { $native->close(); throw new \RuntimeException( 'Disposable emergency runtime setup failed.' ); } }
+		foreach ( [ 'SET SESSION TRANSACTION ISOLATION LEVEL ' . $this->isolation, 'SET timestamp=' . $this->clock ] as $sql ) { if ( ! $native->execute( $sql )->acknowledged ) { $native->close(); throw new \RuntimeException( 'Disposable emergency runtime setup failed.' ); } }
+		if ( ! RealDatabaseDialect::set_snapshot_isolation( $native, $this->snapshot_isolation ) ) { $native->close(); throw new \RuntimeException( 'Disposable emergency runtime setup failed.' ); }
 		$transport = new EmergencyControlProofTransport( $native ); $this->transports[] = $transport;
 		if ( null !== $this->configure ) { ( $this->configure )( $transport, count( $this->transports ) ); }
 		$session = new OperationConnection( $this->site_id, $this->prefix, $transport, 'utf8mb4', 'utf8mb4_unicode_ci' ); $this->sessions[] = $session; return $session;

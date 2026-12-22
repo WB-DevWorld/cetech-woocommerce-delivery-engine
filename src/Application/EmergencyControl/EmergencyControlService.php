@@ -7,16 +7,19 @@ namespace CetechDeliveryEngine\Application\EmergencyControl;
 use CetechDeliveryEngine\Application\Operation\DatabaseOperationReadiness;
 use CetechDeliveryEngine\Application\Operation\OperationCoordinator;
 use CetechDeliveryEngine\Application\Operation\OperationReadiness;
+use CetechDeliveryEngine\Application\EmergencyPause\EmergencyPauseStore;
 use CetechDeliveryEngine\Domain\Contracts\ContractError;
 use CetechDeliveryEngine\Domain\Contracts\OperationIdentity;
 use CetechDeliveryEngine\Domain\Contracts\OperationOutcome;
 use CetechDeliveryEngine\Domain\Contracts\RequestContext;
 use CetechDeliveryEngine\Domain\EmergencyControl\EmergencyControlReadResult;
+use CetechDeliveryEngine\Domain\EmergencyControl\EmergencyControlState;
 use CetechDeliveryEngine\Domain\Operation\OperationAttemptResult;
 use CetechDeliveryEngine\Domain\Operation\OperationConnectionFactory;
 use CetechDeliveryEngine\Domain\Operation\OperationPhaseObserver;
 use CetechDeliveryEngine\Domain\Operation\OperationProfileRegistry;
 use CetechDeliveryEngine\Domain\Operation\OperationSession;
+use CetechDeliveryEngine\Infrastructure\EmergencyPause\WpdbEmergencyPauseStore;
 use CetechDeliveryEngine\Infrastructure\Persistence\EmergencyControlStore;
 
 /**
@@ -24,17 +27,24 @@ use CetechDeliveryEngine\Infrastructure\Persistence\EmergencyControlStore;
  *
  * With a portable reader (the decision 4 pause, behind `enable_emergency_pause_control`), every
  * read and confirmation goes to it and this class's own operation-session writer is closed, so
- * the store has exactly one writer. Without one, behaviour is unchanged.
+ * the store has exactly one writer.
+ *
+ * Without one, `read()` is a plain `$wpdb` SELECT: cart and product requests call it often, so it
+ * opens no second connection and takes no row lock. `confirm_enabled()` runs once per order
+ * placement and keeps the locked operation session, so a pause cannot commit while the order's
+ * facts are compared. A read that was stale is refused there by its revision.
  */
 final class EmergencyControlService implements EmergencyAdmissionControlInterface {
 	private \Closure $authorize;
 	private EmergencyControlStore $store;
 	private OperationReadiness $readiness;
-	public function __construct( private OperationConnectionFactory $factory, callable $admin_authorizer, ?EmergencyControlStore $store = null, ?OperationReadiness $readiness = null, private ?OperationPhaseObserver $observer = null, private bool $trusted_equivalent_route = false, private ?EmergencyAdmissionControlInterface $portable = null ) {
+	public function __construct( private OperationConnectionFactory $factory, callable $admin_authorizer, ?EmergencyControlStore $store = null, ?OperationReadiness $readiness = null, private ?OperationPhaseObserver $observer = null, private bool $trusted_equivalent_route = false, private ?EmergencyAdmissionControlInterface $portable = null, private ?EmergencyPauseStore $snapshots = null ) {
 		$this->authorize = \Closure::fromCallable( $admin_authorizer ); $this->store = $store ?? new EmergencyControlStore(); $this->readiness = $readiness ?? new DatabaseOperationReadiness();
+		// A supplied store or equivalent route may not live in the `$wpdb` database; it reads its own session.
+		if ( null === $this->snapshots && null === $store && ! $trusted_equivalent_route ) { $this->snapshots = new WpdbEmergencyPauseStore(); }
 	}
 	public function portable(): bool { return null !== $this->portable; }
-	public function read( int $site, ?RequestContext $request = null ): EmergencyControlReadResult { return null !== $this->portable ? $this->portable->read( $site, $request ) : $this->observe( $site, null, null, $request ?? RequestContext::create() ); }
+	public function read( int $site, ?RequestContext $request = null ): EmergencyControlReadResult { return null !== $this->portable ? $this->portable->read( $site, $request ) : ( null !== $this->snapshots ? $this->snapshot( $site, $request ?? RequestContext::create() ) : $this->observe( $site, null, null, $request ?? RequestContext::create() ) ); }
 	/** The callback is only a cheap request-local facts comparison, never Woo work. */
 	public function confirm_enabled( int $site, int $expected_revision, ?callable $unchanged_facts = null, ?RequestContext $request = null ): EmergencyControlReadResult { return null !== $this->portable ? $this->portable->confirm_enabled( $site, $expected_revision, $unchanged_facts, $request ) : $this->observe( $site, $expected_revision, $unchanged_facts, $request ?? RequestContext::create() ); }
 	public function transition( OperationIdentity $identity, mixed $payload, RequestContext $request ): OperationAttemptResult { return null !== $this->portable ? self::closed_writer( $request ) : $this->execute( false, $identity, $payload, $request ); }
@@ -52,6 +62,13 @@ final class EmergencyControlService implements EmergencyAdmissionControlInterfac
 		foreach ( $tracked->sessions as $session ) { if ( ! $this->retire_confirmed( $session ) ) { return new OperationAttemptResult( OperationOutcome::unconfirmed( new ContractError( 'outcome_unknown', $request, 'reconcile_original_request' ) ) ); } }
 		if ( 'not_applicable' === $result->completion?->state && ! $profile->validate_no_change_facts( $result->completion ) ) { return new OperationAttemptResult( OperationOutcome::unconfirmed( new ContractError( 'outcome_unknown', $request, 'reconcile_original_request' ) ) ); }
 		return $result;
+	}
+	private function snapshot( int $site, RequestContext $request ): EmergencyControlReadResult {
+		if ( $site < 1 || $site !== ( function_exists( 'get_current_blog_id' ) ? get_current_blog_id() : 1 ) ) { return EmergencyControlReadResult::unavailable( 'not_authorized', $request ); }
+		try {
+			$row = $this->snapshots->read();
+			return EmergencyControlReadResult::ready( null === $row ? EmergencyControlState::absent( $site ) : EmergencyControlState::from_physical( $site, $row->option_id, $row->value ) );
+		} catch ( \Throwable ) { return EmergencyControlReadResult::unavailable( 'temporarily_unavailable', $request ); }
 	}
 	private function observe( int $site, ?int $expected, ?callable $unchanged_facts, RequestContext $request ): EmergencyControlReadResult {
 		$session = null; $owned = false; $code = 'temporarily_unavailable';

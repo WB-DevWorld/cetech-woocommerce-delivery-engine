@@ -22,6 +22,7 @@ use CetechDeliveryEngine\Tests\Support\DeliveryQuote\QuoteLifecycleProofTranspor
 use CetechDeliveryEngine\Tests\Support\DeliveryQuote\QuoteStorageProofWpdb;
 use CetechDeliveryEngine\Tests\Support\Operation\OperationProofBarrier as Barrier;
 use CetechDeliveryEngine\Tests\Support\Operation\OperationProofProcess as Process;
+use CetechDeliveryEngine\Tests\Support\RealDatabaseDialect;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -59,7 +60,7 @@ final class DeliveryQuoteLifecycleRealDatabaseTest extends TestCase {
 	private function wait_for_wait( int $waiter, int $blocker, string $suffix = 'options' ): void {
 		self::assertNotSame( $waiter, $blocker ); $end = microtime( true ) + 1.5;
 		$table = 'options' === $suffix ? $this->prefix . 'options' : $this->prefix . 'delivery_engine_' . $suffix;
-		$sql = "SELECT COUNT(*) FROM information_schema.INNODB_LOCK_WAITS w JOIN information_schema.INNODB_LOCKS l ON l.lock_id=w.requested_lock_id JOIN information_schema.INNODB_TRX r ON r.trx_id=w.requesting_trx_id JOIN information_schema.INNODB_TRX b ON b.trx_id=w.blocking_trx_id WHERE l.lock_table=CONCAT('`',DATABASE(),'`.`{$table}`') AND r.trx_mysql_thread_id={$waiter} AND b.trx_mysql_thread_id={$blocker} AND r.trx_state='LOCK WAIT'";
+		$sql = RealDatabaseDialect::lock_wait_sql( $this->database, $blocker, $waiter, $table );
 		do { if ( (int) DB::scalar( $this->database, $sql ) > 0 ) { self::assertTrue( true ); return; } $remaining = $end - microtime( true ); if ( $remaining <= 0 ) { break; } usleep( (int) min( 120000, ceil( $remaining * 1000000 ) ) ); } while ( microtime( true ) < $end );
 		self::fail( 'The exact second native quote owner did not enter a lock wait.' );
 	}
@@ -72,8 +73,8 @@ final class DeliveryQuoteLifecycleRealDatabaseTest extends TestCase {
 	}
 
 	public function test_native_owner_has_actual_rr_snapshot_zero_clock_and_two_second_lock_budget(): void {
-		$s = $this->factory()->open(); self::assertTrue( $s->begin() ); $r = $s->get_row( 'SELECT @@SESSION.tx_isolation AS isolation_level,@@SESSION.innodb_snapshot_isolation AS snapshot_isolation,@@SESSION.innodb_lock_wait_timeout AS wait_seconds,UTC_TIMESTAMP(6) AS utc' );
-		self::assertSame( [ 'REPEATABLE-READ', '0', '2', '2026-10-07 05:00:00.000000' ], array_values( $r ) ); self::assertTrue( $s->rollback() ); self::assertTrue( $s->retire() );
+		$s = $this->factory()->open(); self::assertTrue( $s->begin() ); $r = $s->get_row( RealDatabaseDialect::runtime_sql( $this->database, 'UTC_TIMESTAMP(6) AS utc' ) );
+		self::assertSame( [ 'REPEATABLE-READ', RealDatabaseDialect::snapshot_isolation_off( $this->database ), '2', '2026-10-07 05:00:00.000000' ], array_values( $r ) ); self::assertTrue( $s->rollback() ); self::assertTrue( $s->retire() );
 	}
 	public function test_original_admission_replay_never_spends_twice_or_grants_another_capture(): void {
 		$f = $this->factory(); $g = $this->gate( $f ); $command = Stack::command(); $attempt = QuoteAdmissionAttempt::generate(); $r = $g->admit( $command, $attempt ); self::assertSame( 'capture_allowed', $r->status ); self::assertTrue( $r->lease->claim_capture() ); self::assertFalse( $r->lease->claim_capture() ); $before = $this->rows( 'delivery_quote_budget_windows' );

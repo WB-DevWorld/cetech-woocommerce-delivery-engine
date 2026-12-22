@@ -28,7 +28,7 @@ The same order delivery block is also added to WooCommerce's own order response 
   - `updated_at` has one-second precision and is set before the write commits. A row that commits late can therefore carry an earlier `updated_at` than rows you have already passed, and the cursor alone would miss it.
   - Repeated rows are harmless: de-duplicate on `id` and `updated_at`.
 - **Each order on `/wc/v3/orders` costs 2 extra queries.**
-  - Building the block reads the order's shipments: 2 indexed queries per order, so a page of 100 orders adds about 200.
+  - Building the block reads the order's shipments: 2 indexed queries per order, so a page of 100 orders adds about 200. Each different Delivery Area in the response adds one more.
   - Ask for `_fields` without `cetech_delivery` when you do not need the block; it is then not built.
 - **Public rate limit.**
   - `delivery-options` allows 30 requests per minute per client and answers 429 with `Retry-After` beyond that.
@@ -40,4 +40,9 @@ The same order delivery block is also added to WooCommerce's own order response 
 - **WooCommerce REST keys on `cetech-de/v1`.**
   - Accepted only for requests whose REST route starts with `/cetech-de/`, in the `/wp-json/…` path or a `?rest_route=` query.
   - This is not yet proven on a live site: a plugin that resolves the current user very early defeats it. Until it is, the `/wc/v3/orders` block is the supported path.
-- **Privacy.** No payload carries supplier, origin or logistics-profile ids, internal costs, rate cards, notes, the customer's delivery address, the matching location or the internal group id.
+- **Privacy.** No payload carries supplier, origin or logistics-profile ids, internal costs, rate cards, notes, the customer's delivery address, the matching location or the internal group id. The town name is the one exception, in the order delivery block only (see the next point).
+- **Delivery Area and town.**
+  - Each delivery group in the order delivery block carries `delivery_area` (`code`, `name`) and `place` (`name`, the town), so a reader can report orders by area and town. Both are null for pickup.
+  - The block is served only to staff and authorised API clients: on its own route, and in WooCommerce's order response, which already contains the full address. No public route carries either field.
+  - Key on `delivery_area.code`. The area is the one frozen on the order; its code and name are read from the area record, so a rename shows on old orders too, and a deleted area gives null.
+  - `place` is the town as the customer chose it, which can be free text. It never holds a street, postcode or recipient.

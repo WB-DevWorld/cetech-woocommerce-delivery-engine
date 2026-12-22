@@ -1,5 +1,7 @@
 # Draft notice to Ben (WS1) and Emmanuel (WS2), for Frank to send
 
+> **Do not send (2026-12-21).** This draft announces the M3–M8 scope that was withdrawn on 2026-12-20. It is kept as a record only.
+
 Frank sends this; Claude does not. Copy the text below the line.
 
 ---

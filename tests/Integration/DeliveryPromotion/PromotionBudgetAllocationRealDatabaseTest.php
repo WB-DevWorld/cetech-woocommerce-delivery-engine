@@ -15,6 +15,7 @@ use CetechDeliveryEngine\Tests\Support\DeliveryPromotion\{AllocationPreparationE
 use CetechDeliveryEngine\Tests\Support\DeliveryQuote\QuoteLifecycleProofFactory as Factory;
 use CetechDeliveryEngine\Tests\Support\DataLifecycle\DataLifecycleProofDatabase as DB;
 use CetechDeliveryEngine\Tests\Support\Operation\{OperationProofBarrier as Barrier, OperationProofProcess as Process};
+use CetechDeliveryEngine\Tests\Support\RealDatabaseDialect;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
@@ -65,7 +66,7 @@ final class PromotionBudgetAllocationRealDatabaseTest extends TestCase {
 		$dispatch = json_decode( (string) file_get_contents( $d . '/dispatch' ), true, 4, JSON_THROW_ON_ERROR ); self::assertSame( $r['connection_id'], $dispatch['connection_id'] ); self::assertSame( $right->pid(), $dispatch['process_id'] );
 		$deadline = microtime( true ) + 1.5; $waiting = false;
 		do {
-			$waiting = (int) DB::scalar( $this->db, "SELECT COUNT(*) FROM information_schema.INNODB_LOCK_WAITS w JOIN information_schema.INNODB_TRX r ON r.trx_id=w.requesting_trx_id JOIN information_schema.INNODB_TRX b ON b.trx_id=w.blocking_trx_id WHERE r.trx_mysql_thread_id={$r['connection_id']} AND b.trx_mysql_thread_id={$l['connection_id']} AND r.trx_state='LOCK WAIT'" ) > 0;
+			$waiting = (int) DB::scalar( $this->db, RealDatabaseDialect::lock_wait_sql( $this->db, (int) $l['connection_id'], (int) $r['connection_id'] ) ) > 0;
 			if ( $waiting ) { break; } $remaining = $deadline - microtime( true ); if ( $remaining <= 0 ) { break; } usleep( (int) min( 120000, ceil( $remaining * 1000000 ) ) );
 		} while ( microtime( true ) < $deadline );
 		Barrier::signal( $d . '/finish-left' ); $out_left = $left->finish(); $out_right = $right->finish(); self::assertTrue( $waiting, 'The exact independent contender must wait on the held first sorted account.' );

@@ -41,9 +41,10 @@ final class OperationConnectionFactory implements OperationFactory {
 		$config = $this->configuration;
 		$site = $this->site;
 		$prefix = $this->prefix;
+		$adapter = null;
 		if ( null === $config ) {
 			global $wpdb;
-			if ( ! defined( 'DB_HOST' ) || ! defined( 'DB_USER' ) || ! defined( 'DB_PASSWORD' ) || ! defined( 'DB_NAME' ) || ! is_object( $wpdb ) || \wpdb::class !== get_class( $wpdb ) || ( defined( 'WP_CONTENT_DIR' ) && is_file( WP_CONTENT_DIR . '/db.php' ) ) || ! method_exists( $wpdb, 'parse_db_host' ) ) {
+			if ( ! defined( 'DB_HOST' ) || ! defined( 'DB_USER' ) || ! defined( 'DB_PASSWORD' ) || ! defined( 'DB_NAME' ) || ! is_object( $wpdb ) || ! $wpdb instanceof \wpdb || ! method_exists( $wpdb, 'parse_db_host' ) ) {
 				throw new \RuntimeException( 'Operation connection is unavailable.' );
 			}
 			$host = $wpdb->parse_db_host( DB_HOST );
@@ -63,6 +64,10 @@ final class OperationConnectionFactory implements OperationFactory {
 			];
 			$site = function_exists( 'get_current_blog_id' ) ? get_current_blog_id() : 1;
 			$prefix = $wpdb->prefix;
+			// A drop-in (Query Monitor, W3 Total Cache, HyperDB) may route queries away from DB_HOST.
+			if ( \wpdb::class !== get_class( $wpdb ) || ( defined( 'WP_CONTENT_DIR' ) && is_file( WP_CONTENT_DIR . '/db.php' ) ) ) {
+				$adapter = $wpdb;
+			}
 		}
 		$transport = null;
 		try {
@@ -78,6 +83,9 @@ final class OperationConnectionFactory implements OperationFactory {
 				$charset,
 				(int) ( $config['flags'] ?? 0 )
 			);
+			if ( null !== $adapter && ! OperationConnectionRouteProof::same_database( $transport, $adapter ) ) {
+				throw new \RuntimeException( 'Operation connection is unavailable.' );
+			}
 			return new OperationConnection( $site, $prefix, $transport, $charset, $collation );
 		} catch ( \Throwable ) {
 			if ( $transport instanceof OperationConnectionTransport ) {

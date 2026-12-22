@@ -23,6 +23,7 @@ final class PluginModules {
 			new EmbedsModule(),
 			new RestApiModule(),
 			new EventsModule(),
+			new CliModule(),
 		];
 	}
 

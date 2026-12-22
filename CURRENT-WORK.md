@@ -1,4 +1,22 @@
-# M3–M8 batch — `batch/m3-m8-2026-11` — 2026-11-28
+# Batch being prepared for `master`; original M3–M8 scope withdrawn — 2026-12-21
+
+Frank (`wbdevworld`) said on 2026-12-20 that the original M3–M8 scope is no longer valid and that the project is being replanned. The section "M3–M8 batch" below is therefore history: its scope, waves, gates and lane leases are not current instructions. No replacement scope is recorded here yet. What the batch contains and what is still open is in `docs/m3-m8/RUN-STATE.md`.
+
+- **Branch lines.** `batch/m3-m8-2026-11` holds the code built since 28 November and is being prepared for `master`. `fix/m2-2026-10` is the M2 line, the only line staff have tested; its next version is prepared in PR #233.
+- **Who merges (Frank, 2026-12-21).** Claude merges documentation, tests, fixes and features itself once checks are green. Frank approves anything that touches checkout, prices, payments, permissions, the database or the live shop. The batch goes into `master` only with Frank's approval. This replaces the merging rule in the section below.
+- **Environments.** Nothing new is installed on staging (Frank, 2026-12-21). The live shop does not run the plugin and is not touched.
+- **Active file ownership on the batch.**
+
+| Work | Files |
+|---|---|
+| MySQL 8 isolation read (PR #234) | `EmergencyControlStore.php`, `WpdbPromiseHandoffSources.php`, new `OperationSessionIsolation.php` |
+| `db.php` drop-in refusal and the operation connection | `src/Infrastructure/WordPress/OperationConnection*`, `src/Application/Operation/*` |
+| MySQL 8.4 job and portable integration tests | `.github/workflows/ci.yml`, `tests/Integration/**` |
+| `master` into the batch, and these records | `CURRENT-WORK.md`, `docs/STATUS_CURRENT.md`, `docs/m3-m8/*` |
+
+- **Cross-workstream reassignment (Frank, 2026-12-21).** The cash-on-delivery recognition fix moves from WS2 to Claude, because the plugin recognises only WooCommerce's standard cash-on-delivery method. Scope: `src/Application/Shipment/Cod*`, the paid-date check in `ShipmentService`, one settings field in `DeliverySettingsPage`, their wiring in `Plugin.php` and `Uninstaller.php`, and tests. It goes first to `fix/m2-2026-10` from `claude/project-thread-sr2i0j` and stops at a pull request for Frank's approval. The batch takes the same change afterwards in its own pull request, with one new option name in `DataLifecycleManifest.php`. No WS2 branch or open pull request exists for it.
+
+# Historical: M3–M8 batch — `batch/m3-m8-2026-11` — 2026-11-28
 
 Frank (`wbdevworld`, WS3 owner and integration authority) approved the M3–M8 authorization and starter prompt on 2026-11-28. Its scope is to bring M3 (promised dates, emergency pause), M4 (quote held at checkout), M7 (embeds, mobile, pickup hours and capacity) and M8 (API, CLI, webhooks, certification, rename preparation) to production readiness, switched on and accepted on staging. M5 and M6 are out: the promotion, economics, currency, return, refund and label code stays in the tree, switched off and untouched. The run state is `docs/m3-m8/RUN-STATE.md`; the lane plan and file leases are `docs/m3-m8/LANE-PLAN.md`.
 

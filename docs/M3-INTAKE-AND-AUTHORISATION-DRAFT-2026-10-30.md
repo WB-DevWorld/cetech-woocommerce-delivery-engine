@@ -1,5 +1,7 @@
 # CETECH Delivery Engine — M3 intake and authorisation — DRAFT for Frank — 2026-10-30
 
+> **Historical (2026-12-21).** The M3–M8 scope that this intake was filled from was withdrawn on 2026-12-20. Nothing below is a current authorisation. Current state: `docs/STATUS_CURRENT.md`.
+
 Status (2026-11-28): **authorised.** Frank approved the M3–M8 authorization and starter prompt on 28 November 2026. It widens this intake to M3, M4, M7 and M8 and replaces its training-site route with staging. Sections 1 to 3 below are filled from that authorization; each filled entry says so. The inputs that only Frank or management can give are still marked open in section 2. The text that follows this paragraph is the 30 October draft, kept as written.
 
 Original status: **draft, not authorised.** Written by Claude Code after the reunification merge (PR #190, `master` `fbca3e30`) because Frank asked, on 2026-10-30, to "go on to M3 work" once reunification was done. The M2 authorisation of 28 October 2026 names three M3 topics but gives M3 no scope, owner or acceptance list, and the reunification assessment (`docs/M2-REUNIFICATION-ASSESSMENT-2026-10-30.md`) lists the inputs still missing. This document is the intake for those inputs, in the shape of the M2 authorisation. Nothing in it is approved until Frank fills section 2 and signs section 1. **No M3 code starts before that.**

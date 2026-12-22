@@ -11,6 +11,7 @@ use CetechDeliveryEngine\Bootstrap\DataLifecycleManifest;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateProvider;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateRangeFormatter;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
+use CetechDeliveryEngine\Bootstrap\Module\CliModule;
 use CetechDeliveryEngine\Bootstrap\Module\PluginModule;
 use CetechDeliveryEngine\Bootstrap\Module\PluginModules;
 use CetechDeliveryEngine\Bootstrap\ServiceContainer;
@@ -26,8 +27,12 @@ final class PluginModulesTest extends TestCase {
 		$modules  = PluginModules::all();
 		$defaults = ( new FeatureFlags() )->defaults();
 
-		self::assertSame( [ 'promise_rules', 'promise_dates', 'emergency_pause', 'delivery_embeds', 'rest_api', 'events' ], array_map( static fn ( PluginModule $m ): string => $m->id(), $modules ) );
+		self::assertSame( [ 'promise_rules', 'promise_dates', 'emergency_pause', 'delivery_embeds', 'rest_api', 'events', 'cli' ], array_map( static fn ( PluginModule $m ): string => $m->id(), $modules ) );
 		foreach ( $modules as $module ) {
+			if ( $module instanceof CliModule ) {
+				// No customer or browser can reach it: it registers nothing outside WP-CLI (CliModuleTest).
+				continue;
+			}
 			$switch = constant( $module::class . '::SWITCH' );
 			self::assertArrayHasKey( $switch, $defaults, $module->id() );
 			self::assertFalse( $defaults[ $switch ], $module->id() . ' must ship switched off' );
