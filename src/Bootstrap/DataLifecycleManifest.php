@@ -82,6 +82,7 @@ final class DataLifecycleManifest {
 		'cetech_de_demo_data_on_activation',
 		'cetech_de_enable_promised_dates', 'cetech_de_enable_emergency_pause_control', 'cetech_de_enable_delivery_embeds',
 		'cetech_de_enable_rest_api', 'cetech_de_enable_webhooks', 'cetech_de_enable_pickup_collection',
+		'cetech_de_enable_shipment_status_emails',
 	];
 
 	/** Original value/autoload disposition survives ordinary and explicit maintenance. */
