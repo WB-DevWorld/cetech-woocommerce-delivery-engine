@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Admin;
 
+use CetechDeliveryEngine\Application\Shipment\CollectionHold;
 use CetechDeliveryEngine\Application\Shipment\ManualShipmentCreationMessages;
 use CetechDeliveryEngine\Application\Shipment\ManualShipmentCreationPreview;
 use CetechDeliveryEngine\Application\Shipment\ManualShipmentCreationPreviewFactory;
@@ -456,7 +457,7 @@ final class ShipmentsPage {
 		AdminPageLayout::close_section();
 
 		AdminPageLayout::open_section( __( 'Delivery', 'cetech-woocommerce-delivery-engine' ) );
-		$this->render_definition_table( $this->delivery_rows( $shipment ) );
+		$this->render_definition_table( $this->delivery_rows( $detail ) );
 		AdminPageLayout::close_section();
 
 		if ( $this->can_change_status() ) {
@@ -709,8 +710,9 @@ final class ShipmentsPage {
 	/**
 	 * @return list<array{0: string, 1: string}>
 	 */
-	private function delivery_rows( Shipment $shipment ): array {
-		$rows = [
+	private function delivery_rows( ShipmentWorkspaceDetail $detail ): array {
+		$shipment = $detail->shipment;
+		$rows     = [
 			[ __( 'Delivery Option', 'cetech-woocommerce-delivery-engine' ), esc_html( ShipmentPresentation::delivery_option_label( $shipment ) ) ],
 		];
 
@@ -719,6 +721,12 @@ final class ShipmentsPage {
 			$rows[] = [ __( 'Current estimate', 'cetech-woocommerce-delivery-engine' ), esc_html( (string) $shipment->eta_current ) ];
 		} else {
 			$rows[] = [ $shipment->isPickup() ? __( 'Estimated time to prepare', 'cetech-woocommerce-delivery-engine' ) : __( 'Estimated delivery', 'cetech-woocommerce-delivery-engine' ), esc_html( ShipmentPresentation::list_eta_label( $shipment ) ) ];
+		}
+
+		$last_day = ShipmentStatus::ReadyForCollection === $shipment->status ? CollectionHold::last_day( $detail->events ) : '';
+
+		if ( '' !== $last_day ) {
+			$rows[] = [ __( 'Keep for the customer until', 'cetech-woocommerce-delivery-engine' ), esc_html( $last_day ) ];
 		}
 
 		$rows[] = [ __( 'Customer delivery charge', 'cetech-woocommerce-delivery-engine' ), ShipmentPresentation::customer_delivery_charge( $shipment ) ];

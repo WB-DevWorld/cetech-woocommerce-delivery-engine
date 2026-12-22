@@ -24,7 +24,7 @@ final class DelayedEmail extends ShipmentStatusEmail {
 		return __( 'Your order is taking longer than planned', 'cetech-woocommerce-delivery-engine' );
 	}
 
-	protected function message(): string {
+	protected function default_message(): string {
 		return __( 'The items below are delayed. We’re sorry about the wait. You don’t need to do anything right now.', 'cetech-woocommerce-delivery-engine' );
 	}
 }

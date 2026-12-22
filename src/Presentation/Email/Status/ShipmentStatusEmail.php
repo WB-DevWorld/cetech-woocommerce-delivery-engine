@@ -42,7 +42,33 @@ abstract class ShipmentStatusEmail extends WC_Email {
 
 	abstract protected function admin_title(): string;
 
-	abstract protected function message(): string;
+	abstract protected function default_message(): string;
+
+	/**
+	 * Adds the main message to WooCommerce's own fields. Left empty, the default is sent, as for the subject.
+	 */
+	public function init_form_fields(): void {
+		parent::init_form_fields();
+
+		$message = [
+			'message' => [
+				'title'       => __( 'Main message', 'cetech-woocommerce-delivery-engine' ),
+				'type'        => 'textarea',
+				'css'         => 'width:400px; height: 120px;',
+				'placeholder' => $this->default_message(),
+				'description' => sprintf(
+					/* translators: %s: list of placeholders */
+					__( 'The text after the greeting. Leave it empty to use the standard message. The order details below it are added automatically. Available placeholders: %s', 'cetech-woocommerce-delivery-engine' ),
+					'<code>' . esc_html( implode( ', ', array_keys( $this->placeholders ) ) ) . '</code>'
+				),
+				'default'     => '',
+			],
+		];
+		$heading = array_search( 'heading', array_keys( $this->form_fields ), true );
+		$at      = false === $heading ? count( $this->form_fields ) : $heading + 1;
+
+		$this->form_fields = array_slice( $this->form_fields, 0, $at, true ) + $message + array_slice( $this->form_fields, $at, null, true );
+	}
 
 	/**
 	 * WooCommerce may send later than the change, so the record must still have this status.
@@ -80,7 +106,7 @@ abstract class ShipmentStatusEmail extends WC_Email {
 		do_action( 'woocommerce_email_header', $this->get_heading(), $this );
 
 		echo '<p>' . esc_html( $this->greeting() ) . '</p>';
-		echo '<p>' . esc_html( $this->message() ) . '</p>';
+		echo wp_kses_post( wpautop( esc_html( $this->message() ) ) );
 
 		$rows = $this->rows();
 
@@ -128,6 +154,12 @@ abstract class ShipmentStatusEmail extends WC_Email {
 		return null !== $this->shipment && $this->object instanceof WC_Order
 			? $this->details->rows( $this->object, $this->shipment )
 			: [];
+	}
+
+	private function message(): string {
+		$message = trim( wp_strip_all_tags( (string) $this->get_option( 'message' ) ) );
+
+		return (string) $this->format_string( '' !== $message ? $message : $this->default_message() );
 	}
 
 	private function greeting(): string {

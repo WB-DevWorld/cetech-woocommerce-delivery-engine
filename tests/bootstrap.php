@@ -361,6 +361,12 @@ if ( ! function_exists( 'wp_cache_delete' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wpautop' ) ) {
+	function wpautop( string $text ): string {
+		return '<p>' . implode( "</p>\n<p>", preg_split( '/\n\s*\n/', trim( $text ) ) ) . "</p>\n";
+	}
+}
+
 if ( ! class_exists( 'WC_Email' ) ) {
 	/**
 	 * Minimal WooCommerce email double: customer or non-customer routing.
@@ -372,8 +378,22 @@ if ( ! class_exists( 'WC_Email' ) ) {
 		public $object;
 		public $recipient;
 		public $placeholders = [];
+		public $form_fields = [];
 
 		public function __construct( public $customer_email = true ) {
+			$this->init_form_fields();
+		}
+
+		public function init_form_fields() {
+			$this->form_fields = array_fill_keys( [ 'enabled', 'subject', 'heading', 'additional_content', 'email_type' ], [] );
+		}
+
+		public function get_option( $key, $empty_value = null ) {
+			return $GLOBALS['cetech_de_test_options'][ 'woocommerce_' . $this->id . '_settings' ][ $key ] ?? $this->form_fields[ $key ]['default'] ?? $empty_value ?? '';
+		}
+
+		public function format_string( $string ) {
+			return strtr( $string, $this->placeholders );
 		}
 
 		public function is_customer_email(): bool {

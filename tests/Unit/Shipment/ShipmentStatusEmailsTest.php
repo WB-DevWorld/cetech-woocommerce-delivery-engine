@@ -177,6 +177,37 @@ final class ShipmentStatusEmailsTest extends TestCase {
 		self::assertContains( [ 'key' => 'Collect from', 'value' => 'Main showroom' ], $this->content->rows( $order, $shipment ) );
 	}
 
+	public function test_the_store_can_reword_the_main_message(): void {
+		$GLOBALS['cetech_de_test_options']['woocommerce_cetech_de_shipment_dispatched_settings'] = [ 'message' => "Order {order_number} is moving.\n\nCall <b>us</b> & ask." ];
+		$emails   = ( new ShipmentStatusEmails( new FeatureFlags(), new Requirements(), $this->content ) )->add_emails( [] );
+		$email    = $emails['CETECH_DE_DispatchedEmail'];
+		$shipment = $this->shipment( 5501, ShipmentStatus::Dispatched );
+
+		self::assertSame( [ 'enabled', 'subject', 'heading', 'message', 'additional_content', 'email_type' ], array_keys( $email->form_fields ) );
+
+		$email->trigger( $shipment->id, 'dispatched' );
+		$html = $GLOBALS['cetech_de_test_sent_emails'][0]['message'];
+
+		self::assertStringContainsString( '<p>Order 5501 is moving.</p>', $html );
+		self::assertStringContainsString( '<p>Call us &amp; ask.</p>', $html );
+		self::assertStringNotContainsString( 'have been dispatched', $html );
+		self::assertStringContainsString( 'Widget × 2', $html );
+	}
+
+	public function test_ready_for_collection_shows_the_last_day(): void {
+		$GLOBALS['cetech_de_test_options']['date_format'] = 'Y-m-d';
+		$order    = $this->order( 5302 );
+		$shipment = $this->repository->create(
+			Shipment::create( 5302, 'in_store|store_pickup|p3', status: ShipmentStatus::Processing, fulfilment_choice: 'store_pickup', shipment_number: '5302-P1' )
+		);
+		self::assertNull( array_column( $this->content->rows( $order, $shipment ), 'value', 'key' )['We’ll keep them until'] ?? null );
+
+		$ready = $this->status->change( $shipment->id, ShipmentStatus::ReadyForCollection, ShipmentStatusChangeRequest::staff_normal( '', 9 ) )->shipment;
+
+		self::assertNotNull( $ready );
+		self::assertSame( gmdate( 'Y-m-d', time() + 7 * 86400 ), array_column( $this->content->rows( $order, $ready ), 'value', 'key' )['We’ll keep them until'] ?? null );
+	}
+
 	public function test_plain_text_and_preview_without_a_shipment_work(): void {
 		$emails           = ( new ShipmentStatusEmails( new FeatureFlags(), new Requirements(), $this->content ) )->add_emails( [] );
 		$preview          = $emails['CETECH_DE_DispatchedEmail'];

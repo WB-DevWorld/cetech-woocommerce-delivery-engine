@@ -38,7 +38,9 @@ interface ShipmentRepositoryInterface {
 	public function findByIds( array $ids ): array;
 
 	/**
-	 * @param array{status?: string, order_id?: int, search?: string} $criteria Status must be a machine code.
+	 * @param array{status?: string, order_id?: int, search?: string, in_status_since_before?: string} $criteria
+	 *        Status must be a machine code. in_status_since_before (UTC, needs status) keeps the shipments
+	 *        that were not moved to that status at or after that time.
 	 */
 	public function list( array $criteria = [], int $page = 1, int $per_page = 20 ): ShipmentListResult;
 

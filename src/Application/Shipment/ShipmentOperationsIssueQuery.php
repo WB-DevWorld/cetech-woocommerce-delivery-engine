@@ -13,13 +13,16 @@ use WC_Order;
 /**
  * Bounded operational shipment issues for Needs Attention.
  *
- * Delayed, failed-attempt and returned shipments are listed from the status index. Cancel/refund review uses
+ * Delayed, failed-attempt and returned shipments, and pickups kept longer than CollectionHold allows,
+ * are listed from the status index. Cancel/refund review uses
  * the compact operations-issue option. No all-order or all-shipment scans.
  * COR-033: list() returns one bounded page; total() is the real number of open
- * issues (index entries on live, non-cancelled shipments plus delayed, failed and returned shipments,
+ * issues (index entries on live, non-cancelled shipments plus the shipments listed by status,
  * counted once), so the badge and the page disclose how much a page omits.
  */
 final class ShipmentOperationsIssueQuery {
+
+	public const CODE_COLLECTION_OVERDUE = 'collection_overdue';
 
 	public function __construct(
 		private readonly FeatureFlags $flags,
@@ -54,10 +57,10 @@ final class ShipmentOperationsIssueQuery {
 			$by_id[ $shipment_id ] = $this->item( $open['shipment'], $open['codes'] );
 		}
 
-		foreach ( ShipmentStatusTransitionPolicy::attention_statuses() as $status ) {
-			foreach ( $this->shipments->list( [ 'status' => $status->value ], 1, $limit )->items as $shipment ) {
+		foreach ( $this->status_criteria() as $code => $criteria ) {
+			foreach ( $this->shipments->list( $criteria, 1, $limit )->items as $shipment ) {
 				$existing = $by_id[ $shipment->id ]['codes'] ?? [];
-				$codes    = array_values( array_unique( array_merge( $existing, [ $status->value ] ) ) );
+				$codes    = array_values( array_unique( array_merge( $existing, [ $code ] ) ) );
 				$by_id[ $shipment->id ] = $this->item( $shipment, $codes );
 			}
 		}
@@ -77,12 +80,12 @@ final class ShipmentOperationsIssueQuery {
 		$listed  = 0;
 		$overlap = 0;
 
-		foreach ( ShipmentStatusTransitionPolicy::attention_statuses() as $status ) {
-			$listed += $this->shipments->list( [ 'status' => $status->value ], 1, 1 )->total;
+		foreach ( $this->status_criteria() as $criteria ) {
+			$listed += $this->shipments->list( $criteria, 1, 1 )->total;
 		}
 
 		foreach ( $indexed as $open ) {
-			if ( in_array( $open['shipment']->status, ShipmentStatusTransitionPolicy::attention_statuses(), true ) ) {
+			if ( $this->is_listed_by_status( $open['shipment'] ) ) {
 				++$overlap;
 			}
 		}
@@ -106,6 +109,41 @@ final class ShipmentOperationsIssueQuery {
 			'total'     => $total,
 			'truncated' => $total > $shown,
 		];
+	}
+
+	/**
+	 * @return array<string, array{status: string, in_status_since_before?: string}> Keyed by issue code.
+	 */
+	private function status_criteria(): array {
+		$criteria = [];
+
+		foreach ( ShipmentStatusTransitionPolicy::attention_statuses() as $status ) {
+			$criteria[ $status->value ] = [ 'status' => $status->value ];
+		}
+
+		$criteria[ self::CODE_COLLECTION_OVERDUE ] = [
+			'status'                 => ShipmentStatus::ReadyForCollection->value,
+			'in_status_since_before' => CollectionHold::overdue_before(),
+		];
+
+		return $criteria;
+	}
+
+	private function is_listed_by_status( Shipment $shipment ): bool {
+		foreach ( $this->status_criteria() as $criteria ) {
+			if ( $criteria['status'] !== $shipment->status->value ) {
+				continue;
+			}
+
+			// The order's few records are read, because the list has no lookup by shipment id.
+			foreach ( $this->shipments->list( $criteria + [ 'order_id' => $shipment->order_id ], 1, 100 )->items as $listed ) {
+				if ( $listed->id === $shipment->id ) {
+					return true;
+				}
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -203,6 +241,8 @@ final class ShipmentOperationsIssueQuery {
 			'delayed' => __( 'This shipment is delayed or has an operational issue.', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentStatus::FailedAttempt->value => __( 'A delivery attempt failed. Arrange another attempt or bring the goods back to the store.', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentStatus::ReturnedToStore->value => __( 'The goods came back to the store. Send them again or cancel the shipment.', 'cetech-woocommerce-delivery-engine' ),
+			/* translators: %d: number of days */
+			self::CODE_COLLECTION_OVERDUE => sprintf( __( 'The customer has not collected this order within %d days. Call them. Nothing is cancelled automatically.', 'cetech-woocommerce-delivery-engine' ), CollectionHold::DAYS ),
 			ShipmentOperationsIssueStore::CODE_ORDER_CANCELLED_AFTER_PROGRESS => __( 'The WooCommerce order is cancelled, but this shipment has already progressed.', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentOperationsIssueStore::CODE_REFUND_REQUIRES_REVIEW => __( 'A refund needs a physical fulfilment review for this shipment.', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentOperationsIssueStore::CODE_STATUS_SYNC_FAILED => __( 'Automatic shipment status sync from the WooCommerce order failed.', 'cetech-woocommerce-delivery-engine' ),

@@ -70,6 +70,7 @@ Shipment-related rows can include:
 
 - Cash on Delivery order awaiting shipment creation
 - delayed shipment
+- pickup that the customer has not collected in 7 days
 - order cancelled after the shipment already progressed
 - refund that needs a physical fulfilment review
 
@@ -112,6 +113,10 @@ Typical happy path:
 
 Pickup path: **Awaiting fulfilment → Processing → Ready for collection → Collected**. Choose Ready for collection only when the goods are really set aside, not when the order is paid.
 
+The store keeps a pickup for 7 days, counted from the last time it was marked Ready for collection. The shipment page shows the last day, and so does the customer's email. The day after, the pickup appears in **Needs Attention**: call the customer. Nothing is cancelled automatically. If the customer asks for more time, write it in a private note on the WooCommerce order. The row stays in Needs Attention until the pickup is collected or cancelled.
+
+At collection, check the order number and the name on the order. Ask for an ID card only for expensive items. If someone else collects, the customer must have given you that person's name first.
+
 **Delayed** can appear when the shipment is late; recover it to a progressed status when movement resumes.
 
 Use only the supported status actions on the shipment screen. Do not invent a status.
@@ -128,7 +133,7 @@ If an Administrator turns on **Email customers about shipment status** in Settin
 
 Record a status only when it has really happened: the email goes out straight away and cannot be taken back. The internal reason is never in the email. The public note is shown in the Delayed and Delivery attempt failed emails, so check it before you save the status.
 
-An Administrator can change the wording or switch off a single email under **WooCommerce → Settings → Emails**.
+An Administrator can change the subject, heading and main message, or switch off a single email under **WooCommerce → Settings → Emails**.
 
 ---
 
