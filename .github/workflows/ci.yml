@@ -386,6 +386,7 @@ jobs:
           DeliveryPromotion\PromotionBudgetInstallationRealDatabaseTest 12
           DeliveryPromotion\PromotionBudgetAllocationRealDatabaseTest 10
           ServicePromise\PromiseRulesGatewayRealDatabaseTest 3
+          Events\EventOutboxRealDatabaseTest 9
           PROOFS
 
   php85-wordpress:
