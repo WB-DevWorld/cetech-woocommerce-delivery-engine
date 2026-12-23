@@ -399,6 +399,54 @@ describe('Product delivery fulfilment switcher', () => {
 		expect(api.productQuantity(root)).toBe(4);
 	});
 
+	it('keeps one switch in front of the location fields, with its focus and choice, across refreshes', () => {
+		document.body.innerHTML = `
+			<form class="cart">
+				<fieldset data-cetech-de-selector="1" data-cetech-de-has-delivery="1" data-cetech-de-has-pickup="0">
+					<div data-cetech-de-location-panel="1"></div>
+					<div data-cetech-de-options></div>
+				</fieldset>
+			</form>
+		`;
+		const api = loadSelector();
+		const options = document.querySelector('[data-cetech-de-options]');
+		const html = api.renderOptionsHtml([], '', { i18n: {} }, '', 'delivery', { has_delivery: true, has_pickup: false });
+		options.innerHTML = html;
+		api.bindAll(document);
+		document.querySelector('[data-cetech-de-choice-switch][value="delivery"]').focus();
+		options.innerHTML = html;
+		document.querySelector('[data-cetech-de-selector]').removeAttribute('data-cetech-de-switch-bound');
+		api.bindAll(document);
+
+		const switches = document.querySelectorAll('[data-cetech-de-choice-switch]');
+		const panel = document.querySelector('[data-cetech-de-location-panel]');
+		expect(switches.length).toBe(2);
+		expect(switches[0].compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		expect(switches[0].checked).toBe(true);
+		expect(document.activeElement).toBe(switches[0]);
+		expect(document.querySelectorAll('[data-cetech-de-choice-note]').length).toBe(1);
+		expect(options.querySelector('[data-cetech-de-choice-note]')).toBeNull();
+	});
+
+	it('does not close the chooser while the customer is typing their town', () => {
+		document.body.innerHTML = `
+			<fieldset data-cetech-de-selector="1">
+				<div data-cetech-de-location-panel="1"><input type="search" name="cetech_de_matching_city" /></div>
+				<div data-cetech-de-options><input type="radio" name="cetech_de_delivery_option_key" value="in_store:delivery:1" checked /></div>
+			</fieldset>
+		`;
+		const api = loadSelector();
+		const root = document.querySelector('[data-cetech-de-selector]');
+		const town = document.querySelector('[name="cetech_de_matching_city"]');
+		town.focus();
+		api.syncSelectionLine(root);
+		expect(root.hasAttribute('data-cetech-de-collapsed')).toBe(false);
+
+		town.blur();
+		api.syncSelectionLine(root);
+		expect(root.getAttribute('data-cetech-de-collapsed')).toBe('1');
+	});
+
 	it('keeps Delivery/Pickup switch from capabilities before priced delivery cards exist', () => {
 		document.body.innerHTML = `
 			<form class="cart">
