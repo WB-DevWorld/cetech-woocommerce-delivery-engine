@@ -2,6 +2,8 @@
 
 Switch: `enable_pickup_schedule` (off by default; also needs `enable_order_delivery_snapshot_persistence`, because an order's Pickup Locations are read from its saved delivery details). Database version 14.
 
+**Activate Delivery Engine** turns it on together with checkout. On a shop that is already active, use the checkbox in Settings. Switching it off there is kept when the setup guide is finished again.
+
 ## What staff set
 
 On each Pickup Location, all optional: weekly opening hours, closed periods, preparation time in open days, orders per day, how far ahead a day may be, and a time zone.
@@ -21,7 +23,12 @@ A daily limit needs a preparation time, so that every order counts on one known 
 
 - The engine plans the first open day with room. The cart, both checkouts, the order page and emails say "Planned for Tue 22 Dec, 09:00–17:00". It is never worded as ready; only staff can say that.
 - A closed or fully booked location stays in the list with its reason and cannot be chosen.
+- When every option of a product is a closed or fully booked location, the shop says so when the customer tries to add it.
 - A product page that a page cache may store says nothing about closed or full. Adding to the cart, the cart and the checkout always check.
+
+## Which shipping zone a pickup order uses
+
+A pickup order has no delivery address, and WooCommerce matches a blank address only to "Locations not covered by your other zones". When the Delivery method is not there, the plugin uses the shop's own address to find the zone. A shop where the method is there works as before.
 
 ## Two customers and the last place
 

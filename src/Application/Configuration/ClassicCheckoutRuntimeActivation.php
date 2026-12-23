@@ -29,6 +29,16 @@ final class ClassicCheckoutRuntimeActivation {
 		'enable_variable_product_ecr_runtime',
 	];
 
+	/**
+	 * Finished features that go live together with the chain. They are not part of it: the runtime
+	 * stays active when staff switch one of them off, and activating again leaves that choice alone.
+	 *
+	 * @var list<string>
+	 */
+	public const FEATURES = [
+		'enable_pickup_schedule',
+	];
+
 	public function __construct(
 		private readonly FeatureFlags $feature_flags,
 		private readonly SiteWideDefaultsSettings $settings
@@ -54,7 +64,7 @@ final class ClassicCheckoutRuntimeActivation {
 			return false;
 		}
 
-		foreach ( self::CHAIN as $flag ) {
+		foreach ( $this->is_active() ? self::CHAIN : [ ...self::CHAIN, ...self::FEATURES ] as $flag ) {
 			$this->feature_flags->set( $flag, true );
 		}
 

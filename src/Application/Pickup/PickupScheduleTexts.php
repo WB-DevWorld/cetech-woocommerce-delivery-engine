@@ -87,6 +87,14 @@ final class PickupScheduleTexts {
 		return sprintf( __( 'Planned for %s', 'cetech-woocommerce-delivery-engine' ), self::day( $day ) );
 	}
 
+	/** True for a text made by planned(), which must not be labelled as "ready". */
+	public static function is_planned( string $text ): bool {
+		/* translators: %s: a day and opening hours, such as "Tue 2 Dec, 09:00–17:00". */
+		[ $before, $after ] = explode( '%s', __( 'Planned for %s', 'cetech-woocommerce-delivery-engine' ), 2 ) + [ '', '' ];
+
+		return '' !== $before . $after && str_starts_with( $text, $before ) && str_ends_with( $text, $after );
+	}
+
 	public static function day( PickupCollectionDay $day ): string {
 		$zone  = new \DateTimeZone( $day->timezone );
 		$noon  = new \DateTimeImmutable( $day->date . ' 12:00', $zone );

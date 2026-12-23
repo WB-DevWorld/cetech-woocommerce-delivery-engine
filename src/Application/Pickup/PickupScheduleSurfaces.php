@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Pickup;
 
+use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 
 /**
@@ -51,6 +52,22 @@ final class PickupScheduleSurfaces {
 		}
 
 		return ( self::$texts )()->unavailable_reason( (int) ( $location['id'] ?? 0 ), self::name( (string) ( $location['location_name'] ?? '' ) ) );
+	}
+
+	/**
+	 * When a product has no option left: the reason of a closed or fully booked location, or null.
+	 *
+	 * @param list<ProductDeliveryOption> $options
+	 */
+	public static function reason_among( array $options ): ?string {
+		foreach ( $options as $option ) {
+			if ( ! $option->is_available && null !== $option->pickup_location_id
+				&& self::unavailable_reason( [ 'id' => $option->pickup_location_id, 'location_name' => $option->pickup_location_label ] ) === $option->unavailable_reason ) {
+				return $option->unavailable_reason;
+			}
+		}
+
+		return null;
 	}
 
 	/** @param array<string, mixed> $cart_item */

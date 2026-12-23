@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Presentation\Shared;
 
 use CetechDeliveryEngine\Application\Pickup\PickupLocationAddressFormatter;
+use CetechDeliveryEngine\Application\Pickup\PickupScheduleTexts;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 
@@ -52,6 +53,11 @@ final class DeliveryPresentationLabels {
 
 	public static function estimated_delivery(): string {
 		return __( 'Estimated delivery', 'cetech-woocommerce-delivery-engine' );
+	}
+
+	/** For a planned collection day, which says nothing about the order being ready. */
+	public static function collection(): string {
+		return __( 'Collection', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function ready_for_pickup(): string {
@@ -106,9 +112,9 @@ final class DeliveryPresentationLabels {
 		return self::delivery_method();
 	}
 
-	public static function estimate_label_for_choice( ?string $fulfilment_choice ): string {
+	public static function estimate_label_for_choice( ?string $fulfilment_choice, string $estimate = '' ): string {
 		if ( self::is_store_pickup( $fulfilment_choice ) ) {
-			return self::ready_for_pickup();
+			return PickupScheduleTexts::is_planned( $estimate ) ? self::collection() : self::ready_for_pickup();
 		}
 
 		return self::estimated_delivery();
@@ -156,7 +162,7 @@ final class DeliveryPresentationLabels {
 
 		if ( '' !== $estimate ) {
 			$rows[] = [
-				'key'   => self::estimate_label_for_choice( $fulfilment_choice ),
+				'key'   => self::estimate_label_for_choice( $fulfilment_choice, $estimate ),
 				'value' => self::strip_estimated_prefix( $estimate ),
 			];
 		}
@@ -211,7 +217,7 @@ final class DeliveryPresentationLabels {
 			return $estimate;
 		}
 
-		return self::estimate_label_for_choice( $fulfilment_choice ) . ': ' . $estimate;
+		return self::estimate_label_for_choice( $fulfilment_choice, $estimate ) . ': ' . $estimate;
 	}
 
 	/**

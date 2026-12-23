@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Frontend;
 
+use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlResponse;
 
@@ -464,7 +465,7 @@ final class ProductDeliverySelectorRenderer {
 
 		if ( [] === $available ) {
 			echo '<p class="cetech-de-delivery-selector__notice">';
-			echo esc_html__( 'Delivery is currently unavailable for this product.', 'cetech-woocommerce-delivery-engine' );
+			echo esc_html( PickupScheduleSurfaces::reason_among( $options ) ?? __( 'Delivery is currently unavailable for this product.', 'cetech-woocommerce-delivery-engine' ) );
 			echo '</p>';
 
 			return;
@@ -890,7 +891,7 @@ final class ProductDeliverySelectorRenderer {
 		}
 
 		if ( null !== $option->estimate_text && '' !== trim( $option->estimate_text ) ) {
-			echo '<p class="cetech-de-pickup-details__row"><span class="cetech-de-pickup-details__label">' . esc_html( DeliveryPresentationLabels::ready_for_pickup() ) . '</span> ';
+			echo '<p class="cetech-de-pickup-details__row"><span class="cetech-de-pickup-details__label">' . esc_html( DeliveryPresentationLabels::estimate_label_for_choice( $option->fulfilment_choice, $option->estimate_text ) ) . '</span> ';
 			echo '<span class="cetech-de-pickup-details__value">' . esc_html( DeliveryPresentationLabels::strip_estimated_prefix( $option->estimate_text ) ) . '</span></p>';
 		}
 
