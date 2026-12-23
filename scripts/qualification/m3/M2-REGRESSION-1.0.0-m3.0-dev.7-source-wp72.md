@@ -1,0 +1,103 @@
+# M2 acceptance ledger regression on the `1.0.0-m3.0-dev.7` source (throwaway shop, WordPress 7.2)
+
+| Field | Value |
+|---|---|
+| Source under test | `3df7bba` (batch head, version string `1.0.0-m3.0-dev.7`, schema 14), staged with `scripts/ci-stage-production-tree.sh`. **Not a CI release package**: no dev.7 package existed yet |
+| Comparison build | `1.0.0-m2.8` from `fix/m2-2026-10` (schema 6), on the same WordPress and WooCommerce |
+| Site | A throwaway shop in a cloud container with test data only. Not staging, not the live shop |
+| Date | 2026-12-23, UTC |
+| Tester | Claude Code, headless Chromium (Playwright). Scripted, no person |
+| Ledger | `scripts/qualification/m2/acceptance-cases.md` (C1–C14, S1–S12) |
+| Result in one line | **Eight faults, all sent to the batch thread.** 1 clear FAIL from new code (C11: a product with unusable delivery settings can no longer be bought), 1 FAIL on products with options (C5), C3 fails only when it holds that C11 product. All other rows that ran pass. The upgrade from M2.8 and the way back pass. The fixes are **not retested yet** |
+
+## Stack
+
+| Item | Version or setting |
+|---|---|
+| WordPress / WooCommerce | 7.2 / 11.4.1, HPOS on |
+| Themes | Storefront 4.6.2; Ipsum (the WordPress 7.2 default) |
+| Page cache | WP Super Cache 3.1.1, serving real cached pages to guests |
+| PHP / database | 8.3.6 (FPM, nginx) / MariaDB 11.8 |
+| Currency | GHS |
+| Locations | Ghana GeoNames pack installed |
+| Delivery setup | Greater Accra: Standard ₵30, Express ₵45. Ashanti: Standard ₵50. Two pickup locations. The shop zone "Ghana" holds the Delivery method and a flat rate of ₵12 |
+
+**How this differs from staging:** no WoodMart, WP Rocket, Redis, WOOCS, B2BKing or Paystack. PHP 8.3 only. These stay untested.
+
+## Customer cases
+
+Guest shopper unless stated. "Both" means classic and block checkout.
+
+| Case | Result | Evidence |
+|---|---|---|
+| C1 | **PASS (cash on delivery), both**; Paystack NOT RUN | ₵80 + ₵30 = ₵110. A paid order was simulated with `payment_complete`; the shipment was created automatically |
+| C2 | **PASS, both** | ₵0 delivery; location, address and instructions on the order; no Cash on Delivery queue row |
+| C3 | **PASS for delivery + pickup**; **FAIL** when a product as in C11 is added | One delivery and one pickup package. With the C11 product the whole order is refused (fault 2) |
+| C4 | **PASS** | Tamale: "Delivery is not available to this location."; adding is refused |
+| C5 | **FAIL** | With both choices, the Delivery choice is lost after each country or region change (fault 3). A bare `?add-to-cart=` link asks for the options and no longer gives an error page (#272) |
+| C6 | **PASS at 375 px, not on WoodMart** | Block checkout and classic checkout delivery orders placed; no sideways scrolling on the classic cart and checkout, Storefront and Ipsum |
+| C7 | **PASS** | Same total whichever product is added first; quantity 2 keeps one ₵30 charge |
+| C8 | **PASS** | Nothing preselected; adding without a choice is refused; pickup-only and delivery-only explain themselves |
+| C9 | **PASS** | One line with one Change on product page, cart and checkout |
+| C10 | **PASS (classic)** | Deactivated location asks for a new choice; nothing is substituted |
+| C11 | **FAIL, regression** | M2.8 sells the product with the ₵12 flat rate (order placed). `3df7bba` offers no shipping method (fault 2) |
+| C12 | **PASS, both carts** | Accra ₵30, then pickup ₵0, then Kumasi ₵50; line, package and total agree after each save. On the block cart this needs codes, not names (fault 8) |
+| C13 | **PASS (classic)** | Replaced location asks for a new choice and lists the new one without substituting it; a readiness text edit refreshes without asking. The replacement was made in the database |
+| C14 | **PASS** | Owner sees shipment, carrier, tracking and revised estimate; another customer is refused; a guest needs the right key. HTML and plain emails carry the delivery or pickup wording |
+
+Also: products with a supplier, origin and logistics profile order normally on both checkouts (#266). Pickup works when the Delivery method is only in the shop's own zone (#269); M2.8 refuses that case.
+
+## Staff cases
+
+| Case | Result | Evidence |
+|---|---|---|
+| S1 | **PASS**, rate tester NOT RUN | Option, area, charge and pickup location created; charge and pickup location edited |
+| S2 | **PASS** | Blank form refused, stored settings unchanged; valid form saved |
+| S3 | **PASS** | Paid order gets a shipment; Cash on Delivery goes to the queue and is created from there |
+| S4 | **PASS** | Processing, tracking and new estimate in one step; the original estimate is kept |
+| S5 | **PASS** | Charge changed from ₵30 to ₵35; the placed order kept ₵30 |
+| S6 | **PASS** | Badge 7 = 6 Cash on Delivery orders + 1 product |
+| S7 | **PASS** | See Upgrade below |
+| S8 | **PASS** | A shop manager without the grants is refused. The "Roll back eligible items" button is still shown (same on M2) |
+| S9 | **PASS** | Re-import of an export: 11 of 11 unchanged. A bad row is skipped with its line and reason. One real apply completed |
+| S10 | **PASS for an invalid product**; inactive settings NOT RUN | Listed in Needs Attention |
+| S11 | NOT RUN | Automated tests only, as on M2 |
+| S12 | **PASS** | A damaged order snapshot is listed under Needs review, with no raw data shown |
+
+## Upgrade and way back (S7)
+
+- M2.8 to `3df7bba` moved the schema from 6 to 14. Every existing plugin table kept the same row count and checksum; only new tables were added. A pickup order was placed afterwards.
+- Restoring the database backup and the M2.8 folder brought every table back identical.
+- Sample data only. A copy of real shop data was not tried.
+
+## Page cache
+
+| Check | Result |
+|---|---|
+| A shopper's location or fee in a page another shopper gets | **PASS**, never seen. Pages built for a shopper with a saved location are not stored |
+| Promised dates (`enable_promised_dates` on) in a stored product page | **PASS**, no date is stored; the shopper's own request brings it |
+| A stored page older than the WordPress nonce life | **FAIL** (fault 7). Simulated by putting expired nonces in the stored files |
+| A shopper with a saved location who gets a stored page | The location is blank and must be entered again. Not wrong, but a nuisance |
+
+## Faults
+
+| # | Fault | Cause or place | State on 2026-12-23 |
+|---|---|---|---|
+| 1 | About the 14th shopper behind one internet address gets no Region field, and is told "Delivery is not available to this location" | Limit of 40 location requests per address, renewed on each request (`StorefrontGeographyEndpoint::allow_request()`) | Fix written by the batch thread, not merged |
+| 2 | A product with unusable delivery settings loses the shop's own flat rate and dead-ends at checkout. **Regression from M2.8** | `EmergencyCheckoutHooks::package_rates()` with `EmergencyOwnershipClassifier` | Batch thread: will refuse it at add to cart. The flat rate does not return, which is a difference from M2.8 that Frank must know about |
+| 3 | A product with options and both choices loses the Delivery choice after each country or region change | `variable-delivery-selector.js` clears the options before reading the choice | Fix in #277 |
+| 4 | A city typed in full without clicking a suggestion makes "Use my checkout address" answer "different destination"; on the classic checkout the name, phone and email are cleared | `ApplyCustomerContextToEligibleLinesService` compares a location with a key to one without | With the mobile layouts thread |
+| 5 | The block cart and checkout say "was removed from your cart" when a delivery is only changed | Likely the new cart key; not confirmed | With the mobile layouts thread |
+| 6 | **The promised date is never saved on a delivery order.** The shopper sees "Delivery between Thu 24 Dec and Fri 25 Dec" and the order says "2-3 business days". Both checkouts | `PromiseOrderFreezeSnapshot::group_id()` refuses the `\|` that real delivery group ids contain; the error is swallowed. Unit tests use ids such as `g-1`. Allowing `\|` on the test shop fixed a classic order | Batch thread. Matters only with `enable_promised_dates` on |
+| 7 | A stored product page older than 12 to 24 hours cannot offer delivery: "Delivery options are temporarily unavailable." | Expired nonces in the stored page; the endpoints answer 400 | Batch thread. Until fixed, keep the page cache life at 10 hours or less |
+| 8 | The block cart editor has plain text boxes for Country and Region. "Ghana" and "Ashanti" give a line with no price; only "GH" and "AH" work. Same field in the M2 code | `blocks-checkout.js:356` | Sent to the batch thread. Classic cart is not affected |
+
+Minor: clicking Add to cart in the moment while delivery options are still loading is refused with "Please select a delivery option for this product." Nothing wrong is ordered.
+
+No PHP errors came from the plugin, apart from one "translation loaded too early" notice for the `woocommerce` domain at activation, which M2.8 gives too. `doctor` reported no errors.
+
+## Still to do
+
+1. Retest all eight faults, and place one order of each kind, on the final dev.7 source.
+2. Paystack, WoodMart, WP Rocket, Redis, WOOCS and B2BKing: only staging can show these.
+3. S1 rate tester, S10 inactive settings, S11 in the browser.
