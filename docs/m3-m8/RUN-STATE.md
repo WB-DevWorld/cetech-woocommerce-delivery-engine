@@ -40,14 +40,14 @@ Source identity `1.0.0-m3.0-dev.5`, schema target 14. `master` is at 12; the bat
 - Restoring the database backup and the `dev.2` folder together brought back every row, and a new checkout worked.
 - `dev.2` alone over version 14 opened its screens and took an order. Once a shipment held a new status, its shipment list failed.
 - `dev.5` was tried the same way and kept every row too.
-- Block checkout on `dev.5`, with a guest who chose only a country on the product page: a pickup order completed. A delivery order was refused with "needs a complete delivery address" although the checkout address was filled in. The cause is not established yet.
+- Block checkout on `dev.5`: a pickup order completed. On a desktop screen a delivery order could not: WooCommerce prints the order summary twice and hides one copy, and the delivery address step went into the hidden one. The M2 line has the same code. With the fix below, a delivery order completed after the address was added.
 - Not covered: a copy of staging's data and its other plugins.
 
 ## What stands between the batch and `master`
 
 Frank chose the batch, not the M2 line, for the January 2027 go-live (2026-12-23). Installing on staging, merging into `master` and going live each still need Frank's approval.
 
-1. **Staging install.** The `1.0.0-m3.0-dev.5` package is built. Frank approved a backup and this install on 2026-12-23; it has not been reported done yet. Staging was last read on 2026-12-22, at `1.0.0-m3.0-dev.2` and schema 12. Read both again first. From schema 12 the install runs two migrations, to 14.
+1. **Staging install.** The `1.0.0-m3.0-dev.5` package is built but will not go to staging: it has the block checkout fault described below, and pickup orders can be refused depending on the shipping zones. `1.0.0-m3.0-dev.6` replaces it once both fixes are merged. Installing it needs Frank's go-ahead for that version and a fresh backup. Staging was last read on 2026-12-22, at `1.0.0-m3.0-dev.2` and schema 12. Read both again first. From schema 12 the install runs two migrations, to 14.
 2. **Staff acceptance.** The M2 regression run on this line (`scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.2.md`) was mostly blocked by staging settings and has not been repeated.
 3. **Approval.** The `master` ruleset requires all eight checks on an up-to-date branch and one approving review. Frank approves this merge.
 
@@ -65,10 +65,12 @@ The batch is at schema 14: 13 is delivery events and webhooks (#242), 14 is pick
 - The M2 regression rows that were blocked in November.
 - A fresh Cash on Delivery order (#253).
 - An order for a product whose delivery settings name a supplier, an origin or a logistics profile (#266).
+- On the block checkout, a delivery order on a desktop screen and on a phone, with the address added from checkout.
 - WP Rocket with promised dates and shortcodes switched on: a cached product page must not show one shopper's date or destination to another.
 - WordPress's export and erase tools for a shopper with a saved destination (#252).
 - All six status emails, sent by the real WooCommerce and read in a mail app (#263). Then open one under WooCommerce, Settings, Emails, change its Main message and send it again (#265).
 - One pickup order from checkout to Collected with `enable_pickup_collection` on, and the pickup card on the customer's order page on a phone (#260). The shipment page and the ready-for-collection email show the last day the store keeps the goods (#265).
+- Before any pickup test: add our Delivery method to WooCommerce's zone "Locations not covered by your other zones", as well as the shop's own zone. Without it, pickup orders were refused with "No shipping method has been selected" on a throwaway shop. A fix is coming in its own pull request.
 - Pickup hours and capacity (#258), with `enable_pickup_schedule` and `enable_order_delivery_snapshot_persistence` on. The Activate Delivery Engine button does not turn on the first one. No real shop checkout has been tried yet:
   - a location with no hours or capacity behaves as before;
   - a closed day and a full day move the order to the next open day;
@@ -84,7 +86,8 @@ The batch is at schema 14: 13 is delivery events and webhooks (#242), 14 is pick
 
 ## Smaller open points
 
-- `EmergencyControlProjection::for_diagnostic_log()` has no caller, so checkout refusals are not logged. The fix touches checkout, so it goes to Frank as its own pull request.
+- Checkout refusals are written to the WooCommerce log under the reference the shopper sees. When the block checkout is refused while the cart is being checked, before the order is submitted, nothing is logged.
+- Block checkout: the delivery address step goes into the order summary the shopper can see, and "Use my checkout address" says why when it changes nothing.
 - A product page printed the shopper's saved location and fee into HTML that a page cache may store, so another shopper could be served it (#223). The same went for the notice shown while checkout is paused. Such a page is now kept out of the cache; every other product page stays cacheable. This was seen and fixed on the throwaway shop, without a page-cache plugin. WP Rocket still has to be checked on staging.
 - `NATIVE-W2P04-PROMISE-DEADLINE-EQUALITY-BEFORE-QUOTE-TTL-DENIED` failed on `abcc4f9c` at 23:59 UTC. Orders under that policy are accepted until midnight at the latest, on purpose, and the test expected its two-minute deadline to run into the next day. The test now waits for the new day.
 

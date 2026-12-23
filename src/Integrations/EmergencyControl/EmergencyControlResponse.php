@@ -7,6 +7,7 @@ namespace CetechDeliveryEngine\Integrations\EmergencyControl;
 use CetechDeliveryEngine\Application\EmergencyControl\EmergencyAdmissionResult;
 use CetechDeliveryEngine\Application\EmergencyControl\EmergencyControlProjection;
 use CetechDeliveryEngine\Domain\Contracts\RequestContext;
+use CetechDeliveryEngine\Support\Logger;
 
 /** Purpose-bound Woo refusal; never discloses control actors or storage errors. */
 final class EmergencyControlResponse {
@@ -27,16 +28,29 @@ final class EmergencyControlResponse {
 		$view = self::shopper_projection( $decision, $request );
 		return ( $view['message'] ?? self::message() ) . ' ' . sprintf( __( 'Reference: %s', 'cetech-woocommerce-delivery-engine' ), $view['correlation_id'] );
 	}
-	public static function reject_classic( ?EmergencyAdmissionResult $decision = null ): never { throw new \Exception( null === $decision ? self::message() : self::shopper_message( $decision ) ); }
+	/** Records a refused checkout under the reference the shopper sees. A log that cannot be written never changes the refusal. */
+	public static function log_refusal( EmergencyAdmissionResult $decision, RequestContext $request ): void {
+		try {
+			$facts = EmergencyControlProjection::for_diagnostic_log( $decision );
+			( new Logger() )->log( 'unavailable' === $facts['outcome'] ? 'error' : 'warning',
+				sprintf( 'Checkout refused (%s). Reference: %s', $facts['reason_code'], $request->correlation_id ),
+				$facts + [ 'correlation_id' => $request->correlation_id ] );
+		} catch ( \Throwable ) {}
+	}
+	private static function refusal_message( EmergencyAdmissionResult $decision ): string {
+		$request = RequestContext::create(); self::log_refusal( $decision, $request );
+		return self::shopper_message( $decision, $request );
+	}
+	public static function reject_classic( ?EmergencyAdmissionResult $decision = null ): never { throw new \Exception( null === $decision ? self::message() : self::refusal_message( $decision ) ); }
 	public static function reject_store_api( ?EmergencyAdmissionResult $decision = null ): never {
-		$message = null === $decision ? self::message() : self::shopper_message( $decision );
+		$message = null === $decision ? self::message() : self::refusal_message( $decision );
 		$class = '\\Automattic\\WooCommerce\\StoreApi\\Exceptions\\RouteException';
 		if ( class_exists( $class ) ) { throw new $class( 'cetech_de_checkout_control', $message, 409 ); }
 		throw new \RuntimeException( $message );
 	}
 	/** before_pay_action is outside Woo's try/catch: successful refusal terminates. */
 	public function refuse_order_pay( ?EmergencyAdmissionResult $decision = null ): never {
-		$message = null === $decision ? self::revalidation_message() : self::shopper_message( $decision ); $redirected = false;
+		$message = null === $decision ? self::revalidation_message() : self::refusal_message( $decision ); $redirected = false;
 		try {
 			if ( null !== $this->notice ) { ( $this->notice )( $message, 'error' ); }
 			elseif ( function_exists( 'wc_add_notice' ) ) { wc_add_notice( $message, 'error' ); }

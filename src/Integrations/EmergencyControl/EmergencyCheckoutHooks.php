@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Integrations\EmergencyControl;
 
+use CetechDeliveryEngine\Domain\Contracts\RequestContext;
 use CetechDeliveryEngine\Infrastructure\WooCommerce\Shipping\SelectedOfferShippingMethod;
 
 /** Always-live Woo boundaries, deliberately independent of storefront feature flags. */
@@ -60,7 +61,7 @@ final class EmergencyCheckoutHooks {
 		if ( ! $decision->allowed ) { EmergencyControlResponse::reject_classic( $decision ); }
 		return $data;
 	}
-	public function early_classic( array $data, \WP_Error $errors ): void { $decision = $this->runtime->cart_decision(); if ( ! $decision->allowed ) { $view = EmergencyControlResponse::shopper_projection( $decision ); $errors->add( 'cetech_de_checkout_control', $view['message'] . ' Reference: ' . $view['correlation_id'], $view ); } }
+	public function early_classic( array $data, \WP_Error $errors ): void { $decision = $this->runtime->cart_decision(); if ( ! $decision->allowed ) { $context = RequestContext::create(); EmergencyControlResponse::log_refusal( $decision, $context ); $view = EmergencyControlResponse::shopper_projection( $decision, $context ); $errors->add( 'cetech_de_checkout_control', $view['message'] . ' Reference: ' . $view['correlation_id'], $view ); } }
 	/** Woo validates cart errors before draft-order hooks; reads/editing must not throw. */
 	public function append_store_cart_errors( mixed $errors, mixed $cart ): void {
 		unset( $cart );
