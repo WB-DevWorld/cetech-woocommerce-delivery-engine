@@ -1,7 +1,7 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 12:15 Ghana time (UTC)
-**Last checked other teams:** 23 Dec 2026, 12:00
+**Last updated:** 23 Dec 2026, 12:31 Ghana time (UTC)
+**Last checked other teams:** 23 Dec 2026, 12:30
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. Not yet tested on staging, because staging has not been switched to the `staging` branch.
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
@@ -49,7 +49,7 @@ Script and result: `launch-evidence/` on this branch.
 | Team | What | State seen 23 Dec 11:02 |
 |---|---|---|
 | Matlao (ContentDomains) | Show the delivery choices; MoMo waiting page; a MoMo order is **not paid** until confirmed | **Built** in ContentDomains PR 263 (M-151), **merged** 11:07, and tested locally with Medusa (above). Plan payments (PR 261) merged 10:41 |
-| Commerce Bridge | Draft a Sales Order only once a MoMo payment is confirmed | **Merged**: Bridge 0.21.0 (PR 65) |
+| Commerce Bridge | Draft a Sales Order only once a MoMo payment is confirmed | **Merged**: Bridge 0.21.0 (PR 65). Since 12:10 (PR 68) the draft also carries the promised delivery day, from our same-day and next-day option names and the time of payment (staff guide section 4 rules). Checked against our option names: they match |
 | ERPNext | Production update to the candidate with PIM 0.28.0 and Bridge 0.21.0. Where MoMo money lands, since a sister company collects it | Candidate image and runbook **merged** (CETECH-ERPNext PRs 86–89). Launch stock script and rehearsed runbook merged (PR 90). Not deployed yet. The account set-up waits for the owner's accountant |
 | Medusa | Keep the old flat delivery option on until Matlao shows the new choices | PRs 32–38 merged, including manual MoMo. Staging still reports release "unknown", so it hasn't been switched to the `staging` branch yet |
 
@@ -70,6 +70,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 23 Dec 12:31: since 12:00, the Bridge merged PR 68, which sets the promised delivery day from our option names. I read its rules and they match ours, so no change is needed. The PIM merged PRs 76 and 77. No delivery or MoMo code changed, so no re-test was needed. Staging is still not switched over.
 - 23 Dec 12:15: no change. Staging still reports release "unknown", not switched over.
 - 23 Dec 12:11: since 11:33, Matlao merged its shop policies for 26 Dec (PR 254) and Promote changes (PR 268), and the Bridge merged order-change handling (PR 67). None of these touch the delivery or MoMo code, so no re-test was needed. The staff guide now follows Matlao's delivery policy (PR 41, merged). Staging still not switched over.
 - 23 Dec 11:45: corrected the 11:48 and 11:40 times written ahead of the clock; the test was at 11:37 and the other-team check at 11:33. Local test machines stopped. Staging still not switched over.
