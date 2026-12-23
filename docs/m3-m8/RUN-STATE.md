@@ -43,6 +43,8 @@ Source identity `1.0.0-m3.0-dev.5`, schema target 14. `master` is at 12; the bat
 
 ## What stands between the batch and `master`
 
+Frank chose the batch, not the M2 line, for the January 2027 go-live (2026-12-23). Installing on staging, merging into `master` and going live each still need Frank's approval.
+
 1. **Staging package.** `1.0.0-m3.0-dev.5` has to be built from the batch and installed on staging, with Frank's go-ahead and a fresh backup. Staging was last read on 2026-12-22, at `1.0.0-m3.0-dev.2` and schema 12. Read both again first. From schema 12 the install runs two migrations, to 14.
 2. **Staff acceptance.** The M2 regression run on this line (`scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.2.md`) was mostly blocked by staging settings and has not been repeated.
 3. **Approval.** The `master` ruleset requires all eight checks on an up-to-date branch and one approving review. Frank approves this merge.
@@ -81,6 +83,7 @@ The batch is at schema 14: 13 is delivery events and webhooks (#242), 14 is pick
 ## Smaller open points
 
 - `EmergencyControlProjection::for_diagnostic_log()` has no caller, so checkout refusals are not logged.
+- The CI case `NATIVE-W2P04-PROMISE-DEADLINE-EQUALITY-BEFORE-QUOTE-TTL-DENIED` failed once on `abcc4f9c` at 23:59 UTC and passed on a rerun after midnight. It sets a deadline two minutes ahead, so crossing midnight is the likely cause. That is not proven.
 
 Closed on 2026-12-21 with #248: the page-cache guard no longer trusts `wp_is_json_request()` (#221 N1); the selector pre-fill and the overwrite guard have tests (#223); shipment writes use the database clock (#213); the stored-data inventory lists the shopping destination and the request-limit keys. The test for a second rule version published over a live one (#219) came with #241.
 
