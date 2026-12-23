@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Tests\Unit\EmergencyControl;
 
+use CetechDeliveryEngine\Application\EmergencyControl\EmergencyAdmissionResult;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlResponse;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 final class EmergencyControlResponseTest extends TestCase {
@@ -44,4 +47,21 @@ final class EmergencyControlResponseTest extends TestCase {
 	}
 }
 
-final class EmergencyProofStop extends \RuntimeException {}
+final class EmergencyProofStop extends \RuntimeException {	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
+	public function test_a_refusal_is_logged_under_the_reference_the_shopper_sees_without_personal_data(): void {
+		eval( 'function wc_get_logger(): object { return new class() { public function log( string $level, string $message, array $context ): void { if ( $GLOBALS["cetech_de_log_fails"] ?? false ) { throw new \RuntimeException( "disk full" ); } $GLOBALS["cetech_de_log"][] = [ $level, $message, $context ]; } }; }' ); // phpcs:ignore Squiz.PHP.Eval -- test bootstrap only.
+		$stale = new EmergencyAdmissionResult( false, 'checkout_revalidation_required', 4 );
+		try { EmergencyControlResponse::reject_classic( $stale ); } catch ( \Exception $refusal ) {}
+		self::assertSame( 1, preg_match( '/Reference: (\S+)\z/', $refusal->getMessage(), $match ) );
+		self::assertCount( 1, $GLOBALS['cetech_de_log'] );
+		[ $level, $message, $context ] = $GLOBALS['cetech_de_log'][0];
+		self::assertSame( 'warning', $level );
+		self::assertSame( 'Checkout refused (checkout_revalidation_required). Reference: ' . $match[1], $message );
+		self::assertSame( [ 'source', 'operation', 'reason_code', 'outcome', 'control_revision', 'complete', 'correlation_id' ], array_keys( $context ) );
+
+		$GLOBALS['cetech_de_log_fails'] = true;
+		try { EmergencyControlResponse::reject_classic( $stale ); } catch ( \Exception $refusal ) {}
+		self::assertStringContainsString( 'Your delivery choices need to be checked again', $refusal->getMessage(), 'a failing log keeps the same refusal' );
+	}
+}

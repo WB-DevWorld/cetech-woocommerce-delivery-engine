@@ -115,15 +115,42 @@
 			escapeHtml(value || '') + '"' + (extra || '') + ' /></label>';
 	}
 
+	function isDisplayed(el) {
+		for (var node = el; node && node.nodeType === 1; node = node.parentElement) {
+			if (window.getComputedStyle(node).display === 'none') {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * WooCommerce prints the order summary twice, for the sidebar and for small screens, and hides
+	 * one of them. The panel goes into the first host the shopper can see.
+	 */
 	function findDomUiHost() {
-		return document.querySelector('.wp-block-woocommerce-checkout-order-summary-block')
-			|| document.querySelector('.wp-block-woocommerce-cart-order-summary-block')
-			|| document.querySelector('.wc-block-components-sidebar')
-			|| document.querySelector('.wp-block-woocommerce-filled-cart-block')
-			|| document.querySelector('.wp-block-woocommerce-checkout')
-			|| document.querySelector('.wc-block-cart')
-			|| document.querySelector('.wc-block-checkout')
-			|| document.querySelector('.wp-block-woocommerce-checkout-fields-block');
+		var hosts = [
+			'.wp-block-woocommerce-checkout-order-summary-block',
+			'.wp-block-woocommerce-cart-order-summary-block',
+			'.wc-block-components-sidebar',
+			'.wp-block-woocommerce-filled-cart-block',
+			'.wp-block-woocommerce-checkout',
+			'.wc-block-cart',
+			'.wc-block-checkout',
+			'.wp-block-woocommerce-checkout-fields-block'
+		].reduce(function (found, selector) {
+			return found.concat(Array.prototype.slice.call(document.querySelectorAll(selector)));
+		}, []);
+		return hosts.filter(isDisplayed)[0] || hosts[0] || null;
+	}
+
+	/** "Use my checkout address" that changed nothing: say why, or the button seems dead. */
+	function unappliedAddressRows(extensions) {
+		var result = extensions.mutation_result || {};
+		if (result.action !== 'apply_checkout_address' || (result.updated || []).length) {
+			return [];
+		}
+		return result.unchanged || [];
 	}
 
 	function uiSignature(cart) {
@@ -153,7 +180,8 @@
 			incomplete: extensions.incomplete_delivery || 0,
 			anchor: extensions.first_incomplete_anchor || '',
 			skipped: ((extensions.mutation_result || {}).skipped) || [],
-			failed: ((extensions.mutation_result || {}).failed) || []
+			failed: ((extensions.mutation_result || {}).failed) || [],
+			unapplied: unappliedAddressRows(extensions)
 		});
 	}
 
@@ -587,6 +615,9 @@
 			mount.id = 'cetech-de-blocks-dom-ui';
 			mount.className = 'cetech-de-blocks-customer-context';
 			host.insertBefore(mount, host.firstChild);
+		} else if (!isDisplayed(mount.parentElement) && isDisplayed(host)) {
+			// The layout changed, for example when a phone is turned.
+			host.insertBefore(mount, host.firstChild);
 		}
 		bindDomUiOnce(mount);
 		if (signature === lastDomUiSignature && mount.childNodes.length) {
@@ -604,7 +635,7 @@
 		notices.forEach(function (notice) {
 			html += '<p class="cetech-de-blocks-notice cetech-de-blocks-notice--' + escapeHtml(notice.code || 'info') + '" role="' + (notice.code === 'incomplete_delivery' ? 'alert' : 'status') + '">' + escapeHtml(notice.message || '') + '</p>';
 		});
-		skipped.concat(failed).forEach(function (row) {
+		skipped.concat(failed, unappliedAddressRows(extensions)).forEach(function (row) {
 			html += '<p class="cetech-de-blocks-notice cetech-de-blocks-notice--failure" role="alert">' + escapeHtml((row.name ? row.name + ' — ' : '') + (row.reason || '')) + '</p>';
 		});
 		html += '</div>';

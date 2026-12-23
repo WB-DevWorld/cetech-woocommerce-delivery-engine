@@ -40,7 +40,7 @@ Source identity `1.0.0-m3.0-dev.5`, schema target 14. `master` is at 12; the bat
 - Restoring the database backup and the `dev.2` folder together brought back every row, and a new checkout worked.
 - `dev.2` alone over version 14 opened its screens and took an order. Once a shipment held a new status, its shipment list failed.
 - `dev.5` was tried the same way and kept every row too.
-- Block checkout on `dev.5`, with a guest who chose only a country on the product page: a pickup order completed. A delivery order was refused with "needs a complete delivery address" although the checkout address was filled in. The cause is not established yet.
+- Block checkout on `dev.5`: a pickup order completed. On a desktop screen a delivery order could not: WooCommerce prints the order summary twice and hides one copy, and the delivery address step went into the hidden one. The M2 line has the same code. With the fix below, a delivery order completed after the address was added.
 - Not covered: a copy of staging's data and its other plugins.
 
 ## What stands between the batch and `master`
@@ -65,6 +65,7 @@ The batch is at schema 14: 13 is delivery events and webhooks (#242), 14 is pick
 - The M2 regression rows that were blocked in November.
 - A fresh Cash on Delivery order (#253).
 - An order for a product whose delivery settings name a supplier, an origin or a logistics profile (#266).
+- On the block checkout, a delivery order on a desktop screen and on a phone, with the address added from checkout.
 - WP Rocket with promised dates and shortcodes switched on: a cached product page must not show one shopper's date or destination to another.
 - WordPress's export and erase tools for a shopper with a saved destination (#252).
 - All six status emails, sent by the real WooCommerce and read in a mail app (#263). Then open one under WooCommerce, Settings, Emails, change its Main message and send it again (#265).
@@ -84,7 +85,8 @@ The batch is at schema 14: 13 is delivery events and webhooks (#242), 14 is pick
 
 ## Smaller open points
 
-- `EmergencyControlProjection::for_diagnostic_log()` has no caller, so checkout refusals are not logged. The fix touches checkout, so it goes to Frank as its own pull request.
+- Checkout refusals are written to the WooCommerce log under the reference the shopper sees. When the block checkout is refused while the cart is being checked, before the order is submitted, nothing is logged.
+- Block checkout: the delivery address step goes into the order summary the shopper can see, and "Use my checkout address" says why when it changes nothing.
 - A product page printed the shopper's saved location and fee into HTML that a page cache may store, so another shopper could be served it (#223). The same went for the notice shown while checkout is paused. Such a page is now kept out of the cache; every other product page stays cacheable. This was seen and fixed on the throwaway shop, without a page-cache plugin. WP Rocket still has to be checked on staging.
 - `NATIVE-W2P04-PROMISE-DEADLINE-EQUALITY-BEFORE-QUOTE-TTL-DENIED` failed on `abcc4f9c` at 23:59 UTC. Orders under that policy are accepted until midnight at the latest, on purpose, and the test expected its two-minute deadline to run into the next day. The test now waits for the new day.
 
