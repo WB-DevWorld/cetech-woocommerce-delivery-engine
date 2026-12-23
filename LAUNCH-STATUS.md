@@ -1,6 +1,6 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 14:01 Ghana time (UTC)
+**Last updated:** 23 Dec 2026, 14:16 Ghana time (UTC)
 **Last checked other teams:** 23 Dec 2026, 14:01
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. Not yet tested on staging, because staging has not been switched to the `staging` branch.
 
@@ -75,6 +75,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 23 Dec 14:16: no change. Staging still reports release "unknown", not switched over.
 - 23 Dec 14:01: since 13:31, ERPNext merged `delivery_income.py` (PR 97), the account for delivery charges that our paid delivery choices need; added to Risks. Matlao merged a release-tooling fix (PR 270). No delivery or MoMo code changed, so no re-test was needed. Staging still not switched over.
 - 23 Dec 13:52: the staging test now walks Matlao's three checkout steps (PR 42, merged). Plugin dev.6 passed its upgrade trial on a throwaway shop and its CI is still running (batch thread report). Staging still not switched over.
 - 23 Dec 13:31: since 13:01, Matlao split its checkout into three steps (PR 267). It changes only Matlao's web pages, not the calls my local test checks against Medusa, so no re-test was needed; Matlao's own web tests cover it. ERPNext merged stock and price tools (PRs 94–96). Plugin PR 270 merged. Staging still not switched over.
