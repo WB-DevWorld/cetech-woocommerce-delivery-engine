@@ -1,7 +1,7 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 11:45 Ghana time (UTC)
-**Last checked other teams:** 23 Dec 2026, 11:33
+**Last updated:** 23 Dec 2026, 12:11 Ghana time (UTC)
+**Last checked other teams:** 23 Dec 2026, 12:00
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. Not yet tested on staging, because staging has not been switched to the `staging` branch.
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
@@ -22,6 +22,7 @@ The WooCommerce Delivery Engine plugin itself is **not used for this launch**. I
 |---|---|---|
 | Delivery choices and pickup address | **merged** 23 Dec 10:03 | CETECH_Medusa PR 32 |
 | Staff guide (MoMo checks, refunds by hand, delivery cut-offs) and step-by-step staging test | **merged** 23 Dec 10:29 | CETECH_Medusa PR 36 |
+| Staff guide follows Matlao's delivery policy in force from 26 Dec (station refusal refunds the GHS 30 too; pickup kept 14 days) | **merged** 23 Dec 12:09 | CETECH_Medusa PR 41 |
 | Manual MoMo, Medusa side: payment method, hold and extension, proof, staff page, expiry job, settings in both server files, owner's checking hours, beside plan payments (PR 34) | **merged** 23 Dec 10:45 on the owner's approval of `4cd9df3`; released to the `staging` branch | CETECH_Medusa PR 33 |
 
 ## Local test with Matlao (not staging)
@@ -69,6 +70,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 23 Dec 12:11: since 11:33, Matlao merged its shop policies for 26 Dec (PR 254) and Promote changes (PR 268), and the Bridge merged order-change handling (PR 67). None of these touch the delivery or MoMo code, so no re-test was needed. The staff guide now follows Matlao's delivery policy (PR 41, merged). Staging still not switched over.
 - 23 Dec 11:45: corrected the 11:48 and 11:40 times written ahead of the clock; the test was at 11:37 and the other-team check at 11:33. Local test machines stopped. Staging still not switched over.
 - 23 Dec 11:37: local test, Matlao against Medusa: 29 of 29 pass on both `main`s. Since 11:02: Matlao merged PR 263 (delivery and MoMo). Medusa merged PR 39 (MoMo never cancels a captured order) and PR 40 (delivery price check). ERPNext merged PRs 91 and 92 (prices, product loader). Staging is still not switched over.
 - 23 Dec 11:16: no change. Staging still reports release "unknown", so it hasn't been switched over and the staging test hasn't started.
