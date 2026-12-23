@@ -6,7 +6,7 @@ Last updated: 2026-12-23, about 00:55 UTC, from live GitHub and the batch source
 
 ## What the batch contains
 
-Source identity `1.0.0-m3.0-dev.5`, schema target 14. `master` is at 12; the batch adds two migrations, for delivery events (13) and for pickup hours and capacity (14). It holds `1.0.0-m2.6` and these additions:
+Source identity `1.0.0-m3.0-dev.6`, schema target 14. `master` is at 12; the batch adds two migrations, for delivery events (13) and for pickup hours and capacity (14). It holds `1.0.0-m2.6` and these additions:
 
 | Area | Built | Switch (default off) | Pull requests |
 |---|---|---|---|
@@ -16,30 +16,34 @@ Source identity `1.0.0-m3.0-dev.5`, schema target 14. `master` is at 12; the bat
 | Shortcodes and blocks | Delivery selector, delivery information, advisory shopping destination | `enable_delivery_embeds` | #210, #223 |
 | REST API | `cetech-de/v1`: reads, two shipment writes with idempotency keys (change a status; create the shipments of a pay-on-delivery order), and a delivery block on WooCommerce's order response | `enable_rest_api` | #209, #239, #247 |
 | Delivery events and webhooks | Events recorded in three new tables and sent as signed webhooks | `enable_webhooks` | #242 |
-| Bulk imports | Undo of a configuration import restores the earlier records; replace mode keeps every Delivery Area rule; every product CSV row is imported; an area rule that can never match is refused | none | #243, #255 |
+| Bulk imports | Undo of a configuration import restores the earlier records; replace mode keeps every Delivery Area rule; every product CSV row is imported; an area rule that can never match is refused; pickup hours, closures and capacity travel in the configuration export | none | #243, #255, #267 |
 | Cash on Delivery | Staff can name other pay-on-delivery methods, not only WooCommerce's own | none | #253 |
 | Shipments | Every write moves `updated_at`, stamped from the database clock | none | #213, #248 |
 | MySQL 8 | Guarded checkout writes read the isolation level on MySQL 8 as well as MariaDB | none | #234 |
 | M2 line fixes | Rate-card delete guard, transactions that join an open one, one migration run at a time (#233 on the M2 line) | none | #248 |
 | Checkout connection | Works on sites with a `db.php` drop-in; an emergency-pause read no longer takes a lock | none | #238 |
 | Checkout with a supplier, origin or logistics profile | Classic checkout refused every delivery product whose settings name one of them. `dev.2` to `dev.4` and `master` have this fault; the M2 line does not have the check that caused it | none | #266 |
+| Pickup and shipping zones | Pickup orders were refused when our Delivery method was only in the shop's own shipping zone | none | #269 |
+| Block checkout | The delivery address step was hidden on desktop screens, so no delivery order could be placed there | none | #270 |
+| Refused checkouts | Written to the WooCommerce log under the reference the shopper sees | none | #270 |
+| Cached product pages | A page showing one shopper's saved location, or the pause notice, stays out of the page cache | none | #268 |
 | Delivery and pickup statuses | Out for delivery, failed attempt, returned to store, ready for collection and collected. The delivery statuses work whenever shipment records are on; the switch covers pickup records only. A pickup not collected after 7 days is listed in Needs Attention; nothing is cancelled | `enable_pickup_collection` | #260, #265 |
 | Status emails | Six customer emails sent on status changes. Staff can edit the main message of each | `enable_shipment_status_emails` | #263, #265 |
-| Pickup hours and capacity | Weekly hours, closures, preparation time and orders per day for each Pickup Location. The engine plans the first open day with room and reserves it at checkout. A location with nothing set works as before. Rules: `docs/m3-m8/L6-PICKUP-SCHEDULE.md` | `enable_pickup_schedule` | #258 |
+| Pickup hours and capacity | Weekly hours, closures, preparation time and orders per day for each Pickup Location. The engine plans the first open day with room and reserves it at checkout. A location with nothing set works as before. The Activate Delivery Engine button turns it on. Rules: `docs/m3-m8/L6-PICKUP-SCHEDULE.md` | `enable_pickup_schedule` | #258, #269 |
 | Command-line tools | WP-CLI commands that read status, configuration, shipments and the pause, and commands for imports, shipments and the pause | none | #240, #250, #254, #261 |
 | Personal data | WordPress's export and erase tools cover the saved shopping destination | none | #252 |
 | CI and records | Checks on pull requests into `batch/**`, WP-CLI pin, PHP 8.5.13 pin, M2 regression record | none | #204, #212, #216, #222, #231, #235, #241, #251, #259 |
 
 **Not in the batch:** the price hold at checkout and the mobile layouts.
 
-**Evidence.** Every CI job was green on #264 (`b9346966`), including the real-database tests on MariaDB 11.4, MariaDB 11.8 and MySQL 8.4. The `1.0.0-m3.0-dev.4` package was built from `abcc4f9c`, which adds #265 ([run 51200016423](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/actions/runs/51200016423), ZIP SHA-256 `af9e49ab6305e24d66bae576529461197bfa306fbf35ce1a8cc83b19a4f01fb0`). It installed on two empty throwaway sites (PHP 8.3 with MariaDB 11.8, PHP 8.5 with MySQL 8.4) and reached schema 14. An earlier `dev.4` package from `a49eaab3` lacks #265 and must not be used. `dev.5` is the same code with the checkout fix from #266. Its package was built from `655e43a5` ([run 51286434762](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/actions/runs/51286434762), ZIP SHA-256 `ceea53a6314e2186b6a2eff1ccb46783dfcc6b2b088f8429660ca8d97cccd338`) and passed the same two installs; every CI job was green on that commit. No staff member has tested these features.
+**Evidence.** The current package is `1.0.0-m3.0-dev.6`, built from `5caf98b9` ([run 51343235747](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/actions/runs/51343235747), ZIP SHA-256 `f36aca2a20eb67b60c71e0e650158104e9b8449a71f0b4e6fdf3e087479983f3`). It installed on two empty throwaway sites (PHP 8.3 with MariaDB 11.8, PHP 8.5 with MySQL 8.4) and reached schema 14. Every CI job was green on each pull request in it, including the real-database tests on MariaDB 11.4, MariaDB 11.8 and MySQL 8.4. The `dev.4` and `dev.5` packages must not be used: classic checkout in `dev.4` and block checkout in `dev.5` refuse delivery orders. No staff member has tested these features.
 
 **Upgrade trial, 2026-12-23.** A throwaway shop (WordPress 7.1.5, WooCommerce 11.3.1, PHP 8.3, MariaDB 11.8) ran `dev.2` with orders placed in a real browser, four shipments with history, rates, areas and settings. Both plugin folders were built from source, not taken from the package.
 
 - Upgrading to `dev.4` moved the database from 12 to 14 and kept every row of the 89 existing tables, apart from version and housekeeping options. The five new tables were added.
 - Restoring the database backup and the `dev.2` folder together brought back every row, and a new checkout worked.
 - `dev.2` alone over version 14 opened its screens and took an order. Once a shipment held a new status, its shipment list failed.
-- `dev.5` was tried the same way and kept every row too.
+- `dev.5` and `dev.6` were tried the same way and kept every row too. On `dev.6`, delivery and pickup orders completed on both the classic and the block checkout.
 - Block checkout on `dev.5`: a pickup order completed. On a desktop screen a delivery order could not: WooCommerce prints the order summary twice and hides one copy, and the delivery address step went into the hidden one. The M2 line has the same code. With the fix below, a delivery order completed after the address was added.
 - Not covered: a copy of staging's data and its other plugins.
 
@@ -47,7 +51,7 @@ Source identity `1.0.0-m3.0-dev.5`, schema target 14. `master` is at 12; the bat
 
 Frank chose the batch, not the M2 line, for the January 2027 go-live (2026-12-23). Installing on staging, merging into `master` and going live each still need Frank's approval.
 
-1. **Staging install.** The `1.0.0-m3.0-dev.5` package is built but will not go to staging: it has the block checkout fault described below, and pickup orders can be refused depending on the shipping zones. `1.0.0-m3.0-dev.6` replaces it once both fixes are merged. Installing it needs Frank's go-ahead for that version and a fresh backup. Staging was last read on 2026-12-22, at `1.0.0-m3.0-dev.2` and schema 12. Read both again first. From schema 12 the install runs two migrations, to 14.
+1. **Staging install.** `1.0.0-m3.0-dev.6` is built. Installing it needs Frank's go-ahead for that version and a fresh backup. Staging was last read on 2026-12-22, at `1.0.0-m3.0-dev.2` and schema 12. Read both again first. From schema 12 the install runs two migrations, to 14.
 2. **Staff acceptance.** The M2 regression run on this line (`scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.2.md`) was mostly blocked by staging settings and has not been repeated.
 3. **Approval.** The `master` ruleset requires all eight checks on an up-to-date branch and one approving review. Frank approves this merge.
 
@@ -70,8 +74,9 @@ The batch is at schema 14: 13 is delivery events and webhooks (#242), 14 is pick
 - WordPress's export and erase tools for a shopper with a saved destination (#252).
 - All six status emails, sent by the real WooCommerce and read in a mail app (#263). Then open one under WooCommerce, Settings, Emails, change its Main message and send it again (#265).
 - One pickup order from checkout to Collected with `enable_pickup_collection` on, and the pickup card on the customer's order page on a phone (#260). The shipment page and the ready-for-collection email show the last day the store keeps the goods (#265).
-- Before any pickup test: add our Delivery method to WooCommerce's zone "Locations not covered by your other zones", as well as the shop's own zone. Without it, pickup orders were refused with "No shipping method has been selected" on a throwaway shop. A fix is coming in its own pull request.
-- Pickup hours and capacity (#258), with `enable_pickup_schedule` and `enable_order_delivery_snapshot_persistence` on. The Activate Delivery Engine button does not turn on the first one. No real shop checkout has been tried yet:
+- A pickup order with our Delivery method only in the shop's own shipping zone (#269).
+- Four switches the Activate Delivery Engine button leaves off: `enable_customer_order_delivery_summary`, `enable_customer_email_delivery_summary`, `enable_pickup_collection` and `enable_shipment_status_emails`. Without the first two, customers do not see their collection day after ordering.
+- Pickup hours and capacity (#258), with `enable_pickup_schedule` and `enable_order_delivery_snapshot_persistence` on. The Activate Delivery Engine button turns on the first one (#269). No real shop checkout has been tried yet:
   - a location with no hours or capacity behaves as before;
   - a closed day and a full day move the order to the next open day;
   - the last place goes to only one of two orders;
