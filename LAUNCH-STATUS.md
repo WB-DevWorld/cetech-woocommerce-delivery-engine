@@ -1,8 +1,8 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 21:31 Ghana time (UTC)
+**Last updated:** 23 Dec 2026, 21:46 Ghana time (UTC)
 **Last checked other teams:** 23 Dec 2026, 21:31
-**Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. Not yet tested on staging, because staging has not been switched to the `staging` branch.
+**Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (it runs `3469d6b`, as its release endpoint shows since 21:30). Not yet tested on staging: the test waits for the staging publishable key and the owner's word that the test MoMo settings and seed are done.
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
 
@@ -40,11 +40,11 @@ Script and results: `launch-evidence/` on this branch.
 
 ## In progress
 
-- None. Next: the staging test, once the owner has switched staging over.
+- The staging test. Done without the key: staging answers, runs `3469d6b` (the `staging` branch head, "Release 3469d6b… to staging"), Medusa Admin loads, and the MoMo staff route is there and refuses anyone not signed in. Everything else needs the key.
 
 ## Waiting for the owner
 
-- Staging: switch the `medusa` service to the `staging` branch, set test MoMo settings, and run the seed. The staging test can't start before this.
+- Staging: switched over (21:30). Still needed: the staging publishable key, the test MoMo settings with Deploy, and the seed run. Confirm and Reject in Medusa Admin need someone signed in.
 - On production, at launch: type the real MoMo account settings and run the seed.
 
 ## Needed from other teams
@@ -54,7 +54,7 @@ Script and results: `launch-evidence/` on this branch.
 | Matlao (ContentDomains) | Show the delivery choices; MoMo waiting page; a MoMo order is **not paid** until confirmed | **Built** in ContentDomains PR 263 (M-151), **merged** 11:07, and tested locally with Medusa (above). Plan payments (PR 261) merged 10:41 |
 | Commerce Bridge | Draft a Sales Order only once a MoMo payment is confirmed | **Merged**: Bridge 0.21.0 (PR 65). Since 12:10 (PR 68) the draft also carries the promised delivery day, from our same-day and next-day option names and the time of payment (staff guide section 4 rules). Checked against our option names: they match |
 | ERPNext | Production update to the candidate with PIM 0.29.1 and Bridge 0.22.0 (moved from 0.28.0 and 0.21.0 this evening, PRs 99–103). Where MoMo money lands, since a sister company collects it | Candidate image and runbook **merged** (CETECH-ERPNext PRs 86–89). Launch stock script and rehearsed runbook merged (PR 90). Not deployed yet. The account set-up waits for the owner's accountant |
-| Medusa | Keep the old flat delivery option on until Matlao shows the new choices | PRs 32–38 merged, including manual MoMo. Staging still reports release "unknown", so it hasn't been switched to the `staging` branch yet |
+| Medusa | Keep the old flat delivery option on until Matlao shows the new choices | PRs 32–38 merged, including manual MoMo. Deployed to staging: staging runs `3469d6b` since 21:30 |
 
 ## What other teams need from us
 
@@ -78,6 +78,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 23 Dec 21:46: corrected the lines that still said staging wasn't switched over. Checked without the key: staging runs the `staging` branch head (`3469d6b`), Admin loads, and the MoMo staff route exists and refuses anyone not signed in. Waiting for the key.
 - 23 Dec 21:31: **staging Medusa is switched over.** Its release endpoint now reports `3469d6b`, which is Medusa main with delivery choices and manual MoMo. The staging test can start once the owner shares the staging publishable key and confirms the test MoMo settings and seed. Steps in Medusa Admin need someone signed in. Since 21:01: PIM 0.29.1 (PR 81, pictures only) and the ERPNext candidate is now PIM 0.29.1 with Bridge 0.22.0 (PRs 101–103). None touches delivery or MoMo.
 - 23 Dec 21:15: no change. Staging Medusa still reports release "unknown", not switched over.
 - 23 Dec 21:01: since 20:31, the Bridge released 0.22.0 (PR 69; a shared store for product pictures and documents, off until switched on), and ERPNext moved its launch candidate to PIM 0.29.0 with Bridge 0.22.0 (PRs 99–100). Bridge 0.22.0 doesn't change order, payment or delivery-day code, so the MoMo capture wait from 0.21.0 and the delivery-day rules stay as checked. AccessLobby added a production set-up script. Staging Medusa still not switched over.
