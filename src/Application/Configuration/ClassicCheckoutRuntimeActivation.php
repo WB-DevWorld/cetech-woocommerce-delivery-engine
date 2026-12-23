@@ -37,6 +37,12 @@ final class ClassicCheckoutRuntimeActivation {
 	 */
 	public const FEATURES = [
 		'enable_pickup_schedule',
+		'enable_customer_order_delivery_summary',
+		'enable_customer_email_delivery_summary',
+		// The next two do nothing without shipment records.
+		'enable_shipment_records',
+		'enable_pickup_collection',
+		'enable_shipment_status_emails',
 	];
 
 	public function __construct(

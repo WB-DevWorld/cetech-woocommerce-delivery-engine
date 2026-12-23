@@ -48,7 +48,10 @@ final class ClassicCheckoutRuntimeActivationTest extends TestCase {
 		foreach ( ClassicCheckoutRuntimeActivation::CHAIN as $flag ) {
 			self::assertTrue( $flags->is_enabled( $flag ), $flag . ' should be enabled after activation' );
 		}
-		self::assertTrue( $flags->is_enabled( 'enable_pickup_schedule' ) );
+		foreach ( [ 'enable_pickup_schedule', 'enable_customer_order_delivery_summary', 'enable_customer_email_delivery_summary', 'enable_shipment_records', 'enable_pickup_collection', 'enable_shipment_status_emails' ] as $flag ) {
+			self::assertTrue( $flags->is_enabled( $flag ), $flag . ' should go live with the runtime' );
+		}
+		self::assertFalse( $flags->is_enabled( 'enable_webhooks' ) );
 	}
 
 	public function test_a_feature_staff_switched_off_stays_off_and_does_not_stop_the_runtime(): void {

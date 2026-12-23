@@ -16,6 +16,7 @@ use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Shipment\Shipment;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentEvent;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbShipmentRepository;
+use CetechDeliveryEngine\Presentation\Admin\ShipmentPresentation;
 use PHPUnit\Framework\TestCase;
 
 final class CollectionHoldTest extends TestCase {
@@ -72,6 +73,25 @@ final class CollectionHoldTest extends TestCase {
 		$this->ready( $shipment->id, 2 );
 
 		self::assertSame( 0, $this->query->total() );
+	}
+
+	public function test_staff_can_keep_a_pickup_longer(): void {
+		$shipment = $this->pickup( 8006, 9 );
+		$service  = new ShipmentStatusService( $this->repository, $this->issues );
+		self::assertSame( 1, $this->query->total() );
+
+		self::assertTrue( $service->keep_for_collection( $shipment->id, 'Travelling', 9 )->ok );
+
+		$events = $this->repository->findEvents( $shipment->id );
+		$last   = $events[ count( $events ) - 1 ];
+		self::assertSame( 0, $this->query->total() );
+		self::assertSame( 'Travelling', $last->internal_note );
+		self::assertSame( 'Kept longer for collection', ShipmentPresentation::event_label( $last ) );
+		self::assertNotSame( '', CollectionHold::last_day( $events ) );
+		self::assertSame( ShipmentStatus::ReadyForCollection, $this->repository->findById( $shipment->id )?->status );
+
+		self::assertTrue( $service->change( $shipment->id, ShipmentStatus::Collected, ShipmentStatusChangeRequest::staff_normal( '', 9 ) )->ok );
+		self::assertFalse( $service->keep_for_collection( $shipment->id, '', 9 )->ok );
 	}
 
 	public function test_an_overdue_pickup_with_another_issue_is_counted_once(): void {

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Shipment;
 
-use CetechDeliveryEngine\Domain\Enum\ShipmentEventType;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentEvent;
 
 /**
  * How long the store keeps a pickup that is ready for collection.
  *
- * The days count from the last time staff recorded "Ready for collection". The customer has the
+ * The days count from the last time staff recorded "Ready for collection", or agreed to keep the
+ * goods longer. That agreement is a note in the history that names the same status. The customer has the
  * whole last day, in the site's time zone. Nothing is cancelled when it passes; staff are told.
  */
 final class CollectionHold {
@@ -38,7 +38,7 @@ final class CollectionHold {
 	 */
 	public static function last_day( array $events ): string {
 		foreach ( array_reverse( $events ) as $event ) {
-			if ( ! $event->event_type->is( ShipmentEventType::StatusChanged ) || ShipmentStatus::ReadyForCollection !== $event->to_status ) {
+			if ( ShipmentStatus::ReadyForCollection !== $event->to_status ) {
 				continue;
 			}
 

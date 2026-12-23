@@ -194,6 +194,10 @@ final class ShipmentPresentation {
 			return $prefix . ' — ' . $event->to_status->label();
 		}
 
+		if ( $event->event_type->is( ShipmentEventType::NoteAdded ) && ShipmentStatus::ReadyForCollection === $event->to_status ) {
+			return __( 'Kept longer for collection', 'cetech-woocommerce-delivery-engine' );
+		}
+
 		return self::event_type_label( $event->event_type->value );
 	}
 
