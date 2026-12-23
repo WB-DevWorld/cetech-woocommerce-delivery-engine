@@ -196,7 +196,12 @@ final class ProductDeliverySelectorRenderer {
 
 	/** The location this render may print: none while embed markup renders. */
 	private function page_location(): ?MatchingLocation {
-		return $this->location_withheld ? null : $this->shopper_location();
+		$location = $this->location_withheld ? null : $this->shopper_location();
+		if ( $location instanceof MatchingLocation ) {
+			do_action( ShopperPageCacheGuard::ACTION );
+		}
+
+		return $location;
 	}
 
 	/**
@@ -336,6 +341,7 @@ final class ProductDeliverySelectorRenderer {
 		$product_id = null !== $variation_id ? $product->get_parent_id() : $product->get_id();
 		$decision = $this->emergency_control?->product_decision( $product_id, $variation_id );
 		if ( null !== $decision && ! $decision->allowed ) {
+			do_action( ShopperPageCacheGuard::ACTION );
 			$this->render_notice( EmergencyControlResponse::shopper_message( $decision ) ); return;
 		}
 
@@ -720,6 +726,7 @@ final class ProductDeliverySelectorRenderer {
 		$product_id   = null !== $variation_id ? $product->get_parent_id() : $product->get_id();
 		$decision     = $this->emergency_control?->product_decision( $product_id, $variation_id );
 		if ( null !== $decision && ! $decision->allowed ) {
+			do_action( ShopperPageCacheGuard::ACTION );
 			$this->render_notice( EmergencyControlResponse::shopper_message( $decision ) );
 
 			return;

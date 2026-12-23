@@ -258,6 +258,7 @@ use CetechDeliveryEngine\Presentation\Frontend\CartDeliveryReselectionRenderer;
 use CetechDeliveryEngine\Presentation\Frontend\CartCustomerContextEditorRenderer;
 use CetechDeliveryEngine\Presentation\Frontend\CheckoutDeliveryPlanRenderer;
 use CetechDeliveryEngine\Presentation\Frontend\ProductDeliverySelectorRenderer;
+use CetechDeliveryEngine\Presentation\Frontend\ShopperPageCacheGuard;
 use CetechDeliveryEngine\Presentation\Frontend\VariableDeliverySelectorAssets;
 use CetechDeliveryEngine\Application\Selector\VariationDeliveryOptionsEndpoint;
 use CetechDeliveryEngine\Application\Shipment\CashOnDeliveryGateways;
@@ -454,6 +455,7 @@ final class Plugin {
 		$this->container->get( QuoteRateReferenceRuntime::class )->register();
 		$this->container->get( OrderDeliverySnapshotPersister::class )->set_quote_ownership_guard( [ $this->container->get( QuotePlacementRuntime::class ), 'owns_order' ] );
 
+		( new ShopperPageCacheGuard() )->register();
 		$this->container->get( ProductDeliverySelectorRenderer::class )->register();
 		$this->container->get( VariableDeliverySelectorAssets::class )->register();
 		$this->container->get( VariationDeliveryOptionsEndpoint::class )->register();

@@ -32,20 +32,22 @@ Source identity `1.0.0-m3.0-dev.5`, schema target 14. `master` is at 12; the bat
 
 **Not in the batch:** the price hold at checkout and the mobile layouts.
 
-**Evidence.** Every CI job was green on #264 (`b9346966`), including the real-database tests on MariaDB 11.4, MariaDB 11.8 and MySQL 8.4. The `1.0.0-m3.0-dev.4` package was built from `abcc4f9c`, which adds #265 ([run 51200016423](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/actions/runs/51200016423), ZIP SHA-256 `af9e49ab6305e24d66bae576529461197bfa306fbf35ce1a8cc83b19a4f01fb0`). It installed on two empty throwaway sites (PHP 8.3 with MariaDB 11.8, PHP 8.5 with MySQL 8.4) and reached schema 14. An earlier `dev.4` package from `a49eaab3` lacks #265 and must not be used. `dev.5` is the same code with the checkout fix from #266; its package is built after that merges. No staff member has tested these features.
+**Evidence.** Every CI job was green on #264 (`b9346966`), including the real-database tests on MariaDB 11.4, MariaDB 11.8 and MySQL 8.4. The `1.0.0-m3.0-dev.4` package was built from `abcc4f9c`, which adds #265 ([run 51200016423](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/actions/runs/51200016423), ZIP SHA-256 `af9e49ab6305e24d66bae576529461197bfa306fbf35ce1a8cc83b19a4f01fb0`). It installed on two empty throwaway sites (PHP 8.3 with MariaDB 11.8, PHP 8.5 with MySQL 8.4) and reached schema 14. An earlier `dev.4` package from `a49eaab3` lacks #265 and must not be used. `dev.5` is the same code with the checkout fix from #266. Its package was built from `655e43a5` ([run 51286434762](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/actions/runs/51286434762), ZIP SHA-256 `ceea53a6314e2186b6a2eff1ccb46783dfcc6b2b088f8429660ca8d97cccd338`) and passed the same two installs; every CI job was green on that commit. No staff member has tested these features.
 
 **Upgrade trial, 2026-12-23.** A throwaway shop (WordPress 7.1.5, WooCommerce 11.3.1, PHP 8.3, MariaDB 11.8) ran `dev.2` with orders placed in a real browser, four shipments with history, rates, areas and settings. Both plugin folders were built from source, not taken from the package.
 
 - Upgrading to `dev.4` moved the database from 12 to 14 and kept every row of the 89 existing tables, apart from version and housekeeping options. The five new tables were added.
 - Restoring the database backup and the `dev.2` folder together brought back every row, and a new checkout worked.
 - `dev.2` alone over version 14 opened its screens and took an order. Once a shipment held a new status, its shipment list failed.
-- Not covered: a copy of staging's data, its other plugins, and block checkout.
+- `dev.5` was tried the same way and kept every row too.
+- Block checkout on `dev.5`, with a guest who chose only a country on the product page: a pickup order completed. A delivery order was refused with "needs a complete delivery address" although the checkout address was filled in. The cause is not established yet.
+- Not covered: a copy of staging's data and its other plugins.
 
 ## What stands between the batch and `master`
 
 Frank chose the batch, not the M2 line, for the January 2027 go-live (2026-12-23). Installing on staging, merging into `master` and going live each still need Frank's approval.
 
-1. **Staging package.** `1.0.0-m3.0-dev.5` has to be built from the batch and installed on staging, with Frank's go-ahead and a fresh backup. Staging was last read on 2026-12-22, at `1.0.0-m3.0-dev.2` and schema 12. Read both again first. From schema 12 the install runs two migrations, to 14.
+1. **Staging install.** The `1.0.0-m3.0-dev.5` package is built. Frank approved a backup and this install on 2026-12-23; it has not been reported done yet. Staging was last read on 2026-12-22, at `1.0.0-m3.0-dev.2` and schema 12. Read both again first. From schema 12 the install runs two migrations, to 14.
 2. **Staff acceptance.** The M2 regression run on this line (`scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.2.md`) was mostly blocked by staging settings and has not been repeated.
 3. **Approval.** The `master` ruleset requires all eight checks on an up-to-date branch and one approving review. Frank approves this merge.
 
@@ -82,12 +84,18 @@ The batch is at schema 14: 13 is delivery events and webhooks (#242), 14 is pick
 
 ## Smaller open points
 
-- `EmergencyControlProjection::for_diagnostic_log()` has no caller, so checkout refusals are not logged.
-- The CI case `NATIVE-W2P04-PROMISE-DEADLINE-EQUALITY-BEFORE-QUOTE-TTL-DENIED` failed once on `abcc4f9c` at 23:59 UTC and passed on a rerun after midnight. It sets a deadline two minutes ahead, so crossing midnight is the likely cause. That is not proven.
+- `EmergencyControlProjection::for_diagnostic_log()` has no caller, so checkout refusals are not logged. The fix touches checkout, so it goes to Frank as its own pull request.
+- A product page printed the shopper's saved location and fee into HTML that a page cache may store, so another shopper could be served it (#223). The same went for the notice shown while checkout is paused. Such a page is now kept out of the cache; every other product page stays cacheable. This was seen and fixed on the throwaway shop, without a page-cache plugin. WP Rocket still has to be checked on staging.
+- `NATIVE-W2P04-PROMISE-DEADLINE-EQUALITY-BEFORE-QUOTE-TTL-DENIED` failed on `abcc4f9c` at 23:59 UTC. Orders under that policy are accepted until midnight at the latest, on purpose, and the test expected its two-minute deadline to run into the next day. The test now waits for the new day.
+
+The follow-ups listed under "Follow-ups recorded" in the 6 December section were checked against the code on 2026-12-23. Still open, and not needed for the merge:
+
+- A resumed checkout keeps the first delivery window it was given (#214 N1). Changing that touches checkout.
+- Creating a shipment and updating its delivery estimate lock the same two tables in opposite order (#214 N2). If both ran at once on one shipment, the database would cancel one of them and the staff member would have to repeat it. No such case has been seen.
+- Promise rules are read once per process (#214 N5). A long-running command would keep using the rules it started with.
+- For Frank to confirm: the "Reference: …" text on refused checkouts (#218) and "label — date" on alternatives (#220).
 
 Closed on 2026-12-21 with #248: the page-cache guard no longer trusts `wp_is_json_request()` (#221 N1); the selector pre-fill and the overwrite guard have tests (#223); shipment writes use the database clock (#213); the stored-data inventory lists the shopping destination and the request-limit keys. The test for a second rule version published over a live one (#219) came with #241.
-
-The other follow-ups are listed under "Follow-ups recorded" in the 6 December section and have not been re-checked.
 
 ---
 
