@@ -1,6 +1,6 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 11:03 Ghana time (UTC)
+**Last updated:** 23 Dec 2026, 11:16 Ghana time (UTC)
 **Last checked other teams:** 23 Dec 2026, 11:02
 **Overall:** merged and released to the staging branch, not yet tested on staging. Ready for the 26th once staging passes the test in `docs/handover/STAGING-TEST-DELIVERY-AND-MOMO.md` (CETECH_Medusa).
 
@@ -59,6 +59,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 23 Dec 11:16: no change. Staging still reports release "unknown", so it hasn't been switched over and the staging test hasn't started.
 - 23 Dec 11:03: checked every team. Staging not yet switched over, so the staging test hasn't started. Matlao merged plan payments (PR 261); its delivery and MoMo work (PR 263) is still open.
 - 23 Dec 10:50: PR 33 (manual MoMo) merged on the owner's approval and released to the staging branch.
 - 23 Dec 10:40: the owner confirmed no named MoMo checker is needed for the 26th.
