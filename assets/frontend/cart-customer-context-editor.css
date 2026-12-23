@@ -338,8 +338,9 @@ td.product-name .cetech-de-cart-reselection {
 	padding-block: 0.25rem;
 }
 
-/* C12: locality suggestions inside the cart editor (same look as the product page). */
-.cetech-de-cart-context .cetech-de-locality-results {
+/* C12: locality suggestions inside the classic and block cart editors (same look as the product page). */
+.cetech-de-cart-context .cetech-de-locality-results,
+.cetech-de-blocks-editor .cetech-de-locality-results {
 	list-style: none;
 	margin: 0.15rem 0 0;
 	padding: 0;
@@ -350,14 +351,17 @@ td.product-name .cetech-de-cart-reselection {
 	border-radius: 0.25rem;
 	box-sizing: border-box;
 }
-.cetech-de-cart-context .cetech-de-locality-results [role="option"] {
+.cetech-de-cart-context .cetech-de-locality-results [role="option"],
+.cetech-de-blocks-editor .cetech-de-locality-results [role="option"] {
 	padding: 0.6rem 0.75rem;
 	min-height: 2.75rem;
 	box-sizing: border-box;
 	cursor: pointer;
 }
 .cetech-de-cart-context .cetech-de-locality-results [role="option"]:focus,
-.cetech-de-cart-context .cetech-de-locality-results [role="option"]:hover {
+.cetech-de-blocks-editor .cetech-de-locality-results [role="option"]:focus,
+.cetech-de-cart-context .cetech-de-locality-results [role="option"]:hover,
+.cetech-de-blocks-editor .cetech-de-locality-results [role="option"]:hover {
 	outline: 2px solid #2271b1;
 	outline-offset: -2px;
 }
