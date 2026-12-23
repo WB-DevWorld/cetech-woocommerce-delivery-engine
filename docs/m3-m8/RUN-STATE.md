@@ -47,7 +47,7 @@ Source identity `1.0.0-m3.0-dev.5`, schema target 14. `master` is at 12; the bat
 
 Frank chose the batch, not the M2 line, for the January 2027 go-live (2026-12-23). Installing on staging, merging into `master` and going live each still need Frank's approval.
 
-1. **Staging install.** The `1.0.0-m3.0-dev.5` package is built. Frank approved a backup and this install on 2026-12-23; it has not been reported done yet. Staging was last read on 2026-12-22, at `1.0.0-m3.0-dev.2` and schema 12. Read both again first. From schema 12 the install runs two migrations, to 14.
+1. **Staging install.** The `1.0.0-m3.0-dev.5` package is built but will not go to staging: it has the block checkout fault described below, and pickup orders can be refused depending on the shipping zones. `1.0.0-m3.0-dev.6` replaces it once both fixes are merged. Installing it needs Frank's go-ahead for that version and a fresh backup. Staging was last read on 2026-12-22, at `1.0.0-m3.0-dev.2` and schema 12. Read both again first. From schema 12 the install runs two migrations, to 14.
 2. **Staff acceptance.** The M2 regression run on this line (`scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.2.md`) was mostly blocked by staging settings and has not been repeated.
 3. **Approval.** The `master` ruleset requires all eight checks on an up-to-date branch and one approving review. Frank approves this merge.
 
