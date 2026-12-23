@@ -1,6 +1,6 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 22:35 Ghana time (UTC)
+**Last updated:** 23 Dec 2026, 22:45 Ghana time (UTC)
 **Last checked other teams:** 23 Dec 2026, 22:30
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 21:30; it now runs `e1feced`, Medusa main with PR 44, as its release endpoint shows). Not yet tested on staging: the test waits for the staging publishable key and the owner's word that the test MoMo settings and seed are done.
 
@@ -78,10 +78,12 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 - PR 269 (pickup orders check out in every shop setup; pickup hours on at activation): **merged** 13:14, as GitHub shows.
 - PR 270 (delivery address step on the block checkout; refused checkouts logged): **merged** 13:24, as GitHub shows. The batch thread reports that dev build dev.6 is built and passed its upgrade trial on a throwaway shop. Its full CI run 51343234629 on `batch/m3-m8-2026-11` passed, as GitHub shows. PR 271 (docs) is merged. The owner said yes at 14:41 to backing up the WooCommerce staging site and installing dev.6. Reported by the threads doing it: dev.6 is installed on WooCommerce staging after a checked backup. Its checkout still needs a logged-in staff test.
 - PR 272 fixes the error page shown when a product with options is added to the cart without choosing them. Merged into the batch (reported by the batch thread). A new dev build, dev.7, is in progress and not built yet.
-- PRs 274, 275, 276, 277 and 278 (customers confirm a changed delivery price): open, not merged.
+- PR 275: merged into the batch. PRs 274 and 276 to 280 (278: customers confirm a changed delivery price): open, not merged.
+- A test on WordPress 7.2 with WooCommerce 11.4.1 found eight faults. They are being fixed before dev.7 is built; the block cart one may wait for the version after (reported by the batch thread).
 
 ## Update log
 
+- 23 Dec 22:45: plugin PR 275 merged into the batch; eight faults found on WordPress 7.2 / WooCommerce 11.4.1 are being fixed before dev.7. Staging Medusa unchanged. Still waiting for the staging key.
 - 23 Dec 22:35: Medusa PR 44 merged at 22:14 (it also fixes delivery codes when a company is renamed), and staging runs it (`e1feced`). I re-ran the local test: 29 of 29 pass, and the MoMo check passes. Test machines stopped. Since 22:06 the Bridge, PIM and ERPNext added public-safety checks for keys, the Bridge merged one plugin for any WooCommerce shop (PR 71), and ERPNext added scripts that are not part of the launch. Plugin PR 278 is open. Still waiting for the staging key.
 - 23 Dec 22:17: the local check of the MoMo hold running out passed: with no proof, the order expired after 16 minutes. Test machines stopped. Plugin PRs 274–277 are open. Still waiting for the staging key.
 - 23 Dec 22:06: built and merged `check-momo.mjs` (CETECH_Medusa PR 45, all checks green), so part B of the staging test runs in one command once the key is there. Since 21:31 the Medusa team merged PR 43 (files in a bucket for several servers; not MoMo or delivery), and staging now runs it (`a3e17d2`). Plugin PR 272 is in the batch; dev.7 is in progress. Still waiting for the staging key.
