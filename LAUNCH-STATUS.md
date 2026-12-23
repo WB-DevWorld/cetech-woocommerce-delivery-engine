@@ -1,6 +1,6 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 10:55 Ghana time (UTC)
+**Last updated:** 23 Dec 2026, 10:40 Ghana time (UTC)
 **Last checked other teams:** 23 Dec 2026, 10:45
 **Overall:** built, not yet tested on staging. Ready for the 26th only after the owner approves CETECH_Medusa PR 33 and staging passes the test in `docs/handover/STAGING-TEST-DELIVERY-AND-MOMO.md` (CETECH_Medusa).
 
@@ -32,7 +32,7 @@ The WooCommerce Delivery Engine plugin itself is **not used for this launch**. I
 
 - Approval comment on PR 33's latest commit (it changes payments).
 - Staging: switch the `medusa` service to the `staging` branch, set test MoMo settings, and run the seed. The staging test can't start before this.
-- On production, at launch: type the real MoMo account settings and run the seed. Name who checks MoMo payments on 26 December. It is Boxing Day, but customers are promised a check within the hour.
+- On production, at launch: type the real MoMo account settings and run the seed.
 
 ## Needed from other teams
 
@@ -60,5 +60,6 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 23 Dec 10:40: the owner confirmed no named MoMo checker is needed for the 26th.
 - 23 Dec 10:55: PR 33 CI green at `4cd9df3`.
 - 23 Dec 10:50: first status. PR 36 merged. PR 33 updated with PR 34, CI running. Read every team's repository.
