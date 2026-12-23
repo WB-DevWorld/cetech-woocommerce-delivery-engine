@@ -1,7 +1,7 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 15:15 Ghana time (UTC)
-**Last checked other teams:** 23 Dec 2026, 15:01
+**Last updated:** 23 Dec 2026, 15:31 Ghana time (UTC)
+**Last checked other teams:** 23 Dec 2026, 15:31
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. Not yet tested on staging, because staging has not been switched to the `staging` branch.
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
@@ -76,6 +76,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 23 Dec 15:31: since 15:01 only AccessLobby changed (developer tools), nothing for the shop. Plugin PR 272 still open. Staging Medusa still not switched over.
 - 23 Dec 15:15: no change. Staging Medusa still reports release "unknown", not switched over.
 - 23 Dec 15:01: plugin dev.6 installed on WooCommerce staging (thread report), and plugin PR 272 is open. No changes in the other teams' repositories since 14:31. Staging Medusa still not switched over.
 - 23 Dec 14:45: the WooCommerce staging backup and dev.6 install have started on the owner's yes and are not finished. Staging Medusa still not switched over.
