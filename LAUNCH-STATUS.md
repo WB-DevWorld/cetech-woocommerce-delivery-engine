@@ -1,7 +1,7 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 13:16 Ghana time (UTC)
-**Last checked other teams:** 23 Dec 2026, 13:01
+**Last updated:** 23 Dec 2026, 13:31 Ghana time (UTC)
+**Last checked other teams:** 23 Dec 2026, 13:31
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. Not yet tested on staging, because staging has not been switched to the `staging` branch.
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
@@ -69,10 +69,11 @@ Script and result: `launch-evidence/` on this branch.
 Not part of the 26 December launch. Tagged release authority stays as in `docs/STATUS_CURRENT.md`. Open work continues on its own branches and is unaffected.
 
 - PR 269 (pickup orders check out in every shop setup; pickup hours on at activation): **merged** 13:14, as GitHub shows.
-- PR 270 (delivery address step on the block checkout; refused checkouts logged): open at 13:16. The owner chose to merge it once its checks pass.
+- PR 270 (delivery address step on the block checkout; refused checkouts logged): **merged** 13:24, as GitHub shows. A dev build with both is being tried on a throwaway shop; not finished.
 
 ## Update log
 
+- 23 Dec 13:31: since 13:01, Matlao split its checkout into three steps (PR 267). It changes only Matlao's web pages, not the calls my local test checks against Medusa, so no re-test was needed; Matlao's own web tests cover it. ERPNext merged stock and price tools (PRs 94–96). Plugin PR 270 merged. Staging still not switched over.
 - 23 Dec 13:16: plugin PR 269 merged, PR 270 open, waiting for its checks. Staging still not switched over.
 - 23 Dec 13:01: since 12:30, only ERPNext changed, by updating its status copy (PR 93). No delivery or MoMo changes anywhere. Staging still not switched over.
 - 23 Dec 12:45: no change. Staging still reports release "unknown", not switched over.
