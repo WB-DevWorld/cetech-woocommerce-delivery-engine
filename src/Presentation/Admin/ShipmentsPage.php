@@ -38,6 +38,7 @@ final class ShipmentsPage {
 	public const ACTION_SAVE_TRACKING          = 'cetech_de_save_shipment_tracking';
 	public const ACTION_CHANGE_STATUS          = 'cetech_de_change_shipment_status';
 	public const ACTION_CORRECT_STATUS         = 'cetech_de_correct_shipment_status';
+	public const ACTION_KEEP_LONGER            = 'cetech_de_keep_pickup_longer';
 	public const ACTION_UPDATE_ETA             = 'cetech_de_update_shipment_eta';
 	public const ACTION_CREATE_FROM_ORDER      = 'cetech_de_create_shipment_from_order';
 
@@ -72,6 +73,7 @@ final class ShipmentsPage {
 		$this->handle_tracking_action();
 		$this->handle_status_action();
 		$this->handle_correction_action();
+		$this->handle_keep_longer_action();
 		$this->handle_eta_action();
 		$this->handle_create_from_order_action();
 	}
@@ -151,6 +153,46 @@ final class ShipmentsPage {
 		}
 
 		$this->apply_status_post( true );
+	}
+
+	private function handle_keep_longer_action(): void {
+		if ( ! $this->status instanceof ShipmentStatusService ) {
+			return;
+		}
+
+		if ( ! $this->actions->verify_post(
+			self::ACTION_KEEP_LONGER,
+			self::ACTION_KEEP_LONGER,
+			'update_shipment_status',
+			self::SLUG
+		) ) {
+			return;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified by AdminActionHandler::verify_post().
+		$shipment_id = isset( $_POST['shipment_id'] ) ? absint( wp_unslash( (string) $_POST['shipment_id'] ) ) : 0;
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified by AdminActionHandler::verify_post().
+		$note = isset( $_POST['keep_note'] ) ? (string) wp_unslash( (string) $_POST['keep_note'] ) : '';
+
+		if ( ! $this->flags->is_enabled( 'enable_shipment_records' ) ) {
+			$this->actions->notices()->flash_error(
+				__( 'You do not have permission to perform this action.', 'cetech-woocommerce-delivery-engine' )
+			);
+			$this->actions->redirect( self::SLUG, [ 'shipment' => (string) max( 0, $shipment_id ) ] );
+		}
+
+		$result = $this->status->keep_for_collection( $shipment_id, $note, $this->actor_id() );
+
+		if ( $result->ok ) {
+			$this->actions->notices()->flash_success( $result->message );
+		} else {
+			$this->actions->notices()->flash_error( $result->message );
+		}
+
+		$this->actions->redirect(
+			self::SLUG,
+			[ 'shipment' => (string) max( 0, $shipment_id ) ]
+		);
 	}
 
 	private function apply_status_post( bool $correction ): void {
@@ -1003,6 +1045,10 @@ final class ShipmentsPage {
 			echo '<p class="description">' . esc_html__( 'Delivered, collected and cancelled records have no ordinary next step. Use Correct status only if the recorded status is wrong.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		}
 
+		if ( ShipmentStatus::ReadyForCollection === $shipment->status ) {
+			$this->render_keep_longer_form( $shipment );
+		}
+
 		$this->render_correction_form( $shipment );
 		AdminPageLayout::close_section();
 	}
@@ -1032,6 +1078,23 @@ final class ShipmentsPage {
 		echo '<p class="submit">';
 		echo '<button type="submit" class="' . esc_attr( $class ) . '">' . esc_html( $this->status_action_label( $shipment->status, $target ) ) . '</button>';
 		echo '</p>';
+		echo '</form>';
+	}
+
+	private function render_keep_longer_form( Shipment $shipment ): void {
+		echo '<h3>' . esc_html__( 'Keep longer', 'cetech-woocommerce-delivery-engine' ) . '</h3>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin.php' ) ) . '" class="cetech-de-shipment-ops-form">';
+		echo '<input type="hidden" name="page" value="' . esc_attr( self::SLUG ) . '" />';
+		echo '<input type="hidden" name="shipment_id" value="' . esc_attr( (string) $shipment->id ) . '" />';
+		echo '<input type="hidden" name="cetech_de_action" value="' . esc_attr( self::ACTION_KEEP_LONGER ) . '" />';
+		AdminFormHelper::nonce_field( self::ACTION_KEEP_LONGER );
+		echo '<p><label for="cetech-de-keep-note">' . esc_html__( 'Internal note (optional)', 'cetech-woocommerce-delivery-engine' ) . '</label><br />';
+		echo '<input type="text" class="regular-text" id="cetech-de-keep-note" name="keep_note" /></p>';
+		echo '<p class="submit"><button type="submit" class="button">' . esc_html(
+			/* translators: %d: number of days */
+			sprintf( __( 'Keep for %d days from today', 'cetech-woocommerce-delivery-engine' ), CollectionHold::DAYS )
+		) . '</button></p>';
+		echo '<p class="description">' . esc_html__( 'Use this when the customer asks for more time. The customer gets no email about it.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		echo '</form>';
 	}
 

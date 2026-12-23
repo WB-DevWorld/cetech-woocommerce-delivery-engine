@@ -31,11 +31,14 @@ use CetechDeliveryEngine\Integrations\ServicePromise\PromiseNativeServiceRegistr
  * - Customer reads take no row locks (PromiseVersionReadService::read_assignments()).
  * - A failed or unreadable read is remembered for the rest of the request: no other Delivery
  *   Option, fact or minute retries it.
+ * - A process that lives longer than MAX_AGE_SECONDS (CLI, queue runner) reads the rules again, so
+ *   it sees rules published after it started. The age is elapsed time, not the asked instant.
  */
 final class PromiseRulesDateProvider implements PromiseDateProvider {
 
 	public const REFERENCE_PREFIX = 'promise:';
 	public const MAX_ANSWERS = 512;
+	public const MAX_AGE_SECONDS = 60;
 
 	/** @var array<string, PromiseDisplay|null> */
 	private array $answers = [];
@@ -44,19 +47,23 @@ final class PromiseRulesDateProvider implements PromiseDateProvider {
 	private bool $captures_failed = false;
 	private ?array $configuration = null;
 	private bool $configuration_read = false;
+	private ?float $read_at = null;
 	private \Closure $enabled;
 	private \Closure $site_timezone;
 	private \Closure $runtime;
+	private \Closure $elapsed;
 
 	/**
 	 * @param callable(): bool          $enabled       The `enable_promised_dates` switch.
 	 * @param callable(): \DateTimeZone $site_timezone The WordPress site time zone.
 	 * @param callable(): array         $runtime       The process runtime identity (NativePromiseRuntimeCapture).
+	 * @param (callable(): float)|null  $elapsed       Only for tests; seconds on a clock that never goes back.
 	 */
-	public function __construct( private PromiseRuleSource $source, callable $enabled, callable $site_timezone, callable $runtime, private PromiseRuleWindowCalculator $calculator = new PromiseRuleWindowCalculator() ) {
+	public function __construct( private PromiseRuleSource $source, callable $enabled, callable $site_timezone, callable $runtime, private PromiseRuleWindowCalculator $calculator = new PromiseRuleWindowCalculator(), ?callable $elapsed = null ) {
 		$this->enabled = \Closure::fromCallable( $enabled );
 		$this->site_timezone = \Closure::fromCallable( $site_timezone );
 		$this->runtime = \Closure::fromCallable( $runtime );
+		$this->elapsed = \Closure::fromCallable( $elapsed ?? static fn(): float => hrtime( true ) / 1e9 );
 	}
 
 	public function promise_for( PromiseDateRequest $request ): ?PromiseDisplay {
@@ -69,6 +76,7 @@ final class PromiseRulesDateProvider implements PromiseDateProvider {
 		} catch ( \Throwable ) {
 			return null;
 		}
+		$this->forget_old_rules();
 		if ( array_key_exists( $memo, $this->answers ) ) { return $this->answers[ $memo ]; }
 		// A failed read is remembered too, so one page never retries an unreadable store.
 		try { $answer = $this->resolve( $request, $at, $exact ); } catch ( \Throwable ) { $answer = null; }
@@ -104,6 +112,13 @@ final class PromiseRulesDateProvider implements PromiseDateProvider {
 		}
 
 		return null;
+	}
+
+	private function forget_old_rules(): void {
+		$now = ( $this->elapsed )();
+		if ( null !== $this->read_at && $now - $this->read_at <= self::MAX_AGE_SECONDS ) { return; }
+		$this->answers = []; $this->captures = null; $this->captures_failed = false; $this->configuration = null; $this->configuration_read = false;
+		$this->read_at = $now;
 	}
 
 	private function configuration(): ?array {

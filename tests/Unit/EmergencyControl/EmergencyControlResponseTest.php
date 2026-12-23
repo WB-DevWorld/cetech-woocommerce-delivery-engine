@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Tests\Unit\EmergencyControl;
 
 use CetechDeliveryEngine\Application\EmergencyControl\EmergencyAdmissionResult;
+use CetechDeliveryEngine\Application\EmergencyControl\EmergencyOwnership;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlResponse;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
@@ -45,13 +46,11 @@ final class EmergencyControlResponseTest extends TestCase {
 	public function test_classic_final_refusal_is_safe_and_catchable_by_woo_checkout(): void {
 		$this->expectException( \Exception::class ); $this->expectExceptionMessage( EmergencyControlResponse::message() ); EmergencyControlResponse::reject_classic();
 	}
-}
-
-final class EmergencyProofStop extends \RuntimeException {	#[RunInSeparateProcess]
+	#[RunInSeparateProcess]
 	#[PreserveGlobalState( false )]
 	public function test_a_refusal_is_logged_under_the_reference_the_shopper_sees_without_personal_data(): void {
 		eval( 'function wc_get_logger(): object { return new class() { public function log( string $level, string $message, array $context ): void { if ( $GLOBALS["cetech_de_log_fails"] ?? false ) { throw new \RuntimeException( "disk full" ); } $GLOBALS["cetech_de_log"][] = [ $level, $message, $context ]; } }; }' ); // phpcs:ignore Squiz.PHP.Eval -- test bootstrap only.
-		$stale = new EmergencyAdmissionResult( false, 'checkout_revalidation_required', 4 );
+		$stale = new EmergencyAdmissionResult( false, 'checkout_revalidation_required', EmergencyOwnership::Managed, 4 );
 		try { EmergencyControlResponse::reject_classic( $stale ); } catch ( \Exception $refusal ) {}
 		self::assertSame( 1, preg_match( '/Reference: (\S+)\z/', $refusal->getMessage(), $match ) );
 		self::assertCount( 1, $GLOBALS['cetech_de_log'] );
@@ -65,3 +64,5 @@ final class EmergencyProofStop extends \RuntimeException {	#[RunInSeparateProces
 		self::assertStringContainsString( 'Your delivery choices need to be checked again', $refusal->getMessage(), 'a failing log keeps the same refusal' );
 	}
 }
+
+final class EmergencyProofStop extends \RuntimeException {}

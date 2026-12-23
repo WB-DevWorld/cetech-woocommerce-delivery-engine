@@ -23,8 +23,14 @@ final class ShipmentStatusEmailContent {
 	public function __construct(
 		private readonly ShipmentRepositoryInterface $shipments,
 		private readonly CustomerOrderDeliverySummaryBuilder $summaries,
-		private readonly CashOnDeliveryGateways $cash_on_delivery
+		private readonly CashOnDeliveryGateways $cash_on_delivery,
+		private readonly ContactNumber $contact = new ContactNumber()
 	) {
+	}
+
+	/** The store's phone number, or empty. */
+	public function contact_number(): string {
+		return $this->contact->get();
 	}
 
 	/**

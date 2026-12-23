@@ -14,12 +14,15 @@ use CetechDeliveryEngine\Application\PromiseDates\{FrozenOrderPromiseReader, Pro
  *   `woocommerce_store_api_checkout_order_processed` (Blocks), after the line snapshots are written,
  *   and only while `enable_promised_dates` is on.
  * - Draft orders (`checkout-draft`) are never frozen; they may still change.
- * - Write once: an order that already carries `_cetech_de_promise_snapshot` (even an unreadable one)
- *   is never written again, and nothing ever recomputes it from current rules.
+ * - Write once, with one exception: an order that already carries `_cetech_de_promise_snapshot`
+ *   (even an unreadable one) is never written again, and nothing recomputes it from current rules.
+ * - The exception is a resumed checkout. WooCommerce reuses an unpaid order (`pending` or `failed`)
+ *   when the shopper places it again, perhaps days later, and replaces its lines. A readable value
+ *   is then evaluated again at that moment, unless the order already has a shipment.
  * - Per group: every delivery line must have a promise, and the group promise is the latest
  *   start and latest end of its lines (a group ships together). A group with a pickup line, an
  *   unknown Delivery Option or a line without a promise is left out, so it keeps the M2 text.
- * - The value is evaluated at the order's creation time and written even when no group has a
+ * - The first value is evaluated at the order's creation time and written even when no group has a
  *   promise, which marks the order as evaluated.
  * - It never throws into checkout.
  */
@@ -27,22 +30,28 @@ final class PromiseOrderFreeze {
 
 	public const DRAFT_STATUS = 'checkout-draft';
 
+	/** WooCommerce resumes a checkout only for an order in one of these statuses. */
+	private const RESUMABLE_STATUSES = [ 'pending', 'failed' ];
+
 	private \Closure $enabled;
 	private \Closure $runtime_id;
 	private \Closure $line_snapshots;
 	private \Closure $clock;
+	private ?\Closure $has_shipment;
 
 	/**
 	 * @param callable(): bool                                          $enabled        The `enable_promised_dates` switch.
 	 * @param callable(): string                                        $runtime_id     The process runtime id (PromiseRuntimeIdentity).
 	 * @param (callable(\WC_Order): list<OrderDeliveryLineSnapshot>)|null $line_snapshots Only for tests; defaults to the saved line snapshots.
-	 * @param (callable(): \DateTimeImmutable)|null                     $clock          Only for tests; used when the order has no creation date.
+	 * @param (callable(): \DateTimeImmutable)|null                     $clock          Only for tests; used when the order has no creation date or is resumed.
+	 * @param (callable(int): bool)|null                                $has_shipment   Whether the order already has a shipment; without it a frozen value is never replaced.
 	 */
-	public function __construct( private PromiseDateProvider $provider, callable $enabled, callable $runtime_id, ?callable $line_snapshots = null, ?callable $clock = null ) {
+	public function __construct( private PromiseDateProvider $provider, callable $enabled, callable $runtime_id, ?callable $line_snapshots = null, ?callable $clock = null, ?callable $has_shipment = null ) {
 		$this->enabled = \Closure::fromCallable( $enabled );
 		$this->runtime_id = \Closure::fromCallable( $runtime_id );
 		$this->line_snapshots = \Closure::fromCallable( $line_snapshots ?? [ self::class, 'saved_line_snapshots' ] );
 		$this->clock = \Closure::fromCallable( $clock ?? static fn(): \DateTimeImmutable => new \DateTimeImmutable( 'now', new \DateTimeZone( 'UTC' ) ) );
+		$this->has_shipment = null === $has_shipment ? null : \Closure::fromCallable( $has_shipment );
 	}
 
 	public function register(): void {
@@ -66,8 +75,10 @@ final class PromiseOrderFreeze {
 		try {
 			if ( ! $order instanceof \WC_Order || true !== ( $this->enabled )() || self::DRAFT_STATUS === $order->get_status() ) { return false; }
 			$existing = $order->get_meta( FrozenOrderPromiseReader::META_KEY, true );
-			if ( null !== $existing && false !== $existing && '' !== $existing && [] !== $existing ) { return false; }
-			$groups = self::group_promises( ( $this->line_snapshots )( $order ), self::placed_at( $order ) ?? ( $this->clock )(), $this->provider );
+			$resumed = null !== $existing && false !== $existing && '' !== $existing && [] !== $existing;
+			if ( $resumed && ! $this->may_replace( $order, $existing ) ) { return false; }
+			$at = $resumed ? ( $this->clock )() : ( self::placed_at( $order ) ?? ( $this->clock )() );
+			$groups = self::group_promises( ( $this->line_snapshots )( $order ), $at, $this->provider );
 			$order->update_meta_data( FrozenOrderPromiseReader::META_KEY, PromiseOrderFreezeSnapshot::encode( $groups, ( $this->runtime_id )() ) );
 			$order->save();
 
@@ -75,6 +86,13 @@ final class PromiseOrderFreeze {
 		} catch ( \Throwable ) {
 			return false;
 		}
+	}
+
+	private function may_replace( \WC_Order $order, mixed $existing ): bool {
+		return null !== $this->has_shipment
+			&& in_array( $order->get_status(), self::RESUMABLE_STATUSES, true )
+			&& null !== PromiseOrderFreezeSnapshot::decode( $existing )
+			&& false === ( $this->has_shipment )( $order->get_id() );
 	}
 
 	/**
