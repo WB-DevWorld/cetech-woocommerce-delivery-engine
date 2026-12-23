@@ -1,7 +1,7 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 10:50 Ghana time (UTC)
-**Last checked other teams:** 23 Dec 2026, 10:30
+**Last updated:** 23 Dec 2026, 11:03 Ghana time (UTC)
+**Last checked other teams:** 23 Dec 2026, 11:02
 **Overall:** merged and released to the staging branch, not yet tested on staging. Ready for the 26th once staging passes the test in `docs/handover/STAGING-TEST-DELIVERY-AND-MOMO.md` (CETECH_Medusa).
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
@@ -35,12 +35,12 @@ The WooCommerce Delivery Engine plugin itself is **not used for this launch**. I
 
 ## Needed from other teams
 
-| Team | What | State seen 23 Dec 10:30 |
+| Team | What | State seen 23 Dec 11:02 |
 |---|---|---|
-| Matlao (ContentDomains) | Show the delivery choices; MoMo waiting page; a MoMo order is **not paid** until confirmed | **Built** in ContentDomains PR 263 (M-151), checks green, open. It covers all three, and the form survives signing in again |
+| Matlao (ContentDomains) | Show the delivery choices; MoMo waiting page; a MoMo order is **not paid** until confirmed | **Built** in ContentDomains PR 263 (M-151), checks green, **open**, waiting for review and the owner. It covers all three, and the form survives signing in again. Matlao plan payments (PR 261) merged 10:41 |
 | Commerce Bridge | Draft a Sales Order only once a MoMo payment is confirmed | **Merged**: Bridge 0.21.0 (PR 65) |
-| ERPNext | Production update to the candidate with PIM 0.28.0 and Bridge 0.21.0. Where MoMo money lands, since a sister company collects it | Candidate image and runbook **merged** (CETECH-ERPNext PRs 86–89). Not deployed yet. The account set-up waits for the owner's accountant |
-| Medusa | Keep the old flat delivery option on until Matlao shows the new choices | PR 34 (plan payments) merged; PR 33 updated to sit beside it |
+| ERPNext | Production update to the candidate with PIM 0.28.0 and Bridge 0.21.0. Where MoMo money lands, since a sister company collects it | Candidate image and runbook **merged** (CETECH-ERPNext PRs 86–89). Launch stock script and rehearsed runbook merged (PR 90). Not deployed yet. The account set-up waits for the owner's accountant |
+| Medusa | Keep the old flat delivery option on until Matlao shows the new choices | PRs 32–38 merged, including manual MoMo. Staging still reports release "unknown", so it hasn't been switched to the `staging` branch yet |
 
 ## What other teams need from us
 
@@ -59,6 +59,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 23 Dec 11:03: checked every team. Staging not yet switched over, so the staging test hasn't started. Matlao merged plan payments (PR 261); its delivery and MoMo work (PR 263) is still open.
 - 23 Dec 10:50: PR 33 (manual MoMo) merged on the owner's approval and released to the staging branch.
 - 23 Dec 10:40: the owner confirmed no named MoMo checker is needed for the 26th.
 - 23 Dec 10:36: PR 33 CI green at `4cd9df3`.
