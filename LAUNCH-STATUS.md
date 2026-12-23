@@ -1,7 +1,7 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
 **Last updated:** 23 Dec 2026, 10:50 Ghana time (UTC)
-**Last checked other teams:** 23 Dec 2026, 10:45
+**Last checked other teams:** 23 Dec 2026, 10:30
 **Overall:** merged and released to the staging branch, not yet tested on staging. Ready for the 26th once staging passes the test in `docs/handover/STAGING-TEST-DELIVERY-AND-MOMO.md` (CETECH_Medusa).
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
@@ -35,7 +35,7 @@ The WooCommerce Delivery Engine plugin itself is **not used for this launch**. I
 
 ## Needed from other teams
 
-| Team | What | State seen 23 Dec 10:45 |
+| Team | What | State seen 23 Dec 10:30 |
 |---|---|---|
 | Matlao (ContentDomains) | Show the delivery choices; MoMo waiting page; a MoMo order is **not paid** until confirmed | **Built** in ContentDomains PR 263 (M-151), checks green, open. It covers all three, and the form survives signing in again |
 | Commerce Bridge | Draft a Sales Order only once a MoMo payment is confirmed | **Merged**: Bridge 0.21.0 (PR 65) |
@@ -61,5 +61,5 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 - 23 Dec 10:50: PR 33 (manual MoMo) merged on the owner's approval and released to the staging branch.
 - 23 Dec 10:40: the owner confirmed no named MoMo checker is needed for the 26th.
-- 23 Dec 10:55: PR 33 CI green at `4cd9df3`.
-- 23 Dec 10:50: first status. PR 36 merged. PR 33 updated with PR 34, CI running. Read every team's repository.
+- 23 Dec 10:36: PR 33 CI green at `4cd9df3`.
+- 23 Dec 10:33: first status. PR 36 merged. PR 33 updated with PR 34, CI running. Read every team's repository.
