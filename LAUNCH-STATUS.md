@@ -1,6 +1,6 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 23:31 Ghana time (UTC)
+**Last updated:** 23 Dec 2026, 23:45 Ghana time (UTC)
 **Last checked other teams:** 23 Dec 2026, 23:31
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 21:30; it now runs `e1feced`, Medusa main with PR 44, as its release endpoint shows). Not yet tested on staging: the test waits for the staging publishable key and the owner's word that the test MoMo settings and seed are done.
 
@@ -78,11 +78,12 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 - PR 269 (pickup orders check out in every shop setup; pickup hours on at activation): **merged** 13:14, as GitHub shows.
 - PR 270 (delivery address step on the block checkout; refused checkouts logged): **merged** 13:24, as GitHub shows. The batch thread reports that dev build dev.6 is built and passed its upgrade trial on a throwaway shop. Its full CI run 51343234629 on `batch/m3-m8-2026-11` passed, as GitHub shows. PR 271 (docs) is merged. The owner said yes at 14:41 to backing up the WooCommerce staging site and installing dev.6. Reported by the threads doing it: dev.6 is installed on WooCommerce staging after a checked backup. Its checkout still needs a logged-in staff test.
 - PR 272 fixes the error page shown when a product with options is added to the cart without choosing them. Merged into the batch (reported by the batch thread). A new dev build, dev.7, is in progress and not built yet.
-- PRs 274, 275, 277 (mobile layouts and pickup day) and 280 (four storefront faults): merged into the batch. PRs 276, 278 (customers confirm a changed delivery price), 279 and 281: open, not merged.
+- PRs 274, 275, 277 (mobile layouts and pickup day) and 280 (four storefront faults): merged into the batch. PRs 276, 278 (customers confirm a changed delivery price), 279, 281 and 282: open, not merged.
 - A test on WordPress 7.2 with WooCommerce 11.4.1 found eight faults. They are being fixed before dev.7 is built; the block cart one may wait for the version after (reported by the batch thread).
 
 ## Update log
 
+- 23 Dec 23:45: plugin PR 282 opened. Staging Medusa unchanged. Still waiting for the staging key.
 - 23 Dec 23:31: plugin PR 280 merged into the batch. Since 23:01: the Bridge sends packed sizes and weights to WooCommerce shops, off until ticked (PR 78). The PIM hides cost on price floors (PR 84). ERPNext added product set-up script fixes (PRs 109, 111). None touches Medusa delivery or MoMo, so no re-test. Staging unchanged (`e1feced`). Still waiting for the staging key.
 - 23 Dec 23:15: plugin PR 277 merged into the batch. Staging Medusa unchanged. Still waiting for the staging key.
 - 23 Dec 23:01: plugin PR 274 merged into the batch. Since 22:30, ERPNext proposed a "Delivery HQ" design and API contract (ADR-0012, PR 107, documents only). It matters for the central delivery engine planned after launch, not for the 26th. ERPNext also added a PIM readiness script (PR 105), and the PIM added a pricing option that is off by default (PR 87). No delivery or MoMo code changed, so no re-test. Staging unchanged (`e1feced`). Still waiting for the staging key.
