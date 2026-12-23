@@ -1,7 +1,7 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 13:52 Ghana time (UTC)
-**Last checked other teams:** 23 Dec 2026, 13:31
+**Last updated:** 23 Dec 2026, 14:01 Ghana time (UTC)
+**Last checked other teams:** 23 Dec 2026, 14:01
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. Not yet tested on staging, because staging has not been switched to the `staging` branch.
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
@@ -64,6 +64,7 @@ Script and result: `launch-evidence/` on this branch.
 - If manual MoMo fails the staging test by Thursday 24 Dec, 18:00: launch without it (its settings left empty). Paystack, including its own Mobile Money, still works.
 - Medusa doesn't check the time of day. Staff apply the 3:00 pm, 1:00 pm and 5:00 pm cut-offs (staff guide, section 4).
 - Nothing in this file has been tested on staging yet.
+- Every paid delivery choice (GHS 80, 50 or 30) needs a delivery-charge account for Consolidated Businesses in ERPNext. Without it, the Bridge holds those orders for a person. ERPNext has a script for it (`delivery_income.py`, CETECH-ERPNext PR 97, merged 13:35); it has to be run on production with the update.
 
 ## WooCommerce Delivery Engine plugin (this repository)
 
@@ -74,6 +75,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 23 Dec 14:01: since 13:31, ERPNext merged `delivery_income.py` (PR 97), the account for delivery charges that our paid delivery choices need; added to Risks. Matlao merged a release-tooling fix (PR 270). No delivery or MoMo code changed, so no re-test was needed. Staging still not switched over.
 - 23 Dec 13:52: the staging test now walks Matlao's three checkout steps (PR 42, merged). Plugin dev.6 passed its upgrade trial on a throwaway shop and its CI is still running (batch thread report). Staging still not switched over.
 - 23 Dec 13:31: since 13:01, Matlao split its checkout into three steps (PR 267). It changes only Matlao's web pages, not the calls my local test checks against Medusa, so no re-test was needed; Matlao's own web tests cover it. ERPNext merged stock and price tools (PRs 94–96). Plugin PR 270 merged. Staging still not switched over.
 - 23 Dec 13:16: plugin PR 269 merged, PR 270 open, waiting for its checks. Staging still not switched over.
