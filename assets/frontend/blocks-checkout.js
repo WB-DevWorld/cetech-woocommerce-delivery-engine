@@ -170,12 +170,15 @@
 					ext.needs_reselection,
 					ext.is_pickup,
 					ext.pickup_location_label,
+					ext.summary_line,
 					(ext.available_options || []).map(function (option) {
 						return String(option.display_key || '') + (option.selected ? '*' : '');
 					})
 				];
 			}),
 			notices: extensions.notices || [],
+			// A refused order can come back with another collection day or price for the same items.
+			plan: extensions.delivery_plan || [],
 			apply: !!extensions.can_apply_checkout_address,
 			incomplete: extensions.incomplete_delivery || 0,
 			anchor: extensions.first_incomplete_anchor || '',

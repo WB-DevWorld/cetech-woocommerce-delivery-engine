@@ -70,6 +70,24 @@ final class PickupScheduleCheckoutHooksTest extends PickupScheduleTestCase {
 		self::assertSame( '2026-12-02', self::day( $order ) );
 	}
 
+	public function test_a_refused_classic_order_makes_woocommerce_redraw_the_checkout(): void {
+		$session = new class() {
+			/** @var array<string, mixed> */
+			public array $data = [];
+
+			public function set( string $key, mixed $value ): void {
+				$this->data[ $key ] = $value;
+			}
+		};
+		$GLOBALS['cetech_de_test_wc'] = (object) [ 'session' => $session ];
+
+		self::assertNull( $this->place( self::order( 1, [ 4 => 'Main showroom' ] ) ) );
+		self::assertSame( [], $session->data, 'An accepted order needs no redraw.' );
+		$this->new_service()->secure( 902, [ 4 ], [], new \DateTimeImmutable( '+1 hour' ) );
+		self::assertNotNull( $this->place( self::order( 3, [ 4 => 'Main showroom' ] ) ) );
+		self::assertSame( [ 'refresh_totals' => true ], $session->data );
+	}
+
 	public function test_orders_without_a_scheduled_location_are_left_alone(): void {
 		$delivery = self::order( 1, [ 0 => '' ] );
 		$pickup   = self::order( 2, [ 9 => 'Corner shop' ] );

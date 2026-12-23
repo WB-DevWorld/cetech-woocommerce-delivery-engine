@@ -31,6 +31,7 @@ final class CheckoutDeliveryPlanRenderer {
 		add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_assets' ] );
 		add_action( 'woocommerce_checkout_before_customer_details', [ $this, 'render' ], 6 );
 		add_action( 'woocommerce_checkout_before_order_review', [ $this, 'render' ], 6 );
+		add_filter( 'woocommerce_update_order_review_fragments', [ $this, 'refresh_fragment' ] );
 	}
 
 	public function enqueue_assets(): void {
@@ -55,13 +56,40 @@ final class CheckoutDeliveryPlanRenderer {
 			&& $this->requirements->is_woocommerce_active();
 	}
 
+	/**
+	 * WooCommerce redraws only the order review when checkout updates. The box goes with it, so a
+	 * collection day or price that has changed is never still shown as the old one.
+	 *
+	 * @param mixed $fragments HTML by CSS selector.
+	 *
+	 * @return mixed
+	 */
+	public function refresh_fragment( mixed $fragments ): mixed {
+		$html = is_array( $fragments ) ? $this->html() : '';
+		if ( '' !== $html ) {
+			$fragments['.cetech-de-delivery-plan'] = $html;
+		}
+
+		return $fragments;
+	}
+
 	public function render(): void {
-		if ( ! $this->is_active() || ! function_exists( 'WC' ) || ! WC()->cart ) {
+		if ( ! empty( $GLOBALS['cetech_de_checkout_plan_rendered'] ) ) {
 			return;
 		}
 
-		if ( ! empty( $GLOBALS['cetech_de_checkout_plan_rendered'] ) ) {
+		$html = $this->html();
+		if ( '' === $html ) {
 			return;
+		}
+
+		$GLOBALS['cetech_de_checkout_plan_rendered'] = true;
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- html() escapes every value.
+	}
+
+	private function html(): string {
+		if ( ! $this->is_active() || ! function_exists( 'WC' ) || ! WC()->cart ) {
+			return '';
 		}
 
 		$contents = WC()->cart->get_cart();
@@ -72,33 +100,31 @@ final class CheckoutDeliveryPlanRenderer {
 			function_exists( 'wc_get_cart_url' ) ? (string) wc_get_cart_url() : ''
 		);
 		if ( [] === $plan ) {
-			return;
+			return '';
 		}
 
-		$GLOBALS['cetech_de_checkout_plan_rendered'] = true;
-
-		echo '<section class="cetech-de-delivery-plan" aria-labelledby="cetech-de-delivery-plan-title">';
-		echo '<h2 id="cetech-de-delivery-plan-title" class="cetech-de-delivery-plan__title">'
+		$html = '<section class="cetech-de-delivery-plan" aria-labelledby="cetech-de-delivery-plan-title">';
+		$html .= '<h2 id="cetech-de-delivery-plan-title" class="cetech-de-delivery-plan__title">'
 			. esc_html( CustomerStorefrontCopy::your_deliveries() )
 			. '</h2>';
 
 		foreach ( $plan as $group ) {
-			echo '<div class="cetech-de-delivery-plan__group">';
-			echo '<h3 class="cetech-de-delivery-plan__heading">' . esc_html( (string) ( $group['heading'] ?? '' ) ) . '</h3>';
+			$html .= '<div class="cetech-de-delivery-plan__group">';
+			$html .= '<h3 class="cetech-de-delivery-plan__heading">' . esc_html( (string) ( $group['heading'] ?? '' ) ) . '</h3>';
 			foreach ( $group['lines'] as $line ) {
-				echo '<p class="cetech-de-delivery-plan__line">';
+				$html .= '<p class="cetech-de-delivery-plan__line">';
 				if ( '' !== (string) ( $line['product'] ?? '' ) ) {
-					echo '<span class="cetech-de-delivery-plan__product">' . esc_html( (string) $line['product'] ) . '</span> ';
+					$html .= '<span class="cetech-de-delivery-plan__product">' . esc_html( (string) $line['product'] ) . '</span> ';
 				}
-				echo '<span class="cetech-de-delivery-plan__offer">' . esc_html( (string) ( $line['line'] ?? $line['estimate'] ?? $line['offer'] ?? '' ) ) . '</span>';
+				$html .= '<span class="cetech-de-delivery-plan__offer">' . esc_html( (string) ( $line['line'] ?? $line['estimate'] ?? $line['offer'] ?? '' ) ) . '</span>';
 				if ( '' !== (string) ( $line['change_url'] ?? '' ) ) {
-					echo ' <a class="cetech-de-delivery-plan__change" href="' . esc_url( (string) $line['change_url'] ) . '">' . esc_html( CustomerStorefrontCopy::change() ) . '</a>';
+					$html .= ' <a class="cetech-de-delivery-plan__change" href="' . esc_url( (string) $line['change_url'] ) . '">' . esc_html( CustomerStorefrontCopy::change() ) . '</a>';
 				}
-				echo '</p>';
+				$html .= '</p>';
 			}
-			echo '</div>';
+			$html .= '</div>';
 		}
 
-		echo '</section>';
+		return $html . '</section>';
 	}
 }
