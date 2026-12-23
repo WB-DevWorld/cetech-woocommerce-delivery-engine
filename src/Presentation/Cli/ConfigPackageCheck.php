@@ -10,6 +10,7 @@ use CetechDeliveryEngine\Application\Bulk\Portability\ConfigurationPackage;
 use CetechDeliveryEngine\Application\Bulk\Portability\ImportPackageGuard;
 use CetechDeliveryEngine\Bootstrap\ServiceContainer;
 use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
+use CetechDeliveryEngine\Domain\Pickup\PickupLocationRepositoryInterface;
 use CetechDeliveryEngine\Domain\Zone\DestinationZoneRepositoryInterface;
 
 /**
@@ -25,11 +26,13 @@ final class ConfigPackageCheck {
 	private const REFERENCES = [
 		'delivery_area_rules' => [ 'zone_code' => 'delivery_areas' ],
 		'rate_cards'          => [ 'delivery_offer_code' => 'delivery_options', 'destination_zone_code' => 'delivery_areas' ],
+		'pickup_schedules'    => [ 'pickup_location_code' => 'pickup_locations' ],
 	];
 
 	private const REPOSITORIES = [
 		'delivery_options' => DeliveryOfferRepositoryInterface::class,
 		'delivery_areas'   => DestinationZoneRepositoryInterface::class,
+		'pickup_locations' => PickupLocationRepositoryInterface::class,
 	];
 
 	/**

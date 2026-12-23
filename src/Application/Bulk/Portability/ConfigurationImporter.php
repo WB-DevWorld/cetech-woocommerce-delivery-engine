@@ -19,6 +19,7 @@ use CetechDeliveryEngine\Domain\Enum\ScalarConfigurationMode;
 use CetechDeliveryEngine\Domain\FulfilmentProfile\FulfilmentProfileRegistry;
 use CetechDeliveryEngine\Domain\LogisticsProfile\LogisticsProfileRepositoryInterface;
 use CetechDeliveryEngine\Domain\Pickup\PickupLocationRepositoryInterface;
+use CetechDeliveryEngine\Domain\Pickup\PickupScheduleStore;
 use CetechDeliveryEngine\Domain\ProductRule\ProductDeliveryRuleRepositoryInterface;
 use CetechDeliveryEngine\Domain\RateCard\RateCardRepositoryInterface;
 use CetechDeliveryEngine\Domain\Supplier\OriginRepositoryInterface;
@@ -38,6 +39,7 @@ final class ConfigurationImporter {
 		'delivery_areas',
 		'logistics_profiles',
 		'pickup_locations',
+		'pickup_schedules',
 		'suppliers',
 		'origins',
 		'delivery_area_rules',
@@ -60,9 +62,10 @@ final class ConfigurationImporter {
 		private readonly ?ScopedConfigurationRepositoryInterface $scopes = null,
 		private readonly ?SiteWideDefaultsSettings $settings = null,
 		?ProductDeliveryRuleRepositoryInterface $product_rules = null,
-		?CoverageGroupRepositoryInterface $coverage = null
+		?CoverageGroupRepositoryInterface $coverage = null,
+		private readonly ?PickupScheduleStore $schedules = null
 	) {
-		$this->undo = new ConfigurationImportUndo( $offers, $zones, $rules, $rates, $logistics, $pickups, $suppliers, $origins, $scopes, $settings, $product_rules, $coverage );
+		$this->undo = new ConfigurationImportUndo( $offers, $zones, $rules, $rates, $logistics, $pickups, $suppliers, $origins, $scopes, $settings, $product_rules, $coverage, $schedules );
 	}
 
 	/**
@@ -110,7 +113,7 @@ final class ConfigurationImporter {
 				if ( ! is_array( $row ) ) {
 					continue;
 				}
-				$code = (string) ( $row['internal_code'] ?? $row['profile_key'] ?? $row['zone_code'] ?? '' );
+				$code = (string) ( $row['internal_code'] ?? $row['profile_key'] ?? $row['zone_code'] ?? $row['pickup_location_code'] ?? '' );
 				if ( '' === $code && 'delivery_area_rules' === $section ) {
 					$code = (string) ( $row['zone_code'] ?? '' ) . ':' . (string) ( $row['rule_type'] ?? '' ) . ':' . (string) ( $row['rule_value'] ?? '' );
 				}
@@ -201,6 +204,7 @@ final class ConfigurationImporter {
 				'delivery_areas' => $this->upsert_coded( $section, $this->zones, $row, $mode, $dry_run ),
 				'logistics_profiles' => $this->upsert_coded( $section, $this->logistics, $row, $mode, $dry_run ),
 				'pickup_locations' => $this->upsert_coded( $section, $this->pickups, $row, $mode, $dry_run ),
+				'pickup_schedules' => $this->upsert_pickup_schedule( $row, $mode, $dry_run ),
 				'suppliers' => $this->upsert_coded( $section, $this->suppliers, $row, $mode, $dry_run ),
 				'origins' => $this->upsert_coded( $section, $this->origins, $row, $mode, $dry_run ),
 				'rate_cards' => $this->upsert_rate_card( $row, $mode, $dry_run ),
@@ -364,6 +368,37 @@ final class ConfigurationImporter {
 
 	/**
 	 * @param array<string, mixed> $row
+	 * @return array<string, mixed>
+	 */
+	private function upsert_pickup_schedule( array $row, ConfigImportConflictMode $mode, bool $dry_run ): array {
+		if ( null === $this->schedules ) {
+			return $this->skipped( 'pickup_schedules_unavailable', 'Pickup hours and capacity cannot be imported until the database update has run.' );
+		}
+		// The values are checked first, so a wrong row is not reported as a missing location.
+		$schedule = PortablePickupSchedule::schedule( 1, $row );
+		if ( $schedule->is_empty() ) {
+			return $this->skipped( 'nothing_set', 'This row sets no pickup hours, closures or limits.' );
+		}
+		$code        = trim( (string) ( $row['pickup_location_code'] ?? '' ) );
+		$location    = '' === $code ? null : $this->pickups->findByCode( $code );
+		$location_id = (int) ( $location['id'] ?? 0 );
+		if ( $location_id < 1 ) {
+			return $this->fail( 'missing_reference', 'Pickup hours reference an unknown Pickup Location code.' );
+		}
+		$existing = $this->schedules->schedules()[ $location_id ] ?? null;
+		if ( null !== $existing && ( ConfigImportConflictMode::SkipConflicts === $mode || ConfigImportConflictMode::AddMissing === $mode ) ) {
+			return $this->skipped( 'conflict_skipped', 'This Pickup Location already has hours, closures or limits.' );
+		}
+		if ( $dry_run ) {
+			return $this->changed();
+		}
+		$this->schedules->save( PortablePickupSchedule::schedule( $location_id, $row ) );
+
+		return $this->written( 'pickup_schedules', $this->undo->pickup_schedule_record( $location_id, $existing ) );
+	}
+
+	/**
+	 * @param array<string, mixed> $row
 	 * @return array{outcome: string, error_code: ?string, error_summary: ?string}
 	 */
 	private function upsert_site_wide( array $row, ConfigImportConflictMode $mode, bool $dry_run ): array {
@@ -479,7 +514,7 @@ final class ConfigurationImporter {
 	 * @param array<string, mixed> $row
 	 */
 	private function entity_label( string $section, array $row ): string {
-		foreach ( [ 'name', 'label', 'public_label', 'internal_code', 'profile_key', 'zone_code' ] as $key ) {
+		foreach ( [ 'name', 'label', 'public_label', 'internal_code', 'profile_key', 'zone_code', 'pickup_location_code' ] as $key ) {
 			$value = trim( (string) ( $row[ $key ] ?? '' ) );
 			if ( '' !== $value ) {
 				return $value;
@@ -578,6 +613,9 @@ final class ConfigurationImporter {
 		];
 		foreach ( $map as $section => $repository ) {
 			$counts[ $section ] = method_exists( $repository, 'count_all' ) ? (int) $repository->count_all() : 0;
+		}
+		if ( null !== $this->schedules ) {
+			$counts['pickup_schedules'] = count( $this->schedules->schedules() );
 		}
 		$settings = $this->settings instanceof SiteWideDefaultsSettings ? $this->settings->read() : [];
 

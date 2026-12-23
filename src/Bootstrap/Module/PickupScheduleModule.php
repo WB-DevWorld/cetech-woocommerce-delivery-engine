@@ -102,6 +102,11 @@ final class PickupScheduleModule implements PluginModule {
 		return null !== $flags && $flags->is_enabled( self::SWITCH ) && $flags->is_enabled( OrderDeliverySnapshotGate::SNAPSHOT_FLAG );
 	}
 
+	/** Null while there are no tables, so other features leave schedules alone. */
+	public static function store_when_ready( ServiceContainer $container ): ?PickupScheduleStore {
+		return self::tables_ready() && $container->has( PickupScheduleStore::class ) ? $container->get( PickupScheduleStore::class ) : null;
+	}
+
 	/** Until the database update has run there is nowhere to read or hold a day, so nothing changes. */
 	private static function tables_ready(): bool {
 		return version_compare( (string) get_option( SchemaVersion::OPTION_NAME, '0' ), PickupScheduleSchema::VERSION, '>=' );

@@ -14,6 +14,7 @@ use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
 use CetechDeliveryEngine\Domain\Enum\ConfigurationScopeType;
 use CetechDeliveryEngine\Domain\LogisticsProfile\LogisticsProfileRepositoryInterface;
 use CetechDeliveryEngine\Domain\Pickup\PickupLocationRepositoryInterface;
+use CetechDeliveryEngine\Domain\Pickup\PickupScheduleStore;
 use CetechDeliveryEngine\Domain\RateCard\RateCardRepositoryInterface;
 use CetechDeliveryEngine\Domain\Supplier\OriginRepositoryInterface;
 use CetechDeliveryEngine\Domain\Supplier\SupplierRepositoryInterface;
@@ -36,7 +37,8 @@ final class ConfigurationExporter {
 		private readonly SupplierRepositoryInterface $suppliers,
 		private readonly OriginRepositoryInterface $origins,
 		private readonly ?SiteWideDefaultsSettings $settings = null,
-		private readonly ?ScopedConfigurationRepositoryInterface $scopes = null
+		private readonly ?ScopedConfigurationRepositoryInterface $scopes = null,
+		private readonly ?PickupScheduleStore $schedules = null
 	) {
 	}
 
@@ -78,6 +80,9 @@ final class ConfigurationExporter {
 			'logistics_profiles',
 			'pickup_locations',
 		];
+		if ( null !== $this->schedules ) {
+			$sections[] = 'pickup_schedules';
+		}
 		if ( $private ) {
 			$sections[] = 'suppliers';
 			$sections[] = 'origins';
@@ -100,6 +105,9 @@ final class ConfigurationExporter {
 		}
 		if ( 'profile_defaults' === $section ) {
 			return $this->export_profile_defaults();
+		}
+		if ( 'pickup_schedules' === $section ) {
+			return $this->export_pickup_schedules();
 		}
 
 		$repository = match ( $section ) {
@@ -124,6 +132,19 @@ final class ConfigurationExporter {
 		}
 
 		return $exported;
+	}
+
+	/** @return list<array<string, mixed>> */
+	private function export_pickup_schedules(): array {
+		$rows = [];
+		foreach ( $this->schedules?->schedules() ?? [] as $location_id => $schedule ) {
+			$code = $this->code_for( 'pickup', $location_id );
+			if ( '' !== $code ) {
+				$rows[] = [ 'pickup_location_code' => $code ] + PortablePickupSchedule::row( $schedule );
+			}
+		}
+
+		return $rows;
 	}
 
 	/**

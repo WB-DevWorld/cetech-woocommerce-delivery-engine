@@ -41,6 +41,7 @@ use CetechDeliveryEngine\Presentation\Cli\SimulateCommand;
 use CetechDeliveryEngine\Presentation\Cli\StatusCommand;
 use CetechDeliveryEngine\Tests\Support\Cli\RecordingCliOutput;
 use CetechDeliveryEngine\Tests\Support\EmergencyPause\EmergencyPauseFixture;
+use CetechDeliveryEngine\Tests\Support\Pickup\InMemoryPickupScheduleStore;
 use CetechDeliveryEngine\Tests\Support\Rest\InMemoryDeliveryOfferRepository;
 use CetechDeliveryEngine\Tests\Support\Rest\RestOrderFixtures;
 use CetechDeliveryEngine\Tests\Support\Rest\RestTestCase;
@@ -387,12 +388,21 @@ final class ReadCommandsTest extends RestTestCase {
 		self::assertSame( 'Delivery Option "5" was not found.', $this->out->errors[2] );
 	}
 
+	public function test_pickup_hours_for_a_location_in_the_same_package_are_not_a_missing_reference(): void {
+		$hours = static fn ( string $code ): array => [ 'pickup_location_code' => $code, 'daily_capacity' => 5, 'preparation_days' => 0 ];
+		$this->validate_with_the_real_importer( [ 'pickup_locations' => [ [ 'internal_code' => 'SHOP' ] ], 'pickup_schedules' => [ $hours( 'SHOP' ), $hours( 'GONE' ) ] ], 'skip_conflicts' );
+
+		self::assertSame( [ null, 'added_by_this_package', 'missing_reference' ], array_column( $this->out->rows, 'reason' ) );
+	}
+
 	/** @param array<string, mixed> $sections */
 	private function validate_with_the_real_importer( array $sections, string $mode ): void {
 		$offers = $this->createStub( DeliveryOfferRepositoryInterface::class );
 		$zones  = $this->createStub( DestinationZoneRepositoryInterface::class );
 		$this->bind( DeliveryOfferRepositoryInterface::class, $offers );
+		$pickups = $this->createStub( PickupLocationRepositoryInterface::class );
 		$this->bind( DestinationZoneRepositoryInterface::class, $zones );
+		$this->bind( PickupLocationRepositoryInterface::class, $pickups );
 		$this->bind(
 			ConfigurationImporter::class,
 			new ConfigurationImporter(
@@ -401,9 +411,10 @@ final class ReadCommandsTest extends RestTestCase {
 				$this->createStub( DestinationRuleRepositoryInterface::class ),
 				$this->createStub( RateCardRepositoryInterface::class ),
 				$this->createStub( LogisticsProfileRepositoryInterface::class ),
-				$this->createStub( PickupLocationRepositoryInterface::class ),
+				$pickups,
 				$this->createStub( SupplierRepositoryInterface::class ),
-				$this->createStub( OriginRepositoryInterface::class )
+				$this->createStub( OriginRepositoryInterface::class ),
+				schedules: new InMemoryPickupScheduleStore()
 			)
 		);
 		$file = (string) tempnam( sys_get_temp_dir(), 'cde' );

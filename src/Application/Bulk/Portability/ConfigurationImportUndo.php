@@ -16,6 +16,8 @@ use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
 use CetechDeliveryEngine\Domain\Enum\ConfigurationScopeType;
 use CetechDeliveryEngine\Domain\LogisticsProfile\LogisticsProfileRepositoryInterface;
 use CetechDeliveryEngine\Domain\Pickup\PickupLocationRepositoryInterface;
+use CetechDeliveryEngine\Domain\Pickup\PickupSchedule;
+use CetechDeliveryEngine\Domain\Pickup\PickupScheduleStore;
 use CetechDeliveryEngine\Domain\ProductRule\ProductDeliveryRuleRepositoryInterface;
 use CetechDeliveryEngine\Domain\RateCard\RateCardRepositoryInterface;
 use CetechDeliveryEngine\Domain\Supplier\OriginRepositoryInterface;
@@ -39,6 +41,7 @@ final class ConfigurationImportUndo {
 	private const KIND_RULE_LIST = 'rule_list';
 	private const KIND_SITE_WIDE = 'site_wide';
 	private const KIND_PROFILE   = 'profile';
+	private const KIND_SCHEDULE  = 'pickup_schedule';
 
 	public function __construct(
 		private readonly DeliveryOfferRepositoryInterface $offers,
@@ -52,7 +55,8 @@ final class ConfigurationImportUndo {
 		private readonly ?ScopedConfigurationRepositoryInterface $scopes = null,
 		private readonly ?SiteWideDefaultsSettings $settings = null,
 		private readonly ?ProductDeliveryRuleRepositoryInterface $product_rules = null,
-		private readonly ?CoverageGroupRepositoryInterface $coverage = null
+		private readonly ?CoverageGroupRepositoryInterface $coverage = null,
+		private readonly ?PickupScheduleStore $schedules = null
 	) {
 	}
 
@@ -107,6 +111,15 @@ final class ConfigurationImportUndo {
 	}
 
 	/** @return array<string, mixed> */
+	public function pickup_schedule_record( int $location_id, ?PickupSchedule $before ): array {
+		return [
+			'kind'        => self::KIND_SCHEDULE,
+			'location_id' => $location_id,
+			'before'      => null === $before ? null : PortablePickupSchedule::row( $before ),
+		];
+	}
+
+	/** @return array<string, mixed> */
 	public function profile_record( string $profile_key, ?ScopedConfiguration $before ): array {
 		$stored = null;
 		if ( $before instanceof ScopedConfiguration ) {
@@ -143,6 +156,10 @@ final class ConfigurationImportUndo {
 				return $this->settings instanceof SiteWideDefaultsSettings ? self::hash( $this->settings->read() ) : '';
 			case self::KIND_PROFILE:
 				return $this->profile( (string) ( $record['profile_key'] ?? '' ) )?->fingerprint() ?? '';
+			case self::KIND_SCHEDULE:
+				$schedule = $this->schedules?->schedules()[ (int) ( $record['location_id'] ?? 0 ) ] ?? null;
+
+				return null === $schedule ? '' : self::hash( PortablePickupSchedule::row( $schedule ) );
 			default:
 				return '';
 		}
@@ -154,7 +171,7 @@ final class ConfigurationImportUndo {
 	 */
 	public function restore( string $section, array $record, string $after_fingerprint ): array {
 		$kind = (string) ( $record['kind'] ?? '' );
-		if ( '' === $after_fingerprint || ! array_key_exists( 'before', $record ) || ! in_array( $kind, [ self::KIND_ROW, self::KIND_RULE, self::KIND_RULE_LIST, self::KIND_SITE_WIDE, self::KIND_PROFILE ], true ) ) {
+		if ( '' === $after_fingerprint || ! array_key_exists( 'before', $record ) || ! in_array( $kind, [ self::KIND_ROW, self::KIND_RULE, self::KIND_RULE_LIST, self::KIND_SITE_WIDE, self::KIND_PROFILE, self::KIND_SCHEDULE ], true ) ) {
 			return self::failed( 'undo_data_missing', 'This import did not record what was there before, so nothing was undone for this row.' );
 		}
 
@@ -171,6 +188,7 @@ final class ConfigurationImportUndo {
 			self::KIND_RULE, self::KIND_RULE_LIST => $this->restore_rules( $record ),
 			self::KIND_SITE_WIDE => $this->restore_site_wide( $record ),
 			self::KIND_PROFILE => $this->restore_profile( $record ),
+			self::KIND_SCHEDULE => $this->restore_pickup_schedule( $record ),
 		};
 		if ( null !== $refused ) {
 			return $refused;
@@ -191,6 +209,7 @@ final class ConfigurationImportUndo {
 			self::KIND_ROW => is_array( $before ) ? self::row_fingerprint( $before ) : '',
 			self::KIND_PROFILE => is_array( $before ) ? (string) ( $before['fingerprint'] ?? '' ) : '',
 			self::KIND_SITE_WIDE => self::hash( (array) $before ),
+			self::KIND_SCHEDULE => is_array( $before ) ? self::hash( $before ) : '',
 			default => self::rules_fingerprint( (array) $before ),
 		};
 	}
@@ -304,6 +323,34 @@ final class ConfigurationImportUndo {
 		return null;
 	}
 
+	/**
+	 * @param array<string, mixed> $record
+	 * @return array{outcome: string, error_code: ?string, error_summary: ?string}|null
+	 */
+	private function restore_pickup_schedule( array $record ): ?array {
+		if ( null === $this->schedules ) {
+			return self::failed( 'pickup_schedules_unavailable', 'Pickup hours and capacity cannot be undone here.' );
+		}
+		$location_id = (int) $record['location_id'];
+		if ( is_array( $record['before'] ) ) {
+			$this->schedules->save( PortablePickupSchedule::schedule( $location_id, $record['before'] ) );
+		} else {
+			$this->schedules->delete_schedule( $location_id );
+		}
+
+		return null;
+	}
+
+	/** A location with its own hours, or with orders still to be collected there, is kept. */
+	private function pickup_location_is_planned( int $id ): bool {
+		if ( null === $this->schedules ) {
+			return false;
+		}
+		$now = new \DateTimeImmutable( 'now', new \DateTimeZone( 'UTC' ) );
+
+		return isset( $this->schedules->schedules()[ $id ] ) || [] !== $this->schedules->booked( $id, $now->modify( '-1 day' )->format( 'Y-m-d' ), $now );
+	}
+
 	private function is_in_use( string $section, int $id ): bool {
 		return match ( $section ) {
 			'delivery_options'   => $this->rates->countByDeliveryOfferId( $id ) > 0
@@ -321,7 +368,8 @@ final class ConfigurationImportUndo {
 			'origins'            => ( $this->product_rules?->countByOriginId( $id ) ?? 0 ) > 0
 				|| $this->rate_cards_use( 'origin_id', $id )
 				|| $this->profile_defaults_use( ConfigurationFieldKey::ORIGIN_ID, $id ),
-			'pickup_locations'   => $this->profile_defaults_use( ConfigurationFieldKey::PICKUP_LOCATION_ID, $id ),
+			'pickup_locations'   => $this->profile_defaults_use( ConfigurationFieldKey::PICKUP_LOCATION_ID, $id )
+				|| $this->pickup_location_is_planned( $id ),
 			default              => false,
 		};
 	}
