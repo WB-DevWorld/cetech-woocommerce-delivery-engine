@@ -156,6 +156,41 @@ final class CheckoutCanonicalCheckoutAddressTest extends TestCase {
 		self::assertSame( '', $after?->delivery_address?->address_1 ?? '' );
 	}
 
+	public function test_a_town_typed_in_full_takes_the_checkout_address_and_keeps_its_own_location(): void {
+		$line    = $this->named_line( 101, 'Accra typed', $this->typed_accra() );
+		$before  = CustomerCartContext::fromCartItem( $line );
+		$outcome = $this->apply_checkout( [ 'accra' => $line ], $this->woo_accra() );
+		$after   = CustomerCartContext::fromCartItem( $this->find_line( $outcome['contents'], 101 ) );
+
+		self::assertSame( [], $outcome['preserved'] );
+		self::assertCount( 1, $outcome['updated'] );
+		self::assertTrue( $after?->hasCompleteDeliveryAddress() );
+		self::assertSame( 'QA Checkout Street Accra', $after?->delivery_address?->address_1 );
+		self::assertSame( $before?->matching_identity, $after?->matching_identity );
+	}
+
+	public function test_a_typed_and_a_picked_line_for_one_town_are_one_destination(): void {
+		$contents = [
+			'typed'  => $this->named_line( 101, 'Accra typed', $this->typed_accra() ),
+			'picked' => $this->named_line( 202, 'Accra picked', $this->incomplete_accra() ),
+		];
+		$summary  = $this->policy->summarize_cart( $contents );
+
+		self::assertFalse( $summary['multi_destination'] );
+		self::assertTrue( $summary['can_apply_checkout_address'] );
+		self::assertCount( 2, $this->apply_checkout( $contents, $this->woo_accra() )['updated'] );
+	}
+
+	public function test_towns_that_share_a_name_stay_different_places(): void {
+		$place = static fn ( string $key, string $state = 'AA' ): MatchingLocation => MatchingLocation::fromInput(
+			[ 'country' => 'GH', 'state' => $state, 'city' => 'Accra', 'canonical_location_key' => $key ]
+		);
+
+		self::assertFalse( $place( 'one' )->isSamePlaceAs( $place( 'two' ) ) );
+		self::assertFalse( $place( '' )->isSamePlaceAs( $place( '', 'AH' ) ) );
+		self::assertSame( 2, MatchingLocation::countDistinctPlaces( [ $place( 'one' ), $place( '' ), $place( 'two' ) ] ) );
+	}
+
 	public function test_heterogeneous_accra_and_tema_remain_blocked(): void {
 		$contents = [
 			'accra' => $this->named_line( 101, 'Accra', $this->incomplete_accra() ),
@@ -322,6 +357,10 @@ final class CheckoutCanonicalCheckoutAddressTest extends TestCase {
 				]
 			)
 		);
+	}
+
+	private function typed_accra(): CustomerCartContext {
+		return PerItemContextFixtures::incompleteContext( 10, MatchingLocation::fromInput( [ 'country' => 'GH', 'state' => 'AA', 'city' => 'Accra' ] ) );
 	}
 
 	private function incomplete_tema(): CustomerCartContext {

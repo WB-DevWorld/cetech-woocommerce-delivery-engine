@@ -772,19 +772,48 @@
 			});
 	}
 
+	var updatesInFlight = 0;
+
+	/**
+	 * A line's cart key depends on its delivery details, so changing them gives the line a new key.
+	 * WooCommerce reads the vanished key as a removal and tells the shopper the product is gone.
+	 */
+	function trackUpdate(request) {
+		if (!request || typeof request.then !== 'function') {
+			return request;
+		}
+		updatesInFlight += 1;
+		function done() {
+			updatesInFlight -= 1;
+		}
+		request.then(done, done);
+		return request;
+	}
+
+	function showRemovedNotice(show, item) {
+		return updatesInFlight > 0 && itemExtension(item).cart_item_key ? false : show;
+	}
+
+	function registerNoticeFilter() {
+		var hooks = (window.wp && window.wp.hooks) || {};
+		if (typeof hooks.addFilter === 'function') {
+			hooks.addFilter('woocommerce_show_cart_item_removed_notice', NAMESPACE + '/delivery-details-changed', showRemovedNotice);
+		}
+	}
+
 	function submitReselection(cartItemKey, displayKey) {
 		var blocksCheckout = (window.wc && window.wc.blocksCheckout) || {};
 		if (typeof blocksCheckout.extensionCartUpdate !== 'function' || !cartItemKey || !displayKey) {
 			return;
 		}
-		blocksCheckout.extensionCartUpdate({
+		trackUpdate(blocksCheckout.extensionCartUpdate({
 			namespace: NAMESPACE,
 			data: {
 				action: 'reselect_option',
 				cart_item_key: cartItemKey,
 				display_key: displayKey
 			}
-		});
+		}));
 	}
 
 	function registerReselectionPanel() {
@@ -866,10 +895,10 @@
 		if (typeof blocksCheckout.extensionCartUpdate !== 'function') {
 			return;
 		}
-		return blocksCheckout.extensionCartUpdate({
+		return trackUpdate(blocksCheckout.extensionCartUpdate({
 			namespace: NAMESPACE,
 			data: data
-		});
+		}));
 	}
 
 	function editableItems(cart) {
@@ -911,6 +940,7 @@
 		itemsNeedingReselection: itemsNeedingReselection,
 		submitReselection: submitReselection,
 		submitCommand: submitCommand,
+		showRemovedNotice: showRemovedNotice,
 		editableItems: editableItems,
 		renderDomUi: renderDomUi,
 		uiSignature: uiSignature,
@@ -928,6 +958,7 @@
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', function () {
+			registerNoticeFilter();
 			registerSlotFill();
 			registerReselectionPanel();
 			registerContextEditors();
@@ -936,6 +967,7 @@
 			setTimeout(apply, 400);
 		});
 	} else {
+		registerNoticeFilter();
 		registerSlotFill();
 		registerReselectionPanel();
 		registerContextEditors();

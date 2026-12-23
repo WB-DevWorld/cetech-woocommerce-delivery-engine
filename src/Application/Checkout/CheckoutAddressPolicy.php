@@ -12,6 +12,7 @@ use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Core\Requirements;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
 use CetechDeliveryEngine\Domain\CustomerContext\DeliveryAddress;
+use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 use CetechDeliveryEngine\Presentation\Shared\CartDeliveryUiAnchor;
 use CetechDeliveryEngine\Presentation\Shared\CustomerStorefrontCopy;
@@ -49,6 +50,7 @@ final class CheckoutAddressPolicy {
 		add_action( 'wp_loaded', [ $this, 'maybe_handle_use_checkout_address' ], 22 );
 		add_action( 'woocommerce_before_checkout_form', [ $this, 'render_notices' ], 8 );
 		add_action( 'woocommerce_review_order_before_submit', [ $this, 'render_use_checkout_address_action' ], 12 );
+		add_filter( 'woocommerce_ship_to_different_address_checked', [ $this, 'keep_ship_to_different_address' ] );
 		add_filter( 'woocommerce_checkout_posted_data', [ $this, 'maybe_align_posted_shipping' ], 20 );
 	}
 
@@ -130,6 +132,19 @@ final class CheckoutAddressPolicy {
 				'notice'
 			);
 		}
+	}
+
+	/**
+	 * "Use my checkout address" reloads the checkout with what the customer typed. WooCommerce puts
+	 * the text fields back itself, but not this tick box.
+	 *
+	 * @param mixed $checked
+	 *
+	 * @return mixed
+	 */
+	public function keep_ship_to_different_address( $checked ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		return isset( $_POST[ self::POST_USE_CHECKOUT_ADDRESS ], $_POST['billing_country'] ) ? ! empty( $_POST['ship_to_different_address'] ) : $checked;
 	}
 
 	public function render_notices(): void {
@@ -294,6 +309,7 @@ final class CheckoutAddressPolicy {
 	public function summarize_cart( array $contents ): array {
 		$complete_identities            = [];
 		$incomplete_matching_identities = [];
+		$incomplete_locations           = [];
 		$has_pickup                     = false;
 		$has_delivery                   = false;
 		$incomplete_delivery            = 0;
@@ -349,16 +365,17 @@ final class CheckoutAddressPolicy {
 				&& '' !== $context->matching_identity
 			) {
 				$incomplete_matching_identities[] = $context->matching_identity;
+				$incomplete_locations[]           = $context->matching_location;
 			}
 		}
 
 		$unique_complete       = array_values( array_unique( $complete_identities ) );
 		$unique_incomplete     = array_values( array_unique( $incomplete_matching_identities ) );
-		$selected_destinations = array_values( array_unique( array_merge( $unique_complete, $unique_incomplete ) ) );
-		$heterogeneous         = count( $unique_incomplete ) > 1;
+		$incomplete_places     = MatchingLocation::countDistinctPlaces( $incomplete_locations );
+		$heterogeneous         = $incomplete_places > 1;
 
 		return [
-			'multi_destination'                     => count( $selected_destinations ) > 1,
+			'multi_destination'                     => count( $unique_complete ) + $incomplete_places > 1,
 			'has_pickup'                            => $has_pickup,
 			'has_delivery'                          => $has_delivery,
 			'incomplete_delivery'                   => $incomplete_delivery,
