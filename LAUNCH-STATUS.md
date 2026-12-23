@@ -1,6 +1,6 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 16:31 Ghana time (UTC)
+**Last updated:** 23 Dec 2026, 16:45 Ghana time (UTC)
 **Last checked other teams:** 23 Dec 2026, 16:31
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. Not yet tested on staging, because staging has not been switched to the `staging` branch.
 
@@ -76,6 +76,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 23 Dec 16:45: no change. Staging Medusa still reports release "unknown", not switched over.
 - 23 Dec 16:31: no changes in any team's repository since 16:00. Staging Medusa still not switched over.
 - 23 Dec 16:15: no change. Staging Medusa still reports release "unknown", not switched over.
 - 23 Dec 16:00: since 15:31, ERPNext merged PR 98 (documents and pictures) and AccessLobby merged CNS-001 (switched off). Neither touches the shop. Staging Medusa still not switched over.
