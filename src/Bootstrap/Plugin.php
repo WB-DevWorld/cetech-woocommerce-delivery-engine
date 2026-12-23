@@ -155,6 +155,7 @@ use CetechDeliveryEngine\Application\Runtime\WooCommerceProductTypeInspector;
 use CetechDeliveryEngine\Domain\Configuration\LegacyProductRuleMigrationMapper;
 use CetechDeliveryEngine\Domain\Configuration\ScopedConfigurationRepositoryInterface;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbScopedConfigurationRepository;
+use CetechDeliveryEngine\Bootstrap\Module\PickupScheduleModule;
 use CetechDeliveryEngine\Core\AdminNoticeManager;
 use CetechDeliveryEngine\Core\Capabilities\Capabilities;
 use CetechDeliveryEngine\Core\Capabilities\RoleAccessService;
@@ -1980,7 +1981,8 @@ final class Plugin {
 				$container->get( ScopedConfigurationRepositoryInterface::class ),
 				$container->get( SiteWideDefaultsSettings::class ),
 				$container->get( ProductDeliveryRuleRepositoryInterface::class ),
-				$container->get( CoverageGroupRepositoryInterface::class )
+				$container->get( CoverageGroupRepositoryInterface::class ),
+				PickupScheduleModule::store_when_ready( $container )
 			)
 		);
 
@@ -2035,7 +2037,8 @@ final class Plugin {
 				$container->get( SupplierRepositoryInterface::class ),
 				$container->get( OriginRepositoryInterface::class ),
 				$container->get( SiteWideDefaultsSettings::class ),
-				$container->get( ScopedConfigurationRepositoryInterface::class )
+				$container->get( ScopedConfigurationRepositoryInterface::class ),
+				PickupScheduleModule::store_when_ready( $container )
 			)
 		);
 
