@@ -73,6 +73,29 @@ final class PromiseOrderFreezeTest extends TestCase {
 		self::assertFalse( $first->freeze( $unreadable ) ); self::assertSame( '{"format":9}', $unreadable->get_meta( FrozenOrderPromiseReader::META_KEY ) );
 	}
 
+	public function test_a_resumed_unpaid_checkout_gets_the_window_of_that_moment(): void {
+		$old = $this->provider( [ 12 => [ '2026-12-02', '2026-12-04', self::uuid( 'a' ) ] ] ); $lines = [ self::line( 'g-1', 12 ) ];
+		$resume = function ( \WC_Order $order, ?callable $has_shipment ) use ( $lines ): array {
+			$new = $this->provider( [ 12 => [ '2026-12-09', '2026-12-11', self::uuid( 'c' ) ] ] );
+			$freeze = new PromiseOrderFreeze( $new, static fn(): bool => true, static fn(): string => 'tz-2025.2-c1', static fn(): array => $lines, static fn(): \DateTimeImmutable => new \DateTimeImmutable( '2026-12-07 09:00:00', new \DateTimeZone( 'UTC' ) ), $has_shipment );
+			return [ $freeze->freeze( $order ), PromiseOrderFreezeSnapshot::decode( $order->get_meta( FrozenOrderPromiseReader::META_KEY ) )['groups']['g-1']->to_date ?? null, $new->requests ];
+		};
+		$none = static fn( int $order_id ): bool => 77 !== $order_id;
+		foreach ( [ 'pending', 'failed' ] as $status ) {
+			$order = self::order( $status ); self::assertTrue( $this->freeze( $old, $lines )->freeze( $order ) );
+			[ $written, $to, $requests ] = $resume( $order, $none );
+			self::assertTrue( $written, $status ); self::assertSame( '2026-12-11', $to );
+			self::assertSame( '2026-12-07 09:00:00', $requests[0]->at->format( 'Y-m-d H:i:s' ), 'Not the time the order was first created.' );
+		}
+		$gone = static fn(): bool => throw new \RuntimeException( 'storage down' );
+		foreach ( [ [ 'processing', $none ], [ 'on-hold', $none ], [ 'completed', $none ], [ 'pending', static fn(): bool => true ], [ 'pending', $gone ], [ 'pending', null ] ] as [ $status, $has_shipment ] ) {
+			$order = self::order( $status ); $this->freeze( $old, $lines )->freeze( $order );
+			self::assertSame( [ false, '2026-12-04', [] ], $resume( $order, $has_shipment ), $status );
+		}
+		$unreadable = self::order( 'pending', [ FrozenOrderPromiseReader::META_KEY => '{"format":9}' ] );
+		self::assertFalse( $resume( $unreadable, $none )[0] ); self::assertSame( '{"format":9}', $unreadable->get_meta( FrozenOrderPromiseReader::META_KEY ) );
+	}
+
 	public function test_drafts_switch_off_and_non_orders_are_not_frozen(): void {
 		$provider = $this->provider( [ 12 => [ '2026-12-02', '2026-12-04', self::uuid( 'a' ) ] ] );
 		$draft = self::order( PromiseOrderFreeze::DRAFT_STATUS );

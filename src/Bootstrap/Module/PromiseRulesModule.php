@@ -17,6 +17,7 @@ use CetechDeliveryEngine\Application\ServicePromise\Configuration\PromiseConfigu
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Bootstrap\ServiceContainer;
 use CetechDeliveryEngine\Domain\Operation\OperationConnectionFactory;
+use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
 use CetechDeliveryEngine\Integrations\PromiseRules\{ConfigurationServicePromiseRuleStore, EnginePromiseRulesGateway, StoredPromiseRuleSource};
 use CetechDeliveryEngine\Integrations\ServicePromise\NativePromiseRuntimeCapture;
 use CetechDeliveryEngine\Presentation\Admin\PromiseRules\{FrozenPromiseOrderMetaBox, NativePromiseRulesGateway, PromiseRulesScreenGateway};
@@ -41,7 +42,8 @@ final class PromiseRulesModule implements PluginModule {
 		$container->singleton( PromiseOrderFreeze::class, static fn ( ServiceContainer $c ): PromiseOrderFreeze => new PromiseOrderFreeze(
 			$c->get( PromiseDateProvider::class ),
 			static fn (): bool => self::switched_on( $c ),
-			static fn (): string => ( new NativePromiseRuntimeCapture() )->capture()['runtime_id']
+			static fn (): string => ( new NativePromiseRuntimeCapture() )->capture()['runtime_id'],
+			has_shipment: $c->has( ShipmentRepositoryInterface::class ) ? static fn ( int $order_id ): bool => [] !== $c->get( ShipmentRepositoryInterface::class )->findByOrderId( $order_id ) : null
 		) );
 		// While the switch is off the reader is the Null one, so the planner keeps its M2 estimate text.
 		$container->singleton( FrozenShipmentEstimate::class, static fn ( ServiceContainer $c ): FrozenShipmentEstimate => new FrozenShipmentEstimate( $c->get( FrozenOrderPromiseReader::class ), self::formatter( $c ) ) );

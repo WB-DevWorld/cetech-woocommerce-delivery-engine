@@ -25,7 +25,7 @@ Source identity `1.0.0-m3.0-dev.7`, schema target 14. `master` is at 12; the bat
 | Checkout with a supplier, origin or logistics profile | Classic checkout refused every delivery product whose settings name one of them. `dev.2` to `dev.4` and `master` have this fault; the M2 line does not have the check that caused it | none | #266 |
 | Pickup and shipping zones | Pickup orders were refused when our Delivery method was only in the shop's own shipping zone | none | #269 |
 | Block checkout | The delivery address step was hidden on desktop screens, so no delivery order could be placed there | none | #270 |
-| Product with options | A bare add-to-cart link, with no option chosen, ended in a critical error page. The shopper is now asked to choose. `dev.2` to `dev.6` have this fault | none | this change |
+| Product with options | A bare add-to-cart link, with no option chosen, ended in a critical error page. The shopper is now asked to choose. `dev.2` to `dev.6` have this fault | none | #272 |
 | Refused checkouts | Written to the WooCommerce log under the reference the shopper sees | none | #270 |
 | Cached product pages | A page showing one shopper's saved location, or the pause notice, stays out of the page cache | none | #268 |
 | Delivery and pickup statuses | Out for delivery, failed attempt, returned to store, ready for collection and collected. The delivery statuses work whenever shipment records are on; the switch covers pickup records only. A pickup not collected after 7 days is listed in Needs Attention; nothing is cancelled | `enable_pickup_collection` | #260, #265 |
@@ -93,17 +93,20 @@ The batch is at schema 14: 13 is delivery events and webhooks (#242), 14 is pick
 
 ## Smaller open points
 
-- Checkout refusals are written to the WooCommerce log under the reference the shopper sees. When the block checkout is refused while the cart is being checked, before the order is submitted, nothing is logged.
+- Checkout refusals are written to the WooCommerce log under the reference the shopper sees. That includes a block checkout refused during WooCommerce's cart check, once per submitted order. Cart reads are not logged.
 - Block checkout: the delivery address step goes into the order summary the shopper can see, and "Use my checkout address" says why when it changes nothing.
 - A product page printed the shopper's saved location and fee into HTML that a page cache may store, so another shopper could be served it (#223). The same went for the notice shown while checkout is paused. Such a page is now kept out of the cache; every other product page stays cacheable. This was seen and fixed on the throwaway shop, without a page-cache plugin. WP Rocket still has to be checked on staging.
 - `NATIVE-W2P04-PROMISE-DEADLINE-EQUALITY-BEFORE-QUOTE-TTL-DENIED` failed on `abcc4f9c` at 23:59 UTC. Orders under that policy are accepted until midnight at the latest, on purpose, and the test expected its two-minute deadline to run into the next day. The test now waits for the new day.
 
 The follow-ups listed under "Follow-ups recorded" in the 6 December section were checked against the code on 2026-12-23. Still open, and not needed for the merge:
 
-- A resumed checkout keeps the first delivery window it was given (#214 N1). Changing that touches checkout.
-- Creating a shipment and updating its delivery estimate lock the same two tables in opposite order (#214 N2). If both ran at once on one shipment, the database would cancel one of them and the staff member would have to repeat it. No such case has been seen.
-- Promise rules are read once per process (#214 N5). A long-running command would keep using the rules it started with.
 - For Frank to confirm: the "Reference: …" text on refused checkouts (#218) and "label — date" on alternatives (#220).
+
+Closed on 2026-12-23 with this change:
+
+- A resumed checkout gets the delivery window of that moment (#214 N1). It applies to an unpaid order (pending or failed) without a shipment. Every other order keeps the window it was given.
+- Creating a shipment and updating its estimate now lock the shipment first, then the promise (#214 N2).
+- A process that runs longer than a minute reads the promise rules again (#214 N5).
 
 Closed on 2026-12-21 with #248: the page-cache guard no longer trusts `wp_is_json_request()` (#221 N1); the selector pre-fill and the overwrite guard have tests (#223); shipment writes use the database clock (#213); the stored-data inventory lists the shopping destination and the request-limit keys. The test for a second rule version published over a live one (#219) came with #241.
 

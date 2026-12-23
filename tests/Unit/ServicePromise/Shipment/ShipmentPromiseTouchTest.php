@@ -16,6 +16,8 @@ final class ShipmentPromiseTouchTest extends TestCase {
 		return new class( $affected, $in_transaction ) implements OperationSession {
 			/** @var list<string> */
 			public array $sql = [];
+			/** @var list<string> */
+			public array $reads = [];
 			public function __construct( private int|false $affected, private bool $open ) {}
 			public function site_id(): int { return 1; }
 			public function table_prefix(): string { return 'wp_'; }
@@ -29,7 +31,7 @@ final class ShipmentPromiseTouchTest extends TestCase {
 			public function validate_tables( array $table_names ): bool { return true; }
 			public function query( string $sql ): int|false { $this->sql[] = $sql; return $this->affected; }
 			public function get_row( string $sql ): array|null|false { return null; }
-			public function get_results( string $sql ): array|false { return []; }
+			public function get_results( string $sql ): array|false { $this->reads[] = $sql; return []; }
 			public function prepare( string $sql, mixed ...$args ): string { return vsprintf( str_replace( [ '%s', '%d' ], [ "'%s'", '%d' ], $sql ), $args ); }
 			public function errno(): int { return 0; }
 			public function insert_id(): int { return 0; }
@@ -52,6 +54,15 @@ final class ShipmentPromiseTouchTest extends TestCase {
 			try { ( new WpdbShipmentPromiseRepository( $this->session( $affected, $open ), PromiseSiteBinding::bind( 1, 'site-1' ) ) )->touch_shipment( $id, $at ); self::fail( 'A failed shipment bump escaped.' ); }
 			catch ( OperationStorageException ) { self::addToAssertionCount( 1 ); }
 		}
+	}
+
+	public function test_a_revision_locks_the_shipment_before_its_promise_like_create_does(): void {
+		$session = $this->session(); $repository = new WpdbShipmentPromiseRepository( $session, PromiseSiteBinding::bind( 1, 'site-1' ) );
+		self::assertFalse( $repository->lock_shipment( 31 ), 'A shipment that is gone cannot be revised.' );
+		self::assertSame( [ 'SELECT id FROM `wp_delivery_engine_shipments` WHERE id=31 LIMIT 2 FOR UPDATE' ], $session->reads );
+		$profile = (string) file_get_contents( dirname( __DIR__, 4 ) . '/src/Application/ServicePromise/Shipment/ShipmentPromiseOperationProfile.php' );
+		self::assertLessThan( strpos( $profile, '$repo->load($this->command->shipment->id,true)' ), (int) strpos( $profile, '$repo->lock_shipment($this->command->shipment->id)' ) );
+		$this->expectException( OperationStorageException::class ); ( new WpdbShipmentPromiseRepository( $this->session( 1, false ), PromiseSiteBinding::bind( 1, 'site-1' ) ) )->lock_shipment( 31 );
 	}
 
 	public function test_update_bumps_after_the_promise_revision_and_its_event(): void {

@@ -21,7 +21,7 @@ final class PromiseRulesDateProviderTest extends TestCase {
 			/** @var list<string> */
 			public array $captures = [];
 			public int $sessions = 0;
-			public function __construct( private array $by_scope, private ?array $configuration ) {}
+			public function __construct( public array $by_scope, private ?array $configuration ) {}
 			public function configuration(): ?array { ++$this->configuration_reads; return $this->configuration; }
 			public function capture_all( PromiseSiteBinding $binding, array $keys, RuleTime $at ): array {
 				++$this->sessions; $out = [];
@@ -190,6 +190,21 @@ final class PromiseRulesDateProviderTest extends TestCase {
 		// Saturday; a few minutes later it runs past the weekend into Monday.
 		[ $policy, $calendar ] = $minutes( [ [ 'open' => '00:00', 'close' => '24:00' ] ], 720 );
 		self::assertSame( [ 'from' => '2026-12-04', 'to' => '2026-12-07' ], ( new PromiseRuleWindowCalculator() )->window( R::binding(), $policy, [ $calendar ], RuleTime::parse( '2026-12-04 12:00:00.000000' ), $runtime, $zone ) );
+	}
+
+	public function test_a_long_lived_process_reads_the_rules_again_after_a_minute(): void {
+		$source = $this->source( [ 'site-wide' => self::site_wide() ] ); $now = 1000.0;
+		$provider = new PromiseRulesDateProvider( $source, static fn(): bool => true, static fn(): \DateTimeZone => new \DateTimeZone( 'Europe/London' ), static fn(): array => ( new NativePromiseRuntimeCapture() )->capture(), new PromiseRuleWindowCalculator(), static function () use ( &$now ): float { return $now; } );
+		self::assertSame( '2026-12-04', $provider->promise_for( self::request() )?->to_date );
+		$source->by_scope = [ 'site-wide' => self::site_wide( 1, 1 ) ]; $now += PromiseRulesDateProvider::MAX_AGE_SECONDS;
+		self::assertSame( '2026-12-04', $provider->promise_for( self::request() )?->to_date ); self::assertSame( 1, $source->sessions );
+		$now += 0.5;
+		self::assertSame( '2026-12-01', $provider->promise_for( self::request() )?->to_date ); self::assertSame( [ 2, 2 ], [ $source->sessions, $source->configuration_reads ] );
+		// A failed read is retried after the same time, not remembered for the life of the process.
+		$source->by_scope = [ 'offer' => new \RuntimeException( 'storage down' ) ]; $now += 61;
+		self::assertNull( $provider->promise_for( self::request() ) ); self::assertNull( $provider->promise_for( self::request() ) ); self::assertSame( 3, $source->sessions );
+		$source->by_scope = [ 'site-wide' => self::site_wide() ]; $now += 61;
+		self::assertSame( '2026-12-04', $provider->promise_for( self::request() )?->to_date );
 	}
 
 	public function test_the_snapshot_shape_round_trips_for_the_order_freeze(): void {
