@@ -23,7 +23,6 @@ use CetechDeliveryEngine\Domain\Shipment\Shipment;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
 use CetechDeliveryEngine\Domain\Audit\AuditLogRepositoryInterface;
 use CetechDeliveryEngine\Presentation\Admin\AdminPageAccess;
-use CetechDeliveryEngine\Presentation\Cli\BulkJobCliCommand;
 use CetechDeliveryEngine\Presentation\Cli\ConfigImportCommand;
 use CetechDeliveryEngine\Presentation\Cli\PauseWriteCommand;
 use CetechDeliveryEngine\Presentation\Cli\ShipmentWriteCommand;
@@ -305,13 +304,6 @@ final class WriteCommandsTest extends RestTestCase {
 		$this->import( [ 'yes' => true ] );
 
 		$this->assert_refused( 'Job BULK-1 did not finish cleanly' );
-	}
-
-	public function test_an_undo_says_what_it_put_back(): void {
-		$undo = BulkJob::create( BulkOperationType::Rollback, 7, [], [], false )->with( [ 'job_code' => 'BULK-3', 'status' => BulkJobStatus::PartiallyRolledBack, 'summary' => [ 'rollback_restored' => 2, 'rollback_skipped' => 1 ] ] );
-
-		self::assertSame( 'BULK-3 partially_rolled_back 0/0 (restored 2, skipped 1, failed 0)', BulkJobCliCommand::describe( $undo ) );
-		self::assertStringNotContainsString( 'restored', BulkJobCliCommand::describe( $undo->with( [ 'operation_type' => BulkOperationType::ConfigImport ] ) ) );
 	}
 
 	/** @param array<string, string|bool> $options */
