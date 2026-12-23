@@ -1,6 +1,6 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 10:50 Ghana time (UTC)
+**Last updated:** 23 Dec 2026, 10:55 Ghana time (UTC)
 **Last checked other teams:** 23 Dec 2026, 10:45
 **Overall:** built, not yet tested on staging. Ready for the 26th only after the owner approves CETECH_Medusa PR 33 and staging passes the test in `docs/handover/STAGING-TEST-DELIVERY-AND-MOMO.md` (CETECH_Medusa).
 
@@ -22,11 +22,11 @@ The WooCommerce Delivery Engine plugin itself is **not used for this launch**. I
 |---|---|---|
 | Delivery choices and pickup address | **merged** 23 Dec 10:03 | CETECH_Medusa PR 32 |
 | Staff guide (MoMo checks, refunds by hand, delivery cut-offs) and step-by-step staging test | **merged** 23 Dec 10:29 | CETECH_Medusa PR 36 |
-| Manual MoMo, Medusa side: payment method, hold and extension, proof, staff page, expiry job, settings in both server files, owner's checking hours, updated with PR 34 (plan payments) | **built**; CI passed end to end on the earlier head; the merge with plan payments is re-running CI | CETECH_Medusa PR 33 |
+| Manual MoMo, Medusa side: payment method, hold and extension, proof, staff page, expiry job, settings in both server files, owner's checking hours, updated with PR 34 (plan payments) | **built**, CI green end to end at `4cd9df3` (commerce, image; owner-gate waits for the owner) | CETECH_Medusa PR 33 |
 
 ## In progress
 
-- PR 33: CI on the head that includes plan payments (PR 34).
+- None. Next: the staging test, once the owner has switched staging over.
 
 ## Waiting for the owner
 
@@ -60,4 +60,5 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 23 Dec 10:55: PR 33 CI green at `4cd9df3`.
 - 23 Dec 10:50: first status. PR 36 merged. PR 33 updated with PR 34, CI running. Read every team's repository.
