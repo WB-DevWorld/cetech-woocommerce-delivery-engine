@@ -39,3 +39,6 @@ Release packages must be built from a clean committed SHA and the extracted ZIP 
 
 ## Current release baseline
 See `docs/STATUS_CURRENT.md`. Do not infer a later release than the documented current baseline. Do not infer Stage 15 has started.
+
+## Learning from earlier work
+Before you plan new work, read `docs/knowledge/README.md`: project history, lessons, known issues and a short guide for AI agents. It explains the past and is not a status source.
