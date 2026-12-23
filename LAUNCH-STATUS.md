@@ -1,7 +1,7 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 14:45 Ghana time (UTC)
-**Last checked other teams:** 23 Dec 2026, 14:31
+**Last updated:** 23 Dec 2026, 15:01 Ghana time (UTC)
+**Last checked other teams:** 23 Dec 2026, 15:01
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. Not yet tested on staging, because staging has not been switched to the `staging` branch.
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
@@ -71,10 +71,12 @@ Script and result: `launch-evidence/` on this branch.
 Not part of the 26 December launch. Tagged release authority stays as in `docs/STATUS_CURRENT.md`. Open work continues on its own branches and is unaffected.
 
 - PR 269 (pickup orders check out in every shop setup; pickup hours on at activation): **merged** 13:14, as GitHub shows.
-- PR 270 (delivery address step on the block checkout; refused checkouts logged): **merged** 13:24, as GitHub shows. The batch thread reports that dev build dev.6 is built and passed its upgrade trial on a throwaway shop. Its full CI run 51343234629 on `batch/m3-m8-2026-11` passed, as GitHub shows. PR 271 (docs) is merged. The owner said yes at 14:41 to backing up the WooCommerce staging site and installing dev.6. That work has started and is not finished, so dev.6 is not installed yet.
+- PR 270 (delivery address step on the block checkout; refused checkouts logged): **merged** 13:24, as GitHub shows. The batch thread reports that dev build dev.6 is built and passed its upgrade trial on a throwaway shop. Its full CI run 51343234629 on `batch/m3-m8-2026-11` passed, as GitHub shows. PR 271 (docs) is merged. The owner said yes at 14:41 to backing up the WooCommerce staging site and installing dev.6. Reported by the threads doing it: dev.6 is installed on WooCommerce staging after a checked backup. Its checkout still needs a logged-in staff test.
+- PR 272 fixes the error page shown when a product with options is added to the cart without choosing them. It is open, its checks are running, and it then needs the owner's approval.
 
 ## Update log
 
+- 23 Dec 15:01: plugin dev.6 installed on WooCommerce staging (thread report), and plugin PR 272 is open. No changes in the other teams' repositories since 14:31. Staging Medusa still not switched over.
 - 23 Dec 14:45: the WooCommerce staging backup and dev.6 install have started on the owner's yes and are not finished. Staging Medusa still not switched over.
 - 23 Dec 14:31: plugin dev.6 full CI passed (run 51343234629) and PR 271 merged, both confirmed on GitHub. Since 14:01 only AccessLobby changed, with nothing for the shop. Staging still not switched over.
 - 23 Dec 14:16: no change. Staging still reports release "unknown", not switched over.
