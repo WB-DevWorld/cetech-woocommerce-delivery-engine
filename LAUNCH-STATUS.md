@@ -1,6 +1,6 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 13:31 Ghana time (UTC)
+**Last updated:** 23 Dec 2026, 13:52 Ghana time (UTC)
 **Last checked other teams:** 23 Dec 2026, 13:31
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. Not yet tested on staging, because staging has not been switched to the `staging` branch.
 
@@ -23,6 +23,7 @@ The WooCommerce Delivery Engine plugin itself is **not used for this launch**. I
 | Delivery choices and pickup address | **merged** 23 Dec 10:03 | CETECH_Medusa PR 32 |
 | Staff guide (MoMo checks, refunds by hand, delivery cut-offs) and step-by-step staging test | **merged** 23 Dec 10:29 | CETECH_Medusa PR 36 |
 | Staff guide follows Matlao's delivery policy in force from 26 Dec (station refusal refunds the GHS 30 too; pickup kept 14 days) | **merged** 23 Dec 12:09 | CETECH_Medusa PR 41 |
+| Staging test, part C, follows Matlao's three-step checkout (Bag, Delivery, Pay): delivery choices, GHS 10,000 rule, bus station fields and note, manual MoMo through Confirm, Reject and expiry | **merged** 23 Dec 13:51 | CETECH_Medusa PR 42 |
 | Manual MoMo, Medusa side: payment method, hold and extension, proof, staff page, expiry job, settings in both server files, owner's checking hours, beside plan payments (PR 34) | **merged** 23 Dec 10:45 on the owner's approval of `4cd9df3`; released to the `staging` branch | CETECH_Medusa PR 33 |
 
 ## Local test with Matlao (not staging)
@@ -69,10 +70,11 @@ Script and result: `launch-evidence/` on this branch.
 Not part of the 26 December launch. Tagged release authority stays as in `docs/STATUS_CURRENT.md`. Open work continues on its own branches and is unaffected.
 
 - PR 269 (pickup orders check out in every shop setup; pickup hours on at activation): **merged** 13:14, as GitHub shows.
-- PR 270 (delivery address step on the block checkout; refused checkouts logged): **merged** 13:24, as GitHub shows. A dev build with both is being tried on a throwaway shop; not finished.
+- PR 270 (delivery address step on the block checkout; refused checkouts logged): **merged** 13:24, as GitHub shows. The batch thread reports that dev build dev.6 is built and passed its upgrade trial on a throwaway shop. Its full CI run is still going, and it is not on staging.
 
 ## Update log
 
+- 23 Dec 13:52: the staging test now walks Matlao's three checkout steps (PR 42, merged). Plugin dev.6 passed its upgrade trial on a throwaway shop and its CI is still running (batch thread report). Staging still not switched over.
 - 23 Dec 13:31: since 13:01, Matlao split its checkout into three steps (PR 267). It changes only Matlao's web pages, not the calls my local test checks against Medusa, so no re-test was needed; Matlao's own web tests cover it. ERPNext merged stock and price tools (PRs 94–96). Plugin PR 270 merged. Staging still not switched over.
 - 23 Dec 13:16: plugin PR 269 merged, PR 270 open, waiting for its checks. Staging still not switched over.
 - 23 Dec 13:01: since 12:30, only ERPNext changed, by updating its status copy (PR 93). No delivery or MoMo changes anywhere. Staging still not switched over.
