@@ -10,6 +10,7 @@ use CetechDeliveryEngine\Domain\Geography\GeographyPackRepositoryInterface;
 use CetechDeliveryEngine\Application\DataLifecycle\ManagedGeographyCache;
 use CetechDeliveryEngine\Domain\DataLifecycle\ManagedGeographyCacheTicket;
 use CetechDeliveryEngine\Support\ClientRequestBudget;
+use CetechDeliveryEngine\Support\StorefrontRequestCheck;
 
 /**
  * Customer-safe cascading geography endpoints.
@@ -329,7 +330,7 @@ final class StorefrontGeographyEndpoint {
 
 	private function verify( string $action ): void {
 		$nonce = isset( $_REQUEST['nonce'] ) ? sanitize_text_field( wp_unslash( (string) $_REQUEST['nonce'] ) ) : '';
-		if ( '' === $nonce || ! wp_verify_nonce( $nonce, $action ) ) {
+		if ( ! StorefrontRequestCheck::passes( $nonce, $action ) ) {
 			wp_send_json_error( [ 'message' => __( 'Please refresh and try again.', 'cetech-woocommerce-delivery-engine' ) ], 400 );
 		}
 	}

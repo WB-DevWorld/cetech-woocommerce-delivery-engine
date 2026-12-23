@@ -49,36 +49,36 @@ final class PromiseOrderFreezeTest extends TestCase {
 	public function test_placement_freezes_one_window_per_group_with_the_runtime(): void {
 		$provider = $this->provider( [ 12 => [ '2026-12-02', '2026-12-04', self::uuid( 'a' ) ], 14 => [ '2026-12-03', '2026-12-03', self::uuid( 'b' ) ] ] );
 		$order = self::order();
-		self::assertTrue( $this->freeze( $provider, [ self::line( 'g-1', 12 ), self::line( 'g-1', 14 ), self::line( 'g-2', 12 ) ] )->freeze( $order ) );
+		self::assertTrue( $this->freeze( $provider, [ self::line( 'in_warehouse|delivery|1|d82e40d783c5fcdd', 12 ), self::line( 'in_warehouse|delivery|1|d82e40d783c5fcdd', 14 ), self::line( 'in_warehouse|delivery|2-l3-s1|m_0f1e2d3c4b5a6978', 12 ) ] )->freeze( $order ) );
 		$raw = $order->get_meta( FrozenOrderPromiseReader::META_KEY );
 		self::assertSame( [ 'format', 'groups', 'runtime' ], array_keys( json_decode( $raw, true ) ) );
 		$frozen = PromiseOrderFreezeSnapshot::decode( $raw );
 		self::assertSame( 'tz-2025.2-c1', $frozen['runtime'] );
 		// A group ships together: latest start and latest end of its lines.
-		self::assertSame( [ '2026-12-03', '2026-12-04', 'promise:offer-12:' . self::uuid( 'a' ) ], [ $frozen['groups']['g-1']->from_date, $frozen['groups']['g-1']->to_date, $frozen['groups']['g-1']->rule_reference ] );
-		self::assertSame( [ '2026-12-02', '2026-12-04' ], [ $frozen['groups']['g-2']->from_date, $frozen['groups']['g-2']->to_date ] );
+		self::assertSame( [ '2026-12-03', '2026-12-04', 'promise:offer-12:' . self::uuid( 'a' ) ], [ $frozen['groups']['in_warehouse|delivery|1|d82e40d783c5fcdd']->from_date, $frozen['groups']['in_warehouse|delivery|1|d82e40d783c5fcdd']->to_date, $frozen['groups']['in_warehouse|delivery|1|d82e40d783c5fcdd']->rule_reference ] );
+		self::assertSame( [ '2026-12-02', '2026-12-04' ], [ $frozen['groups']['in_warehouse|delivery|2-l3-s1|m_0f1e2d3c4b5a6978']->from_date, $frozen['groups']['in_warehouse|delivery|2-l3-s1|m_0f1e2d3c4b5a6978']->to_date ] );
 		// Evaluated at the order's creation time, with the line's facts.
 		self::assertSame( '2026-11-30 10:00:00', $provider->requests[0]->at->format( 'Y-m-d H:i:s' ) );
 		self::assertSame( [ 5, 'in_warehouse', 2 ], [ $provider->requests[0]->destination_zone_id, $provider->requests[0]->fulfilment_availability, $provider->requests[0]->quantity ] );
 		$reader = new PromiseOrderFreezeReader( static fn( int $id ): ?\WC_Order => 77 === $id ? $order : null );
-		self::assertSame( [ 'g-1', 'g-2' ], array_keys( $reader->for_order( 77 ) ) ); self::assertEquals( $frozen['groups']['g-1'], $reader->for_order( 77 )['g-1'] );
+		self::assertSame( [ 'in_warehouse|delivery|1|d82e40d783c5fcdd', 'in_warehouse|delivery|2-l3-s1|m_0f1e2d3c4b5a6978' ], array_keys( $reader->for_order( 77 ) ) ); self::assertEquals( $frozen['groups']['in_warehouse|delivery|1|d82e40d783c5fcdd'], $reader->for_order( 77 )['in_warehouse|delivery|1|d82e40d783c5fcdd'] );
 	}
 
 	public function test_written_once_and_never_recomputed(): void {
-		$order = self::order(); $first = $this->freeze( $this->provider( [ 12 => [ '2026-12-02', '2026-12-04', self::uuid( 'a' ) ] ] ), [ self::line( 'g-1', 12 ) ] );
+		$order = self::order(); $first = $this->freeze( $this->provider( [ 12 => [ '2026-12-02', '2026-12-04', self::uuid( 'a' ) ] ] ), [ self::line( 'in_warehouse|delivery|1|d82e40d783c5fcdd', 12 ) ] );
 		self::assertTrue( $first->freeze( $order ) ); $raw = $order->get_meta( FrozenOrderPromiseReader::META_KEY );
 		$changed = $this->provider( [ 12 => [ '2026-12-09', '2026-12-11', self::uuid( 'c' ) ] ] );
-		self::assertFalse( $this->freeze( $changed, [ self::line( 'g-1', 12 ) ] )->freeze( $order ) ); self::assertSame( $raw, $order->get_meta( FrozenOrderPromiseReader::META_KEY ) ); self::assertSame( [], $changed->requests );
+		self::assertFalse( $this->freeze( $changed, [ self::line( 'in_warehouse|delivery|1|d82e40d783c5fcdd', 12 ) ] )->freeze( $order ) ); self::assertSame( $raw, $order->get_meta( FrozenOrderPromiseReader::META_KEY ) ); self::assertSame( [], $changed->requests );
 		$unreadable = self::order( 'processing', [ FrozenOrderPromiseReader::META_KEY => '{"format":9}' ] );
 		self::assertFalse( $first->freeze( $unreadable ) ); self::assertSame( '{"format":9}', $unreadable->get_meta( FrozenOrderPromiseReader::META_KEY ) );
 	}
 
 	public function test_a_resumed_unpaid_checkout_gets_the_window_of_that_moment(): void {
-		$old = $this->provider( [ 12 => [ '2026-12-02', '2026-12-04', self::uuid( 'a' ) ] ] ); $lines = [ self::line( 'g-1', 12 ) ];
+		$old = $this->provider( [ 12 => [ '2026-12-02', '2026-12-04', self::uuid( 'a' ) ] ] ); $lines = [ self::line( 'in_warehouse|delivery|1|d82e40d783c5fcdd', 12 ) ];
 		$resume = function ( \WC_Order $order, ?callable $has_shipment ) use ( $lines ): array {
 			$new = $this->provider( [ 12 => [ '2026-12-09', '2026-12-11', self::uuid( 'c' ) ] ] );
 			$freeze = new PromiseOrderFreeze( $new, static fn(): bool => true, static fn(): string => 'tz-2025.2-c1', static fn(): array => $lines, static fn(): \DateTimeImmutable => new \DateTimeImmutable( '2026-12-07 09:00:00', new \DateTimeZone( 'UTC' ) ), $has_shipment );
-			return [ $freeze->freeze( $order ), PromiseOrderFreezeSnapshot::decode( $order->get_meta( FrozenOrderPromiseReader::META_KEY ) )['groups']['g-1']->to_date ?? null, $new->requests ];
+			return [ $freeze->freeze( $order ), PromiseOrderFreezeSnapshot::decode( $order->get_meta( FrozenOrderPromiseReader::META_KEY ) )['groups']['in_warehouse|delivery|1|d82e40d783c5fcdd']->to_date ?? null, $new->requests ];
 		};
 		$none = static fn( int $order_id ): bool => 77 !== $order_id;
 		foreach ( [ 'pending', 'failed' ] as $status ) {
@@ -99,22 +99,22 @@ final class PromiseOrderFreezeTest extends TestCase {
 	public function test_drafts_switch_off_and_non_orders_are_not_frozen(): void {
 		$provider = $this->provider( [ 12 => [ '2026-12-02', '2026-12-04', self::uuid( 'a' ) ] ] );
 		$draft = self::order( PromiseOrderFreeze::DRAFT_STATUS );
-		self::assertFalse( $this->freeze( $provider, [ self::line( 'g-1', 12 ) ] )->freeze( $draft ) ); self::assertSame( '', $draft->get_meta( FrozenOrderPromiseReader::META_KEY ) );
+		self::assertFalse( $this->freeze( $provider, [ self::line( 'in_warehouse|delivery|1|d82e40d783c5fcdd', 12 ) ] )->freeze( $draft ) ); self::assertSame( '', $draft->get_meta( FrozenOrderPromiseReader::META_KEY ) );
 		$off = self::order();
-		self::assertFalse( $this->freeze( $provider, [ self::line( 'g-1', 12 ) ], false )->freeze( $off ) ); self::assertSame( '', $off->get_meta( FrozenOrderPromiseReader::META_KEY ) );
+		self::assertFalse( $this->freeze( $provider, [ self::line( 'in_warehouse|delivery|1|d82e40d783c5fcdd', 12 ) ], false )->freeze( $off ) ); self::assertSame( '', $off->get_meta( FrozenOrderPromiseReader::META_KEY ) );
 		self::assertFalse( $this->freeze( $provider, [] )->freeze( 77 ) ); self::assertSame( [], $provider->requests );
 	}
 
 	public function test_groups_without_a_complete_promise_keep_the_m2_text_and_the_order_is_marked_evaluated(): void {
 		$provider = $this->provider( [ 12 => [ '2026-12-02', '2026-12-04', self::uuid( 'a' ) ] ] );
 		$order = self::order();
-		$this->freeze( $provider, [ self::line( 'g-1', 12 ), self::line( 'g-1', 99 ), self::line( 'g-2', 12, 'store_pickup' ), self::line( 'g-3', null ), self::line( '', 12 ) ] )->freeze( $order );
+		$this->freeze( $provider, [ self::line( 'in_warehouse|delivery|1|d82e40d783c5fcdd', 12 ), self::line( 'in_warehouse|delivery|1|d82e40d783c5fcdd', 99 ), self::line( 'in_warehouse|delivery|2-l3-s1|m_0f1e2d3c4b5a6978', 12, 'store_pickup' ), self::line( 'g-3', null ), self::line( '', 12 ) ] )->freeze( $order );
 		$frozen = PromiseOrderFreezeSnapshot::decode( $order->get_meta( FrozenOrderPromiseReader::META_KEY ) );
 		self::assertSame( [], $frozen['groups'] ); self::assertCount( 2, $provider->requests, 'Pickup and unknown options are never asked.' );
 	}
 
 	public function test_classic_hook_and_registration(): void {
-		$order = self::order(); $freeze = $this->freeze( $this->provider( [ 12 => [ '2026-12-02', '2026-12-04', self::uuid( 'a' ) ] ] ), [ self::line( 'g-1', 12 ) ] );
+		$order = self::order(); $freeze = $this->freeze( $this->provider( [ 12 => [ '2026-12-02', '2026-12-04', self::uuid( 'a' ) ] ] ), [ self::line( 'in_warehouse|delivery|1|d82e40d783c5fcdd', 12 ) ] );
 		$freeze->freeze_classic( 77, [], $order ); self::assertNotSame( '', $order->get_meta( FrozenOrderPromiseReader::META_KEY ) );
 		$freeze->register();
 		self::assertSame( 20, $GLOBALS['cetech_de_test_actions']['woocommerce_checkout_order_processed'][0]['priority'] );
@@ -123,7 +123,7 @@ final class PromiseOrderFreezeTest extends TestCase {
 	}
 
 	public function test_unknown_or_malformed_snapshots_read_as_empty(): void {
-		$good = PromiseOrderFreezeSnapshot::encode( [ 'g-1' => PromiseDisplay::window( '2026-12-02', '2026-12-04', 'Europe/London', 'promise:site:' . self::uuid( 'a' ) ) ], 'tz-2025.2-c1' );
+		$good = PromiseOrderFreezeSnapshot::encode( [ 'in_warehouse|delivery|1|d82e40d783c5fcdd' => PromiseDisplay::window( '2026-12-02', '2026-12-04', 'Europe/London', 'promise:site:' . self::uuid( 'a' ) ) ], 'tz-2025.2-c1' );
 		self::assertNotNull( PromiseOrderFreezeSnapshot::decode( $good ) );
 		$bad = [ '', 'not json', '{"format":2,"groups":{},"runtime":"tz-2025.2-c1"}', '{"groups":{},"format":1,"runtime":"tz-2025.2-c1"}', '{"format":1,"groups":{"g 1":{}},"runtime":"tz-2025.2-c1"}', '{"format":1,"groups":[],"runtime":"bad id!"}', str_replace( '2026-12-04', '2026-11-01', $good ), [ 'format' => 1 ], 42 ];
 		foreach ( $bad as $raw ) {
@@ -136,23 +136,23 @@ final class PromiseOrderFreezeTest extends TestCase {
 	}
 
 	public function test_shipment_original_estimate_is_the_frozen_promise(): void {
-		$order = self::order(); $this->freeze( $this->provider( [ 12 => [ '2026-12-02', '2026-12-04', self::uuid( 'a' ) ] ] ), [ self::line( 'g-1', 12 ) ] )->freeze( $order );
+		$order = self::order(); $this->freeze( $this->provider( [ 12 => [ '2026-12-02', '2026-12-04', self::uuid( 'a' ) ] ] ), [ self::line( 'in_warehouse|delivery|1|d82e40d783c5fcdd', 12 ) ] )->freeze( $order );
 		$formatter = new PromiseDateRangeFormatter( static fn(): \DateTimeImmutable => new \DateTimeImmutable( '2026-11-30' ) );
 		$estimate = new FrozenShipmentEstimate( new PromiseOrderFreezeReader( static fn(): \WC_Order => $order ), $formatter );
-		self::assertSame( 'Delivery between Wed 2 Dec and Fri 4 Dec', $estimate->original_text( 77, 'g-1', '2-4 working days' ) );
+		self::assertSame( 'Delivery between Wed 2 Dec and Fri 4 Dec', $estimate->original_text( 77, 'in_warehouse|delivery|1|d82e40d783c5fcdd', '2-4 working days' ) );
 		self::assertSame( '2-4 working days', $estimate->original_text( 77, 'g-9', '2-4 working days' ), 'A group without a frozen promise keeps the M2 text.' );
-		self::assertSame( '2-4 working days', ( new FrozenShipmentEstimate( new NullFrozenOrderPromiseReader(), $formatter ) )->original_text( 77, 'g-1', '2-4 working days' ), 'Switch off.' );
+		self::assertSame( '2-4 working days', ( new FrozenShipmentEstimate( new NullFrozenOrderPromiseReader(), $formatter ) )->original_text( 77, 'in_warehouse|delivery|1|d82e40d783c5fcdd', '2-4 working days' ), 'Switch off.' );
 	}
 
 	public function test_staff_order_view_shows_the_frozen_value_to_staff_only(): void {
-		$order = self::order(); $this->freeze( $this->provider( [ 12 => [ '2026-12-02', '2026-12-04', self::uuid( 'a' ) ] ] ), [ self::line( 'g-1', 12 ) ] )->freeze( $order );
+		$order = self::order(); $this->freeze( $this->provider( [ 12 => [ '2026-12-02', '2026-12-04', self::uuid( 'a' ) ] ] ), [ self::line( 'in_warehouse|delivery|1|d82e40d783c5fcdd', 12 ) ] )->freeze( $order );
 		$box = new FrozenPromiseOrderMetaBox( new PromiseOrderFreezeReader( static fn( int $id ): ?\WC_Order => 77 === $id ? $order : null ), new PromiseDateRangeFormatter( static fn(): \DateTimeImmutable => new \DateTimeImmutable( '2026-11-30' ) ) );
 		self::assertSame( '', $box->html( 77 ), 'No capability, no output.' );
 		$GLOBALS['cetech_de_test_caps']['edit_shop_order'] = true;
 		$html = $box->html( 77 );
 		self::assertStringContainsString( 'Delivery between Wed 2 Dec and Fri 4 Dec', $html ); self::assertStringContainsString( 'promise:offer-12:' . self::uuid( 'a' ), $html ); self::assertStringContainsString( 'tz-2025.2-c1', $html );
 		self::assertStringContainsString( 'No promised delivery date was frozen', $box->html( 78 ) );
-		$empty = self::order(); $this->freeze( $this->provider( [] ), [ self::line( 'g-1', 12 ) ] )->freeze( $empty );
+		$empty = self::order(); $this->freeze( $this->provider( [] ), [ self::line( 'in_warehouse|delivery|1|d82e40d783c5fcdd', 12 ) ] )->freeze( $empty );
 		self::assertStringContainsString( 'no promise rule applied', ( new FrozenPromiseOrderMetaBox( new PromiseOrderFreezeReader( static fn(): \WC_Order => $empty ), new PromiseDateRangeFormatter() ) )->html( 77 ) );
 	}
 
