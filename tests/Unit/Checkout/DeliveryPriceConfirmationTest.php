@@ -1,0 +1,334 @@
+<?php
+
+declare(strict_types=1);
+
+namespace CetechDeliveryEngine\Tests\Unit\Checkout;
+
+use CetechDeliveryEngine\Application\Checkout\DeliveryPriceConfirmation;
+use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
+use CetechDeliveryEngine\Application\Shipping\ShippingRateCalculationGate;
+use CetechDeliveryEngine\Bootstrap\FeatureFlags;
+use CetechDeliveryEngine\Core\Requirements;
+use CetechDeliveryEngine\Infrastructure\WooCommerce\Shipping\SelectedOfferShippingMethod;
+use PHPUnit\Framework\TestCase;
+
+require_once dirname( __DIR__, 2 ) . '/Support/Rest/wordpress-rest-stubs.php';
+
+/** A changed delivery price is shown once and confirmed by placing the order again. */
+final class DeliveryPriceConfirmationTest extends TestCase {
+
+	private const NEXT_DAY = 'in_warehouse|delivery|1|abc';
+	private const SAME_DAY = 'in_warehouse|delivery|2|abc';
+
+	private DeliveryPriceConfirmation $prices;
+	private object $session;
+	private object $shipping;
+	private object $cart;
+	private mixed $previous_wc = null;
+
+	protected function setUp(): void {
+		parent::setUp();
+		if ( ! class_exists( 'WC_Shipping_Method', false ) ) {
+			eval( 'class WC_Shipping_Method { public string $id=""; public int $instance_id=0; public string $title=""; public string $method_title=""; public string $method_description=""; public string $tax_status=""; public array $supports=[]; public array $instance_form_fields=[]; public function init_form_fields():void{} public function init_settings():void{} public function get_option(string $key,$default_value=""){return $default_value;} public function process_admin_options():void{} }' );
+		}
+		$this->previous_wc = $GLOBALS['cetech_de_test_wc'] ?? null;
+
+		$this->session  = new class() {
+			/** @var array<string, mixed> */
+			public array $data = [];
+
+			public function get( string $key, mixed $default = null ): mixed {
+				return $this->data[ $key ] ?? $default;
+			}
+
+			public function set( string $key, mixed $value ): void {
+				$this->data[ $key ] = $value;
+			}
+		};
+		$this->shipping = new class() {
+			/** @var list<array<string, mixed>> */
+			public array $packages = [];
+
+			public function get_packages(): array {
+				return $this->packages;
+			}
+		};
+		$this->cart     = new class() {
+			/** @var array<string, mixed> */
+			public array $lines = [ 'a' => [], 'b' => [] ];
+			public bool $with_tax = false;
+
+			public function get_cart(): array {
+				return $this->lines;
+			}
+
+			public function display_prices_including_tax(): bool {
+				return $this->with_tax;
+			}
+		};
+
+		$GLOBALS['cetech_de_test_wc'] = new class( $this->session, $this->shipping, $this->cart ) {
+			public function __construct( public object $session, private object $shipping, public object $cart ) {
+			}
+
+			public function shipping(): object {
+				return $this->shipping;
+			}
+		};
+
+		$this->prices = $this->confirmation( false );
+	}
+
+	protected function tearDown(): void {
+		$GLOBALS['cetech_de_test_wc'] = $this->previous_wc;
+		parent::tearDown();
+	}
+
+	public function test_an_unchanged_price_is_never_asked_about(): void {
+		$this->price( [ self::NEXT_DAY => 50 ] );
+		$this->prices->remember_shown();
+
+		self::assertNull( $this->place_classic() );
+		self::assertNull( $this->place_blocks() );
+	}
+
+	public function test_a_changed_price_is_refused_once_and_then_confirmed(): void {
+		$this->price( [ self::NEXT_DAY => 50 ] );
+		$this->prices->remember_shown();
+		$this->price( [ self::NEXT_DAY => 60 ] );
+
+		self::assertSame(
+			'The price of “Delivery to Accra (Next day)” has changed from 50.00 to 60.00. Your order has not been placed. Check the new total, then place your order again to confirm.',
+			$this->place_classic()
+		);
+		self::assertTrue( $this->session->get( 'refresh_totals' ) );
+		self::assertNull( $this->place_classic() );
+	}
+
+	public function test_a_lower_price_is_shown_first_too(): void {
+		$this->price( [ self::NEXT_DAY => 50 ] );
+		$this->prices->remember_shown();
+		$this->price( [ self::NEXT_DAY => 45 ] );
+
+		self::assertStringContainsString( 'from 50.00 to 45.00', (string) $this->place_blocks() );
+		self::assertNull( $this->place_blocks() );
+	}
+
+	public function test_a_price_that_changed_during_a_page_refresh_still_needs_confirming(): void {
+		$this->price( [ self::NEXT_DAY => 50 ] );
+		$this->prices->remember_shown();
+		$this->price( [ self::NEXT_DAY => 60 ] );
+		$this->prices->remember_shown();
+
+		self::assertStringContainsString( 'from 50.00 to 60.00', (string) $this->place_classic() );
+	}
+
+	public function test_only_the_delivery_that_changed_is_named(): void {
+		$this->price( [ self::NEXT_DAY => 50, self::SAME_DAY => 80 ] );
+		$this->prices->remember_shown();
+		$this->price( [ self::NEXT_DAY => 50, self::SAME_DAY => 90 ] );
+
+		$message = (string) $this->place_classic();
+		self::assertStringContainsString( '“Delivery to Accra (Same day)” has changed from 80.00 to 90.00', $message );
+		self::assertStringNotContainsString( 'Next day', $message );
+	}
+
+	public function test_opposite_changes_that_leave_the_total_alone_are_both_shown(): void {
+		$this->price( [ self::NEXT_DAY => 50, self::SAME_DAY => 80 ] );
+		$this->prices->remember_shown();
+		$this->price( [ self::NEXT_DAY => 60, self::SAME_DAY => 70 ] );
+
+		$message = (string) $this->place_classic();
+		self::assertStringContainsString( 'from 50.00 to 60.00', $message );
+		self::assertStringContainsString( 'from 80.00 to 70.00', $message );
+	}
+
+	public function test_the_customers_own_change_is_a_new_price_not_a_changed_one(): void {
+		$this->price( [ self::NEXT_DAY => 50 ] );
+		$this->prices->remember_shown();
+		$this->price( [ self::NEXT_DAY => 95 ], 2 );
+		$this->prices->remember_shown();
+
+		self::assertNull( $this->place_classic() );
+	}
+
+	public function test_a_selection_never_priced_on_screen_is_compared_by_total(): void {
+		$this->price( [ self::NEXT_DAY => 50 ] );
+		$this->prices->remember_shown();
+		$this->price( [ self::NEXT_DAY => 50 ], 2 );
+		self::assertNull( $this->place_classic() );
+
+		$this->price( [ self::NEXT_DAY => 95 ], 3 );
+		self::assertStringContainsString( 'The delivery price has changed from 50.00 to 95.00.', (string) $this->place_classic() );
+		self::assertNull( $this->place_classic() );
+	}
+
+	public function test_nothing_was_shown_so_nothing_changed(): void {
+		$this->price( [ self::NEXT_DAY => 50 ] );
+
+		self::assertNull( $this->place_blocks() );
+	}
+
+	public function test_an_emptied_cart_forgets_the_prices(): void {
+		$this->price( [ self::NEXT_DAY => 50 ] );
+		$this->prices->remember_shown();
+		$this->prices->forget_shown();
+		$this->price( [ self::NEXT_DAY => 60 ] );
+
+		self::assertNull( $this->place_classic() );
+	}
+
+	public function test_a_cart_read_never_refuses_or_uses_up_the_confirmation(): void {
+		$this->price( [ self::NEXT_DAY => 50 ] );
+		self::assertNull( $this->read_store_cart() );
+		$this->price( [ self::NEXT_DAY => 60 ] );
+		self::assertNull( $this->read_store_cart() );
+
+		self::assertNotNull( $this->place_blocks() );
+		// WooCommerce reads the cart again to answer the refusal.
+		self::assertNull( $this->read_store_cart() );
+	}
+
+	public function test_a_block_order_refused_for_another_reason_keeps_the_price_question(): void {
+		$this->price( [ self::NEXT_DAY => 50 ] );
+		$this->prices->remember_shown();
+		$this->price( [ self::NEXT_DAY => 60 ] );
+
+		$this->begin_store_order();
+		$errors = new \WP_Error();
+		$errors->add( 'other', 'Address needed.' );
+		$this->prices->check_store_api( $errors );
+		self::assertSame( [ 'other' ], $errors->get_error_codes() );
+
+		self::assertStringContainsString( 'from 50.00 to 60.00', (string) $this->place_blocks() );
+	}
+
+	public function test_placing_an_order_drops_the_saved_rates(): void {
+		foreach ( [ 0, 1, 2 ] as $index ) {
+			$this->session->set( 'shipping_for_package_' . $index, [ 'rates' => [] ] );
+		}
+		$this->session->set( 'other', 'kept' );
+		$this->prices->forget_saved_rates();
+
+		self::assertSame( [ 'other' => 'kept' ], array_filter( $this->session->data ) );
+	}
+
+	/** The pay page and draft updates keep their rates: only POST /checkout places an order from the cart. */
+	public function test_other_store_requests_are_not_an_order(): void {
+		$this->session->set( 'shipping_for_package_0', [ 'rates' => [] ] );
+		foreach ( [ [ 'POST', '/wc/store/v1/checkout/12' ], [ 'PUT', '/wc/store/v1/checkout' ], [ 'POST', '/wc/store/v1/cart/update-customer' ] ] as [ $method, $route ] ) {
+			$this->prices->begin_store_order( null, new \WP_REST_Request( $method, $route ) );
+		}
+
+		self::assertNotNull( $this->session->get( 'shipping_for_package_0' ) );
+	}
+
+	public function test_a_delivery_without_a_price_is_left_to_the_other_checks(): void {
+		$this->price( [ self::NEXT_DAY => 50 ] );
+		$this->prices->remember_shown();
+		$this->shipping->packages[0]['rates'] = [];
+
+		self::assertNull( $this->place_classic() );
+	}
+
+	public function test_shipping_the_plugin_does_not_manage_is_ignored(): void {
+		$this->price( [ self::NEXT_DAY => 50 ] );
+		$this->shipping->packages[] = [ 'contents' => [], 'rates' => [ 'flat' => $this->rate( 5, 'flat_rate' ) ] ];
+		$this->prices->remember_shown();
+		$this->shipping->packages[1]['rates']['flat'] = $this->rate( 9, 'flat_rate' );
+
+		self::assertNull( $this->place_classic() );
+	}
+
+	public function test_amounts_include_tax_when_the_shop_shows_them_that_way(): void {
+		$this->cart->with_tax = true;
+		$this->price( [ self::NEXT_DAY => 50 ] );
+		$this->prices->remember_shown();
+		$this->price( [ self::NEXT_DAY => 60 ] );
+
+		self::assertStringContainsString( 'from 55.00 to 66.00', (string) $this->place_classic() );
+	}
+
+	public function test_an_adopted_price_hold_keeps_its_own_confirmation(): void {
+		$this->prices = $this->confirmation( true );
+		$this->session->set( 'shipping_for_package_0', [ 'rates' => [] ] );
+		$this->price( [ self::NEXT_DAY => 50 ] );
+		$this->prices->remember_shown();
+		$this->price( [ self::NEXT_DAY => 60 ] );
+
+		self::assertNull( $this->place_classic() );
+		self::assertNotNull( $this->session->get( 'shipping_for_package_0' ) );
+	}
+
+	private function confirmation( bool $held ): DeliveryPriceConfirmation {
+		return new DeliveryPriceConfirmation( new ShippingRateCalculationGate( new FeatureFlags(), new Requirements() ), static fn (): bool => $held );
+	}
+
+	/** @param array<string, int> $groups Price by delivery group. */
+	private function price( array $groups, int $quantity = 1 ): void {
+		$this->shipping->packages = [];
+		foreach ( $groups as $group => $cost ) {
+			$this->shipping->packages[] = [
+				'contents'                              => [ $group => [ 'quantity' => $quantity ] ],
+				'destination'                           => [ 'country' => 'GH' ],
+				'rates'                                 => [ 'rate' => $this->rate( $cost ) ],
+				DeliveryGroupIdentity::PACKAGE_META_KEY => [
+					'managed'            => true,
+					'group_id'           => $group,
+					'offer_public_label' => self::NEXT_DAY === $group ? 'Next day' : 'Same day',
+				],
+			];
+		}
+	}
+
+	private function rate( int $cost, string $method = SelectedOfferShippingMethod::METHOD_ID ): object {
+		return new class( $cost, $method ) {
+			public function __construct( private int $cost, private string $method ) {
+			}
+
+			public function get_method_id(): string {
+				return $this->method;
+			}
+
+			public function get_label(): string {
+				return 'Delivery to Accra';
+			}
+
+			public function get_cost(): string {
+				return (string) $this->cost;
+			}
+
+			public function get_shipping_tax(): float {
+				return $this->cost / 10;
+			}
+		};
+	}
+
+	private function place_classic(): ?string {
+		$errors = new \WP_Error();
+		$this->prices->check_classic( [], $errors );
+
+		return $this->message( $errors );
+	}
+
+	private function place_blocks(): ?string {
+		$this->begin_store_order();
+
+		return $this->read_store_cart();
+	}
+
+	private function begin_store_order(): void {
+		$this->prices->begin_store_order( null, new \WP_REST_Request( 'POST', '/wc/store/v1/checkout' ) );
+	}
+
+	private function read_store_cart(): ?string {
+		$errors = new \WP_Error();
+		$this->prices->check_store_api( $errors );
+
+		return $this->message( $errors );
+	}
+
+	private function message( \WP_Error $errors ): ?string {
+		return [] === $errors->get_error_codes() ? null : $errors->get_error_message( DeliveryPriceConfirmation::ERROR_CODE );
+	}
+}

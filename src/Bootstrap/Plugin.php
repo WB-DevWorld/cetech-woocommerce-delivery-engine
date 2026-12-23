@@ -49,6 +49,7 @@ use CetechDeliveryEngine\Application\Cart\CartDeliveryReselectionService;
 use CetechDeliveryEngine\Application\Cart\CartCustomerContextMutationService;
 use CetechDeliveryEngine\Application\Cart\CartCustomerContextEditorService;
 use CetechDeliveryEngine\Application\Checkout\CheckoutDeliverySelectionValidator;
+use CetechDeliveryEngine\Application\Checkout\DeliveryPriceConfirmation;
 use CetechDeliveryEngine\Application\Checkout\CheckoutAddressCanonicalizer;
 use CetechDeliveryEngine\Application\Checkout\CheckoutAddressPolicy;
 use CetechDeliveryEngine\Application\CustomerContext\ApplyCustomerContextToEligibleLinesService;
@@ -470,6 +471,7 @@ final class Plugin {
 		$this->container->get( MatchingLocationOptionsEndpoint::class )->register();
 		$this->container->get( StorefrontGeographyEndpoint::class )->register();
 		$this->container->get( CheckoutDeliverySelectionValidator::class )->register();
+		$this->container->get( DeliveryPriceConfirmation::class )->register();
 		$this->container->get( CheckoutAddressPolicy::class )->register();
 		$this->container->get( CheckoutDeliveryPlanRenderer::class )->register();
 		$this->container->get( ShippingPackageBuilder::class )->register();
@@ -1156,6 +1158,14 @@ final class Plugin {
 				$container->get( CartDeliverySelectionRevalidator::class ),
 				$container->get( LocationOfferQuoteProbe::class ),
 				$container->get( EmergencyControlRuntime::class )
+			)
+		);
+
+		$this->container->singleton(
+			DeliveryPriceConfirmation::class,
+			static fn ( ServiceContainer $container ): DeliveryPriceConfirmation => new DeliveryPriceConfirmation(
+				$container->get( ShippingRateCalculationGate::class ),
+				[ $container->get( QuotePlacementActivation::class ), 'requested' ]
 			)
 		);
 
