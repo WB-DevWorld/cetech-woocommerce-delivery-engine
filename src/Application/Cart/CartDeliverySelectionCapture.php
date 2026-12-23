@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Cart;
 
+use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlResponse;
 
@@ -112,7 +113,7 @@ final class CartDeliverySelectionCapture {
 
 		if ( 'blocked' === $assessment['requirement'] ) {
 			wc_add_notice(
-				__( 'Delivery is currently unavailable for this product.', 'cetech-woocommerce-delivery-engine' ),
+				PickupScheduleSurfaces::reason_among( $assessment['options'] ) ?? __( 'Delivery is currently unavailable for this product.', 'cetech-woocommerce-delivery-engine' ),
 				'error'
 			);
 

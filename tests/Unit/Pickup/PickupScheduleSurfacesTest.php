@@ -17,6 +17,7 @@ use CetechDeliveryEngine\Domain\Pickup\PickupCollectionDay;
 use CetechDeliveryEngine\Integrations\Blocks\BlocksPublicPayload;
 use CetechDeliveryEngine\Presentation\Admin\Pickup\OrderCollectionDayView;
 use CetechDeliveryEngine\Presentation\Shared\CustomerStorefrontCopy;
+use CetechDeliveryEngine\Presentation\Shared\DeliveryPresentationLabels;
 use CetechDeliveryEngine\Tests\Unit\PromiseDates\PromiseDatesTestKit;
 use CetechDeliveryEngine\Tests\Unit\Runtime\InMemoryDeliveryOfferRepository;
 use CetechDeliveryEngine\Tests\Unit\Runtime\InMemoryPickupLocationRepository;
@@ -51,6 +52,22 @@ final class PickupScheduleSurfacesTest extends PickupScheduleTestCase {
 		PickupScheduleSurfaces::install( null );
 
 		self::assertSame( $this->option( 9 )->toArray(), $with );
+	}
+
+	public function test_a_planned_day_is_never_labelled_as_ready(): void {
+		$rows = static fn ( string $estimate ): array => array_column( DeliveryPresentationLabels::format_public_summary_rows( [ 'estimate_text' => $estimate ], 'store_pickup' ), 'key' );
+
+		self::assertSame( [ 'Collection' ], $rows( 'Planned for Wed 2 Dec, 09:00–17:00' ) );
+		self::assertSame( [ 'Ready for pickup' ], $rows( self::READY ) );
+		self::assertSame( 'Collection: Planned for Wed 2 Dec', DeliveryPresentationLabels::format_product_estimate_line( 'Planned for Wed 2 Dec', 'store_pickup' ) );
+	}
+
+	public function test_a_product_with_only_a_full_location_says_why(): void {
+		self::assertNull( PickupScheduleSurfaces::reason_among( [ $this->option() ] ) );
+		$this->fill();
+		$this->install();
+
+		self::assertSame( 'Every collection day at Main showroom is taken at the moment.', PickupScheduleSurfaces::reason_among( [ $this->option() ] ) );
 	}
 
 	public function test_a_full_location_is_listed_with_its_reason_but_cannot_be_chosen(): void {

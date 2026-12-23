@@ -50,6 +50,7 @@ final class DeliverySettingsPage {
 		'enable_customer_order_delivery_summary',
 		'enable_customer_email_delivery_summary',
 		'enable_order_delivery_snapshot_persistence',
+		'enable_pickup_schedule',
 		'enable_shipment_records',
 		'enable_tracking_links',
 		'enable_pickup_collection',
@@ -710,6 +711,11 @@ final class DeliverySettingsPage {
 				'flag'        => 'enable_order_delivery_snapshot_persistence',
 				'label'       => __( 'Save delivery details on orders', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Stores a read-only delivery snapshot on each order for staff reference.', 'cetech-woocommerce-delivery-engine' ),
+			],
+			[
+				'flag'        => 'enable_pickup_schedule',
+				'label'       => __( 'Pickup hours, closures and capacity', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Shows customers their planned collection day, and stops them choosing a Pickup Location that is closed or fully booked. Locations with nothing set work as before. Needs delivery details saved on orders.', 'cetech-woocommerce-delivery-engine' ),
 			],
 		];
 	}
