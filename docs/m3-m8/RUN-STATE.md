@@ -70,6 +70,7 @@ The batch is at schema 14: 13 is delivery events and webhooks (#242), 14 is pick
 - WordPress's export and erase tools for a shopper with a saved destination (#252).
 - All six status emails, sent by the real WooCommerce and read in a mail app (#263). Then open one under WooCommerce, Settings, Emails, change its Main message and send it again (#265).
 - One pickup order from checkout to Collected with `enable_pickup_collection` on, and the pickup card on the customer's order page on a phone (#260). The shipment page and the ready-for-collection email show the last day the store keeps the goods (#265).
+- Before any pickup test: add our Delivery method to WooCommerce's zone "Locations not covered by your other zones", as well as the shop's own zone. Without it, pickup orders were refused with "No shipping method has been selected" on a throwaway shop. A fix is coming in its own pull request.
 - Pickup hours and capacity (#258), with `enable_pickup_schedule` and `enable_order_delivery_snapshot_persistence` on. The Activate Delivery Engine button does not turn on the first one. No real shop checkout has been tried yet:
   - a location with no hours or capacity behaves as before;
   - a closed day and a full day move the order to the next open day;
