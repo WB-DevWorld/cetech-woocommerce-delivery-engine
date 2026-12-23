@@ -1,8 +1,8 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 21:46 Ghana time (UTC)
-**Last checked other teams:** 23 Dec 2026, 21:31
-**Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (it runs `3469d6b`, as its release endpoint shows since 21:30). Not yet tested on staging: the test waits for the staging publishable key and the owner's word that the test MoMo settings and seed are done.
+**Last updated:** 23 Dec 2026, 22:06 Ghana time (UTC)
+**Last checked other teams:** 23 Dec 2026, 22:06
+**Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 21:30; it runs `a3e17d2` since the Medusa team's PR 43, as its release endpoint shows). Not yet tested on staging: the test waits for the staging publishable key and the owner's word that the test MoMo settings and seed are done.
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
 
@@ -24,6 +24,7 @@ The WooCommerce Delivery Engine plugin itself is **not used for this launch**. I
 | Staff guide (MoMo checks, refunds by hand, delivery cut-offs) and step-by-step staging test | **merged** 23 Dec 10:29 | CETECH_Medusa PR 36 |
 | Staff guide follows Matlao's delivery policy in force from 26 Dec (station refusal refunds the GHS 30 too; pickup kept 14 days) | **merged** 23 Dec 12:09 | CETECH_Medusa PR 41 |
 | Staging test, part C, follows Matlao's three-step checkout (Bag, Delivery, Pay): delivery choices, GHS 10,000 rule, bus station fields and note, manual MoMo through Confirm, Reject and expiry | **merged** 23 Dec 13:51 | CETECH_Medusa PR 42 |
+| One command for the shopper's side of the staging MoMo test (`scripts/check-momo.mjs`): MoMo offered, order placed, waiting screen, early extension refused, bad proof refused, proof accepted, hold running out. Refuses production | **merged** 23 Dec 22:05; passed on a throwaway local Medusa | CETECH_Medusa PR 45 |
 | Manual MoMo, Medusa side: payment method, hold and extension, proof, staff page, expiry job, settings in both server files, owner's checking hours, beside plan payments (PR 34) | **merged** 23 Dec 10:45 on the owner's approval of `4cd9df3`; released to the `staging` branch | CETECH_Medusa PR 33 |
 
 ## Local test with Matlao (not staging)
@@ -74,10 +75,11 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 - PR 269 (pickup orders check out in every shop setup; pickup hours on at activation): **merged** 13:14, as GitHub shows.
 - PR 270 (delivery address step on the block checkout; refused checkouts logged): **merged** 13:24, as GitHub shows. The batch thread reports that dev build dev.6 is built and passed its upgrade trial on a throwaway shop. Its full CI run 51343234629 on `batch/m3-m8-2026-11` passed, as GitHub shows. PR 271 (docs) is merged. The owner said yes at 14:41 to backing up the WooCommerce staging site and installing dev.6. Reported by the threads doing it: dev.6 is installed on WooCommerce staging after a checked backup. Its checkout still needs a logged-in staff test.
-- PR 272 fixes the error page shown when a product with options is added to the cart without choosing them. It is open and waits for the owner's approval.
+- PR 272 fixes the error page shown when a product with options is added to the cart without choosing them. Merged into the batch (reported by the batch thread). A new dev build, dev.7, is in progress and not built yet.
 
 ## Update log
 
+- 23 Dec 22:06: built and merged `check-momo.mjs` (CETECH_Medusa PR 45, all checks green), so part B of the staging test runs in one command once the key is there. Since 21:31 the Medusa team merged PR 43 (files in a bucket for several servers; not MoMo or delivery), and staging now runs it (`a3e17d2`). Plugin PR 272 is in the batch; dev.7 is in progress. Still waiting for the staging key.
 - 23 Dec 21:46: corrected the lines that still said staging wasn't switched over. Checked without the key: staging runs the `staging` branch head (`3469d6b`), Admin loads, and the MoMo staff route exists and refuses anyone not signed in. Waiting for the key.
 - 23 Dec 21:31: **staging Medusa is switched over.** Its release endpoint now reports `3469d6b`, which is Medusa main with delivery choices and manual MoMo. The staging test can start once the owner shares the staging publishable key and confirms the test MoMo settings and seed. Steps in Medusa Admin need someone signed in. Since 21:01: PIM 0.29.1 (PR 81, pictures only) and the ERPNext candidate is now PIM 0.29.1 with Bridge 0.22.0 (PRs 101–103). None touches delivery or MoMo.
 - 23 Dec 21:15: no change. Staging Medusa still reports release "unknown", not switched over.
