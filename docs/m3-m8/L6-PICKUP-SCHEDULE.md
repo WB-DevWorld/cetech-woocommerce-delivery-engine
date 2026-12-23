@@ -45,8 +45,16 @@ Changing hours or closures never moves a day an order already has; the form tell
 
 Turning the switch off stops the checks and the texts at checkout. Orders placed before that still show, keep and give back their days.
 
+## Configuration export and import
+
+A configuration package carries schedules in the section `pickup_schedules`, one row per location with anything set. The row names its Pickup Location by code (`pickup_location_code`), and "not set" is `null`. Orders' collection days are never exported.
+
+- A wrong value refuses that row only; nothing is guessed. A row that sets nothing is skipped, so an import never clears a schedule.
+- "Add missing" and "skip conflicts" leave a location's existing schedule alone; the other modes replace it as a whole.
+- Undoing an import puts the earlier schedule back, unless staff changed it since. An imported location is kept while it has a schedule or orders still to be collected.
+- Older plugin versions ignore this section.
+
 ## Limits
 
 - One opening interval per day. Capacity counts orders, not items or parcels.
 - Marking an order as collected does not free its place on that day.
-- Configuration export and import do not carry schedules.

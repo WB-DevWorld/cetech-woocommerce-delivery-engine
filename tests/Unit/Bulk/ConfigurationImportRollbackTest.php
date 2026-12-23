@@ -24,6 +24,8 @@ use CetechDeliveryEngine\Domain\Enum\BulkJobItemStatus;
 use CetechDeliveryEngine\Domain\Enum\BulkJobStatus;
 use CetechDeliveryEngine\Domain\Enum\BulkOperationType;
 use CetechDeliveryEngine\Domain\Enum\ConfigurationScopeType;
+use CetechDeliveryEngine\Domain\Pickup\PickupReservation;
+use CetechDeliveryEngine\Domain\Pickup\PickupSchedule;
 use CetechDeliveryEngine\Infrastructure\Persistence\InMemoryBulkJobRepository;
 use CetechDeliveryEngine\Infrastructure\Persistence\InMemoryScopedConfigurationRepository;
 use CetechDeliveryEngine\Tests\Support\ImportStores\ImportLogisticsStore;
@@ -32,6 +34,7 @@ use CetechDeliveryEngine\Tests\Support\ImportStores\ImportOriginStore;
 use CetechDeliveryEngine\Tests\Support\ImportStores\ImportPickupStore;
 use CetechDeliveryEngine\Tests\Support\ImportStores\ImportRateCardStore;
 use CetechDeliveryEngine\Tests\Support\ImportStores\ImportSupplierStore;
+use CetechDeliveryEngine\Tests\Support\Pickup\InMemoryPickupScheduleStore;
 use CetechDeliveryEngine\Tests\Unit\Runtime\InMemoryDestinationRuleRepository;
 use CetechDeliveryEngine\Tests\Unit\Runtime\InMemoryDestinationZoneRepository;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -48,6 +51,7 @@ final class ConfigurationImportRollbackTest extends TestCase {
 	private ImportRateCardStore $rates;
 	private ImportLogisticsStore $logistics;
 	private ImportPickupStore $pickups;
+	private InMemoryPickupScheduleStore $schedules;
 	private ImportSupplierStore $suppliers;
 	private ImportOriginStore $origins;
 	private InMemoryScopedConfigurationRepository $scopes;
@@ -66,6 +70,7 @@ final class ConfigurationImportRollbackTest extends TestCase {
 		$this->rates     = new ImportRateCardStore();
 		$this->logistics = new ImportLogisticsStore();
 		$this->pickups   = new ImportPickupStore();
+		$this->schedules = new InMemoryPickupScheduleStore();
 		$this->suppliers = new ImportSupplierStore();
 		$this->origins   = new ImportOriginStore();
 		$this->scopes    = new InMemoryScopedConfigurationRepository();
@@ -92,12 +97,34 @@ final class ConfigurationImportRollbackTest extends TestCase {
 		self::assertSame( 0, $this->rules->count_all() );
 		self::assertNull( $this->logistics->findByCode( 'BULKY' ) );
 		self::assertNull( $this->pickups->findByCode( 'SHOP' ) );
+		self::assertSame( [], $this->schedules->schedules );
 		self::assertNull( $this->suppliers->findByCode( 'SUP' ) );
 		self::assertNull( $this->origins->findByCode( 'ORG' ) );
 		self::assertNull( $this->profile( 'in_store' ) );
 		self::assertSame( [], $this->settings()->active_profile_keys() );
 		self::assertSame( BulkJobStatus::RolledBack, $undo->status );
 		self::assertSame( $job->changed_count, $undo->summary['rollback_restored'] );
+	}
+
+	public function test_undo_keeps_edited_pickup_hours_and_their_location(): void {
+		$job = $this->import( $this->package(), ConfigImportConflictMode::AddMissing );
+		$this->schedules->save( new PickupSchedule( 1, daily_capacity: 9, preparation_days: 0 ) );
+
+		$undo = $this->undo( $job );
+
+		self::assertSame( 'edited_after_job', $this->undo_item( $undo, 'pickup_schedules' )->error_code );
+		self::assertSame( 'still_in_use', $this->undo_item( $undo, 'pickup_locations' )->error_code );
+		self::assertSame( 9, $this->schedules->schedules[1]->daily_capacity );
+	}
+
+	public function test_undo_keeps_a_location_where_an_order_is_still_to_be_collected(): void {
+		$job = $this->import( $this->package(), ConfigImportConflictMode::AddMissing );
+		$this->schedules->hold( new PickupReservation( 50, 1, gmdate( 'Y-m-d', time() + 5 * 86400 ) ) );
+
+		$undo = $this->undo( $job );
+
+		self::assertSame( 'still_in_use', $this->undo_item( $undo, 'pickup_locations' )->error_code );
+		self::assertNotNull( $this->pickups->findByCode( 'SHOP' ) );
 	}
 
 	public function test_undo_restores_what_the_import_overwrote(): void {
@@ -282,7 +309,7 @@ final class ConfigurationImportRollbackTest extends TestCase {
 			$this->queue,
 			30,
 			null,
-			new ConfigurationImporter( $this->offers, $this->zones, $this->rules, $this->rates, $this->logistics, $this->pickups, $this->suppliers, $this->origins, $this->scopes, $this->settings() )
+			new ConfigurationImporter( $this->offers, $this->zones, $this->rules, $this->rates, $this->logistics, $this->pickups, $this->suppliers, $this->origins, $this->scopes, $this->settings(), null, null, $this->schedules )
 		);
 	}
 
@@ -353,7 +380,7 @@ final class ConfigurationImportRollbackTest extends TestCase {
 
 	/** @return array<string, mixed> */
 	private function state(): array {
-		$state = [ 'rules' => $this->rules->list(), 'settings' => $this->settings()->read(), 'profile' => $this->profile( 'in_store' )?->fingerprint() ];
+		$state = [ 'rules' => $this->rules->list(), 'settings' => $this->settings()->read(), 'profile' => $this->profile( 'in_store' )?->fingerprint(), 'schedules' => array_map( 'get_object_vars', $this->schedules->schedules ) ];
 		foreach ( [ 'offers', 'zones', 'rates', 'logistics', 'pickups', 'suppliers', 'origins' ] as $store ) {
 			$rows = $this->{$store}->list();
 			foreach ( $rows as &$row ) {
@@ -372,6 +399,7 @@ final class ConfigurationImportRollbackTest extends TestCase {
 		$this->rules->replaceForZone( 1, [ $this->rule( 'Osu' ), array_merge( $this->rule( 'Accra' ), [ 'priority' => 50 ] ) ] );
 		$this->logistics->save( [ 'internal_code' => 'BULKY', 'internal_name' => 'Old profile' ] );
 		$this->pickups->save( [ 'internal_code' => 'SHOP', 'location_name' => 'Old shop' ] );
+		$this->schedules->save( new PickupSchedule( 1, 'Africa/Accra', null, [ [ 'from' => '2026-12-25', 'to' => '2026-12-26', 'note' => 'Holiday' ] ], 2, 1 ) );
 		$this->suppliers->save( [ 'internal_code' => 'SUP', 'internal_name' => 'Old supplier' ] );
 		$this->origins->save( [ 'internal_code' => 'ORG', 'internal_name' => 'Old origin' ] );
 		$this->rates->save( [ 'internal_code' => 'RATE-1', 'delivery_offer_id' => 1, 'destination_zone_id' => 1, 'base_amount' => '40.0000', 'base_currency' => 'GHS', 'status' => 'inactive' ] );
@@ -393,6 +421,7 @@ final class ConfigurationImportRollbackTest extends TestCase {
 				'delivery_areas'      => [ [ 'internal_code' => 'accra', 'internal_name' => 'Accra' ] ],
 				'logistics_profiles'  => [ [ 'internal_code' => 'BULKY', 'internal_name' => 'Bulky' ] ],
 				'pickup_locations'    => [ [ 'internal_code' => 'SHOP', 'location_name' => 'Shop' ] ],
+				'pickup_schedules'    => [ [ 'pickup_location_code' => 'SHOP', 'daily_capacity' => 5, 'preparation_days' => 0 ] ],
 				'suppliers'           => [ [ 'internal_code' => 'SUP', 'internal_name' => 'Supplier' ] ],
 				'origins'             => [ [ 'internal_code' => 'ORG', 'internal_name' => 'Origin' ] ],
 				'delivery_area_rules' => [
