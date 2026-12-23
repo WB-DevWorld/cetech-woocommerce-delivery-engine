@@ -269,6 +269,14 @@ final class EmergencyCheckoutHooksTest extends TestCase {
 			self::assertFalse( $result->valid ); self::assertCount( 1, $result->messages );
 			self::assertStringEndsWith( 'can’t be delivered or collected at the moment. Please remove it from your cart to place this order.', $result->messages[0] );
 
+			// The settings broke after the shopper had already chosen an option: nothing is left to choose.
+			$chosen = $this->line() + [ 'data' => new \WC_Product( [ 'id' => 101, 'type' => 'simple', 'name' => 'Kettle' ] ), CartDeliverySelectionCapture::CART_SELECTION_KEY => [ 'display_key' => 'gone' ], CartDeliverySelectionCapture::CART_NEEDS_RESELECTION_KEY => true ];
+			$text = '“Kettle” can’t be delivered or collected at the moment. Please remove it from your cart to place this order.';
+			$this->install_cart( [ 'old' => $chosen ] );
+			self::assertSame( [ $text ], $checkout->validate_cart()->messages );
+			self::assertSame( $text, $capture->display_cart_item_data( [], $chosen )[0]['value'] );
+			self::assertNull( $capture->undeliverable_message( $this->line( 102 ) ) );
+
 			$GLOBALS['cetech_de_test_wc_products'][101] = new \WC_Product( [ 'id' => 101, 'type' => 'simple', 'virtual' => true ] );
 			self::assertTrue( $capture->validate_add_to_cart( true, 101, 1 ), 'A product that is not shipped needs no delivery option.' );
 		} finally { foreach ( $switches as $flag ) { $flags->set( $flag, false ); } $GLOBALS['cetech_de_test_notices'] = []; }

@@ -337,7 +337,7 @@ final class CartDeliverySelectionCapture {
 		if ( ! empty( $cart_item[ self::CART_NEEDS_RESELECTION_KEY ] ) ) {
 			$item_data[] = [
 				'key'   => esc_html__( 'Delivery', 'cetech-woocommerce-delivery-engine' ),
-				'value' => esc_html__( 'Delivery options have changed. Please choose a new option below.', 'cetech-woocommerce-delivery-engine' ),
+				'value' => esc_html( $this->undeliverable_message( $cart_item ) ?? __( 'Delivery options have changed. Please choose a new option below.', 'cetech-woocommerce-delivery-engine' ) ),
 			];
 
 			return $item_data;
@@ -466,6 +466,38 @@ final class CartDeliverySelectionCapture {
 			'requirement' => 'required',
 			'options'     => $options,
 		];
+	}
+
+	/**
+	 * What to tell a shopper whose cart holds a product with no delivery or pickup option left. There
+	 * is nothing to choose, so they are asked to remove it. Null for every other line, and while the
+	 * emergency pause covers the product, which has its own message.
+	 *
+	 * @param array<string, mixed> $cart_item
+	 */
+	public function undeliverable_message( array $cart_item ): ?string {
+		$product_id   = (int) ( $cart_item['product_id'] ?? 0 );
+		$variation_id = (int) ( $cart_item['variation_id'] ?? 0 );
+		$decision     = $this->emergency_control?->product_decision( $product_id, $variation_id > 0 ? $variation_id : null );
+
+		if ( null !== $decision && ! $decision->allowed ) {
+			return null;
+		}
+
+		if ( [ 'requirement' => 'blocked', 'options' => [] ] !== $this->assess_product_selection( $product_id, $variation_id ) ) {
+			return null;
+		}
+
+		$product = $cart_item['data'] ?? wc_get_product( $variation_id > 0 ? $variation_id : $product_id );
+		$name    = is_object( $product ) && method_exists( $product, 'get_name' ) ? trim( (string) $product->get_name() ) : '';
+
+		return '' !== $name
+			? sprintf(
+				/* translators: %s: product name */
+				__( '“%s” can’t be delivered or collected at the moment. Please remove it from your cart to place this order.', 'cetech-woocommerce-delivery-engine' ),
+				$name
+			)
+			: __( 'An item in your cart can’t be delivered or collected at the moment. Please remove it from your cart to place this order.', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	/**

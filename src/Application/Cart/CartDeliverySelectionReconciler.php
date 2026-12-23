@@ -137,7 +137,7 @@ final class CartDeliverySelectionReconciler {
 			}
 
 			wc_add_notice(
-				sprintf(
+				$this->cart_capture->undeliverable_message( $cart_item ) ?? sprintf(
 					/* translators: %s: product name */
 					__( 'Delivery options for “%s” have changed. Please choose a delivery option below. You do not need to remove the product.', 'cetech-woocommerce-delivery-engine' ),
 					$name
