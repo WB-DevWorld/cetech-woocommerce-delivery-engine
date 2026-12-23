@@ -1,6 +1,6 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 17:30 Ghana time (UTC)
+**Last updated:** 23 Dec 2026, 17:45 Ghana time (UTC)
 **Last checked other teams:** 23 Dec 2026, 17:30
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. Not yet tested on staging, because staging has not been switched to the `staging` branch.
 
@@ -78,6 +78,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 23 Dec 17:45: no change. Staging Medusa still reports release "unknown", not switched over.
 - 23 Dec 17:30: since 17:00 only Matlao changed: PR 274 records the slow-shop decision, docs only. Staging Medusa still not switched over.
 - 23 Dec 17:15: no change. Staging Medusa still reports release "unknown", not switched over.
 - 23 Dec 17:05: Matlao merged PR 272, which changes its shop service (one slow store no longer holds up the shop). I re-ran the local test on Matlao `517dcdc` with Medusa `3469d6b`, and 29 of 29 pass. The test machines are stopped again. Also since 16:31: Matlao merged PRs 269 and 271 (pages) and the PIM merged PR 78 (media per shop). Staging Medusa still not switched over.
