@@ -53,7 +53,7 @@ Script and results: `launch-evidence/` on this branch.
 |---|---|---|
 | Matlao (ContentDomains) | Show the delivery choices; MoMo waiting page; a MoMo order is **not paid** until confirmed | **Built** in ContentDomains PR 263 (M-151), **merged** 11:07, and tested locally with Medusa (above). Plan payments (PR 261) merged 10:41 |
 | Commerce Bridge | Draft a Sales Order only once a MoMo payment is confirmed | **Merged**: Bridge 0.21.0 (PR 65). Since 12:10 (PR 68) the draft also carries the promised delivery day, from our same-day and next-day option names and the time of payment (staff guide section 4 rules). Checked against our option names: they match |
-| ERPNext | Production update to the candidate with PIM 0.28.0 and Bridge 0.21.0. Where MoMo money lands, since a sister company collects it | Candidate image and runbook **merged** (CETECH-ERPNext PRs 86–89). Launch stock script and rehearsed runbook merged (PR 90). Not deployed yet. The account set-up waits for the owner's accountant |
+| ERPNext | Production update to the candidate with PIM 0.29.0 and Bridge 0.22.0 (moved from 0.28.0 and 0.21.0 at 20:53, PRs 99–100). Where MoMo money lands, since a sister company collects it | Candidate image and runbook **merged** (CETECH-ERPNext PRs 86–89). Launch stock script and rehearsed runbook merged (PR 90). Not deployed yet. The account set-up waits for the owner's accountant |
 | Medusa | Keep the old flat delivery option on until Matlao shows the new choices | PRs 32–38 merged, including manual MoMo. Staging still reports release "unknown", so it hasn't been switched to the `staging` branch yet |
 
 ## What other teams need from us
