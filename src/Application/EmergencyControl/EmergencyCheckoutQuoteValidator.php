@@ -88,6 +88,12 @@ final class EmergencyCheckoutQuoteValidator implements EmergencyOrderQuoteValida
 				$context = $this->context( $line );
 				$group_id = $line->delivery_group_id;
 				$intent = [ 'fulfilment_availability' => $line->fulfilment_availability, 'fulfilment_choice' => $line->fulfilment_choice, 'delivery_offer_id' => $line->delivery_offer_id ];
+				// The snapshot keeps the supplier, origin and logistics profile only inside its group id.
+				// The price below is still quoted with the current ones.
+				$saved_group = null === $group_id ? null : DeliveryGroupIdentity::parse( $group_id );
+				if ( null !== $saved_group ) {
+					$intent += DeliveryGroupIdentity::dimensionsFromSegment( $saved_group['offer_segment'] );
+				}
 				$expected_group = null === $context ? DeliveryGroupIdentity::fromIntent( $intent ) : DeliveryGroupIdentity::forHistorical( $intent, $context );
 				if ( null === $expected_group || ( null !== $group_id && $group_id !== $expected_group ) ) {
 					return false;

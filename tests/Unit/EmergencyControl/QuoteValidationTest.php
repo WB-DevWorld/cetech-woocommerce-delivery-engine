@@ -61,6 +61,20 @@ final class QuoteValidationTest extends TestCase {
 	public function test_changed_current_price_refuses_old_order_without_repricing(): void {
 		$order = $this->order(); $this->rate->amount = '11'; self::assertFalse( $this->validator()->validate_order( $order, 'order_pay' ) ); self::assertSame( '10.00', $order->get_items( 'shipping' )[0]->get_total() );
 	}
+	public function test_group_with_supplier_origin_or_profile_passes_and_still_checks_the_price(): void {
+		foreach ( [ '21-l4', '21-s5-o3', '21-l4-s5-o3' ] as $segment ) {
+			$this->rate->amount = '10.00';
+			$order = $this->order( [ 'delivery_group_id' => 'in_store|delivery|' . $segment ] );
+			self::assertTrue( $this->validator()->validate_order( $order, 'classic' ), $segment );
+			$this->rate->amount = '11.00';
+			self::assertFalse( $this->validator()->validate_order( $order, 'classic' ), $segment );
+		}
+	}
+	public function test_group_naming_another_offer_or_a_malformed_dimension_is_refused(): void {
+		foreach ( [ '22-s5', '21-o3-s5', '21-x5', '21-s0' ] as $segment ) {
+			self::assertFalse( $this->validator()->validate_order( $this->order( [ 'delivery_group_id' => 'in_store|delivery|' . $segment ] ), 'classic' ), $segment );
+		}
+	}
 	public function test_missing_saved_line_quote_cannot_be_rebuilt_from_current_price(): void { self::assertFalse( $this->validator()->validate_order( $this->order( [ 'quoted_amount' => null, 'quote_status' => 'selection_only' ] ), 'order_pay' ) ); }
 	public function test_package_group_identity_cannot_be_forged_to_hide_saved_group_money(): void {
 		$order = $this->order(); $raw = json_decode( $order->get_meta( OrderDeliverySnapshot::META_ORDER_QUOTE_SNAPSHOT, true ), true, 32, JSON_THROW_ON_ERROR ); $raw['groups'][0]['group_id'] = 'in_store|delivery|o99'; $raw['groups'][0]['package_total_delivery_amount'] = '999'; $order->update_meta_data( OrderDeliverySnapshot::META_ORDER_QUOTE_SNAPSHOT, json_encode( $raw, JSON_THROW_ON_ERROR ) ); self::assertFalse( $this->validator()->validate_order( $order, 'order_pay' ) );
