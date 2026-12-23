@@ -119,6 +119,17 @@ describe('Blocks promised dates display', () => {
 		expect(offer.textContent).toBe('Standard Delivery · Accra · ' + PROMISE);
 	});
 
+	it('redraws the checkout delivery plan when only its day changed', () => {
+		install([line('Planned for Tue 1 Dec')], { delivery_plan: plan('Planned for Tue 1 Dec') }, true);
+		const api = loadScript();
+		api.renderDomUi();
+		window.wp.data.select().getCartData().extensions['cetech-delivery-engine'].delivery_plan = plan('Planned for Wed 2 Dec');
+		api.renderDomUi();
+
+		expect(document.querySelector('.cetech-de-delivery-plan').textContent).toContain('Planned for Wed 2 Dec');
+		expect(document.querySelector('.cetech-de-delivery-plan').textContent).not.toContain('Tue 1 Dec');
+	});
+
 	it('prints each Change panel alternative with its server promise text verbatim', () => {
 		install([line(PROMISE, {
 			available_options: [

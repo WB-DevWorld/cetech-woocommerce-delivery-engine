@@ -255,7 +255,7 @@
 			}
 
 			if (payload.status === 'need_location' || payload.status === 'need_precision') {
-				this.setStatus(payload.message || ((config.i18n && (payload.status === 'need_precision' ? config.i18n.needPrecision : config.i18n.selectOptions)) || ''), payload.status === 'need_precision' ? 'need-precision' : 'need-location');
+				this.setStatus(payload.message || (payload.status === 'need_precision' && config.i18n && config.i18n.needPrecision) || '', payload.status === 'need_precision' ? 'need-precision' : 'need-location');
 				this.renderOptions(Array.isArray(payload.options) ? payload.options : [], variationId, payload);
 				this.setVariationBinding(variationId);
 				return;
@@ -319,7 +319,9 @@
 			var needPrecision = payload && payload.status === 'need_precision';
 			// D2 gate: keep the customer's earlier choice across variation changes; otherwise only a lone valid choice is pre-selected.
 			var previous = this.root ? this.root.querySelector('[data-cetech-de-choice-switch]:checked') : null;
-			var previousChoice = previous ? String(previous.value || '') : '';
+			var previousChoice = previous
+				? String(previous.value || '')
+				: String((this.root && this.root.getAttribute('data-cetech-de-active-choice')) || '');
 			var activeChoice = '';
 			if (previousChoice === 'store_pickup' && hasPickup) {
 				activeChoice = 'store_pickup';
@@ -546,10 +548,19 @@
 			this.variationInput.value = String(variationId);
 		},
 
-		invalidateSelection: function () {
+		/** While new options load the switch stays, so the location fields and the customer's place on the page do too. */
+		clearOptions: function (keepChoice) {
 			if (this.optionsEl) {
 				this.optionsEl.innerHTML = '';
 			}
+			var slot = !keepChoice && this.root ? this.root.querySelector('[data-cetech-de-choice-slot]') : null;
+			if (slot) {
+				slot.innerHTML = '';
+			}
+		},
+
+		invalidateSelection: function () {
+			this.clearOptions(true);
 			if (this.variationInput) {
 				this.variationInput.value = '';
 				this.variationInput.disabled = true;
@@ -565,23 +576,17 @@
 
 		showSelectOptions: function () {
 			this.setStatus((config.i18n && config.i18n.selectOptions) || '', 'select');
-			if (this.optionsEl) {
-				this.optionsEl.innerHTML = '';
-			}
+			this.clearOptions(false);
 		},
 
 		showLoading: function () {
 			this.setStatus((config.i18n && config.i18n.loading) || '', 'loading');
-			if (this.optionsEl) {
-				this.optionsEl.innerHTML = '';
-			}
+			this.clearOptions(true);
 		},
 
 		showUnavailable: function (message) {
 			this.setStatus(message || ((config.i18n && config.i18n.unavailable) || ''), 'unavailable');
-			if (this.optionsEl) {
-				this.optionsEl.innerHTML = '';
-			}
+			this.clearOptions(false);
 			if (this.variationInput) {
 				this.variationInput.value = '';
 				this.variationInput.disabled = true;
@@ -590,9 +595,7 @@
 
 		showError: function (message) {
 			this.setStatus(message || ((config.i18n && config.i18n.error) || ''), 'error');
-			if (this.optionsEl) {
-				this.optionsEl.innerHTML = '';
-			}
+			this.clearOptions(false);
 			if (this.variationInput) {
 				this.variationInput.value = '';
 				this.variationInput.disabled = true;

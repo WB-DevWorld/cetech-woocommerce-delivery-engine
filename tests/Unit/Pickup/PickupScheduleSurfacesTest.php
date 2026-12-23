@@ -13,9 +13,12 @@ use CetechDeliveryEngine\Application\ProductRule\ProductRuleResolutionResult;
 use CetechDeliveryEngine\Application\ProductRule\ResolvedProductDeliveryRule;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOptionsBuilder;
+use CetechDeliveryEngine\Bootstrap\FeatureFlags;
+use CetechDeliveryEngine\Core\Requirements;
 use CetechDeliveryEngine\Domain\Pickup\PickupCollectionDay;
 use CetechDeliveryEngine\Integrations\Blocks\BlocksPublicPayload;
 use CetechDeliveryEngine\Presentation\Admin\Pickup\OrderCollectionDayView;
+use CetechDeliveryEngine\Presentation\Frontend\CheckoutDeliveryPlanRenderer;
 use CetechDeliveryEngine\Presentation\Shared\CustomerStorefrontCopy;
 use CetechDeliveryEngine\Presentation\Shared\DeliveryPresentationLabels;
 use CetechDeliveryEngine\Tests\Unit\PromiseDates\PromiseDatesTestKit;
@@ -94,6 +97,37 @@ final class PickupScheduleSurfacesTest extends PickupScheduleTestCase {
 		self::assertStringContainsString( '09:00–17:00', self::cart_text() );
 		self::assertSame( self::cart_text(), CustomerStorefrontCopy::delivery_plan( [ 'k' => $item ] )[0]['lines'][0]['estimate'] );
 		self::assertSame( [ 4 => '2026-12-01' ], $this->shown );
+	}
+
+	public function test_the_checkout_box_is_redrawn_with_the_next_day_once_the_shown_one_is_taken(): void {
+		$flags = new FeatureFlags();
+		foreach ( [ 'enable_cart_delivery_selection_capture', 'enable_checkout_delivery_selection_validation' ] as $flag ) {
+			$flags->set( $flag, true );
+		}
+		$item                         = PromiseDatesTestKit::cart_item( 'store_pickup' );
+		$GLOBALS['cetech_de_test_wc'] = (object) [
+			'cart' => new class( $item ) {
+				/** @param array<string, mixed> $item */
+				public function __construct( private array $item ) {
+				}
+
+				/** @return array<string, array<string, mixed>> */
+				public function get_cart(): array {
+					return [ 'abcd1234abcd1234' => $this->item ];
+				}
+			},
+		];
+		$box = new CheckoutDeliveryPlanRenderer( $flags, new Requirements() );
+		$this->install();
+		self::assertStringContainsString( self::planned( '2026-12-01' ), $box->refresh_fragment( [] )['.cetech-de-delivery-plan'] );
+
+		$this->new_service()->secure( 901, [ 4 ], [], new \DateTimeImmutable( '+1 hour' ) );
+		$this->install();
+		$fragments = $box->refresh_fragment( [ '.other' => 'kept' ] );
+
+		self::assertSame( 'kept', $fragments['.other'] );
+		self::assertStringContainsString( self::planned( '2026-12-02' ), $fragments['.cetech-de-delivery-plan'] );
+		self::assertStringNotContainsString( self::planned( '2026-12-01' ), $fragments['.cetech-de-delivery-plan'] );
 	}
 
 	public function test_an_alternative_the_customer_has_not_chosen_is_not_remembered(): void {
