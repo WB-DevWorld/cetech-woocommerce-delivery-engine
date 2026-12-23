@@ -1,6 +1,6 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 12:31 Ghana time (UTC)
+**Last updated:** 23 Dec 2026, 12:45 Ghana time (UTC)
 **Last checked other teams:** 23 Dec 2026, 12:30
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. Not yet tested on staging, because staging has not been switched to the `staging` branch.
 
@@ -70,6 +70,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 23 Dec 12:45: no change. Staging still reports release "unknown", not switched over.
 - 23 Dec 12:31: since 12:00, the Bridge merged PR 68, which sets the promised delivery day from our option names. I read its rules and they match ours, so no change is needed. The PIM merged PRs 76 and 77. No delivery or MoMo code changed, so no re-test was needed. Staging is still not switched over.
 - 23 Dec 12:15: no change. Staging still reports release "unknown", not switched over.
 - 23 Dec 12:11: since 11:33, Matlao merged its shop policies for 26 Dec (PR 254) and Promote changes (PR 268), and the Bridge merged order-change handling (PR 67). None of these touch the delivery or MoMo code, so no re-test was needed. The staff guide now follows Matlao's delivery policy (PR 41, merged). Staging still not switched over.
