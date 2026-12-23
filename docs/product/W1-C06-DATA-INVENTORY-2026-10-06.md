@@ -366,7 +366,7 @@ For transients, WordPress's database backend stores value/timeout option pairs (
 | `cetech_de_admin_notice_<current_user_id>` | `Presentation/Admin/AdminNoticeService.php` | 60s; consumed on render |
 | `cetech_de_admin_draft_<current_user_id>_<sanitize_key(page_slug)>` | Same | 60s; consumed on draft retrieval |
 | `cetech_de_scoped_draft_<user>_<scope_type>_<scope_id>_<slice_key>_<parent_id-or-none>` | `Presentation/Admin/ScopedConfigurationPage.php::draft_key/retain_failed_draft` | 900s; scope-specific draft preserves original/current request envelope; only matching successful save/reset removes |
-| `cetech_de_geo_rl_<md5(REMOTE_ADDR)>` | `Application/Geography/StorefrontGeographyEndpoint.php::allow_request` | 60s; request hit bucket |
+| `cetech_de_geo_rl_<md5(REMOTE_ADDR)>` | `Application/Geography/StorefrontGeographyEndpoint.php::allow_request` | 60s; request count for the current clock minute |
 | `cetech_de_geo_<md5(kind|upper(country)|parent|query|extra|page|geography_revision)>` | Same `cache_key/cache_set` | 120s transient AND `cetech_de_geography` object-cache group TTL |
 
 `WordPressOptionCasStore` and scoped-save option publication invalidate/update WordPress `options` cache entries (`alloptions`, `notoptions`, exact option key). These shared cache groups are not plugin-owned global flush targets. Request-local feature/configuration/preview caches are in-memory only, not retained stores.

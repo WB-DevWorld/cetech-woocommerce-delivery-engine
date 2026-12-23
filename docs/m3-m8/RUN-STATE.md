@@ -72,6 +72,8 @@ The batch is at schema 14: 13 is delivery events and webhooks (#242), 14 is pick
 - A fresh Cash on Delivery order (#253).
 - An order for a product whose delivery settings name a supplier, an origin or a logistics profile (#266).
 - On the block checkout, a delivery order on a desktop screen and on a phone, with the address added from checkout.
+- The product page, cart and checkout on a real iPhone and with the WoodMart theme (#277). They were tried only in Chromium with the Storefront theme.
+- An order paid online.
 - WP Rocket with promised dates and shortcodes switched on: a cached product page must not show one shopper's date or destination to another.
 - WordPress's export and erase tools for a shopper with a saved destination (#252).
 - All six status emails, sent by the real WooCommerce and read in a mail app (#263). Then open one under WooCommerce, Settings, Emails, change its Main message and send it again (#265).
@@ -102,7 +104,12 @@ The follow-ups listed under "Follow-ups recorded" in the 6 December section were
 
 - For Frank to confirm: the "Reference: …" text on refused checkouts (#218) and "label — date" on alternatives (#220).
 
-Closed on 2026-12-23 with this change:
+Found on 2026-12-23 on a throwaway shop with WordPress 7.2 and WooCommerce 11.4.1, and closed:
+
+- The location search stopped for every shopper behind one busy address, such as a mobile network's. It allowed 40 requests a minute and never started counting again under steady traffic. It now allows 300 new lookups a minute per address, counts afresh every minute, and leaves cached answers out. The options request of the shortcodes and blocks had the same fault and has the same fix.
+- A product whose delivery settings give no usable option could be added to the cart, and then blocked payment for the whole cart, because our products never use the shop's own shipping rates. It is now refused when it is added. If it is already in the cart, checkout names it and asks the shopper to remove it. Products that are not shipped are not affected.
+
+Closed on 2026-12-23 with #275:
 
 - A resumed checkout gets the delivery window of that moment (#214 N1). It applies to an unpaid order (pending or failed) without a shipment. Every other order keeps the window it was given.
 - Creating a shipment and updating its estimate now lock the shipment first, then the promise (#214 N2).

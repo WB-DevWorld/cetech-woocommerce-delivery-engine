@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Cart;
 
+use CetechDeliveryEngine\Application\EmergencyControl\EmergencyOwnership;
 use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlResponse;
@@ -407,7 +408,8 @@ final class CartDeliverySelectionCapture {
 	 * @return array{requirement: string, options: list<ProductDeliveryOption>}
 	 */
 	public function assess_product_selection( int $product_id, int $variation_id ): array {
-		if ( null !== $this->emergency_control && ! $this->emergency_control->product_allowed( $product_id, $variation_id > 0 ? $variation_id : null ) ) {
+		$decision = $this->emergency_control?->product_decision( $product_id, $variation_id > 0 ? $variation_id : null );
+		if ( null !== $decision && ! $decision->allowed ) {
 			return [ 'requirement' => 'blocked', 'options' => [] ];
 		}
 		$empty = [
@@ -438,14 +440,14 @@ final class CartDeliverySelectionCapture {
 		$runtime = $this->configuration_source->resolve( $context['target_type'], $context['target_id'] );
 		$result  = $runtime->result;
 
-		if ( ! $result->success || [] === $result->chosen_rules ) {
-			return $empty;
-		}
-
-		$options = $this->options_builder->buildFromResolution( $result );
+		$options = $result->success && [] !== $result->chosen_rules ? $this->options_builder->buildFromResolution( $result ) : [];
 
 		if ( [] === $options ) {
-			return $empty;
+			// Delivery settings that give no option: the shop's own shipping methods never serve such a
+			// product, so checkout could only refuse the whole cart. Refuse the product instead.
+			return EmergencyOwnership::Managed === $decision?->ownership && $this->needs_shipping( $product, $variation_id )
+				? [ 'requirement' => 'blocked', 'options' => [] ]
+				: $empty;
 		}
 
 		$available = array_filter(
@@ -592,6 +594,12 @@ final class CartDeliverySelectionCapture {
 		}
 
 		return false;
+	}
+
+	private function needs_shipping( WC_Product $product, int $variation_id ): bool {
+		$variation = $variation_id > 0 ? wc_get_product( $variation_id ) : null;
+
+		return ( $variation instanceof WC_Product ? $variation : $product )->needs_shipping();
 	}
 
 	private function is_variable_ecr_enabled(): bool {

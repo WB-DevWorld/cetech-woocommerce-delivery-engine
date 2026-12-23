@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Presentation\Embeds;
 
 use CetechDeliveryEngine\Application\CustomerContext\CustomerBrowsingLocationStore;
 use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
+use CetechDeliveryEngine\Support\ClientRequestBudget;
 
 /**
  * AJAX: delivery options for several product contexts and one destination in one request
@@ -100,14 +101,7 @@ final class DeliveryEmbedOptionsEndpoint {
 	 * Each product context in a batch counts once.
 	 */
 	private function allow_request( string $client, int $cost ): bool {
-		$key  = EmbedNames::OPTIONS_RATE_PREFIX . md5( $client );
-		$hits = (int) get_transient( $key );
-		if ( $hits + $cost > EmbedNames::OPTIONS_RATE_LIMIT ) {
-			return false;
-		}
-		set_transient( $key, $hits + $cost, MINUTE_IN_SECONDS );
-
-		return true;
+		return ( new ClientRequestBudget( EmbedNames::OPTIONS_RATE_PREFIX, EmbedNames::OPTIONS_RATE_LIMIT ) )->allow( $client, $cost );
 	}
 
 	/**

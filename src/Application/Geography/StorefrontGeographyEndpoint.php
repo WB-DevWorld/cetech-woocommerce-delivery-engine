@@ -9,6 +9,7 @@ use CetechDeliveryEngine\Domain\Geography\CanonicalLocationRepositoryInterface;
 use CetechDeliveryEngine\Domain\Geography\GeographyPackRepositoryInterface;
 use CetechDeliveryEngine\Application\DataLifecycle\ManagedGeographyCache;
 use CetechDeliveryEngine\Domain\DataLifecycle\ManagedGeographyCacheTicket;
+use CetechDeliveryEngine\Support\ClientRequestBudget;
 
 /**
  * Customer-safe cascading geography endpoints.
@@ -21,7 +22,8 @@ final class StorefrontGeographyEndpoint {
 
 	public const POSTCODE_ACTION = 'cetech_de_geography_postcode_relevance';
 
-	public const RATE_LIMIT = 40;
+	/** Answers one address may have built per minute. Cached answers are not counted. */
+	public const RATE_LIMIT = 300;
 
 	public const CACHE_TTL = 120;
 
@@ -46,9 +48,6 @@ final class StorefrontGeographyEndpoint {
 
 	public function handle_children(): void {
 		$this->verify( self::CHILDREN_ACTION );
-		if ( ! $this->allow_request() ) {
-			wp_send_json_error( [ 'message' => __( 'Please wait and try again.', 'cetech-woocommerce-delivery-engine' ) ], 429 );
-		}
 		$country = strtoupper( sanitize_text_field( wp_unslash( (string) ( $_REQUEST['country'] ?? '' ) ) ) );
 		$parent  = sanitize_text_field( wp_unslash( (string) ( $_REQUEST['parent_key'] ?? '' ) ) );
 		$type    = sanitize_key( (string) ( $_REQUEST['type'] ?? GeographyLocationType::Administrative->value ) );
@@ -73,6 +72,9 @@ final class StorefrontGeographyEndpoint {
 		if ( is_array( $cached ) ) {
 			wp_send_json_success( $cached );
 		}
+		if ( ! $this->allow_request() ) {
+			wp_send_json_error( [ 'message' => __( 'Please wait and try again.', 'cetech-woocommerce-delivery-engine' ) ], 429 );
+		}
 
 		$payload = $this->children_result_for( $parent_location, $country, $location_type, $page );
 		$this->cache_set( $ticket, $payload );
@@ -82,9 +84,6 @@ final class StorefrontGeographyEndpoint {
 
 	public function handle_search(): void {
 		$this->verify( self::SEARCH_ACTION );
-		if ( ! $this->allow_request() ) {
-			wp_send_json_error( [ 'message' => __( 'Please wait and try again.', 'cetech-woocommerce-delivery-engine' ) ], 429 );
-		}
 		$country = strtoupper( sanitize_text_field( wp_unslash( (string) ( $_REQUEST['country'] ?? '' ) ) ) );
 		$parent  = sanitize_text_field( wp_unslash( (string) ( $_REQUEST['parent_key'] ?? '' ) ) );
 		$query   = sanitize_text_field( wp_unslash( (string) ( $_REQUEST['q'] ?? '' ) ) );
@@ -113,6 +112,9 @@ final class StorefrontGeographyEndpoint {
 			$cached['request_token'] = $token;
 			wp_send_json_success( $cached );
 		}
+		if ( ! $this->allow_request() ) {
+			wp_send_json_error( [ 'message' => __( 'Please wait and try again.', 'cetech-woocommerce-delivery-engine' ) ], 429 );
+		}
 
 		$items = [];
 		foreach ( $this->locations->search_localities( $country, $parent_id, $query, $limit, ( $page - 1 ) * $limit ) as $location ) {
@@ -135,15 +137,15 @@ final class StorefrontGeographyEndpoint {
 
 	public function handle_postcode(): void {
 		$this->verify( self::POSTCODE_ACTION );
-		if ( ! $this->allow_request() ) {
-			wp_send_json_error( [ 'message' => __( 'Please wait and try again.', 'cetech-woocommerce-delivery-engine' ) ], 429 );
-		}
 		$country   = strtoupper( sanitize_text_field( wp_unslash( (string) ( $_REQUEST['country'] ?? '' ) ) ) );
 		$parent    = sanitize_text_field( wp_unslash( (string) ( $_REQUEST['parent_key'] ?? '' ) ) );
 		$ticket = $this->cache_lookup( 'postcode', $country, $parent, '', '', 1 );
 		$cached = $ticket?->payload();
 		if ( is_array( $cached ) ) {
 			wp_send_json_success( $cached );
+		}
+		if ( ! $this->allow_request() ) {
+			wp_send_json_error( [ 'message' => __( 'Please wait and try again.', 'cetech-woocommerce-delivery-engine' ) ], 429 );
 		}
 		$visible = $this->postcodes instanceof GeographyPostcodeRelevance
 			? $this->postcodes->is_visible( $country, $parent )
@@ -298,15 +300,7 @@ final class StorefrontGeographyEndpoint {
 	}
 
 	private function allow_request(): bool {
-		$ip  = (string) ( $_SERVER['REMOTE_ADDR'] ?? '0' );
-		$key = 'cetech_de_geo_rl_' . md5( $ip );
-		$hits = (int) get_transient( $key );
-		if ( $hits >= self::RATE_LIMIT ) {
-			return false;
-		}
-		set_transient( $key, $hits + 1, MINUTE_IN_SECONDS );
-
-		return true;
+		return ( new ClientRequestBudget( 'cetech_de_geo_rl_', self::RATE_LIMIT ) )->allow( (string) ( $_SERVER['REMOTE_ADDR'] ?? '0' ) );
 	}
 
 	private function cache_lookup( string $kind, string $country, string $parent, string $query, string $extra, int $page ): ?ManagedGeographyCacheTicket {
