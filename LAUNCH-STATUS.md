@@ -1,8 +1,8 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 10:40 Ghana time (UTC)
+**Last updated:** 23 Dec 2026, 10:50 Ghana time (UTC)
 **Last checked other teams:** 23 Dec 2026, 10:45
-**Overall:** built, not yet tested on staging. Ready for the 26th only after the owner approves CETECH_Medusa PR 33 and staging passes the test in `docs/handover/STAGING-TEST-DELIVERY-AND-MOMO.md` (CETECH_Medusa).
+**Overall:** merged and released to the staging branch, not yet tested on staging. Ready for the 26th once staging passes the test in `docs/handover/STAGING-TEST-DELIVERY-AND-MOMO.md` (CETECH_Medusa).
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
 
@@ -22,7 +22,7 @@ The WooCommerce Delivery Engine plugin itself is **not used for this launch**. I
 |---|---|---|
 | Delivery choices and pickup address | **merged** 23 Dec 10:03 | CETECH_Medusa PR 32 |
 | Staff guide (MoMo checks, refunds by hand, delivery cut-offs) and step-by-step staging test | **merged** 23 Dec 10:29 | CETECH_Medusa PR 36 |
-| Manual MoMo, Medusa side: payment method, hold and extension, proof, staff page, expiry job, settings in both server files, owner's checking hours, updated with PR 34 (plan payments) | **built**, CI green end to end at `4cd9df3` (commerce, image; owner-gate waits for the owner) | CETECH_Medusa PR 33 |
+| Manual MoMo, Medusa side: payment method, hold and extension, proof, staff page, expiry job, settings in both server files, owner's checking hours, beside plan payments (PR 34) | **merged** 23 Dec 10:45 on the owner's approval of `4cd9df3`; released to the `staging` branch | CETECH_Medusa PR 33 |
 
 ## In progress
 
@@ -30,7 +30,6 @@ The WooCommerce Delivery Engine plugin itself is **not used for this launch**. I
 
 ## Waiting for the owner
 
-- Approval comment on PR 33's latest commit (it changes payments).
 - Staging: switch the `medusa` service to the `staging` branch, set test MoMo settings, and run the seed. The staging test can't start before this.
 - On production, at launch: type the real MoMo account settings and run the seed.
 
@@ -41,7 +40,7 @@ The WooCommerce Delivery Engine plugin itself is **not used for this launch**. I
 | Matlao (ContentDomains) | Show the delivery choices; MoMo waiting page; a MoMo order is **not paid** until confirmed | **Built** in ContentDomains PR 263 (M-151), checks green, open. It covers all three, and the form survives signing in again |
 | Commerce Bridge | Draft a Sales Order only once a MoMo payment is confirmed | **Merged**: Bridge 0.21.0 (PR 65) |
 | ERPNext | Production update to the candidate with PIM 0.28.0 and Bridge 0.21.0. Where MoMo money lands, since a sister company collects it | Candidate image and runbook **merged** (CETECH-ERPNext PRs 86–89). Not deployed yet. The account set-up waits for the owner's accountant |
-| Medusa | Merge PR 33 after the owner's approval. Keep the old flat delivery option on until Matlao shows the new choices | PR 34 (plan payments) merged; PR 33 updated to sit beside it |
+| Medusa | Keep the old flat delivery option on until Matlao shows the new choices | PR 34 (plan payments) merged; PR 33 updated to sit beside it |
 
 ## What other teams need from us
 
@@ -50,7 +49,7 @@ The WooCommerce Delivery Engine plugin itself is **not used for this launch**. I
 
 ## Risks
 
-- PR 33 not approved by Thursday 24 Dec, 18:00: launch without manual MoMo. Paystack, including its own Mobile Money, still works.
+- If manual MoMo fails the staging test by Thursday 24 Dec, 18:00: launch without it (its settings left empty). Paystack, including its own Mobile Money, still works.
 - Medusa doesn't check the time of day. Staff apply the 3:00 pm, 1:00 pm and 5:00 pm cut-offs (staff guide, section 4).
 - Nothing in this file has been tested on staging yet.
 
@@ -60,6 +59,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 23 Dec 10:50: PR 33 (manual MoMo) merged on the owner's approval and released to the staging branch.
 - 23 Dec 10:40: the owner confirmed no named MoMo checker is needed for the 26th.
 - 23 Dec 10:55: PR 33 CI green at `4cd9df3`.
 - 23 Dec 10:50: first status. PR 36 merged. PR 33 updated with PR 34, CI running. Read every team's repository.
