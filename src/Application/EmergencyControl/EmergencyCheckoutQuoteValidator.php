@@ -53,6 +53,7 @@ final class EmergencyCheckoutQuoteValidator implements EmergencyOrderQuoteValida
 			if ( ! is_string( $currency ) || preg_match( '/\A[A-Z]{3}\z/D', $currency ) !== 1 ) {
 				return false;
 			}
+			$keeps_price = 'order_pay' === $route;
 			$groups = [];
 			foreach ( $order->get_items( 'line_item' ) as $item ) {
 				if ( ! $item instanceof \WC_Order_Item_Product ) {
@@ -106,7 +107,7 @@ final class EmergencyCheckoutQuoteValidator implements EmergencyOrderQuoteValida
 						return false;
 					}
 				} elseif ( OrderDeliverySnapshot::QUOTE_STATUS_QUOTED !== $line->quote_status || null === self::money_units( $line->quoted_amount )
-					|| self::money_units( $this->quote_group( $line, $line->quantity, $destination, $currency, $dimensions ) ) !== self::money_units( $line->quoted_amount ) ) {
+					|| ! $this->price_accepted( $this->quote_group( $line, $line->quantity, $destination, $currency, $dimensions ), $line->quoted_amount, $keeps_price ) ) {
 					return false;
 				}
 				$dimension_hash = EmergencyCheckoutFacts::bounded_hash( [ $line->fulfilment_availability, $line->fulfilment_choice, $line->delivery_offer_id, $line->pickup_location_id, $destination, $dimensions ] );
@@ -120,6 +121,7 @@ final class EmergencyCheckoutQuoteValidator implements EmergencyOrderQuoteValida
 					return false;
 				}
 				$groups[ $group_id ]['quantity'] += $line->quantity;
+				$groups[ $group_id ]['line_amounts'][] = (int) self::money_units( $line->quoted_amount ?? '0' );
 			}
 			if ( [] === $groups || count( $groups ) > EmergencyCheckoutFacts::MAX_PACKAGES ) {
 				return false;
@@ -177,8 +179,13 @@ final class EmergencyCheckoutQuoteValidator implements EmergencyOrderQuoteValida
 				$line = $group['line'];
 				$amount = $this->quote_group( $line, $group['quantity'], $group['destination'], $currency, $group['quote_dimensions'] );
 				$shipping = $shipping_groups[ $id ];
-				$units = self::money_units( $amount );
-				if ( null === $units || $units !== self::money_units( $shipping->get_total( 'edit' ) ) || ! $this->tax_matches( $order, $shipping, $amount ) ) {
+				$charged = $shipping->get_total( 'edit' );
+				if ( ! $this->price_accepted( $amount, $charged, $keeps_price ) ) {
+					return false;
+				}
+				$units = self::money_units( $charged );
+				// A kept price has no fresh quote to equal, so it must agree with the prices saved on the lines.
+				if ( null === $units || ( $keeps_price && ( $units < max( $group['line_amounts'] ) || $units > array_sum( $group['line_amounts'] ) ) ) || ! $this->tax_matches( $order, $shipping, $charged ) ) {
 					return false;
 				}
 				if ( isset( $stored_groups[ $id ] ) && ( $units !== self::money_units( $stored_groups[ $id ]->package_total_delivery_amount ) || $stored_groups[ $id ]->is_pickup !== ( FulfilmentChoice::StorePickup->value === $line->fulfilment_choice ) || $stored_groups[ $id ]->fulfilment_choice !== $line->fulfilment_choice ) ) {
@@ -195,6 +202,16 @@ final class EmergencyCheckoutQuoteValidator implements EmergencyOrderQuoteValida
 		} catch ( \Throwable ) {
 			return false;
 		}
+	}
+
+	/**
+	 * A new order must carry today's price. An order placed earlier and still unpaid keeps the price
+	 * it was placed at, as long as the delivery can still be priced at all.
+	 */
+	private function price_accepted( ?string $fresh, mixed $saved, bool $keeps_price ): bool {
+		$fresh_units = self::money_units( $fresh );
+		$saved_units = self::money_units( $saved );
+		return null !== $fresh_units && null !== $saved_units && ( $keeps_price || $fresh_units === $saved_units );
 	}
 
 	private function quote_group( OrderDeliveryLineSnapshot $line, int $quantity, array $destination, string $currency, array $dimensions ): ?string {
