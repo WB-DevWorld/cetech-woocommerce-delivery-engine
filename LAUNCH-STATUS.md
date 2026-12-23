@@ -1,7 +1,7 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 12:45 Ghana time (UTC)
-**Last checked other teams:** 23 Dec 2026, 12:30
+**Last updated:** 23 Dec 2026, 13:01 Ghana time (UTC)
+**Last checked other teams:** 23 Dec 2026, 13:01
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. Not yet tested on staging, because staging has not been switched to the `staging` branch.
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
@@ -70,6 +70,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 23 Dec 13:01: since 12:30, only ERPNext changed, by updating its status copy (PR 93). No delivery or MoMo changes anywhere. Staging still not switched over.
 - 23 Dec 12:45: no change. Staging still reports release "unknown", not switched over.
 - 23 Dec 12:31: since 12:00, the Bridge merged PR 68, which sets the promised delivery day from our option names. I read its rules and they match ours, so no change is needed. The PIM merged PRs 76 and 77. No delivery or MoMo code changed, so no re-test was needed. Staging is still not switched over.
 - 23 Dec 12:15: no change. Staging still reports release "unknown", not switched over.
