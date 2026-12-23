@@ -248,6 +248,31 @@ final class EmergencyCheckoutHooksTest extends TestCase {
 		try { $this->hooks->latch_added_line( 'a', 101, 1, '', '', null ); self::assertTrue( $this->runtime->line_allowed( 'a', $this->line() ) ); }
 		finally { $GLOBALS['cetech_de_test_wc'] = $old_wc; }
 	}
+	/** Settings that give no option: the shop's own rates never serve the product, so it is refused before it can block a whole cart. */
+	public function test_a_product_whose_delivery_settings_give_no_option_is_refused_early(): void {
+		if ( ! class_exists( 'WooCommerce', false ) ) { eval( 'class WooCommerce {}' ); }
+		$flags = new FeatureFlags(); $GLOBALS['cetech_de_test_notices'] = [];
+		$switches = [ 'enable_checkout_delivery_selection_validation', 'enable_cart_delivery_selection_capture', 'enable_product_delivery_selector' ];
+		foreach ( $switches as $flag ) { $flags->set( $flag, true ); }
+		try {
+			$capture = $this->capture(); $requirements = new Requirements();
+			self::assertSame( [ 'requirement' => 'blocked', 'options' => [] ], $capture->assess_product_selection( 101, 0 ) );
+			self::assertFalse( $capture->validate_add_to_cart( true, 101, 1 ) );
+			self::assertSame( 'Delivery is currently unavailable for this product.', $GLOBALS['cetech_de_test_notices'][0]['message'] ?? null );
+			self::assertSame( [ 'requirement' => 'none', 'options' => [] ], $capture->assess_product_selection( 102, 0 ) );
+			self::assertTrue( $capture->validate_add_to_cart( true, 102, 1 ), 'A product without delivery settings stays with WooCommerce.' );
+
+			$selection = new ProductDeliverySelectionValidator( $flags, $requirements, $this->source, new ProductDeliveryOptionsBuilder( $this->createMock( DeliveryOfferRepositoryInterface::class ) ), $this->runtime );
+			$checkout = new CheckoutDeliverySelectionValidator( $flags, $requirements, $capture, new CartDeliverySelectionRevalidator( $flags, $requirements, $selection, $this->runtime ), null, $this->runtime );
+			$this->install_cart( [ 'old' => $this->line() + [ 'data' => $GLOBALS['cetech_de_test_wc_products'][101] ], 'native' => $this->line( 102 ) ] );
+			$result = $checkout->validate_cart();
+			self::assertFalse( $result->valid ); self::assertCount( 1, $result->messages );
+			self::assertStringEndsWith( 'can’t be delivered or collected at the moment. Please remove it from your cart to place this order.', $result->messages[0] );
+
+			$GLOBALS['cetech_de_test_wc_products'][101] = new \WC_Product( [ 'id' => 101, 'type' => 'simple', 'virtual' => true ] );
+			self::assertTrue( $capture->validate_add_to_cart( true, 101, 1 ), 'A product that is not shipped needs no delivery option.' );
+		} finally { foreach ( $switches as $flag ) { $flags->set( $flag, false ); } $GLOBALS['cetech_de_test_notices'] = []; }
+	}
 	public function test_pause_between_validation_and_item_data_refuses_even_when_capture_flag_is_off(): void {
 		self::assertTrue( $this->hooks->validate_add_to_cart( true, 101, 1 ) ); $this->control->pause();
 		try { $this->hooks->guard_item_data( [], 101, 0 ); self::fail(); } catch ( \Exception $error ) { self::assertStringStartsWith( 'Delivery checkout is temporarily paused; please try again shortly.', $error->getMessage() ); }

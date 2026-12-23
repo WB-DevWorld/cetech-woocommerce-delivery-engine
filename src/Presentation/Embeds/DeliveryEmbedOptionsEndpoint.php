@@ -6,6 +6,8 @@ namespace CetechDeliveryEngine\Presentation\Embeds;
 
 use CetechDeliveryEngine\Application\CustomerContext\CustomerBrowsingLocationStore;
 use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
+use CetechDeliveryEngine\Support\ClientRequestBudget;
+use CetechDeliveryEngine\Support\StorefrontRequestCheck;
 
 /**
  * AJAX: delivery options for several product contexts and one destination in one request
@@ -59,7 +61,7 @@ final class DeliveryEmbedOptionsEndpoint {
 	 */
 	public function respond( array $request, string $client = '0' ): array {
 		$nonce = isset( $request['nonce'] ) && is_string( $request['nonce'] ) ? sanitize_text_field( $request['nonce'] ) : '';
-		if ( '' === $nonce || ! wp_verify_nonce( $nonce, EmbedNames::OPTIONS_ACTION ) || ! ( $this->enabled )() ) {
+		if ( ! StorefrontRequestCheck::passes( $nonce, EmbedNames::OPTIONS_ACTION ) || ! ( $this->enabled )() ) {
 			return [
 				'ok'     => false,
 				'status' => 400,
@@ -100,14 +102,7 @@ final class DeliveryEmbedOptionsEndpoint {
 	 * Each product context in a batch counts once.
 	 */
 	private function allow_request( string $client, int $cost ): bool {
-		$key  = EmbedNames::OPTIONS_RATE_PREFIX . md5( $client );
-		$hits = (int) get_transient( $key );
-		if ( $hits + $cost > EmbedNames::OPTIONS_RATE_LIMIT ) {
-			return false;
-		}
-		set_transient( $key, $hits + $cost, MINUTE_IN_SECONDS );
-
-		return true;
+		return ( new ClientRequestBudget( EmbedNames::OPTIONS_RATE_PREFIX, EmbedNames::OPTIONS_RATE_LIMIT ) )->allow( $client, $cost );
 	}
 
 	/**

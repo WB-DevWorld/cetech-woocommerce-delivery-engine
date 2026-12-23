@@ -75,13 +75,13 @@ final class EmbedNames {
 	public const MAX_BATCH_ITEMS = 10;
 
 	/**
-	 * Per-IP throttle of the options endpoint: transient `<prefix><md5(ip)>`, one minute.
+	 * Per-IP throttle of the options endpoint: transient `<prefix><md5(ip)>`, counted per clock minute.
 	 * Registered in DataLifecycleManifest, like `cetech_de_geo_rl_`.
 	 */
 	public const OPTIONS_RATE_PREFIX = 'cetech_de_embed_rl_';
 
-	/** Product contexts one IP may ask for per minute (each item of a batch counts). */
-	public const OPTIONS_RATE_LIMIT = 60;
+	/** Product contexts one IP may ask for per minute (each item of a batch counts). Shoppers can share an address. */
+	public const OPTIONS_RATE_LIMIT = 300;
 
 	/**
 	 * Rendering inside these filters is the visible page. Only there may an embed take the
