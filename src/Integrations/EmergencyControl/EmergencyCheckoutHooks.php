@@ -30,7 +30,7 @@ final class EmergencyCheckoutHooks {
 		add_filter( 'woocommerce_package_rates', [ $this, 'package_rates' ], PHP_INT_MAX, 2 );
 	}
 	public function latch_restored_line( array $line, array $values, string $key ): array { $this->runtime->latch_line( $key, array_replace( $line, $values ) ); return $line; }
-	public function latch_added_line( string $key, int $product_id, int $quantity, int $variation_id = 0, array $variation = [], array $data = [] ): void {
+	public function latch_added_line( string $key, mixed $product_id, mixed $quantity, mixed $variation_id = 0, mixed $variation = [], mixed $data = [] ): void {
 		$cart = function_exists( 'WC' ) ? WC()->cart : null;
 		$line = is_object( $cart ) && method_exists( $cart, 'get_cart_item' ) ? $cart->get_cart_item( $key ) : null;
 		if ( is_array( $line ) ) { $this->runtime->latch_line( $key, $line ); }
@@ -43,8 +43,10 @@ final class EmergencyCheckoutHooks {
 		$line = is_object( $cart ) && method_exists( $cart, 'get_cart_item' ) ? $cart->get_cart_item( $key ) : null;
 		if ( is_array( $line ) ) { $this->runtime->latch_line( $key, $line ); }
 	}
-	public function validate_add_to_cart( bool $passed, int $product_id, int $quantity, int $variation_id = 0, array $variations = [], array $data = [] ): bool {
+	/** Untyped on purpose: WooCommerce passes '' as the variation when a shopper chose none, and other plugins filter $passed. */
+	public function validate_add_to_cart( mixed $passed, mixed $product_id, mixed $quantity, mixed $variation_id = 0, mixed $variations = [], mixed $data = [] ): bool {
 		if ( ! $passed ) { return false; }
+		$product_id = is_numeric( $product_id ) ? (int) $product_id : 0; $variation_id = is_numeric( $variation_id ) ? (int) $variation_id : 0;
 		$decision = $this->runtime->product_decision( $product_id, $variation_id > 0 ? $variation_id : null );
 		if ( $decision->allowed ) { return true; }
 		if ( function_exists( 'wc_add_notice' ) ) { wc_add_notice( EmergencyControlResponse::shopper_message( $decision ), 'error' ); } return false;

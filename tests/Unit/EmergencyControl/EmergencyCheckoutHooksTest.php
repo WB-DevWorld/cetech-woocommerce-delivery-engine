@@ -206,6 +206,26 @@ final class EmergencyCheckoutHooksTest extends TestCase {
 		self::assertSame( [ 'requirement' => 'blocked', 'options' => [] ], $capture->assess_product_selection( 101, 0 ) );
 		try { $capture->add_cart_item_data( [], 101, 0 ); self::fail( 'Capture after a pause must refuse the selection.' ); } catch ( \Exception $error ) { self::assertStringStartsWith( 'Delivery checkout is temporarily paused; please try again shortly.', $error->getMessage() ); }
 	}
+	/** WooCommerce sends '' as the variation when a variable product is added without choosing one, so neither callback may demand an int. */
+	public function test_add_to_cart_without_a_chosen_variation_is_answered_by_both_validation_callbacks(): void {
+		$old_filters = $GLOBALS['cetech_de_test_filters'] ?? []; $GLOBALS['cetech_de_test_filters'] = [];
+		try {
+			$this->hooks->register(); $callbacks = $GLOBALS['cetech_de_test_filters']['woocommerce_add_to_cart_validation'] ?? [];
+			self::assertCount( 1, $callbacks ); $callbacks[] = [ $this->capture(), 'validate_add_to_cart' ];
+			foreach ( $callbacks as $callback ) {
+				foreach ( [ '', null, '0', 0 ] as $none ) { self::assertTrue( $callback( true, 101, 1, $none, [] ) ); }
+				self::assertTrue( $callback( true, '101', '1', '', '' ) );
+				self::assertFalse( $callback( false, 101, 1, '', [] ) ); self::assertFalse( $callback( null, 101, 1, '', [] ) );
+			}
+			$this->control->pause();
+			foreach ( $callbacks as $callback ) { self::assertFalse( $callback( true, 101, 1, '', [] ) ); self::assertTrue( $callback( true, 102, 1, '', [] ) ); }
+		} finally { $GLOBALS['cetech_de_test_filters'] = $old_filters; }
+	}
+	public function test_added_line_action_accepts_an_empty_variation_from_other_plugins(): void {
+		$old_wc = $GLOBALS['cetech_de_test_wc'] ?? null; $GLOBALS['cetech_de_test_wc'] = (object) [ 'cart' => null ];
+		try { $this->hooks->latch_added_line( 'a', 101, 1, '', '', null ); self::assertTrue( $this->runtime->line_allowed( 'a', $this->line() ) ); }
+		finally { $GLOBALS['cetech_de_test_wc'] = $old_wc; }
+	}
 	public function test_pause_between_validation_and_item_data_refuses_even_when_capture_flag_is_off(): void {
 		self::assertTrue( $this->hooks->validate_add_to_cart( true, 101, 1 ) ); $this->control->pause();
 		try { $this->hooks->guard_item_data( [], 101, 0 ); self::fail(); } catch ( \Exception $error ) { self::assertStringStartsWith( 'Delivery checkout is temporarily paused; please try again shortly.', $error->getMessage() ); }

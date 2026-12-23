@@ -87,17 +87,21 @@ final class CartDeliverySelectionCapture {
 	}
 
 	/**
-	 * @param array<string, mixed> $cart_item_data
+	 * Untyped on purpose: WooCommerce passes '' as the variation when a shopper
+	 * chose none, and other plugins filter $passed.
 	 */
 	public function validate_add_to_cart(
-		bool $passed,
-		int $product_id,
-		int $quantity,
-		int $variation_id = 0,
-		array $variations = [],
-		array $cart_item_data = []
+		mixed $passed,
+		mixed $product_id,
+		mixed $quantity,
+		mixed $variation_id = 0,
+		mixed $variations = [],
+		mixed $cart_item_data = []
 	): bool {
-		$decision = $passed ? $this->emergency_control?->product_decision( $product_id, $variation_id > 0 ? $variation_id : null ) : null;
+		$passed       = (bool) $passed;
+		$product_id   = is_numeric( $product_id ) ? (int) $product_id : 0;
+		$variation_id = is_numeric( $variation_id ) ? (int) $variation_id : 0;
+		$decision     = $passed ? $this->emergency_control?->product_decision( $product_id, $variation_id > 0 ? $variation_id : null ) : null;
 		if ( null !== $decision && ! $decision->allowed ) {
 			if ( function_exists( 'wc_add_notice' ) ) { wc_add_notice( EmergencyControlResponse::shopper_message( $decision ), 'error' ); } return false;
 		}

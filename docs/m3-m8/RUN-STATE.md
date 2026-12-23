@@ -6,7 +6,7 @@ Last updated: 2026-12-23, about 00:55 UTC, from live GitHub and the batch source
 
 ## What the batch contains
 
-Source identity `1.0.0-m3.0-dev.6`, schema target 14. `master` is at 12; the batch adds two migrations, for delivery events (13) and for pickup hours and capacity (14). It holds `1.0.0-m2.6` and these additions:
+Source identity `1.0.0-m3.0-dev.7`, schema target 14. `master` is at 12; the batch adds two migrations, for delivery events (13) and for pickup hours and capacity (14). It holds `1.0.0-m2.6` and these additions:
 
 | Area | Built | Switch (default off) | Pull requests |
 |---|---|---|---|
@@ -25,6 +25,7 @@ Source identity `1.0.0-m3.0-dev.6`, schema target 14. `master` is at 12; the bat
 | Checkout with a supplier, origin or logistics profile | Classic checkout refused every delivery product whose settings name one of them. `dev.2` to `dev.4` and `master` have this fault; the M2 line does not have the check that caused it | none | #266 |
 | Pickup and shipping zones | Pickup orders were refused when our Delivery method was only in the shop's own shipping zone | none | #269 |
 | Block checkout | The delivery address step was hidden on desktop screens, so no delivery order could be placed there | none | #270 |
+| Product with options | A bare add-to-cart link, with no option chosen, ended in a critical error page. The shopper is now asked to choose. `dev.2` to `dev.6` have this fault | none | this change |
 | Refused checkouts | Written to the WooCommerce log under the reference the shopper sees | none | #270 |
 | Cached product pages | A page showing one shopper's saved location, or the pause notice, stays out of the page cache | none | #268 |
 | Delivery and pickup statuses | Out for delivery, failed attempt, returned to store, ready for collection and collected. The delivery statuses work whenever shipment records are on; the switch covers pickup records only. A pickup not collected after 7 days is listed in Needs Attention; nothing is cancelled | `enable_pickup_collection` | #260, #265 |
@@ -36,7 +37,7 @@ Source identity `1.0.0-m3.0-dev.6`, schema target 14. `master` is at 12; the bat
 
 **Not in the batch:** the price hold at checkout and the mobile layouts.
 
-**Evidence.** The current package is `1.0.0-m3.0-dev.6`, built from `5caf98b9` ([run 51343235747](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/actions/runs/51343235747), ZIP SHA-256 `f36aca2a20eb67b60c71e0e650158104e9b8449a71f0b4e6fdf3e087479983f3`). It installed on two empty throwaway sites (PHP 8.3 with MariaDB 11.8, PHP 8.5 with MySQL 8.4) and reached schema 14. Every CI job was green on each pull request in it, including the real-database tests on MariaDB 11.4, MariaDB 11.8 and MySQL 8.4. The `dev.4` and `dev.5` packages must not be used: classic checkout in `dev.4` and block checkout in `dev.5` refuse delivery orders. No staff member has tested these features.
+**Evidence.** The newest package is `1.0.0-m3.0-dev.6`; `dev.7` is not built, built from `5caf98b9` ([run 51343235747](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/actions/runs/51343235747), ZIP SHA-256 `f36aca2a20eb67b60c71e0e650158104e9b8449a71f0b4e6fdf3e087479983f3`). It installed on two empty throwaway sites (PHP 8.3 with MariaDB 11.8, PHP 8.5 with MySQL 8.4) and reached schema 14. Every CI job was green on each pull request in it, including the real-database tests on MariaDB 11.4, MariaDB 11.8 and MySQL 8.4. The `dev.4` and `dev.5` packages must not be used: classic checkout in `dev.4` and block checkout in `dev.5` refuse delivery orders. No staff member has tested these features.
 
 **Upgrade trial, 2026-12-23.** A throwaway shop (WordPress 7.1.5, WooCommerce 11.3.1, PHP 8.3, MariaDB 11.8) ran `dev.2` with orders placed in a real browser, four shipments with history, rates, areas and settings. Both plugin folders were built from source, not taken from the package.
 
@@ -51,7 +52,7 @@ Source identity `1.0.0-m3.0-dev.6`, schema target 14. `master` is at 12; the bat
 
 Frank chose the batch, not the M2 line, for the January 2027 go-live (2026-12-23). Installing on staging, merging into `master` and going live each still need Frank's approval.
 
-1. **Staging install.** `1.0.0-m3.0-dev.6` is built. Installing it needs Frank's go-ahead for that version and a fresh backup. Staging was last read on 2026-12-22, at `1.0.0-m3.0-dev.2` and schema 12. Read both again first. From schema 12 the install runs two migrations, to 14.
+1. **Staging.** `1.0.0-m3.0-dev.6` was installed on 2026-12-23 with Frank's approval, after a backup, and staging is at schema 14. It stays there while staff test. Known on it: a product with options, added by a bare link without choosing one, gives a critical error page; `dev.7` fixes this. Installing `dev.7` needs Frank's go-ahead for that version and a fresh backup.
 2. **Staff acceptance.** The M2 regression run on this line (`scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.2.md`) was mostly blocked by staging settings and has not been repeated.
 3. **Approval.** The `master` ruleset requires all eight checks on an up-to-date branch and one approving review. Frank approves this merge.
 
@@ -66,6 +67,7 @@ The batch is at schema 14: 13 is delivery events and webhooks (#242), 14 is pick
 ## Checks to include in the staging test
 
 - A real checkout with `enable_webhooks` on, to confirm that `order.delivery_frozen` is recorded (#242).
+- From `dev.7`: open `/?add-to-cart=` with the id of a product with options. The shop must ask the shopper to choose, not show an error page.
 - The M2 regression rows that were blocked in November.
 - A fresh Cash on Delivery order (#253).
 - An order for a product whose delivery settings name a supplier, an origin or a logistics profile (#266).
