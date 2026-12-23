@@ -1,7 +1,7 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 14:16 Ghana time (UTC)
-**Last checked other teams:** 23 Dec 2026, 14:01
+**Last updated:** 23 Dec 2026, 14:31 Ghana time (UTC)
+**Last checked other teams:** 23 Dec 2026, 14:31
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. Not yet tested on staging, because staging has not been switched to the `staging` branch.
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
@@ -71,10 +71,11 @@ Script and result: `launch-evidence/` on this branch.
 Not part of the 26 December launch. Tagged release authority stays as in `docs/STATUS_CURRENT.md`. Open work continues on its own branches and is unaffected.
 
 - PR 269 (pickup orders check out in every shop setup; pickup hours on at activation): **merged** 13:14, as GitHub shows.
-- PR 270 (delivery address step on the block checkout; refused checkouts logged): **merged** 13:24, as GitHub shows. The batch thread reports that dev build dev.6 is built and passed its upgrade trial on a throwaway shop. Its full CI run is still going, and it is not on staging.
+- PR 270 (delivery address step on the block checkout; refused checkouts logged): **merged** 13:24, as GitHub shows. The batch thread reports that dev build dev.6 is built and passed its upgrade trial on a throwaway shop. Its full CI run 51343234629 on `batch/m3-m8-2026-11` passed, as GitHub shows. PR 271 (docs) is merged. dev.6 is not on staging; that needs the owner's yes.
 
 ## Update log
 
+- 23 Dec 14:31: plugin dev.6 full CI passed (run 51343234629) and PR 271 merged, both confirmed on GitHub. Since 14:01 only AccessLobby changed, with nothing for the shop. Staging still not switched over.
 - 23 Dec 14:16: no change. Staging still reports release "unknown", not switched over.
 - 23 Dec 14:01: since 13:31, ERPNext merged `delivery_income.py` (PR 97), the account for delivery charges that our paid delivery choices need; added to Risks. Matlao merged a release-tooling fix (PR 270). No delivery or MoMo code changed, so no re-test was needed. Staging still not switched over.
 - 23 Dec 13:52: the staging test now walks Matlao's three checkout steps (PR 42, merged). Plugin dev.6 passed its upgrade trial on a throwaway shop and its CI is still running (batch thread report). Staging still not switched over.
