@@ -29,8 +29,9 @@ abstract class ShipmentStatusEmail extends WC_Email {
 		$this->title          = $this->admin_title();
 		$this->description    = __( 'Sent to the customer when staff record this status. Corrections send nothing.', 'cetech-woocommerce-delivery-engine' );
 		$this->placeholders   = [
-			'{order_date}'   => '',
-			'{order_number}' => '',
+			'{order_date}'     => '',
+			'{order_number}'   => '',
+			'{contact_number}' => $this->details->contact_number(),
 		];
 
 		add_action( self::NOTIFICATION, [ $this, 'trigger' ], 10, 2 );
@@ -154,6 +155,10 @@ abstract class ShipmentStatusEmail extends WC_Email {
 		return null !== $this->shipment && $this->object instanceof WC_Order
 			? $this->details->rows( $this->object, $this->shipment )
 			: [];
+	}
+
+	protected function has_contact_number(): bool {
+		return '' !== $this->placeholders['{contact_number}'];
 	}
 
 	private function message(): string {

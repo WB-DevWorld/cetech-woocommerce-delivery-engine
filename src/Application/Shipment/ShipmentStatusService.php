@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Shipment;
 
+use CetechDeliveryEngine\Domain\Enum\ShipmentEventSource;
 use CetechDeliveryEngine\Domain\Enum\ShipmentEventType;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Shipment\Shipment;
@@ -157,6 +158,59 @@ final class ShipmentStatusService {
 		return ShipmentStatusChangeResult::success(
 			$saved,
 			__( 'Shipment status was updated.', 'cetech-woocommerce-delivery-engine' )
+		);
+	}
+
+	/**
+	 * Starts the days of CollectionHold again from today for a pickup that waits for its customer.
+	 * Written as a history note, so no email, webhook or status change goes out.
+	 */
+	public function keep_for_collection( int $shipment_id, string $reason, ?int $actor_user_id ): ShipmentStatusChangeResult {
+		$current = $shipment_id > 0 ? $this->shipments->findById( $shipment_id ) : null;
+
+		if ( ! $current instanceof Shipment ) {
+			return ShipmentStatusChangeResult::failure(
+				__( 'That shipment could not be found.', 'cetech-woocommerce-delivery-engine' ),
+				'shipment_not_found'
+			);
+		}
+
+		if ( ShipmentStatus::ReadyForCollection !== $current->status ) {
+			return ShipmentStatusChangeResult::failure(
+				__( 'Only a pickup that is ready for collection can be kept longer.', 'cetech-woocommerce-delivery-engine' ),
+				'transition_not_allowed'
+			);
+		}
+
+		$ready = [ 'status' => ShipmentStatus::ReadyForCollection->value ];
+
+		try {
+			$saved = $this->shipments->updateFieldsWithEvent(
+				$current->id,
+				$ready,
+				$ready,
+				ShipmentEvent::create(
+					$current->id,
+					ShipmentEventType::NoteAdded,
+					ShipmentEventSource::Staff,
+					null,
+					ShipmentStatus::ReadyForCollection,
+					null,
+					$this->sanitize_reason( $reason ),
+					$actor_user_id
+				)
+			);
+		} catch ( ShipmentConcurrentEditException ) {
+			return ShipmentStatusChangeResult::failure(
+				__( 'This shipment changed while you were editing it. Reload the page and try again.', 'cetech-woocommerce-delivery-engine' ),
+				'concurrent_edit'
+			);
+		}
+
+		return ShipmentStatusChangeResult::success(
+			$saved,
+			/* translators: %d: number of days */
+			sprintf( __( 'This pickup is now kept for %d days from today.', 'cetech-woocommerce-delivery-engine' ), CollectionHold::DAYS )
 		);
 	}
 

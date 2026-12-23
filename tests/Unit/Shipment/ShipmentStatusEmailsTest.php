@@ -8,6 +8,7 @@ use CetechDeliveryEngine\Application\Order\CustomerOrderDeliverySummaryBuilder;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotIntegrity;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
 use CetechDeliveryEngine\Application\Shipment\CashOnDeliveryGateways;
+use CetechDeliveryEngine\Application\Shipment\ContactNumber;
 use CetechDeliveryEngine\Application\Shipment\ShipmentOperationsIssueStore;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusChangeRequest;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusEmailContent;
@@ -192,6 +193,26 @@ final class ShipmentStatusEmailsTest extends TestCase {
 		self::assertStringContainsString( '<p>Call us &amp; ask.</p>', $html );
 		self::assertStringNotContainsString( 'have been dispatched', $html );
 		self::assertStringContainsString( 'Widget × 2', $html );
+	}
+
+	public function test_the_contact_number_is_shown_only_when_the_store_set_one(): void {
+		$messages = function (): array {
+			$emails = ( new ShipmentStatusEmails( new FeatureFlags(), new Requirements(), $this->content ) )->add_emails( [] );
+
+			return array_map( static fn ( ShipmentStatusEmail $email ): string => $email->get_content_plain(), $emails );
+		};
+		$contact = new ContactNumber();
+
+		self::assertStringNotContainsString( 'call or message', implode( $messages() ) );
+		self::assertFalse( $contact->save( 'call Ama' ) );
+		self::assertFalse( $contact->save( '123' ) );
+		self::assertTrue( $contact->save( ' +233 20 000 0000 ' ) );
+
+		$with = array_filter( $messages(), static fn ( string $text ): bool => str_contains( $text, 'call or message us on +233 20 000 0000, or reply to this email' ) );
+		self::assertSame( [ 'CETECH_DE_DeliveredEmail', 'CETECH_DE_FailedAttemptEmail', 'CETECH_DE_ReadyForCollectionEmail' ], array_keys( $with ) );
+
+		self::assertTrue( $contact->save( '' ) );
+		self::assertSame( '', $contact->get() );
 	}
 
 	public function test_ready_for_collection_shows_the_last_day(): void {

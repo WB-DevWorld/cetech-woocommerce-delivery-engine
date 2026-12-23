@@ -730,7 +730,7 @@ final class FakeWpdb {
 		$not_exists = null;
 
 		// The one correlated subquery the repository uses: shipments without a recent status event.
-		if ( preg_match( "/ AND NOT EXISTS \( SELECT 1 FROM `(\w+)` WHERE `\\1`\.`shipment_id` = `\w+`\.`id` AND `\\1`\.`event_type` = '(\w+)' AND `\\1`\.`to_status` = '(\w+)' AND `\\1`\.`event_at` >= '([^']+)' \)/", $where_sql, $missing ) ) {
+		if ( preg_match( "/ AND NOT EXISTS \( SELECT 1 FROM `(\w+)` WHERE `\\1`\.`shipment_id` = `\w+`\.`id` AND `\\1`\.`to_status` = '(\w+)' AND `\\1`\.`event_at` >= '([^']+)' \)/", $where_sql, $missing ) ) {
 			$where_sql  = str_replace( $missing[0], '', $where_sql );
 			$not_exists = array_slice( $missing, 1 );
 		}
@@ -1575,10 +1575,10 @@ final class FakeWpdb {
 			}
 
 			if ( isset( $parsed['not_exists'] ) ) {
-				[ $events, $type, $to, $since ] = $parsed['not_exists'];
+				[ $events, $to, $since ] = $parsed['not_exists'];
 
 				foreach ( $this->tables[ $events ] ?? [] as $event ) {
-					if ( (int) $event['shipment_id'] === (int) $row['id'] && $event['event_type'] === $type && $event['to_status'] === $to && $event['event_at'] >= $since ) {
+					if ( (int) $event['shipment_id'] === (int) $row['id'] && $event['to_status'] === $to && $event['event_at'] >= $since ) {
 						continue 2;
 					}
 				}
