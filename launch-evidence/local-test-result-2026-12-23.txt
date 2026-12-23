@@ -1,4 +1,4 @@
-Local test, 23 Dec 2026 ~11:45 UTC. Medusa main 82d68a0, Matlao (ContentDomains) main 1b92290. Throwaway Docker Postgres/Redis, made-up product and test MoMo account, pretend Paystack. Not staging.
+Local test, 23 Dec 2026 about 11:35 UTC. Medusa main 82d68a0, Matlao (ContentDomains) main 1b92290. Throwaway Docker Postgres/Redis, made-up product and test MoMo account, pretend Paystack. Not staging.
 
 PASS  one item (GHS 1,000): same-day 80, next-day 50, station 30, pickup 0; old flat price hidden — delivery-same-day:80, delivery-next-day:50, delivery-station:30, pickup:0
 PASS  every choice has a title and description — Same-day delivery in Greater Accra | Next-day delivery in Greater Accra | Outside Greater Accra, by bus | Pick up at CETECH Ghana, School Junction, Ashaley Botwe

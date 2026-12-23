@@ -1,7 +1,7 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 23 Dec 2026, 11:48 Ghana time (UTC)
-**Last checked other teams:** 23 Dec 2026, 11:40
+**Last updated:** 23 Dec 2026, 11:45 Ghana time (UTC)
+**Last checked other teams:** 23 Dec 2026, 11:33
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. Not yet tested on staging, because staging has not been switched to the `staging` branch.
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
@@ -26,7 +26,7 @@ The WooCommerce Delivery Engine plugin itself is **not used for this launch**. I
 
 ## Local test with Matlao (not staging)
 
-23 Dec ~11:45. Matlao's real shop code (ContentDomains `main` `1b92290`, which includes PR 263) ran against a real local Medusa (CETECH_Medusa `main` `82d68a0`), on throwaway databases with a made-up product, a test MoMo account and a pretend Paystack. **29 of 29 checks pass:**
+23 Dec, about 11:35. Matlao's real shop code (ContentDomains `main` `1b92290`, which includes PR 263) ran against a real local Medusa (CETECH_Medusa `main` `82d68a0`), on throwaway databases with a made-up product, a test MoMo account and a pretend Paystack. **29 of 29 checks pass:**
 
 - Delivery: same-day 80, next-day 50, station 30 and pickup 0, each with its title and description. The old flat price is hidden. At GHS 10,000, same-day and next-day are free while station stays 30, and the prices come back below it. Checkout works with each choice.
 - MoMo: order placed and stock held, never paid while only authorized. The waiting screen shows the amount and the test account. An early extension is refused, one extension at 4 minutes left works, and a second is refused. Proof is refused without a screenshot. A reused transaction ID is refused.
@@ -69,7 +69,8 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
-- 23 Dec 11:48: local test, Matlao against Medusa: 29 of 29 pass on both `main`s. Since 11:02: Matlao merged PR 263 (delivery and MoMo). Medusa merged PR 39 (MoMo never cancels a captured order) and PR 40 (delivery price check). ERPNext merged PRs 91 and 92 (prices, product loader). Staging is still not switched over.
+- 23 Dec 11:45: corrected the 11:48 and 11:40 times written ahead of the clock; the test was at 11:37 and the other-team check at 11:33. Local test machines stopped. Staging still not switched over.
+- 23 Dec 11:37: local test, Matlao against Medusa: 29 of 29 pass on both `main`s. Since 11:02: Matlao merged PR 263 (delivery and MoMo). Medusa merged PR 39 (MoMo never cancels a captured order) and PR 40 (delivery price check). ERPNext merged PRs 91 and 92 (prices, product loader). Staging is still not switched over.
 - 23 Dec 11:16: no change. Staging still reports release "unknown", so it hasn't been switched over and the staging test hasn't started.
 - 23 Dec 11:03: checked every team. Staging not yet switched over, so the staging test hasn't started. Matlao merged plan payments (PR 261); its delivery and MoMo work (PR 263) is still open.
 - 23 Dec 10:50: PR 33 (manual MoMo) merged on the owner's approval and released to the staging branch.
