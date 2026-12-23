@@ -14,7 +14,8 @@ namespace CetechDeliveryEngine\Presentation\Frontend\PromiseDates;
  * selector's AJAX option payloads (variation and matching-location endpoints); AJAX and REST
  * responses are never page-cached. A JSON `Accept` header proves nothing: the client chooses it, and
  * a product page requested with one is still HTML that a cold page cache may store. Nothing here defines `DONOTCACHEPAGE`, so product pages remain
- * cacheable whether or not `enable_promised_dates` is on (Gate A follow-up 2.12).
+ * cacheable whether or not `enable_promised_dates` is on (Gate A follow-up 2.12). A page that prints
+ * the shopper's own location is ShopperPageCacheGuard's concern.
  */
 final class PromisePageCacheGuard {
 

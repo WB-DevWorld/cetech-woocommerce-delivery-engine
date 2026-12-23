@@ -10,9 +10,12 @@ use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Core\Requirements;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 use CetechDeliveryEngine\Presentation\Frontend\ProductDeliverySelectorRenderer;
+use CetechDeliveryEngine\Presentation\Frontend\ShopperPageCacheGuard;
 use CetechDeliveryEngine\Presentation\Shared\CustomerStorefrontCopy;
 use CetechDeliveryEngine\Tests\Support\PdpPrecisionTestKit;
 use CetechDeliveryEngine\Tests\Support\ShopperLocationPrecisionFixture;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -83,6 +86,34 @@ final class ProductDeliverySelectorPrecisionRendererTest extends TestCase {
 		self::assertStringContainsString( 'value="in_store:delivery:10"', $html );
 		self::assertDoesNotMatchRegularExpression( '/value="in_store:delivery:10"[^>]*checked/', $html, 'no card is pre-selected while both choices are valid' );
 		self::assertStringNotContainsString( CustomerStorefrontCopy::select_city_town_for_exact_fee(), $html );
+	}
+
+	public function test_only_a_page_that_prints_the_shoppers_location_is_kept_out_of_the_page_cache(): void {
+		$fx = ( new ShopperLocationPrecisionFixture() )->with_usable_gh_pack();
+		$fx->add_greater_accra_entire_area();
+		$fx->add_accra_selected_descendants();
+		$announced = static fn (): int => (int) ( $GLOBALS['wp_actions'][ ShopperPageCacheGuard::ACTION ] ?? 0 );
+
+		$before = $announced();
+		$this->render( $fx, [ $this->priced_delivery(), $this->pickup() ] );
+		self::assertSame( $before, $announced(), 'no saved location: the page stays cacheable' );
+
+		$this->remember( $fx->matching_accra() );
+		$html = $this->render( $fx, [ $this->priced_delivery(), $this->pickup() ] );
+		self::assertStringContainsString( 'Accra', $html );
+		self::assertGreaterThan( $before, $announced() );
+	}
+
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
+	public function test_the_guard_marks_the_announced_page_uncacheable(): void {
+		( new ShopperPageCacheGuard() )->register();
+		self::assertFalse( defined( 'DONOTCACHEPAGE' ) );
+
+		do_action( ShopperPageCacheGuard::ACTION );
+		do_action( ShopperPageCacheGuard::ACTION );
+
+		self::assertTrue( constant( 'DONOTCACHEPAGE' ) );
 	}
 
 	/**
