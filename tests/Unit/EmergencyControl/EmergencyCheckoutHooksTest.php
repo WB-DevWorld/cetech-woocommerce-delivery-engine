@@ -137,6 +137,28 @@ final class EmergencyCheckoutHooksTest extends TestCase {
 		self::assertSame( 'cetech_de_checkout_control', $errors->get_error_code() ); self::assertSame( $before, $cart->get_cart() );
 		self::assertSame( 0, $this->quote->validations ); self::assertSame( 0, $this->control->confirmations ); self::assertFalse( $this->admission->admitted( $this->order(), 'store_api' ) );
 	}
+	#[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+	#[\PHPUnit\Framework\Attributes\PreserveGlobalState( false )]
+	public function test_a_block_checkout_refused_during_the_cart_check_is_logged_only_when_it_is_submitted(): void {
+		require_once dirname( __DIR__, 2 ) . '/Support/Rest/wordpress-rest-stubs.php';
+		eval( 'function wc_get_logger(): object { return new class() { public function log( string $level, string $message, array $context ): void { $GLOBALS["cetech_de_log"][] = [ $level, $message ]; } }; }' ); // phpcs:ignore Squiz.PHP.Eval -- test bootstrap only.
+		$GLOBALS['cetech_de_log'] = []; $this->control->pause(); $cart = $this->install_cart( [ 'managed' => $this->line() ] );
+		$check = function ( string $method, string $route ) use ( $cart ): string {
+			$response = new \stdClass(); self::assertSame( $response, $this->hooks->note_store_api_request( $response, [], new \WP_REST_Request( $method, $route ) ) );
+			$errors = new \WP_Error(); $this->hooks->append_store_cart_errors( $errors, $cart ); return $errors->get_error_message();
+		};
+		foreach ( [ [ 'GET', '/wc/store/v1/cart' ], [ 'POST', '/wc/store/v1/cart/add-item' ], [ 'GET', '/wc/store/v1/checkout' ], [ 'PUT', '/wc/store/v1/checkout' ] ] as [ $method, $route ] ) { self::assertNotSame( '', $check( $method, $route ) ); }
+		self::assertSame( [], $GLOBALS['cetech_de_log'] );
+		$message = $check( 'POST', '/wc/store/v1/checkout' );
+		self::assertCount( 1, $GLOBALS['cetech_de_log'] ); self::assertSame( 'warning', $GLOBALS['cetech_de_log'][0][0] );
+		self::assertSame( 1, preg_match( '/Reference: (\S+)\z/', $message, $match ) ); self::assertStringEndsWith( 'Reference: ' . $match[1], $GLOBALS['cetech_de_log'][0][1] );
+		// WooCommerce checks the cart again to build the refusal's response: same reference, no second line.
+		$errors = new \WP_Error(); $this->hooks->append_store_cart_errors( $errors, $cart ); self::assertSame( $message, $errors->get_error_message() ); self::assertCount( 1, $GLOBALS['cetech_de_log'] );
+		$this->hooks->note_store_api_request( null, [], new \WP_REST_Request( 'POST', '/wc/store/v1/checkout' ) );
+		try { $this->hooks->early_store_api( $this->order(), null ); self::fail(); } catch ( \Exception ) {}
+		$this->hooks->append_store_cart_errors( new \WP_Error(), $cart ); self::assertCount( 2, $GLOBALS['cetech_de_log'], 'A refusal after the cart check is logged once too.' );
+		$check( 'GET', '/wc/store/v1/cart' ); self::assertCount( 2, $GLOBALS['cetech_de_log'], 'A later cart read in the same request is not a refusal.' );
+	}
 	public function test_store_cart_error_unavailable_is_safe_and_does_not_throw_or_mint_admission(): void {
 		$this->control->unavailable = true; $cart = $this->install_cart( [ 'managed' => $this->line() ] ); $errors = new \WP_Error();
 		$this->hooks->append_store_cart_errors( $errors, $cart );

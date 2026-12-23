@@ -142,7 +142,7 @@ lead_time_variants: list (1 to 64) of PromiseLeadTimeVariant {
 `PromiseOrderFreeze`:
 - It hooks `woocommerce_checkout_order_processed` (Classic, priority 20) and `woocommerce_store_api_checkout_order_processed` (Blocks, priority 20). That is after the line snapshots are written (priority 10) and before the emergency final check. It runs only while `enable_promised_dates` is on.
 - **Drafts** (`checkout-draft`) are never frozen.
-- **Write once.** An order that already carries `_cetech_de_promise_snapshot`, even an unreadable one, is never written again, and nothing recomputes it from current rules.
+- **Write once.** An order that already carries `_cetech_de_promise_snapshot`, even an unreadable one, is never written again, and nothing recomputes it from current rules. One exception, added on 2026-12-23: when WooCommerce resumes an unpaid checkout (order `pending` or `failed`, no shipment yet), a readable value is evaluated again at that moment.
 - **Per delivery group** (the line snapshot's `delivery_group_id`, the shipping line's `cetech_de_group_id`):
   - each delivery line is asked with its Delivery Option, area, availability and quantity, at the order's creation time;
   - every line must have a promise;
