@@ -434,22 +434,22 @@ describe('Variable delivery selector controller', () => {
 		expect(controller.optionsEl.textContent).toContain('Standard Delivery');
 		expect(controller.optionsEl.textContent).toContain('2–4 business days');
 		// D2 gate: both choices valid, so neither is pre-selected until the customer chooses.
-		expect(controller.optionsEl.querySelector('[data-cetech-de-choice-switch][value="delivery"]').checked).toBe(false);
-		expect(controller.optionsEl.querySelector('[data-cetech-de-choice-switch][value="store_pickup"]').checked).toBe(false);
+		expect(controller.root.querySelector('[data-cetech-de-choice-switch][value="delivery"]').checked).toBe(false);
+		expect(controller.root.querySelector('[data-cetech-de-choice-switch][value="store_pickup"]').checked).toBe(false);
 
 		const pickupPanel = controller.optionsEl.querySelector('[data-cetech-de-choice-panel="store_pickup"]');
 		const deliveryPanel = controller.optionsEl.querySelector('[data-cetech-de-choice-panel="delivery"]');
 		expect(pickupPanel.hidden).toBe(true);
 		expect(deliveryPanel.hidden).toBe(true);
 
-		const deliverySwitch = controller.optionsEl.querySelector('[data-cetech-de-choice-switch][value="delivery"]');
+		const deliverySwitch = controller.root.querySelector('[data-cetech-de-choice-switch][value="delivery"]');
 		deliverySwitch.checked = true;
 		deliverySwitch.dispatchEvent(new Event('change', { bubbles: true }));
 		expect(deliveryPanel.hidden).toBe(false);
 		expect(pickupPanel.hidden).toBe(true);
 		expect(deliveryPanel.querySelector('input[name="cetech_de_delivery_option_key"]').checked).toBe(true);
 
-		const pickupSwitch = controller.optionsEl.querySelector('[data-cetech-de-choice-switch][value="store_pickup"]');
+		const pickupSwitch = controller.root.querySelector('[data-cetech-de-choice-switch][value="store_pickup"]');
 		pickupSwitch.checked = true;
 		pickupSwitch.dispatchEvent(new Event('change', { bubbles: true }));
 
@@ -548,7 +548,7 @@ describe('Variable delivery selector controller', () => {
 		$form.trigger('found_variation', { variation_id: 11 });
 		await flush();
 
-		expect(controller.optionsEl.querySelectorAll('[data-cetech-de-choice-switch]').length).toBe(2);
+		expect(controller.root.querySelectorAll('[data-cetech-de-choice-switch]').length).toBe(2);
 		expect(controller.optionsEl.querySelector('[data-cetech-de-choice-panel="delivery"]')).not.toBeNull();
 		expect(controller.optionsEl.textContent).toContain('QA Accra Pickup');
 		expect(controller.optionsEl.textContent).not.toContain('₵10.00');
@@ -592,8 +592,8 @@ describe('Variable delivery selector controller', () => {
 		$form.trigger('found_variation', { variation_id: 11 });
 		await flush();
 
-		const deliverySwitch = controller.optionsEl.querySelector('[data-cetech-de-choice-switch][value="delivery"]');
-		const pickupSwitch = controller.optionsEl.querySelector('[data-cetech-de-choice-switch][value="store_pickup"]');
+		const deliverySwitch = controller.root.querySelector('[data-cetech-de-choice-switch][value="delivery"]');
+		const pickupSwitch = controller.root.querySelector('[data-cetech-de-choice-switch][value="store_pickup"]');
 		expect(deliverySwitch.checked).toBe(false);
 		expect(pickupSwitch.checked).toBe(false);
 		expect(document.querySelector('[data-cetech-de-location-panel]').hidden).toBe(true);
@@ -659,5 +659,25 @@ describe('Variable delivery selector controller', () => {
 		expect(ajax).toHaveBeenCalled();
 		expect(ajax.mock.calls[0][0].data.location_key).toBe('loc-accra');
 		expect(ajax.mock.calls[0][0].data.city).toBe('Accra');
+	});
+
+	it('keeps the Delivery choice and its location fields while a new location loads', async () => {
+		const { controller, $form, ajax } = loadController();
+		const both = { ...okPayload(11), has_delivery: true, has_pickup: true };
+		ajax.mockImplementation(() => createDeferred({ type: 'success', payload: { success: true, data: both.data ? { ...both.data, has_delivery: true, has_pickup: true } : both } }));
+		$form.trigger('found_variation', { variation_id: 11 });
+		await flush();
+		const delivery = controller.root.querySelector('[data-cetech-de-choice-switch][value="delivery"]');
+		delivery.checked = true;
+		delivery.dispatchEvent(new Event('change', { bubbles: true }));
+		document.querySelector('[data-cetech-de-matching-location]').dispatchEvent(new Event('change', { bubbles: true }));
+		await flush();
+
+		expect(controller.root.querySelectorAll('[data-cetech-de-choice-switch]').length).toBe(2);
+		expect(controller.root.querySelector('[data-cetech-de-choice-switch][value="delivery"]').checked).toBe(true);
+		expect(document.querySelector('[data-cetech-de-location-panel]').hidden).toBe(false);
+
+		$form.trigger('reset_data');
+		expect(controller.root.querySelector('[data-cetech-de-choice-switch]')).toBeNull();
 	});
 });

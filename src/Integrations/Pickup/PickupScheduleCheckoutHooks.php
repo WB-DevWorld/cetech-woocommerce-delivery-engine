@@ -58,6 +58,8 @@ final class PickupScheduleCheckoutHooks {
 		$order   = $order instanceof \WC_Order ? $order : wc_get_order( (int) $order_id );
 		$message = $order instanceof \WC_Order ? $this->secure( $order, $this->texts->shown_days() ) : null;
 		if ( null !== $message ) {
+			// The page behind the message still shows the earlier day; this makes WooCommerce redraw it.
+			WC()?->session?->set( 'refresh_totals', true );
 			// WooCommerce catches this, shows it as the checkout error and does not start payment.
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- WooCommerce escapes its notices.
 			throw new \Exception( $message );

@@ -9,6 +9,9 @@
  * Delivery or Store Pickup first. Once a card is selected the chooser collapses to
  * one compact line ("<option> · <destination> · <estimate> · <fee>") with a single
  * "Change" control that reopens it.
+ *
+ * The Delivery / Store Pickup switch is kept above the location fields (placeChoiceFirst), so the
+ * fields open below the control the customer has just tapped instead of pushing it down the screen.
  */
 (function (window, document) {
 	'use strict';
@@ -313,14 +316,20 @@
 		line.appendChild(document.createTextNode(' '));
 		line.appendChild(button);
 		var legend = root.querySelector('legend');
-		if (legend && legend.parentNode === root && legend.nextSibling) {
-			root.insertBefore(line, legend.nextSibling);
-		} else if (legend && legend.parentNode === root) {
-			root.appendChild(line);
+		// On products with options the title sits in a fieldset inside the root.
+		if (legend && (legend.parentNode === root || legend.classList.contains('cetech-de-delivery-selector__title'))) {
+			legend.parentNode.insertBefore(line, legend.nextSibling);
 		} else {
 			root.insertBefore(line, root.firstChild);
 		}
 		return line;
+	}
+
+	/** The customer is typing a town or postcode; closing the chooser now would take the field away. */
+	function typingLocation(root) {
+		var panel = root.querySelector('[data-cetech-de-location-panel]');
+		var active = document.activeElement;
+		return !!(panel && active && active.tagName === 'INPUT' && panel.contains(active));
 	}
 
 	function syncSelectionLine(root) {
@@ -331,7 +340,7 @@
 		var checked = root.querySelector('input[name="cetech_de_delivery_option_key"]:checked:not([disabled])');
 		var line = ensureSelectionLine(root);
 		var text = line.querySelector('[data-cetech-de-selection-text]');
-		if (!checked || root.getAttribute('data-cetech-de-changing') === '1') {
+		if (!checked || root.getAttribute('data-cetech-de-changing') === '1' || typingLocation(root)) {
 			root.removeAttribute('data-cetech-de-collapsed');
 			line.hidden = true;
 			if (text && !checked) {
@@ -407,12 +416,49 @@
 		});
 	}
 
+	/**
+	 * Moves the freshly rendered switch, with its notes, in front of the location fields. It replaces
+	 * the switch placed there earlier and keeps keyboard focus on it. Without location fields the
+	 * switch stays where it was rendered.
+	 */
+	function placeChoiceFirst(root) {
+		var panel = root.querySelector('[data-cetech-de-location-panel]');
+		var optionsEl = root.querySelector('[data-cetech-de-options]');
+		var fresh = optionsEl ? optionsEl.querySelector('.cetech-de-fulfilment-choice') : null;
+		if (!panel || !panel.parentNode || !fresh) {
+			return;
+		}
+		var slot = root.querySelector('[data-cetech-de-choice-slot]');
+		if (!slot) {
+			slot = document.createElement('div');
+			slot.className = 'cetech-de-fulfilment-choice-slot';
+			slot.setAttribute('data-cetech-de-choice-slot', '1');
+			panel.parentNode.insertBefore(slot, panel);
+		}
+		var active = document.activeElement;
+		var focused = active && slot.contains(active) ? String(active.value || '') : '';
+		var notes = optionsEl.querySelectorAll('[data-cetech-de-choice-note]');
+		slot.innerHTML = '';
+		slot.appendChild(fresh);
+		Array.prototype.forEach.call(notes, function (note) {
+			slot.appendChild(note);
+		});
+		if (focused) {
+			Array.prototype.forEach.call(slot.querySelectorAll('[data-cetech-de-choice-switch]'), function (input) {
+				if (input.value === focused && !input.disabled) {
+					input.focus();
+				}
+			});
+		}
+	}
+
 	function bind(root) {
 		if (!root) {
 			return;
 		}
 
 		bridgeForm(root);
+		placeChoiceFirst(root);
 
 		var switches = root.querySelectorAll('[data-cetech-de-choice-switch]');
 		if (switches.length && root.getAttribute('data-cetech-de-switch-bound') !== '1') {
@@ -1336,6 +1382,7 @@
 		syncSelectionLine: syncSelectionLine,
 		selectionLineText: selectionLineText,
 		expandChooser: expandChooser,
+		placeChoiceFirst: placeChoiceFirst,
 		bridgeForm: bridgeForm,
 		bridgedForm: bridgedForm,
 		cartFormFor: cartFormFor
