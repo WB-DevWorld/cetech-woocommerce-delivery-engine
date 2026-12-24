@@ -1,7 +1,7 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 09:44 Ghana time (UTC)
-**Last checked other teams:** 24 Dec 2026, 09:29
+**Last updated:** 24 Dec 2026, 10:00 Ghana time (UTC)
+**Last checked other teams:** 24 Dec 2026, 10:00
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; it now runs `ca288fa`, with Medusa 2.24.3, since 24 Dec 03:37, as its release endpoint shows at 08:25). On staging the Medusa team, who hold the key, report the delivery check passing, pickup included, and the shopper's half of MoMo passing. Not yet tested on staging: the staff half (Confirm, Reject, refund), which needs a sign-in to staging Admin, and free delivery from GHS 10,000.
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
@@ -130,6 +130,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 24 Dec 10:00: Medusa merged PR 61 (a speed test, not shop code; staging still runs `ca288fa`). The storefront merged eight PRs on designs, search, quick order and lists, none touching delivery or payment. No re-test needed. Medusa issues 52 and 62: no new replies. Plugin PR 287 waits for its review. Nothing new from the owner.
 - 24 Dec 09:44: no change. Plugin PR 287 waits for its review. Nothing new from the owner.
 - 24 Dec 09:29: the storefront merged four PRs (business customer prices, a new design, sales channels on shop records, and a note on where earlier orders are). None changes the delivery choices or payment methods, so no re-test. No other team changed anything. Staging Medusa still runs `ca288fa`. Medusa issues 52 and 62: no new replies. Plugin PR 287 waits for its review. Nothing new from the owner.
 - 24 Dec 09:12: no change. Plugin PR 287 waits for its review. Nothing new from the owner.
