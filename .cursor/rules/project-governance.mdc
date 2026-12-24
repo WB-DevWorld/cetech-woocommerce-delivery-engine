@@ -10,7 +10,7 @@ Before making code, schema, architecture, configuration, UI, integration, migrat
 
 1. Read `docs/PROJECT-GOVERNANCE.md`.
 2. Read `docs/DELIVERY-ENGINE-GOVERNING-RULES.md`.
-3. Read the current implementation-status section of `docs/AI-HANDOFF.md`.
+3. Read `docs/STATUS_CURRENT.md`, and `docs/m3-m8/RUN-STATE.md` for the batch.
 4. Read the immediately preceding stage report for the area being changed.
 5. Read `docs/ARCHITECTURE-PLAN.md` when architecture or module boundaries are relevant.
 6. Read the latest `Delivery Shipping Plugin Up-To-Date Design and Expectations.md` specification when intended product behavior is relevant.
@@ -73,7 +73,7 @@ At completion, report:
 * compatibility review;
 * performance implications;
 * tests and results;
-* documentation updated;
+* documentation updated (`DOCUMENTATION_MAINTENANCE.md`);
 * staging checks required;
 * known limitations;
 * recommended next phase.

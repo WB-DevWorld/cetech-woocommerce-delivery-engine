@@ -8,6 +8,9 @@ $required = [
     'CURRENT-WORK.md',
     'SECURITY.md',
     'LICENSE.md',
+    'PROJECT_KNOWLEDGE_INDEX.md',
+    'DOCUMENTATION_MAINTENANCE.md',
+    'LESSONS_LEARNED.md',
     'docs/AUTHORITY.md',
     'docs/STATUS_CURRENT.md',
     'docs/team/COLLABORATION.md',
@@ -59,3 +62,6 @@ foreach ($forbiddenStatusPhrases as $phrase) {
 }
 
 echo "Delivery Engine control plane: OK\n";
+
+require __DIR__ . '/verify-docs.php';
+exit(docs_main(dirname(__DIR__), false));
