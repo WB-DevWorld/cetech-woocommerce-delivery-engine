@@ -48,7 +48,7 @@ These pages change often. Everything below explains and does not report status.
 | [Database design](docs/architecture/DATABASE_DESIGN.md) | Tables, migrations, consistency, retention |
 | [Integrations](docs/architecture/INTEGRATIONS.md) | WooCommerce, themes, plugins, API, webhooks |
 | [Code reference](docs/reference/CODE_REFERENCE.md) | Generated: versions, switches, tables, options, rights, statuses, routes, events, hooks |
-| [Delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md) | What delivery must know about goods of every Google category, who supplies it, what happens without it, and the gaps |
+| [Delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md) | What delivery must know about goods of every Google category, who supplies it, what happens without it, the gaps, and what the teams agreed on 24 December 2026 (with the proposed ADR-0032 to 0034) |
 | [Technical decisions](docs/knowledge/TECHNICAL_DECISIONS.md) | Why it is built this way |
 | [REST API](docs/api/README.md), [events and webhooks](docs/api/EVENTS.md), [commands](docs/cli/README.md) | Contracts |
 | [Product control plane](docs/product/README.md) | Constitution, 372 requirements, scope for 1.0, owner decisions |

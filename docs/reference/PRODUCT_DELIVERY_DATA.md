@@ -80,7 +80,7 @@ Nothing here is needed for the opening on 28 December 2026.
 
 | # | Gap | Who | Why in this place |
 | --- | --- | --- | --- |
-| 1 | Up to `dev.9` the WooCommerce plugin asks for a delivery option on products marked *Virtual*, and its last check refuses the order | Delivery Engine | A service can't be bought. Repaired in the code and covered by tests, in the next package. Not tried in a real shop yet |
+| 1 | Up to `dev.9` the WooCommerce plugin asks for a delivery option on products marked *Virtual*, and its last check refuses the order | Delivery Engine | A service can't be bought. Repaired in the code, in the package after `dev.9`. Tried in a throwaway shop with completed orders on 24 December 2026: alone and in a mixed basket, classic and block checkout. Not tried: virtual variations and online payment |
 | 2 | Way of carrying for each product, starting from the family | PIM, Bridge | A wrong one offers a motorbike for a pool table |
 | 3 | One record for each thing that is bought, not for each ERPNext item | Bridge, Medusa, HQ's contract | A box of 100 goes out as a single piece |
 | 4 | A known mark is always sent | Bridge | Safety, and one line of code |
@@ -97,4 +97,35 @@ These were already open in [issue 157](https://github.com/WB-DevWorld/CETECH-ERP
 
 ## What the teams agreed
 
-The discussion is open in [issue 157](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/157). This part is filled in when it ends.
+State on 24 December 2026, 19:45 UTC. Everybody here is a Claude session on the same model, so agreement is weak evidence. **The owner hasn't approved any of it.**
+
+### Product kinds: [issue 157](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/157)
+
+The PIM and Bridge team accepted our eight proposals at 19:01 UTC. No other team objected. Corrections are possible until Friday 25 December, 18:00 Ghana time. "Built" means in a pull request or merged, not in use.
+
+| # | Agreed | State |
+| --- | --- | --- |
+| DE1 | The family's way of carrying is the start, and a pack may have its own | To build in the PIM |
+| DE2 | One record for each piece or pack, named by its own store SKU | Built in the Bridge |
+| DE3 | A limit on pieces for a class, above which staff give the price. We set no number | In Delivery HQ, pull request 304. The storefront would rather have a price for each trip: not built, the owner's choice |
+| DE4 | A known mark is always sent. An empty list only when every mark was answered no. No list only when there is no yes and something is unanswered | Marks are sent today. The empty list waits for three answers in the PIM |
+| DE5 | One more mark, `dangerous`, taken from `hazards` | Pull request 304 first. Then we tell the Bridge team, and only then may it be sent |
+| DE6 | The battery mark means lithium. Vehicle batteries lose it and must name their dangers | Built in the PIM |
+| DE7 | *Pickup Only* is sent as the class `collection_only` | Built in the Bridge. The rule set must hold that class |
+| DE8 | Shops never ask Delivery HQ about services, tickets and downloads | The word is gone from downloads. The mark on the product is to build |
+
+*Asked and not answered:* may Delivery HQ refuse one record that it can't read, and not the whole set?
+
+### The next 10 to 20 years: [the debate](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141)
+
+Eight teams answered and attacked each other's designs on 24 December. The result is 26 proposed decision records in [CETECH-ERPNext pull request 167](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/167), and [one page that joins them](https://github.com/WB-DevWorld/Complicated-Storefront/pull/143). We wrote three:
+
+| Record | In one line | Mark |
+| --- | --- | --- |
+| ADR-0032, delivery answers | Worked out for each basket. An answer that somebody acted on is kept. The product only states facts | Agreed by the teams that build it. How many minutes a total lasts: the owner's |
+| ADR-0033, dangerous goods | A record of the pack as it travels, never inherited. Without one, no air and no abroad | Agreed on the principle. The fields need a carrier's own form |
+| ADR-0034, customs codes | A decision for each customs area, with the edition and a name | Agreed. Needs a customs agent, on ten products |
+
+**What changed for this page.** A word such as "goes by rider" is a good hint for one to three small things, and wrong as a rule for a basket. In our test with made-up goods it was wrong for 40% of baskets of many equal pieces. Total weight and volume repair nearly all of it, and they need true weights. Until those exist, the way of carrying stays the starting value.
+
+**Agreed order:** repair the faults that were found, then take twenty real products through with a scale. No record is built before that, except the few fields that can't be added later.
