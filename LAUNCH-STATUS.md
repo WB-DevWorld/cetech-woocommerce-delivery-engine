@@ -1,8 +1,8 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 01:57 Ghana time (UTC)
-**Last checked other teams:** 24 Dec 2026, 01:30
-**Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 21:30; it now runs `e1feced`, Medusa main with PR 44, as its release endpoint shows). Not yet tested on staging: the test waits for the staging publishable key and the owner's word that the test MoMo settings and seed are done.
+**Last updated:** 24 Dec 2026, 02:02 Ghana time (UTC)
+**Last checked other teams:** 24 Dec 2026, 02:02
+**Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; it now runs `6a3b246`, Medusa main as of 24 Dec 00:07, as its release endpoint shows). Not yet tested on staging: the test waits for the staging publishable key and the owner's word that the test MoMo settings and seed are done.
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
 
@@ -43,7 +43,7 @@ Script and results: `launch-evidence/` on this branch.
 
 ## In progress
 
-- The staging test. Done without the key: staging answers, runs `3469d6b` (the `staging` branch head, "Release 3469d6b… to staging"), Medusa Admin loads, and the MoMo staff route is there and refuses anyone not signed in. Everything else needs the key.
+- The staging test. Done without the key: staging answers, runs `6a3b246` (Medusa main, released to the `staging` branch), Medusa Admin loads, and the MoMo staff route is there and refuses anyone not signed in. Everything else needs the key.
 
 ## Waiting for the owner
 
@@ -57,7 +57,7 @@ Script and results: `launch-evidence/` on this branch.
 | Matlao (ContentDomains) | Show the delivery choices; MoMo waiting page; a MoMo order is **not paid** until confirmed | **Built** in ContentDomains PR 263 (M-151), **merged** 11:07, and tested locally with Medusa (above). Plan payments (PR 261) merged 10:41 |
 | Commerce Bridge | Draft a Sales Order only once a MoMo payment is confirmed | **Merged**: Bridge 0.21.0 (PR 65). Since 12:10 (PR 68) the draft also carries the promised delivery day, from our same-day and next-day option names and the time of payment (staff guide section 4 rules). Checked against our option names: they match |
 | ERPNext | Production update to the candidate with PIM 0.29.1 and Bridge 0.22.0 (moved from 0.28.0 and 0.21.0 this evening, PRs 99–103). Where MoMo money lands, since a sister company collects it | Candidate image and runbook **merged** (CETECH-ERPNext PRs 86–89). Launch stock script and rehearsed runbook merged (PR 90). Not deployed yet. The account set-up waits for the owner's accountant |
-| Medusa | Keep the old flat delivery option on until Matlao shows the new choices | PRs 32–38 merged, including manual MoMo. Deployed to staging: staging runs `3469d6b` since 21:30 |
+| Medusa | Keep the old flat delivery option on until Matlao shows the new choices | PRs 32–38 merged, including manual MoMo. Deployed to staging: staging runs `6a3b246` |
 
 ## What other teams need from us
 
@@ -79,6 +79,8 @@ Checked on a throwaway local Medusa at `6a3b246`, not staging:
 - Every delivery choice shows on the "CETECH Next.js shop" channel, with either `cb` or `cetech` as the seller. Matlao's channel is unchanged.
 - If CETECH is the seller, its "CETECH store" location still has the address "To be confirmed", and the seed doesn't fill it.
 - `flat-delivery.ts` switches the old GHS 30 option off for every channel at once. The storefront has been asked to hide it on their side until then.
+- The CETECH store address: [CETECH_Medusa PR 50](https://github.com/WB-DevWorld/CETECH_Medusa/pull/50) makes the seed fill it with the CETECH Ghana address. It is **built, not merged**, and waits for the owner's answer on D1. The owner gave that address as the pickup place for Matlao, and hasn't said it is the CETECH store's or that CETECH will sell.
+- The storefront's first working shop (their PR 14, merged 01:47) shows the delivery choices Medusa offers for the basket. It lists no payment methods for the CETECH shop yet, so manual MoMo isn't offered there. If they add it, they need the MoMo waiting screen (`/store/momo/...`) as Matlao has.
 
 ## Risks
 
@@ -99,6 +101,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 24 Dec 02:02: opened CETECH_Medusa PR 50 (the CETECH store gets the CETECH Ghana address; not merged, waits for the owner on D1). Corrected the staging commit: it runs `6a3b246`. Since 01:31, the storefront merged its first working shop with checkout (PR 14), which uses Medusa's delivery choices and offers no MoMo yet, plus categories (15) and search (16). The Bridge added its shop contract and optional wholesale VAT (off). The PIM added voice notes (off). ERPNext added a set-up script for a US-dollar company. None changes Medusa delivery or MoMo, so no re-test. Still waiting for the staging key.
 - 24 Dec 01:57: added the storefront team's requests D1 to D3, with our answers in Complicated-Storefront PR 19. Plugin dev.7 is built with all checks passed and PR 279 is merged; not installed on staging. Still waiting for the staging key.
 - 24 Dec 01:45: no change. Plugin dev.7 checks still running at last report. Staging Medusa unchanged. Still waiting for the staging key.
 - 24 Dec 01:30: the plugin dev.7 source passed on WordPress 7.2 with WooCommerce 11.4.1; its full checks are still running. Since 01:01 only the PIM changed: two photo features, both off to start (PRs 88, 94). No delivery or MoMo code changed, so no re-test. Staging unchanged. Still waiting for the staging key.
