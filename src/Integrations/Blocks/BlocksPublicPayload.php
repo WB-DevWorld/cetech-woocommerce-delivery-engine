@@ -140,7 +140,7 @@ final class BlocksPublicPayload {
 			'selection_valid'         => $selection_valid,
 			'needs_reselection'       => $needs_reselection,
 			'reselection_message'     => $needs_reselection
-				? (
+				? $capture?->undeliverable_message( $cart_item ) ?? (
 					'' !== $product_name
 						? sprintf(
 							/* translators: %s: product name */

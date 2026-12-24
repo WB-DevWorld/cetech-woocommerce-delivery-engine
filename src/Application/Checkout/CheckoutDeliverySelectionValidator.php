@@ -146,7 +146,7 @@ final class CheckoutDeliverySelectionValidator {
 
 		if ( $has_selection ) {
 			if ( $this->has_hash_mismatch( $cart_item ) ) {
-				return [ 'status' => CartDeliverySelectionRevalidationResult::STATUS_INVALID ];
+				return $this->failed_choice( CartDeliverySelectionRevalidationResult::STATUS_INVALID, $cart_item );
 			}
 
 			$revalidation = $this->cart_revalidator->revalidate_cart_item( $cart_item_key, $cart_item );
@@ -157,7 +157,7 @@ final class CheckoutDeliverySelectionValidator {
 					return [ 'status' => $revalidation->status, 'message' => $revalidation->message ];
 				}
 
-				return [ 'status' => $revalidation->status ];
+				return $this->failed_choice( $revalidation->status, $cart_item );
 			}
 
 			$context_result = $this->validate_customer_context( $cart_item );
@@ -179,24 +179,23 @@ final class CheckoutDeliverySelectionValidator {
 		}
 
 		if ( 'blocked' === $assessment['requirement'] ) {
-			if ( [] !== $assessment['options'] ) {
-				return [ 'status' => CartDeliverySelectionRevalidationResult::STATUS_UNAVAILABLE ];
-			}
-			$name = $this->line_name( $cart_item );
-
-			return [
-				'status'  => CartDeliverySelectionRevalidationResult::STATUS_UNAVAILABLE,
-				'message' => '' !== $name
-					? sprintf(
-						/* translators: %s: product name */
-						__( '“%s” can’t be delivered or collected at the moment. Please remove it from your cart to place this order.', 'cetech-woocommerce-delivery-engine' ),
-						$name
-					)
-					: __( 'An item in your cart can’t be delivered or collected at the moment. Please remove it from your cart to place this order.', 'cetech-woocommerce-delivery-engine' ),
-			];
+			return $this->failed_choice( CartDeliverySelectionRevalidationResult::STATUS_UNAVAILABLE, $cart_item );
 		}
 
 		return [ 'status' => CartDeliverySelectionRevalidationResult::STATUS_MISSING ];
+	}
+
+	/**
+	 * "Choose again" is the default text for a failed line; a product with no option left says so.
+	 *
+	 * @param array<string, mixed> $cart_item
+	 *
+	 * @return array{status: string, message?: string}
+	 */
+	private function failed_choice( string $status, array $cart_item ): array {
+		$message = $this->cart_capture->undeliverable_message( $cart_item );
+
+		return null === $message ? [ 'status' => $status ] : [ 'status' => $status, 'message' => $message ];
 	}
 
 	/**

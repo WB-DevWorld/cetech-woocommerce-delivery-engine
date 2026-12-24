@@ -79,6 +79,10 @@ final class BlocksCheckoutValidation {
 			foreach ( $result->messages as $message ) {
 				$errors->add( 'cetech_de_delivery_selection', $message );
 			}
+
+			// The cart shows one message per code, the last one. Missing rates usually follow from the
+			// problem above, so they must not hide the message that says what to do.
+			return;
 		}
 
 		if ( $this->shipping_gate->is_runtime_active() && ! $this->managed_packages_have_de_rates() ) {

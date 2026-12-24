@@ -2,7 +2,7 @@
 
 **The original M3–M8 scope is no longer valid** (Frank, 2026-12-20). The project is being replanned. This file says what the batch branch contains and what is still open. The plan that produced it, including its waves, gates and lanes, is history and must not be continued from here.
 
-Last updated: 2026-12-23, about 00:55 UTC, from live GitHub and the batch source at `abcc4f9c`, together with the pull request that carries this text.
+Last updated: 2026-12-24, from live GitHub and the batch source, together with the pull request that carries this text.
 
 ## What the batch contains
 
@@ -28,16 +28,18 @@ Source identity `1.0.0-m3.0-dev.7`, schema target 14. `master` is at 12; the bat
 | Product with options | A bare add-to-cart link, with no option chosen, ended in a critical error page. The shopper is now asked to choose. `dev.2` to `dev.6` have this fault | none | #272 |
 | Refused checkouts | Written to the WooCommerce log under the reference the shopper sees | none | #270 |
 | Cached product pages | A page showing one shopper's saved location, or the pause notice, stays out of the page cache | none | #268 |
-| Delivery and pickup statuses | Out for delivery, failed attempt, returned to store, ready for collection and collected. The delivery statuses work whenever shipment records are on; the switch covers pickup records only. A pickup not collected after 7 days is listed in Needs Attention; nothing is cancelled | `enable_pickup_collection` | #260, #265 |
-| Status emails | Six customer emails sent on status changes. Staff can edit the main message of each | `enable_shipment_status_emails` | #263, #265 |
+| Changed delivery price | If the price changed since the customer last saw it, the order is not placed the first time: the message names the old and new price, and placing it again confirms. Classic and block checkout. There is no price hold | none | #278 |
+| Phones | The Delivery and Store Pickup switch, location fields, cart table and buttons fit small screens; "Your deliveries" shows the new pickup day after a day fills up | none | #277 |
+| Checkout address | "Use my checkout address" accepts the same town typed in full and keeps the name, phone and email. The block cart editor has country and region lists and town suggestions | none | #281 |
+| Storefront limits and refusals | See "Found on 2026-12-23" below | none | #280 |
+| Delivery and pickup statuses | Out for delivery, failed attempt, returned to store, ready for collection and collected. The delivery statuses work whenever shipment records are on; the switch covers pickup records only. A pickup not collected after 7 days is listed in Needs Attention; nothing is cancelled. Staff can keep a pickup 7 days longer | `enable_pickup_collection` | #260, #265, #274 |
+| Status emails | Six customer emails sent on status changes. Staff can edit the main message of each, and enter a contact number for customers in Settings | `enable_shipment_status_emails` | #263, #265, #274 |
 | Pickup hours and capacity | Weekly hours, closures, preparation time and orders per day for each Pickup Location. The engine plans the first open day with room and reserves it at checkout. A location with nothing set works as before. The Activate Delivery Engine button turns it on. Rules: `docs/m3-m8/L6-PICKUP-SCHEDULE.md` | `enable_pickup_schedule` | #258, #269 |
-| Command-line tools | WP-CLI commands that read status, configuration, shipments and the pause, and commands for imports, shipments and the pause | none | #240, #250, #254, #261 |
+| Command-line tools | WP-CLI commands that read status, configuration, shipments and the pause, and commands for imports, shipments and the pause. The `bulk` commands need a named staff member with the right permission, and ask before they apply, cancel or undo | none | #240, #250, #254, #261, #276 |
 | Personal data | WordPress's export and erase tools cover the saved shopping destination | none | #252 |
 | CI and records | Checks on pull requests into `batch/**`, WP-CLI pin, PHP 8.5.13 pin, M2 regression record | none | #204, #212, #216, #222, #231, #235, #241, #251, #259 |
 
-**Not in the batch:** the price hold at checkout and the mobile layouts.
-
-**Evidence.** The newest package is `1.0.0-m3.0-dev.6`; `dev.7` is not built, built from `5caf98b9` ([run 51343235747](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/actions/runs/51343235747), ZIP SHA-256 `f36aca2a20eb67b60c71e0e650158104e9b8449a71f0b4e6fdf3e087479983f3`). It installed on two empty throwaway sites (PHP 8.3 with MariaDB 11.8, PHP 8.5 with MySQL 8.4) and reached schema 14. Every CI job was green on each pull request in it, including the real-database tests on MariaDB 11.4, MariaDB 11.8 and MySQL 8.4. The `dev.4` and `dev.5` packages must not be used: classic checkout in `dev.4` and block checkout in `dev.5` refuse delivery orders. No staff member has tested these features.
+**Evidence.** The newest package is `1.0.0-m3.0-dev.6`, built from `5caf98b9` ([run 51343235747](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/actions/runs/51343235747), ZIP SHA-256 `f36aca2a20eb67b60c71e0e650158104e9b8449a71f0b4e6fdf3e087479983f3`). It installed on two empty throwaway sites (PHP 8.3 with MariaDB 11.8, PHP 8.5 with MySQL 8.4) and reached schema 14. Every CI job was green on each pull request in it, including the real-database tests on MariaDB 11.4, MariaDB 11.8 and MySQL 8.4. The `dev.4` and `dev.5` packages must not be used: classic checkout in `dev.4` and block checkout in `dev.5` refuse delivery orders. No staff member has reported on these features yet. `dev.7` is built from the commit that carries this text; its checksum is recorded with the package.
 
 **Upgrade trial, 2026-12-23.** A throwaway shop (WordPress 7.1.5, WooCommerce 11.3.1, PHP 8.3, MariaDB 11.8) ran `dev.2` with orders placed in a real browser, four shipments with history, rates, areas and settings. Both plugin folders were built from source, not taken from the package.
 
@@ -52,7 +54,7 @@ Source identity `1.0.0-m3.0-dev.7`, schema target 14. `master` is at 12; the bat
 
 Frank chose the batch, not the M2 line, for the January 2027 go-live (2026-12-23). Installing on staging, merging into `master` and going live each still need Frank's approval.
 
-1. **Staging.** `1.0.0-m3.0-dev.6` was installed on 2026-12-23 with Frank's approval, after a backup, and staging is at schema 14. It stays there while staff test. Known on it: a product with options, added by a bare link without choosing one, gives a critical error page; `dev.7` fixes this. Installing `dev.7` needs Frank's go-ahead for that version and a fresh backup.
+1. **Staging.** `1.0.0-m3.0-dev.6` was installed on 2026-12-23 with Frank's approval, after a backup, and staging is at schema 14. It stays there while staff test. The faults found on it since then are fixed in `dev.7`. Installing `dev.7` needs Frank's go-ahead for that version and a fresh backup.
 2. **Staff acceptance.** The M2 regression run on this line (`scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.2.md`) was mostly blocked by staging settings and has not been repeated.
 3. **Approval.** The `master` ruleset requires all eight checks on an up-to-date branch and one approving review. Frank approves this merge.
 
@@ -79,7 +81,11 @@ The batch is at schema 14: 13 is delivery events and webhooks (#242), 14 is pick
 - All six status emails, sent by the real WooCommerce and read in a mail app (#263). Then open one under WooCommerce, Settings, Emails, change its Main message and send it again (#265).
 - One pickup order from checkout to Collected with `enable_pickup_collection` on, and the pickup card on the customer's order page on a phone (#260). The shipment page and the ready-for-collection email show the last day the store keeps the goods (#265).
 - A pickup order with our Delivery method only in the shop's own shipping zone (#269).
-- Four switches the Activate Delivery Engine button leaves off: `enable_customer_order_delivery_summary`, `enable_customer_email_delivery_summary`, `enable_pickup_collection` and `enable_shipment_status_emails`. Without the first two, customers do not see their collection day after ordering.
+- Staging is already active, so the Activate Delivery Engine button changes nothing there. Tick these by hand in Settings: `enable_customer_order_delivery_summary`, `enable_customer_email_delivery_summary`, shipment records, `enable_pickup_collection` and `enable_shipment_status_emails` (#274). On a new site the button turns them on.
+- Enter a Contact phone number in Settings and send the six status emails. Press "Keep for 7 days from today" on a pickup that is ready for collection (#274).
+- On classic checkout, type a town in full and press "Use my checkout address". The name, phone and email must stay (#281).
+- Change a delivery price while an order is being filled in. The first attempt must show the new price, the second must place the order (#278).
+- With promised dates on, a delivery order must show its date on the order page and the shipment (#280).
 - Pickup hours and capacity (#258), with `enable_pickup_schedule` and `enable_order_delivery_snapshot_persistence` on. The Activate Delivery Engine button turns on the first one (#269). No real shop checkout has been tried yet:
   - a location with no hours or capacity behaves as before;
   - a closed day and a full day move the order to the next open day;
@@ -97,7 +103,7 @@ The batch is at schema 14: 13 is delivery events and webhooks (#242), 14 is pick
 
 - Checkout refusals are written to the WooCommerce log under the reference the shopper sees. That includes a block checkout refused during WooCommerce's cart check, once per submitted order. Cart reads are not logged.
 - Block checkout: the delivery address step goes into the order summary the shopper can see, and "Use my checkout address" says why when it changes nothing.
-- A product page printed the shopper's saved location and fee into HTML that a page cache may store, so another shopper could be served it (#223). The same went for the notice shown while checkout is paused. Such a page is now kept out of the cache; every other product page stays cacheable. This was seen and fixed on the throwaway shop, without a page-cache plugin. WP Rocket still has to be checked on staging.
+- A product page printed the shopper's saved location and fee into HTML that a page cache may store, so another shopper could be served it (#223). The same went for the notice shown while checkout is paused. Such a page is now kept out of the cache; every other product page stays cacheable. This was seen and fixed on a throwaway shop. With WP Super Cache no shopper's location reached a cached page. WP Rocket still has to be checked on staging.
 - `NATIVE-W2P04-PROMISE-DEADLINE-EQUALITY-BEFORE-QUOTE-TTL-DENIED` failed on `abcc4f9c` at 23:59 UTC. Orders under that policy are accepted until midnight at the latest, on purpose, and the test expected its two-minute deadline to run into the next day. The test now waits for the new day.
 
 The follow-ups listed under "Follow-ups recorded" in the 6 December section were checked against the code on 2026-12-23. Still open, and not needed for the merge:
@@ -107,9 +113,10 @@ The follow-ups listed under "Follow-ups recorded" in the 6 December section were
 Found on 2026-12-23 on a throwaway shop with WordPress 7.2 and WooCommerce 11.4.1, and closed:
 
 - The location search stopped for every shopper behind one busy address, such as a mobile network's. It allowed 40 requests a minute and never started counting again under steady traffic. It now allows 300 new lookups a minute per address, counts afresh every minute, and leaves cached answers out. The options request of the shortcodes and blocks had the same fault and has the same fix.
-- A product whose delivery settings give no usable option could be added to the cart, and then blocked payment for the whole cart, because our products never use the shop's own shipping rates. It is now refused when it is added. If it is already in the cart, checkout names it and asks the shopper to remove it. Products that are not shipped are not affected.
+- A product whose delivery settings give no usable option could be added to the cart, and then blocked payment for the whole cart, because our products never use the shop's own shipping rates. It is now refused when it is added. If it is already in the cart, checkout names it and asks the shopper to remove it. Products that are not shipped are not affected. The same text appears when the settings break after the shopper has already chosen an option.
 - With promised dates on, the date was never saved on a delivery order, so the order page and the shipment showed the general estimate. The saved record refused the "|" in every real delivery group id; the tests used ids without it. Both checkouts were tried again with real orders.
 - A page cache that keeps a product page longer than 12 to 24 hours also kept an expired security token, and the page could not offer delivery. The options, location and destination requests now also accept a guest whose browser says the request came from this site. A signed-in customer still needs a valid token.
+- "Use my checkout address", the false "removed from your cart" notice and the code-only fields of the block cart editor were fixed in #281. Kept on purpose: an item for which only a region was chosen does not take a checkout address with a town, because its price could change unseen.
 
 Closed on 2026-12-23 with #275:
 
