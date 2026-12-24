@@ -291,6 +291,14 @@ final class CartDeliverySelectionCapture {
 	 * @return array<string, mixed>
 	 */
 	public function restore_cart_item_from_session( array $cart_item, array $values, string $cart_item_key ): array {
+		$product = $cart_item['data'] ?? null;
+		if ( $product instanceof WC_Product && ! $product->needs_shipping() ) {
+			// A choice saved while the product was still shipped would make checkout expect a delivery.
+			$cart_item = CartDeliverySelectionSessionData::stripSelectionKeys( $cart_item );
+			$values    = CartDeliverySelectionSessionData::stripSelectionKeys( $values );
+			unset( $cart_item[ CustomerCartContext::CART_KEY ], $values[ CustomerCartContext::CART_KEY ] );
+		}
+
 		$this->emergency_control?->latch_line( $cart_item_key, array_replace( $cart_item, $values ) );
 
 		if ( ! $this->is_capture_enabled() ) {
@@ -433,7 +441,8 @@ final class CartDeliverySelectionCapture {
 
 		$context = $this->resolve_target_context( $product, $product_id, $variation_id );
 
-		if ( null === $context ) {
+		// A service or a download has nothing to deliver, also when shop-wide settings reach it.
+		if ( null === $context || ! $this->needs_shipping( $product, $variation_id ) ) {
 			return $empty;
 		}
 
@@ -445,7 +454,7 @@ final class CartDeliverySelectionCapture {
 		if ( [] === $options ) {
 			// Delivery settings that give no option: the shop's own shipping methods never serve such a
 			// product, so checkout could only refuse the whole cart. Refuse the product instead.
-			return EmergencyOwnership::Managed === $decision?->ownership && $this->needs_shipping( $product, $variation_id )
+			return EmergencyOwnership::Managed === $decision?->ownership
 				? [ 'requirement' => 'blocked', 'options' => [] ]
 				: $empty;
 		}

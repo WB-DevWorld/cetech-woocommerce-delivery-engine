@@ -55,6 +55,7 @@ final class EmergencyCheckoutQuoteValidator implements EmergencyOrderQuoteValida
 			}
 			$keeps_price = 'order_pay' === $route;
 			$groups = [];
+			$not_shipped = 0;
 			foreach ( $order->get_items( 'line_item' ) as $item ) {
 				if ( ! $item instanceof \WC_Order_Item_Product ) {
 					return false;
@@ -67,6 +68,10 @@ final class EmergencyCheckoutQuoteValidator implements EmergencyOrderQuoteValida
 				$read = $this->reader->read_line( $item );
 				if ( ! $read->has_meta && $runtime->result->success && [] === $runtime->result->chosen_rules && [] === $runtime->result->matched_rules && [] === $runtime->result->skipped_rules ) {
 					continue; // A proven residual native line has no engine price.
+				}
+				if ( ! $read->has_meta && $runtime->result->success && $this->is_not_shipped( $item ) ) {
+					++$not_shipped; // A service or a download: nothing to deliver, so nothing to price.
+					continue;
 				}
 				$line = $read->snapshot;
 				if ( OrderDeliveryLineReadResult::ERROR_NONE !== $read->error || null === $line || ! $runtime->result->success
@@ -123,10 +128,13 @@ final class EmergencyCheckoutQuoteValidator implements EmergencyOrderQuoteValida
 				$groups[ $group_id ]['quantity'] += $line->quantity;
 				$groups[ $group_id ]['line_amounts'][] = (int) self::money_units( $line->quoted_amount ?? '0' );
 			}
-			if ( [] === $groups || count( $groups ) > EmergencyCheckoutFacts::MAX_PACKAGES ) {
+			if ( ( [] === $groups && 0 === $not_shipped ) || count( $groups ) > EmergencyCheckoutFacts::MAX_PACKAGES ) {
 				return false;
 			}
 			$package_read = $this->reader->read_package( $order );
+			if ( [] === $groups ) {
+				return $this->has_no_engine_delivery( $order, $package_read );
+			}
 			$package = $package_read->snapshot;
 			if ( OrderDeliveryPackageReadResult::ERROR_NONE !== $package_read->error || null === $package
 				|| $package->currency_code !== $currency || ! in_array( $package->quote_status, [ 'success', 'quoted' ], true ) ) {
@@ -202,6 +210,27 @@ final class EmergencyCheckoutQuoteValidator implements EmergencyOrderQuoteValida
 		} catch ( \Throwable ) {
 			return false;
 		}
+	}
+
+	private function is_not_shipped( \WC_Order_Item_Product $item ): bool {
+		$product = wc_get_product( $item->get_variation_id() > 0 ? $item->get_variation_id() : $item->get_product_id() );
+		return $product instanceof \WC_Product && ! $product->needs_shipping();
+	}
+
+	/** An order without any delivered line may not carry a delivery record or a delivery charge of ours. */
+	private function has_no_engine_delivery( \WC_Order $order, OrderDeliveryPackageReadResult $package ): bool {
+		if ( $package->has_meta ) {
+			return false;
+		}
+		$total = 0;
+		foreach ( $order->get_items( 'shipping' ) as $shipping ) {
+			$units = self::money_units( $shipping->get_total( 'edit' ) );
+			if ( null === $units || $total > PHP_INT_MAX - $units || SelectedOfferShippingMethod::METHOD_ID === $shipping->get_method_id() ) {
+				return false;
+			}
+			$total += $units;
+		}
+		return $total === self::money_units( $order->get_shipping_total( 'edit' ) );
 	}
 
 	/**
