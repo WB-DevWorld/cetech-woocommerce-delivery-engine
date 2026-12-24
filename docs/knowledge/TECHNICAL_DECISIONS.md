@@ -27,6 +27,7 @@ This is a guide, not a second authority. Binding decisions are in [DECISION-CONF
 | 19 | One index, one lessons file, facts generated from code, and a check in CI (24 December) | Pages went stale without anyone noticing | Each change must also correct its pages | Too early to say |
 | 20 | The plugin may arrange payment through WooCommerce orders, and never processes a payment or decides that one succeeded (owner, 5 December) | WooCommerce and the payment provider are the authority | Deposits need linked orders | Yes |
 | 21 | Store pickup wherever a product has an active pickup location, whatever its source (owner, 28 October) | Warehouse goods can be collected too | An older rule table had to be corrected | Yes |
+| 22 | When Delivery HQ can't tell which company books a delivery charge, it leaves the name out and the customer goes on (24 December). The ERPNext team had proposed to refuse the quote | The price is certain, only the bookkeeping is open | Staff choose the company for such orders. The set-up warns | Too early to say |
 
 Directions that the owner has confirmed but that are not built are in the [roadmap](ROADMAP_AND_BACKLOG.md#product-directions-the-owner-has-confirmed).
 

@@ -59,7 +59,7 @@ From talks on 4 and 5 December 2026. The build order made then was withdrawn on 
 | Geography | One list of served countries, staff spellings that survive a new import, demand from towns not served, postcode ranges, minimum order per area | no issue |
 | Languages | A translation template file and right-to-left layout | no issue |
 | Marketplaces | One shared joint, then WCFM, Dokan and others. Sellers never get the plugin's own rights | no issue |
-| Central delivery service | A test server, answers from the other teams, free delivery above an order value | [hq/README.md](../../hq/README.md) |
+| Central delivery service | A test server, answers from the other teams | [hq/README.md](../../hq/README.md) |
 | Open place list in the plugin | Connect [cetech-open-places](https://github.com/WB-DevWorld/cetech-open-places) as a location source | no issue |
 
 The full list of wishes is the [requirement register](../product/CAPABILITY-REGISTRY.md). It is a list to choose from, not a list to build ([lesson 14](../../LESSONS_LEARNED.md#14-put-something-in-front-of-people-before-building-the-engine)).

@@ -9,6 +9,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Added:** Delivery HQ, a separate plugin in `hq/`, off and not deployed ([#288](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/288)).
 - **Added:** Delivery HQ's rule sets can keep battery, flammable, fragile or oversize goods from a delivery offer, or ask for a staff quote. No such rule is set ([#302](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/302)).
 - **Added:** a delivery class in Delivery HQ can have a highest number of pieces; above it, staff give the price. No limit is set. HQ also accepts the mark `dangerous` ([#304](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/304)).
+- **Added:** Delivery HQ can deliver free from an order value, and says which company books a delivery charge when an order has several sellers. No amount or company is set.
 - **Changed:** Delivery HQ refuses a product it can't read on its own and takes the rest of the set. Its answer lists what was refused.
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.

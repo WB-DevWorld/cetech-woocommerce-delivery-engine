@@ -74,6 +74,10 @@ final class MinorMoney {
 		return $this->currency === $other->currency && $this->minor === $other->minor;
 	}
 
+	public function reaches( self $other ): bool {
+		return $this->currency === $other->currency && $this->minor >= $other->minor;
+	}
+
 	public function text(): string {
 		$digits = self::digits( $this->currency );
 		if ( 0 === $digits ) {

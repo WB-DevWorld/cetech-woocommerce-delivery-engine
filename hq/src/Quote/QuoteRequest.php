@@ -8,10 +8,11 @@ use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 use CetechDeliveryHq\Contract\CanonicalJson;
 use CetechDeliveryHq\Contract\HqProblem;
 use CetechDeliveryHq\Contract\Input;
+use CetechDeliveryHq\Contract\MinorMoney;
 
 /**
- * A cart to price. The contract keeps the selling company open on purpose: HQ refuses that field
- * until the ERPNext team has sent its exact shape.
+ * A cart to price. A line's seller never changes a price: it only decides which company books the
+ * delivery charge.
  */
 final class QuoteRequest {
 
@@ -19,17 +20,19 @@ final class QuoteRequest {
 
 	private const DESTINATION = [ 'country', 'region', 'town', 'postcode', 'digital_address', 'landmark' ];
 
-	private const LINE = [ 'line_key', 'product_code', 'quantity', 'fulfilment_choice', 'offer_id' ];
+	private const LINE = [ 'line_key', 'product_code', 'quantity', 'fulfilment_choice', 'offer_id', 'seller' ];
 
 	/**
 	 * @param array{country: string, region: ?string, town: ?string, postcode: ?string} $destination
-	 * @param array<string, array{product_code: string, quantity: int, fulfilment_choice: ?string, offer_id: ?string}> $lines By line key.
+	 * @param array<string, array{product_code: string, quantity: int, fulfilment_choice: ?string, offer_id: ?string, seller: ?string}> $lines By line key.
+	 * @param ?MinorMoney $subtotal What the goods cost, as the shop says. Only free delivery from an order value reads it.
 	 */
 	private function __construct(
 		public readonly string $channel,
 		public readonly string $currency,
 		public readonly array $destination,
-		public readonly array $lines
+		public readonly array $lines,
+		public readonly ?MinorMoney $subtotal = null
 	) {
 	}
 
@@ -41,14 +44,20 @@ final class QuoteRequest {
 		// Read for their form only: no rule uses them yet.
 		$input->text( 'market' );
 		$input->text( 'payment_method' );
-		$input->money( 'cart_subtotal' );
+		$currency = $input->currency( 'currency' ) ?? throw HqProblem::invalid( 'currency is required.' );
+		$subtotal = $input->money( 'cart_subtotal' );
+		if ( null !== $subtotal && $subtotal->currency !== $currency ) {
+			throw HqProblem::invalid( 'cart_subtotal must be in the currency of the cart.', 'cart_subtotal' );
+		}
 
-		return new self(
-			$input->required_text( 'channel' ),
-			$input->currency( 'currency' ) ?? throw HqProblem::invalid( 'currency is required.' ),
-			self::destination( $input ),
-			self::lines( $input )
-		);
+		return new self( $input->required_text( 'channel' ), $currency, self::destination( $input ), self::lines( $input ), $subtotal );
+	}
+
+	/** The same cart with a seller on every line that named none. */
+	public function with_default_seller( ?string $seller ): self {
+		$lines = array_map( static fn ( array $line ): array => [ 'seller' => $line['seller'] ?? $seller ] + $line, $this->lines );
+
+		return new self( $this->channel, $this->currency, $this->destination, $lines, $this->subtotal );
 	}
 
 	/**
@@ -64,7 +73,7 @@ final class QuoteRequest {
 			$input->required_text( 'channel' ),
 			$currency,
 			self::place( $input ),
-			[ 'product' => [ 'product_code' => $input->required_text( 'product_code' ), 'quantity' => (int) $quantity, 'fulfilment_choice' => null, 'offer_id' => null ] ]
+			[ 'product' => [ 'product_code' => $input->required_text( 'product_code' ), 'quantity' => (int) $quantity, 'fulfilment_choice' => null, 'offer_id' => null, 'seller' => null ] ]
 		);
 	}
 
@@ -81,10 +90,11 @@ final class QuoteRequest {
 	 */
 	public function to_array(): array {
 		return [
-			'channel'     => $this->channel,
-			'currency'    => $this->currency,
-			'destination' => $this->destination,
-			'lines'       => array_map(
+			'channel'       => $this->channel,
+			'currency'      => $this->currency,
+			'destination'   => $this->destination,
+			'cart_subtotal' => $this->subtotal?->to_array(),
+			'lines'         => array_map(
 				static fn ( int|string $key, array $line ): array => [ 'line_key' => (string) $key ] + $line,
 				array_keys( $this->sorted_lines() ),
 				$this->sorted_lines()
@@ -126,7 +136,7 @@ final class QuoteRequest {
 	}
 
 	/**
-	 * @return array<string, array{product_code: string, quantity: int, fulfilment_choice: ?string, offer_id: ?string}>
+	 * @return array<string, array{product_code: string, quantity: int, fulfilment_choice: ?string, offer_id: ?string, seller: ?string}>
 	 */
 	private static function lines( Input $input ): array {
 		$lines = [];
@@ -140,6 +150,7 @@ final class QuoteRequest {
 				'quantity'          => $row->whole_number( 'quantity', 1, 99999 ) ?? throw HqProblem::invalid( "Line $key needs a quantity." ),
 				'fulfilment_choice' => $row->one_of( 'fulfilment_choice', array_column( FulfilmentChoice::cases(), 'value' ) ),
 				'offer_id'          => $row->text( 'offer_id' ),
+				'seller'            => $row->text( 'seller' ),
 			];
 		}
 		if ( [] === $lines ) {

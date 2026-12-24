@@ -109,12 +109,12 @@ The PIM and Bridge team accepted our eight proposals at 19:01 UTC. No other team
 | DE2 | One record for each piece or pack, named by its own store SKU | Built in the Bridge |
 | DE3 | A limit on pieces for a class, above which staff give the price. We set no number | In Delivery HQ, pull request 304. The storefront would rather have a price for each trip: not built, the owner's choice |
 | DE4 | A known mark is always sent. An empty list only when every mark was answered no. No list only when there is no yes and something is unanswered | Marks are sent today. The empty list waits for three answers in the PIM |
-| DE5 | One more mark, `dangerous`, taken from `hazards` | Pull request 304 first. Then we tell the Bridge team, and only then may it be sent |
+| DE5 | One more mark, `dangerous`, taken from `hazards` | In Delivery HQ, pull request 304. The Bridge team knows, and may build the sending |
 | DE6 | The battery mark means lithium. Vehicle batteries lose it and must name their dangers | Built in the PIM |
 | DE7 | *Pickup Only* is sent as the class `collection_only` | Built in the Bridge. The rule set must hold that class |
 | DE8 | Shops never ask Delivery HQ about services, tickets and downloads | The word is gone from downloads. The mark on the product is to build |
 
-*Asked and not answered:* may Delivery HQ refuse one record that it can't read, and not the whole set?
+Agreed since, and built: Delivery HQ refuses one record that it can't read, and not the whole set ([#307](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/307)).
 
 ### The next 10 to 20 years: [the debate](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141)
 
