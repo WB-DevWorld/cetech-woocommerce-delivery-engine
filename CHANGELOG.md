@@ -15,7 +15,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 ## Next development version
 
-- **Added:** Clean Start, a page where an administrator empties the plugin and keeps the installed locations. Orders stay; their delivery details and shipments go into a checked backup file. Behind the switch "Clean start tool", which is off. No database change ([#50](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/50), [guide](docs/operations/CLEAN_START.md)).
+- **Added:** Clean Start, a page where an administrator empties the plugin and keeps the installed locations. Orders stay; their delivery details and shipments go into a checked, encrypted backup file that is deleted after 30 days. Behind the switch "Clean start tool", which is off. No database change ([#50](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/50), [guide](docs/operations/CLEAN_START.md)).
 
 ## 1.0.0-m3.0-dev.10, 24 December 2026 (development, database 14)
 

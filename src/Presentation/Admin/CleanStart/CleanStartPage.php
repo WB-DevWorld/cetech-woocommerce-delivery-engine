@@ -66,7 +66,7 @@ final class CleanStartPage {
 			$this->download( $this->posted_backup() );
 		}
 		if ( $this->submitted( self::ACTION_DELETE_BACKUP ) ) {
-			if ( $this->backup->delete( $this->posted_backup() ) ) {
+			if ( $this->service->delete_backup( $this->posted_backup() ) ) {
 				$this->handler->notices()->flash_success( __( 'The backup file was deleted.', 'cetech-woocommerce-delivery-engine' ) );
 			} else {
 				$this->handler->notices()->flash_error( __( 'The backup file could not be deleted.', 'cetech-woocommerce-delivery-engine' ) );
@@ -79,6 +79,7 @@ final class CleanStartPage {
 		if ( ! self::allowed() ) {
 			AdminPageAccess::require_capability( 'do_not_allow' );
 		}
+		$this->service->delete_expired_backups();
 		AdminPageLayout::open_page();
 		AdminPageLayout::render_page_header(
 			__( 'Delivery Engine', 'cetech-woocommerce-delivery-engine' ),
@@ -123,9 +124,12 @@ final class CleanStartPage {
 	}
 
 	private function download( string $file ): void {
-		$path = $this->backup->path( $file );
-		if ( null === $path ) {
-			$this->handler->notices()->flash_error( __( 'The backup file is no longer there.', 'cetech-woocommerce-delivery-engine' ) );
+		$receipt = current( array_filter( $this->store->receipts(), static fn ( array $known ): bool => '' !== $file && $file === ( $known['backup']['file'] ?? '' ) ) );
+		try {
+			$pieces = $this->backup->decrypted( $file, (string) ( $receipt['backup']['key'] ?? '' ) );
+			$pieces->valid(); // Opens the file, before anything is sent.
+		} catch ( \RuntimeException ) {
+			$this->handler->notices()->flash_error( __( 'The backup file is no longer there, or it is damaged.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->handler->redirect( self::SLUG );
 		}
 		while ( ob_get_level() > 0 ) {
@@ -134,9 +138,12 @@ final class CleanStartPage {
 		nocache_headers();
 		header( 'Content-Type: application/octet-stream' );
 		header( 'X-Content-Type-Options: nosniff' );
-		header( 'Content-Length: ' . filesize( $path ) );
-		header( 'Content-Disposition: attachment; filename="' . $file . '"' );
-		readfile( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		header( 'Content-Length: ' . (int) $receipt['backup']['bytes'] );
+		header( 'Content-Disposition: attachment; filename="' . substr( $file, 0, -4 ) . '"' );
+		foreach ( $pieces as $piece ) {
+			echo $piece; // phpcs:ignore WordPress.Security.EscapeOutput -- a file, not a page.
+			flush();
+		}
 		exit;
 	}
 
@@ -223,7 +230,7 @@ final class CleanStartPage {
 		/* translators: %s: the words to type */
 		echo esc_html( sprintf( __( 'Type %s to confirm', 'cetech-woocommerce-delivery-engine' ), CleanStartPolicy::CONFIRMATION ) );
 		echo '</label><br /><input type="text" id="cetech-de-clean-start-confirmation" name="confirmation" class="regular-text" autocomplete="off" required pattern="' . esc_attr( CleanStartPolicy::CONFIRMATION ) . '" /></p>';
-		echo '<p class="description">' . esc_html__( 'The plugin first writes what it removes to a backup file and checks it. If anything goes wrong, nothing is removed. A large shop can take a few minutes: leave this page open.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'The plugin first writes what it removes to a backup file and checks it. If anything goes wrong, or an order comes in meanwhile, nothing is removed. Customers cannot place an order until it is finished. A large shop can take a few minutes: leave this page open.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		echo '<p><button type="submit" class="button button-link-delete">' . esc_html__( 'Remove the data and start clean', 'cetech-woocommerce-delivery-engine' ) . '</button></p>';
 		echo '</form>';
 		AdminPageLayout::close_section();
@@ -255,7 +262,7 @@ final class CleanStartPage {
 		if ( [] === $receipts ) {
 			return;
 		}
-		AdminPageLayout::open_section( __( 'Earlier clean starts', 'cetech-woocommerce-delivery-engine' ), __( 'A backup file can hold order details of customers. Download it, keep it somewhere safe, and delete it here.', 'cetech-woocommerce-delivery-engine' ) );
+		AdminPageLayout::open_section( __( 'Earlier clean starts', 'cetech-woocommerce-delivery-engine' ), __( 'A backup file can hold order details of customers. On the server it is encrypted, and it is deleted after 30 days. A downloaded file is not encrypted: keep it somewhere safe.', 'cetech-woocommerce-delivery-engine' ) );
 		echo '<div class="cetech-de-admin-table-wrap" style="overflow-x:auto"><table class="widefat striped cetech-de-admin-table" style="min-width:640px"><thead><tr>';
 		foreach ( [ __( 'When (UTC)', 'cetech-woocommerce-delivery-engine' ), __( 'Who', 'cetech-woocommerce-delivery-engine' ), __( 'Result', 'cetech-woocommerce-delivery-engine' ), __( 'Backup file', 'cetech-woocommerce-delivery-engine' ) ] as $header ) {
 			echo '<th scope="col">' . esc_html( $header ) . '</th>';
@@ -265,7 +272,7 @@ final class CleanStartPage {
 			$user = get_userdata( (int) $receipt['user_id'] );
 			$done = 'done' === $receipt['result'];
 			echo '<tr><td>' . esc_html( str_replace( [ 'T', 'Z' ], [ ' ', '' ], (string) $receipt['started_at'] ) ) . '<br /><code>' . esc_html( (string) $receipt['run_id'] ) . '</code></td>';
-			echo '<td>' . esc_html( $user ? $user->display_name : '#' . (int) $receipt['user_id'] ) . '</td><td>';
+			echo '<td style="white-space:nowrap">' . esc_html( $user ? $user->display_name : '#' . (int) $receipt['user_id'] ) . '</td><td>';
 			echo esc_html(
 				$done
 					/* translators: %s: number of records */
@@ -277,6 +284,8 @@ final class CleanStartPage {
 			if ( null !== $this->backup->path( $file ) ) {
 				$this->backup_button( self::ACTION_DOWNLOAD, $file, __( 'Download', 'cetech-woocommerce-delivery-engine' ) . ' (' . size_format( (int) $receipt['backup']['bytes'] ) . ')', 'button' );
 				$this->backup_button( self::ACTION_DELETE_BACKUP, $file, __( 'Delete', 'cetech-woocommerce-delivery-engine' ), 'button button-link-delete' );
+				/* translators: %s: date */
+				echo '<p class="description">' . esc_html( sprintf( __( 'Is deleted on %s.', 'cetech-woocommerce-delivery-engine' ), gmdate( 'Y-m-d', CleanStartBackup::deleted_after( $file ) ) ) ) . '</p>';
 				echo '<p class="description">SHA-256 <code style="word-break:break-all">' . esc_html( (string) $receipt['backup']['sha256'] ) . '</code></p>';
 			} else {
 				echo esc_html( $done ? __( 'Deleted', 'cetech-woocommerce-delivery-engine' ) : '—' );
@@ -331,6 +340,9 @@ final class CleanStartPage {
 			'no_rollback'          => __( 'Some database tables do not use InnoDB, so a clean start could not be taken back if it stopped halfway. Ask your host to convert them.', 'cetech-woocommerce-delivery-engine' ),
 			'locations_importing'  => __( 'A Location Pack is still being installed. Wait until it is ready, or continue it in Location Packs.', 'cetech-woocommerce-delivery-engine' ),
 			'bulk_running'         => __( 'A bulk job is still working. Wait until it is finished, or cancel it in Bulk Tools.', 'cetech-woocommerce-delivery-engine' ),
+			'events_running'       => __( 'Messages are being sent to connected systems right now. Try again in a minute.', 'cetech-woocommerce-delivery-engine' ),
+			'recent_order'         => __( 'An order was placed or changed less than a minute ago. Wait a minute and open this page again.', 'cetech-woocommerce-delivery-engine' ),
+			'order_arrived'        => __( 'An order was placed, paid or changed in the meantime, so everything was put back. Try again in a minute.', 'cetech-woocommerce-delivery-engine' ),
 			'update_running'       => __( 'Delivery Areas are being updated in the background. Try again in a few minutes.', 'cetech-woocommerce-delivery-engine' ),
 			'backup_folder'        => __( 'The backup file cannot be written. Check that the uploads folder is writable.', 'cetech-woocommerce-delivery-engine' ),
 			'already_running'      => __( 'Another clean start is running.', 'cetech-woocommerce-delivery-engine' ),
@@ -340,7 +352,7 @@ final class CleanStartPage {
 			'open_orders'          => __( 'There are orders that still have to be delivered. Tick the box about them first; the number may have changed since you opened the page.', 'cetech-woocommerce-delivery-engine' ),
 			'data_changed'         => __( 'Data changed while it was being copied. Try again.', 'cetech-woocommerce-delivery-engine' ),
 			'kept_data_changed'    => __( 'Something that must stay had changed, so everything was put back. Try again when no other work is running.', 'cetech-woocommerce-delivery-engine' ),
-			'not_empty'            => __( 'Some data could not be removed, so everything was put back.', 'cetech-woocommerce-delivery-engine' ),
+			'not_empty'            => __( 'New delivery data was saved in the meantime, or some data could not be removed, so everything was put back. Try again.', 'cetech-woocommerce-delivery-engine' ),
 			default                => __( 'An error stopped it and everything was put back. The details are in the WooCommerce log.', 'cetech-woocommerce-delivery-engine' ),
 		};
 	}

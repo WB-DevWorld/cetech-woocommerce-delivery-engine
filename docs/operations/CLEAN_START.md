@@ -11,7 +11,7 @@ State at 24 December 2026: tried on a throwaway shop only (WordPress 7.2, WooCom
 3. Open Delivery Engine, **Clean Start**. Only somebody with both `manage_options` and `manage_delivery_settings` gets there.
 4. Read the counts. Choose the mode, tick the line about unfinished orders if there is one, and type `CLEAN START`.
 5. Empty the page cache, start the Setup Guide, and turn the switch off again.
-6. Download the backup file, keep it somewhere safe, and delete it on the page.
+6. Download the backup file if you want to keep it. It is deleted from the server after 30 days.
 
 Products show up in Needs Attention until delivery is set up again. That is expected.
 
@@ -53,26 +53,48 @@ Refusing whenever an unfinished order exists was rejected: a test shop always ha
 
 ## What keeps it safe
 
-- **It does not start** on a WordPress network, while a location pack is installing, while a bulk job or area update is working, when the database is not up to date, when a table cannot take changes back (not InnoDB), when the backup folder is not writable, or while another clean start runs.
+- **It does not start** on a WordPress network, while a location pack is installing, while a bulk job, an area update or the sending of messages is working, within a minute of an order, when the database is not up to date, when a table cannot take changes back (not InnoDB), when the backup folder is not writable, or while another clean start runs.
 - **All or nothing.** Copying, checking the copy, deleting and comparing happen in one database transaction. Any error puts everything back.
 - **The copy is checked before anything is deleted.** The file is read back in full, and its rows are compared with the rows deleted.
+- **The switch, the right, the form and the words are checked on the server.** With the switch off no code listens to the form. With it on, the request needs an administrator with both rights, a valid WordPress nonce, the chosen mode and the exact words `CLEAN START`.
 - **Kept data is compared** before and after: row counts and checksums of each kept table, kept settings, and location files. A difference puts everything back.
 - **A dropped connection** cannot turn a delete loose: each delete works only on the connection that began.
 - **A receipt** of each run stays in the option `cetech_de_clean_start_receipts`: who, when, which site, the counts, the kept checksums, the backup's checksum and the result.
 
 [#50](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/50) lists the backup before the confirmation. Here it is made right after it, inside the transaction, so that no order can slip in between the copy and the delete.
 
+## When an order, a payment or a message arrives while it runs
+
+Nobody's order or payment is lost: either the clean start finds it and puts everything back, or it was finished before.
+
+| What happens meanwhile | What the plugin does |
+| --- | --- |
+| An order was placed, paid or changed in the last minute | The clean start does not begin. A checkout under way at that moment would save old choices afterwards |
+| A customer places an order, or pays an older one, from the shop | They are told to try again in a few minutes. This ends by itself when the run ends or breaks off |
+| A payment is reported by the payment service, or staff change an order | The order and its payment are saved. The clean start notices it and puts everything back |
+| Customers browse and fill carts | Nothing waits. Only the plugin's own rows are locked |
+| Messages are being sent to connected systems | The clean start does not begin. A sender that starts during the run waits for it. Messages that went out stay sent, those still waiting are dropped |
+| Anything else saves delivery data | It is noticed, and everything is put back |
+
+Not covered: a payment report that began before the end of the run and is saved after it. It can leave a shipment behind for an order whose delivery details are gone. The payment itself is right. Run the tool again to remove the shipment.
+
 ## The backup file
 
-It is in `uploads/cetech-delivery-engine/clean-start/`, with a name that cannot be guessed. One JSON object per line, compressed. Carts and visits are counted but not copied, because they are short-lived and can hold other plugins' private data.
+It is in `uploads/cetech-delivery-engine/clean-start/`. Many web servers hand out any file in the uploads folder, and nginx ignores `.htaccess`. The file is therefore **encrypted**, so whoever fetches it by its address gets nothing readable. Each file has its own key (libsodium `secretstream`), which is only in the receipt in the database. It is never shown or logged.
 
-It **holds personal data** from orders. The folder refuses visitors on Apache. On nginx only the unguessable name protects it, so download it and delete it soon.
+The **Download** button checks the same rights as the page and gives the file without encryption: one JSON object per line, compressed. The checksum on the page belongs to that download. Carts and visits are counted but not copied, because they are short-lived and can hold other plugins' private data.
+
+**It is deleted after 30 days**, by WordPress's daily clean-up (`wp_scheduled_delete`), also when the switch is off. Opening the page does it too, and an administrator can delete it earlier. The key goes with it, so a copy of the file in a server backup cannot be read either. If you remove the plugin, delete the file first: nothing deletes it afterwards.
+
+It **holds personal data** from orders. Keep a downloaded file somewhere safe.
 
 There is no restore button. The file is for looking things up, or for a developer to put single records back. To go back completely, restore the database backup from step 1.
 
 ## Limits
 
-- The transaction locks the plugin's tables while it runs. Checkouts wait or fail for that time. With 10,000 made-up orders and shipments (60,000 records) it took 6 seconds and 146 MB of memory on the throwaway shop. A larger or slower shop was not measured.
-- A visitor can save a new delivery choice right after the deletion. The result page then says so, and the tool can be run again.
+- With 10,000 made-up orders (60,000 records) it took 3 seconds and 175 MB of memory on the throwaway shop. A larger or slower shop was not measured.
+- It needs a minute without orders, so it does not suit a busy shop.
+- A customer whose page was open can save a new delivery choice right after the run. The result page then says so, and the tool can be run again.
+- It does not run on a database that writes its binary log as statements (`binlog_format=STATEMENT`). Nothing is removed then.
 - There is no command for `wp cetech-de`.
 - Not tried: staging, WoodMart, WP Rocket, Redis, a marketplace shop.

@@ -68,13 +68,16 @@ final class CleanStartPageTest extends TestCase {
 		parent::tearDown();
 	}
 
-	public function test_switched_off_it_leaves_no_menu_and_no_form_handler(): void {
+	public function test_switched_off_even_an_administrator_cannot_run_it(): void {
+		$GLOBALS['cetech_de_test_caps'] = [ 'manage_options' => true, 'manage_delivery_settings' => true ];
 		$module    = new CleanStartModule();
 		$container = new ServiceContainer();
 		$container->singleton( FeatureFlags::class, static fn (): FeatureFlags => new FeatureFlags() );
 		$module->register( $container );
 		$module->boot( $container );
-		self::assertSame( [], $GLOBALS['cetech_de_test_actions'] );
+		// Nothing listens to a posted form, whoever sends it and however good the request is. Only the
+		// daily deletion of old backup files goes on.
+		self::assertSame( [ 'wp_scheduled_delete' ], array_keys( $GLOBALS['cetech_de_test_actions'] ) );
 		self::assertNotContains( CleanStartModule::SWITCH, [ ...ClassicCheckoutRuntimeActivation::CHAIN, ...ClassicCheckoutRuntimeActivation::FEATURES ], 'Going live must not switch it on.' );
 	}
 

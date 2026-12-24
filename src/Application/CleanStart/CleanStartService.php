@@ -21,6 +21,9 @@ use CetechDeliveryEngine\Support\Logger;
  */
 final class CleanStartService {
 
+	/** No order may have been placed, paid or changed for this long: a checkout under way would save old choices afterwards. */
+	private const QUIET_SECONDS = 60;
+
 	/** @param CleanStartSite $site WordPress, WooCommerce and Action Scheduler, seen from here. */
 	public function __construct(
 		private CleanStartStore $store,
@@ -59,6 +62,12 @@ final class CleanStartService {
 		if ( $this->site->coverage_update_is_running() ) {
 			$blockers[] = 'update_running';
 		}
+		if ( $this->site->event_worker_is_running() ) {
+			$blockers[] = 'events_running';
+		}
+		if ( $this->store->orders_changed_since( time() - self::QUIET_SECONDS ) > 0 ) {
+			$blockers[] = 'recent_order';
+		}
 		if ( ! $this->backup->ready() ) {
 			$blockers[] = 'backup_folder';
 		}
@@ -93,13 +102,15 @@ final class CleanStartService {
 
 	/** @return array<string, mixed> */
 	private function run_locked( int $accepted_open_orders, int $user_id ): array {
-		$plan = $this->preflight();
+		$quiet_since = time() - self::QUIET_SECONDS;
+		$plan        = $this->preflight();
 		if ( [] !== $plan['blockers'] ) {
 			throw new CleanStartRefused( $plan['blockers'] );
 		}
 		if ( $plan['open_orders'] > $accepted_open_orders ) {
 			throw new CleanStartRefused( [ 'open_orders' ] );
 		}
+		$this->delete_expired_backups();
 		$this->backup->delete_others( array_filter( array_map( static fn ( array $known ): string => (string) ( $known['backup']['file'] ?? '' ), $this->store->receipts() ) ) );
 
 		$receipt = [
@@ -115,13 +126,15 @@ final class CleanStartService {
 		$touched = [];
 		$file    = '';
 		try {
-			$receipt = AbstractWpdbRepository::run_shared_unit( function () use ( $receipt, &$touched, &$file ): array {
+			$this->store->see_and_spare_others();
+			$receipt = AbstractWpdbRepository::run_shared_unit( function () use ( $receipt, $quiet_since, &$touched, &$file ): array {
 				$this->store->bind_connection();
 				$kept    = $this->kept();
 				$backup  = $this->backup->write( array_diff_key( $receipt, [ 'packs' => 1 ] ), $this->store->rows_to_back_up() );
 				$file    = $backup['file'];
 				$touched = $this->store->touched();
 				$removed = $this->store->remove_all();
+				$this->assert_no_order_changed( $quiet_since );
 				if ( array_intersect_key( $removed, $backup['rows'] ) !== $backup['rows'] ) {
 					throw new CleanStartRefused( [ 'data_changed' ] );
 				}
@@ -129,6 +142,7 @@ final class CleanStartService {
 				if ( $this->kept() !== $kept ) {
 					throw new CleanStartRefused( [ 'kept_data_changed' ] );
 				}
+				$this->assert_no_order_changed( $quiet_since );
 				// Sessions and carts are left out: a customer may be shopping right now. finish() reports them.
 				if ( [] !== array_intersect_key( $this->store->leftovers(), $backup['rows'] ) ) {
 					throw new CleanStartRefused( [ 'not_empty' ] );
@@ -152,6 +166,35 @@ final class CleanStartService {
 		}
 
 		return $this->finish( $receipt, $touched );
+	}
+
+	/** Delete a backup file and the key that opens it, so that no copy of the file elsewhere can be read either. */
+	public function delete_backup( string $name ): bool {
+		if ( ! $this->backup->delete( $name ) ) {
+			return false;
+		}
+		foreach ( $this->store->receipts() as $receipt ) {
+			if ( $name === ( $receipt['backup']['file'] ?? '' ) ) {
+				unset( $receipt['backup']['key'] );
+				$this->store->save_receipt( $receipt );
+				$this->site->forget( [ 'options' => [ CleanStartPolicy::RECEIPTS_OPTION ] ] );
+			}
+		}
+
+		return true;
+	}
+
+	/** Runs once a day, also while the tool is switched off, and whenever its page is opened. */
+	public function delete_expired_backups(): void {
+		foreach ( $this->backup->expired() as $name ) {
+			$this->delete_backup( $name );
+		}
+	}
+
+	private function assert_no_order_changed( int $since ): void {
+		if ( $this->store->orders_changed_since( $since ) > 0 ) {
+			throw new CleanStartRefused( [ 'order_arrived' ] );
+		}
 	}
 
 	/** After the commit: forget cached copies and queued work, then look once more. @param array<string, mixed> $receipt */

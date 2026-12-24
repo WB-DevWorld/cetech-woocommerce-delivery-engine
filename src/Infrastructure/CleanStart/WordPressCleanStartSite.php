@@ -9,6 +9,7 @@ use CetechDeliveryEngine\Application\CleanStart\CleanStartSite;
 use CetechDeliveryEngine\Application\Geography\Schema6CoverageUpgradeService;
 use CetechDeliveryEngine\Core\Versioning\SchemaVersion;
 use CetechDeliveryEngine\Domain\Configuration\CatalogReadinessSignal;
+use CetechDeliveryEngine\Infrastructure\Events\EventWorkerSchedule;
 use CetechDeliveryEngine\Infrastructure\WordPress\ActionSchedulerReadiness;
 
 final class WordPressCleanStartSite implements CleanStartSite {
@@ -23,6 +24,10 @@ final class WordPressCleanStartSite implements CleanStartSite {
 
 	public function bulk_worker_is_running(): bool {
 		return ActionSchedulerReadiness::in_progress_count( ActionSchedulerQueue::HOOK, ActionSchedulerQueue::GROUP ) > 0;
+	}
+
+	public function event_worker_is_running(): bool {
+		return ActionSchedulerReadiness::in_progress_count( EventWorkerSchedule::HOOK, EventWorkerSchedule::GROUP ) > 0;
 	}
 
 	public function coverage_update_is_running(): bool {

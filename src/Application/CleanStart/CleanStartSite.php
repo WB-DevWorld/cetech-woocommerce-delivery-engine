@@ -14,6 +14,9 @@ interface CleanStartSite {
 
 	public function bulk_worker_is_running(): bool;
 
+	/** Events are being collected or sent to connected systems at this moment. */
+	public function event_worker_is_running(): bool;
+
 	/** The one-time update that turns old Delivery Areas into places is at work. */
 	public function coverage_update_is_running(): bool;
 

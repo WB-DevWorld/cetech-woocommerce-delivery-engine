@@ -13,6 +13,7 @@ use CetechDeliveryEngine\Infrastructure\CleanStart\CleanStartStore;
 use CetechDeliveryEngine\Infrastructure\CleanStart\LocationFiles;
 use CetechDeliveryEngine\Infrastructure\Persistence as Tables;
 use CetechDeliveryEngine\Infrastructure\Persistence\TableNames;
+use CetechDeliveryEngine\Integrations\CleanStart\CleanStartCheckoutHold;
 use CetechDeliveryEngine\Support\Logger;
 use CetechDeliveryEngine\Tests\Support\RealMysqliWpdb;
 use PHPUnit\Framework\TestCase;
@@ -114,7 +115,7 @@ final class CleanStartRealDatabaseTest extends TestCase {
 		}
 		$receipt = $this->run_it();
 		$stored  = [];
-		foreach ( $this->backup->lines( $receipt['backup']['file'] ) as $line ) {
+		foreach ( $this->backup->lines( $receipt['backup']['file'], $receipt['backup']['key'] ) as $line ) {
 			if ( isset( $line['t'] ) ) {
 				$stored[ $line['t'] ][] = $line['row'];
 			}
@@ -123,7 +124,8 @@ final class CleanStartRealDatabaseTest extends TestCase {
 		self::assertSame( "\xff\xfe raw", $stored['orders_meta'][0]['meta_value'], 'Bytes that are not text come back exactly.' );
 		self::assertArrayNotHasKey( 'sessions', $stored );
 		self::assertArrayNotHasKey( 'saved_carts', $stored );
-		self::assertSame( hash_file( 'sha256', (string) $this->backup->path( $receipt['backup']['file'] ) ), $receipt['backup']['sha256'] );
+		$plain = implode( '', iterator_to_array( $this->backup->decrypted( $receipt['backup']['file'], $receipt['backup']['key'] ), false ) );
+		self::assertSame( [ hash( 'sha256', $plain ), strlen( $plain ) ], [ $receipt['backup']['sha256'], $receipt['backup']['bytes'] ] );
 	}
 
 	public function test_it_can_be_repeated_and_ids_are_never_used_again(): void {
@@ -146,6 +148,7 @@ final class CleanStartRealDatabaseTest extends TestCase {
 			'the empty scope cannot be written'  => [ 'scope', 'failed' ],
 			'the receipt cannot be written'      => [ 'receipt', 'failed' ],
 			'a location changes on the way'      => [ 'location', 'kept_data_changed' ],
+			'an order is paid on the way'        => [ 'order', 'order_arrived' ],
 			'a row appears after the copy'       => [ 'late_row', 'data_changed' ],
 			'the connection drops and comes back' => [ 'reconnect', 'data_changed' ],
 			'the commit is refused'              => [ 'commit', 'failed' ],
@@ -187,6 +190,7 @@ final class CleanStartRealDatabaseTest extends TestCase {
 		return [
 			'locations still installing' => [ "UPDATE `{$engine}geography_packs` SET status = 'importing'", 'locations_importing' ],
 			'bulk job at work'           => [ "UPDATE `{$engine}bulk_jobs` SET status = 'running'", 'bulk_running' ],
+			'an order placed just now'  => [ 'UPDATE `' . self::PREFIX . 'wc_orders` SET date_updated_gmt = UTC_TIMESTAMP() WHERE id = 13', 'recent_order' ],
 			'a table is missing'         => [ "DROP TABLE `{$engine}bulk_recipes`", 'database_not_current' ],
 			'a table without rollback'   => [ 'ALTER TABLE `' . self::PREFIX . 'postmeta` ENGINE = MyISAM', 'no_rollback' ],
 		];
@@ -199,7 +203,7 @@ final class CleanStartRealDatabaseTest extends TestCase {
 	}
 
 	public function test_it_does_not_start_when_wordpress_says_no_or_the_answers_are_wrong(): void {
-		foreach ( [ 'is_network' => 'network', 'bulk_worker_is_running' => 'bulk_running', 'coverage_update_is_running' => 'update_running', 'database_is_old' => 'database_not_current' ] as $answer => $reason ) {
+		foreach ( [ 'is_network' => 'network', 'bulk_worker_is_running' => 'bulk_running', 'coverage_update_is_running' => 'update_running', 'event_worker_is_running' => 'events_running', 'database_is_old' => 'database_not_current' ] as $answer => $reason ) {
 			$this->site = [ $answer => true ];
 			$this->assert_refused( [ $reason ] );
 		}
@@ -217,6 +221,88 @@ final class CleanStartRealDatabaseTest extends TestCase {
 		$this->assert_refused( [ 'already_running' ] );
 		$other->get_var( "SELECT RELEASE_LOCK('{$name}')" );
 		self::assertSame( 'done', $this->run_it()['result'] );
+	}
+
+	public function test_a_checkout_that_is_only_being_filled_in_does_not_stop_it(): void {
+		$this->wpdb->query( 'UPDATE `' . self::PREFIX . "wc_orders` SET date_updated_gmt = UTC_TIMESTAMP(), status = 'wc-checkout-draft' WHERE id = 13" );
+		self::assertSame( 'done', $this->run_it()['result'] );
+	}
+
+	/** While our rows are being deleted, another customer's connection saves an order, a cart and a delivery detail. */
+	public function test_others_are_not_kept_waiting_and_what_they_save_is_noticed(): void {
+		$other = RealMysqliWpdb::try_connect();
+		self::assertNotNull( $other );
+		$other->query( 'SET SESSION innodb_lock_wait_timeout = 1' );
+		$engine = self::PREFIX . 'delivery_engine_';
+		$this->wpdb->query( 'INSERT INTO `' . self::PREFIX . "options` (option_name, option_value) VALUES ('_transient_cetech_de_geo_rl_example', '1')" );
+		foreach ( [
+			[ 'UPDATE `' . self::PREFIX . 'wc_orders` SET total_amount = 6 WHERE id = 13', null ],
+			[ 'UPDATE `' . self::PREFIX . "woocommerce_sessions` SET session_expiry = session_expiry + 1 WHERE session_value LIKE '%keep%'", null ],
+			[ 'DELETE FROM `' . self::PREFIX . "options` WHERE option_name = '_transient_cetech_de_geo_rl_example'", null ],
+			[ "INSERT INTO `{$engine}suppliers` (internal_code, internal_name) VALUES ('other', 'other')", 'not_empty' ],
+		] as [ $sql, $reason ] ) {
+			$service = $this->service();
+			$saved   = null;
+			$GLOBALS['wpdb'] = new class( $this->wpdb, static function () use ( $other, $sql, &$saved ): void { $saved = $other->query( $sql ); } ) {
+				public string $prefix;
+				public string $options;
+				public string $posts;
+				public string $postmeta;
+				public string $last_error = '';
+				public function __construct( private RealMysqliWpdb $inner, private \Closure $meanwhile ) {
+					[ $this->prefix, $this->options, $this->posts, $this->postmeta ] = [ $inner->prefix, $inner->prefix . 'options', $inner->prefix . 'posts', $inner->prefix . 'postmeta' ];
+				}
+				public function __call( string $name, array $arguments ): mixed {
+					if ( 'query' === $name && str_starts_with( (string) $arguments[0], 'INSERT INTO `' . $this->prefix . 'delivery_engine_configuration_scopes`' ) ) {
+						( $this->meanwhile )();
+					}
+					$out              = $this->inner->$name( ...$arguments );
+					$this->last_error = $this->inner->last_error;
+
+					return $out;
+				}
+			};
+			try {
+				$result = [ $service->run( CleanStartPolicy::MODE, CleanStartPolicy::CONFIRMATION, 2, 7 )['result'] ];
+			} catch ( CleanStartRefused $refused ) {
+				$result = $refused->reasons;
+			}
+			$GLOBALS['wpdb'] = $this->wpdb;
+			self::assertSame( 1, $saved, $sql . ' ' . $other->last_error );
+			self::assertSame( [ $reason ?? 'done' ], $result, $sql );
+		}
+		self::assertSame( 1, $this->rows_in( TableNames::for( 'suppliers' ) ), 'What the other connection saved is still there.' );
+	}
+
+	public function test_deleting_a_backup_also_forgets_its_key(): void {
+		$first = $this->run_it();
+		$this->run_it( 0 );
+		self::assertTrue( $this->service()->delete_backup( $first['backup']['file'] ) );
+		$receipts = $this->store->receipts();
+		self::assertSame( $first['run_id'], $receipts[0]['run_id'], 'The order of the receipts stays.' );
+		self::assertArrayNotHasKey( 'key', $receipts[0]['backup'] );
+		self::assertArrayHasKey( 'key', $receipts[1]['backup'] );
+		self::assertFalse( $this->service()->delete_backup( $first['backup']['file'] ) );
+	}
+
+	public function test_checkout_is_closed_only_while_it_runs(): void {
+		$other = RealMysqliWpdb::try_connect();
+		self::assertNotNull( $other );
+		require_once dirname( __DIR__, 2 ) . '/Support/Rest/wordpress-rest-stubs.php';
+		$name = ( new \ReflectionMethod( CleanStartStore::class, 'lock_name' ) )->invoke( $this->store );
+		$hold = new CleanStartCheckoutHold( $this->store );
+		foreach ( [ true, false ] as $running ) {
+			$other->get_var( $running ? "SELECT GET_LOCK('{$name}', 0)" : "SELECT RELEASE_LOCK('{$name}')" );
+			$errors = new \WP_Error();
+			$hold->classic( [], $errors );
+			self::assertSame( $running, 'cetech_de_clean_start' === $errors->get_error_code() );
+			try {
+				$hold->store_api();
+				self::assertFalse( $running );
+			} catch ( \Exception $refused ) {
+				self::assertTrue( $running, $refused->getMessage() );
+			}
+		}
 	}
 
 	private function run_it( int $accepted = 2 ): array {
@@ -239,6 +325,7 @@ final class CleanStartRealDatabaseTest extends TestCase {
 		$site = $this->createStub( CleanStartSite::class );
 		$site->method( 'is_network' )->willReturn( $this->site['is_network'] ?? false );
 		$site->method( 'bulk_worker_is_running' )->willReturn( $this->site['bulk_worker_is_running'] ?? false );
+		$site->method( 'event_worker_is_running' )->willReturn( $this->site['event_worker_is_running'] ?? false );
 		$site->method( 'coverage_update_is_running' )->willReturn( $this->site['coverage_update_is_running'] ?? false );
 		$site->method( 'database_is_current' )->willReturn( ! ( $this->site['database_is_old'] ?? false ) );
 		$site->method( 'identity' )->willReturn( [ 'url' => 'https://shop.example.test', 'environment' => 'local', 'plugin' => 'test', 'database' => '14' ] );
@@ -290,6 +377,7 @@ final class CleanStartRealDatabaseTest extends TestCase {
 			'scope'    => "BEFORE INSERT ON `{$engine}configuration_scopes` FOR EACH ROW {$signal}",
 			'receipt'  => 'BEFORE INSERT ON `' . self::PREFIX . "options` FOR EACH ROW IF NEW.option_name = '" . CleanStartPolicy::RECEIPTS_OPTION . "' THEN {$signal}; END IF",
 			'location' => "AFTER DELETE ON `{$engine}delivery_offers` FOR EACH ROW UPDATE `{$engine}geography_locations` SET canonical_name = 'Changed'",
+			'order'    => "AFTER DELETE ON `{$engine}delivery_offers` FOR EACH ROW UPDATE `" . self::PREFIX . 'wc_orders` SET date_updated_gmt = UTC_TIMESTAMP() WHERE id = 13',
 			'late_row' => "AFTER DELETE ON `{$engine}delivery_offers` FOR EACH ROW INSERT INTO `{$engine}suppliers` (internal_code, internal_name) VALUES ('late', 'late')",
 		};
 		self::assertNotFalse( $this->wpdb->query( 'CREATE TRIGGER `' . self::PREFIX . 'break` ' . $sql ), $this->wpdb->last_error );
@@ -355,7 +443,7 @@ final class CleanStartRealDatabaseTest extends TestCase {
 			"CREATE TABLE {$p}posts (ID bigint unsigned NOT NULL PRIMARY KEY, post_type varchar(20) NOT NULL, post_status varchar(20) NOT NULL)",
 			"CREATE TABLE {$p}postmeta (meta_id bigint unsigned NOT NULL AUTO_INCREMENT PRIMARY KEY, post_id bigint unsigned NOT NULL, meta_key varchar(255), meta_value longtext)",
 			"CREATE TABLE {$p}usermeta (umeta_id bigint unsigned NOT NULL AUTO_INCREMENT PRIMARY KEY, user_id bigint unsigned NOT NULL, meta_key varchar(255), meta_value longtext)",
-			"CREATE TABLE {$p}wc_orders (id bigint unsigned NOT NULL PRIMARY KEY, type varchar(20), status varchar(20), total_amount decimal(26,8))",
+			"CREATE TABLE {$p}wc_orders (id bigint unsigned NOT NULL PRIMARY KEY, type varchar(20), status varchar(20), total_amount decimal(26,8), date_updated_gmt datetime NULL)",
 			"CREATE TABLE {$p}wc_orders_meta (id bigint unsigned NOT NULL AUTO_INCREMENT PRIMARY KEY, order_id bigint unsigned, meta_key varchar(255), meta_value longblob)",
 			"CREATE TABLE {$p}woocommerce_order_itemmeta (meta_id bigint unsigned NOT NULL AUTO_INCREMENT PRIMARY KEY, order_item_id bigint unsigned NOT NULL, meta_key varchar(255), meta_value longtext)",
 			"CREATE TABLE {$p}woocommerce_sessions (session_id bigint unsigned NOT NULL AUTO_INCREMENT PRIMARY KEY, session_key char(32) NOT NULL UNIQUE, session_value longtext NOT NULL, session_expiry bigint unsigned NOT NULL)",

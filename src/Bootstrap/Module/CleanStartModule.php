@@ -11,6 +11,7 @@ use CetechDeliveryEngine\Infrastructure\CleanStart\CleanStartBackup;
 use CetechDeliveryEngine\Infrastructure\CleanStart\CleanStartStore;
 use CetechDeliveryEngine\Infrastructure\CleanStart\LocationFiles;
 use CetechDeliveryEngine\Infrastructure\CleanStart\WordPressCleanStartSite;
+use CetechDeliveryEngine\Integrations\CleanStart\CleanStartCheckoutHold;
 use CetechDeliveryEngine\Presentation\Admin\AdminActionHandler;
 use CetechDeliveryEngine\Presentation\Admin\CleanStart\CleanStartPage;
 use CetechDeliveryEngine\Support\Logger;
@@ -19,6 +20,7 @@ use CetechDeliveryEngine\Support\Logger;
  * Clean start that keeps installed locations (issue #50); see docs/operations/CLEAN_START.md.
  *
  * With `enable_clean_start` off (the default) there is no page and no form handler, so nothing can be removed.
+ * Only the deletion of old backup files goes on, once a day with WordPress's own daily clean-up.
  */
 final class CleanStartModule implements PluginModule {
 
@@ -41,8 +43,13 @@ final class CleanStartModule implements PluginModule {
 	}
 
 	public function boot( ServiceContainer $container ): void {
+		add_action( 'wp_scheduled_delete', static fn () => $container->get( CleanStartService::class )->delete_expired_backups(), 10, 0 );
 		$flags = $container->has( FeatureFlags::class ) ? $container->get( FeatureFlags::class ) : null;
-		if ( null !== $flags && $flags->is_enabled( self::SWITCH ) && is_admin() ) {
+		if ( null === $flags || ! $flags->is_enabled( self::SWITCH ) ) {
+			return;
+		}
+		( new CleanStartCheckoutHold( new CleanStartStore() ) )->register();
+		if ( is_admin() ) {
 			$container->get( CleanStartPage::class )->register();
 		}
 	}

@@ -247,7 +247,7 @@ final class DataLifecycleManifest {
 				sources: [ 'src/Application/Geography/GeographyPackService.php' ], proofs: [ 'C06-01', 'C06-22', 'C06-24' ] );
 		}
 		$entries[] = self::entry( 'file.clean_start_backup', 'data_lifecycle', 'observe_file_only', 'clean_start_backup_ndjson', 'observe_source_file_v1', 'opaque_file_reference',
-			protections: [ 'no_file_enumeration_or_deletion', 'removed_only_by_an_administrator' ],
+			protections: [ 'no_file_enumeration_or_deletion', 'removed_by_an_administrator_or_after_30_days' ],
 			sources: [ 'src/Infrastructure/CleanStart/CleanStartBackup.php' ], proofs: [ 'C06-01', 'C06-22', 'C06-24' ] );
 		foreach ( [
 			'bulk_tick' => [ 'cetech_de_bulk_job_tick', 'cetech-delivery-engine-bulk' ],

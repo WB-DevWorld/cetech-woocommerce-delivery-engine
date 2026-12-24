@@ -32,9 +32,57 @@ final class CleanStartBackupTest extends TestCase {
 		$made   = $backup->write( [ 'run_id' => 'r1' ], [ 'shipments' => $rows, 'suppliers' => [] ] );
 
 		self::assertSame( [ 'shipments' => 2, 'suppliers' => 0 ], $made['rows'] );
-		self::assertSame( $rows, array_column( array_filter( iterator_to_array( $backup->lines( $made['file'] ) ), static fn ( array $line ): bool => 'shipments' === ( $line['t'] ?? '' ) ), 'row' ) );
+		self::assertSame( $rows, array_column( array_filter( iterator_to_array( $backup->lines( $made['file'], $made['key'] ) ), static fn ( array $line ): bool => 'shipments' === ( $line['t'] ?? '' ) ), 'row' ) );
 		self::assertStringContainsString( 'denied', (string) file_get_contents( $this->folder . '/.htaccess' ) );
 		self::assertFileExists( $this->folder . '/index.html' );
+	}
+
+	public function test_the_file_on_disk_says_nothing_and_only_its_own_key_opens_it(): void {
+		$backup = new CleanStartBackup( $this->folder );
+		$rows   = [];
+		for ( $i = 0; $i < 3000; $i++ ) {
+			$rows[] = [ 'id' => $i, 'address' => 'Example Road ' . bin2hex( random_bytes( 60 ) ) ];
+		}
+		$made = $backup->write( [ 'run_id' => 'r1' ], [ 'shipments' => $rows ] );
+		$path = (string) $backup->path( $made['file'] );
+		$raw  = (string) file_get_contents( $path );
+		self::assertGreaterThan( 3 * 65536, strlen( $raw ), 'It must take several pieces, or this proves too little.' );
+		self::assertFalse( @gzdecode( $raw ) );
+		self::assertStringNotContainsString( base64_decode( $made['key'], true ), $raw );
+		$plain = implode( '', iterator_to_array( $backup->decrypted( $made['file'], $made['key'] ), false ) );
+		self::assertSame( [ $made['bytes'], $made['sha256'] ], [ strlen( $plain ), hash( 'sha256', $plain ) ] );
+		self::assertStringContainsString( 'Example Road', (string) gzdecode( $plain ) );
+
+		$changed        = $raw;
+		$changed[70000] = $changed[70000] ^ "\x01";
+		foreach ( [
+			'another key'   => [ $raw, base64_encode( random_bytes( 32 ) ) ],
+			'no key'        => [ $raw, '' ],
+			'a changed byte' => [ $changed, $made['key'] ],
+			'cut off'       => [ substr( $raw, 0, 24 + 65536 + 17 ), $made['key'] ],
+			'empty'         => [ '', $made['key'] ],
+		] as $case => [ $content, $key ] ) {
+			file_put_contents( $path, $content );
+			try {
+				iterator_to_array( $backup->decrypted( $made['file'], $key ), false );
+				self::fail( $case . ' was accepted.' );
+			} catch ( \RuntimeException $refused ) {
+				self::assertStringStartsWith( 'The backup file', $refused->getMessage(), $case );
+			}
+		}
+	}
+
+	public function test_a_file_is_past_its_time_after_thirty_days(): void {
+		$backup = new CleanStartBackup( $this->folder );
+		self::assertSame( [], $backup->expired(), 'No folder yet.' );
+		$new = $backup->write( [], [] )['file'];
+		$old = 'clean-start-' . gmdate( 'Ymd\THis\Z', time() - 30 * 86400 ) . '-' . str_repeat( 'a', 32 ) . '.ndjson.gz.enc';
+		$not = 'clean-start-' . gmdate( 'Ymd\THis\Z', time() - 30 * 86400 + 60 ) . '-' . str_repeat( 'b', 32 ) . '.ndjson.gz.enc';
+		foreach ( [ $old, $not, 'other-20200101T000000Z.txt' ] as $name ) {
+			file_put_contents( $this->folder . '/' . $name, 'x' );
+		}
+		self::assertSame( [ $old ], $backup->expired() );
+		self::assertGreaterThan( time() + 29 * 86400, CleanStartBackup::deleted_after( $new ) );
 	}
 
 	public function test_nothing_is_left_when_the_data_cannot_be_read_to_the_end(): void {

@@ -33,8 +33,9 @@ final class CleanStartStore {
 
 	/**
 	 * What will be removed, as (table, condition) pairs. Tables of WooCommerce that this shop does not have are left out.
+	 * `key` is there when the table is shared with others: the rows are then looked up first and taken one by one.
 	 *
-	 * @return array<string, array{table: string, where: string, backup: bool}>
+	 * @return array<string, array{table: string, where: string, backup: bool, key?: string}>
 	 */
 	public function datasets(): array {
 		global $wpdb;
@@ -43,21 +44,22 @@ final class CleanStartStore {
 		foreach ( CleanStartPolicy::CLEARED_TABLES as $suffix ) {
 			$sets[ $suffix ] = [ 'table' => TableNames::for( $suffix ), 'where' => '1 = 1', 'backup' => true ];
 		}
-		$sets['options'] = [ 'table' => $wpdb->options, 'where' => $this->in( 'option_name', CleanStartPolicy::CLEARED_OPTIONS ), 'backup' => true ];
-		foreach ( [ 'orders_meta' => 'wc_orders_meta', 'postmeta' => 'postmeta', 'order_itemmeta' => 'woocommerce_order_itemmeta' ] as $id => $table ) {
-			$sets[ $id ] = [ 'table' => $wpdb->prefix . $table, 'where' => $this->in( 'meta_key', CleanStartPolicy::CLEARED_ORDER_META ), 'backup' => true ];
+		$sets['options'] = [ 'table' => $wpdb->options, 'key' => 'option_id', 'where' => $this->in( 'option_name', CleanStartPolicy::CLEARED_OPTIONS ), 'backup' => true ];
+		foreach ( [ 'orders_meta' => [ 'wc_orders_meta', 'id' ], 'postmeta' => [ 'postmeta', 'meta_id' ], 'order_itemmeta' => [ 'woocommerce_order_itemmeta', 'meta_id' ] ] as $id => [ $table, $key ] ) {
+			$sets[ $id ] = [ 'table' => $wpdb->prefix . $table, 'key' => $key, 'where' => $this->in( 'meta_key', CleanStartPolicy::CLEARED_ORDER_META ), 'backup' => true ];
 		}
-		$sets['usermeta'] = [ 'table' => $this->usermeta(), 'where' => $this->in( 'meta_key', CleanStartPolicy::CLEARED_USER_META ), 'backup' => true ];
+		$sets['usermeta'] = [ 'table' => $this->usermeta(), 'key' => 'umeta_id', 'where' => $this->in( 'meta_key', CleanStartPolicy::CLEARED_USER_META ), 'backup' => true ];
 
 		// Short-lived data: not worth a copy, and a cart may hold other plugins' private data.
 		$sets['temporary'] = [
 			'table'  => $wpdb->options,
+			'key'    => 'option_id',
 			'where'  => $this->starts_with( 'option_name', [ 'cetech_de_api_req_', '_transient_cetech_de_admin_draft_', '_transient_timeout_cetech_de_admin_draft_', '_transient_cetech_de_scoped_draft_', '_transient_timeout_cetech_de_scoped_draft_' ] )
 				. ' OR ' . $this->in( 'option_name', [ 'cetech_de_attention_catalog_snapshot', 'cetech_de_attention_catalog_refresh' ] ),
 			'backup' => false,
 		];
-		$sets['saved_carts'] = [ 'table' => $this->usermeta(), 'where' => $wpdb->prepare( 'meta_key = %s', '_woocommerce_persistent_cart_1' ) . ' AND ' . $this->holds_our_keys( 'meta_value' ), 'backup' => false ];
-		$sets['sessions']    = [ 'table' => $wpdb->prefix . 'woocommerce_sessions', 'where' => $this->holds_our_keys( 'session_value' ), 'backup' => false ];
+		$sets['saved_carts'] = [ 'table' => $this->usermeta(), 'key' => 'umeta_id', 'where' => $wpdb->prepare( 'meta_key = %s', '_woocommerce_persistent_cart_1' ) . ' AND ' . $this->holds_our_keys( 'meta_value' ), 'backup' => false ];
+		$sets['sessions']    = [ 'table' => $wpdb->prefix . 'woocommerce_sessions', 'key' => 'session_id', 'where' => $this->holds_our_keys( 'session_value' ), 'backup' => false ];
 
 		$existing = $this->engines();
 
@@ -107,12 +109,25 @@ final class CleanStartStore {
 			$ids[] = "SELECT m.order_id FROM `{$wpdb->prefix}wc_orders_meta` m WHERE {$keys}";
 		}
 		$union  = implode( ' UNION ', $ids );
-		$hpos   = 'yes' === $this->var( $wpdb->prepare( "SELECT option_value FROM `{$wpdb->options}` WHERE option_name = %s", 'woocommerce_custom_orders_table_enabled' ) ) && isset( $existing[ $wpdb->prefix . 'wc_orders' ] );
-		$orders = $hpos
+		$orders = $this->uses_order_tables()
 			? "`{$wpdb->prefix}wc_orders` o WHERE o.type = 'shop_order' AND NOT (" . $this->in( 'o.status', self::FINISHED_ORDERS ) . ') AND o.id'
 			: "`{$wpdb->posts}` o WHERE o.post_type = 'shop_order' AND NOT (" . $this->in( 'o.post_status', self::FINISHED_ORDERS ) . ') AND o.ID';
 
 		return (int) $this->var( "SELECT COUNT(*) FROM {$orders} IN ({$union})" );
+	}
+
+	/** Orders placed, paid or changed in any way since then. Half-filled checkouts do not count. */
+	public function orders_changed_since( int $timestamp ): int {
+		global $wpdb;
+
+		$since  = $wpdb->prepare( '%s', gmdate( 'Y-m-d H:i:s', $timestamp ) );
+		$drafts = [ 'wc-checkout-draft', 'auto-draft' ];
+
+		return (int) $this->var(
+			$this->uses_order_tables()
+				? "SELECT COUNT(*) FROM `{$wpdb->prefix}wc_orders` WHERE date_updated_gmt >= {$since} AND NOT (" . $this->in( 'status', $drafts ) . ')'
+				: "SELECT COUNT(*) FROM `{$wpdb->posts}` WHERE post_type = 'shop_order' AND post_modified_gmt >= {$since} AND NOT (" . $this->in( 'post_status', $drafts ) . ')'
+		);
 	}
 
 	public function unfinished_packs(): int {
@@ -153,6 +168,16 @@ final class CleanStartStore {
 		$options = $this->rows( "SELECT option_name, option_value FROM `{$wpdb->options}` WHERE " . $this->in( 'option_name', $kept ) . ' ORDER BY option_name' );
 
 		return $out + [ 'options' => [ 'rows' => count( $options ), 'sum' => hash( 'sha256', serialize( $options ) ) ] ];
+	}
+
+	/**
+	 * Call it right before the transaction starts; it counts for that transaction only.
+	 *
+	 * Only our own rows are locked then, so carts, orders and payments of other people go on being saved.
+	 * And new rows of others become visible, so a change made meanwhile is noticed and everything is put back.
+	 */
+	public function see_and_spare_others(): void {
+		$this->write( 'SET TRANSACTION ISOLATION LEVEL READ COMMITTED' );
 	}
 
 	/** Remember the connection that owns the transaction. Call it right after the transaction has started. */
@@ -210,7 +235,10 @@ final class CleanStartStore {
 	public function remove_all(): array {
 		$removed = [];
 		foreach ( $this->datasets() as $id => $set ) {
-			$removed[ $id ] = $this->write( "DELETE FROM `{$set['table']}` WHERE ({$set['where']}) AND CONNECTION_ID() = {$this->connection}" );
+			$removed[ $id ] = 0;
+			foreach ( $this->parts( $set ) as $part ) {
+				$removed[ $id ] += $this->write( "DELETE FROM `{$set['table']}` WHERE {$part} AND CONNECTION_ID() = {$this->connection}" );
+			}
 		}
 
 		return $removed;
@@ -255,9 +283,10 @@ final class CleanStartStore {
 	public function save_receipt( array $receipt ): void {
 		global $wpdb;
 
-		$all   = array_filter( $this->receipts( true ), static fn ( array $known ): bool => $known['run_id'] !== $receipt['run_id'] );
-		$all[] = $receipt;
-		$json  = json_encode( array_values( $all ), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES );
+		$all  = $this->receipts( true );
+		$at   = array_search( $receipt['run_id'], array_column( $all, 'run_id' ), true );
+		$all[ false === $at ? count( $all ) : $at ] = $receipt;
+		$json = json_encode( $all, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES );
 		$this->write( $wpdb->prepare( "INSERT INTO `{$wpdb->options}` (option_name, option_value, autoload) VALUES (%s, %s, 'off') ON DUPLICATE KEY UPDATE option_value = VALUES(option_value)", CleanStartPolicy::RECEIPTS_OPTION, $json ) );
 	}
 
@@ -270,6 +299,11 @@ final class CleanStartStore {
 		$this->var( "SELECT RELEASE_LOCK('{$this->lock_name()}')" );
 	}
 
+	/** A clean start is at work, in whatever request. */
+	public function is_locked(): bool {
+		return null !== $this->var( "SELECT IS_USED_LOCK('{$this->lock_name()}')" );
+	}
+
 	private function lock_name(): string {
 		global $wpdb;
 
@@ -277,7 +311,7 @@ final class CleanStartStore {
 	}
 
 	/**
-	 * @param array{table: string, where: string} $set
+	 * @param array{table: string, where: string, key?: string} $set
 	 * @return \Generator<int, array<string, mixed>>
 	 */
 	private function locked_rows( array $set ): \Generator {
@@ -286,13 +320,40 @@ final class CleanStartStore {
 			throw new \RuntimeException( 'A table without a primary key cannot be copied safely.' );
 		}
 		$order = '`' . implode( '`, `', $key ) . '`';
-		for ( $offset = 0; ; $offset += self::PAGE ) {
-			$rows = $this->rows( "SELECT * FROM `{$set['table']}` WHERE {$set['where']} ORDER BY {$order} LIMIT " . self::PAGE . " OFFSET {$offset} FOR UPDATE" );
-			yield from $rows;
-			if ( count( $rows ) < self::PAGE ) {
-				return;
+		foreach ( $this->parts( $set ) as $part ) {
+			for ( $offset = 0; ; $offset += self::PAGE ) {
+				$rows = $this->rows( "SELECT * FROM `{$set['table']}` WHERE {$part} ORDER BY {$order} LIMIT " . self::PAGE . " OFFSET {$offset} FOR UPDATE" );
+				yield from $rows;
+				if ( count( $rows ) < self::PAGE ) {
+					break;
+				}
 			}
 		}
+	}
+
+	/**
+	 * Conditions that together name every row of a dataset.
+	 *
+	 * In a shared table each row is named by its number. Searching by text while locking also locks the
+	 * neighbours of what is found, and a shopper whose row is such a neighbour would have to wait.
+	 *
+	 * @param array{table: string, where: string, key?: string} $set
+	 * @return list<string>
+	 */
+	private function parts( array $set ): array {
+		if ( ! isset( $set['key'] ) ) {
+			return [ '(' . $set['where'] . ')' ];
+		}
+		$ids = array_map( intval( ... ), array_column( $this->rows( "SELECT `{$set['key']}` AS id FROM `{$set['table']}` WHERE {$set['where']} ORDER BY `{$set['key']}`" ), 'id' ) );
+
+		return array_map( static fn ( array $some ): string => "`{$set['key']}` IN (" . implode( ', ', $some ) . ") AND ({$set['where']})", array_chunk( $ids, self::PAGE ) );
+	}
+
+	private function uses_order_tables(): bool {
+		global $wpdb;
+
+		return isset( $this->engines()[ $wpdb->prefix . 'wc_orders' ] )
+			&& 'yes' === $this->var( $wpdb->prepare( "SELECT option_value FROM `{$wpdb->options}` WHERE option_name = %s", 'woocommerce_custom_orders_table_enabled' ) );
 	}
 
 	/** @return array<string, string> */
