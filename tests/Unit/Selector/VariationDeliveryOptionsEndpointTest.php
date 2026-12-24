@@ -156,6 +156,18 @@ final class VariationDeliveryOptionsEndpointTest extends TestCase {
 		self::assertEmpty( $payload['options'] );
 	}
 
+	public function test_only_a_variation_that_is_not_shipped_says_that_it_needs_no_delivery(): void {
+		$endpoint = $this->endpoint( new FixedVariationRelationshipInspector( [ self::VARIATION_ID => self::PARENT_ID ] ) );
+		$payload  = function ( bool $virtual ) use ( $endpoint ): array {
+			$GLOBALS['cetech_de_test_wc_products'][ self::VARIATION_ID ] = new \WC_Product( [ 'id' => self::VARIATION_ID, 'type' => 'variation', 'virtual' => $virtual ] );
+			return $endpoint->build_payload( self::PARENT_ID, self::VARIATION_ID );
+		};
+
+		self::assertFalse( $payload( true )['needs_delivery'] );
+		self::assertSame( 'This option needs no delivery.', $payload( true )['message'] );
+		self::assertArrayNotHasKey( 'needs_delivery', $payload( false ) );
+	}
+
 	// -------------------------------------------------------------------------
 	// No options → unavailable
 	// -------------------------------------------------------------------------
