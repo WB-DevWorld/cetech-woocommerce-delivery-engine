@@ -1,6 +1,6 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 11:37 Ghana time (UTC)
+**Last updated:** 24 Dec 2026, 11:53 Ghana time (UTC)
 **Last checked other teams:** 24 Dec 2026, 11:37
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; its server code is `ca288fa`, with Medusa 2.24.3, since 24 Dec 03:37; since 10:05 its release endpoint shows `7a90af6`, which adds documents only). **Production Medusa runs `ca288fa` on all three servers since 24 Dec 09:49**, on the owner's yes, with the crash test repeated on it (Medusa team). It still has a Paystack test key and no published products. Its seed ran on 23 Dec 23:51, before PR 50, so the CETECH store address there is still "To be confirmed". On staging the Medusa team, who hold the key, report the delivery check passing, pickup included, and the shopper's half of MoMo passing. Not yet tested on staging: the staff half (Confirm, Reject, refund), which needs a sign-in to staging Admin, and free delivery from GHS 10,000.
 
@@ -129,14 +129,14 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 - PRs 274, 275, 276 (safer bulk command-line tools), 277 (mobile layouts and pickup day), 278 (customers confirm a changed delivery price), 280 (four storefront faults), 281, 282 and 283 (lessons documents): merged into the batch. PR 279 is merged too. dev.7 is **built**, with all checks passed, from `d83a5aa0`. It passed on WordPress 7.2 with WooCommerce 11.4.1, with all eight faults fixed (batch thread report). It is not installed on staging: the owner has been asked. PR 284: a draft waiting for an owner decision.
 - dev.7 was **installed on WooCommerce staging** at 02:21, after a checked backup, on the owner's approval. No errors have been logged since. Order, pickup and email tests have not been run: they need a staff login (reported by the plugin threads).
 - PRs 284 and 286: merged into the batch. PR 284 (its option chosen by the coordinator, not the owner) passed all its checks. It isn't in dev.7, so it goes in the next package. PR 289 (the record of the dev.7 staging install): merged.
-- PR 287 brought the batch into master: **merged 11:30** (`d9286874`) on the owner's decision, after a second account's approval and eight green checks. The January plugin version, the delivery API, events and the Delivery HQ code are on master. Nothing was installed on staging or the live shop. The batch is open again: PR 291 (knowledge base) first, then 292 (tracking by REST).
+- PR 287 brought the batch into master: **merged 11:30** (`d9286874`) on the owner's decision, after a second account's approval and eight green checks. The January plugin version, the delivery API, events and the Delivery HQ code are on master. Nothing was installed on staging or the live shop. PR 291 (knowledge base) merged into the batch at 11:31, as GitHub shows. PR 292 (tracking by REST) is open into the batch: 10 checks passed, one still running.
 - PR 288: the first part of the central delivery service, for after the launch. It has its storage and web address, is switched off and runs nowhere. Merged into the batch, so it goes to master with 287.
 
 ## Project record (whole project, read 24 Dec 2026 10:19)
 
 ### Pending tasks
 - **Launch (Medusa):** the staff half of MoMo on staging (Confirm, Reject, refund) and free delivery from GHS 10,000; the practice order end to end, which also proves the delivery-charge account in ERPNext.
-- **Plugin:** PR 291 (knowledge base), then 292 (carrier, tracking number and link over REST), into the batch. Then the next package, with PR 284. Staff-login tests of dev.7 on WooCommerce staging (orders, pickup, emails).
+- **Plugin:** PR 292 (carrier, tracking number and link over REST) into the batch, one check still running. PR 291 merged. Then the next package, with PR 284. Staff-login tests of dev.7 on WooCommerce staging (orders, pickup, emails).
 - **After the launch:** the plugin side of the Bridge's asks on issue 96: tracking by REST (PR 292, open), then `occurred_at` (built and tested locally, its pull request follows 292), then `proof_method` and a customer-only delivery code (designed, not built). The owner's confirmation of who fills in the PIM's delivery facts (issue 120). Also the storefront's D2 and D3, and the Dependabot upgrades left until after the 26th.
 
 ### Decisions
@@ -163,6 +163,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 24 Dec 11:53: GitHub shows plugin PR 291 merged into the batch at 11:31, and PR 292 open with 10 checks passed and one running. Nothing new from the owner.
 - 24 Dec 11:37: **plugin PR 287 merged into master at 11:30** (`d9286874`), on the owner's decision. I corrected ERPNext issue 120 and Bridge issue 96: the HQ contract, REST routes and events are on master now. **ERPNext production runs PIM 0.30.0 and Bridge 0.23.0** (their PR 134). The Bridge corrected its notes on our fields (its 501eed6). No change touches delivery or MoMo code, so no re-test. Issue 52: no reply.
 - 24 Dec 11:20: no change. Plugin PR 287 waits for the owner's decision on the older master rule, and 291 and 292 wait with it. Nothing new from the owner.
 - 24 Dec 11:05: plugin PR 287 was approved by a second account and is green. An older master protection rule still blocks it, and the owner decides. ERPNext's contract README now points at our HQ 0.2 (their PR 133), and the Bridge's HQ builders follow it (Bridge PR 99, off). Medusa took the staging address out of its public test guide (docs only). No change touches delivery or MoMo code, so no re-test. Issue 52: no reply.
