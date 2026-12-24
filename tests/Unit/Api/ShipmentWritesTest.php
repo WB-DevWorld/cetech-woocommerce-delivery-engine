@@ -90,6 +90,44 @@ final class ShipmentWritesTest extends RestTestCase {
 		self::assertSame( [], $this->api->idempotency->records, 'A refusal does not use up the key.' );
 	}
 
+	public function test_a_late_delivery_report_keeps_the_real_time(): void {
+		$shipment = $this->shipment( ShipmentStatus::OutForDelivery );
+		$real     = time() - 5 * 3600;
+		$response = $this->change( $shipment->id, [ 'status' => 'delivered', 'occurred_at' => gmdate( 'Y-m-d\TH:i:s', $real + 3600 ) . '+01:00' ] );
+
+		self::assertSame( [ 200, gmdate( 'Y-m-d\TH:i:s\Z', $real ) ], [ $response->get_status(), $response->get_data()['delivered_at'] ] );
+		$event = $this->api->shipments->findEvents( $shipment->id )[0];
+		self::assertGreaterThan( gmdate( 'Y-m-d H:i:s', $real + 3600 ), $event->event_at, 'The history keeps the time it was recorded.' );
+		self::assertSame( 422, $this->change( $shipment->id, [ 'status' => 'delivered' ] )->get_status() );
+	}
+
+	public function test_a_delivery_without_a_time_is_recorded_as_now_and_a_fast_clock_too(): void {
+		foreach ( [ [], [ 'occurred_at' => gmdate( 'Y-m-d\TH:i:s\Z', time() + 200 ) ] ] as $n => $extra ) {
+			$shipment = $this->api->shipments->create( RestOrderFixtures::shipment( 4001 + $n, 'in_warehouse|delivery|1', ShipmentStatus::OutForDelivery, 1 ) );
+			$before   = gmdate( 'Y-m-d\TH:i:s\Z' );
+			$shown    = $this->change( $shipment->id, [ 'status' => 'delivered' ] + $extra, 'fixture-key-100' . $n )->get_data()['delivered_at'];
+
+			self::assertGreaterThanOrEqual( $before, $shown );
+			self::assertLessThanOrEqual( gmdate( 'Y-m-d\TH:i:s\Z' ), $shown );
+		}
+	}
+
+	public function test_an_unusable_delivery_time_is_refused(): void {
+		$shipment = $this->shipment( ShipmentStatus::OutForDelivery );
+		foreach ( [
+			[ 'delivered', gmdate( 'Y-m-d\TH:i:s\Z', time() + 600 ) ],
+			[ 'delivered', gmdate( 'Y-m-d\TH:i:s\Z', time() - 31 * 86400 ) ],
+			[ 'delivered', gmdate( 'Y-m-d\TH:i:s' ) ],
+			[ 'delivered', 'yesterday' ],
+			[ 'delivered', '' ],
+			[ 'failed_attempt', gmdate( 'Y-m-d\TH:i:s\Z' ) ],
+		] as [ $status, $time ] ) {
+			$response = $this->change( $shipment->id, [ 'status' => $status, 'occurred_at' => $time, 'reason' => 'x' ] );
+			self::assertSame( [ 400, ApiWriteRefusal::INVALID_OCCURRED_AT ], [ $response->get_status(), $response->get_data()['code'] ], $time );
+		}
+		self::assertSame( ShipmentStatus::OutForDelivery, $this->api->shipments->findById( $shipment->id )?->status );
+	}
+
 	public function test_the_status_it_already_has_is_accepted_without_a_new_event(): void {
 		$shipment = $this->shipment( ShipmentStatus::Dispatched );
 		$response = $this->change( $shipment->id, [ 'status' => 'dispatched', 'expected_status' => 'processing' ] );

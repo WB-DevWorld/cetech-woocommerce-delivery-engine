@@ -78,6 +78,10 @@ final class ShipmentWritesController extends RestReadController {
 						'type'        => 'string',
 						'maxLength'   => ShipmentStatusService::REASON_MAX,
 					],
+					'occurred_at'     => [
+						'description' => 'When the delivery really happened, as an RFC 3339 date-time with an offset. Only with the status delivered; without it, delivered_at is the time of this request. Not in the future (5 minutes of clock difference are allowed) and not more than 30 days ago.',
+						'type'        => 'string',
+					],
 				]
 			)
 		);
@@ -110,18 +114,24 @@ final class ShipmentWritesController extends RestReadController {
 		$status   = (string) self::string_param( $request, 'status' );
 		$expected = self::string_param( $request, 'expected_status' );
 		$reason   = (string) self::string_param( $request, 'reason' );
+		$occurred = self::string_param( $request, 'occurred_at' );
 		$actor    = $this->authorization->actor();
+		$input    = [
+			'id'       => $id,
+			'status'   => $status,
+			'expected' => $expected,
+			'reason'   => $reason,
+		];
+		if ( null !== $occurred ) {
+			// Only when sent: a request without it keeps the fingerprint it had before the field existed.
+			$input['occurred_at'] = $occurred;
+		}
 
 		return $this->run(
 			$request,
 			'shipment.status',
-			[
-				'id'       => $id,
-				'status'   => $status,
-				'expected' => $expected,
-				'reason'   => $reason,
-			],
-			fn (): ApiWriteResult => $this->writes->change_status( $id, $status, $expected, $reason, $actor )
+			$input,
+			fn (): ApiWriteResult => $this->writes->change_status( $id, $status, $expected, $reason, $actor, $occurred )
 		);
 	}
 

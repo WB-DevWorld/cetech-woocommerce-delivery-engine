@@ -197,7 +197,7 @@ final class RestSchemas {
 				'tracking_url'      => [ 'type' => [ 'string', 'null' ], 'format' => 'uri' ],
 				'estimate_text'     => $nullable_text,
 				'dispatched_at'     => $nullable_time,
-				'delivered_at'      => $nullable_time,
+				'delivered_at'      => array_merge( $nullable_time, [ 'description' => 'When the delivery happened. Null until delivered, and for deliveries recorded by versions that did not store it.' ] ),
 				'created_at'        => $nullable_time,
 				'updated_at'        => array_merge( $nullable_time, [ 'description' => 'UTC, to the second. The changed-since list orders by this, then by id. Re-read with an overlap (for example changed_since two minutes before the last value seen): a row that commits late can carry an earlier time.' ] ),
 				'items'             => [
