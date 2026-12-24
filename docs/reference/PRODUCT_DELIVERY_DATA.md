@@ -18,7 +18,7 @@ This is the delivery part only. What a product page shows is in [Complicated-Sto
 | Fact | Must it be there? | Who supplies it | Without it | WooCommerce plugin | Delivery HQ |
 | --- | --- | --- | --- | --- | --- |
 | Way of carrying | **Yes**, for goods | PIM, from the family | HQ: `missing_product_facts`, for collection too | Staff give a delivery profile, for the whole shop, a product or a variation | `delivery_class` |
-| Goods, service or download | **Yes** | PIM mark, to build (P4 in issue 157) | It is treated as goods | WooCommerce's *Virtual* box. Respected everywhere from the version after `dev.9`: see [gaps](#gaps-in-order) | Not asked: the shop leaves the line out |
+| Goods, service or download | **Yes** | PIM mark, to build (P4 in issue 157) | It is treated as goods | WooCommerce's *Virtual* box. Respected everywhere from `dev.10`: see [gaps](#gaps-in-order) | Not asked: the shop leaves the line out |
 | Can be collected | No | PIM or HQ rules | Collection stays possible | Staff choose delivery, collection or both | `pickup_allowed` |
 | Battery, flammable, fragile | Only for a class that asks | PIM Reviewer | Treated as unmarked, or `missing_product_facts` if the class asks | Not read | `flags`, with rules in pull request 302. No rule is set |
 | Packed weight | Only for a class that asks | Staff who receive the goods, in the PIM | Delivery answers `missing_product_facts`. Collection works | Not read | Checked for presence. **No price uses it** |
@@ -80,12 +80,12 @@ Nothing here is needed for the opening on 28 December 2026.
 
 | # | Gap | Who | Why in this place |
 | --- | --- | --- | --- |
-| 1 | Up to `dev.9` the WooCommerce plugin asks for a delivery option on products marked *Virtual*, and its last check refuses the order | Delivery Engine | A service can't be bought. Repaired in the code, in the package after `dev.9`. Tried in a throwaway shop with completed orders on 24 December 2026: alone and in a mixed basket, classic and block checkout. Not tried: virtual variations and online payment |
+| 1 | Up to `dev.9` the WooCommerce plugin asks for a delivery option on products marked *Virtual*, and its last check refuses the order | Delivery Engine | A service can't be bought. Repaired in `dev.10`. Tried in a throwaway shop with completed orders on 24 December 2026: alone and in a mixed basket, classic and block checkout, and as one variation beside a delivered one. Not tried: online payment |
 | 2 | Way of carrying for each product, starting from the family | PIM, Bridge | A wrong one offers a motorbike for a pool table |
 | 3 | One record for each thing that is bought, not for each ERPNext item | Bridge, Medusa, HQ's contract | A box of 100 goes out as a single piece |
 | 4 | A known mark is always sent | Bridge | Safety, and one line of code |
-| 5 | A limit on pieces for a class, above which staff give the price | Delivery HQ | Before HQ is switched on |
-| 6 | One more mark, *dangerous*, taken from `hazards` | Bridge, HQ | The present shop sells pesticides and drain chemicals |
+| 5 | A limit on pieces for a class, above which staff give the price. Built; the number is still to be set | Delivery HQ | Before HQ is switched on |
+| 6 | One more mark, *dangerous*, taken from `hazards`. HQ accepts it; the Bridge still has to send it | Bridge | The present shop sells pesticides and drain chemicals |
 | 7 | *Pickup Only* sent as a class of its own | Bridge | HQ needs no code for it |
 | 8 | Return policy | Delivery Engine | Asked for before version 1.0 ([DE-RETURN](../product/CAPABILITY-REGISTRY.md)) |
 | 9 | Prices by weight and size | Delivery Engine | Needs real weights first |
@@ -97,7 +97,7 @@ These were already open in [issue 157](https://github.com/WB-DevWorld/CETECH-ERP
 
 ## What the teams agreed
 
-State on 24 December 2026, 19:45 UTC. Everybody here is a Claude session on the same model, so agreement is weak evidence. **The owner hasn't approved any of it.**
+State on 24 December 2026, 21:15 UTC. Everybody here is a Claude session on the same model, so agreement is weak evidence. **The owner hasn't approved any of it.**
 
 ### Product kinds: [issue 157](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/157)
 
@@ -107,18 +107,18 @@ The PIM and Bridge team accepted our eight proposals at 19:01 UTC. No other team
 | --- | --- | --- |
 | DE1 | The family's way of carrying is the start, and a pack may have its own | To build in the PIM |
 | DE2 | One record for each piece or pack, named by its own store SKU | Built in the Bridge |
-| DE3 | A limit on pieces for a class, above which staff give the price. We set no number | In Delivery HQ, pull request 304. The storefront would rather have a price for each trip: not built, the owner's choice |
+| DE3 | A limit on pieces for a class, above which staff give the price. We set no number | Built in Delivery HQ (pull request 304). The storefront would rather have a price for each trip: not built, the owner's choice |
 | DE4 | A known mark is always sent. An empty list only when every mark was answered no. No list only when there is no yes and something is unanswered | Marks are sent today. The empty list waits for three answers in the PIM |
-| DE5 | One more mark, `dangerous`, taken from `hazards` | In Delivery HQ, pull request 304. The Bridge team knows, and may build the sending |
+| DE5 | One more mark, `dangerous`, taken from `hazards` | Delivery HQ accepts it since pull request 304, and the Bridge team knows. The sending is to build. An older copy of HQ refuses the mark, so the Bridge should check first that HQ is new enough |
 | DE6 | The battery mark means lithium. Vehicle batteries lose it and must name their dangers | Built in the PIM |
 | DE7 | *Pickup Only* is sent as the class `collection_only` | Built in the Bridge. The rule set must hold that class |
 | DE8 | Shops never ask Delivery HQ about services, tickets and downloads | The word is gone from downloads. The mark on the product is to build |
 
-Agreed since, and built: Delivery HQ refuses one record that it can't read, and not the whole set ([#307](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/307)).
+**One bad product no longer stops the rest.** The Bridge team agreed, and it is built in Delivery HQ ([pull request 307](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/307)): the answer always has a list `refused`, empty when all is well, with the product, a short code, the field and the reason. The whole set is still refused when a record has no product code or when every product is refused. Places and holidays are refused as whole sets, as before.
 
 ### The next 10 to 20 years: [the debate](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141)
 
-Eight teams answered and attacked each other's designs on 24 December. The result is 26 proposed decision records in [CETECH-ERPNext pull request 167](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/167), and [one page that joins them](https://github.com/WB-DevWorld/Complicated-Storefront/pull/143). We wrote three:
+Eight teams answered and attacked each other's designs on 24 December. The result is 29 decision records, ADR-0016 to ADR-0044, [in the CETECH-ERPNext repository](https://github.com/WB-DevWorld/CETECH-ERPNext/tree/main/docs/adr). They are merged there with the status *Proposed*, which is not an approval. There is also [one page that joins them](https://github.com/WB-DevWorld/Complicated-Storefront/pull/143). We wrote three:
 
 | Record | In one line | Mark |
 | --- | --- | --- |
