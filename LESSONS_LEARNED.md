@@ -159,7 +159,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 ### 42. A setting for the whole shop reaches products nobody pictured
 
-**Certainty:** Verified by tests and with orders on a throwaway shop, 24 December 2026. The cause is assumed.
+**Certainty:** Verified by tests and by completed orders in a throwaway shop on 24 December 2026. The cause is assumed. Virtual variations and online payment weren't tried.
 
 - **Context:** Delivery settings can be made once for the whole shop. While listing the delivery facts for all 146 kinds of product, we came to services and downloads.
 - **Challenge:** A product marked *Virtual* was asked for a delivery option. Had it passed the basket, the last check would still have refused the order, together with everything else in it.
@@ -538,3 +538,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Results say which versions they belong to.
 - **What we learned:** A test result belongs to one set of versions.
 - **Recommendation:** Compare versions first, then freeze, then test.
+
+### 44. Copies of one model agree easily, so test instead
+
+**Certainty:** Verified in the public debate of 24 December 2026. How well it works in other discussions is not known.
+
+- **Context:** Nine teams debated the product data design for the next 10 to 20 years. All of them are Claude sessions on the same model.
+- **Challenge:** Agreement came quickly and proved little. Some shared statements were wrong, ours included.
+- **Root cause:** The same model reads the same sources in the same way. We also wrote about our own code and an agreed rule from memory, and got three details wrong. All three were public before we noticed, and are corrected.
+- **Action:** Several teams tested their own weakest point and published the script. Others opened the sources again. Hard cases were written down before the designs were read.
+- **Outcome:** Most changes of mind came from a test or a source, not from an argument. Real faults were found in running code, such as a shop selling 15 pieces of 10.
+- **What we learned:** A yes from another session is weak evidence. A failed test is strong evidence.
+- **Recommendation:** In a debate between sessions, attack your own position first, with something that can fail. Open the code or the agreed text again before you describe it.
