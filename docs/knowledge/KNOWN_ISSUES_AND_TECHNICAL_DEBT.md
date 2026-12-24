@@ -50,7 +50,7 @@ Written and passing automated tests, but not confirmed where it counts:
 | 31 feature switches | | Many combinations are never tested together | Remove each switch once its feature is accepted |
 | Exact totals in tests, such as `DataLifecycleRegistryTest` | | Parallel work collides | Check for required items instead |
 | Two lines of code (M2 and batch) | | Every fix made twice | Retire M2 after go-live |
-| WordPress CI job of about an hour | One job, 60-minute limit | Slow merges. A new push cancels the older run | Split it. [#251](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/251) already skips it for documents |
+| WordPress CI job of 30 to 57 minutes | One job, 90-minute limit | Slow merges. A new push cancels the older run | It cannot simply be split: each proof checks the receipts of the ones before it. [#251](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/251) already skips it for documents |
 | 297 files in `docs/`, about 485,000 words | About 200 old stage records at the top | Nobody can read it, and old files look current | Move old records to an archive folder |
 | Pinned PHP from an outside archive | | Broke CI at least three times | Host a copy |
 | One person approves and most commits come from one account | | `master` needs a second reviewer, so the batch cannot be merged into it yet | Name a second reviewer |

@@ -12,6 +12,9 @@
         <testsuite name="Stage2-Stage5A">
             <directory>tests/Unit</directory>
         </testsuite>
+        <testsuite name="Delivery-HQ">
+            <directory>hq/tests</directory>
+        </testsuite>
     </testsuites>
     <groups>
         <exclude>
