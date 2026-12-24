@@ -12,7 +12,11 @@ use CetechDeliveryHq\Store\MasterStore;
 
 /**
  * `PUT /masters/{kind}`: replaces one whole set. The set is checked completely before anything is
- * kept, so a bad entry changes nothing.
+ * kept. A bad place or holiday refuses the set and changes nothing.
+ *
+ * A bad product is refused alone, so that one record cannot hold back the news about all the others.
+ * HQ then knows its code and nothing else, and prices it as a product without facts. It never goes on
+ * with the old facts, because the value it could not read may be the danger.
  */
 final class MasterSets {
 
@@ -34,7 +38,7 @@ final class MasterSets {
 	/**
 	 * @param array<string, mixed> $body
 	 *
-	 * @return array{kind: string, created: int, updated: int, removed: int, unchanged: int}
+	 * @return array{kind: string, created: int, updated: int, removed: int, unchanged: int, refused: list<array{product_code: string, code: string, field: ?string, reason: string}>}
 	 */
 	public function replace( string $kind, array $body ): array {
 		if ( ! in_array( $kind, self::KINDS, true ) ) {
@@ -43,19 +47,8 @@ final class MasterSets {
 		$input     = new Input( $body, [ 'source', 'generated_at', 'items' ] );
 		$source    = $input->required_text( 'source' );
 		$generated = ( $input->moment( 'generated_at' ) ?? throw HqProblem::invalid( 'generated_at is required.' ) )->format( 'Y-m-d\TH:i:s.u\Z' );
-		$fields    = self::FIELDS[ 'pickup_points' === $kind ? 'origins' : $kind ];
-		$items     = [];
-		foreach ( $input->objects( 'items', $fields, self::MAX_ITEMS ) ?? throw HqProblem::invalid( 'items is required.' ) as $row ) {
-			[ $key, $item ] = match ( $kind ) {
-				'holidays' => self::holiday( $row ),
-				'products' => self::product( $row ),
-				default    => self::place( $row ),
-			};
-			if ( isset( $items[ $key ] ) ) {
-				throw HqProblem::invalid( "items names the same entry twice: $key." );
-			}
-			$items[ $key ] = $item;
-		}
+		$input->has( 'items' ) || throw HqProblem::invalid( 'items is required.' );
+		[ $items, $refused ] = 'products' === $kind ? self::products( $input ) : [ self::places_or_days( $kind, $input ), [] ];
 
 		$old = $this->store->whole_set( $kind );
 		if ( null !== $old && $generated < $old['generated_at'] ) {
@@ -67,7 +60,7 @@ final class MasterSets {
 			throw HqProblem::invalid( 'An empty set would remove every entry. Send each entry with disabled: true instead.' );
 		}
 		$counts = [ 'kind' => $kind, 'created' => 0, 'updated' => 0, 'removed' => count( array_diff_key( $before, $items ) ), 'unchanged' => 0 ];
-		foreach ( $items as $key => $item ) {
+		foreach ( array_diff_key( $items, $refused ) as $key => $item ) {
 			if ( ! isset( $before[ $key ] ) ) {
 				++$counts['created'];
 			} else {
@@ -76,7 +69,55 @@ final class MasterSets {
 		}
 		$this->store->replace( $kind, [ 'source' => $source, 'generated_at' => $generated, 'items' => $items ] );
 
-		return $counts;
+		return $counts + [ 'refused' => array_values( $refused ) ];
+	}
+
+	/**
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function places_or_days( string $kind, Input $input ): array {
+		$items = [];
+		foreach ( $input->objects( 'items', self::FIELDS[ 'holidays' === $kind ? 'holidays' : 'origins' ], self::MAX_ITEMS ) as $row ) {
+			[ $key, $item ] = 'holidays' === $kind ? self::holiday( $row ) : self::place( $row );
+			self::only_once( $items, $key );
+			$items[ $key ] = $item;
+		}
+
+		return $items;
+	}
+
+	/**
+	 * @return array{array<string, array<string, mixed>>, array<string, array{product_code: string, code: string, field: ?string, reason: string}>} The products, and the refusals among them, by code.
+	 */
+	private static function products( Input $input ): array {
+		$items   = [];
+		$refused = [];
+		foreach ( $input->raw_objects( 'items', self::MAX_ITEMS ) as $index => $raw ) {
+			// Without a code HQ could not say which product to stop, so that refuses the whole set.
+			$code = ( new Input( [ 'product_code' => $raw['product_code'] ?? null ], [ 'product_code' ], "items[$index]" ) )->required_text( 'product_code' );
+			self::only_once( $items, $code );
+			try {
+				$items[ $code ] = self::product( new Input( $raw, self::FIELDS['products'] ) );
+			} catch ( HqProblem $problem ) {
+				$items[ $code ]   = [ 'product_code' => $code ];
+				$refused[ $code ] = [ 'product_code' => $code, 'code' => $problem->fault, 'field' => $problem->field, 'reason' => $problem->getMessage() ];
+			}
+		}
+		if ( [] !== $refused && count( $refused ) === count( $items ) ) {
+			$first = reset( $refused );
+			throw HqProblem::invalid( "Every product was refused. The first is {$first['product_code']}: {$first['reason']}" );
+		}
+
+		return [ $items, $refused ];
+	}
+
+	/**
+	 * @param array<string, array<string, mixed>> $items
+	 */
+	private static function only_once( array $items, string $key ): void {
+		if ( isset( $items[ $key ] ) ) {
+			throw HqProblem::invalid( "items names the same entry twice: $key." );
+		}
 	}
 
 	/**
@@ -119,30 +160,25 @@ final class MasterSets {
 	/**
 	 * A fact that was not sent stays absent. It is never read as zero, "no" or "allowed".
 	 *
-	 * @return array{string, array<string, mixed>}
+	 * @return array<string, mixed>
 	 */
 	private static function product( Input $row ): array {
-		$code = $row->required_text( 'product_code' );
-
-		return [
-			$code,
-			self::present(
-				[
-					'product_code'            => $code,
-					'delivery_class'          => $row->text( 'delivery_class' ),
-					'packed_weight_kg'        => $row->number( 'packed_weight_kg', 0.000001, 100000 ),
-					'packed_length_cm'        => $row->number( 'packed_length_cm', 0.000001, 100000 ),
-					'packed_width_cm'         => $row->number( 'packed_width_cm', 0.000001, 100000 ),
-					'packed_height_cm'        => $row->number( 'packed_height_cm', 0.000001, 100000 ),
-					'flags'                   => $row->texts( 'flags', count( self::FLAGS ), self::FLAGS ),
-					'fulfilment_availability' => $row->one_of( 'fulfilment_availability', array_column( FulfilmentAvailability::cases(), 'value' ) ),
-					'pickup_allowed'          => $row->flag( 'pickup_allowed' ),
-					'lead_time_days'          => $row->whole_number( 'lead_time_days', 0, 3650 ),
-					'origin_id'               => $row->text( 'origin_id' ),
-					'disabled'                => $row->flag( 'disabled' ) ?? false,
-				]
-			),
-		];
+		return self::present(
+			[
+				'product_code'            => $row->required_text( 'product_code' ),
+				'delivery_class'          => $row->text( 'delivery_class' ),
+				'packed_weight_kg'        => $row->number( 'packed_weight_kg', 0.000001, 100000 ),
+				'packed_length_cm'        => $row->number( 'packed_length_cm', 0.000001, 100000 ),
+				'packed_width_cm'         => $row->number( 'packed_width_cm', 0.000001, 100000 ),
+				'packed_height_cm'        => $row->number( 'packed_height_cm', 0.000001, 100000 ),
+				'flags'                   => $row->texts( 'flags', count( self::FLAGS ), self::FLAGS ),
+				'fulfilment_availability' => $row->one_of( 'fulfilment_availability', array_column( FulfilmentAvailability::cases(), 'value' ) ),
+				'pickup_allowed'          => $row->flag( 'pickup_allowed' ),
+				'lead_time_days'          => $row->whole_number( 'lead_time_days', 0, 3650 ),
+				'origin_id'               => $row->text( 'origin_id' ),
+				'disabled'                => $row->flag( 'disabled' ) ?? false,
+			]
+		);
 	}
 
 	/**

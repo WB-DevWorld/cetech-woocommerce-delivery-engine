@@ -94,14 +94,59 @@ final class ApiTest extends HqTestCase {
 		$send = fn ( array $items, string $at = '2027-01-02T00:00:00Z', string $kind = 'products' ) => $this->call( 'PUT', '/masters/' . $kind, [ 'source' => 'erpnext', 'generated_at' => $at, 'items' => $items ], self::BRIDGE_KEY );
 		$keep = [ 'product_code' => 'T-SMALL', 'delivery_class' => 'small_parcel', 'packed_weight_kg' => 0.5 ];
 
-		self::assertSame( [ 'kind' => 'products', 'created' => 1, 'updated' => 1, 'removed' => 1, 'unchanged' => 1 ], $send( [ $keep, [ 'product_code' => 'T-BULKY' ], [ 'product_code' => 'NEW' ] ] )->body );
+		self::assertSame( [ 'kind' => 'products', 'created' => 1, 'updated' => 1, 'removed' => 1, 'unchanged' => 1, 'refused' => [] ], $send( [ $keep, [ 'product_code' => 'T-BULKY' ], [ 'product_code' => 'NEW' ] ] )->body );
 		self::assertProblem( 'stale_masters', $send( [ $keep ], '2027-01-01T23:59:59Z' ) );
 		self::assertProblem( 'invalid_request', $send( [] ) );
 		self::assertProblem( 'invalid_request', $send( [ $keep, $keep ] ) );
-		self::assertProblem( 'invalid_request', $send( [ $keep, [ 'product_code' => 'BAD', 'packed_weight_kg' => 0 ] ] ) );
 		self::assertProblem( 'invalid_request', $send( [ $keep ], '2027-01-03T00:00:00' ) );
 		self::assertProblem( 'not_found', $send( [ $keep ], kind: 'prices' ) );
 		self::assertCount( 3, $this->stores->masters['products']['items'] );
+	}
+
+	public function test_a_product_hq_cannot_read_is_refused_alone(): void {
+		$send = fn ( array $items ) => $this->call( 'PUT', '/masters/products', [ 'source' => 'erpnext', 'generated_at' => '2027-01-02T00:00:00Z', 'items' => $items ], self::BRIDGE_KEY );
+		$good = [ 'delivery_class' => 'small_parcel', 'packed_weight_kg' => 0.5 ];
+		$sent = $send(
+			[
+				[ 'product_code' => 'T-NOFACTS' ] + $good,
+				[ 'product_code' => 'T-SMALL', 'flags' => [ 'radioactive' ] ] + $good,
+				[ 'product_code' => 'T-BULKY', 'packed_weight_kg' => 0 ] + $good,
+				[ 'product_code' => 'NEW', 'colour' => 'red' ] + $good,
+			]
+		);
+
+		self::assertSame( 200, $sent->status );
+		self::assertSame( [ 1, 0, 0 ], [ $sent->body['updated'], $sent->body['created'], $sent->body['removed'] ] );
+		self::assertSame(
+			[ [ 'T-SMALL', 'unknown_value', 'flags' ], [ 'T-BULKY', 'invalid_value', 'packed_weight_kg' ], [ 'NEW', 'unknown_field', 'colour' ] ],
+			array_map( static fn ( array $one ): array => [ $one['product_code'], $one['code'], $one['field'] ], $sent->body['refused'] )
+		);
+		self::assertSame( 'flags has an entry that is not allowed: radioactive.', $sent->body['refused'][0]['reason'] );
+
+		// The good news was taken, and the refused product stops at once, although it was sold before.
+		self::assertTrue( $this->quote( [ 'lines' => [ [ 'line_key' => 'L1', 'product_code' => 'T-NOFACTS', 'quantity' => 1 ] ] ] )['payable'] );
+		foreach ( [ 'delivery', 'store_pickup' ] as $choice ) {
+			$quote = $this->quote( [ 'lines' => [ [ 'line_key' => 'L1', 'product_code' => 'T-SMALL', 'quantity' => 1, 'fulfilment_choice' => $choice ] ] ] );
+			self::assertSame( [ [ 'line_key' => 'L1', 'reason' => 'missing_product_facts' ] ], $quote['unpriced_lines'] );
+		}
+
+		self::assertSame( [], $send( [ [ 'product_code' => 'T-SMALL' ] + $good ] )->body['refused'] );
+		self::assertTrue( $this->quote()['payable'] );
+	}
+
+	public function test_a_set_that_is_wrong_itself_is_still_refused_whole(): void {
+		$send   = fn ( array $items, string $kind = 'products' ) => $this->call( 'PUT', '/masters/' . $kind, [ 'source' => 'erpnext', 'generated_at' => '2027-01-02T00:00:00Z', 'items' => $items ], self::BRIDGE_KEY );
+		$good   = [ 'product_code' => 'GOOD' ];
+		$bad    = [ 'product_code' => 'BAD', 'packed_weight_kg' => 0 ];
+		$before = $this->stores->masters;
+
+		self::assertProblem( 'invalid_request', $send( [ $bad ] ) );
+		self::assertProblem( 'invalid_request', $send( [ $good, [ 'packed_weight_kg' => 1 ] ] ) );
+		self::assertProblem( 'invalid_request', $send( [ $good, 'text' ] ) );
+		self::assertProblem( 'invalid_request', $send( [ $good, $bad, [ 'product_code' => 'BAD' ] ] ) );
+		$place = [ 'id' => 'Shop 1', 'company' => 'Test Company', 'country' => 'GH' ];
+		self::assertProblem( 'invalid_request', $send( [ $place, [ 'id' => 'Shop 2', 'country' => 'Ghana' ] + $place ], 'pickup_points' ) );
+		self::assertSame( $before, $this->stores->masters );
 	}
 
 	public function test_a_shop_gets_the_rules_without_other_shops_settings(): void {

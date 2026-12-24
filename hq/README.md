@@ -90,6 +90,18 @@ The Bridge can send these five marks with a product, as `flags`. `dangerous` mea
 
 Which goods may go by rider is the owner's decision. The example above is not a proposal.
 
+## A product HQ can't read
+
+One bad record in a product set doesn't hold back the others.
+
+- HQ refuses only that product and takes the rest. The answer is 200.
+- The answer always has a list `refused`, also when it is empty. Each entry has the `product_code`, a `code` for programs, the `field`, and a `reason` for people. The codes are `unknown_field`, `unknown_value` (such as a mark HQ doesn't know) and `invalid_value`.
+- **The Bridge must read `refused` and show it to staff.** Nothing else says that a product was left out.
+- A refused product answers `missing_product_facts`, for delivery and for collection, until a good record arrives. HQ never goes on with its old facts, because the value it could not read may be the danger.
+- `created`, `updated` and `unchanged` don't count refused products.
+- The whole set is still refused, and HQ keeps the last one, when the set itself is wrong: no source or date, older than the last one, a record without a `product_code`, the same code twice, or every product refused.
+- Places and holidays are still refused as a whole set.
+
 ## Many pieces of the same goods
 
 One bag of cement and sixty are the same product, but they don't travel the same way. A delivery class can have a highest number of pieces: `"max_pieces": 10`. Above it, delivery answers `needs_staff_quote` for those lines, and collection stays possible. Without a limit nothing is counted.
@@ -109,7 +121,8 @@ One bag of cement and sixty are the same product, but they don't travel the same
 | `already_confirmed` (409) | One quote serves one order, and an order has one quote |
 | `origin_id` added to product facts | Goods from two places are charged separately, and 0.1 had no way to say where a product leaves from |
 | `generated_at` and `at` need an offset; an older or empty master set is refused | A late or failed send must not wipe newer facts |
-| `dangerous` added to the marks in `flags` | Acid, poison, pressure and explosives had no mark. HQ refuses a mark it doesn't know, so check that your HQ has it before you send it |
+| `dangerous` added to the marks in `flags` | Acid, poison, pressure and explosives had no mark. HQ refuses a product with a mark it doesn't know, so check that your HQ has it before you send it |
+| `refused` added to the answer of `PUT /masters/{kind}`; a bad product no longer refuses the whole set | One bad record kept yesterday's facts for every product |
 | `snapshot_format` replaces `snapshot_version` | HQ's record uses the engine's field names but is not the engine's version 3 |
 | `currency` may be sent to `/options`; `market` is gone from its answer | HQ has no markets yet |
 

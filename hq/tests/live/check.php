@@ -111,6 +111,16 @@ check( 'the same set again changes nothing', 3003 === ( $sent['body']['unchanged
 $old  = call( 'PUT', '/masters/products', [ 'generated_at' => '2020-01-01T00:00:00Z' ] + $set( $products ), 'BRIDGE' );
 check( 'refuses an older set', 'stale_masters' === ( $old['body']['code'] ?? '' ), $old );
 
+$mixed = $set( $products );
+$mixed['items'][0]['flags'] = [ 'no such mark' ];
+$mixed['items'][5]['packed_weight_kg'] = 2.0;
+$sent  = call( 'PUT', '/masters/products', $mixed, 'BRIDGE' );
+check( 'refuses one bad product and takes the others', 200 === $sent['status'] && [ 'T-SMALL', 'unknown_value', 'flags' ] === array_values( array_intersect_key( $sent['body']['refused'][0] ?? [], [ 'product_code' => 1, 'code' => 1, 'field' => 1 ] ) ) && 1 === $sent['body']['updated'] && 3001 === $sent['body']['unchanged'], $sent );
+$stop  = call( 'POST', '/quotes', $cart );
+check( 'gives no price for the refused product', false === ( $stop['body']['payable'] ?? null ) && 'missing_product_facts' === $stop['body']['unpriced_lines'][0]['reason'], $stop );
+$sent  = call( 'PUT', '/masters/products', $set( $products ), 'BRIDGE' );
+check( 'takes it again once it is right', [] === ( $sent['body']['refused'] ?? null ) && 2 === $sent['body']['updated'], $sent );
+
 foreach ( [ '01_one_line_standard', '02_mixed_delivery_and_pickup', '03_outside_area', '04_bulky_needs_staff_quote' ] as $name ) {
 	$answer = call( 'POST', '/quotes', $case( $name )['request']['body'] );
 	check( sprintf( 'agreed case %s (%d ms)', $name, 1000 * $answer['seconds'] ), 200 === $answer['status'] && holds( $case( $name )['expect'], $answer['body'] ), $answer );
