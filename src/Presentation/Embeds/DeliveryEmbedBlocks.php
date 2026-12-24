@@ -101,7 +101,7 @@ final class DeliveryEmbedBlocks {
 			true
 		);
 		if ( function_exists( 'wp_set_script_translations' ) ) {
-			wp_set_script_translations( EmbedNames::EDITOR_SCRIPT_HANDLE, 'cetech-woocommerce-delivery-engine' );
+			wp_set_script_translations( EmbedNames::EDITOR_SCRIPT_HANDLE, 'cetech-woocommerce-delivery-engine', defined( 'CETECH_DE_PATH' ) ? CETECH_DE_PATH . 'languages' : '' );
 		}
 	}
 }

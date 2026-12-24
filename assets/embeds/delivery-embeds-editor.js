@@ -17,25 +17,25 @@
 	var blockEditor = wp.blockEditor || wp.editor || {};
 	var components = wp.components || {};
 	var ServerSideRender = wp.serverSideRender;
-	var textDomain = 'cetech-woocommerce-delivery-engine';
+	// Every call names the text domain, because the translation template is built by reading them.
 	var __ = wp.i18n && typeof wp.i18n.__ === 'function'
-		? function (text) { return wp.i18n.__(text, textDomain); }
+		? wp.i18n.__
 		: function (text) { return text; };
 
 	var LAYOUTS = ['default', 'compact'];
 
 	function layoutOptions() {
 		return [
-			{ value: 'default', label: __('Default') },
-			{ value: 'compact', label: __('Compact') }
+			{ value: 'default', label: __('Default', 'cetech-woocommerce-delivery-engine') },
+			{ value: 'compact', label: __('Compact', 'cetech-woocommerce-delivery-engine') }
 		];
 	}
 
 	function placeholderText(name) {
 		if (name === 'cetech-de/shopping-destination') {
-			return __('Shows "Deliver to" with the shopper\'s location.');
+			return __('Shows "Deliver to" with the shopper\'s location.', 'cetech-woocommerce-delivery-engine');
 		}
-		return __('Shows delivery for the current product, or for the product ID set in the block settings.');
+		return __('Shows delivery for the current product, or for the product ID set in the block settings.', 'cetech-woocommerce-delivery-engine');
 	}
 
 	function inspector(name, props) {
@@ -49,8 +49,8 @@
 				key: 'product',
 				type: 'number',
 				min: 0,
-				label: __('Product ID'),
-				help: __('Leave at 0 to use the current product.'),
+				label: __('Product ID', 'cetech-woocommerce-delivery-engine'),
+				help: __('Leave at 0 to use the current product.', 'cetech-woocommerce-delivery-engine'),
 				value: String(attributes.productId || 0),
 				onChange: function (value) {
 					var id = parseInt(value, 10);
@@ -61,7 +61,7 @@
 		if (components.SelectControl) {
 			controls.push(el(components.SelectControl, {
 				key: 'layout',
-				label: __('Layout'),
+				label: __('Layout', 'cetech-woocommerce-delivery-engine'),
 				value: LAYOUTS.indexOf(attributes.layout) !== -1 ? attributes.layout : 'default',
 				options: layoutOptions(),
 				onChange: function (value) {
@@ -70,7 +70,7 @@
 			}));
 		}
 		return el(blockEditor.InspectorControls, { key: 'inspector' },
-			el(components.PanelBody, { title: __('Delivery settings'), initialOpen: true }, controls)
+			el(components.PanelBody, { title: __('Delivery settings', 'cetech-woocommerce-delivery-engine'), initialOpen: true }, controls)
 		);
 	}
 
