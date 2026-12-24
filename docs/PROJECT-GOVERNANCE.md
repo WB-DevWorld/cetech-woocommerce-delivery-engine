@@ -8,7 +8,8 @@
 **PHP minimum supported:** 8.3 (WordPress + WooCommerce recommended floor; PHP 8.1 and 8.2 are not supported)
 **PHP CETECH production target:** 8.5.x (latest qualified stable 8.5 patch at deployment; PHP 8.6 pre-release must not be used)
 **Canonical PHP policy:** `docs/PHP-RUNTIME-POLICY.md`
-**Current known implementation baseline:** `1.0.0-rc.10`, schema target `5`; protected published tags `1.0.0-rc.10` (after merge/tag) and historical `1.0.0-rc.9` / `1.0.0-rc.8` / `1.0.0-rc.7` / `1.0.0-rc.6` / `1.0.0-rc.5`  
+**Current versions:** see [STATUS_CURRENT.md](STATUS_CURRENT.md) and [CODE_REFERENCE.md](reference/CODE_REFERENCE.md)  
+**Implementation baseline when this was written (September 2026, history):** `1.0.0-rc.10`, schema target `5`; protected published tags `1.0.0-rc.10` (after merge/tag) and historical `1.0.0-rc.9` / `1.0.0-rc.8` / `1.0.0-rc.7` / `1.0.0-rc.6` / `1.0.0-rc.5`  
 **Canonical maintained rulebook:** `docs/DELIVERY-ENGINE-GOVERNING-RULES.md`
 
 ---
@@ -130,9 +131,11 @@ Document the conflict and resolve it deliberately.
 
 ---
 
-# 3. Current baseline
+# 3. Baseline of August 2026 (history)
 
-At the current known baseline:
+> **History.** Most of what this list calls missing has been built since. For today, read [ARCHITECTURE.md](architecture/ARCHITECTURE.md), [CODE_REFERENCE.md](reference/CODE_REFERENCE.md) and [known issues](knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md). The reading order below still applies, with `STATUS_CURRENT.md` in place of `AI-HANDOFF.md`, which is history.
+
+At that baseline:
 
 * plugin version is `1.0.0-rc.5` on master (tagged/protected runtime is `1.0.0-rc.5`, schema `4`; historical tag `1.0.0-rc.4` remains untouched);
 * schema target is `4` on master (tagged RC.4 / FLAIROC remain schema `3` until a later deploy);

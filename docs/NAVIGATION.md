@@ -1,6 +1,6 @@
 # Navigation: what to read, and where things live
 
-This page is an index. It does not replace the governance files it points to. If this page and one of them disagree, the governance file wins; [`AUTHORITY.md`](AUTHORITY.md) gives the full order.
+For subjects, explanations and lessons, use the [project knowledge index](../PROJECT_KNOWLEDGE_INDEX.md). This page covers the binding rules and the folders. It is an index. It does not replace the governance files it points to. If this page and one of them disagree, the governance file wins; [`AUTHORITY.md`](AUTHORITY.md) gives the full order.
 
 ## Reading order, for people and AI agents
 
@@ -33,9 +33,13 @@ In `STATUS_CURRENT.md` and `CURRENT-WORK.md` the newest section is at the top, a
 | `phpunit*.xml` | The default suite (`phpunit.xml`) and the SQL and real-database suites |
 | `assets/` | Admin and frontend CSS and JavaScript |
 | `scripts/` | CI scripts (`ci-*.sh`), control-plane verifiers, the package builder (`build-v1-rc-package.ps1`), `qualification/`, `training-ops/` |
-| `.github/workflows/` | `ci.yml`, `release-package.yml`, `training-ops.yml`, `sync-training-docs.yml` |
+| `.github/workflows/` | `ci.yml`, `package-on-merge.yml`, `release-package.yml`, `publish-release.yml`, `training-ops.yml`, `sync-training-docs.yml` |
+| `hq/` | Delivery HQ, a separate plugin for a future central delivery service. Not deployed |
 | `docker/php85-qa/` | Isolated PHP 8.5 qualification environment |
 | `Design Reference/` | Admin UI design images |
+| `docs/architecture/`, `docs/engineering/`, `docs/operations/`, `docs/knowledge/` | The knowledge base |
+| `docs/reference/` | Reference page generated from the code |
+| `docs/api/`, `docs/cli/` | Contracts for the REST API, events and commands |
 | `docs/product/` | The product control plane: constitution, capability registry, release scope, compatibility, decisions, traceability, realignment plan |
 | `docs/team/`, `docs/workstreams/` | Team process and per-workstream records |
 | `docs/training/` | Staff training guides (start at `00-START-HERE.md`) |
@@ -50,7 +54,7 @@ Much of what a new task needs may already exist, possibly under another name, or
 1. Look up the requirement in `docs/product/CAPABILITY-REGISTRY.yaml` (the YAML wins over the Markdown rendering).
 2. Search the code: `git grep -n "<ClassName or hook name>"`.
 3. Search the integration branch as well as `master`, for example `git grep -n "<term>" origin/batch/<name>`.
-4. Check open pull requests: `gh pr list --repo WB-DevWorld/cetech-woocommerce-delivery-engine --state open`.
+4. Check the [open pull requests](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pulls) and [issues](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues).
 5. Read the owning workstream's `HANDOFF.md`.
 
 If something similar exists, extend it or ask its owner. Do not build a parallel version.

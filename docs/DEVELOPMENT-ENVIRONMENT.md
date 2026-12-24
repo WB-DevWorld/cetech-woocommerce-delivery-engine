@@ -1,6 +1,8 @@
 # Primary Development Environment
 
-**Current operational environment truth (2026-09-22):**
+> **Mostly history.** The site facts below are from August and September 2026. To set up a computer, use the [development guide](engineering/DEVELOPMENT_GUIDE.md). What runs where today is in [STATUS_CURRENT.md](STATUS_CURRENT.md).
+
+**Environments on 22 September 2026:**
 - `https://training.cetechbpa.com` is the currently authorized shared physical-QA/training environment. It runs `1.0.0-dev.attention-count.1`, schema `6`, after Issue #32 physical QA PASS.
 - `https://flairoc.com/intl/` remains an important CETECH reference/target environment with historical Stage 0B evidence, but the post-RC.12 candidate stream has **not** been promoted there.
 - Neither training installation nor FLAIROC historical qualification is production promotion. Pilot/production writes require separate explicit authorization.

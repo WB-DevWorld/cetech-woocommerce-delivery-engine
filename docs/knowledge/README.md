@@ -1,33 +1,26 @@
-# Project knowledge: history, lessons and advice
+# Sources and reviews
 
-What this project did, why, what went wrong, and what we would do differently. Written so that a new contributor, another team or an AI agent can learn from it without reading several hundred thousand words of working notes.
+Where the knowledge base gets its facts, how far each review read, and the review log. **To find a page, use the [project knowledge index](../../PROJECT_KNOWLEDGE_INDEX.md).** The files in this folder explain the project and its past. They are not the live status. For that, read [RUN-STATE.md](../m3-m8/RUN-STATE.md) (the batch) and [STATUS_CURRENT.md](../STATUS_CURRENT.md) (released versions).
 
-**State described: 23 December 2026, 23:50 UTC**, batch branch at `0ad0073b`. These files explain the past. They are not the live status. For that, read [RUN-STATE.md](../m3-m8/RUN-STATE.md) (the batch) and [STATUS_CURRENT.md](../STATUS_CURRENT.md) (released versions).
-
-## Which file to read
-
-| You want to | Read |
-| --- | --- |
-| Start work today, as a person or an AI agent | [AI_AGENT_GUIDE.md](AI_AGENT_GUIDE.md) |
-| Know what happened, task by task | [PROJECT_HISTORY.md](PROJECT_HISTORY.md) |
-| Avoid mistakes we already made | [LESSONS_LEARNED.md](LESSONS_LEARNED.md) |
-| Know why the code is the way it is | [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md) |
-| Know what is unfinished, fragile or untested | [KNOWN_ISSUES_AND_TECHNICAL_DEBT.md](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md) |
-| Decide what to do next | [RECOMMENDATIONS.md](RECOMMENDATIONS.md) |
-| Read our honest view of our own work | [PROJECT_RETROSPECTIVE.md](PROJECT_RETROSPECTIVE.md) |
-| Plan a similar project | [WHAT_WE_WOULD_DO_DIFFERENTLY.md](WHAT_WE_WOULD_DO_DIFFERENTLY.md) |
-
-## How sure we are
-
-Three labels are used where it matters:
-
-- **Fact**: seen in Git, a pull request, a CI run or a test record.
-- **Conclusion**: our reading of several facts. It could be wrong.
-- **Recommendation**: advice. Nobody has to have approved it.
-
-Status words follow [AGENTS.md](../../AGENTS.md): written, tested, merged, accepted on staging and approved for the live shop are five different things.
+The labels for certainty are explained [in the index](../../PROJECT_KNOWLEDGE_INDEX.md#how-sure-we-are). Status words follow [AGENTS.md](../../AGENTS.md): written, tested, merged, accepted on staging and approved for the live shop are five different things.
 
 ## What was reviewed, and what was not
+
+### 24 December 2026: complete knowledge base
+
+Batch branch at `77e9b423`.
+
+| Source | Coverage |
+| --- | --- |
+| Code | Structure and size of every folder. Start-up, switches, migrations, stored data, prices, checkout, shipments, API, events and commands read in part or in full. **Not** a line-by-line review of the 148,000 lines |
+| Markdown documents | All 279 checked by script for links and private details. The governing, status, product, API, command, design and team pages read. Most stage records were **not** read |
+| Git, issues, pull requests | Full history, all branches and tags, all 290 titles and states. Texts searched by keyword, about 25 read |
+| CI and GitHub settings | All workflows and the live branch and tag rules. Secret scanning, environments and code scanning settings could not be read |
+| Tests | PHPUnit and Vitest run and passed. Real-database, WordPress and browser tests **not** run |
+| The owner's computer | Read only: 18 working folders, private documents and the archive's index. Decisions from 4 and 5 December were rewritten without private details. Design files and most of the archive were not opened |
+| Staging, training and the live shop | **Not accessed** |
+
+### 23 December 2026: first edition
 
 | Source | Coverage |
 | --- | --- |
@@ -37,7 +30,7 @@ Status words follow [AGENTS.md](../../AGENTS.md): written, tested, merged, accep
 | Repository documents | The authority, status, decision, design and recovery documents. **Not** every one of the 297 files under `docs/` |
 | Code | Structure, sizes and the files named here. Not a line-by-line review |
 
-**Not available:** the conversations from before 20 December (known only through what they left in Git and documents), some older work records that could not be found, and the inside of staging and the live shop. No tests were run for this review. Test results are quoted from the pull request or record named beside them.
+**Not available then:** the conversations from before 20 December (known only through what they left in Git and documents), some older work records that could not be found, and the inside of staging and the live shop. No tests were run for that review. Test results are quoted from the pull request or record named beside them.
 
 ## Keeping it current
 
@@ -50,5 +43,6 @@ Reviewed about every three days, from 23 December 2026. Each review:
 | Review | Covered | Result |
 | --- | --- | --- |
 | 23 December 2026 | 5 July to 23 December 2026 | First edition |
+| 24 December 2026 | Whole project | Index, architecture, engineering, operations, security, standards, risks and roadmap added. Lessons 33 to 39 added, and all lessons put in one form. Outdated pages corrected or marked. Server details removed from five records |
 
 Lessons that also help the team building the shared storefront are sent to [Complicated-Storefront](https://github.com/WB-DevWorld/Complicated-Storefront), rewritten for that project.

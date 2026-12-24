@@ -17,7 +17,16 @@ After CI has produced stable check names, configure protection for `master` with
 The connected ChatGPT GitHub App can inspect rulesets but its exposed actions cannot create/edit repository rules. Until a human configures these settings in GitHub, documentation/CI are controls but not enforcement.
 
 
-## Current observation — 2026-09-22
+## Observed on 24 December 2026
+
+Read from GitHub's rulesets:
+
+- `master`: no deletion, no force push, a pull request with one approval, approvals dropped by a new push, and eight required checks on an up-to-date branch. Their names match the present workflow. Code owner review is not required. Repository administrators can always bypass.
+- Tags `v*`: no deletion, no change, no force push.
+- `batch/**` and `fix/**`: no rules.
+- Dependabot alerts: off.
+
+## Observation of 22 September 2026 (history)
 
 Protected `master` is active, but the branch-protection API still reports historical required-status context names (`JavaScript / Vitest`, `PHP / PHPUnit 8.2`, `Runtime PHP 8.1`, `Control Plane`) while the current CI workflow has moved to PHP 8.3 minimum / PHP 8.5 production-target gates plus compatibility, MariaDB, WordPress/WooCommerce, Vitest, Control Plane, and `CI Required Gates`.
 

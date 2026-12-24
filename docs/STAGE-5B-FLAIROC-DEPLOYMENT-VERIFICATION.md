@@ -217,7 +217,7 @@ Contrast with prior intermediate-fixed Stage 5B-2 attempt: `#37054` previously s
 
 ## 8. Stage 5B-2A — live QA migration / slice audit (read-only, 2026-08-10)
 
-**Method:** SSH + WP-CLI `eval-file` against `/home/flaimainroc/htdocs/flairoc.com/intl`. No config writes, no flag changes, no DB mutation, no ECR enablement. Temp scripts removed after run.
+**Method:** SSH + WP-CLI `eval-file` against `(server path removed)/htdocs/flairoc.com/intl`. No config writes, no flag changes, no DB mutation, no ECR enablement. Temp scripts removed after run.
 
 ### Verdict
 
@@ -289,7 +289,7 @@ All FeatureFlags defaults/options OFF; `enable_effective_configuration_runtime` 
 
 ## 9. Stage 5B-3 — controlled live simple-product ECR parity (2026-08-10 ~23:04–23:15 UTC)
 
-**Method:** SSH + WP-CLI harness against `/home/flaimainroc/htdocs/flairoc.com/intl`; storefront HTTP probes; flags sequenced then restored OFF. Human confirmed Effective Preview `#39705` / In warehouse = VALID before start. Temp remote harness files removed after restore.
+**Method:** SSH + WP-CLI harness against `(server path removed)/htdocs/flairoc.com/intl`; storefront HTTP probes; flags sequenced then restored OFF. Human confirmed Effective Preview `#39705` / In warehouse = VALID before start. Temp remote harness files removed after restore.
 
 **Pre-test marker:** PHP `error.log` line count **889** at **2026-08-10T23:09:14Z**. Site health: storefront/REST/auth REST **200**. COD **OFF**. All Delivery Engine runtime flags **OFF**.
 

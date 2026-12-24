@@ -84,7 +84,7 @@ Read-only refresh on 2026-09-20 (plugin still `1.0.0-dev.checkout-mdest.1`):
 | target_token | `geonames:GH:1:9db333869221df3d` |
 | checksum | `c649a65fab3b4027b6246022f4f65b9f658d0ac04119ef9d3bd338eaac39809a` |
 | source_url | `https://download.geonames.org/export/dump/GH.zip` |
-| source_reference | `/home/cetechtraining/htdocs/training.cetechbpa.com/wp-content/uploads/cetech-delivery-engine/geography/GH.geonames-GH-1-9db333869221df3d.c649a65fab3b.txt` |
+| source_reference | `(server path removed)/htdocs/training.cetechbpa.com/wp-content/uploads/cetech-delivery-engine/geography/GH.geonames-GH-1-9db333869221df3d.c649a65fab3b.txt` |
 | dataset_version | `2026-09-20.c649a65fab3b` |
 | source file | exists, readable, **2,464,452** bytes, SHA-256 matches persisted checksum |
 | lease_owner / lease_role | empty |
@@ -116,7 +116,7 @@ Canceled actions **1893–1895 did not execute**. The only completed Action Sche
 
 3764 → 4126 therefore happened in the 23:12:51–23:13:01 window from **in-request** `GeographyPackService::tick()` on Location Packs POSTs, not from a delayed geography-tick successor.
 
-Nginx (`/home/cetechtraining/logs/nginx/access.log`), client `154.161.82.50` / Chrome:
+Nginx (`(server path removed)/logs/nginx/access.log`), client (address removed) / Chrome:
 
 - `23:12:45` GET Location Packs
 - `23:12:52` POST Location Packs (HTTP 200)

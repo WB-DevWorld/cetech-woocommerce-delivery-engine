@@ -1,0 +1,99 @@
+# Development guide
+
+From a fresh computer to a merged change. The binding rules are in [AGENTS.md](../../AGENTS.md) and [CONTRIBUTING.md](../../CONTRIBUTING.md), and they win over this page.
+
+## Set up
+
+You need Git, PHP 8.3 to 8.5 with Composer, and Node 22.
+
+```bash
+git clone https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine.git
+cd cetech-woocommerce-delivery-engine
+git switch batch/m3-m8-2026-11     # until the batch is in master, see STATUS_CURRENT.md
+composer install
+npm ci
+vendor/bin/phpunit
+npx vitest run
+```
+
+Both installs and both test runs were done on 24 December 2026 on a clean Linux machine with PHP 8.3 (**VERIFIED**: 7,201 PHP tests in about four minutes, 207 JavaScript tests).
+
+If PHP has no SQLite by default, run `php -d extension=pdo_sqlite -d extension=sqlite3 -d memory_limit=2G vendor/bin/phpunit`.
+
+### A shop to try things in
+
+| Way | Use it for |
+| --- | --- |
+| [docker/php85-qa](../../docker/php85-qa/README.md) | WordPress with PHP 8.5 and MariaDB on `http://localhost:8085`. Install WooCommerce by hand. Not run in the review of 24 December |
+| Any local WordPress with WooCommerce | Link or copy the plugin folder into `wp-content/plugins` and run `composer install --no-dev` in it |
+
+Never point two working folders at the same shop. Staging and the live shop are not development sites: see [ENVIRONMENTS.md](../team/ENVIRONMENTS.md).
+
+### Configuration
+
+The plugin needs **no environment variables and no keys**. Everything is set in WordPress. For development there are two extras:
+
+- Real-database tests read `CETECH_DE_REAL_DB_HOST`, `_PORT`, `_USER`, `_PASSWORD` and `_NAME`. The user must be able to create tables in an empty, throwaway database.
+- `CETECH_DE_EMERGENCY_WRITER_DISABLED` in `wp-config.php` locks the emergency pause.
+
+Keep passwords in a local `.env.local`, which Git ignores.
+
+## Make a change
+
+1. **Look first.** Search the code, the [requirement register](../product/CAPABILITY-REGISTRY.md), open pull requests and issues, and [known issues](../knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md). Much already exists, sometimes switched off.
+2. **Pick the base.** The batch for new work, until it is in `master`. See [branch lines](../REPOSITORY-AND-WORKTREE-GUIDE.md#branch-lines).
+3. **Claim it.** One issue or draft pull request, so nobody does the same work ([lesson 34](../../LESSONS_LEARNED.md#34-two-people-repairing-one-fault-repair-it-twice-differently)).
+4. **Build small.** One behaviour, behind a switch if a shopper or staff member would notice it.
+5. **Test**, as in [TESTING_STRATEGY.md](TESTING_STRATEGY.md).
+6. **Update the documents** in the same pull request: [DOCUMENTATION_MAINTENANCE.md](../../DOCUMENTATION_MAINTENANCE.md) says which.
+7. **Open the pull request** with the template. Say what was not tested.
+8. **Watch it** until it is merged.
+
+Who may merge what is in [CURRENT-WORK.md](../../CURRENT-WORK.md). Checkout, prices, payments, permissions, database changes and anything on a live site need the owner's yes.
+
+### Where new code goes
+
+| You are adding | Put it in |
+| --- | --- |
+| A rule or calculation | `src/Domain`, with a unit test and no WordPress calls |
+| A use case | `src/Application` |
+| A query | A repository in `src/Infrastructure/Persistence`, with a real-database test |
+| A screen, email or command | `src/Presentation` |
+| Start-up wiring | A module in `src/Bootstrap/Module`, not `Plugin.php` |
+| A switch | `FeatureFlags`, `FeatureFlagLabels`, `DataLifecycleManifest` |
+| A table | A migration: [DATABASE_DESIGN.md](../architecture/DATABASE_DESIGN.md#how-migrations-work) |
+
+## Coding standards
+
+These describe the code as it is. The full rules are in [PROJECT-RULES.md](../PROJECT-RULES.md) and the [governing rules](../DELIVERY-ENGINE-GOVERNING-RULES.md).
+
+- `declare(strict_types=1)`, `final` classes, dependencies through the constructor.
+- WordPress spacing (tabs, spaces inside brackets) with PSR-4 names under `CetechDeliveryEngine\`.
+- Loose types at a WordPress or WooCommerce hook, strict types inside.
+- Money as amount and currency together. Never a float from the browser.
+- `$wpdb->prepare` for every value. Escape on output, clean on input. Check a nonce **and** a capability for every admin action.
+- Every text a person can read goes through a translation function with the plugin's text domain, and uses the words in [ADMIN-UI-LANGUAGE-GUIDE.md](../ADMIN-UI-LANGUAGE-GUIDE.md).
+- Never catch an error without logging it. Never log a supplier, origin, cost, address or key.
+- A comment says why, not what.
+- Lines under about 160 characters, files under about 500 lines, for new code.
+
+**Not enforced:** no code style tool or static analyser runs in CI. PHP syntax is checked. Adding PHPCS with the WordPress rules and PHPStan at a low level is a **RECOMMENDED** next step.
+
+### Commits and versions
+
+- Commit messages start with a type (`fix:`, `feat:`, `docs:`, `ci:`, `test:`), as in [Conventional Commits](https://www.conventionalcommits.org/). This is a habit and is not checked. Older history does not follow it.
+- Versions follow [Semantic Versioning](https://semver.org/) with a pre-release part. See [CI_CD_AND_RELEASE.md](CI_CD_AND_RELEASE.md#version-numbers).
+
+## Dependencies
+
+| Kind | State |
+| --- | --- |
+| PHP, at runtime | None. Only Composer's class loader is shipped |
+| PHP, for tests | PHPUnit 10.5. `composer.lock` is ignored by Git, so test tools are not pinned |
+| JavaScript, at runtime | None |
+| JavaScript, for tests | Vitest and jsdom, pinned in `package-lock.json` |
+| CI | GitHub Actions, mostly pinned by tag and not by commit |
+
+**Checked on 24 December 2026:** `composer audit` found nothing. `npm audit` found 8 advisories (3 critical, 4 high, 1 moderate), all in test tools and none in anything that is shipped (`npm audit --omit=dev` is clean).
+
+**Rules:** add no runtime package without a written reason, because WordPress loads every plugin's classes together and versions clash. Update test tools in a pull request of their own. Run both audits before a release.

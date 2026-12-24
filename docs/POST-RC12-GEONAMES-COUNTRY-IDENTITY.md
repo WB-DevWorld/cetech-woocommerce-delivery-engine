@@ -101,7 +101,7 @@ Additional fences:
 
 GH gazetteer file identity:
 
-- Path: `/home/cetechtraining/htdocs/training.cetechbpa.com/wp-content/uploads/cetech-delivery-engine/geography/GH.geonames-GH-1-9db333869221df3d.c649a65fab3b.txt`
+- Path: `(server path removed)/htdocs/training.cetechbpa.com/wp-content/uploads/cetech-delivery-engine/geography/GH.geonames-GH-1-9db333869221df3d.c649a65fab3b.txt`
 - Bytes: `2,464,452`
 - SHA-256: `c649a65fab3b4027b6246022f4f65b9f658d0ac04119ef9d3bd338eaac39809a`
 

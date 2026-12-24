@@ -1,0 +1,133 @@
+# Architecture
+
+How the plugin is built today. Read from the code of `1.0.0-m3.0-dev.7` on 24 December 2026, so statements are **VERIFIED** unless a line says otherwise. Exact lists (switches, tables, routes, events) are in the generated [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md). The product's rules are in the [product constitution](../product/PRODUCT-CONSTITUTION.md). [ARCHITECTURE-PLAN.md](../ARCHITECTURE-PLAN.md) is the original plan from before the first line of code, kept as **HISTORICAL**.
+
+## In one minute
+
+- One WordPress plugin, organised as a modular monolith: one package, clear layers, optional modules.
+- WooCommerce stays the authority for products, cart, checkout, payment, tax, orders and refunds. The plugin owns delivery and pickup: choices, areas, prices, dates, shipments.
+- The server decides. The browser never sends a price, a date or an eligibility result that the server believes.
+- Rules are set once for the site and may be overridden per product and per variation. One resolver answers "what applies here?".
+- An order keeps a copy of what the shopper was told. Later changes never rewrite it.
+- New features are off until staff switch them on.
+
+## Technology
+
+| Part | Choice | Where it is stated |
+| --- | --- | --- |
+| Language | PHP 8.3 to 8.5, `strict_types` | [PHP-RUNTIME-POLICY.md](../PHP-RUNTIME-POLICY.md) |
+| Host | WordPress 6.5 or later, WooCommerce 8.0 or later (high-performance order storage, classic and block checkout) | plugin header, `readme.txt` |
+| Database | MariaDB or MySQL through `$wpdb`, plus a second guarded connection for writes that must be locked | `src/Infrastructure` |
+| Background work | Action Scheduler (part of WooCommerce), and one WP-Cron event | [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#other-stored-data-and-scheduled-work) |
+| Browser code | Plain JavaScript and CSS in `assets/`, no build step | `assets/` |
+| Runtime packages | None. Composer is used for class loading only | `composer.json` |
+| Tests | PHPUnit 10, Vitest with jsdom, Playwright, shell and Python checks on a real WordPress | [TESTING_STRATEGY.md](../engineering/TESTING_STRATEGY.md) |
+
+## The system around it
+
+```mermaid
+flowchart LR
+  shopper([Shopper]) --> woo
+  staff([Shop staff]) --> wp
+  subgraph site[One WordPress site]
+    wp[WordPress admin] --> de
+    woo[WooCommerce<br/>catalogue, cart, checkout, orders, payment] <--> de[Delivery Engine]
+    de --> db[(MariaDB or MySQL)]
+    de --> as[Action Scheduler]
+  end
+  geo[GeoNames download] -.->|location packs, when staff ask| de
+  de -.->|signed webhooks, when switched on| other[Other systems]
+  other -.->|REST API, when switched on| de
+  ops([Operator]) -->|WP-CLI| de
+```
+
+Dotted lines are off by default. The integrations are described in [INTEGRATIONS.md](INTEGRATIONS.md).
+
+[Delivery HQ](../../hq/README.md), in `hq/`, is a **separate** plugin for a central delivery service. It shares no code or tables with this one and is not deployed anywhere.
+
+## Layers
+
+| Layer | Holds | May depend on |
+| --- | --- | --- |
+| `src/Domain` | Rules, value objects, enums and repository interfaces. No WordPress | nothing |
+| `src/Application` | Use cases: cart, checkout, prices, dates, shipments, bulk jobs, diagnostics | Domain |
+| `src/Infrastructure` | Database repositories, WordPress and WooCommerce adapters, webhook sending | Domain, Application |
+| `src/Integrations` | Optional or theme-side joints: Blocks, WCFM, emergency control, pickup, promise rules | Application |
+| `src/Presentation` | Admin pages, shop screens, emails, REST controllers, commands | Application |
+| `src/Core`, `src/Support` | Capabilities, versions, migrations, health, small helpers | nothing above |
+| `src/Bootstrap` | Start-up, switches, service container, module list, install and uninstall | everything |
+
+**Limits of this picture.** Some Application classes call WordPress functions directly, so the layers are a strong habit and not a wall. No tool enforces them. `src/Bootstrap/Plugin.php` still wires most services by hand in 2,656 lines.
+
+## Start-up
+
+1. `cetech-woocommerce-delivery-engine.php` sets constants, loads classes and registers activation and deactivation.
+2. `Plugin::boot` checks requirements. Without WooCommerce it shows a notice and stops.
+3. Pending migrations run, one request at a time, under a database lock. See [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
+4. Services are registered in the container, and the action `cetech_de_services_registered` fires.
+5. `src/Bootstrap/Module/PluginModules.php` starts the optional modules in a fixed order: promise rules, promised dates, emergency pause, embeds, REST API, events, pickup schedule, commands. A module that throws is recorded by `ModuleFailures` and does not stop the others.
+
+**To add a feature**, add a module to that list. Do not add more to `Plugin.php`.
+
+## From product page to delivery
+
+```mermaid
+sequenceDiagram
+  actor S as Shopper
+  participant P as Product page
+  participant C as Cart
+  participant K as Checkout
+  participant O as Order
+  participant H as Shipment
+  S->>P: chooses place and delivery or pickup
+  P->>P: server returns allowed options, price, date
+  S->>C: adds to cart
+  C->>C: choice checked and stored with the line
+  C->>K: lines grouped into delivery packages
+  K->>K: price and choice calculated again
+  alt price changed since last shown
+    K-->>S: shows old and new price, asks again
+  end
+  K->>O: order placed, delivery details and date copied
+  O->>H: paid, or accepted pay-on-delivery
+  H-->>S: status emails and order page
+```
+
+| Step | Main classes | What is guaranteed |
+| --- | --- | --- |
+| Settings that apply | `EffectiveConfigurationResolver` | One answer per product and variation, with its source |
+| Choice on the product page | `src/Application/Selector`, `ProductDeliverySelectorRenderer` | Only valid options. No usable option means no add to cart |
+| Capture in the cart | `CartDeliverySelectionCapture` | The choice is checked on the server and given a fingerprint |
+| Grouping | `DeliveryGroupIdentity`, `ShippingPackageBuilder` | Lines with a different offer, place, supplier or origin travel and are priced apart |
+| Price | `RateQuoteEngine`, `SelectedOfferShippingRateCalculator` | A WooCommerce shipping rate named `delivery_engine_selected_offer`. No matching rate is refused, never free |
+| Checks at checkout | `CheckoutDeliverySelectionValidator`, `DeliveryPriceConfirmation`, `EmergencyCheckoutHooks` | Choice still valid, price confirmed, checkout not paused |
+| Copy on the order | `OrderDeliverySnapshotPersister`, `PromiseOrderFreeze` | Never rewritten by later settings |
+| Shipments | `PaidOrderShipmentSubscriber`, the cash-on-delivery subscriber, `ShipmentService` | One shipment per delivery group, created once |
+| Status changes | `src/Application/Shipment` | Allowed moves only, recorded with who and when. The WooCommerce order status is not changed |
+| Telling others | Emails, REST, event outbox | An event is stored in the same transaction as the change |
+
+## Rules that must survive any change
+
+These come from the constitution and the [governing rules](../DELIVERY-ENGINE-GOVERNING-RULES.md), and the code follows them today.
+
+1. Prices, dates and eligibility are calculated on the server, again at checkout.
+2. A missing rate is an error, never a free delivery.
+3. A shopper's choice is never replaced silently.
+4. "Not set" is different from zero, closed and off.
+5. Supplier, origin and internal cost never reach a shopper, an API answer or a public log.
+6. An order's delivery copy is not rewritten.
+7. A page that can be cached holds nothing personal.
+8. Theme and other plugins are optional.
+
+## Parts that exist but serve nobody yet
+
+| Part | State | Evidence |
+| --- | --- | --- |
+| Saved delivery quote (`DeliveryQuote` folders, tables of versions 9) | Complete, switched off. Superseded by "show the new price" | [decision 7](../knowledge/TECHNICAL_DECISIONS.md) |
+| Promotion, economics and currency rules (`DeliveryPromotion`, `DeliveryEconomics`, `DeliveryCurrency`) | Private engine, no screen | [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227) |
+| Return and refund policies | Not in the code. Branches only | [#228](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/228) |
+| Switches for WPML, WCML, WoodMart, WCFM, VitePOS, timeline, bulk import, blocks, demo data | Stored names without a function | [switch table](../reference/CODE_REFERENCE.md#feature-switches-31) |
+
+## Known weak points
+
+`Plugin.php` is a bottleneck, some admin pages are near 80 KB, and the delivery editor exists separately on four screens. Details and suggested actions are in [KNOWN_ISSUES_AND_TECHNICAL_DEBT.md](../knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#technical-debt). Reasons for the main choices are in [TECHNICAL_DECISIONS.md](../knowledge/TECHNICAL_DECISIONS.md).

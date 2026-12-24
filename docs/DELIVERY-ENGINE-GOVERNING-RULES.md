@@ -7,6 +7,7 @@
 **Previous protected published tag:** `1.0.0-rc.9` (schema `5`; **do not retag**)  
 **Historical qualification identity:** `1.0.0-dev.qual.1` on `batch/pre-rc10-qualification` / PR #12 remains provenance only. Do not rebuild historical `1.0.0-dev.integrated.2` or `1.0.0-dev.qual.1` ZIPs.
 **Schema target:** `5` on tagged `1.0.0-rc.10`, `1.0.0-rc.9`, `1.0.0-rc.8`, and `1.0.0-rc.7`. Tagged RC.6 remains schema `4`.  
+**Note, 24 December 2026:** the version lines above and in section 1 are the September baseline, kept as history. The current release and database versions are in [STATUS_CURRENT.md](STATUS_CURRENT.md) and [CODE_REFERENCE.md](reference/CODE_REFERENCE.md). The rules themselves still apply.  
 **Text domain:** `cetech-woocommerce-delivery-engine`
 
 This file is the **canonical maintained rulebook**. It consolidates hard invariants from `docs/PROJECT-GOVERNANCE.md`, `docs/PROJECT-RULES.md`, owner-accepted RC.4 behaviour, and the Stage 14A architecture decisions.
@@ -181,9 +182,11 @@ Configuration flexibility does not outrank domain integrity.
 | In Store | Local Delivery and/or Store Pickup | Air; Sea |
 | In Warehouse | Delivery Only; local delivery | Store Pickup; Air; Sea |
 
+**Changed by the owner on 28 October 2026 (decision D8, applied as COR-022):** a product or variation of **any** availability may offer Store Pickup when it has an active Pickup Location assigned to it. Without one, the table applies. The table shows the older rule.
+
 Never create these combinations through UI, inheritance, import, API, shipment logic, or fallback:
 
-- International + Store Pickup
+- International or In Warehouse + Store Pickup, unless an active Pickup Location is assigned
 - In Store + Air
 - In Store + Sea
 - In Warehouse + Air

@@ -1,5 +1,7 @@
 # CETECH WooCommerce Delivery Engine — Architecture Plan
 
+> **History.** The plan from before the first line of code. What was built is in [ARCHITECTURE.md](architecture/ARCHITECTURE.md).
+
 **Phase:** 0B — Productized Architecture Plan  
 **Sources:** `docs/AI-HANDOFF.md`, `docs/PROJECT-RULES.md`  
 **Status:** Planning only — no plugin code in this phase

@@ -1,0 +1,59 @@
+# Changelog
+
+Versions and what each brought, newest first. Before `1.0.0`, any version may change behaviour. Status and checksums are in [STATUS_CURRENT.md](docs/STATUS_CURRENT.md) and [RUN-STATE.md](docs/m3-m8/RUN-STATE.md). Changes in the older development builds are listed in `readme.txt`.
+
+Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the schema version.
+
+## Not in a package yet
+
+- **Fixed:** an older unpaid order is paid at the delivery price saved on it ([#284](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/284)).
+- **Added:** Delivery HQ, a separate plugin in `hq/`, off and not deployed ([#288](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/288)).
+- **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
+
+## 1.0.0-m3.0-dev.7, 24 December 2026 (development, database 14)
+
+On staging since 24 December. Not accepted by staff yet.
+
+- **Added:** the customer confirms a changed delivery price ([#278](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/278)). Bulk commands name a person and ask first ([#276](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/276)).
+- **Changed:** screens fit phones ([#277](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/277)). A product without a usable delivery option is refused at add to cart ([#280](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/280), [#282](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/282)).
+- **Fixed:** error page for products with options ([#272](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/272)), promised date not saved on the order, address and town faults ([#281](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/281)), location search blocked behind busy addresses ([#280](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/280)).
+
+## 1.0.0-m3.0-dev.2 to dev.6, November and December 2026 (development, database 12 to 14)
+
+- **Added:** promised dates and their rules, emergency pause, shortcodes and blocks, REST API, webhooks (database 13), pickup hours and capacity (database 14), new shipment and pickup statuses, customer status emails, commands, undo for imports.
+- **Fixed:** MySQL 8 and MariaDB 11.8, cash on delivery with other payment methods, personal data in cached pages.
+- **Do not use dev.4 or dev.5.** They refuse delivery orders ([#266](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/266), [#270](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/270)).
+
+## 1.0.0-m2.6 to m2.8 (M2 line, database 6)
+
+Fixes only: catalogue download, estimate texts, rate deletion guard, import undo. Built or prepared, never tagged. m2.6 ran on staging.
+
+## 1.0.0-m2.5, 3 November 2026 (tag, prerelease, database 6)
+
+- **Fixed:** admin pages took 11 to 17 seconds with a large catalogue ([#192](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/192)).
+
+## 1.0.0-m2.4, 30 October 2026 (tag, prerelease, database 6)
+
+The first version accepted by the owner and management.
+
+- **Added:** delivery or pickup first on the product page, one short line with "Change", pickup for goods from any source that have a pickup location, one charge per shipment when goods come from different places, catalogue import and export.
+
+## 1.0.0-rc.12, 20 September 2026 (tag, prerelease, database 6)
+
+- **Added:** Delivery Areas from real countries, regions and towns, and Location Packs.
+
+## 1.0.0-rc.11, 16 September 2026 (tag, database 5)
+
+- **Added:** delivery prices on the product page.
+
+## 1.0.0-rc.10, 16 September 2026 (tag, database 5)
+
+- The common starting point for the team, after recovery of unpublished work.
+
+## 1.0.0-rc.9, 1 September 2026 (tag, database 5)
+
+- **Added:** cart and checkout blocks.
+
+## Earlier tags
+
+rc.6 (20 August, database 4), rc.5 (19 August, database 4, shipments), rc.4 (14 August, database 3), rc.2 (12 August, database 3, rules that inherit). rc.7 and rc.8 are named in records but have no tag in this repository.

@@ -1,0 +1,504 @@
+# Lessons learned
+
+The one list of lessons for this project. Each entry gives the context, the challenge, the root cause, what we did, the outcome, what we learned and what we recommend. Newest review: 24 December 2026.
+
+If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2](#2-place-an-order-in-a-real-shop-before-calling-anything-done), [9](#9-hooks-pass-whatever-they-like), [14](#14-put-something-in-front-of-people-before-building-the-engine) and [21](#21-look-at-the-live-source-not-at-notes).
+
+## How to read and add entries
+
+**Certainty** is on every entry:
+
+- **Verified**: the event and its cause are visible in Git, a pull request, a CI run, a test record or the current code.
+- **Assumed cause**: the event is verified, but the cause is our reading of it.
+- **Reported**: taken from working conversations or notes that nobody can check any more in Git.
+
+**Adding a lesson.** Use the seven headings below, link the evidence, and give the next free number. Correct an old entry in place when it turns out wrong. Never renumber, because other pages point to these numbers. Do not add a lesson that could be written about any project without having happened here. Then add a line to the review table in [docs/knowledge/README.md](docs/knowledge/README.md). The rules are in [DOCUMENTATION_MAINTENANCE.md](DOCUMENTATION_MAINTENANCE.md).
+
+| Theme | Lessons |
+| --- | --- |
+| [Testing](#testing) | 1 to 8, 33 |
+| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13 |
+| [Planning and scope](#planning-and-scope) | 14 to 19 |
+| [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
+| [CI and releases](#ci-and-releases) | 27 to 30, 36 |
+| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39 |
+
+## Testing
+
+### 1. A fake database proves the call, not the query
+
+**Certainty:** Verified ([#214](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/214)).
+
+- **Context:** Staff can publish a new version of a delivery date rule.
+- **Challenge:** Every revision failed in a real shop while its unit test passed.
+- **Root cause:** The plugin refuses SQL functions it does not know. The query used `GREATEST()`. The unit test used a fake database that accepted anything.
+- **Action:** The query was changed and a test on a real database was added.
+- **Outcome:** Revisions save. CI runs database tests on MariaDB 11.4 and 11.8 and MySQL 8.4.
+- **What we learned:** A fake checks that a call was made, not that a database would accept it.
+- **Recommendation:** Give every new query one test on a real MariaDB and a real MySQL. A new real-database test class needs its minimum count in two places in [ci.yml](.github/workflows/ci.yml). See [TESTING_STRATEGY.md](docs/engineering/TESTING_STRATEGY.md).
+
+### 2. Place an order in a real shop before calling anything done
+
+**Certainty:** Verified ([#266](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/266), [#269](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/269), [#270](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/270), [#272](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/272)).
+
+- **Context:** The batch passed every CI job and was about to be installed on staging.
+- **Challenge:** Products with a supplier, origin or logistics profile could not be bought at all.
+- **Root cause:** The automated tests covered each part. None of them bought such a product from start to finish.
+- **Action:** A throwaway shop was set up and orders were placed in a browser.
+- **Outcome:** It showed the fault at once, and then three more: pickup refused, an address step hidden on desktop, and an error page at add to cart. All four are fixed.
+- **What we learned:** Checkout faults sit between parts, where unit tests use stand-ins.
+- **Recommendation:** For each package, buy one product of each kind on both checkouts, for delivery and pickup, on phone and desktop width.
+
+### 3. Test data must look like real data
+
+**Certainty:** Verified ([#279](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/279), fault 6; fixed in [#280](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/280)).
+
+- **Context:** The promised delivery date is saved on the order.
+- **Challenge:** The shopper saw a date, and the order never kept it.
+- **Root cause:** Real delivery group ids contain `|`, which a check refused. The tests used ids such as `g-1`. The error was swallowed.
+- **Action:** The check was widened, and orders were placed again on both checkouts.
+- **Outcome:** The date is saved on the order and the shipment.
+- **What we learned:** Convenient test values hide the shape of real ones.
+- **Recommendation:** Copy the shape of ids, names and empty values from a real order. Never catch an error without logging it.
+
+### 4. Test at the real size
+
+**Certainty:** Verified ([#192](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/192), [#196](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/196)).
+
+- **Context:** M2 was accepted on a test site and then used with the full catalogue.
+- **Challenge:** Every admin page took 11 to 17 seconds. A catalogue download that had passed with 262 rows failed at about 3,760 products.
+- **Root cause:** A menu badge checked every product on every admin page, with 18,815 queries. The download was never tried at the real size.
+- **Action:** The count moved to a scheduled job (m2.5) and the download was repaired (m2.6).
+- **Outcome:** The badge reads a stored number.
+- **What we learned:** Acceptance on a small shop says nothing about a large one.
+- **Recommendation:** Run list, count, import and export features against a catalogue as big as the real one, and count the queries.
+
+### 5. Check the result, not the success message
+
+**Certainty:** Verified ([#243](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/243), [#256](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/256)).
+
+- **Context:** Staff can import settings in bulk and undo the import.
+- **Challenge:** Undo reported success and changed nothing. One import loaded 22 of 65 rows without complaint.
+- **Root cause:** The code reported that a job had run, not what it had changed.
+- **Action:** Undo now restores the earlier records and reports restored, skipped and failed. Every CSV row is accounted for.
+- **Outcome:** An undo that is not complete says so and exits with an error on the command line.
+- **What we learned:** "Finished" and "worked" are different results.
+- **Recommendation:** Read the data back after every write, and compare rows in with rows applied and rows refused.
+
+### 6. Race the code on purpose
+
+**Certainty:** Verified ([#247](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/247), [#258](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/258)).
+
+- **Context:** API clients repeat requests, and pickup places have a daily limit.
+- **Challenge:** Two requests at the same moment could both get through.
+- **Root cause:** WordPress `add_option` is not safe against simultaneous requests.
+- **Action:** A unique key in the database replaced it. The API was tested with 240 racing requests on 40 keys, pickup with ten shoppers on four places.
+- **Outcome:** One answer per key, and four orders for four places.
+- **What we learned:** A "once only" rule is only as good as the lock below it.
+- **Recommendation:** For anything with a limit or a once-only rule, test simultaneous requests against a real database.
+
+### 7. Test the way back, not only the way forward
+
+**Certainty:** Verified ([RUN-STATE.md](docs/m3-m8/RUN-STATE.md), upgrade trial of 23 December).
+
+- **Context:** An upgrade from dev.2 to dev.4 moves the database from version 12 to 14.
+- **Challenge:** Nobody had tried to return to the old version.
+- **Root cause:** Migrations only go forward, and older code cannot read statuses that newer code writes ([#260](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/260)).
+- **Action:** Upgrade and restore were rehearsed on a throwaway shop with real browser orders. Row counts were compared table by table.
+- **Outcome:** Restoring the plugin folder **and** the database backup together brought everything back.
+- **What we learned:** The older plugin on the newer database looks fine until someone uses a new status.
+- **Recommendation:** Rehearse both directions, and compare the row counts of every table. See [BACKUP_AND_RECOVERY.md](docs/operations/BACKUP_AND_RECOVERY.md).
+
+### 8. Clocks break tests at night
+
+**Certainty:** Verified ([#268](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/268), [#281](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/281)).
+
+- **Context:** CI runs at any hour.
+- **Challenge:** A test failed at 23:59 UTC and passed when repeated.
+- **Root cause:** Orders are accepted until local midnight on purpose. The test expected a two-minute deadline to run into the next day.
+- **Action:** The affected tests now wait for the new day.
+- **Outcome:** The failure has not come back in the runs we saw.
+- **What we learned:** A test that uses the real clock tests a different thing every hour.
+- **Recommendation:** Fix the clock in tests, and include one minute before and after midnight in the shop's time zone.
+
+### 33. A test that no job runs looks like cover
+
+**Certainty:** Verified by reading [phpunit.xml](phpunit.xml), [phpunit.real-db.xml](phpunit.real-db.xml) and [ci.yml](.github/workflows/ci.yml) on 24 December 2026.
+
+- **Context:** Four real-database test classes prove repairs COR-004 to COR-007: catalogue identity, catalogue apply, bulk claims and scoped settings.
+- **Challenge:** They never run. The default suite excludes their groups, the real-database suite does not list them, and no CI job starts their own configuration files.
+- **Root cause:** Each new database test has to be registered by hand in more than one place. These were run once, by hand, when the repairs were made (assumed).
+- **Action:** Recorded as [technical debt](docs/knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md). Not repaired yet.
+- **Outcome:** Open.
+- **What we learned:** "There is a test for that" is not the same as "that is tested".
+- **Recommendation:** Add these groups to the real-database job. Have CI fail when a test class belongs to no suite that runs.
+
+## WordPress, WooCommerce and databases
+
+### 9. Hooks pass whatever they like
+
+**Certainty:** Verified ([#272](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/272)).
+
+- **Context:** A shopper opens a bare add-to-cart link for a product with options.
+- **Challenge:** The shop showed a critical error page.
+- **Root cause:** WooCommerce passed an empty string to a function that demanded an `int`.
+- **Action:** The value is accepted loosely, then converted.
+- **Outcome:** The shop asks the shopper to choose an option.
+- **What we learned:** Strict types are right inside our code and wrong at its edge.
+- **Recommendation:** Accept loose types on every WordPress and WooCommerce hook, convert, then use strict types inside.
+
+### 10. A cached page is a public page
+
+**Certainty:** Verified ([#221](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/221), [#223](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/223), [#268](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/268), and fault 7 in [#279](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/279)). WP Rocket has not been checked.
+
+- **Context:** Shops store ready-made product pages to be fast.
+- **Challenge:** A stored page could carry another shopper's place and fee. Separately, a page kept longer than 12 to 24 hours held an expired security token and could not load delivery options.
+- **Root cause:** Personal values were printed into the page, and WordPress tokens expire.
+- **Action:** A page with personal values stays out of the cache, and dates come by a separate request. Public reads now also accept a guest whose browser says that the request came from this site.
+- **Outcome:** On a throwaway shop with WP Super Cache, no shopper's place reached a stored page.
+- **What we learned:** Ask of every value in a page: "may a stranger see this tomorrow?"
+- **Recommendation:** Keep shopper data out of pages that can be stored. Check with the shop's real cache plugin.
+
+### 11. MariaDB is not MySQL
+
+**Certainty:** Verified ([#234](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/234), [#238](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/238), [#241](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/241), [#251](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/251)).
+
+- **Context:** The plugin was tested on MariaDB only.
+- **Challenge:** Guarded checkout writes failed on MySQL 8.
+- **Root cause:** The variable `tx_isolation` is gone in MySQL 8. MariaDB 11.8 also changed how transactions see each other's data. Some sites replace the database class with a `db.php` file.
+- **Action:** The code reads both names, supports the replaced class, and CI runs three database versions.
+- **Outcome:** The same tests pass on all three.
+- **What we learned:** "MySQL compatible" covers the language, not the behaviour under load.
+- **Recommendation:** Check every server variable on both. Expect other plugins to replace the database class.
+
+### 12. Nested transactions do not nest
+
+**Certainty:** Verified ([#233](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/233), copied to the batch in [#248](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/248)).
+
+- **Context:** One guarded write called another.
+- **Challenge:** Part of the work stayed after the whole had been undone.
+- **Root cause:** Starting a second transaction silently saves the first.
+- **Action:** Inner code joins a transaction that is already open.
+- **Outcome:** An undo undoes everything.
+- **What we learned:** The database gives no warning.
+- **Recommendation:** Let one layer own the transaction, and have inner code join it.
+
+### 13. Page builders duplicate parts of the page
+
+**Certainty:** Verified ([#270](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/270)).
+
+- **Context:** The block checkout needs a delivery address step.
+- **Challenge:** On desktop, no delivery order could be placed.
+- **Root cause:** WooCommerce draws the order summary twice and hides one copy. Our step went into the hidden one.
+- **Action:** The step goes into the summary that the shopper can see.
+- **Outcome:** Delivery orders complete on desktop and at phone width.
+- **What we learned:** "The element exists" does not mean "a person can see it".
+- **Recommendation:** Choose the visible element, and check at desktop and phone width.
+
+## Planning and scope
+
+### 14. Put something in front of people before building the engine
+
+**Certainty:** Verified that the work is unused; the comparison is our conclusion ([#96](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/96), [#138](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/138), [#189](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/189)).
+
+- **Context:** October went into a saved delivery quote and a promotion engine. M2 was then built in three days from an acceptance list.
+- **Challenge:** Weeks of engine work have no user. The small line is what people accepted.
+- **Root cause:** A register of 372 requirements was treated as a list to build, not a list to choose from.
+- **Action:** On 20 December the owner withdrew the old scope, and 17 unfinished pull requests were closed.
+- **Outcome:** Work now starts from what a shopper or staff member needs.
+- **What we learned:** Correct steps do not add up to a useful whole by themselves.
+- **Recommendation:** Start with one thing a person can do. Build only the machinery it needs.
+
+### 15. Ask the business question first
+
+**Certainty:** Verified ([decision 8](docs/knowledge/TECHNICAL_DECISIONS.md), [#278](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/278)).
+
+- **Context:** A delivery price can change between the product page and payment.
+- **Challenge:** A price hold was built in October and never switched on.
+- **Root cause:** Nobody had asked the owner whether a price should be held at all.
+- **Action:** In December one question was asked: "hold the price, or show the change?"
+- **Outcome:** The answer was "show the new price first". It took one pull request.
+- **What we learned:** One sentence can remove a month of work.
+- **Recommendation:** Write the question in one sentence, with a recommendation, before designing.
+
+### 16. A stack of pull requests is one big pull request
+
+**Certainty:** Verified ([#116](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/116) to [#138](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/138)).
+
+- **Context:** Promotions and returns were built as 23 changes, each on top of the last.
+- **Challenge:** When the plan changed, none could be used alone.
+- **Root cause:** Nothing was merged switched off along the way.
+- **Action:** Part of the content came in through [#139](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/139). The rest was closed, with the branches kept.
+- **Outcome:** The subjects live on as [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227) and [#228](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/228).
+- **What we learned:** The later a stack is merged, the less of it survives.
+- **Recommendation:** Do not start a third unmerged step. Merge switched off, or stop.
+
+### 17. Split large changes by kind
+
+**Certainty:** Verified (issue and pull request 24, then 30, 34, 36, 40 and 43).
+
+- **Context:** Delivery areas moved from typed names to real countries, regions and towns.
+- **Challenge:** About 29,750 lines arrived at once, followed by at least five faults in two days.
+- **Root cause:** Data, admin screens and shopper screens changed together, so nobody could test one alone.
+- **Action:** Each fault got its own issue and fix.
+- **Outcome:** All merged by 22 September.
+- **What we learned:** A change that is too big to review is also too big to test.
+- **Recommendation:** Data, then admin, then shopper screens, each with its own test in a shop.
+
+### 18. A second line needs an end date
+
+**Certainty:** Verified ([#190](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/190), [#195](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/195), [#248](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/248)).
+
+- **Context:** M2 was built on its own branch while `master` held newer engines.
+- **Challenge:** Every fix was made twice, and the merge had ten conflicts.
+- **Root cause:** Nobody wrote down when the second line would end.
+- **Action:** The lines were merged in October, and later fixes are copied one at a time.
+- **Outcome:** The M2 line is still open today.
+- **What we learned:** A temporary branch is permanent until it has a date.
+- **Recommendation:** Write the merge-back date in the pull request that opens the line.
+
+### 19. Never reuse a version number
+
+**Certainty:** Verified ([RUN-STATE.md](docs/m3-m8/RUN-STATE.md)).
+
+- **Context:** Packages are built from branches between tags.
+- **Challenge:** Two different builds could carry the number m2.8, so "m2.8 is installed" said nothing certain.
+- **Root cause:** The number was raised in the source before its content was final.
+- **Action:** Records now name the commit, the CI run and the SHA-256 of each package.
+- **Outcome:** dev.6 and dev.7 can be identified exactly.
+- **What we learned:** A version is only useful when it names one set of files.
+- **Recommendation:** New content, new number. Record the commit and SHA-256 with it.
+
+## Working in parallel, with people and AI agents
+
+### 20. Shared counts and numbers cause the conflicts
+
+**Certainty:** Verified for the conflicts; "most of them" is our estimate.
+
+- **Context:** In December many pieces were built at the same time.
+- **Challenge:** The feature files rarely collided. Exact totals in tests did, and each conflict cost another CI run of about an hour.
+- **Root cause:** Tests such as `DataLifecycleRegistryTest` check how many tables and switches exist.
+- **Action:** One thread keeps the migration numbers. The totals are still there.
+- **Outcome:** No two branches took the same migration number.
+- **What we learned:** The smallest shared line stops the most work.
+- **Recommendation:** Check that required items are present, not how many there are. Keep one keeper for shared numbers.
+
+### 21. Look at the live source, not at notes
+
+**Certainty:** Verified ([history, phase 8](docs/knowledge/PROJECT_HISTORY.md)).
+
+- **Context:** Plans were made from status notes.
+- **Challenge:** Notes said 14 open pull requests, GitHub said 13. A plan assumed staging ran database version 6. It ran 12.
+- **Root cause:** Notes age, and nothing marks the moment when they stop being true.
+- **Action:** The live branch, pull request and site were read before acting.
+- **Outcome:** The merge order and the install plan were corrected before harm was done.
+- **What we learned:** A note is a claim about the past.
+- **Recommendation:** Before acting, read the live branch, pull request or site version, and write down when you read it.
+
+### 22. Say how far you read
+
+**Certainty:** Reported.
+
+- **Context:** The owner asked for a full review of the project.
+- **Challenge:** The owner had to ask "is this all there is?" four times. Files were called missing that were in the archive.
+- **Root cause:** Partial reading was reported as a full review.
+- **Action:** Reviews now list what was opened, what was skipped and why.
+- **Outcome:** See "What was reviewed" in [docs/knowledge/README.md](docs/knowledge/README.md).
+- **What we learned:** An honest gap is more useful than a confident summary.
+- **Recommendation:** List what you opened and what you did not. Search everywhere before writing "missing".
+
+### 23. Green work needs someone, or something, watching it
+
+**Certainty:** Verified ([#266](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/266), and the November pull requests merged in December).
+
+- **Context:** Pull requests finish their checks when nobody is looking.
+- **Challenge:** One urgent fix waited seven hours. The November batch waited about three weeks.
+- **Root cause:** Nothing was set to notice that the checks had passed.
+- **Action:** Whoever opens a pull request now watches it until it is merged.
+- **Outcome:** Most December pull requests were merged the day they went green.
+- **What we learned:** Finished and delivered are different.
+- **Recommendation:** When you open a pull request, set the reminder that will merge it or chase it.
+
+### 24. Write a stop down when it happens
+
+**Certainty:** Verified ([TIME-LEDGER.md](docs/m3-m8/TIME-LEDGER.md)).
+
+- **Context:** Work on the batch stopped on 30 November.
+- **Challenge:** No record said so. Rebuilding the state took time on 20 December.
+- **Root cause:** A usage limit ended the session before notes were written.
+- **Action:** The run state is now updated in the same pull request as the work.
+- **Outcome:** Later stops could be picked up from [RUN-STATE.md](docs/m3-m8/RUN-STATE.md).
+- **What we learned:** Notes written at the end are not written when the end is sudden.
+- **Recommendation:** Keep the branch, the next step and the reason current while you work.
+
+### 25. Approvals must be visible where the work is done
+
+**Certainty:** Reported.
+
+- **Context:** The owner approves each staging install.
+- **Challenge:** The owner had approved dev.6 and was asked again.
+- **Root cause:** The approval was given in one conversation, and the install ran in another that could not see it.
+- **Action:** Approvals are passed on in the owner's own words, with the exact version and site.
+- **Outcome:** dev.7 was installed on one approval.
+- **What we learned:** An approval that cannot be seen does not exist for the person doing the work.
+- **Recommendation:** Quote the approval with the version. If it names one commit, freeze that commit before asking.
+
+### 26. A time in a status file must come from a clock
+
+**Certainty:** Verified (branch `status/launch-2026-12-26`).
+
+- **Context:** A launch status file was updated many times a day.
+- **Challenge:** Some entries carried wrong times, and one lay in the future.
+- **Root cause:** The times were typed, not read from a clock.
+- **Action:** Times are now taken from the system when writing.
+- **Outcome:** Later entries match their commits.
+- **What we learned:** One wrong time puts the whole page in doubt.
+- **Recommendation:** Take the time from the system. Do not post "no change" every few minutes, because it hides the entries that matter.
+
+### 34. Two people repairing one fault repair it twice, differently
+
+**Certainty:** Reported.
+
+- **Context:** Several AI conversations worked on the same repository.
+- **Challenge:** Two of them wrote different fixes for the same fault.
+- **Root cause:** Neither had looked for work in progress, and the fault had no issue number.
+- **Action:** One fix was kept.
+- **Outcome:** Lost time, and a review to choose between them.
+- **What we learned:** Parallel work needs one visible place where a fault is claimed.
+- **Recommendation:** Search the open pull requests and issues first, then open or claim an issue before starting.
+
+### 35. Clean up only what you can list
+
+**Certainty:** Reported for the October case. The September and December ways of working are verified in the [recovery report](docs/recovery/POST-RC9-LOCAL-RECOVERY-REPORT.md).
+
+- **Context:** Old branches, worktrees and packages build up.
+- **Challenge:** A cleanup on 20 October removed checkpoints that were still needed.
+- **Root cause:** Things were deleted by age or name, without a list of what depended on them.
+- **Action:** Before the December cleanup, everything was listed, bundled and checked against a checksum.
+- **Outcome:** Nothing is known to be missing from that cleanup.
+- **What we learned:** Deleting is quick, and finding out what was lost takes days.
+- **Recommendation:** List, copy, check the copy, then delete. Keep more than one copy of the archive.
+
+## CI and releases
+
+### 27. Things you download will change or vanish
+
+**Certainty:** Verified ([#141](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/141), [#199](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/199), [#216](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/216), [#229](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/229)).
+
+- **Context:** One CI job needs an exact PHP build from an outside archive.
+- **Challenge:** It broke at least three times. A new major WP-CLI version also broke a job.
+- **Root cause:** The build changed version, then changed content under the same name, then was removed.
+- **Action:** Each time the source was checked and pinned again. The script now prints what changed.
+- **Outcome:** CI works, on an archive that we still do not control.
+- **What we learned:** A pin protects against surprise, not against removal.
+- **Recommendation:** Host a copy of what you pin, check its checksum, and print the reason when the check fails.
+
+### 28. A pull request with no checks looks the same as one that passed
+
+**Certainty:** Verified ([#204](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/204), [#246](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/246)).
+
+- **Context:** The batch and M2 lines take pull requests of their own.
+- **Challenge:** At first, no CI ran on them.
+- **Root cause:** The workflow listed only `master`.
+- **Action:** `batch/**` and `fix/m2-2026-10` were added.
+- **Outcome:** The same checks run on every line.
+- **What we learned:** The absence of red is not green.
+- **Recommendation:** When you create a long-lived branch, first prove that a deliberately broken pull request goes red.
+
+### 29. Limits written for today's size fail tomorrow
+
+**Certainty:** Verified ([#231](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/231)).
+
+- **Context:** A test helper scans the source files.
+- **Challenge:** Every branch failed at once, for a reason that had nothing to do with it.
+- **Root cause:** The helper accepted at most 1,000 files. The code went from 997 to 1,008.
+- **Action:** The limit was raised.
+- **Outcome:** CI recovered the same day.
+- **What we learned:** A limit without a name looks like a random fault.
+- **Recommendation:** Make a limit say its own name and value when it fails.
+
+### 30. A false alarm still needs a decision
+
+**Certainty:** Verified ([#251](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/251)).
+
+- **Context:** A security scan checks each pull request for secrets.
+- **Challenge:** It flagged a made-up database password used in CI.
+- **Root cause:** The value looked like a secret and was not one.
+- **Action:** It was shown to be made up, the owner was asked, and the exception was recorded for that case only.
+- **Outcome:** The scan stays on for everything else.
+- **What we learned:** Ignoring one alarm quietly teaches people to ignore the next.
+- **Recommendation:** Show that the value is not real, ask, and record a narrow exception.
+
+### 36. CI output of a public repository is public
+
+**Certainty:** Verified ([training-ops.yml](.github/workflows/training-ops.yml) is written for it).
+
+- **Context:** One workflow works on a real site over SSH.
+- **Challenge:** Anyone can read the logs of a public repository's workflows.
+- **Root cause:** This is how GitHub Actions works for public repositories.
+- **Action:** The workflow prints versions, names, sizes and hashes only. Backups stay on the server.
+- **Outcome:** No known leak through a log.
+- **What we learned:** Privacy has to be designed into the script. It cannot be added to the log later.
+- **Recommendation:** Treat every line a workflow prints as published.
+
+## Data, privacy and documentation
+
+### 31. Keep "imported", "checked" and "approved" apart
+
+**Certainty:** Verified ([cetech-open-places](https://github.com/WB-DevWorld/cetech-open-places)).
+
+- **Context:** The place list is built from open sources.
+- **Challenge:** A place from an open source is not a place that a rider can find.
+- **Root cause:** One "valid" mark would have hidden who had checked what.
+- **Action:** Each place stores its source and its state.
+- **Outcome:** Drafts, staff-checked places and owner decisions can be told apart.
+- **What we learned:** Quality is a history, not a yes or no.
+- **Recommendation:** Store the state and the source with each record, and show only what fits the purpose.
+
+### 32. Check examples for real names
+
+**Certainty:** Reported.
+
+- **Context:** The place list's repository was about to become public.
+- **Challenge:** Names of real people were found in a code example.
+- **Root cause:** The example had been copied from real review notes.
+- **Action:** They were replaced with invented names.
+- **Outcome:** The published version does not hold them.
+- **What we learned:** Examples are read by more people than the code.
+- **Recommendation:** Use invented names in examples and tests, and scan before publishing.
+
+### 37. Documents go stale without a sound
+
+**Certainty:** Verified by the review of 24 December 2026.
+
+- **Context:** The repository held 279 Markdown files, many of them written with care.
+- **Challenge:** Several "current" pages described September. The packaging guide was written for rc.2, the governance page named database version 5, and the code was at 14.
+- **Root cause:** Code changes had a test that failed. Documents had nothing that failed.
+- **Action:** Facts that can be read from the code are now generated into [CODE_REFERENCE.md](docs/reference/CODE_REFERENCE.md), and CI fails when they differ, when a link breaks or when a page is missing from the index.
+- **Outcome:** In place from this review on. Its value is not proven yet.
+- **What we learned:** A rule that nothing checks is a hope.
+- **Recommendation:** Generate what can be generated, link to one owner for each fact, and put a banner on every record that is no longer true.
+
+### 38. Test records carry private details into public repositories
+
+**Certainty:** Verified by the review of 24 December 2026.
+
+- **Context:** Early stage reports copied command output into documents.
+- **Challenge:** Five records held a server account, internet addresses or server folder names.
+- **Root cause:** The repository became public after those habits had formed, and only secrets were searched for (assumed).
+- **Action:** The values were removed from the current files, and the documentation check now looks for them.
+- **Outcome:** Older commits still contain them, because shared history is not rewritten.
+- **What we learned:** "No passwords" is not the same as "nothing private".
+- **Recommendation:** Scan for addresses, accounts and folders, not only for keys. Paste results, not raw output.
+
+### 39. Match the test site to the live site before freezing it
+
+**Certainty:** Reported.
+
+- **Context:** Updates on a test site were frozen for a round of testing.
+- **Challenge:** Its WordPress and WooCommerce versions were not those of the live site.
+- **Root cause:** The freeze was made before the versions had been compared.
+- **Action:** Versions are now listed before a test round starts.
+- **Outcome:** Results say which versions they belong to.
+- **What we learned:** A test result belongs to one set of versions.
+- **Recommendation:** Compare versions first, then freeze, then test.

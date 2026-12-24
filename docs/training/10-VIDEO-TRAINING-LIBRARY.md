@@ -5,7 +5,7 @@
 
 Older RC.2 recordings and the historical `docs/staff-training-rc2` branch use different menus and the pre-canonical geography model. **Do not use them as current truth.** Salvage notes live in the plugin repository (`docs/RC12-TRAINING-RC2-SALVAGE.md`), not in this staff guide set.
 
-When recordings are made later, replace binaries under [`assets/videos/`](assets/videos/) and write narration against the live RC.12 screens. Until then, trainers tick [13](13-FEATURE-COVERAGE-AND-CONFIRMATION.md) on the live site.
+When recordings are made later, replace binaries under `assets/videos/` and write narration against the live RC.12 screens. Until then, trainers tick [13](13-FEATURE-COVERAGE-AND-CONFIRMATION.md) on the live site.
 
 ---
 

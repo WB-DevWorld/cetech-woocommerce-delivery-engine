@@ -508,7 +508,7 @@ Only after a clean flag-OFF result may Stage 6B-3 begin.
 
 **UTC marker:** `2026-08-12T12:39:29Z`  
 **Method:** Application Password + WooCommerce REST + public storefront HTTP. **No flags enabled. No configuration writes. No orders created. No variable QA product created.**  
-**SSH / WP-CLI:** `jane-flairoc@49.12.212.170` **Permission denied (publickey)** — same key that worked for Stage 5B-3. Direct option reads, `class_exists()`, and PHP `error.log` lines after the human pre-deploy marker were **not available**.
+**SSH / WP-CLI:** (account and address removed) **Permission denied (publickey)** — same key that worked for Stage 5B-3. Direct option reads, `class_exists()`, and PHP `error.log` lines after the human pre-deploy marker were **not available**.
 
 Human pre-deploy PHP `error.log` line count: **12**. Required inspection starts at line **13**. Agent could not read that file.
 
@@ -721,7 +721,7 @@ Clean-install the final Stage 6B package with all runtime flags **OFF**. Perform
 |------|--------|
 | Plugin active | **YES** — `cetech-woocommerce-delivery-engine` `1.0.0-rc.1` |
 | Stage 0B REST bridge | **ABSENT** (`flairoc-stage0b/v1` not registered) |
-| SSH / WP-CLI | **DENIED** (`jane-flairoc@49.12.212.170` publickey) |
+| SSH / WP-CLI | **DENIED** (account and address removed, publickey) |
 | wp-admin HTML | **403** to Application Password automation (unchanged) |
 | SKU `FLAIROC-DE-QA-VARIABLE` | **NOT CREATED** |
 | COD | **OFF** |
