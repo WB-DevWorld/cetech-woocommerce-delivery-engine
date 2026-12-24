@@ -236,6 +236,11 @@ jobs:
           CETECH_DE_REAL_DB_PASSWORD: geo11pass
           CETECH_DE_REAL_DB_NAME: cetech_geo11
         run: |
+          # The COR proofs make their own databases, on the same server.
+          for n in 004 006 007; do
+            export "CETECH_DE_COR${n}_DB_HOST=${CETECH_DE_REAL_DB_HOST}" "CETECH_DE_COR${n}_DB_PORT=${CETECH_DE_REAL_DB_PORT}"
+            export "CETECH_DE_COR${n}_DB_USER=${CETECH_DE_REAL_DB_USER}" "CETECH_DE_COR${n}_DB_PASSWORD=${CETECH_DE_REAL_DB_PASSWORD}"
+          done
           # Exercise the repaired exact-lock-wait proof before the longer retained SQL suite.
           vendor/bin/phpunit -c phpunit.real-db.xml \
             tests/Integration/DeliveryPromotion/PromotionBudgetRealDatabaseTest.php \
@@ -293,6 +298,14 @@ jobs:
             'CetechDeliveryEngine\Tests\Integration\Events\EventOutboxRealDatabaseTest' 9
           php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
             'CetechDeliveryEngine\Tests\Integration\Pickup\PickupScheduleRealDatabaseTest' 7
+          php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
+            'CetechDeliveryEngine\Tests\Integration\CatalogTargetIdentitySqlTest' 5
+          php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
+            'CetechDeliveryEngine\Tests\Integration\CatalogApplyFenceSqlTest' 2
+          php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
+            'CetechDeliveryEngine\Tests\Integration\BulkClaimFenceSqlTest' 12
+          php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
+            'CetechDeliveryEngine\Tests\Integration\ScopedConfigurationCompletionSqlTest' 12
 
   php85-more-databases:
     # The MariaDB 11.4 job's proofs again on the other servers shops run. MySQL 8.4 is
@@ -363,6 +376,11 @@ jobs:
           CETECH_DE_REAL_DB_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
           CETECH_DE_REAL_DB_NAME: cetech_geo11
         run: |
+          # The COR proofs make their own databases, on the same server.
+          for n in 004 006 007; do
+            export "CETECH_DE_COR${n}_DB_HOST=${CETECH_DE_REAL_DB_HOST}" "CETECH_DE_COR${n}_DB_PORT=${CETECH_DE_REAL_DB_PORT}"
+            export "CETECH_DE_COR${n}_DB_USER=${CETECH_DE_REAL_DB_USER}" "CETECH_DE_COR${n}_DB_PASSWORD=${CETECH_DE_REAL_DB_PASSWORD}"
+          done
           junit="${RUNNER_TEMP}/cetech-de-real-db.junit.xml"
           vendor/bin/phpunit -c phpunit.real-db.xml --log-junit "$junit"
           # Same minimum per class as the MariaDB 11.4 job, so a skipped proof fails here too.
@@ -390,6 +408,11 @@ jobs:
           DeliveryPromotion\PromotionBudgetAllocationRealDatabaseTest 10
           ServicePromise\PromiseRulesGatewayRealDatabaseTest 3
           Events\EventOutboxRealDatabaseTest 9
+          Pickup\PickupScheduleRealDatabaseTest 7
+          CatalogTargetIdentitySqlTest 5
+          CatalogApplyFenceSqlTest 2
+          BulkClaimFenceSqlTest 12
+          ScopedConfigurationCompletionSqlTest 12
           PROOFS
 
   php85-wordpress:

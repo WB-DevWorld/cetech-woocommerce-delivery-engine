@@ -126,12 +126,12 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 **Certainty:** Verified by reading [phpunit.xml](phpunit.xml), [phpunit.real-db.xml](phpunit.real-db.xml) and [ci.yml](.github/workflows/ci.yml) on 24 December 2026.
 
 - **Context:** Four real-database test classes prove repairs COR-004 to COR-007: catalogue identity, catalogue apply, bulk claims and scoped settings.
-- **Challenge:** They never run. The default suite excludes their groups, the real-database suite does not list them, and no CI job starts their own configuration files.
+- **Challenge:** They never ran. The default suite excluded their groups, the real-database suite did not list them, and no CI job started their own configuration files.
 - **Root cause:** Each new database test has to be registered by hand in more than one place. These were run once, by hand, when the repairs were made (assumed).
-- **Action:** Recorded as [technical debt](docs/knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md). Not repaired yet.
-- **Outcome:** Open.
+- **Action:** On 24 December they joined the real-database suite on all three database servers, each with a minimum number of tests, so that a skipped class fails the job.
+- **Outcome:** The repairs still hold: all 31 tests pass on MariaDB 11.4 and 11.8 and on MySQL 8.4. The tests themselves had two faults, seen on the first run elsewhere: one gave its helper process only part of the database settings, and two asked a question that only MariaDB answers.
 - **What we learned:** "There is a test for that" is not the same as "that is tested".
-- **Recommendation:** Add these groups to the real-database job. Have CI fail when a test class belongs to no suite that runs.
+- **Recommendation:** Register a database test in the same pull request that adds it. Have CI fail when a test class belongs to no suite that runs; that check is still missing.
 
 ### 40. A documented field can be empty for everyone
 

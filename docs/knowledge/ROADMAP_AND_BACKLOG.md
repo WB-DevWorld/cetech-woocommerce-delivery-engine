@@ -68,8 +68,6 @@ The full list of wishes is the [requirement register](../product/CAPABILITY-REGI
 
 | Priority | Work | Why |
 | --- | --- | --- |
-| Before live | Keep `hq/`, `docs/` and `scripts/` out of the package | [CI page](../engineering/CI_CD_AND_RELEASE.md#known-problems) |
-| Before live | Run the four forgotten database test classes | [Lesson 33](../../LESSONS_LEARNED.md#33-a-test-that-no-job-runs-looks-like-cover) |
 | Before live | An alert when checkouts are refused | [Operations gap](../operations/OPERATIONS_GUIDE.md#everyday-watching) |
 | Before live | Erase or keep the address in delivery records, on purpose | [Personal data](../operations/SECURITY_AND_PRIVACY.md#personal-data) |
 | Soon after | Retire the M2 line, host pinned tools, remove or archive unused engines | [Recommendations](RECOMMENDATIONS.md) |
