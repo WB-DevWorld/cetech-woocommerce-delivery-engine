@@ -1,6 +1,6 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 11:05 Ghana time (UTC)
+**Last updated:** 24 Dec 2026, 11:20 Ghana time (UTC)
 **Last checked other teams:** 24 Dec 2026, 11:05
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; its server code is `ca288fa`, with Medusa 2.24.3, since 24 Dec 03:37; since 10:05 its release endpoint shows `7a90af6`, which adds documents only). **Production Medusa runs `ca288fa` on all three servers since 24 Dec 09:49**, on the owner's yes, with the crash test repeated on it (Medusa team). It still has a Paystack test key and no published products. Its seed ran on 23 Dec 23:51, before PR 50, so the CETECH store address there is still "To be confirmed". On staging the Medusa team, who hold the key, report the delivery check passing, pickup included, and the shopper's half of MoMo passing. Not yet tested on staging: the staff half (Confirm, Reject, refund), which needs a sign-in to staging Admin, and free delivery from GHS 10,000.
 
@@ -163,6 +163,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 24 Dec 11:20: no change. Plugin PR 287 waits for the owner's decision on the older master rule, and 291 and 292 wait with it. Nothing new from the owner.
 - 24 Dec 11:05: plugin PR 287 was approved by a second account and is green. An older master protection rule still blocks it, and the owner decides. ERPNext's contract README now points at our HQ 0.2 (their PR 133), and the Bridge's HQ builders follow it (Bridge PR 99, off). Medusa took the staging address out of its public test guide (docs only). No change touches delivery or MoMo code, so no re-test. Issue 52: no reply.
 - 24 Dec 10:48: we answered the Bridge on issue 96. `occurred_at` is built and tested locally, and its pull request follows PR 292. Plugin PRs 291 and 292 wait for their checks, and 287 waits for its review. Nothing new from the owner.
 - 24 Dec 10:34: **production Medusa runs `ca288fa` (Medusa 2.24.3) since 09:49**, on the owner's yes, with its crash test repeated, so I closed issue 62. ERPNext accepted our HQ contract 0.2 (issue 120). The Bridge listed what B5 to B7 need (issue 96): tracking by REST first (our PR 292), then a time on status changes, a proof method and a customer-only delivery code. Since 10:00: Medusa and storefront docs and display changes, and Bridge trade prices and categories (off). Nothing touches delivery or MoMo, so no re-test. Issue 52: no reply.
