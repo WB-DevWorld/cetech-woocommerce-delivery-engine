@@ -1,6 +1,6 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 07:21 Ghana time (UTC)
+**Last updated:** 24 Dec 2026, 07:36 Ghana time (UTC)
 **Last checked other teams:** 24 Dec 2026, 07:21
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; it now runs `6a3b246`, Medusa main as of 24 Dec 00:07, as its release endpoint shows). On staging the Medusa team, who hold the key, report the delivery check passing, pickup included, and the shopper's half of MoMo passing. Not yet tested on staging: the staff half (Confirm, Reject, refund), which needs a sign-in to staging Admin, and free delivery from GHS 10,000.
 
@@ -130,6 +130,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 24 Dec 07:36: no change. Plugin PR 287 waits for its review. Nothing new from the owner.
 - 24 Dec 07:21: no new commits in any of the other teams' repositories since 06:52. Staging Medusa still runs `ca288fa`. Medusa issues 52 and 62: no new replies. Plugin PR 287 waits for its review. Nothing new from the owner.
 - 24 Dec 07:04: no change. Plugin PR 287 waits for its review. Nothing new from the owner.
 - 24 Dec 06:52: Matlao merged PR 288 (reads the seller the Bridge names, off), which touches its shop service, so I re-ran the local test: 29 of 29 pass. Also: the Bridge notes several sellers on Matlao (off), and AccessLobby clears page caches when sign-in settings change. Medusa issues 52 and 62: no new replies. Plugin PR 287 waits for its review. Nothing new from the owner.
