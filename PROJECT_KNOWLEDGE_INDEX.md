@@ -22,7 +22,7 @@ These pages change often. Everything below explains and does not report status.
 | A developer | [Development guide](docs/engineering/DEVELOPMENT_GUIDE.md), [testing](docs/engineering/TESTING_STRATEGY.md), [known issues](docs/knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md) |
 | An AI agent | [AGENTS.md](AGENTS.md), [guide for AI agents](docs/knowledge/AI_AGENT_GUIDE.md), [lessons](LESSONS_LEARNED.md) |
 | Running a site | [Operations guide](docs/operations/OPERATIONS_GUIDE.md), [backup](docs/operations/BACKUP_AND_RECOVERY.md), [incidents](docs/operations/INCIDENT_RESPONSE.md) |
-| Shop staff | [Training guides](docs/training/README.md) |
+| Shop staff | [Training guides](docs/training/README.md), [staff test guide for staging](docs/testing/README.md) |
 | Another team | [Knowledge transfer](docs/knowledge/KNOWLEDGE_TRANSFER.md) |
 | The owner or a manager | [Overview](docs/knowledge/PROJECT_OVERVIEW.md), [roadmap and open decisions](docs/knowledge/ROADMAP_AND_BACKLOG.md), [risks](docs/knowledge/RISKS_AND_MITIGATIONS.md) |
 
@@ -59,6 +59,7 @@ These pages change often. Everything below explains and does not report status.
 | --- | --- |
 | [Development guide](docs/engineering/DEVELOPMENT_GUIDE.md) | Set-up, workflow, coding standards, dependencies |
 | [Testing strategy](docs/engineering/TESTING_STRATEGY.md) | Levels, commands, gaps |
+| [Staff test guide](docs/testing/README.md), [test report](docs/testing/TEST-REPORT.md) | Delivery and pickup orders on staging, step by step |
 | [CI, builds and releases](docs/engineering/CI_CD_AND_RELEASE.md) | Workflows, versions, packages |
 | [Troubleshooting](docs/engineering/TROUBLESHOOTING.md) | Symptoms, causes, answers |
 | [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md) | Binding working rules |
