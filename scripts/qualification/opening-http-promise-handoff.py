@@ -45,6 +45,14 @@ def module(name, path):
     return result
 
 
+def wait_past_midnight(needed=180):
+    """The policy accepts orders until local midnight at the latest (its timezone is UTC), so an order made
+    just before it cannot be paid just after it. Start on the new day when a case might not fit in this one."""
+    left = 86400 - time.time() % 86400
+    if left <= needed:
+        time.sleep(left)
+
+
 def protocol():
     """Derive the closed inventory from literal observed checks, never receipt data."""
     result = []
@@ -181,6 +189,7 @@ def run(options, recorder):
             return inspect()
 
         def review(free=False):
+            wait_past_midnight()
             seeded = fixture("free" if free else "seed")
             started = time.monotonic()
             while seeded["budget_attempts"] >= 19:
@@ -275,6 +284,7 @@ def run(options, recorder):
         recorder.check('HTTP-W2P04-ORIGINAL-PROMISE-DEADLINE-NO-PAYMENT', response.status == 303 and q06.no_payment(before, after), {'actual_published_policy_deadline_elapsed': time.time() >= deadline, 'original_quote_still_unexpired': deadline < original_expiry and time.time() < original_expiry, 'actual_native_original_payment_post_denied': response.status == 303, 'no_gateway_or_free_completion': q06.no_payment(before, after), 'original_packet_and_money_preserved': q06.preserved(before, after, order_id), 'original_historical_packet_readable': order['history_supported'] is True, 'no_quote_reissue_or_acceptance': all(before['history_counts'][key] == after['history_counts'][key] for key in ('quotes', 'accepted'))})
         fixture('normal_policy', True)
         bridges['cart'].call('blockspagequotecart')
+        wait_past_midnight()
         cookie_path = Path(state['browser_state_path']); q06.write_browser_cookie_handoff(client, state, cookie_path)
         browser_path = Path(options.private) / 'promise-browser-results.json'
         result = subprocess.run(['node', str(SOURCE / 'promise-handoff-browser.cjs'), '--state', str(cookie_path), '--receipt', str(browser_path), '--base-url', client.base_url], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=180, check=False)

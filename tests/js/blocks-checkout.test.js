@@ -445,6 +445,51 @@ describe('Blocks DOM customer editor hardening', () => {
 		expect(document.activeElement).not.toBe(editor.querySelector('[data-cetech-de-required-address]'));
 	});
 
+	it('offers country and region lists, saves their codes, and restores them on Cancel', () => {
+		eval(readFileSync(resolve(root, 'assets/frontend/cart-customer-context-editor.js'), 'utf8'));
+		const settings = {
+			countries: { GH: 'Ghana', TG: 'Togo', FR: 'France' },
+			countryData: {
+				GH: { allowShipping: true, states: { AA: 'Greater Accra', AH: 'Ashanti' } },
+				TG: { allowShipping: true, states: {} },
+				FR: { allowShipping: false, states: {} }
+			}
+		};
+		const extensionCartUpdate = vi.fn();
+		window.cetechDeBlocks = { namespace: 'cetech-delivery-engine', i18n: {} };
+		window.wc = { blocksCheckout: { extensionCartUpdate }, wcSettings: { getSetting: (name) => settings[name] } };
+		installCart({
+			items: [editableItem('aaa111bbbb2222cccc3333', 'Chair', 'Accra', {}, {
+				matching_location: { country: 'GH', state: 'AA', city: 'Accra', postcode: '' }
+			})],
+			extensions: { 'cetech-delivery-engine': { notices: [] } }
+		});
+		loadScript().renderDomUi();
+		const editor = document.querySelector('.cetech-de-blocks-editor');
+		const field = (name) => editor.querySelector('[name="cetech_de_matching_' + name + '"]');
+		const labels = (select) => Array.from(select.options).slice(1).map((option) => option.textContent);
+
+		expect(labels(field('country'))).toEqual(['Ghana', 'Togo']);
+		expect(labels(field('state'))).toEqual(['Greater Accra', 'Ashanti']);
+
+		field('state').value = 'AH';
+		field('state').dispatchEvent(new Event('change', { bubbles: true }));
+		field('city').value = 'Kumasi';
+		editor.querySelector('.cetech-de-blocks-editor__update').click();
+		expect(extensionCartUpdate.mock.calls[0][0].data.matching_location).toEqual({
+			country: 'GH', state: 'AH', city: 'Kumasi', postcode: '', canonical_location_key: ''
+		});
+
+		field('country').value = 'TG';
+		field('country').dispatchEvent(new Event('change', { bubbles: true }));
+		field('state').innerHTML = '';
+		editor.querySelector('.cetech-de-blocks-editor__cancel').click();
+		expect(['country', 'state', 'city'].map((name) => field(name).value)).toEqual(['GH', 'AA', 'Accra']);
+		expect(field('city').closest('[data-cetech-de-reveal]').hidden).toBe(false);
+		delete window.wc;
+		delete window.CetechDeCartContextEditor;
+	});
+
 	it('restores Delivery sections after unsaved Pickup then Cancel without Store API mutation', () => {
 		window.cetechDeBlocks = { namespace: 'cetech-delivery-engine', i18n: {} };
 		window.wc = { blocksCheckout: { extensionCartUpdate: vi.fn() } };

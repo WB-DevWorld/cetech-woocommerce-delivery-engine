@@ -102,6 +102,7 @@ final class BlocksScriptIntegration {
 						'split' => __( 'Move some quantity', 'cetech-woocommerce-delivery-engine' ),
 						'applyCheckoutAddress' => CustomerStorefrontCopy::use_my_checkout_address(),
 						'cartUrl' => function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : '',
+						'select' => __( 'Select…', 'cetech-woocommerce-delivery-engine' ),
 						'country' => __( 'Country', 'cetech-woocommerce-delivery-engine' ),
 						'state' => __( 'State / Region', 'cetech-woocommerce-delivery-engine' ),
 						'city' => __( 'City', 'cetech-woocommerce-delivery-engine' ),

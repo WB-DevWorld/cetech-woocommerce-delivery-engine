@@ -65,3 +65,19 @@ it('says why the checkout address was not used', () => {
 	checkout({ mutation_result: { ...result, updated: [{ key: 'b' }] } }).renderDomUi();
 	expect(document.querySelector('[role="alert"]')).toBeNull();
 });
+
+it('hides the false "removed" notice only while delivery details are being saved', async () => {
+	const script = checkout();
+	const line = { extensions: { 'cetech-delivery-engine': { cart_item_key: 'a' } } };
+	let finish;
+	window.wc = { blocksCheckout: { extensionCartUpdate: () => new Promise((resolve) => { finish = resolve; }) } };
+
+	expect(script.showRemovedNotice(true, line)).toBe(true);
+	const saving = script.submitCommand({ action: 'apply_checkout_address' });
+	expect(script.showRemovedNotice(true, line)).toBe(false);
+	expect(script.showRemovedNotice(true, { extensions: {} })).toBe(true);
+	finish();
+	await saving;
+	expect(script.showRemovedNotice(true, line)).toBe(true);
+	delete window.wc;
+});
