@@ -43,7 +43,7 @@ final class RuleSet {
 	/** @var list<array<string, mixed>> Engine rate card rows. */
 	private array $rate_cards = [];
 
-	/** @var array<string, array{offers: list<string>, needs_packed_weight: bool, needs_flags: bool, staff_quote: bool, profile: ?string}> */
+	/** @var array<string, array{offers: list<string>, needs_packed_weight: bool, needs_flags: bool, staff_quote: bool, max_pieces: ?int, profile: ?string}> */
 	private array $classes = [];
 
 	/** @var array<string, array{never_offers: list<string>, staff_quote: bool}> By flag, such as "flammable". */
@@ -125,7 +125,7 @@ final class RuleSet {
 	}
 
 	/**
-	 * @return array{offers: list<string>, needs_packed_weight: bool, needs_flags: bool, staff_quote: bool, profile: ?string}|null
+	 * @return array{offers: list<string>, needs_packed_weight: bool, needs_flags: bool, staff_quote: bool, max_pieces: ?int, profile: ?string}|null
 	 */
 	public function delivery_class( ?string $code ): ?array {
 		return null === $code ? null : ( $this->classes[ $code ] ?? null );
@@ -287,12 +287,13 @@ final class RuleSet {
 	}
 
 	private function read_classes( Input $input ): void {
-		foreach ( $this->map( $input, 'delivery_classes', [ 'offers', 'needs_packed_weight', 'needs_flags', 'staff_quote', 'profile' ] ) as $code => $row ) {
+		foreach ( $this->map( $input, 'delivery_classes', [ 'offers', 'needs_packed_weight', 'needs_flags', 'staff_quote', 'max_pieces', 'profile' ] ) as $code => $row ) {
 			$this->classes[ $code ] = [
 				'offers'              => $this->known_offers( $row, "Delivery class $code" ),
 				'needs_packed_weight' => $row->flag( 'needs_packed_weight' ) ?? false,
 				'needs_flags'         => $row->flag( 'needs_flags' ) ?? false,
 				'staff_quote'         => $row->flag( 'staff_quote' ) ?? false,
+				'max_pieces'          => $row->whole_number( 'max_pieces', 1, 1000000 ),
 				'profile'             => $row->text( 'profile' ),
 			];
 		}

@@ -44,9 +44,11 @@ final class Pricer {
 		$zones    = $this->zones( $request );
 		$unpriced = [];
 		$grouped  = [];
+		$choices  = array_map( fn ( array $line ): array|string => $this->choose( $line, $zones, $request->currency ), $request->lines );
+		$too_many = $this->too_many( $choices, $request->lines );
 		foreach ( $request->lines as $key => $line ) {
+			$choice = isset( $too_many[ $key ] ) ? 'needs_staff_quote' : $choices[ $key ];
 			$key    = (string) $key;
-			$choice = $this->choose( $line, $zones, $request->currency );
 			if ( is_string( $choice ) ) {
 				$unpriced[] = [ 'line_key' => $key, 'reason' => $choice ];
 				continue;
@@ -107,6 +109,9 @@ final class Pricer {
 		$reason = null;
 		foreach ( FulfilmentChoice::cases() as $choice ) {
 			$found = $this->choose( [ 'fulfilment_choice' => $choice->value ] + $line, $zones, $request->currency );
+			if ( [] !== $this->too_many( [ $found ], [ $line ] ) ) {
+				$found = 'needs_staff_quote';
+			}
 			if ( is_string( $found ) ) {
 				$reason ??= $found;
 				continue;
@@ -128,7 +133,7 @@ final class Pricer {
 	 * @param array{product_code: string, quantity: int, fulfilment_choice: ?string, offer_id: ?string} $line
 	 * @param list<int> $zones
 	 *
-	 * @return array{offers: non-empty-list<string>, profile: ?string, origin: ?string}|string
+	 * @return array{offers: non-empty-list<string>, class: string, delivery: bool, profile: ?string, origin: ?string}|string
 	 */
 	private function choose( array $line, array $zones, string $currency ): array|string {
 		$facts = $this->masters->item( 'products', $line['product_code'] );
@@ -182,7 +187,44 @@ final class Pricer {
 			$priced = array_values( array_unique( [ $wanted, ...$priced ] ) );
 		}
 
-		return [ 'offers' => $priced, 'profile' => $class['profile'], 'origin' => $origin ];
+		return [
+			'offers'   => $priced,
+			'class'    => $facts['delivery_class'],
+			'delivery' => FulfilmentChoice::Delivery->value === $choice,
+			'profile'  => $class['profile'],
+			'origin'   => $origin,
+		];
+	}
+
+	/**
+	 * The lines whose class allows fewer pieces than the cart sends from one origin. The pieces are
+	 * added up over the lines, so splitting an order into lines does not get round the limit.
+	 *
+	 * @param array<int|string, array<string, mixed>|string> $choices By line, as choose() gave them.
+	 * @param array<int|string, array<string, mixed>>        $lines
+	 *
+	 * @return array<int|string, true>
+	 */
+	private function too_many( array $choices, array $lines ): array {
+		$pieces = [];
+		$by_run = [];
+		foreach ( $choices as $key => $choice ) {
+			if ( is_string( $choice ) || ! $choice['delivery'] ) {
+				continue;
+			}
+			$run                                 = CanonicalJson::encode( [ $choice['class'], $choice['origin'] ] );
+			$pieces[ $run ]                      = ( $pieces[ $run ] ?? 0 ) + $lines[ $key ]['quantity'];
+			$by_run[ $run ]['max']             ??= $this->rules->delivery_class( $choice['class'] )['max_pieces'];
+			$by_run[ $run ]['line_keys'][ $key ] = true;
+		}
+		$found = [];
+		foreach ( $by_run as $run => $goods ) {
+			if ( null !== $goods['max'] && $pieces[ $run ] > $goods['max'] ) {
+				$found += $goods['line_keys'];
+			}
+		}
+
+		return $found;
 	}
 
 	/**

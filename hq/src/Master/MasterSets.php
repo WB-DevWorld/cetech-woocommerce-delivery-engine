@@ -18,7 +18,7 @@ final class MasterSets {
 
 	public const KINDS = [ 'origins', 'pickup_points', 'holidays', 'products' ];
 
-	public const FLAGS = [ 'battery', 'flammable', 'fragile', 'oversize' ];
+	public const FLAGS = [ 'battery', 'flammable', 'dangerous', 'fragile', 'oversize' ];
 
 	private const MAX_ITEMS = 100000;
 
