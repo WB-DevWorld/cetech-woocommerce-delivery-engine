@@ -367,6 +367,10 @@ final class ProductDeliverySelectorRenderer {
 			return;
 		}
 
+		if ( ! $product->needs_shipping() ) {
+			return;
+		}
+
 		$target_type = $product->is_type( 'variation' )
 			? ProductTargetType::Variation->value
 			: ProductTargetType::Product->value;
@@ -740,6 +744,10 @@ final class ProductDeliverySelectorRenderer {
 		}
 
 		if ( ! $product->is_type( 'simple' ) && ! $product->is_type( 'variation' ) ) {
+			return;
+		}
+
+		if ( ! $product->needs_shipping() ) {
 			return;
 		}
 

@@ -18,7 +18,7 @@ This is the delivery part only. What a product page shows is in [Complicated-Sto
 | Fact | Must it be there? | Who supplies it | Without it | WooCommerce plugin | Delivery HQ |
 | --- | --- | --- | --- | --- | --- |
 | Way of carrying | **Yes**, for goods | PIM, from the family | HQ: `missing_product_facts`, for collection too | Staff give a delivery profile, for the whole shop, a product or a variation | `delivery_class` |
-| Goods, service or download | **Yes** | PIM mark, to build (P4 in issue 157) | It is treated as goods | WooCommerce's *Virtual* box, not yet respected everywhere: see [gaps](#gaps-in-order) | Not asked: the shop leaves the line out |
+| Goods, service or download | **Yes** | PIM mark, to build (P4 in issue 157) | It is treated as goods | WooCommerce's *Virtual* box. Respected everywhere from the version after `dev.9`: see [gaps](#gaps-in-order) | Not asked: the shop leaves the line out |
 | Can be collected | No | PIM or HQ rules | Collection stays possible | Staff choose delivery, collection or both | `pickup_allowed` |
 | Battery, flammable, fragile | Only for a class that asks | PIM Reviewer | Treated as unmarked, or `missing_product_facts` if the class asks | Not read | `flags`, with rules in pull request 302. No rule is set |
 | Packed weight | Only for a class that asks | Staff who receive the goods, in the PIM | Delivery answers `missing_product_facts`. Collection works | Not read | Checked for presence. **No price uses it** |
@@ -80,7 +80,7 @@ Nothing here is needed for the opening on 28 December 2026.
 
 | # | Gap | Who | Why in this place |
 | --- | --- | --- | --- |
-| 1 | The WooCommerce plugin asks for a delivery option on simple products marked *Virtual* | Delivery Engine | A service can't be put in the basket. Ours alone to repair |
+| 1 | Up to `dev.9` the WooCommerce plugin asks for a delivery option on products marked *Virtual*, and its last check refuses the order | Delivery Engine | A service can't be bought. Repaired in the code and covered by tests, in the next package. Not tried in a real shop yet |
 | 2 | Way of carrying for each product, starting from the family | PIM, Bridge | A wrong one offers a motorbike for a pool table |
 | 3 | One record for each thing that is bought, not for each ERPNext item | Bridge, Medusa, HQ's contract | A box of 100 goes out as a single piece |
 | 4 | A known mark is always sent | Bridge | Safety, and one line of code |
