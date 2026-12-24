@@ -124,10 +124,18 @@ final class ShipmentStatusService {
 			);
 		}
 
+		$fields = [ 'status' => $target->value ];
+		if ( ShipmentStatus::Delivered === $target ) {
+			$fields['delivered_at'] = $request->occurred_at ?? gmdate( 'Y-m-d H:i:s' );
+		} elseif ( ShipmentStatus::Delivered === $current->status ) {
+			// A correction: it was not delivered after all.
+			$fields['delivered_at'] = null;
+		}
+
 		try {
 			$saved = $this->shipments->updateFieldsWithEvent(
 				$current->id,
-				[ 'status' => $target->value ],
+				$fields,
 				[ 'status' => $current->status->value ],
 				ShipmentEvent::create(
 					$current->id,

@@ -35,6 +35,11 @@ The same order delivery block is also added to WooCommerce's own order response 
   - Send `expected_status` to be refused with 409 when somebody else changed the shipment first. The answer names the `current_status`.
   - `delayed`, `failed_attempt`, `returned_to_store`, `cancelled` and leaving `delayed` need a `reason`. Corrections stay with staff in WordPress.
   - `ready_for_collection` and `collected` exist only for `fulfilment_choice` `store_pickup`. The dispatch, transit, attempt, return and `delivered` statuses exist only for deliveries.
+  - `occurred_at` is the real time of a delivery, for a report that arrives late. It goes with `delivered` only and becomes `delivered_at`. Without it, `delivered_at` is the time of the request.
+    - It must carry a time zone offset, and is refused with `cetech_de_rest_invalid_occurred_at` when it is in the future (5 minutes of clock difference are allowed) or more than 30 days ago.
+    - The shipment history and the event's `timestamp` keep the time the change was recorded.
+    - If the shipment is already `delivered`, the request is accepted and its `delivered_at` stays as it is.
+  - `delivered_at` is null for deliveries recorded before this field was filled. A correction that takes a shipment out of `delivered` clears it.
 - **Setting tracking details** covers `carrier`, `tracking_number` and `tracking_url`, with the rules of the shipment screen in WordPress. It is recorded in the shipment history under the calling user and raises `shipment.tracking_updated`.
   - Send only what should change. A field that is left out keeps its value; null or an empty text clears it.
   - Send `expected_carrier`, `expected_tracking_number` or `expected_tracking_url` to be refused with 409 `cetech_de_rest_tracking_conflict` when somebody else changed that detail first. The answer gives the current values. Without them, the last write wins.

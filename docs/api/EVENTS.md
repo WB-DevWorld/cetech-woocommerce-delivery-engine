@@ -21,6 +21,7 @@ An event states only what the Delivery Engine has recorded. Do not read more int
 | `checkout.paused`, `checkout.pause_updated`, `checkout.resumed` | Delivery checkout was paused, the pause changed, or it ended | The reason |
 
 - No event means "paid". Only a status of `ready_for_collection` or `collected` says a pickup is ready or collected, and only once staff record it.
+- `timestamp` is when the change was recorded. For the real time of a delivery, read `delivered_at` from the REST API.
 - New status codes can be added. Accept codes you don't know, and don't treat them as finished.
 - `correction: true` on a status event means staff corrected a mistake, so a shipment can move backwards.
 - For current values, read the shipment or order through the [REST API](README.md). Events carry no addresses, notes, staff, prices, costs or suppliers.

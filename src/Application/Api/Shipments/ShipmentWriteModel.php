@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Api\Shipments;
 
+use CetechDeliveryEngine\Application\Api\ApiRequestError;
 use CetechDeliveryEngine\Application\Api\ApiWriteRefusal;
 use CetechDeliveryEngine\Application\Api\ApiWriteResult;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
@@ -30,6 +31,12 @@ use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
  */
 final class ShipmentWriteModel {
 
+	/** How far ahead of ours a caller's clock may run. A time within it is recorded as now. */
+	public const CLOCK_SKEW_SECONDS = 300;
+
+	/** The oldest accepted report. An older time is far more likely a mistake than a late report. */
+	public const MAX_REPORT_AGE_DAYS = 30;
+
 	/** @var \Closure(int): mixed */
 	private \Closure $order_loader;
 
@@ -53,23 +60,25 @@ final class ShipmentWriteModel {
 	}
 
 	/**
-	 * @param string|null $expected The status the caller believes the shipment has now.
+	 * @param string|null $expected    The status the caller believes the shipment has now.
+	 * @param string|null $occurred_at RFC 3339 time of the delivery; only with `delivered`. Null means now.
 	 *
 	 * @throws ApiWriteRefusal
 	 */
-	public function change_status( int $shipment_id, string $status, ?string $expected, string $reason, int $actor_user_id ): ApiWriteResult {
+	public function change_status( int $shipment_id, string $status, ?string $expected, string $reason, int $actor_user_id, ?string $occurred_at = null ): ApiWriteResult {
 		$this->assert_enabled();
 		$target = ShipmentStatus::tryFromMachineCode( $status );
 		if ( null === $target || ( null !== $expected && null === ShipmentStatus::tryFromMachineCode( $expected ) ) ) {
 			throw new ApiWriteRefusal( ApiWriteRefusal::INVALID_STATUS );
 		}
-		$current = $this->find( $shipment_id );
+		$happened = null === $occurred_at ? null : self::delivery_time( $target, $occurred_at );
+		$current  = $this->find( $shipment_id );
 		// Already there: the caller's goal is met, whatever it expected to find.
 		if ( null !== $expected && $current->status !== $target && $current->status->value !== $expected ) {
 			throw new ApiWriteRefusal( ApiWriteRefusal::STATUS_CONFLICT, [ 'current_status' => $current->status->value ] );
 		}
 
-		$result = $this->statuses->change( $shipment_id, $target, ShipmentStatusChangeRequest::staff_normal( $reason, $actor_user_id ) );
+		$result = $this->statuses->change( $shipment_id, $target, ShipmentStatusChangeRequest::staff_normal( $reason, $actor_user_id, $happened ) );
 		if ( ! $result->ok || null === $result->shipment ) {
 			throw match ( $result->code ) {
 				'shipment_not_found'     => new ApiWriteRefusal( ApiWriteRefusal::SHIPMENT_NOT_FOUND ),
@@ -180,6 +189,21 @@ final class ShipmentWriteModel {
 			'current_tracking_number' => $shown['tracking_number'],
 			'current_tracking_url'    => $shown['tracking_url'],
 		];
+	}
+
+	private static function delivery_time( ShipmentStatus $target, string $occurred_at ): string {
+		try {
+			$time = ShipmentChangeRequest::utc( $occurred_at );
+		} catch ( ApiRequestError ) {
+			throw new ApiWriteRefusal( ApiWriteRefusal::INVALID_OCCURRED_AT );
+		}
+		$now = time();
+		$at  = (int) strtotime( $time . ' UTC' );
+		if ( ShipmentStatus::Delivered !== $target || $at > $now + self::CLOCK_SKEW_SECONDS || $at < $now - self::MAX_REPORT_AGE_DAYS * 86400 ) {
+			throw new ApiWriteRefusal( ApiWriteRefusal::INVALID_OCCURRED_AT );
+		}
+
+		return gmdate( 'Y-m-d H:i:s', min( $at, $now ) );
 	}
 
 	private function find( int $shipment_id ): Shipment {
