@@ -37,9 +37,10 @@ Source identity `1.0.0-m3.0-dev.7`, schema target 14. `master` is at 12; the bat
 | Pickup hours and capacity | Weekly hours, closures, preparation time and orders per day for each Pickup Location. The engine plans the first open day with room and reserves it at checkout. A location with nothing set works as before. The Activate Delivery Engine button turns it on. Rules: `docs/m3-m8/L6-PICKUP-SCHEDULE.md` | `enable_pickup_schedule` | #258, #269 |
 | Command-line tools | WP-CLI commands that read status, configuration, shipments and the pause, and commands for imports, shipments and the pause. The `bulk` commands need a named staff member with the right permission, and ask before they apply, cancel or undo | none | #240, #250, #254, #261, #276 |
 | Personal data | WordPress's export and erase tools cover the saved shopping destination | none | #252 |
-| CI and records | Checks on pull requests into `batch/**`, WP-CLI pin, PHP 8.5.13 pin, M2 regression record | none | #204, #212, #216, #222, #231, #235, #241, #251, #259 |
+| Older unpaid orders | An unpaid order is paid at the delivery price saved on it, also after the rate changed. Not in `dev.7` | none | #284 |
+| CI and records | Checks on pull requests into `batch/**` and `fix/m2-2026-10`, WP-CLI pin, PHP 8.5.13 pin, regression records, project history and lessons, README and navigation | none | #204, #212, #216, #222, #224, #231, #235, #241, #249, #251, #259, #279, #283 |
 
-**Evidence.** The newest package is `1.0.0-m3.0-dev.6`, built from `5caf98b9` ([run 51343235747](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/actions/runs/51343235747), ZIP SHA-256 `f36aca2a20eb67b60c71e0e650158104e9b8449a71f0b4e6fdf3e087479983f3`). It installed on two empty throwaway sites (PHP 8.3 with MariaDB 11.8, PHP 8.5 with MySQL 8.4) and reached schema 14. Every CI job was green on each pull request in it, including the real-database tests on MariaDB 11.4, MariaDB 11.8 and MySQL 8.4. The `dev.4` and `dev.5` packages must not be used: classic checkout in `dev.4` and block checkout in `dev.5` refuse delivery orders. No staff member has reported on these features yet. `dev.7` is built from the commit that carries this text; its checksum is recorded with the package.
+**Evidence.** The newest package is `1.0.0-m3.0-dev.7`, built from `d83a5aa0` ([run 51480031527](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/actions/runs/51480031527), ZIP SHA-256 `94849deabde1200a8fd2e5b500855491eca7b6a22b8033b917931cd8e5eaad6f`). `dev.6` was built from `5caf98b9` (run 51343235747, ZIP SHA-256 `f36aca2a20eb67b60c71e0e650158104e9b8449a71f0b4e6fdf3e087479983f3`). It installed on two empty throwaway sites (PHP 8.3 with MariaDB 11.8, PHP 8.5 with MySQL 8.4) and reached schema 14. Every CI job was green on each pull request in it, including the real-database tests on MariaDB 11.4, MariaDB 11.8 and MySQL 8.4. The `dev.4` and `dev.5` packages must not be used: classic checkout in `dev.4` and block checkout in `dev.5` refuse delivery orders. No staff member has reported on these features yet. The `dev.7` source passed a retest on WordPress 7.2 and WooCommerce 11.4.1 (`scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.7-source-wp72.md`).
 
 **Upgrade trial, 2026-12-23.** A throwaway shop (WordPress 7.1.5, WooCommerce 11.3.1, PHP 8.3, MariaDB 11.8) ran `dev.2` with orders placed in a real browser, four shipments with history, rates, areas and settings. Both plugin folders were built from source, not taken from the package.
 
@@ -47,6 +48,7 @@ Source identity `1.0.0-m3.0-dev.7`, schema target 14. `master` is at 12; the bat
 - Restoring the database backup and the `dev.2` folder together brought back every row, and a new checkout worked.
 - `dev.2` alone over version 14 opened its screens and took an order. Once a shipment held a new status, its shipment list failed.
 - `dev.5` and `dev.6` were tried the same way and kept every row too. On `dev.6`, delivery and pickup orders completed on both the classic and the block checkout.
+- `dev.6` to `dev.7`, by source: every table and option was identical afterwards. Delivery and pickup orders completed.
 - Block checkout on `dev.5`: a pickup order completed. On a desktop screen a delivery order could not: WooCommerce prints the order summary twice and hides one copy, and the delivery address step went into the hidden one. The M2 line has the same code. With the fix below, a delivery order completed after the address was added.
 - Not covered: a copy of staging's data and its other plugins.
 
@@ -60,7 +62,7 @@ Frank chose the batch, not the M2 line, for the January 2027 go-live (2026-12-23
 
 `master` was merged into the batch at `0af0f303` (#236). Anything `master` takes after that has to come in before the final pull request.
 
-#203 and #191 are open against `master`, but the batch already contains their commits. They close with the batch, or can be merged earlier without conflict. #224 (README and navigation) and #249 (CI triggers) are separate.
+#191, #203, #224 and #249 are open against `master`, but the batch contains their commits. They close with the batch.
 
 ## Migration numbers
 

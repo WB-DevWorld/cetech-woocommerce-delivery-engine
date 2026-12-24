@@ -1,5 +1,7 @@
 # WS3 Tasks — wbdevworld
 
+> **History.** This file was last true in September 2026 and authorises nothing. For the present state read [`docs/STATUS_CURRENT.md`](../../STATUS_CURRENT.md) and [`docs/m3-m8/RUN-STATE.md`](../../m3-m8/RUN-STATE.md).
+
 ## WS3-P0 — Canonical repository/source recovery
 **COMPLETE.** Historical recovery, RC.10–RC.12 promotions, product-truth publication, and subsequent post-RC.12 fix integration are preserved in GitHub history.
 

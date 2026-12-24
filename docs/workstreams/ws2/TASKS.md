@@ -1,5 +1,7 @@
 # WS2 Tasks — Emmanuel
 
+> **History.** This file was last true in September 2026 and authorises nothing. For the present state read [`docs/STATUS_CURRENT.md`](../../STATUS_CURRENT.md) and [`docs/m3-m8/RUN-STATE.md`](../../m3-m8/RUN-STATE.md).
+
 ## Current state
 No active coding task is authorized by this file.
 

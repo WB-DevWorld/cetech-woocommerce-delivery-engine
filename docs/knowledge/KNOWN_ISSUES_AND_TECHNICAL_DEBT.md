@@ -1,19 +1,16 @@
 # Known issues and technical debt
 
-State at 23 December 2026, 23:50 UTC. Pull requests may have been merged since, so check the link before relying on a row. The live list for the batch is in [RUN-STATE.md](../m3-m8/RUN-STATE.md).
+State at 24 December 2026. Pull requests may have been merged since, so check the link before relying on a row. The live list for the batch is in [RUN-STATE.md](../m3-m8/RUN-STATE.md).
 
-## Faults with a fix that is not merged
+## Faults fixed in dev.7
 
-| Fault | Who is affected | Fix |
-| --- | --- | --- |
-| A typed town that was not clicked is treated as a different place, and classic checkout can clear name, phone and email | Shoppers | [#281](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/281) |
-| The block cart says "was removed" when a delivery was only changed | Shoppers | [#281](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/281) |
-| The block cart editor needs codes such as `GH`. A country name gives no price | Shoppers | [#281](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/281) |
-| A product whose delivery settings became unusable no longer falls back to the shop's own flat rate, as it did in M2.8 | Shoppers and staff | Refused earlier with a message in [#280](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/280), rest in [#282](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/282) |
-| A changed delivery price is not confirmed before payment | Shoppers | [#278](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/278) |
-| Bulk commands on the server need no named person or confirmation | Staff with server access | [#276](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/276) |
+The faults listed here on 23 December are fixed in the batch and in the `1.0.0-m3.0-dev.7` package: town, address and "was removed" faults ([#281](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/281)), products with no usable delivery setting ([#280](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/280), [#282](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/282)), a changed delivery price ([#278](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/278)) and bulk commands without a named person ([#276](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/276)). Evidence is in [#279](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/279). Older packages still have them.
 
-Evidence for the first four is in [#279](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/279).
+Paying an older unpaid order after a rate change is fixed by [#284](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/284), which is not in dev.7.
+
+## Known limit
+
+- **More than one currency.** Delivery rates are read in the order's currency and never converted. A shop that switches currency needs rates in each one. This has not been tested with a currency-switching plugin.
 
 ## Versions not to use
 
@@ -38,7 +35,6 @@ Written and passing automated tests, but not confirmed where it counts:
 
 ## Decisions waiting for the owner
 
-- Whether an older unpaid order keeps its delivery price after a rate change (#278). Recommended: it does.
 - Which contact number shoppers see, and who pays for a second delivery attempt.
 - Whether an order becomes Completed when delivered. We found no recorded answer.
 
@@ -56,13 +52,11 @@ Written and passing automated tests, but not confirmed where it counts:
 | Two lines of code (M2 and batch) | | Every fix made twice | Retire M2 after go-live |
 | WordPress CI job of about an hour | One job, 60-minute limit | Slow merges. A new push cancels the older run | Split it. [#251](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/251) already skips it for documents |
 | 297 files in `docs/`, about 485,000 words | About 200 old stage records at the top | Nobody can read it, and old files look current | Move old records to an archive folder |
-| `AI-HANDOFF.md` and the `docs/workstreams` status files | Last true in September and October | They send new readers to finished tasks | Mark as history |
-| `readme.txt` | Describes a 0.1.0 skeleton and tested versions that are out of date | Wrong for anyone installing | Rewrite before go-live |
 | Pinned PHP from an outside archive | | Broke CI at least three times | Host a copy |
-| One person approves and most commits come from one account | | `master` needs a second reviewer, so [#224](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/224) and [#249](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/249) wait | Name a second reviewer |
+| One person approves and most commits come from one account | | `master` needs a second reviewer, so the batch cannot be merged into it yet | Name a second reviewer |
 
 ## Open pull requests and issues
 
-Nine pull requests: [#191](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/191) and [#203](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/203) (their content is already in the batch, so they can probably be closed), [#224](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/224) and [#249](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/249) (wait for a reviewer), [#276](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/276), [#278](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/278), [#279](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/279), [#281](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/281) and [#282](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/282).
+The batch goes to `master` in one pull request. [#191](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/191), [#203](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/203), [#224](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/224) and [#249](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/249) are also open against `master`; the batch holds the content of all four, so they can be closed when it lands.
 
 Six issues: [#50](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/50), [#225](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/225), [#226](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/226), [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227), [#228](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/228) and [#273](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/273) (lessons and page checks from a sister project, worth using at acceptance).

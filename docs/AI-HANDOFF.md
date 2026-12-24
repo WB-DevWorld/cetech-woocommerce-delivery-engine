@@ -1,4 +1,6 @@
-# Current handoff — start here — 2026-10-27
+# Handoff of 2026-10-27 (history)
+
+> **History.** This file was last true in October 2026 and authorises nothing. For the present state read [`docs/STATUS_CURRENT.md`](STATUS_CURRENT.md) and [`docs/m3-m8/RUN-STATE.md`](m3-m8/RUN-STATE.md).
 
 Another agent can continue from this file and `docs/REPOSITORY-RECONCILIATION-2026-10-27.md` without the reconciliation chat.
 
