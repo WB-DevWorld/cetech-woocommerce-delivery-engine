@@ -123,6 +123,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | wp_option | `cetech_de_quote_placement_adoption` | configuration |  |
 | wp_option | `cetech_de_service_promise_adoption` | configuration |  |
 | wp_option | `cetech_de_event_cursors` | events |  |
+| wp_option | `cetech_de_checkout_refusal_alerts` | configuration |  |
 | wp_option | `cetech_de_capabilities_version` | bootstrap |  |
 | wp_option | `cetech_de_delete_data_on_uninstall` | data_lifecycle |  |
 | woo_crud_meta | `_cetech_de_delivery_quote_format` | order_snapshot |  |

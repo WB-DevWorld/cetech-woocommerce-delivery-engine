@@ -70,7 +70,7 @@ The full list of wishes is the [requirement register](../product/CAPABILITY-REGI
 | --- | --- | --- |
 | Before live | Keep `hq/`, `docs/` and `scripts/` out of the package | [CI page](../engineering/CI_CD_AND_RELEASE.md#known-problems) |
 | Before live | Run the four forgotten database test classes | [Lesson 33](../../LESSONS_LEARNED.md#33-a-test-that-no-job-runs-looks-like-cover) |
-| Before live | An alert when checkouts are refused | [Operations gap](../operations/OPERATIONS_GUIDE.md#everyday-watching) |
+| Before live | A message to a person when checkouts are refused. Needs Attention lists them already | [Operations gap](../operations/OPERATIONS_GUIDE.md#everyday-watching) |
 | Before live | Erase or keep the address in delivery records, on purpose | [Personal data](../operations/SECURITY_AND_PRIVACY.md#personal-data) |
 | Soon after | Retire the M2 line, host pinned tools, remove or archive unused engines | [Recommendations](RECOMMENDATIONS.md) |
 | Later | Split `Plugin.php` and large admin pages, one editor for all four screens, style and static checks | [Technical debt](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#technical-debt) |

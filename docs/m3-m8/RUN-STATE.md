@@ -26,7 +26,7 @@ Source identity `1.0.0-m3.0-dev.10`, schema target 14. `master` has all of this 
 | Pickup and shipping zones | Pickup orders were refused when our Delivery method was only in the shop's own shipping zone | none | #269 |
 | Block checkout | The delivery address step was hidden on desktop screens, so no delivery order could be placed there | none | #270 |
 | Product with options | A bare add-to-cart link, with no option chosen, ended in a critical error page. The shopper is now asked to choose. `dev.2` to `dev.6` have this fault | none | #272 |
-| Refused checkouts | Written to the WooCommerce log under the reference the shopper sees | none | #270 |
+| Refused checkouts | Written to the WooCommerce log under the reference the shopper sees. After `dev.10`, Needs Attention lists them too, one row per reason, until staff mark the row as checked | none | #270 |
 | Cached product pages | A page showing one shopper's saved location, or the pause notice, stays out of the page cache | none | #268 |
 | Changed delivery price | If the price changed since the customer last saw it, the order is not placed the first time: the message names the old and new price, and placing it again confirms. Classic and block checkout. There is no price hold | none | #278 |
 | Phones | The Delivery and Store Pickup switch, location fields, cart table and buttons fit small screens; "Your deliveries" shows the new pickup day after a day fills up | none | #277 |
@@ -109,7 +109,7 @@ Finished work is collected in `batch/m3-m8-2026-11`, one tested merge at a time.
 
 ## Smaller open points
 
-- Checkout refusals are written to the WooCommerce log under the reference the shopper sees. That includes a block checkout refused during WooCommerce's cart check, once per submitted order. Cart reads are not logged.
+- Checkout refusals are written to the WooCommerce log under the reference the shopper sees. That includes a block checkout refused during WooCommerce's cart check, once per submitted order. Cart reads are not logged. The same refusals are counted for Needs Attention in the option `cetech_de_checkout_refusal_alerts`. A refusal that only asks the customer to do something (choose an option, confirm a new price, pick another day) is not listed.
 - Block checkout: the delivery address step goes into the order summary the shopper can see, and "Use my checkout address" says why when it changes nothing.
 - A product page printed the shopper's saved location and fee into HTML that a page cache may store, so another shopper could be served it (#223). The same went for the notice shown while checkout is paused. Such a page is now kept out of the cache; every other product page stays cacheable. This was seen and fixed on a throwaway shop. With WP Super Cache no shopper's location reached a cached page. WP Rocket still has to be checked on staging.
 - `NATIVE-W2P04-PROMISE-DEADLINE-EQUALITY-BEFORE-QUOTE-TTL-DENIED` failed on `abcc4f9c` at 23:59 UTC. Orders under that policy are accepted until midnight at the latest, on purpose, and the test expected its two-minute deadline to run into the next day. The test now waits for the new day.

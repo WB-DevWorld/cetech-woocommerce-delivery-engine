@@ -74,9 +74,11 @@ Shipment-related rows can include:
 - order cancelled after the shipment already progressed
 - refund that needs a physical fulfilment review
 
-Each row should take you to the WooCommerce order and/or the shipment, as permitted.
+**Refused checkouts** can be listed at the top: the plugin stopped customers from ordering. See the [admin guide](02-COMPLETE-ADMIN-GUIDE.md#page-needs-attention).
 
-A task disappears when the underlying work is done (for example the COD shipment is created, the delayed shipment is recovered, or the shipment is cancelled or delivered according to the existing rules). Do not look for a separate “dismiss” button for a correctly completed task.
+Each shipment row should take you to the WooCommerce order and/or the shipment, as permitted.
+
+A task disappears when the underlying work is done (for example the COD shipment is created, the delayed shipment is recovered, or the shipment is cancelled or delivered according to the existing rules). Do not look for a separate “dismiss” button for a correctly completed task. Only refused checkouts have one, **Mark as checked**.
 
 The **Needs Attention** menu badge counts these unresolved operational items. It is **not** the same as the **Shipments** activity badge.
 

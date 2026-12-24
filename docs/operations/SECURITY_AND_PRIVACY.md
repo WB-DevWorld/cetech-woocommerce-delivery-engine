@@ -42,6 +42,7 @@ Customer addresses and phone numbers, prices at checkout, supplier and cost info
 | Town and area | Session, order, delivery record | Session: until it ends. Order: with it |
 | Saved shopping destination of a signed-in customer | User profile | Until removed. WordPress's export and erase tools cover it |
 | Staff name on changes | Shipment history, audit log | No limit |
+| Refused checkouts: reason, number, times, last reference. No customer details | One site option | Until staff mark them as checked |
 | Network address | Counters that limit requests | 60 seconds |
 
 The plugin sends nothing to CETECH or anyone else. GeoNames sees only the server that downloads a country file. Webhooks go only to addresses that staff add.
