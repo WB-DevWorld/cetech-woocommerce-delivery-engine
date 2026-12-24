@@ -5,7 +5,7 @@ What could go wrong from here. Likelihood and impact are our judgement on 24 Dec
 | # | Risk | Likely | Impact | What reduces it now | What is still needed |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Checkout fails with the real theme, cache or payment plugins | H | H | Tests on throwaway shops | Orders on staging before going live |
-| 2 | Fixes wait for `master` because nobody reviews in time | M | M | #287 was reviewed and merged on 24 December. Fixes collect in the batch | A named second reviewer |
+| 2 | Each merge into `master` waits for a reviewer and for the owner | H | M | Finished work collects in the batch first | A named second reviewer, and removing the outdated rule |
 | 3 | One person approves everything and holds most access | H | H | Rules and records in Git | A deputy for approvals and access |
 | 4 | Old copies in a cache after an install | H | M | Install steps say to clear caches | Automatic clearing on staging and live |
 | 5 | Going back loses new orders | M | H | Backup and rehearsal on sample data | A rehearsal with real data, and a decision on acceptable loss |
