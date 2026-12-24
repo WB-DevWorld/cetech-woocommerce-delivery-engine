@@ -680,4 +680,52 @@ describe('Variable delivery selector controller', () => {
 		$form.trigger('reset_data');
 		expect(controller.root.querySelector('[data-cetech-de-choice-switch]')).toBeNull();
 	});
+
+	it('puts the location fields away for a variation that is not shipped, and brings them back', async () => {
+		const style = document.createElement('style');
+		style.textContent = readFileSync(resolve(root, 'assets/frontend/product-delivery-selector.css'), 'utf8');
+		document.head.appendChild(style);
+		const { controller, $form, ajax } = loadController();
+		ajax.mockImplementation((settings) => createDeferred({
+			type: 'success',
+			payload: settings.data.variation_id === 22
+				? { success: true, data: { needs_delivery: false, status: 'unavailable', message: 'This option needs no delivery.', options: [] } }
+				: okPayload(11, 'Offer A'),
+		}));
+		const shown = (selector) => {
+			const el = controller.root.querySelector(selector);
+			return !!el && getComputedStyle(el).display !== 'none';
+		};
+
+		try {
+			// The disc, with an option chosen: the chooser is one line.
+			$form.trigger('found_variation', { variation_id: 11 });
+			await flush();
+			controller.root.querySelector('input[name="cetech_de_delivery_option_key"]').click();
+			expect(shown('[data-cetech-de-selection-line]')).toBe(true);
+
+			// The download.
+			$form.trigger('found_variation', { variation_id: 22 });
+			await flush();
+			expect(shown('[data-cetech-de-location-panel]')).toBe(false);
+			expect(shown('[data-cetech-de-selection-line]')).toBe(false);
+			expect(shown('[data-cetech-de-status]')).toBe(true);
+			expect(controller.statusEl.textContent).toBe('This option needs no delivery.');
+
+			// Back to the disc, and open the chooser.
+			$form.trigger('found_variation', { variation_id: 11 });
+			await flush();
+			window.CetechDeProductDeliverySelector.expandChooser(controller.root);
+			expect(shown('[data-cetech-de-location-panel]')).toBe(true);
+
+			// The download again, now with the chooser open. Then the options are cleared.
+			$form.trigger('found_variation', { variation_id: 22 });
+			await flush();
+			expect(shown('[data-cetech-de-location-panel]')).toBe(false);
+			$form.trigger('reset_data');
+			expect(shown('[data-cetech-de-location-panel]')).toBe(true);
+		} finally {
+			style.remove();
+		}
+	});
 });

@@ -248,7 +248,28 @@
 			};
 		},
 
+		/** A variation that is not shipped (a download, a service) has no use for the location fields. */
+		setNeedsDelivery: function (needed) {
+			if (!this.root) {
+				return;
+			}
+			if (needed) {
+				this.root.removeAttribute('data-cetech-de-no-delivery');
+			} else {
+				this.root.setAttribute('data-cetech-de-no-delivery', '1');
+			}
+		},
+
+		/** With no option left, the line that names the earlier choice must go, or it hides the message. */
+		syncSelectionLine: function () {
+			var selector = window.CetechDeProductDeliverySelector;
+			if (this.root && selector && selector.syncSelectionLine) {
+				selector.syncSelectionLine(this.root);
+			}
+		},
+
 		renderResponse: function (payload, variationId) {
+			this.setNeedsDelivery(!payload || payload.needs_delivery !== false);
 			if (!payload) {
 				this.showError();
 				return;
@@ -575,8 +596,10 @@
 		},
 
 		showSelectOptions: function () {
+			this.setNeedsDelivery(true);
 			this.setStatus((config.i18n && config.i18n.selectOptions) || '', 'select');
 			this.clearOptions(false);
+			this.syncSelectionLine();
 		},
 
 		showLoading: function () {
@@ -587,6 +610,7 @@
 		showUnavailable: function (message) {
 			this.setStatus(message || ((config.i18n && config.i18n.unavailable) || ''), 'unavailable');
 			this.clearOptions(false);
+			this.syncSelectionLine();
 			if (this.variationInput) {
 				this.variationInput.value = '';
 				this.variationInput.disabled = true;
@@ -594,8 +618,10 @@
 		},
 
 		showError: function (message) {
+			this.setNeedsDelivery(true);
 			this.setStatus(message || ((config.i18n && config.i18n.error) || ''), 'error');
 			this.clearOptions(false);
+			this.syncSelectionLine();
 			if (this.variationInput) {
 				this.variationInput.value = '';
 				this.variationInput.disabled = true;
