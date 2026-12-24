@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.7
+Stable tag: 1.0.0-m3.0-dev.8
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -61,6 +61,9 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.8 =
+* Development build. Database version 14. An older unpaid order keeps the delivery price saved on it, API clients can set tracking details and give the real time of a late delivery report, the delivery time of a shipment is stored, and an unused field is gone from the Location Packs page.
 
 = 1.0.0-m3.0-dev.7 =
 * Development build. Database version 14. Asks the shopper to confirm a changed delivery price, fits phone screens, saves the promised date on delivery orders, and fixes faults on the product page, cart and checkout.
