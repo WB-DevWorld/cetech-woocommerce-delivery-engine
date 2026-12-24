@@ -1,0 +1,33 @@
+Local test, 24 Dec 2026 02:36 UTC (re-run after Medusa PR 49 and Matlao PR 277). Medusa main 76cb4ba, Matlao (ContentDomains) main 0a5abe9. Throwaway Docker Postgres/Redis, made-up product and test MoMo account, pretend Paystack. Not staging. Also: scripts/check-momo.mjs with PROOF=yes, steps 1 to 6 passed.
+
+PASS  one item (GHS 1,000): same-day 80, next-day 50, station 30, pickup 0; old flat price hidden — delivery-same-day:80, delivery-next-day:50, delivery-station:30, pickup:0
+PASS  every choice has a title and description — Same-day delivery in Greater Accra | Next-day delivery in Greater Accra | Outside Greater Accra, by bus | Pick up at CETECH Ghana, School Junction, Ashaley Botwe
+PASS  MoMo offered to Matlao
+PASS  GHS 10,000: same-day and next-day free, station 30 — delivery-same-day:0, delivery-next-day:0, delivery-station:30, pickup:0
+PASS  back to GHS 9,000: prices return — delivery-same-day:80, delivery-next-day:50, delivery-station:30, pickup:0
+PASS  checkout with same-day: delivery 80, due 1080 — quote 80, due 1080, pay paystack
+PASS  checkout with next-day: delivery 50, due 1050 — quote 50, due 1050, pay paystack
+PASS  checkout with station: delivery 30, due 1030 — quote 30, due 1030, pay paystack
+PASS  checkout with pickup: delivery 0, due 1000 — quote 0, due 1000, pay paystack
+PASS  GHS 10,000 with next-day: delivery 0, due 10,000 — quote 0, due 10000
+PASS  MoMo checkout: order placed, waiting, no Paystack page — stage awaiting-payment
+PASS  Matlao kept the Medusa order id — order_01MAJYGSNV2E6W6E0VX7GFGXSY
+PASS  stock held in Medusa
+PASS  waiting screen: status, amount 2,080, test account — {"status":"awaiting_payment","amount":2080,"currency":"GHS","expiresAt":"2026-12-24T02:51:41.030Z","secondsLeft":899,"canExtend":false,"extended":false,"transactionId":null,"reason":null,"account":{"n
+PASS  about 15 minutes left, no extension yet — 899s
+PASS  authorized is not paid in Matlao
+PASS  early extension refused with Medusa's words — The time can be extended when 5 minutes or fewer are left.
+PASS  extension at 4 minutes left adds 15 minutes — 1140s
+PASS  second extension refused — The time can be extended only once.
+PASS  proof without screenshot refused — Add a screenshot of the payment.
+PASS  proof sent: submitted, still not paid — Thank you. Your payment has been sent for confirmation. We will check it by 9:30 am today. We check payments from 8:30 am to 5:00 pm, Monday to Saturday.
+PASS  staff list in Medusa shows it to check
+PASS  Confirm in Medusa: Matlao marks it paid and ready to dispatch — momo confirmed, stage ready-to-dispatch
+PASS  member told "Payment received" once — Payment received
+PASS  reused transaction ID refused — This transaction ID was already used for another order. Check the ID in your MoMo message.
+PASS  Reject in Medusa: Matlao cancels, never paid — momo rejected, stage cancelled, reason Local test: not received
+PASS  stock freed in Medusa
+PASS  Medusa's job expires the hold — expired
+PASS  Matlao shows it expired and cancels it — momo expired, stage cancelled
+
+29 passed, 0 failed

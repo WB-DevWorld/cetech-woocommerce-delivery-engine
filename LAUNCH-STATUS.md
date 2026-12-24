@@ -1,8 +1,8 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 02:27 Ghana time (UTC)
-**Last checked other teams:** 24 Dec 2026, 02:02
-**Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; it now runs `6a3b246`, Medusa main as of 24 Dec 00:07, as its release endpoint shows). Not yet tested on staging: the test waits for the staging publishable key and the owner's word that the test MoMo settings and seed are done.
+**Last updated:** 24 Dec 2026, 02:37 Ghana time (UTC)
+**Last checked other teams:** 24 Dec 2026, 02:37
+**Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; it now runs `6a3b246`, Medusa main as of 24 Dec 00:07, as its release endpoint shows). On staging the Medusa team, who hold the key, report the delivery check passing, pickup included, and the shopper's half of MoMo passing. Not yet tested on staging: the staff half (Confirm, Reject, refund), which needs a sign-in to staging Admin, and free delivery from GHS 10,000.
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
 
@@ -39,15 +39,17 @@ Re-run 23 Dec 17:05 after Matlao changed its shop service (PR 272), on Matlao `5
 
 Re-run 23 Dec 22:34 after Medusa PR 44 (company delivery codes), on Medusa `e1feced` with Matlao `517dcdc`: **29 of 29 pass**, and `check-momo.mjs` steps 1 to 6 pass.
 
+Re-run 24 Dec 02:36 after Medusa PR 49 (a Paystack return page per shop; it touches the MoMo routes' set-up) and Matlao PR 277 (shop descriptions as words): Medusa `76cb4ba` with Matlao `0a5abe9`, **29 of 29 pass**, and `check-momo.mjs` steps 1 to 6 pass.
+
 Script and results: `launch-evidence/` on this branch.
 
 ## In progress
 
-- The staging test. Done without the key: staging answers, runs `6a3b246` (Medusa main, released to the `staging` branch), Medusa Admin loads, and the MoMo staff route is there and refuses anyone not signed in. Everything else needs the key.
+- The staging test. The Medusa team, who hold the key, report that the delivery check passes, pickup included, and that the shopper's half of MoMo passed (orders 20 and 21). Still to do: the staff half, which needs a sign-in to staging Admin, and the GHS 10,000 check, which needs stock (we asked in CETECH_Medusa issue 52). We checked without the key that staging answers, Admin loads, and the MoMo staff route refuses anyone not signed in.
 
 ## Waiting for the owner
 
-- Staging: switched over (21:30). Still needed: the staging publishable key, the test MoMo settings with Deploy, and the seed run. Confirm and Reject in Medusa Admin need someone signed in.
+- Staging: switched over (23 Dec 21:30), and the Medusa team runs the shopper's tests there. Still needed: someone signed in to staging Admin, for Confirm, Reject and refund, if the Medusa team can't.
 - On production, at launch: type the real MoMo account settings and run the seed.
 
 ## Needed from other teams
@@ -65,7 +67,7 @@ Script and results: `launch-evidence/` on this branch.
 | Team | Asked | Link | Reply |
 |---|---|---|---|
 | Medusa | Confirm the test MoMo account and the seed on staging. Post the staging test results by step. Do the staff half (Confirm, Reject, refund) if someone can sign in to staging Admin. Add stock for the GHS 10,000 check. No key in the issue | [CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52) | None yet |
-| ERPNext | Confirm that the production update covers the delivery-charge account (runbook row 6b, `delivery_income.py`), or that production already has it | [CETECH-ERPNext issue 118](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/118) | None yet |
+| ERPNext | Confirm that the production update covers the delivery-charge account (runbook row 6b, `delivery_income.py`), or that production already has it | [CETECH-ERPNext issue 118](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/118) | **Answered 02:24:** production already has the account, named on the CB store in Medusa, so row 6b is only a check. Not yet proven end to end: the practice order will show it |
 
 What the Medusa team already reports on staging (their live status, 24 Dec 02:18): the delivery check passes, pickup included. The shopper's half of MoMo passed (orders 20 and 21): the 15 minutes, one extension and no second, proof sent, a reused transaction ID refused, and expiry with the stock back. Not yet tested: the staff half, which needs a sign-in to staging's Admin (order 20 waits for it), and free delivery from GHS 10,000, which needs a product with enough stock. **We haven't run these on staging ourselves**, because we have no key.
 
@@ -106,12 +108,16 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 - PR 269 (pickup orders check out in every shop setup; pickup hours on at activation): **merged** 13:14, as GitHub shows.
 - PR 270 (delivery address step on the block checkout; refused checkouts logged): **merged** 13:24, as GitHub shows. The batch thread reports that dev build dev.6 is built and passed its upgrade trial on a throwaway shop. Its full CI run 51343234629 on `batch/m3-m8-2026-11` passed, as GitHub shows. PR 271 (docs) is merged. The owner said yes at 14:41 to backing up the WooCommerce staging site and installing dev.6. Reported by the threads doing it: dev.6 is installed on WooCommerce staging after a checked backup. Its checkout still needs a logged-in staff test.
-- PR 272 fixes the error page shown when a product with options is added to the cart without choosing them. Merged into the batch (reported by the batch thread). A new dev build, dev.7, is in progress and not built yet.
+- PR 272 fixes the error page shown when a product with options is added to the cart without choosing them. Merged into the batch (reported by the batch thread). It is in dev.7.
 - PRs 274, 275, 276 (safer bulk command-line tools), 277 (mobile layouts and pickup day), 278 (customers confirm a changed delivery price), 280 (four storefront faults), 281, 282 and 283 (lessons documents): merged into the batch. PR 279 is merged too. dev.7 is **built**, with all checks passed, from `d83a5aa0`. It passed on WordPress 7.2 with WooCommerce 11.4.1, with all eight faults fixed (batch thread report). It is not installed on staging: the owner has been asked. PR 284: a draft waiting for an owner decision.
-- A test on WordPress 7.2 with WooCommerce 11.4.1 found eight faults. They are being fixed before dev.7 is built; the block cart one may wait for the version after (reported by the batch thread).
+- dev.7 was **installed on WooCommerce staging** at 02:21, after a checked backup, on the owner's approval. No errors have been logged since. Order, pickup and email tests have not been run: they need a staff login (reported by the plugin threads).
+- PR 284: checks running. Its option was chosen by the coordinator, not the owner.
+- PR 287 brings the batch into master. It isn't ready yet, and it needs a review from a second person.
+- PR 288: the first part of the central delivery service, for after the launch. It is switched off, no shop can call it, and its checks are running.
 
 ## Update log
 
+- 24 Dec 02:37: ERPNext answered issue 118: production already has the delivery-charge account. Medusa issue 52 has no reply yet. Medusa merged PR 49 (Paystack return page per shop) and Matlao PR 277 (shop text), both touching code near delivery and MoMo, so I re-ran the local test: 29 of 29 pass, and the MoMo check passes. Plugin dev.7 is on WooCommerce staging. Also: PIM 0.30.0; ERPNext ADR-0013 on fulfilment in the Bridge (for after launch); the storefront merged checkout fixes and pages. Staging Medusa still reports `6a3b246`.
 - 24 Dec 02:27: merged CETECH_Medusa PR 50 (`342e7e5`, all checks green) on the owner's 02:21 approval. The address itself is not confirmed, so the seed is not to run on production for it until it is. The merge releases to staging.
 - 24 Dec 02:20: asked the Medusa team for help with the staging test (issue 52) and ERPNext to confirm the delivery-charge account (issue 118). Recorded what Medusa already reports from staging. No open questions to us found in the other teams' repositories.
 - 24 Dec 02:16: Complicated-Storefront PR 19 merged; linked our delivery answers page. No answer yet from the owner on D1, delivery abroad, the CETECH store address (PR 50) or installing dev.7. Still waiting for the staging key.
