@@ -73,7 +73,8 @@ Nobody's order or payment is lost: either the clean start finds it and puts ever
 | An order was placed, paid or changed in the last minute | The clean start does not begin. A checkout under way at that moment would save old choices afterwards |
 | A customer places an order, or pays an older one, from the shop | They are told to try again in a few minutes. This ends by itself when the run ends or breaks off |
 | A payment is reported by the payment service, or staff change an order | The order and its payment are saved. The clean start notices it and puts everything back |
-| Customers browse and fill carts | Nothing waits. Only the plugin's own rows are locked |
+| Customers browse and fill carts | Only the plugin's own rows are locked, and carts are removed last, so a customer waits at most for the end of the run |
+| A customer is in the block checkout | WooCommerce saves a draft order there. If the plugin adds delivery details to it, the clean start notices them and puts everything back |
 | Messages are being sent to connected systems | The clean start does not begin. A sender that starts during the run waits for it. Messages that went out stay sent, those still waiting are dropped |
 | Anything else saves delivery data | It is noticed, and everything is put back |
 
@@ -98,4 +99,5 @@ There is no restore button. The file is for looking things up, or for a develope
 - A customer whose page was open can save a new delivery choice right after the run. The result page then says so, and the tool can be run again.
 - It does not run on a database that writes its binary log as statements (`binlog_format=STATEMENT`). Nothing is removed then.
 - There is no command for `wp cetech-de`.
+- Tried while a run was held open: the classic checkout, the block checkout, paying an older order, a confirmed payment and the sender of messages. Bank transfer only, no online payment service.
 - Not tried: staging, WoodMart, WP Rocket, Redis, a marketplace shop.

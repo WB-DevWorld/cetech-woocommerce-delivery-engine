@@ -23,6 +23,8 @@ final class CleanStartStore {
 
 	private const PAGE = 200;
 
+	private const VISITS = [ 'saved_carts' => true, 'sessions' => true ];
+
 	/** Order states in which nothing more has to be delivered. */
 	private const FINISHED_ORDERS = [ 'wc-completed', 'wc-cancelled', 'wc-refunded', 'wc-failed', 'wc-checkout-draft', 'auto-draft', 'trash' ];
 
@@ -231,10 +233,23 @@ final class CleanStartStore {
 		];
 	}
 
-	/** @return array<string, int> Rows removed from each dataset. */
-	public function remove_all(): array {
+	/** Everything but the carts and visits. @return array<string, int> Rows removed from each dataset. */
+	public function remove_data(): array {
+		return $this->remove( array_diff_key( $this->datasets(), self::VISITS ) );
+	}
+
+	/** Call it last: a customer whose visit is being removed waits until the transaction ends. @return array<string, int> */
+	public function remove_visits(): array {
+		return $this->remove( array_intersect_key( $this->datasets(), self::VISITS ) );
+	}
+
+	/**
+	 * @param array<string, array{table: string, where: string, key?: string}> $sets
+	 * @return array<string, int>
+	 */
+	private function remove( array $sets ): array {
 		$removed = [];
-		foreach ( $this->datasets() as $id => $set ) {
+		foreach ( $sets as $id => $set ) {
 			$removed[ $id ] = 0;
 			foreach ( $this->parts( $set ) as $part ) {
 				$removed[ $id ] += $this->write( "DELETE FROM `{$set['table']}` WHERE {$part} AND CONNECTION_ID() = {$this->connection}" );

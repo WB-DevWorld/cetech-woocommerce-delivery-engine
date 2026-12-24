@@ -133,7 +133,7 @@ final class CleanStartService {
 				$backup  = $this->backup->write( array_diff_key( $receipt, [ 'packs' => 1 ] ), $this->store->rows_to_back_up() );
 				$file    = $backup['file'];
 				$touched = $this->store->touched();
-				$removed = $this->store->remove_all();
+				$removed = $this->store->remove_data();
 				$this->assert_no_order_changed( $quiet_since );
 				if ( array_intersect_key( $removed, $backup['rows'] ) !== $backup['rows'] ) {
 					throw new CleanStartRefused( [ 'data_changed' ] );
@@ -147,6 +147,7 @@ final class CleanStartService {
 				if ( [] !== array_intersect_key( $this->store->leftovers(), $backup['rows'] ) ) {
 					throw new CleanStartRefused( [ 'not_empty' ] );
 				}
+				$removed += $this->store->remove_visits();
 				$receipt += [ 'result' => 'done', 'removed' => $removed, 'kept' => $kept, 'backup' => $backup, 'leftovers' => null ];
 				$this->store->save_receipt( $receipt );
 				$this->store->assert_same_connection();
