@@ -29,7 +29,6 @@ Customer addresses and phone numbers, prices at checkout, supplier and cost info
 | No outside security review | Unknown faults | One review of checkout, API and webhooks before switching the last two on | High |
 | Dependabot alerts are off, Actions pinned by tag | A changed tool could reach the build | Turn alerts on. Pin Actions by commit | Medium |
 | Security scan of code (such as CodeQL for JavaScript, or a PHP scanner) is not run | Known patterns are missed | Add one in CI | Medium |
-| WooCommerce's own order response may include the plugin's hidden order fields | A system with order access might read delivery details that it does not need | One read of a staging order settles it. See [open checks](../m3-m8/COMMERCE-BRIDGE-INTERFACE.md) | Medium |
 | The package carries most of `docs/` and `scripts/` to the shop | Shows internal records | Exclude them from the build | Medium |
 | Old commits and early records hold a few server details | They help an attacker a little | Removed from current files. The owner decides about the rest | Low |
 | One GitHub account does most work and can pass by the review rule | One stolen login is enough | Two-factor login, a second reviewer, an account of its own for automation | High |

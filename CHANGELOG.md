@@ -13,6 +13,11 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
+## After dev.10 (in the batch, not packaged yet)
+
+- **Changed:** WooCommerce's own order API and order webhooks give fewer of the plugin's hidden order fields: only what the Commerce Bridge reads. Refunds give none. The stored order keeps everything. See [the list](docs/api/README.md#hidden-order-fields-in-woocommerces-own-answers).
+- **Fixed:** after a refused add to cart on the block pages, a product that another plugin added in the same request could take the refused product's delivery choice.
+
 ## 1.0.0-m3.0-dev.10, 24 December 2026 (development, database 14)
 
 Not installed anywhere yet.

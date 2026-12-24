@@ -21,7 +21,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | [Planning and scope](#planning-and-scope) | 14 to 19 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
-| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39 |
+| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45 |
 
 ## Testing
 
@@ -562,3 +562,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Most changes of mind came from a test or a source, not from an argument. Real faults were found in running code, such as a shop selling 15 pieces of 10.
 - **What we learned:** A yes from another session is weak evidence. A failed test is strong evidence.
 - **Recommendation:** In a debate between sessions, attack your own position first, with something that can fail. Open the code or the agreed text again before you describe it.
+
+### 45. Hidden on the screen is not hidden in the API
+
+**Certainty:** Verified on a throwaway shop (WordPress 7.2, WooCommerce 11.4.1), 24 December 2026.
+
+- **Context:** The plugin keeps its delivery record in order fields whose names start with `_`, and hides them on order pages and in emails.
+- **Challenge:** WooCommerce's order API, refunds and order webhooks gave the whole record to every system that may read orders.
+- **Root cause:** The hiding filters change only how a field is displayed. The question had been written down in November and left open, because it seemed to need staging.
+- **Action:** The answer now keeps a short list. Before cutting, we read what the Commerce Bridge takes from it, and ran its reader on the old and the new answer.
+- **Outcome:** Same details for the Bridge, nothing internal beside them.
+- **What we learned:** An undocumented field can already have a reader. A throwaway shop settled in minutes what had waited a month.
+- **Recommendation:** For each new order field, decide who may read it through the API. Look for readers before removing one.
