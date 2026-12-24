@@ -6,7 +6,7 @@ Last updated: 2026-12-24, from live GitHub and the batch source, together with t
 
 ## What the batch contains
 
-Source identity `1.0.0-m3.0-dev.9`, schema target 14. `master` has all of this except #292, #293, #295 and working API writes (`dev.9`), since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events and 14 for pickup hours and capacity. It holds `1.0.0-m2.6` and these additions:
+Source identity `1.0.0-m3.0-dev.10`, schema target 14. `master` has all of this except #292, #293, #295, #303 and working API writes (`dev.9`), since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events and 14 for pickup hours and capacity. It holds `1.0.0-m2.6` and these additions:
 
 | Area | Built | Switch (default off) | Pull requests |
 |---|---|---|---|
@@ -51,6 +51,7 @@ Source identity `1.0.0-m3.0-dev.9`, schema target 14. `master` has all of this e
 - `dev.5` and `dev.6` were tried the same way and kept every row too. On `dev.6`, delivery and pickup orders completed on both the classic and the block checkout.
 - `dev.6` to `dev.7`, by source: every table and option was identical afterwards. Delivery and pickup orders completed.
 - `dev.7` to `dev.8`, by source, 2026-12-24: every row of the 94 tables was identical afterwards. Delivery orders completed on both checkouts and a pickup order on the classic one. An unpaid order kept its delivery price after the rate changed. The three API writes failed on this shop, and in `dev.7` too, and worked with the fix in `dev.9`: tracking set and cleared, a late delivery report kept its time, a repeated request got the first answer, and an id in the body did not redirect the write.
+- `dev.9` with #303, by source, 2026-12-24, with shop-wide delivery settings: a virtual product could not be bought before, and could after, alone and together with a delivered one, on both checkouts, and from a basket saved on `dev.9`. The virtual line carries no delivery record or charge. Not tried: virtual variations and online payment.
 - Block checkout on `dev.5`: a pickup order completed. On a desktop screen a delivery order could not: WooCommerce prints the order summary twice and hides one copy, and the delivery address step went into the hidden one. The M2 line has the same code. With the fix below, a delivery order completed after the address was added.
 - Not covered: a copy of staging's data and its other plugins.
 

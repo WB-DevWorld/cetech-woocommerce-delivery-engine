@@ -12,9 +12,11 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories.
 
-## After dev.9 (not in a package yet)
+## 1.0.0-m3.0-dev.10, 24 December 2026 (development, database 14)
 
-- **Fixed:** a product marked *Virtual* (a service, a download) is sold without a delivery choice. Shop-wide delivery settings made the product page ask for one, and the last check refused the order.
+Not installed anywhere yet.
+
+- **Fixed:** a product marked *Virtual* (a service, a download) is sold without a delivery choice. Shop-wide delivery settings made the product page ask for one, and the last check refused the order ([#303](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/303)).
 
 ## 1.0.0-m3.0-dev.9, 24 December 2026 (development, database 14)
 

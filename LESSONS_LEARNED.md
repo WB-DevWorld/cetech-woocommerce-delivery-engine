@@ -159,7 +159,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 ### 42. A setting for the whole shop reaches products nobody pictured
 
-**Certainty:** Verified by tests on 24 December 2026. The cause is assumed. Not tried in a real shop yet.
+**Certainty:** Verified by tests and with orders on a throwaway shop, 24 December 2026. The cause is assumed.
 
 - **Context:** Delivery settings can be made once for the whole shop. While listing the delivery facts for all 146 kinds of product, we came to services and downloads.
 - **Challenge:** A product marked *Virtual* was asked for a delivery option. Had it passed the basket, the last check would still have refused the order, together with everything else in it.
