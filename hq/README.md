@@ -69,9 +69,9 @@ wp cetech-hq status
 4. Give up after 3 seconds and use your fallback. Never show 0.00 because HQ did not answer.
 5. Accept new fields in answers. HQ, on the other side, refuses fields it does not know in requests, so that nothing meant to change a price is ignored.
 
-## Goods that are flammable, fragile, oversize or hold a battery
+## Goods that need care: battery, flammable, dangerous, fragile, oversize
 
-The Bridge can send these four marks with a product, as `flags`. On their own they change nothing. A rule set can say what each mark means for delivery, in `flag_rules`:
+The Bridge can send these five marks with a product, as `flags`. `dangerous` means acid, poison, pressure or explosives. On their own they change nothing. A rule set can say what each mark means for delivery, in `flag_rules`:
 
 ```json
 "flag_rules": {
@@ -85,6 +85,7 @@ The Bridge can send these four marks with a product, as `flags`. On their own th
 - With several marks, every rule counts, so the strictest one wins.
 - Collection stays possible. Send `pickup_allowed: false` for goods that can't be collected.
 - A rule set with a misspelt mark, an unknown offer or a rule that forbids nothing is refused.
+- A mark that is known to apply is always sent, also when nobody has answered the others.
 - `flags: []` means that somebody looked and no mark applies. No `flags` at all means that nobody has said. Such goods get no mark's rule, unless their delivery class has `"needs_flags": true`: then delivery answers `missing_product_facts`.
 
 Which goods may go by rider is the owner's decision. The example above is not a proposal.
@@ -108,6 +109,7 @@ One bag of cement and sixty are the same product, but they don't travel the same
 | `already_confirmed` (409) | One quote serves one order, and an order has one quote |
 | `origin_id` added to product facts | Goods from two places are charged separately, and 0.1 had no way to say where a product leaves from |
 | `generated_at` and `at` need an offset; an older or empty master set is refused | A late or failed send must not wipe newer facts |
+| `dangerous` added to the marks in `flags` | Acid, poison, pressure and explosives had no mark. HQ refuses a mark it doesn't know, so check that your HQ has it before you send it |
 | `snapshot_format` replaces `snapshot_version` | HQ's record uses the engine's field names but is not the engine's version 3 |
 | `currency` may be sent to `/options`; `market` is gone from its answer | HQ has no markets yet |
 

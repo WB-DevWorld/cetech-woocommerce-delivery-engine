@@ -267,6 +267,18 @@ final class PricingTest extends HqTestCase {
 		self::assertTrue( $this->quote( [ 'lines' => [ $four + self::line( 'L1', 'NEAR' ), [ 'fulfilment_choice' => 'store_pickup', 'quantity' => 9 ] + self::line( 'L2', 'NEAR' ) ] ] )['payable'] );
 	}
 
+	public function test_the_bridge_can_send_every_mark_and_a_rule_can_use_it(): void {
+		$rules               = self::rules();
+		$rules['flag_rules'] = [ 'dangerous' => [ 'never_offers' => [ 'std', 'exp' ] ] ];
+		$this->stores->rules = RuleSet::from_array( $rules );
+		$send                = fn ( array $flags ) => $this->call( 'PUT', '/masters/products', [ 'source' => 'test', 'generated_at' => '2027-01-02T00:00:00Z', 'items' => [ [ 'product_code' => 'ACID', 'delivery_class' => 'small_parcel', 'packed_weight_kg' => 1, 'flags' => $flags ] ] ], self::BRIDGE_KEY );
+
+		self::assertSame( 200, $send( [ 'battery', 'flammable', 'dangerous', 'fragile', 'oversize' ] )->status );
+		self::assertSame( [ 'pick' ], $this->offered( 'ACID' ) );
+		self::assertProblem( 'invalid_request', $send( [ 'dangerous', 'radioactive' ] ) );
+		self::assertSame( [ 'pick' ], $this->offered( 'ACID' ) );
+	}
+
 	public function test_a_class_can_be_for_collection_only(): void {
 		$rules = self::rules();
 		$rules['delivery_classes']['small_parcel']['offers'] = [ 'pick' ];
