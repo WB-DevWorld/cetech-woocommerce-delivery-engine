@@ -159,13 +159,13 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 ### 42. A setting for the whole shop reaches products nobody pictured
 
-**Certainty:** Verified by tests and by completed orders in a throwaway shop on 24 December 2026. The cause is assumed. Virtual variations and online payment weren't tried.
+**Certainty:** Verified by tests and by completed orders in a throwaway shop on 24 December 2026. The cause is assumed. Virtual variations were tried the same day. Online payment wasn't.
 
 - **Context:** Delivery settings can be made once for the whole shop. While listing the delivery facts for all 146 kinds of product, we came to services and downloads.
 - **Challenge:** A product marked *Virtual* was asked for a delivery option. Had it passed the basket, the last check would still have refused the order, together with everything else in it.
 - **Root cause:** The question "is this shipped at all?" was asked only where no option was found. The one test with such a product covered that case only.
 - **Action:** The question is now asked first, on the product page, in the basket and in the last check, with a test for each.
-- **Outcome:** Such a product is sold without a delivery choice, alone or with goods that are delivered.
+- **Outcome:** Such a product is sold without a delivery choice, alone or with goods that are delivered. Virtual variations, left out at first, had one more fault: the location fields stayed on the page.
 - **What we learned:** A list of every kind of product finds faults that a list of features does not.
 - **Recommendation:** Test each rule for the whole shop with a product that it should leave alone, and follow the order to the last check.
 
