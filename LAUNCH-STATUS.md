@@ -1,7 +1,7 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 24 Dec 2026, 17:44 Ghana time (UTC)
-**Last checked other teams:** 24 Dec 2026, 17:29
+**Last updated:** 24 Dec 2026, 18:03 Ghana time (UTC)
+**Last checked other teams:** 24 Dec 2026, 18:03
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
 **The plan for 28 December**, both Matlao and the CETECH shop, as proposed on issue 52: real costs and product approval on 25 and 26 Dec, ERPNext's last production update on Sunday 27, then the opening. Until that update, no order that ERPNext should see goes on production Medusa.
@@ -170,6 +170,7 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 
 ## Update log
 
+- 24 Dec 18:03: no change to the 28 December plan, and nothing new on issue 52 since 17:24; that plan asks nothing of this team. The storefront merged its own checkout work (its PR 122: the rider is paid for delivery, two companies in one basket, discounts), in its code only. Other changes are product facts, off. No change touches Medusa's delivery or MoMo code, so no re-test. Bridge issue 96: no reply. Storefront D1 still waits for the owner.
 - 24 Dec 17:44: title and opening line now say 28 December, as reported by the Medusa team on issue 52, not yet from the owner directly. The branch keeps its name, since other teams link to it. Nothing new from the owner.
 - 24 Dec 17:29: issue 52 has replies at last. ERPNext production gets one more update just before the opening, and no order that ERPNext should see goes on production Medusa until then. At 17:21 the Medusa team gave the owner's word: **opening Monday 28 December**, both shops, with the ERPNext update proposed for Sunday 27. Storefront D1 still waits for the owner; nothing new on it. Other changes are product facts and payment drafts in the Bridge and PIM, off. No change touches delivery or MoMo code, so no re-test. Bridge issue 96: no reply.
 - 24 Dec 17:12: no change since 24 Dec 16:57. Nothing new from the owner.
