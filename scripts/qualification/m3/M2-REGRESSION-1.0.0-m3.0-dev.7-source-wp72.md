@@ -2,13 +2,13 @@
 
 | Field | Value |
 |---|---|
-| Source under test | `3df7bba` (batch head, version string `1.0.0-m3.0-dev.7`, schema 14), staged with `scripts/ci-stage-production-tree.sh`. **Not a CI release package**: no dev.7 package existed yet |
+| Source under test | First run: `3df7bba`. **Final retest: `d83a5aa`**, the source of the dev.7 package (both version string `1.0.0-m3.0-dev.7`, schema 14). Staged with `scripts/ci-stage-production-tree.sh`. **Not a CI release package**: no dev.7 package existed yet |
 | Comparison build | `1.0.0-m2.8` from `fix/m2-2026-10` (schema 6), on the same WordPress and WooCommerce |
 | Site | A throwaway shop in a cloud container with test data only. Not staging, not the live shop |
-| Date | 2026-12-23, UTC |
+| Date | 2026-12-23 and 2026-12-24, UTC |
 | Tester | Claude Code, headless Chromium (Playwright). Scripted, no person |
 | Ledger | `scripts/qualification/m2/acceptance-cases.md` (C1–C14, S1–S12) |
-| Result in one line | **Eight faults, all sent to the batch thread.** 1 clear FAIL from new code (C11: a product with unusable delivery settings can no longer be bought), 1 FAIL on products with options (C5), C3 fails only when it holds that C11 product. All other rows that ran pass. The upgrade from M2.8 and the way back pass. The fixes are **not retested yet** |
+| Result in one line | **All eight faults found on `3df7bba` are fixed on `d83a5aa`, and nothing new was found that should hold the package.** One difference from M2.8 stays on purpose: a product with unusable delivery settings is refused instead of sold with the shop's own flat rate. Paystack, WoodMart and the other staging plugins are untested |
 
 ## Stack
 
@@ -24,7 +24,30 @@
 
 **How this differs from staging:** no WoodMart, WP Rocket, Redis, WOOCS, B2BKing or Paystack. PHP 8.3 only. These stay untested.
 
+## Final retest on `d83a5aa` (2026-12-24)
+
+| Checked | Result |
+|---|---|
+| Fault 1, location limit | Fixed: 12 shoppers on one address in 26 seconds, none refused (24 in 49 seconds on `0ad0073b`) |
+| Fault 2, unusable settings | Fixed: adding is refused; if the product is already in the cart, both carts and checkouts name it and ask the shopper to remove it. Once it was removed on the classic checkout, the order went through. "Complete the delivery address for 1 item" can still show beside the message on the block pages |
+| Fault 3, products with options | Fixed: orders on classic checkout, desktop and 375 px |
+| Fault 4, typed city | Fixed: "Use my checkout address" accepts a typed city; name, phone and email stay |
+| Fault 5, false "removed" notice | Fixed: no such notice on three block checkout orders with delivery |
+| Fault 6, promised date | Fixed: shown on classic delivery orders |
+| Fault 7, expired cached page | Fixed for guests |
+| Fault 8, block cart editor | Fixed: Country and Region are lists; Kumasi gives ₵50 |
+| Changed delivery price (#278) | **PASS, both checkouts.** ₵30 to ₵35 to ₵20 on classic and ₵50 to ₵55 to ₵40 on block. Each change stops the order once and names the old and new price; placing it again gives an order at the new price |
+| Block checkout orders | PASS: pickup, delivery on desktop and phone, mixed |
+| C4, C7, C8, C9, C10, C13 (text edit) | PASS again |
+| Location leak through the page cache | PASS again, on seven pages |
+| Upgrade from M2.8 | PASS: schema 6 to 14, all 27 existing plugin tables identical, pickup order placed afterwards |
+| Admin screens | All 13 menu screens open; `doctor` reports no errors |
+
+Not repeated on `d83a5aa`: the staff cases S1 to S12 apart from the upgrade, order pages and emails (C14), and going back to M2.8.
+
 ## Customer cases
+
+The two case tables below describe the first run on `3df7bba`.
 
 Guest shopper unless stated. "Both" means classic and block checkout.
 
@@ -81,16 +104,16 @@ Also: products with a supplier, origin and logistics profile order normally on b
 
 ## Faults
 
-| # | Fault | Cause or place | State on 2026-12-23 |
+| # | Fault | Cause or place | State |
 |---|---|---|---|
 | 1 | About the 14th shopper behind one internet address gets no Region field, and is told "Delivery is not available to this location" | Limit of 40 location requests per address, renewed on each request (`StorefrontGeographyEndpoint::allow_request()`) | **Fixed, retested on `0ad0073b`** (#280): 24 shoppers on one address in 49 seconds, 252 requests, none refused. The limit is now 300 a minute |
-| 2 | A product with unusable delivery settings loses the shop's own flat rate and dead-ends at checkout. **Regression from M2.8** | `EmergencyCheckoutHooks::package_rates()` with `EmergencyOwnershipClassifier` | **Mostly fixed, retested on `0ad0073b`** (#280): adding it is refused with "Delivery is currently unavailable for this product." The flat rate does not return, which is a difference from M2.8 that Frank must know about. **Left:** if the settings break while the product is already in a cart with a delivery choice, the shopper is told to choose an option and "You do not need to remove the product", but there is nothing to choose. Only removing it lets the order through |
+| 2 | A product with unusable delivery settings loses the shop's own flat rate and dead-ends at checkout. **Regression from M2.8** | `EmergencyCheckoutHooks::package_rates()` with `EmergencyOwnershipClassifier` | **Fixed, retested on `d83a5aa`** (#280, #282): the product is refused with a clear message, also when it is already in the cart. The flat rate does not return, which is a difference from M2.8 that Frank must know about |
 | 3 | A product with options and both choices loses the Delivery choice after each country or region change | `variable-delivery-selector.js` clears the options before reading the choice | **Fixed, retested on `d1965e1`** (#277): the choice stays, also after changing the option, and delivery orders were placed on desktop and at 375 px |
-| 4 | A city typed in full without clicking a suggestion makes "Use my checkout address" answer "different destination"; on the classic checkout the name, phone and email are cleared | `ApplyCustomerContextToEligibleLinesService` compares a location with a key to one without | With the mobile layouts thread |
-| 5 | The block cart and checkout say "was removed from your cart" when a delivery is only changed | Likely the new cart key; not confirmed | With the mobile layouts thread |
+| 4 | A city typed in full without clicking a suggestion makes "Use my checkout address" answer "different destination"; on the classic checkout the name, phone and email are cleared | `ApplyCustomerContextToEligibleLinesService` compares a location with a key to one without | **Fixed, retested on `d83a5aa`** (#281) |
+| 5 | The block cart and checkout say "was removed from your cart" when a delivery is only changed | Likely the new cart key; not confirmed | **Fixed, retested on `d83a5aa`** (#281) |
 | 6 | **The promised date is never saved on a delivery order.** The shopper sees "Delivery between Thu 24 Dec and Fri 25 Dec" and the order says "2-3 business days". Both checkouts | `PromiseOrderFreezeSnapshot::group_id()` refuses the `\|` that real delivery group ids contain; the error is swallowed. Unit tests use ids such as `g-1`. Allowing `\|` on the test shop fixed a classic order | **Fixed, retested on `0ad0073b`** (#280): the date is saved and shown on delivery and mixed orders on both checkouts |
 | 7 | A stored product page older than 12 to 24 hours cannot offer delivery: "Delivery options are temporarily unavailable." | Expired nonces in the stored page; the endpoints answer 400 | **Fixed, retested on `0ad0073b`** (#280): a guest on an expired page gets regions, prices and options. A request from another site is still refused |
-| 8 | The block cart editor has plain text boxes for Country and Region. "Ghana" and "Ashanti" give a line with no price; only "GH" and "AH" work. Same field in the M2 code | `blocks-checkout.js:356` | Sent to the batch thread. Classic cart is not affected |
+| 8 | The block cart editor has plain text boxes for Country and Region. "Ghana" and "Ashanti" give a line with no price; only "GH" and "AH" work. Same field in the M2 code | `blocks-checkout.js:356` | **Fixed, retested on `d83a5aa`** (#281). The classic cart never had it |
 
 Minor: clicking Add to cart in the moment while delivery options are still loading is refused with "Please select a delivery option for this product." Nothing wrong is ordered.
 
@@ -98,6 +121,5 @@ No PHP errors came from the plugin, apart from one "translation loaded too early
 
 ## Still to do
 
-1. Retest all eight faults, and place one order of each kind, on the final dev.7 source.
-2. Paystack, WoodMart, WP Rocket, Redis, WOOCS and B2BKing: only staging can show these.
-3. S1 rate tester, S10 inactive settings, S11 in the browser.
+1. Paystack, WoodMart, WP Rocket, Redis, WOOCS and B2BKing: only staging can show these.
+2. S1 rate tester, S10 inactive settings, S11 in the browser.
