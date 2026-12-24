@@ -1,0 +1,39 @@
+Local test, 24 Dec 2026 21:32 UTC: Medusa PR 81 (offers worked out again when a payment starts) with manual Mobile Money instead of the test payment. Medusa main 1e249a5, throwaway Docker Postgres/Redis, made-up product, test MoMo account. Not staging. Script: Medusa's scripts/smoke-promotions.mjs, run with provider pp_momo_momo, plus a check of the MoMo waiting screen's amount, proof, staff confirm and reject.
+
+ok  the last use of a limited offer: order of GHS 90
+ok  the last use of a limited offer: MoMo waiting screen asks GHS 90, status awaiting_payment
+ok  one use too many, with the payment page already open: order of GHS 90
+ok  one use too many, with the payment page already open: MoMo waiting screen asks GHS 90, status awaiting_payment
+ok  both uses are counted and the limit is kept: 2 of 1
+ok  the offer was switched off while the customer paid: order of GHS 90
+ok  the offer was switched off while the customer paid: MoMo waiting screen asks GHS 90, status awaiting_payment
+ok  the offer's end date passed while the customer paid: order of GHS 90
+ok  the offer's end date passed while the customer paid: MoMo waiting screen asks GHS 90, status awaiting_payment
+ok  the offer was deleted while the customer paid: order of GHS 90
+ok  the offer was deleted while the customer paid: MoMo waiting screen asks GHS 90, status awaiting_payment
+ok  inside a budget of money: order of GHS 90
+ok  inside a budget of money: MoMo waiting screen asks GHS 90, status awaiting_payment
+ok  above a budget of money, with the payment page already open: order of GHS 90
+ok  above a budget of money, with the payment page already open: MoMo waiting screen asks GHS 90, status awaiting_payment
+ok  the budget of money is kept, with both orders counted: 16.666666666666664 of 15
+ok  inside a budget of uses: order of GHS 90
+ok  inside a budget of uses: MoMo waiting screen asks GHS 90, status awaiting_payment
+ok  above a budget of uses, with the payment page already open: order of GHS 90
+ok  above a budget of uses, with the payment page already open: MoMo waiting screen asks GHS 90, status awaiting_payment
+ok  the budget of uses is kept, with both orders counted: 2 of 1
+ok  an offer that was switched off before paying starts is refused once: 400 An offer in this basket has changed or ended. Read the basket again to see the new total, then start the payment.
+ok  the basket then shows the full price: GHS 100
+ok  and the customer can pay it
+ok  which makes an order of GHS 100
+ok  full-price order: MoMo waiting screen asks GHS 100, status awaiting_payment
+ok  somebody else takes the last use: order of GHS 90
+ok  somebody else takes the last use: MoMo waiting screen asks GHS 90, status awaiting_payment
+ok  an offer that ran out before paying starts is refused once: 400 An offer in this basket has changed or ended. Read the basket again to see the new total, then start the payment.
+ok  the basket then shows the full price: GHS 100
+ok  and the customer can pay it
+ok  which makes an order of GHS 100
+ok  full-price order: MoMo waiting screen asks GHS 100, status awaiting_payment
+ok  proof sent for the GHS 90 order: submitted
+ok  staff confirm captures GHS 90, payment captured
+ok  the other 11 MoMo orders rejected, their stock let go
+All promotion checks passed
