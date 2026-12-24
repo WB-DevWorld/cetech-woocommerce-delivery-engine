@@ -14,7 +14,7 @@ Status: **Good**, **Partly**, **Weak**, or **Not applied**.
 | Secure development and DevSecOps | One pipeline builds what customers run | Partly | Reviews, secret scan, protected tags, checksums | Dependabot, actions pinned by commit, code scan, list of parts (SBOM) | Medium |
 | [Semantic Versioning](https://semver.org/) | Shops must know what they run | Good | [Version rules](../engineering/CI_CD_AND_RELEASE.md#version-numbers) | Before 1.0, a new `dev` build may change anything | Low |
 | [Conventional Commits](https://www.conventionalcommits.org/) | Readable history | Partly | Most commits since October | Not checked. Do not add a gate until people miss it | Low |
-| GitHub practice | Shared, public work | Partly | Templates, code owners, rulesets, eight checks | Second reviewer. Code owner review is not required | High |
+| GitHub practice | Shared, public work | Partly | Templates, code owners, rulesets, eight checks | A regular second reviewer, and one set of branch rules instead of two | High |
 | ISO/IEC 25010:2023, product quality | A common language for quality | Partly | Table below | Speed and ease of use are not measured | Medium |
 | ISO/IEC/IEEE 12207, life cycle | Shows missing processes | Partly | Requirements, design, tests, releases and maintenance are described | Operation and retirement were thin until now | Low |
 | ISO/IEC 27001, information security management | About an organisation, not a plugin | Not applied | None | Only if CETECH wants it as a company | Low |

@@ -21,7 +21,8 @@ The connected ChatGPT GitHub App can inspect rulesets but its exposed actions ca
 
 Read from GitHub's rulesets:
 
-- `master`: no deletion, no force push, a pull request with one approval, approvals dropped by a new push, and eight required checks on an up-to-date branch. Their names match the present workflow. Code owner review is not required. Repository administrators can always bypass.
+- `master`: no deletion, no force push, a pull request with one approval, approvals dropped by a new push, and eight required checks on an up-to-date branch. Their names match the present workflow. The ruleset does not require a code owner's review, but the older rule below does. Repository administrators can always bypass.
+- `master` also has an older branch protection rule. It asks for a code owner's review and for four checks, two of which no longer exist: `PHP / PHPUnit 8.2` and `Runtime PHP 8.1`. Recommendation: remove the old rule and keep the ruleset. That is the owner's decision.
 - Tags `v*`: no deletion, no change, no force push.
 - `batch/**` and `fix/**`: no rules.
 - Dependabot alerts: off.

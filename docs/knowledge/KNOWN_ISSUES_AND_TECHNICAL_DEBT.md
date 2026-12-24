@@ -30,7 +30,7 @@ None of these is known to stop an order on the current version.
 
 | Version | Reason |
 | --- | --- |
-| `1.0.0-m3.0-dev.4` | Refuses products with a supplier, origin or logistics profile at classic checkout. dev.2 and `master` have it too. Fixed in [#266](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/266) |
+| `1.0.0-m3.0-dev.4` | Refuses products with a supplier, origin or logistics profile at classic checkout. dev.2 had it too. Fixed in [#266](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/266) |
 | `1.0.0-m3.0-dev.5` | A delivery order cannot be completed on desktop block checkout. Fixed in [#270](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/270) |
 
 dev.6 still has the add-to-cart error page fixed in [#272](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/272).
@@ -70,10 +70,10 @@ All open decisions are in the [roadmap](ROADMAP_AND_BACKLOG.md#decisions-the-own
 | WordPress CI job of 30 to 57 minutes | One job, 90-minute limit | Slow merges. A new push cancels the older run | It cannot simply be split: each proof checks the receipts of the ones before it. [#251](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/251) already skips it for documents |
 | 297 files in `docs/`, about 485,000 words | About 200 old stage records at the top | Nobody can read it, and old files look current | Move old records to an archive folder |
 | Pinned PHP from an outside archive | | Broke CI at least three times | Host a copy |
-| One person approves and most commits come from one account | | `master` needs a second reviewer, so the batch cannot be merged into it yet | Name a second reviewer |
+| One person approves and most commits come from one account | | every merge into `master` waits for a second account | Name a regular second reviewer |
 
 ## Open pull requests and issues
 
-The batch goes to `master` in one pull request. [#191](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/191), [#203](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/203), [#224](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/224) and [#249](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/249) are also open against `master`; the batch holds the content of all four, so they can be closed when it lands.
+The first merge of the batch into `master` was [#287](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/287), on 24 December. It closed [#191](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/191), [#203](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/203), [#224](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/224) and [#249](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/249) too. Finished work now collects in the batch for the next one.
 
 Seven issues: [#50](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/50), [#225](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/225), [#226](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/226), [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227), [#228](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/228) and [#273](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/273) (lessons and page checks from a sister project, worth using at acceptance) and [#285](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/285) (delivery questions for the CETECH shop).

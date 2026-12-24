@@ -9,7 +9,7 @@ You need Git, PHP 8.3 to 8.5 with Composer, and Node 22.
 ```bash
 git clone https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine.git
 cd cetech-woocommerce-delivery-engine
-git switch batch/m3-m8-2026-11     # until the batch is in master, see STATUS_CURRENT.md
+git switch batch/m3-m8-2026-11     # finished work collects here, see STATUS_CURRENT.md
 composer install
 npm ci
 vendor/bin/phpunit
@@ -41,7 +41,7 @@ Keep passwords in a local `.env.local`, which Git ignores.
 ## Make a change
 
 1. **Look first.** Search the code, the [requirement register](../product/CAPABILITY-REGISTRY.md), open pull requests and issues, and [known issues](../knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md). Much already exists, sometimes switched off.
-2. **Pick the base.** The batch for new work, until it is in `master`. See [branch lines](../REPOSITORY-AND-WORKTREE-GUIDE.md#branch-lines).
+2. **Pick the base.** The batch for new work. It goes to `master` in larger merges. See [branch lines](../REPOSITORY-AND-WORKTREE-GUIDE.md#branch-lines).
 3. **Claim it.** One issue or draft pull request, so nobody does the same work ([lesson 34](../../LESSONS_LEARNED.md#34-two-people-repairing-one-fault-repair-it-twice-differently)).
 4. **Build small.** One behaviour, behind a switch if a shopper or staff member would notice it.
 5. **Test**, as in [TESTING_STRATEGY.md](TESTING_STRATEGY.md).

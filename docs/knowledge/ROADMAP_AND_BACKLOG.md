@@ -7,7 +7,7 @@ What comes next, what is wanted, and what was decided about it. **This list auth
 | Step | State |
 | --- | --- |
 | 1. dev.7 on staging | Done, 24 December |
-| 2. Batch into `master` (pull request [#287](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/287)) | Checks green. Waits for a review by a second person |
+| 2. Batch into `master` (pull request [#287](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/287)) | Done, 24 December. Later fixes collect in the batch and need one more merge |
 | 3. Test orders on staging by staff | Not started. Needs a staff login |
 | 4. The [staging checklist](../m3-m8/RUN-STATE.md#checks-to-include-in-the-staging-test), with the real theme, cache and payment plugins | Not started |
 | 5. Upgrade and restore with a copy of real data | Not done |
@@ -77,7 +77,7 @@ The full list of wishes is the [requirement register](../product/CAPABILITY-REGI
 
 ## Decisions the owner still has to make
 
-1. Who the second reviewer is. Nothing reaches `master` without one.
+1. Who reviews regularly as the second person. A second account approved #287 on 24 December. Every merge into `master` needs such a review.
 2. Which contact number shoppers see, and who pays for a second delivery attempt.
 3. Whether a customer who refuses a later delivery fee chooses between pickup and cancelling, or the shop does.
 4. How long delivery records are kept, and how much data loss and downtime is acceptable.

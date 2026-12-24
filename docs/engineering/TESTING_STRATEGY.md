@@ -15,7 +15,7 @@ What is tested, where, and what green does not prove. Counts and results are fro
 | Throwaway shop | By hand, in a browser | Before each package | A person can buy something |
 | Staff acceptance | [Acceptance list](../../scripts/qualification/m2/acceptance-cases.md) | On training or staging | It works for the people who use it |
 
-**Results of the review:** 7,201 PHPUnit tests with 42,215 assertions passed (PHP 8.3), 207 Vitest tests passed, and the control plane check passed. The real-database, WordPress and Playwright levels were **not** run in the review. Their last green CI run is recorded in pull request 287.
+**Results of the review:** 7,201 PHPUnit tests with 42,215 assertions passed (PHP 8.3), 207 Vitest tests passed, and the control plane check passed. The real-database, WordPress and Playwright levels were **not** run in the review. Their last green CI run before the merge into `master` is in pull request 287.
 
 ## Commands
 

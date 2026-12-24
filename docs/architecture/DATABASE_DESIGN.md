@@ -56,7 +56,7 @@ The lines show meaning, not constraints: **there are no foreign keys**. The code
 | Events and webhooks | 13 | When switched on |
 | Pickup hours and places | 14 | When switched on |
 
-Every release is on one of these versions: rc.2 and rc.4 on 3; rc.5 and rc.6 on 4; rc.9 to rc.11 on 5; rc.12 and the M2 line on 6; `master` on 12; the batch on 14.
+Every release is on one of these versions: rc.2 and rc.4 on 3; rc.5 and rc.6 on 4; rc.9 to rc.11 on 5; rc.12 and the M2 line on 6; `master` and the batch on 14.
 
 ## How migrations work
 
