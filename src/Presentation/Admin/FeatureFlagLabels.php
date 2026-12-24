@@ -134,6 +134,10 @@ final class FeatureFlagLabels {
 				'label'       => 'Shipment status emails',
 				'description' => 'Emails the customer when staff record that an order is dispatched, out for delivery, delivered, not delivered, delayed or ready for collection. Needs shipment records. Each email can be switched off or reworded in WooCommerce → Settings → Emails.',
 			],
+			'enable_complete_order_on_delivery' => [
+				'label'       => 'Delivered completes the order',
+				'description' => 'Sets a paid order from Processing to Completed when staff record that everything in it was delivered or collected. WooCommerce then sends its own “order completed” email. An order whose payment is not confirmed, such as cash on delivery, stays open for staff. Needs shipment records.',
+			],
 			'demo_data_on_activation' => [
 				'label'       => 'Demo data on activation',
 				'description' => 'Not used. This release does not seed demo Delivery Areas, Delivery Options, or Delivery Charges.',

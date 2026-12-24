@@ -48,7 +48,6 @@ Written and passing automated tests, but not confirmed where it counts:
 ## Decisions waiting for the owner
 
 - Which contact number shoppers see, and who pays for a second delivery attempt.
-- Whether an order becomes Completed when delivered **is** answered: the administrator decides (5 December 2026). The setting is not built.
 
 All open decisions are in the [roadmap](ROADMAP_AND_BACKLOG.md#decisions-the-owner-still-has-to-make).
 
@@ -61,7 +60,7 @@ All open decisions are in the [roadmap](ROADMAP_AND_BACKLOG.md#decisions-the-own
 | `src/Bootstrap/Plugin.php` | 2,656 lines | Most conflicts and the hardest file to review | Move groups into modules as in [#206](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/206) |
 | Large admin pages (setup, bulk tools, health check) | Nearly 80 KB each | Slow to change safely | Split when next changed |
 | Lines over 400 characters | 396 lines in 135 files | Unreadable changes | Reformat a file when it is next changed |
-| 31 feature switches | | Many combinations are never tested together | Remove each switch once its feature is accepted |
+| 32 feature switches | | Many combinations are never tested together | Remove each switch once its feature is accepted |
 | Exact totals in tests, such as `DataLifecycleRegistryTest` | | Parallel work collides | Check for required items instead |
 | Two lines of code (M2 and batch) | | Every fix made twice | Retire M2 after go-live |
 | WordPress CI job of 30 to 57 minutes | One job, 90-minute limit | Slow merges. A new push cancels the older run | It cannot simply be split: each proof checks the receipts of the ones before it. [#251](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/251) already skips it for documents |

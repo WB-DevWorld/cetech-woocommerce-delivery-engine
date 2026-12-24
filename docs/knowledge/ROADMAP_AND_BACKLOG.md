@@ -35,7 +35,7 @@ From talks on 4 and 5 December 2026. The build order made then was withdrawn on 
 | "Delivery arranged after the order", for places that cannot be priced ahead. If the customer refuses the fee, the order becomes a pickup, or is cancelled and refunded | Yes | That the customer chooses between the two, and how the money goes back | No |
 | Deposits and later delivery fees, through linked orders | The need | The way to build it | No |
 | Staff confirm manual payments in WordPress | Yes | Transaction number, second person | No |
-| Admin decides whether the last delivery completes the order | Yes | Off by default | No |
+| Admin decides whether the last delivery completes the order | Yes | Off by default | Yes: the setting "Delivered completes the order", off by default |
 | A code to prove handover | The idea | How it is checked | No |
 | WhatsApp beside email, with consent set per country | Yes | How it is built | No |
 | Origin of imported goods hidden from customers by default | Yes | | Origin is private: yes. Import milestones: no |

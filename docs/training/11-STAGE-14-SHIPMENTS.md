@@ -221,6 +221,22 @@ Do **not** mark the order paid just to force a shipment. Do **not** expect autom
 
 ---
 
+## Delivered completes the order (optional)
+
+**Settings → Delivered completes the order** is off by default. An administrator decides. While it is off, staff complete orders in WooCommerce as before.
+
+When it is on, recording **Delivered** or **Collected** also sets the WooCommerce order to **Completed**, if all of this is true:
+
+- the order is **Processing** and its payment is confirmed;
+- every shipment and pickup record of the order is closed;
+- every product line was delivered or collected, apart from refunded pieces.
+
+WooCommerce then sends its own “order completed” email, next to any delivery email. The order gets a note that says why it changed.
+
+These stay open for staff: Cash on Delivery orders whose payment is not confirmed, orders with a service or another line without a shipment, store pickups while pickup records are off, and orders where a cancelled shipment was not refunded. A **correction** to Delivered does not complete the order, and correcting a delivery later does not open the order again.
+
+---
+
 ## Manual shipment creation from Order ID
 
 On **Delivery Engine → Shipments**:
