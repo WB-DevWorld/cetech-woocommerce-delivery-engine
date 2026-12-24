@@ -2,7 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Source under test | First run: `3df7bba`. **Final retest: `d83a5aa`**, the source of the dev.7 package (both version string `1.0.0-m3.0-dev.7`, schema 14). Staged with `scripts/ci-stage-production-tree.sh`. **Not a CI release package**: no dev.7 package existed yet |
+| Source under test | First run: `3df7bba`. **Final retest: `d83a5aa`**, the source of the dev.7 package (both version string `1.0.0-m3.0-dev.7`, schema 14). Staged with `scripts/ci-stage-production-tree.sh`. The tests ran on this staged source |
+| Package built from it | `1.0.0-m3.0-dev.7` from `d83a5aa0`, Actions run 51480031527, ZIP SHA-256 `94849deabde1200a8fd2e5b500855491eca7b6a22b8033b917931cd8e5eaad6f` (values from the batch thread). The ZIP itself was not installed here |
 | Comparison build | `1.0.0-m2.8` from `fix/m2-2026-10` (schema 6), on the same WordPress and WooCommerce |
 | Site | A throwaway shop in a cloud container with test data only. Not staging, not the live shop |
 | Date | 2026-12-23 and 2026-12-24, UTC |
@@ -41,9 +42,11 @@
 | C4, C7, C8, C9, C10, C13 (text edit) | PASS again |
 | Location leak through the page cache | PASS again, on seven pages |
 | Upgrade from M2.8 | PASS: schema 6 to 14, all 27 existing plugin tables identical, pickup order placed afterwards |
+| S3, S4, S6 | PASS: badge and page both 33; a shipment was created from the Cash on Delivery queue with the promised date as its original estimate; status, tracking and a new estimate saved, original kept |
+| Order page and email | PASS for a guest: delivery details with the right key only; the email shows the promised date |
 | Admin screens | All 13 menu screens open; `doctor` reports no errors |
 
-Not repeated on `d83a5aa`: the staff cases S1 to S12 apart from the upgrade, order pages and emails (C14), and going back to M2.8.
+Not repeated on `d83a5aa`: S1, S2, S5, S8 to S12, the order page of a signed-in customer, and going back to M2.8.
 
 ## Customer cases
 
