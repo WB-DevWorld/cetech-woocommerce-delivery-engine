@@ -6,7 +6,7 @@ Last updated: 2026-12-24, from live GitHub and the batch source, together with t
 
 ## What the batch contains
 
-Source identity `1.0.0-m3.0-dev.7`, schema target 14. `master` has all of this since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events and 14 for pickup hours and capacity. It holds `1.0.0-m2.6` and these additions:
+Source identity `1.0.0-m3.0-dev.8`, schema target 14. `master` has all of this except #292, #293 and #295, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events and 14 for pickup hours and capacity. It holds `1.0.0-m2.6` and these additions:
 
 | Area | Built | Switch (default off) | Pull requests |
 |---|---|---|---|
