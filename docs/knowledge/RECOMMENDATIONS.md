@@ -12,7 +12,7 @@ Advice, not decisions. Anything that touches checkout, prices, payments, permiss
 | 4 | Turn features on one at a time | 31 switches hide which one caused a fault | Each switch has a date and a result |
 | 5 | Keep page cache life at 10 hours or less, and clear it after each install | Old stored pages cannot load delivery options (#279) | A day-old page still shows delivery, or the rule is in the install steps |
 | 6 | Check what is inside the ZIP. Leave out `hq/`, `docs/` and `scripts/` | The build script does not exclude them | The file list of the ZIP holds only what a shop needs |
-| 7 | Merge the batch into `master` and tag it | The live version must come from the main line | Tag, checksum and commit are recorded together |
+| 7 | Tag the January version on `master` (the batch was merged on 24 December) | The live version must come from the main line | Tag, checksum and commit are recorded together |
 
 ## In the first weeks after
 
@@ -23,7 +23,7 @@ Advice, not decisions. Anything that touches checkout, prices, payments, permiss
 | 10 | Host our own copy of pinned PHP and tools | The outside archive broke CI at least three times |
 | 11 | Split the WordPress CI job and replace exact totals in tests | This is where parallel work loses the most time |
 | 12 | Archive old documents and mark stale ones | New people and agents are sent the wrong way |
-| 13 | Name a second reviewer | `master` cannot move without one |
+| 13 | Name a second reviewer | Every merge into `master` waits for one |
 
 ## Later
 

@@ -15,7 +15,7 @@ A short path to being useful without repeating our mistakes. The rules are in [A
 
 | Work | Base |
 | --- | --- |
-| New work and fixes for go-live | `batch/m3-m8-2026-11`, until it is merged into `master` |
+| New work and fixes for go-live | `batch/m3-m8-2026-11`. It goes to `master` in larger, reviewed merges |
 | A fault that also exists in M2 | Fix it in the batch. Copy it to `fix/m2-2026-10` only if someone will install M2 |
 | Released history | Never change a tag or an existing release |
 

@@ -20,7 +20,7 @@ None of these is known to stop an order on the current version.
 | Late shipment | When staff set a paid order to Completed before a shipment exists, a delivery shipment may start as "awaiting fulfilment" | Found by reading. Not tested |
 | WooCommerce's order API | May return the plugin's hidden order fields. See [security gaps](../operations/SECURITY_AND_PRIVACY.md#gaps) | Unknown. One read on staging settles it |
 | Package contents | `hq/` is not on the build script's exclusion list. See [builds](../engineering/CI_CD_AND_RELEASE.md#known-problems) | Verified in the script. No ZIP checked |
-| REST switch text | Staff read "read-only", but the API can also change a status and create shipments | Verified |
+| REST switch text | Staff read "read-only", but the API can also change a status, create shipments and set tracking details | Verified |
 
 ## Known limits
 
@@ -30,7 +30,7 @@ None of these is known to stop an order on the current version.
 
 | Version | Reason |
 | --- | --- |
-| `1.0.0-m3.0-dev.4` | Refuses products with a supplier, origin or logistics profile at classic checkout. dev.2 and `master` have it too. Fixed in [#266](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/266) |
+| `1.0.0-m3.0-dev.4` | Refuses products with a supplier, origin or logistics profile at classic checkout. dev.2 had it too. Fixed in [#266](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/266) |
 | `1.0.0-m3.0-dev.5` | A delivery order cannot be completed on desktop block checkout. Fixed in [#270](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/270) |
 
 dev.6 still has the add-to-cart error page fixed in [#272](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/272).

@@ -44,7 +44,7 @@ Nothing installs itself on a site. That is on purpose: Git can undo code, but no
 
 ### Protection on GitHub
 
-`master`: no deletion, no force push, eight required checks on an up-to-date branch, and one approval that a new push cancels. Repository administrators can pass by it. Tags `v*`: cannot be changed or deleted. The batch branch has no protection of its own. Details: [REPOSITORY-PROTECTION.md](../team/REPOSITORY-PROTECTION.md).
+`master`: no deletion, no force push, eight required checks on an up-to-date branch, and one approval that a new push cancels. Repository administrators can pass by it. An older rule also asks for a code owner's review and for two checks that no longer exist. Tags `v*`: cannot be changed or deleted. The batch branch has no protection of its own. Details: [REPOSITORY-PROTECTION.md](../team/REPOSITORY-PROTECTION.md).
 
 ## Version numbers
 

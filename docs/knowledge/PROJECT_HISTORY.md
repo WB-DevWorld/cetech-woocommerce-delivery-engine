@@ -5,7 +5,7 @@ What was done, why, how, what went wrong and where it stands. State at 23 Decemb
 ## In short
 
 - The plugin adds delivery and pickup choices, delivery prices, delivery areas, shipments and tracking to WooCommerce.
-- Three lines of code exist. **`master`** holds the released candidates and the October work. **`fix/m2-2026-10`** is the small line that people accepted (tagged up to `v1.0.0-m2.5`). **`batch/m3-m8-2026-11`** holds everything newer and is what is planned to go live.
+- Three lines of code exist. **`master`** holds the released candidates, the October work and, since 24 December, the version planned for January. **`fix/m2-2026-10`** is the small line that people accepted (tagged up to `v1.0.0-m2.5`). **`batch/m3-m8-2026-11`** collects finished work until the next merge into `master`.
 - The live shop does not run the plugin. Going live is planned for January 2027, from the batch.
 
 | Fact (23 December) | Number |

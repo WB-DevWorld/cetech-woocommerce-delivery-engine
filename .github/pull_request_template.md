@@ -32,6 +32,9 @@ Answer each question that applies with one result: **Verified** (say where, on w
 - Q9 Trust: no private supplier/origin data or secrets exposed; WooCommerce stays the money authority?
 - Q10 Handoff: for anything another system or person receives, who confirms it and who recovers a failure?
 
+## Documentation
+Pages corrected because this change made them untrue, and lessons recorded (see `DOCUMENTATION_MAINTENANCE.md`), or why none:
+
 ## Environment / remote side effects
 
 ## Security/privacy review
