@@ -63,7 +63,7 @@ Not changed by the DE: order status, order totals, fee lines, billing and shippi
 
 ## 4. Open checks for the DE side
 
-1. Whether WooCommerce REST v3 (`context=view`) already returns the underscored `_cetech_de_*` meta and `cetech_de_group_id` in `meta_data`. If it does, a REST reader is already receiving the protected snapshots, which hold delivery addresses. One read of a staging order settles it; M8's security review treats it as a finding to close.
+1. **Settled on 24 December 2026: it did.** The answer is now shortened to what the Bridge reads, see [the list](../api/README.md#hidden-order-fields-in-woocommerces-own-answers). The question was: whether WooCommerce REST v3 (`context=view`) already returns the underscored `_cetech_de_*` meta and `cetech_de_group_id` in `meta_data`. If it does, a REST reader is already receiving the protected snapshots, which hold delivery addresses. One read of a staging order settles it; M8's security review treats it as a finding to close.
 2. The flag values on staging, read at phase 1. The live site is not known and not reachable.
 3. WooCommerce key authentication on a DE namespace (see the table above).
 

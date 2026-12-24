@@ -16,9 +16,7 @@ Only the first of these is known to stop an order on the current version.
 | --- | --- | --- |
 | Services and downloads | Up to `dev.9`, a product marked *Virtual* can't be bought when shop-wide delivery settings are on. Repaired in `dev.10` | Verified by tests and by orders in a throwaway shop. Virtual variations were tried too. Not tried: online payment |
 | Database upgrade from version 3 to 4 | If migration 4 fails half way, the check of migration 3 blocks every retry. See [database design](../architecture/DATABASE_DESIGN.md#known-limits) | Found by reading. Not reproduced |
-| Block add to cart | The choice travels through global variables that are overwritten and never cleared (`BlocksAddToCartBridge.php`) | Found by reading. No mix-up seen |
 | Currency fallback | Thirteen places assume GHS or USD when WooCommerce gives no currency. WooCommerce always gives one, so shoppers should never meet it | Found by reading |
-| WooCommerce's order API | May return the plugin's hidden order fields. See [security gaps](../operations/SECURITY_AND_PRIVACY.md#gaps) | Unknown. One read on staging settles it |
 | Package contents | Packages up to `dev.10` hold internal folders (`docs/`, `scripts/` and, from `dev.8`, `hq/`). Repaired for the next version. See [builds](../engineering/CI_CD_AND_RELEASE.md#known-problems) | Verified in the script. No ZIP opened |
 | REST switch text | Staff read "read-only", but the API can also change a status, create shipments and set tracking details | Verified |
 

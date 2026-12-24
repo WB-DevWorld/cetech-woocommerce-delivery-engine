@@ -249,6 +249,7 @@ use CetechDeliveryEngine\Presentation\Admin\RateCardsPage;
 use CetechDeliveryEngine\Presentation\Admin\ScopedConfigurationAdminAssets;
 use CetechDeliveryEngine\Presentation\Admin\ScopedConfigurationPage;
 use CetechDeliveryEngine\Presentation\Admin\SuppliersOriginsPage;
+use CetechDeliveryEngine\Presentation\Rest\WooCommerceOrderPrivateFields;
 use CetechDeliveryEngine\Presentation\Admin\DeliverySettingsPage;
 use CetechDeliveryEngine\Presentation\Admin\SystemStatusPage;
 use CetechDeliveryEngine\Presentation\Email\CustomerOrderDeliveryEmailSummaryRenderer;
@@ -483,6 +484,7 @@ final class Plugin {
 		$this->container->get( CodAwaitingShipmentSubscriber::class )->register();
 		$this->container->get( OrderShipmentOperationsSubscriber::class )->register();
 		$this->container->get( OrderShippingItemPresentationGuard::class )->register();
+		( new WooCommerceOrderPrivateFields() )->register();
 		$this->container->get( CustomerOrderDeliverySummaryRenderer::class )->register();
 		$this->container->get( CustomerShipmentRenderer::class )->register();
 		$this->container->get( PromiseShipmentSummaryRenderer::class )->register();

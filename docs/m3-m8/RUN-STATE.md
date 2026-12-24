@@ -280,7 +280,7 @@ See `docs/m3-m8/TIME-LEDGER.md`. Block 1 open since 13:57 UTC.
 5. **Questions for Frank (ask together):**
    - order and email wording "Estimated delivery: Delivery between …";
    - the REST rate limit (30 per minute), the "experimental" API label (`DE-API-011`), and whether Delivery Option ids may be public;
-   - whether `/wc/v3/orders` `meta_data` may keep exposing `_cetech_de_*` snapshots to authorised readers.
+   - ~~whether `/wc/v3/orders` `meta_data` may keep exposing `_cetech_de_*` snapshots to authorised readers.~~ Shortened to what the Commerce Bridge reads (24 December 2026, a technical choice that can be changed): [the list](../api/README.md#hidden-order-fields-in-woocommerces-own-answers).
 6. **Staging check.** Confirm WP Rocket honours `DONOTCACHEPAGE`.
 
 ## Phase 1 status (2026-11-28 15:40 UTC)
