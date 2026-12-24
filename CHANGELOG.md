@@ -18,6 +18,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 ## Next development version
 
 - **Changed:** the package leaves out `docs/`, `scripts/`, `hq/` and the project's own records. A shop needs none of them.
+- **Fixed:** an order set to Completed before it had a delivery shipment no longer gets one that says "Awaiting fulfilment". It was most visible with cash on delivery. Pickups already worked this way. When the payment itself completes the order, the shipment is still created.
 
 ## 1.0.0-m3.0-dev.10, 24 December 2026 (development, database 14)
 

@@ -15,7 +15,7 @@ Start with **Delivery Engine, Needs Attention**, then `wp cetech-de doctor`, the
 | "The delivery price has changed" | The rate changed since the shopper last saw it | Normal. Placing the order again confirms it |
 | Every checkout is refused | Checkout is paused, or the pause cannot be read | `wp cetech-de pause status` |
 | A new switch does nothing after an update | On a site that is already active, the Activate button changes nothing | Tick it in Settings |
-| Paid order without a shipment | Shipment records were off, or creating it failed | Needs Attention, then the order's delivery box |
+| Paid order without a shipment | Shipment records were off, creating it failed, or the order was set to Completed first, which starts none | Needs Attention, then the order's delivery box. For a completed order, create it from the Order ID if the goods still have to go out |
 | Shipment list fails after going back to an older version | It holds a status that the old version does not know | Go forward again, or restore the matching database backup |
 | A town is not found | No location pack for the country, or the pack has not finished | Delivery Engine, Location Packs |
 | Upgrade does not finish | A migration failed | `wp option get cetech_de_last_migration_status`, then [BACKUP_AND_RECOVERY.md](../operations/BACKUP_AND_RECOVERY.md). Do not edit the version by hand |

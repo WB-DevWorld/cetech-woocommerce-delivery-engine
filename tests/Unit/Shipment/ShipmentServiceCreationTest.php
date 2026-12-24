@@ -15,6 +15,7 @@ use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Domain\Enum\ShipmentCreationErrorCode;
 use CetechDeliveryEngine\Domain\Enum\ShipmentCreationOutcome;
+use CetechDeliveryEngine\Domain\Enum\ShipmentEventSource;
 use CetechDeliveryEngine\Domain\Enum\ShipmentEventType;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
@@ -220,9 +221,62 @@ final class ShipmentServiceCreationTest extends TestCase {
 		$subscriber->handle_paid_status( 2010, $unpaid );
 		self::assertSame( [], $this->shipments->findByOrderId( 2010 ) );
 
-		$completed = $this->paid_delivery_order( 2011, paid: true, status: 'completed' );
-		$subscriber->handle_paid_status( 2011, $completed );
+		$paid = $this->paid_delivery_order( 2011, paid: true, status: 'processing' );
+		$subscriber->handle_paid_status( 2011, $paid );
 		self::assertCount( 1, $this->shipments->findByOrderId( 2011 ) );
+	}
+
+	public function test_order_completed_before_a_shipment_exists_does_not_start_one(): void {
+		$this->flags->set( 'enable_shipment_records', true );
+
+		foreach ( [ 2020 => 'bacs', 2021 => 'cod' ] as $order_id => $method ) {
+			$order = $this->paid_delivery_order( $order_id, status: 'completed', payment_method: $method );
+
+			( new PaidOrderShipmentSubscriber( $this->service ) )->handle_paid_status( $order_id, $order );
+			$result = $this->service->create_for_paid_order( $order );
+
+			self::assertSame( ShipmentCreationOutcome::OrderAlreadyCompleted, $result->outcome );
+			self::assertTrue( $result->is_success() );
+			self::assertSame( [], $this->shipments->findByOrderId( $order_id ) );
+			self::assertFalse( $this->failures->is_failed( $order ) );
+			self::assertFalse( $this->cod->is_awaiting( $order ) );
+		}
+	}
+
+	public function test_payment_that_completes_the_order_itself_still_creates_the_shipment(): void {
+		$this->flags->set( 'enable_shipment_records', true );
+		$order      = $this->paid_delivery_order( 2022, status: 'completed' );
+		$subscriber = new PaidOrderShipmentSubscriber( $this->service );
+
+		// WooCommerce fires the status hook before woocommerce_payment_complete.
+		$subscriber->handle_paid_status( 2022, $order );
+		$subscriber->handle_payment_complete( 2022 );
+
+		self::assertCount( 1, $this->shipments->findByOrderId( 2022 ) );
+		self::assertSame( ShipmentStatus::AwaitingFulfilment, $this->shipments->findByOrderId( 2022 )[0]->status );
+	}
+
+	public function test_staff_retry_and_staff_creation_still_work_on_a_completed_order(): void {
+		$this->flags->set( 'enable_shipment_records', true );
+
+		$retried = $this->service->create_for_paid_order( $this->paid_delivery_order( 2023, status: 'completed' ), ShipmentEventSource::Retry );
+		$manual  = $this->service->create_from_historical_order_for_staff( $this->paid_delivery_order( 2024, status: 'completed' ), 7 );
+
+		self::assertSame( ShipmentCreationOutcome::Created, $retried->outcome );
+		self::assertSame( ShipmentCreationOutcome::Created, $manual->outcome );
+	}
+
+	public function test_completing_an_order_leaves_its_existing_shipment_alone(): void {
+		$this->flags->set( 'enable_shipment_records', true );
+		$order = $this->paid_delivery_order( 2025 );
+		$first = $this->service->create_for_paid_order( $order )->shipments[0];
+		$order->set_status( 'completed' );
+
+		$result = $this->service->create_for_paid_order( $order );
+
+		self::assertSame( ShipmentCreationOutcome::AlreadyExistsComplete, $result->outcome );
+		self::assertSame( $first->id, $result->shipments[0]->id );
+		self::assertCount( 1, $this->shipments->findEvents( $first->id ) );
 	}
 
 	public function test_payment_complete_event_creates_once(): void {
