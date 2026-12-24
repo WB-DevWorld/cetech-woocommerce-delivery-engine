@@ -17,7 +17,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | Theme | Lessons |
 | --- | --- |
 | [Testing](#testing) | 1 to 8, 33, 40, 41 |
-| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13 |
+| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43 |
 | [Planning and scope](#planning-and-scope) | 14 to 19 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
@@ -218,6 +218,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Delivery orders complete on desktop and at phone width.
 - **What we learned:** "The element exists" does not mean "a person can see it".
 - **Recommendation:** Choose the visible element, and check at desktop and phone width.
+
+### 43. The server's picture library decides what a photo gives away
+
+**Certainty:** Verified for GD by running WordPress 7.2's own class on 24 December 2026. For Imagick, read in the same version's code and not run.
+
+- **Context:** The teams agreed on how product pictures are published, and asked which systems remove the hidden mark "made with AI" that Google wants kept ([DonLoft issue 122](https://github.com/WB-DevWorld/DonLoft/issues/122)).
+- **Challenge:** Two WordPress servers with the same version can give opposite results.
+- **Root cause:** WordPress makes smaller copies with Imagick or, without it, with GD. GD drops everything hidden in the file, the mark too. Imagick's clean-up spares XMP, IPTC and EXIF, so the mark stays, and so do the camera and the place. The original stays public in both cases, untouched.
+- **Action:** Told the other teams. No repair here: WordPress makes the copies, not this plugin.
+- **Outcome:** Of 43 originals looked at on the present shop, 29 carried camera data, none a place and none the mark.
+- **What we learned:** "WordPress removes it" and "WordPress keeps it" are both true, on different servers.
+- **Recommendation:** When pictures move to another system, take the originals. Look for a place in a photo before uploading it.
 
 ## Planning and scope
 

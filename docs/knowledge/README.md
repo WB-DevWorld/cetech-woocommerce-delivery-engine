@@ -46,5 +46,6 @@ Reviewed about every three days, from 23 December 2026. Each review:
 | 24 December 2026 | Whole project | Index, architecture, engineering, operations, security, standards, risks and roadmap added. Lessons 33 to 39 added, and all lessons put in one form. Outdated pages corrected or marked. Server details removed from five records |
 | 24 December 2026, afternoon | The merge of the batch into `master` | Status, branch and protection pages updated. Documentation check added to CI |
 | 24 December 2026, afternoon | The trial of `dev.8` on a real WordPress | Lesson 41 added |
+| 24 December 2026, evening | The teams' discussion of files on product pages | Lesson 43 and a line in [integrations](../architecture/INTEGRATIONS.md#related-projects) added |
 
 Lessons that also help the team building the shared storefront are sent to [Complicated-Storefront](https://github.com/WB-DevWorld/Complicated-Storefront), rewritten for that project.
