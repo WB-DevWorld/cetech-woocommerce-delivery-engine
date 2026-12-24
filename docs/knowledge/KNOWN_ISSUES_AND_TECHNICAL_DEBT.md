@@ -64,7 +64,7 @@ All open decisions are in the [roadmap](ROADMAP_AND_BACKLOG.md#decisions-the-own
 | `src/Bootstrap/Plugin.php` | 2,656 lines | Most conflicts and the hardest file to review | Move groups into modules as in [#206](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/206) |
 | Large admin pages (setup, bulk tools, health check) | Nearly 80 KB each | Slow to change safely | Split when next changed |
 | Lines over 400 characters | 396 lines in 135 files | Unreadable changes | Reformat a file when it is next changed |
-| 31 feature switches | | Many combinations are never tested together | Remove each switch once its feature is accepted |
+| 32 feature switches | | Many combinations are never tested together | Remove each switch once its feature is accepted |
 | Exact totals in tests, such as `DataLifecycleRegistryTest` | | Parallel work collides | Check for required items instead |
 | Database tests COR-004 to COR-007 run in no CI job | Four classes | Repairs are not proven again after a change | Add their groups to the real-database job |
 | Two lines of code (M2 and batch) | | Every fix made twice | Retire M2 after go-live |

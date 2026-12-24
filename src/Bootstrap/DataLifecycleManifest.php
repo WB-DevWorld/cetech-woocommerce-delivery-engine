@@ -85,7 +85,7 @@ final class DataLifecycleManifest {
 		'cetech_de_demo_data_on_activation',
 		'cetech_de_enable_promised_dates', 'cetech_de_enable_emergency_pause_control', 'cetech_de_enable_delivery_embeds',
 		'cetech_de_enable_rest_api', 'cetech_de_enable_webhooks', 'cetech_de_enable_pickup_schedule', 'cetech_de_enable_pickup_collection',
-		'cetech_de_enable_shipment_status_emails',
+		'cetech_de_enable_shipment_status_emails', 'cetech_de_enable_clean_start',
 	];
 
 	/** Original value/autoload disposition survives ordinary and explicit maintenance. */
@@ -101,6 +101,8 @@ final class DataLifecycleManifest {
 		'cetech_de_quote_placement_adoption',
 		'cetech_de_service_promise_adoption',
 		'cetech_de_event_cursors',
+		// Receipts of clean starts (CleanStartPolicy::RECEIPTS_OPTION).
+		'cetech_de_clean_start_receipts',
 	];
 	public const CONDITIONAL_OPTIONS = [ self::CAPABILITIES_MARKER, self::UNINSTALL_INTENT ];
 	public const OPTIONS = [ ...self::PRESERVED_OPTIONS, ...self::CONDITIONAL_OPTIONS ];
@@ -244,6 +246,9 @@ final class DataLifecycleManifest {
 				protections: [ 'no_file_enumeration_or_deletion', 'preserve_current_last_successful_and_provider_evidence', 'unproved_path_ownership_preserves' ],
 				sources: [ 'src/Application/Geography/GeographyPackService.php' ], proofs: [ 'C06-01', 'C06-22', 'C06-24' ] );
 		}
+		$entries[] = self::entry( 'file.clean_start_backup', 'data_lifecycle', 'observe_file_only', 'clean_start_backup_ndjson', 'observe_source_file_v1', 'opaque_file_reference',
+			protections: [ 'no_file_enumeration_or_deletion', 'removed_only_by_an_administrator' ],
+			sources: [ 'src/Infrastructure/CleanStart/CleanStartBackup.php' ], proofs: [ 'C06-01', 'C06-22', 'C06-24' ] );
 		foreach ( [
 			'bulk_tick' => [ 'cetech_de_bulk_job_tick', 'cetech-delivery-engine-bulk' ],
 			'geography_tick' => [ 'cetech_de_geography_pack_tick', 'cetech-delivery-engine-geography-{pack_id}' ],
@@ -364,7 +369,7 @@ final class DataLifecycleManifest {
 	private static function option_owner( string $name ): string {
 		if ( self::CHECKOUT_CONTROL_OPTION === $name ) { return 'emergency_control'; }
 		if ( in_array( $name, self::FEATURE_FLAG_OPTIONS, true ) ) { return 'feature_flags'; }
-		if ( in_array( $name, [ self::COORDINATOR_OPTION, self::UNINSTALL_STATUS, self::UNINSTALL_INTENT ], true ) ) { return 'data_lifecycle'; }
+		if ( in_array( $name, [ self::COORDINATOR_OPTION, self::UNINSTALL_STATUS, self::UNINSTALL_INTENT, 'cetech_de_clean_start_receipts' ], true ) ) { return 'data_lifecycle'; }
 		if ( 'cetech_de_event_cursors' === $name ) { return 'events'; }
 		if ( str_contains( $name, 'shipment' ) ) { return 'shipment'; }
 		if ( str_contains( $name, 'geography' ) || str_contains( $name, 'coverage' ) || str_contains( $name, 'country_identity' ) ) { return 'geography'; }
@@ -393,6 +398,7 @@ final class DataLifecycleManifest {
 			'cetech_de_country_identity_repair_revision', 'cetech_de_country_identity_repair_lock' => 'src/Application/Geography/CountryIdentityReconciler.php',
 			'cetech_de_country_identity_repair' => 'src/Bootstrap/Uninstaller.php',
 			'cetech_de_coverage_migration_report' => 'src/Application/Geography/LegacyDestinationCoverageMigrator.php',
+			'cetech_de_clean_start_receipts' => 'src/Domain/CleanStart/CleanStartPolicy.php',
 			'cetech_de_event_cursors' => 'src/Infrastructure/Events/OptionEventCursorStore.php',
 			'cetech_de_geography_revision' => 'src/Application/Geography/GeographyPackService.php',
 			default => 'src/Bootstrap/DataLifecycleManifest.php',

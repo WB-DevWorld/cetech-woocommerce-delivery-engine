@@ -70,7 +70,7 @@ Every release is on one of these versions: rc.2 and rc.4 on 3; rc.5 and rc.6 on 
 
 1. Agree on the number. The next free one is in [RUN-STATE.md](../m3-m8/RUN-STATE.md#migration-numbers).
 2. Add only: new tables or columns that older code can ignore.
-3. Register new tables, options and data keys in `DataLifecycleManifest`.
+3. Register new tables, options and data keys in `DataLifecycleManifest`, and decide in `CleanStartPolicy` whether a [clean start](../operations/CLEAN_START.md) removes them.
 4. Test a new install and an upgrade on MariaDB and MySQL.
 5. Run `php scripts/verify-docs.php --write`.
 6. Database changes need the owner's approval.
@@ -85,6 +85,8 @@ Every release is on one of these versions: rc.2 and rc.4 on 3; rc.5 and rc.6 on 
 ## Uninstall and retention
 
 Deleting the plugin **keeps all delivery data**. If staff tick the uninstall option, only the plugin's capabilities, its place-search cache and a notice are removed. Nothing cleans old shipments, events or reservations by age, so these tables grow with orders. No retention period has been decided: see [SECURITY_AND_PRIVACY.md](../operations/SECURITY_AND_PRIVACY.md#personal-data).
+
+An administrator can empty the plugin's tables with a [clean start](../operations/CLEAN_START.md), which keeps the locations. Rows are deleted one table at a time in one transaction, never truncated, so ids go on counting.
 
 ## Known limits
 

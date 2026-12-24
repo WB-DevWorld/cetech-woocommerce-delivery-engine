@@ -9,7 +9,7 @@ Advice, not decisions. Anything that touches checkout, prices, payments, permiss
 | 1 | Stop adding features to the batch | A moving target cannot be accepted | The list of open batch pull requests is empty |
 | 2 | Have staff run the [acceptance list](../../scripts/qualification/m2/acceptance-cases.md) on staging, on their own phones | M2 succeeded this way, and only staging has the real theme, cache and payment plugins | Every row has a result, a person and a version |
 | 3 | Rehearse the upgrade and the way back with a copy of real data | So far only sample data was used | Row counts match, and an order works after both |
-| 4 | Turn features on one at a time | 31 switches hide which one caused a fault | Each switch has a date and a result |
+| 4 | Turn features on one at a time | 32 switches hide which one caused a fault | Each switch has a date and a result |
 | 5 | Keep page cache life at 10 hours or less, and clear it after each install | Old stored pages cannot load delivery options (#279) | A day-old page still shows delivery, or the rule is in the install steps |
 | 6 | Check what is inside the ZIP. Leave out `hq/`, `docs/` and `scripts/` | The build script does not exclude them | The file list of the ZIP holds only what a shop needs |
 | 7 | Tag the January version on `master` (the batch was merged on 24 December) | The live version must come from the main line | Tag, checksum and commit are recorded together |

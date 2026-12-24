@@ -13,6 +13,10 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
+## Next development version
+
+- **Added:** Clean Start, a page where an administrator empties the plugin and keeps the installed locations. Orders stay; their delivery details and shipments go into a checked backup file. Behind the switch "Clean start tool", which is off. No database change ([#50](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/50), [guide](docs/operations/CLEAN_START.md)).
+
 ## 1.0.0-m3.0-dev.10, 24 December 2026 (development, database 14)
 
 Not installed anywhere yet.

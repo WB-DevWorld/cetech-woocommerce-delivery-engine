@@ -13,6 +13,8 @@ How to go back after a bad update, and how to rebuild after losing a site or a c
 | `uploads/cetech-delivery-engine/` | Location pack files | archive. They can also be downloaded again |
 | Settings alone | A readable copy, or a copy for another site | `wp cetech-de config export --file=...` This is **not** a backup: it holds no orders or shipments |
 
+The file that a [clean start](CLEAN_START.md) makes is not a backup of the shop: it holds only what that run removed.
+
 Take one before every install, and daily on a live shop. Keep a copy away from the server.
 
 ## Go back after a bad update

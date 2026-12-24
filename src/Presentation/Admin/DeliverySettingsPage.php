@@ -56,6 +56,7 @@ final class DeliverySettingsPage {
 		'enable_tracking_links',
 		'enable_pickup_collection',
 		'enable_shipment_status_emails',
+		'enable_clean_start',
 	];
 
 	public function __construct(
@@ -262,6 +263,15 @@ final class DeliverySettingsPage {
 		);
 		foreach ( $this->experimental_settings() as $setting ) {
 			$this->render_setting_checkbox( $setting, $flags, true, ! empty( $setting['unavailable'] ) );
+		}
+		AdminPageLayout::close_form_panel();
+
+		AdminPageLayout::open_form_panel(
+			__( 'Data tools', 'cetech-woocommerce-delivery-engine' ),
+			__( 'Tools that change stored data. Only administrators can use them.', 'cetech-woocommerce-delivery-engine' )
+		);
+		foreach ( $this->data_tool_settings() as $setting ) {
+			$this->render_setting_checkbox( $setting, $flags );
 		}
 		AdminPageLayout::close_form_panel();
 
@@ -822,6 +832,20 @@ final class DeliverySettingsPage {
 				'label'        => __( 'Customer delivery timeline (future feature)', 'cetech-woocommerce-delivery-engine' ),
 				'description'  => __( 'Reserved for a future customer-facing tracking timeline. Not part of this release.', 'cetech-woocommerce-delivery-engine' ),
 				'unavailable'  => true,
+			],
+		];
+	}
+
+	/**
+	 * @return list<array{flag: string, label: string, description: string, caution?: string}>
+	 */
+	private function data_tool_settings(): array {
+		return [
+			[
+				'flag'        => 'enable_clean_start',
+				'label'       => __( 'Clean start tool', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Shows Delivery Engine → Clean Start to administrators. That page removes all delivery settings, shipments and history, and keeps the installed locations. Turning this on removes nothing.', 'cetech-woocommerce-delivery-engine' ),
+				'caution'     => __( 'Meant for test and training shops. Turn it off again when you are done.', 'cetech-woocommerce-delivery-engine' ),
 			],
 		];
 	}
