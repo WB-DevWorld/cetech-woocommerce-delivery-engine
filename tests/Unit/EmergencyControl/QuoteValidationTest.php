@@ -58,8 +58,39 @@ final class QuoteValidationTest extends TestCase {
 		$order = $this->order(); $before = $order->get_meta( OrderDeliverySnapshot::META_ORDER_QUOTE_SNAPSHOT, true ); $line = $order->get_items()[0]->get_meta( OrderDeliverySnapshot::META_LINE_SNAPSHOT, true );
 		self::assertTrue( $this->validator()->validate_order( $order, 'order_pay' ) ); self::assertSame( $before, $order->get_meta( OrderDeliverySnapshot::META_ORDER_QUOTE_SNAPSHOT, true ) ); self::assertSame( $line, $order->get_items()[0]->get_meta( OrderDeliverySnapshot::META_LINE_SNAPSHOT, true ) ); self::assertSame( [ 3, 3 ], $this->rate->zone_calls );
 	}
-	public function test_changed_current_price_refuses_old_order_without_repricing(): void {
-		$order = $this->order(); $this->rate->amount = '11'; self::assertFalse( $this->validator()->validate_order( $order, 'order_pay' ) ); self::assertSame( '10.00', $order->get_items( 'shipping' )[0]->get_total() );
+	public function test_changed_current_price_refuses_a_new_order_without_repricing(): void {
+		foreach ( [ 'classic', 'blocks', 'store_api' ] as $route ) {
+			$order = $this->order(); $this->rate->amount = '11'; self::assertFalse( $this->validator()->validate_order( $order, $route ), $route ); self::assertSame( '10.00', $order->get_items( 'shipping' )[0]->get_total() );
+		}
+	}
+	public function test_unpaid_order_keeps_its_own_price_when_the_current_price_changes(): void {
+		foreach ( [ '11', '9' ] as $current ) {
+			$order = $this->order(); $this->rate->amount = $current;
+			self::assertTrue( $this->validator()->validate_order( $order, 'order_pay' ), $current );
+			self::assertSame( '10.00', $order->get_items( 'shipping' )[0]->get_total() );
+		}
+	}
+	public function test_unpaid_order_cannot_be_paid_when_its_delivery_can_no_longer_be_priced(): void {
+		$order = $this->order(); $this->rate->type = 'unsupported'; self::assertFalse( $this->validator()->validate_order( $order, 'order_pay' ) );
+	}
+	public function test_unpaid_order_whose_delivery_charge_disagrees_with_its_saved_lines_is_refused(): void {
+		foreach ( [ '9', '11', '0' ] as $charged ) {
+			self::assertFalse( $this->validator()->validate_order( $this->order( [], $charged ), 'order_pay' ), $charged );
+		}
+	}
+	public function test_group_with_supplier_origin_or_profile_passes_and_still_checks_the_price(): void {
+		foreach ( [ '21-l4', '21-s5-o3', '21-l4-s5-o3' ] as $segment ) {
+			$this->rate->amount = '10.00';
+			$order = $this->order( [ 'delivery_group_id' => 'in_store|delivery|' . $segment ] );
+			self::assertTrue( $this->validator()->validate_order( $order, 'classic' ), $segment );
+			$this->rate->amount = '11.00';
+			self::assertFalse( $this->validator()->validate_order( $order, 'classic' ), $segment );
+		}
+	}
+	public function test_group_naming_another_offer_or_a_malformed_dimension_is_refused(): void {
+		foreach ( [ '22-s5', '21-o3-s5', '21-x5', '21-s0' ] as $segment ) {
+			self::assertFalse( $this->validator()->validate_order( $this->order( [ 'delivery_group_id' => 'in_store|delivery|' . $segment ] ), 'classic' ), $segment );
+		}
 	}
 	public function test_missing_saved_line_quote_cannot_be_rebuilt_from_current_price(): void { self::assertFalse( $this->validator()->validate_order( $this->order( [ 'quoted_amount' => null, 'quote_status' => 'selection_only' ] ), 'order_pay' ) ); }
 	public function test_package_group_identity_cannot_be_forged_to_hide_saved_group_money(): void {
@@ -72,7 +103,7 @@ final class QuoteValidationTest extends TestCase {
 		self::assertFalse( $this->validator()->validate_order( $this->order( [ 'quantity' => '1garbage' ] ), 'order_pay' ) );
 	}
 	public function test_current_selection_removed_or_resolver_failed_refuses(): void { $this->source->managed = false; self::assertFalse( $this->validator()->validate_order( $this->order(), 'classic' ) ); $this->source->managed = true; $this->source->failed = true; self::assertFalse( $this->validator()->validate_order( $this->order(), 'classic' ) ); }
-	public function test_per_item_quote_uses_group_quantity_not_unit_price(): void { $this->rate->type = 'fixed_per_item'; self::assertTrue( $this->validator()->validate_order( $this->order( [ 'quantity' => 2, 'quoted_amount' => '20' ], '20', 2 ), 'order_pay' ) ); self::assertFalse( $this->validator()->validate_order( $this->order( [ 'quantity' => 2 ], '10', 2 ), 'order_pay' ) ); }
+	public function test_per_item_quote_uses_group_quantity_not_unit_price(): void { $this->rate->type = 'fixed_per_item'; self::assertTrue( $this->validator()->validate_order( $this->order( [ 'quantity' => 2, 'quoted_amount' => '20' ], '20', 2 ), 'order_pay' ) ); self::assertFalse( $this->validator()->validate_order( $this->order( [ 'quantity' => 2 ], '10', 2 ), 'classic' ) ); }
 	public function test_two_saved_lines_in_one_group_preserve_fixed_shipment_and_per_item_economics(): void {
 		foreach ( [ 'fixed_per_shipment' => '10', 'fixed_per_item' => '20' ] as $type => $amount ) {
 			$this->rate->type = $type; $base = $this->order( [], $amount ); $items = $base->get_items(); $items[] = new \WC_Order_Item_Product( [ 'id' => 2, 'product_id' => 10, 'quantity' => 1, 'meta' => [ OrderDeliverySnapshot::META_LINE_SNAPSHOT => json_encode( $this->line_snapshot(), JSON_THROW_ON_ERROR ), OrderDeliverySnapshot::META_LINE_SNAPSHOT_VERSION => '1' ] ] );

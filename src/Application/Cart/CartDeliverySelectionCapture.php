@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Cart;
 
+use CetechDeliveryEngine\Application\EmergencyControl\EmergencyOwnership;
+use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlResponse;
 
@@ -86,17 +88,21 @@ final class CartDeliverySelectionCapture {
 	}
 
 	/**
-	 * @param array<string, mixed> $cart_item_data
+	 * Untyped on purpose: WooCommerce passes '' as the variation when a shopper
+	 * chose none, and other plugins filter $passed.
 	 */
 	public function validate_add_to_cart(
-		bool $passed,
-		int $product_id,
-		int $quantity,
-		int $variation_id = 0,
-		array $variations = [],
-		array $cart_item_data = []
+		mixed $passed,
+		mixed $product_id,
+		mixed $quantity,
+		mixed $variation_id = 0,
+		mixed $variations = [],
+		mixed $cart_item_data = []
 	): bool {
-		$decision = $passed ? $this->emergency_control?->product_decision( $product_id, $variation_id > 0 ? $variation_id : null ) : null;
+		$passed       = (bool) $passed;
+		$product_id   = is_numeric( $product_id ) ? (int) $product_id : 0;
+		$variation_id = is_numeric( $variation_id ) ? (int) $variation_id : 0;
+		$decision     = $passed ? $this->emergency_control?->product_decision( $product_id, $variation_id > 0 ? $variation_id : null ) : null;
 		if ( null !== $decision && ! $decision->allowed ) {
 			if ( function_exists( 'wc_add_notice' ) ) { wc_add_notice( EmergencyControlResponse::shopper_message( $decision ), 'error' ); } return false;
 		}
@@ -112,7 +118,7 @@ final class CartDeliverySelectionCapture {
 
 		if ( 'blocked' === $assessment['requirement'] ) {
 			wc_add_notice(
-				__( 'Delivery is currently unavailable for this product.', 'cetech-woocommerce-delivery-engine' ),
+				PickupScheduleSurfaces::reason_among( $assessment['options'] ) ?? __( 'Delivery is currently unavailable for this product.', 'cetech-woocommerce-delivery-engine' ),
 				'error'
 			);
 
@@ -331,7 +337,7 @@ final class CartDeliverySelectionCapture {
 		if ( ! empty( $cart_item[ self::CART_NEEDS_RESELECTION_KEY ] ) ) {
 			$item_data[] = [
 				'key'   => esc_html__( 'Delivery', 'cetech-woocommerce-delivery-engine' ),
-				'value' => esc_html__( 'Delivery options have changed. Please choose a new option below.', 'cetech-woocommerce-delivery-engine' ),
+				'value' => esc_html( $this->undeliverable_message( $cart_item ) ?? __( 'Delivery options have changed. Please choose a new option below.', 'cetech-woocommerce-delivery-engine' ) ),
 			];
 
 			return $item_data;
@@ -402,7 +408,8 @@ final class CartDeliverySelectionCapture {
 	 * @return array{requirement: string, options: list<ProductDeliveryOption>}
 	 */
 	public function assess_product_selection( int $product_id, int $variation_id ): array {
-		if ( null !== $this->emergency_control && ! $this->emergency_control->product_allowed( $product_id, $variation_id > 0 ? $variation_id : null ) ) {
+		$decision = $this->emergency_control?->product_decision( $product_id, $variation_id > 0 ? $variation_id : null );
+		if ( null !== $decision && ! $decision->allowed ) {
 			return [ 'requirement' => 'blocked', 'options' => [] ];
 		}
 		$empty = [
@@ -433,14 +440,14 @@ final class CartDeliverySelectionCapture {
 		$runtime = $this->configuration_source->resolve( $context['target_type'], $context['target_id'] );
 		$result  = $runtime->result;
 
-		if ( ! $result->success || [] === $result->chosen_rules ) {
-			return $empty;
-		}
-
-		$options = $this->options_builder->buildFromResolution( $result );
+		$options = $result->success && [] !== $result->chosen_rules ? $this->options_builder->buildFromResolution( $result ) : [];
 
 		if ( [] === $options ) {
-			return $empty;
+			// Delivery settings that give no option: the shop's own shipping methods never serve such a
+			// product, so checkout could only refuse the whole cart. Refuse the product instead.
+			return EmergencyOwnership::Managed === $decision?->ownership && $this->needs_shipping( $product, $variation_id )
+				? [ 'requirement' => 'blocked', 'options' => [] ]
+				: $empty;
 		}
 
 		$available = array_filter(
@@ -459,6 +466,38 @@ final class CartDeliverySelectionCapture {
 			'requirement' => 'required',
 			'options'     => $options,
 		];
+	}
+
+	/**
+	 * What to tell a shopper whose cart holds a product with no delivery or pickup option left. There
+	 * is nothing to choose, so they are asked to remove it. Null for every other line, and while the
+	 * emergency pause covers the product, which has its own message.
+	 *
+	 * @param array<string, mixed> $cart_item
+	 */
+	public function undeliverable_message( array $cart_item ): ?string {
+		$product_id   = (int) ( $cart_item['product_id'] ?? 0 );
+		$variation_id = (int) ( $cart_item['variation_id'] ?? 0 );
+		$decision     = $this->emergency_control?->product_decision( $product_id, $variation_id > 0 ? $variation_id : null );
+
+		if ( null !== $decision && ! $decision->allowed ) {
+			return null;
+		}
+
+		if ( [ 'requirement' => 'blocked', 'options' => [] ] !== $this->assess_product_selection( $product_id, $variation_id ) ) {
+			return null;
+		}
+
+		$product = $cart_item['data'] ?? wc_get_product( $variation_id > 0 ? $variation_id : $product_id );
+		$name    = is_object( $product ) && method_exists( $product, 'get_name' ) ? trim( (string) $product->get_name() ) : '';
+
+		return '' !== $name
+			? sprintf(
+				/* translators: %s: product name */
+				__( '“%s” can’t be delivered or collected at the moment. Please remove it from your cart to place this order.', 'cetech-woocommerce-delivery-engine' ),
+				$name
+			)
+			: __( 'An item in your cart can’t be delivered or collected at the moment. Please remove it from your cart to place this order.', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	/**
@@ -587,6 +626,12 @@ final class CartDeliverySelectionCapture {
 		}
 
 		return false;
+	}
+
+	private function needs_shipping( WC_Product $product, int $variation_id ): bool {
+		$variation = $variation_id > 0 ? wc_get_product( $variation_id ) : null;
+
+		return ( $variation instanceof WC_Product ? $variation : $product )->needs_shipping();
 	}
 
 	private function is_variable_ecr_enabled(): bool {

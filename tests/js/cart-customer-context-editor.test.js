@@ -434,4 +434,39 @@ describe('Cart editor destination cascade (C12)', () => {
 			delete window.fetch;
 		}
 	});
+
+	function checkoutForms(shipElsewhere) {
+		document.body.innerHTML = `
+			<form class="cetech-de-use-checkout-address"><input type="hidden" name="_wpnonce" value="n" /></form>
+			<form class="checkout">
+				<input name="billing_first_name" /><input name="billing_email" />
+				<input type="checkbox" name="ship_to_different_address" value="1" ${shipElsewhere ? 'checked' : ''} />
+				<input name="shipping_city" value="Tema" /><input name="shipping_method[0]" value="flat" />
+				<input type="password" name="account_password" value="secret" />
+				<input name="payment_method" value="cod" />
+			</form>`;
+		loadScript();
+		const form = document.querySelector('.cetech-de-use-checkout-address');
+		form.addEventListener('submit', (event) => event.preventDefault());
+		document.querySelector('[name=billing_first_name]').value = 'Ama';
+		document.querySelector('[name=billing_email]').value = 'a@example.test';
+		const send = () => {
+			form.dispatchEvent(new Event('submit', { cancelable: true }));
+			return Array.from(new FormData(form).entries()).map((pair) => pair.join('='));
+		};
+		return send;
+	}
+
+	it('sends the typed checkout fields with "Use my checkout address"', () => {
+		const send = checkoutForms(false);
+		const expected = ['_wpnonce=n', 'billing_first_name=Ama', 'billing_email=a@example.test'];
+		expect(send()).toEqual(expected);
+		expect(send()).toEqual(expected);
+	});
+
+	it('sends the shipping fields only when the customer ships elsewhere', () => {
+		expect(checkoutForms(true)()).toEqual([
+			'_wpnonce=n', 'billing_first_name=Ama', 'billing_email=a@example.test', 'ship_to_different_address=1', 'shipping_city=Tema'
+		]);
+	});
 });

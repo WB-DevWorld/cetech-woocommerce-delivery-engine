@@ -1,3 +1,24 @@
+# Current status — `v1.0.0-m2.5` is the release baseline; the batch is not yet on `master` — 2026-12-21
+
+- **Release baseline: `v1.0.0-m2.5`** (tag on `8af9dcd13ba2f8e02d6d1c950e6d5cc0092a8bda`, GitHub prerelease, schema 6). It is still the newest tag. `1.0.0-m2.6` was built and installed on staging on 2026-11-26 but never tagged. Do not infer a later release. Stage 15 has not started.
+- **M2 line, `fix/m2-2026-10`** (`9e65a9c9`): the line staff have tested, up to `1.0.0-m2.6`. Its source now says `1.0.0-m2.8`, schema 6, with the fixes from #233, #237, #244 and #256. Neither m2.7 nor m2.8 is tagged yet. It is not the version planned for go-live.
+- **`master`** (`0af0f303`): source identity `1.0.0-m3.0-dev.1`, schema target 12. Since 26 November it took only CI repairs (#217, #229), package and install checks (#236) and the pull request template (#232).
+- **Batch, `batch/m3-m8-2026-11`** (#274 to #286 are in): source identity `1.0.0-m3.0-dev.7`, schema target 14. It adds promised delivery dates, staff promise rules, an administrators-only emergency pause, shortcodes and blocks, a REST API, and delivery events with webhooks. Each has its own switch, off by default. `dev.7` also asks the customer to confirm a changed delivery price, fits phones, and fixes the storefront faults found in testing on 2026-12-23. It has no staff acceptance and is not on `master`. Details and what is still open: `docs/m3-m8/RUN-STATE.md`.
+- **Staging** runs `1.0.0-m3.0-dev.7`, schema 14, installed on 2026-12-24 from `d83a5aa0`. The checks that need no login passed. Staff have not placed test orders yet.
+- **Version for go-live:** the batch, not the M2 line (Frank, 2026-12-23). Go-live is planned for January 2027. The pull request into `master` is #287; it needs a review by a second person.
+- **Production** has taken nothing: the live shop does not run the plugin. A go-live needs Frank's dated written approval naming the ZIP hash, the window and the rollback package.
+- **Scope.** The original M3–M8 scope was withdrawn on 2026-12-20 and the project is being replanned. The M3 intake and the M3–M8 lane plan are historical. Carried-over topics are in issues #225 to #228.
+
+# Historical status — M2 released as `v1.0.0-m2.5`; `master` reunified and carrying m2.5 — 2026-11-26
+
+- **Current release baseline: `v1.0.0-m2.5`** (tag on `8af9dcd13ba2f8e02d6d1c950e6d5cc0092a8bda` on `fix/m2-2026-10`, GitHub prerelease, ZIP SHA-256 `127dd86eed54d36935d8a282d332fc2b8d0b623054f900b9f2bef4ddab32d065`, schema 6). It is `v1.0.0-m2.4` plus the Needs Attention count taken off the admin request path; Frank accepted it on staging on 2026-11-03. Staging runs `1.0.0-m2.5` / schema 6 (seen 2026-11-25). Training was last recorded at `1.0.0-m2.4` / schema 6 (2026-10-30). Production has taken nothing; a go-live needs Frank's dated written approval naming the ZIP hash, the window and the rollback package.
+- **Previous release: `v1.0.0-m2.4`** (tag on `9f045ef40d5f510b69e1e105ff471601efdacbdd`, GitHub prerelease, ZIP SHA-256 `35160e7f0ab791f6c9b9ba594b1230a6048ced25c9b70fa3799e5270883cbf7d`). M2 was accepted by Frank and signed off by management on 2026-10-30 after every acceptance row passed on training (`scripts/qualification/m2/acceptance-cases.md`). It was the package installed on training on 2026-10-30, and staging ran it before taking m2.5.
+- **Merged after `v1.0.0-m2.5`, not released**: four fixes from staff testing on staging went into `fix/m2-2026-10` on 2026-11-26 (head `85f0228`): the catalog CSV export on a large catalog (#196), truthful delivery-estimate help text (#197), the CI repair for the pinned PHP archive (#198) and the place label when no town is chosen (#200). They have no version, no package and no install, and #196, #197 and #200 are not on `master`.
+- **`master` is the reunified tree**: PR #190 merged on 2026-10-30 (`fbca3e307bdd6e3e86ca53b71db7278eb19bab2c`), `master` `31b2b90` plus the merge of the accepted M2 branch `fix/m2-2026-10` `19e00a0d`. Source identity `1.0.0-m3.0-dev.1` (a development identity, not a release), schema target 12. Record and conflict resolution: `CURRENT-WORK.md` and `docs/M2-REUNIFICATION-ASSESSMENT-2026-10-30.md`. Since then `master` took the m2.5 forward port (PR #195, `b272b86`) and the CI repair (PR #199); head `08422f0` on 2026-11-26.
+- Do not infer a release later than `v1.0.0-m2.5`. Stage 15 has not started. M3 has no authorised scope; see `docs/M3-INTAKE-AND-AUTHORISATION-DRAFT-2026-10-30.md`.
+- Everything below this section is the historical record of the E01–E09 integration on the reconciliation branch that `master` `31b2b90` already contained.
+
+
 # Current status — E01–E09 integrated on the reconciliation branch — 2026-10-27
 
 The current repository record is `docs/REPOSITORY-RECONCILIATION-2026-10-27.md`.

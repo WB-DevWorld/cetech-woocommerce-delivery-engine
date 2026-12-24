@@ -7,6 +7,7 @@ namespace CetechDeliveryEngine\Application\Cart;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlResponse;
 
+use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionValidator;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Core\Requirements;
@@ -129,11 +130,14 @@ final class CartDeliverySelectionRevalidator {
 
 		if ( ! $result->valid ) {
 			$status = $this->status_from_error_code( (string) ( $result->error_code ?? '' ) );
+			$pickup = CartDeliverySelectionRevalidationResult::STATUS_UNAVAILABLE === $status
+				? PickupScheduleSurfaces::unavailable_for_cart_item( $cart_item, CartDeliverySelectionSessionData::normalizeSummary( $cart_item[ CartDeliverySelectionCapture::CART_SUMMARY_KEY ] ?? null ) ?? [] )
+				: null;
 
 			return new CartDeliverySelectionRevalidationResult(
 				$cart_item_key,
 				$status,
-				$this->customer_warning_message( $cart_item ),
+				$pickup ?? $this->customer_warning_message( $cart_item ),
 				$stored_intent,
 				null
 			);

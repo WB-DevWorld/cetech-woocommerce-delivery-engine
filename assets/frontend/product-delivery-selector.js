@@ -9,6 +9,9 @@
  * Delivery or Store Pickup first. Once a card is selected the chooser collapses to
  * one compact line ("<option> · <destination> · <estimate> · <fee>") with a single
  * "Change" control that reopens it.
+ *
+ * The Delivery / Store Pickup switch is kept above the location fields (placeChoiceFirst), so the
+ * fields open below the control the customer has just tapped instead of pushing it down the screen.
  */
 (function (window, document) {
 	'use strict';
@@ -19,6 +22,72 @@
 
 	function closestSelector(node) {
 		return node && node.closest ? node.closest('[data-cetech-de-selector]') : null;
+	}
+
+	/* M7 form bridge (DE-EMBED-002): an embedded selector outside the add-to-cart form. */
+
+	function bridgedForm(root) {
+		var owner = root && root.getAttribute ? root.getAttribute('data-cetech-de-form-owner') : '';
+		var form = owner ? document.getElementById(owner) : null;
+		return form && String(form.tagName || '').toUpperCase() === 'FORM' ? form : null;
+	}
+
+	function cartFormFor(productId) {
+		var id = String(productId || '');
+		if (!id) {
+			return null;
+		}
+		var forms = document.querySelectorAll('form.cart, form.variations_form');
+		for (var i = 0; i < forms.length; i += 1) {
+			if (String(forms[i].getAttribute('data-product_id') || '') === id) {
+				return forms[i];
+			}
+			var field = forms[i].querySelector('[name="add-to-cart"]');
+			if (field && String(field.value || '') === id) {
+				return forms[i];
+			}
+		}
+		return null;
+	}
+
+	function applyFormOwner(root, formId) {
+		Array.prototype.forEach.call(root.querySelectorAll('input, select, textarea, button'), function (control) {
+			if (control.getAttribute('form') !== formId) {
+				control.setAttribute('form', formId);
+			}
+		});
+	}
+
+	/**
+	 * Associates every control of an embedded selector with its product's add-to-cart form through
+	 * the HTML form attribute (no nested forms), including controls rendered later.
+	 */
+	function bridgeForm(root) {
+		if (!root || !root.closest || root.getAttribute('data-cetech-de-form-owner')) {
+			return bridgedForm(root);
+		}
+		var embed = root.closest('[data-cetech-de-form-bridge]');
+		if (!embed || root.closest('form')) {
+			return null;
+		}
+		var productId = String(embed.getAttribute('data-cetech-de-form-bridge') || '');
+		var form = cartFormFor(productId);
+		if (!form) {
+			embed.setAttribute('data-cetech-de-form-bridge-state', 'none');
+			return null;
+		}
+		if (!form.id) {
+			form.id = 'cetech-de-cart-form-' + productId.replace(/[^0-9]/g, '');
+		}
+		root.setAttribute('data-cetech-de-form-owner', form.id);
+		embed.setAttribute('data-cetech-de-form-bridge-state', 'bridged');
+		applyFormOwner(root, form.id);
+		if (typeof window.MutationObserver === 'function') {
+			new window.MutationObserver(function () {
+				applyFormOwner(root, form.id);
+			}).observe(root, { childList: true, subtree: true });
+		}
+		return form;
 	}
 
 	function fieldValue(scope, name) {
@@ -58,7 +127,7 @@
 	}
 
 	function productQuantity(root) {
-		var form = root && root.closest ? root.closest('form.cart, .variations_form, form.variations_form') : null;
+		var form = (root && root.closest ? root.closest('form.cart, .variations_form, form.variations_form') : null) || bridgedForm(root);
 		var field = form ? form.querySelector('input.qty, input[name="quantity"]') : null;
 		if (!field && document.querySelector) {
 			field = document.querySelector('form.cart input.qty, form.cart input[name="quantity"]');
@@ -68,7 +137,7 @@
 	}
 
 	function bindQuantityRefresh(root, schedule) {
-		var form = root && root.closest ? root.closest('form.cart, .variations_form') : null;
+		var form = (root && root.closest ? root.closest('form.cart, .variations_form') : null) || bridgedForm(root);
 		if (!form || form.getAttribute('data-cetech-de-qty-bound') === '1') {
 			return;
 		}
@@ -247,14 +316,20 @@
 		line.appendChild(document.createTextNode(' '));
 		line.appendChild(button);
 		var legend = root.querySelector('legend');
-		if (legend && legend.parentNode === root && legend.nextSibling) {
-			root.insertBefore(line, legend.nextSibling);
-		} else if (legend && legend.parentNode === root) {
-			root.appendChild(line);
+		// On products with options the title sits in a fieldset inside the root.
+		if (legend && (legend.parentNode === root || legend.classList.contains('cetech-de-delivery-selector__title'))) {
+			legend.parentNode.insertBefore(line, legend.nextSibling);
 		} else {
 			root.insertBefore(line, root.firstChild);
 		}
 		return line;
+	}
+
+	/** The customer is typing a town or postcode; closing the chooser now would take the field away. */
+	function typingLocation(root) {
+		var panel = root.querySelector('[data-cetech-de-location-panel]');
+		var active = document.activeElement;
+		return !!(panel && active && active.tagName === 'INPUT' && panel.contains(active));
 	}
 
 	function syncSelectionLine(root) {
@@ -265,7 +340,7 @@
 		var checked = root.querySelector('input[name="cetech_de_delivery_option_key"]:checked:not([disabled])');
 		var line = ensureSelectionLine(root);
 		var text = line.querySelector('[data-cetech-de-selection-text]');
-		if (!checked || root.getAttribute('data-cetech-de-changing') === '1') {
+		if (!checked || root.getAttribute('data-cetech-de-changing') === '1' || typingLocation(root)) {
 			root.removeAttribute('data-cetech-de-collapsed');
 			line.hidden = true;
 			if (text && !checked) {
@@ -341,10 +416,49 @@
 		});
 	}
 
+	/**
+	 * Moves the freshly rendered switch, with its notes, in front of the location fields. It replaces
+	 * the switch placed there earlier and keeps keyboard focus on it. Without location fields the
+	 * switch stays where it was rendered.
+	 */
+	function placeChoiceFirst(root) {
+		var panel = root.querySelector('[data-cetech-de-location-panel]');
+		var optionsEl = root.querySelector('[data-cetech-de-options]');
+		var fresh = optionsEl ? optionsEl.querySelector('.cetech-de-fulfilment-choice') : null;
+		if (!panel || !panel.parentNode || !fresh) {
+			return;
+		}
+		var slot = root.querySelector('[data-cetech-de-choice-slot]');
+		if (!slot) {
+			slot = document.createElement('div');
+			slot.className = 'cetech-de-fulfilment-choice-slot';
+			slot.setAttribute('data-cetech-de-choice-slot', '1');
+			panel.parentNode.insertBefore(slot, panel);
+		}
+		var active = document.activeElement;
+		var focused = active && slot.contains(active) ? String(active.value || '') : '';
+		var notes = optionsEl.querySelectorAll('[data-cetech-de-choice-note]');
+		slot.innerHTML = '';
+		slot.appendChild(fresh);
+		Array.prototype.forEach.call(notes, function (note) {
+			slot.appendChild(note);
+		});
+		if (focused) {
+			Array.prototype.forEach.call(slot.querySelectorAll('[data-cetech-de-choice-switch]'), function (input) {
+				if (input.value === focused && !input.disabled) {
+					input.focus();
+				}
+			});
+		}
+	}
+
 	function bind(root) {
 		if (!root) {
 			return;
 		}
+
+		bridgeForm(root);
+		placeChoiceFirst(root);
 
 		var switches = root.querySelectorAll('[data-cetech-de-choice-switch]');
 		if (switches.length && root.getAttribute('data-cetech-de-switch-bound') !== '1') {
@@ -381,7 +495,7 @@
 	}
 
 	function bindFormSubmit(root) {
-		var form = root.closest ? root.closest('form.cart, form.variations_form, form') : null;
+		var form = (root.closest ? root.closest('form.cart, form.variations_form, form') : null) || bridgedForm(root);
 		if (!form || form.getAttribute('data-cetech-de-pdp-submit') === '1') {
 			return;
 		}
@@ -425,6 +539,13 @@
 		bindQuantityRefresh(root, schedule);
 		root.setAttribute('data-cetech-de-location-bound', '1');
 
+		// Gate A 2.12: product HTML may be page-cached, so it keeps the M2 card. With promised dates on
+		// (config.refreshOnLoad), ask once now when the page already holds a country; the AJAX payload
+		// carries the promised window. With no location the server HTML stays as it is.
+		if (config.refreshOnLoad === true && fieldValue(locationRoot, 'cetech_de_matching_country')) {
+			fetchOptions();
+		}
+
 		function fetchOptions() {
 			var status = root.querySelector('[data-cetech-de-status]');
 			var optionsEl = root.querySelector('[data-cetech-de-options]');
@@ -446,14 +567,7 @@
 			body.set('location_key', fieldValue(locationRoot, 'cetech_de_matching_location_key'));
 			body.set('quantity', String(productQuantity(root)));
 
-			window.fetch(config.ajaxUrl, {
-				method: 'POST',
-				credentials: 'same-origin',
-				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-				body: body.toString()
-			}).then(function (response) {
-				return response.json();
-			}).then(function (payload) {
+			requestOptions(config, body).then(function (payload) {
 				if (token !== requestToken) {
 					return;
 				}
@@ -520,6 +634,45 @@
 				}
 			});
 		}
+	}
+
+	/**
+	 * Asks the server for this selector's options. With the embeds page store present (switch
+	 * `enable_delivery_embeds`), the request is shared with the page's other delivery components and
+	 * the new location is published to them; otherwise the product page's own endpoint is called.
+	 */
+	function requestOptions(config, body) {
+		var store = window.CetechDeDeliveryStore;
+		if (store && typeof store.request === 'function') {
+			var location = {
+				country: body.get('country') || '',
+				state: body.get('state') || '',
+				city: body.get('city') || '',
+				postcode: body.get('postcode') || '',
+				canonical_location_key: body.get('location_key') || ''
+			};
+			var params = {
+				productId: body.get('product_id'),
+				variationId: body.get('variation_id'),
+				quantity: body.get('quantity'),
+				location: location
+			};
+			var pending = store.request(params).then(function (data) {
+				return { success: true, data: data };
+			});
+			if (typeof store.setLocation === 'function') {
+				store.setLocation(location, { source: 'selector', productId: params.productId });
+			}
+			return pending;
+		}
+		return window.fetch(config.ajaxUrl, {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+			body: body.toString()
+		}).then(function (response) {
+			return response.json();
+		});
 	}
 
 	function escapeHtml(value) {
@@ -1228,7 +1381,11 @@
 		fulfilmentCapabilities: fulfilmentCapabilities,
 		syncSelectionLine: syncSelectionLine,
 		selectionLineText: selectionLineText,
-		expandChooser: expandChooser
+		expandChooser: expandChooser,
+		placeChoiceFirst: placeChoiceFirst,
+		bridgeForm: bridgeForm,
+		bridgedForm: bridgedForm,
+		cartFormFor: cartFormFor
 	};
 
 	function storeApiExtensions() {

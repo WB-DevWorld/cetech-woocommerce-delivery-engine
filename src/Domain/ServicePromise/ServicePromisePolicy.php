@@ -9,11 +9,16 @@ use CetechDeliveryEngine\Domain\RuleLifecycle\RuleTime;
 /** Detached immutable policy proposal; no active resolver, publication or placement authority. */
 final readonly class ServicePromisePolicy implements \JsonSerializable {
 	public const FORMAT = 1;
+	/** Format 2 adds `lead_time_variants` (lead's decision 1); format 1 bodies read unchanged. */
+	public const FORMAT_LEAD_TIME_VARIANTS = 2;
+	public const MAX_LEAD_TIME_VARIANTS = 64;
+	private const FIELDS = [ 'format_version', 'site_id', 'policy_id', 'version', 'effective_from', 'effective_until', 'service', 'anchor', 'endpoint', 'endpoint_kind', 'endpoint_terminal_component_ids', 'scope', 'promise_timezone', 'graph', 'calendars', 'cutoff', 'day_constraint', 'promise_required', 'late_payment_rule', 'capacity_mode', 'capacity_source' ];
 	private function __construct( private string $json ) {}
 	public static function from_array( array $data ): self {
 		$data = PromiseJson::detach( $data, PromiseLimits::RECORD_BYTES );
-		PromiseShape::fields( $data, [ 'format_version', 'site_id', 'policy_id', 'version', 'effective_from', 'effective_until', 'service', 'anchor', 'endpoint', 'endpoint_kind', 'endpoint_terminal_component_ids', 'scope', 'promise_timezone', 'graph', 'calendars', 'cutoff', 'day_constraint', 'promise_required', 'late_payment_rule', 'capacity_mode', 'capacity_source' ] );
-		if ( self::FORMAT !== $data['format_version'] ) { PromiseShape::invalid(); }
+		$variants = self::FORMAT_LEAD_TIME_VARIANTS === ( $data['format_version'] ?? null );
+		PromiseShape::fields( $data, $variants ? [ ...self::FIELDS, 'lead_time_variants' ] : self::FIELDS );
+		if ( self::FORMAT !== $data['format_version'] && ! $variants ) { PromiseShape::invalid(); }
 		PromiseShape::id( $data['site_id'] ); PromiseShape::id( $data['policy_id'] ); PromiseShape::integer( $data['version'], 1, PromiseLimits::VERSION_MAX );
 		$from = PromiseShape::instant( $data['effective_from'] ); $until = null === $data['effective_until'] ? null : PromiseShape::instant( $data['effective_until'] );
 		if ( null !== $until && $from->compare( $until ) >= 0 ) { PromiseShape::invalid(); }
@@ -67,9 +72,28 @@ final readonly class ServicePromisePolicy implements \JsonSerializable {
 			PromiseShape::id( $source['source_id'] ); PromiseShape::integer( $source['version'], 1, PromiseLimits::VERSION_MAX ); PromiseShape::digest( $source['digest'] );
 			$key = ':' . $source['source_id']; if ( isset( $sources[$key] ) && $sources[$key] !== PromiseJson::encode( $source ) ) { PromiseShape::invalid(); } $data['capacity_source'] = $source;
 		}
+		if ( $variants ) { $data['lead_time_variants'] = self::variants( $data['lead_time_variants'], $data['graph'], $refs ); }
 		return new self( PromiseJson::encode( $data, PromiseLimits::RECORD_BYTES ) );
 	}
 	public static function from_json( string $json ): self { return self::from_array( PromiseJson::decode( $json, PromiseLimits::RECORD_BYTES ) ); }
+	/** @return list<PromiseLeadTimeVariant> Empty for a format 1 policy. */
+	public function lead_time_variants(): array { return array_map( PromiseLeadTimeVariant::from_array( ... ), $this->private_facts()['lead_time_variants'] ?? [] ); }
+	/**
+	 * The format 1 policy that applies to one destination: each component takes its most specific
+	 * matching variant (area and availability, then area, then availability), else its own duration.
+	 * A format 1 policy is returned unchanged. The copy is detached: never stored, never published.
+	 */
+	public function for_destination( ?int $destination_zone_id, ?string $fulfilment_availability ): self {
+		$facts = $this->private_facts(); if ( self::FORMAT === $facts['format_version'] ) { return $this; }
+		$best = [];
+		foreach ( $this->lead_time_variants() as $variant ) {
+			$rank = $variant->specificity( $destination_zone_id, $fulfilment_availability ); $component = $variant->component_id();
+			if ( null !== $rank && ( ! isset( $best[ $component ] ) || $rank > $best[ $component ][0] ) ) { $best[ $component ] = [ $rank, $variant->duration()->private_facts() ]; }
+		}
+		foreach ( $facts['graph']['components'] as &$component ) { if ( isset( $best[ $component['component_id'] ] ) ) { $component['duration'] = $best[ $component['component_id'] ][1]; } } unset( $component );
+		unset( $facts['lead_time_variants'] ); $facts['format_version'] = self::FORMAT;
+		return self::from_array( $facts );
+	}
 	public function private_facts(): array { return PromiseJson::decode( $this->json, PromiseLimits::RECORD_BYTES ); }
 	public function to_private_json(): string { return $this->json; }
 	public function digest(): string { return hash( 'sha256', 'cetech-service-promise-policy-v1:' . $this->json ); }
@@ -91,6 +115,17 @@ final readonly class ServicePromisePolicy implements \JsonSerializable {
 	public function jsonSerialize(): never { throw new \LogicException( 'An explicitly authorized service promise projection is required.' ); }
 	public function __serialize(): never { throw new \LogicException( 'Private service promise values cannot be implicitly serialized.' ); }
 	public function __unserialize( array $data ): never { throw new \LogicException( 'Private service promise values require an explicit validated factory.' ); }
+	/** Canonical, unambiguous variants: known components, declared calendars, one per match key. */
+	private static function variants( mixed $value, array $graph, array $refs ): array {
+		$list = PromiseShape::list( $value, 1, self::MAX_LEAD_TIME_VARIANTS ); $components = array_column( $graph['components'], 'component_id' ); $out = [];
+		foreach ( $list as $item ) {
+			$variant = PromiseLeadTimeVariant::from_array( PromiseShape::object( $item ) ); $facts = $variant->private_facts();
+			if ( ! in_array( $facts['component_id'], $components, true ) || isset( $out[ $variant->match_key() ] ) ) { PromiseShape::invalid(); }
+			if ( null !== $facts['duration']['calendar'] ) { self::declared_calendar( $facts['duration']['calendar'], $refs ); }
+			$out[ $variant->match_key() ] = $facts;
+		}
+		ksort( $out, SORT_STRING ); return array_values( $out );
+	}
 	private static function declared_calendar( array $data, array $refs ): array {
 		$ref = PromiseCalendarReference::from_array( $data ); if ( ( $refs[':' . $ref->calendar_id()] ?? null ) !== $ref->to_private_json() ) { PromiseShape::invalid(); } return $ref->private_facts();
 	}

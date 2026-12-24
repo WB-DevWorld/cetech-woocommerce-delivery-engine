@@ -155,6 +155,66 @@ abstract class AbstractWpdbRepository {
 	}
 
 	/**
+	 * Depth-aware START for code that keeps its own try/COMMIT/ROLLBACK shape.
+	 *
+	 * Inside an open shared transaction it only joins it: a second START TRANSACTION would make
+	 * MySQL commit the outer transaction silently. Only the outermost caller sends START, COMMIT
+	 * and ROLLBACK; a joined caller that fails must rethrow so the owner rolls back.
+	 */
+	public static function begin_shared_transaction(): bool {
+		global $wpdb;
+
+		if ( self::$transaction_depth > 0 ) {
+			++self::$transaction_depth;
+
+			return true;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		if ( ! is_object( $wpdb ) || false === $wpdb->query( 'START TRANSACTION' ) ) {
+			return false;
+		}
+		self::$transaction_depth = 1;
+
+		return true;
+	}
+
+	/** Pairs with begin_shared_transaction(): COMMIT only when this caller opened the transaction. */
+	public static function commit_shared_transaction(): bool {
+		global $wpdb;
+
+		if ( self::$transaction_depth > 1 ) {
+			--self::$transaction_depth;
+
+			return true;
+		}
+		if ( 1 !== self::$transaction_depth ) {
+			return false;
+		}
+		self::$transaction_depth = 0;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return is_object( $wpdb ) && false !== $wpdb->query( 'COMMIT' );
+	}
+
+	/** Pairs with begin_shared_transaction(): ROLLBACK only when this caller opened the transaction. */
+	public static function rollback_shared_transaction(): bool {
+		global $wpdb;
+
+		if ( self::$transaction_depth > 1 ) {
+			--self::$transaction_depth;
+
+			return true;
+		}
+		if ( 1 !== self::$transaction_depth ) {
+			return false;
+		}
+		self::$transaction_depth = 0;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return is_object( $wpdb ) && false !== $wpdb->query( 'ROLLBACK' );
+	}
+
+	/**
 	 * One local completion boundary shared with any later statement on this connection.
 	 * A known failure rolls back only when this call opened the transaction.
 	 * A rejected commit is left unresolved and is not described as a rollback.

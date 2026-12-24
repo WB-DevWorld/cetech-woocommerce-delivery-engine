@@ -94,13 +94,15 @@ final class ManualShipmentCreationPreviewFactory {
 			}
 		}
 
+		$has_pickup = [] !== array_filter( $plan_result->plans, static fn ( ShipmentPlan $plan ): bool => $plan->is_pickup() );
+
 		$code = $needs_creation
 			? ManualShipmentCreationPreview::CODE_READY
 			: ManualShipmentCreationPreview::CODE_ALREADY_EXISTS;
 
 		return new ManualShipmentCreationPreview(
 			$code,
-			ManualShipmentCreationMessages::for_preview_code( $code ),
+			$needs_creation && $has_pickup ? ManualShipmentCreationMessages::ready_with_pickup() : ManualShipmentCreationMessages::for_preview_code( $code ),
 			$facts['order_id'],
 			$facts['order_number'],
 			$facts['customer_name'],
@@ -134,7 +136,7 @@ final class ManualShipmentCreationPreviewFactory {
 			$groups[] = new ManualShipmentPreviewGroup(
 				trim( (string) $plan->delivery_offer_public_label ) !== ''
 					? (string) $plan->delivery_offer_public_label
-					: __( 'Delivery option unavailable', 'cetech-woocommerce-delivery-engine' ),
+					: $this->missing_option_label( $plan ),
 				$this->fulfilment_label( $plan->fulfilment_choice ),
 				trim( (string) $plan->eta_original ),
 				false,
@@ -172,7 +174,7 @@ final class ManualShipmentCreationPreviewFactory {
 				$items[] = new ManualShipmentPreviewItem(
 					$item->product_name_snapshot,
 					$item->quantity,
-					'' !== $option ? $option : __( 'Delivery option unavailable', 'cetech-woocommerce-delivery-engine' )
+					'' !== $option ? $option : $this->missing_option_label( $plan )
 				);
 			}
 		}
@@ -248,6 +250,12 @@ final class ManualShipmentCreationPreviewFactory {
 		$summary = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( $raw ) ) ?? '' );
 
 		return $summary;
+	}
+
+	private function missing_option_label( ShipmentPlan $plan ): string {
+		return $plan->is_pickup()
+			? __( 'Store pickup', 'cetech-woocommerce-delivery-engine' )
+			: __( 'Delivery option unavailable', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	private function fulfilment_label( string $choice ): string {

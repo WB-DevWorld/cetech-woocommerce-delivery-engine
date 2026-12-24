@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Shipment;
 
+use CetechDeliveryEngine\Domain\Enum\ShipmentEventSource;
 use CetechDeliveryEngine\Domain\Enum\ShipmentEventType;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Shipment\Shipment;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentConcurrentEditException;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentEvent;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
+use CetechDeliveryEngine\Support\Logger;
 
 /**
  * Authoritative shipment status mutations. Presentation and WooCommerce hooks
@@ -27,6 +29,12 @@ final class ShipmentStatusService {
 	public const REASON_SHIPMENT_QUANTITIES_REFUNDED = 'shipment_quantities_refunded';
 
 	public const CORRECTION_MARKER = 'correction';
+
+	/**
+	 * Fires after an ordinary status change is saved: ( int $shipment_id, string $status_code ).
+	 * Corrections and automatic cancellations do not fire it, because customer emails hang on it.
+	 */
+	public const STATUS_RECORDED_ACTION = 'cetech_de_shipment_status_recorded';
 
 	public function __construct(
 		private readonly ShipmentRepositoryInterface $shipments,
@@ -83,6 +91,14 @@ final class ShipmentStatusService {
 
 		$correction = ShipmentStatusChangeMode::Correction === $request->mode;
 
+		// Not even a correction may give a pickup a delivery status, or the other way round.
+		if ( ! $target->applies_to( $current->fulfilment_choice ) ) {
+			return ShipmentStatusChangeResult::failure(
+				__( 'That status does not fit this record. Pickups are collected, deliveries are delivered.', 'cetech-woocommerce-delivery-engine' ),
+				'transition_not_allowed'
+			);
+		}
+
 		if ( ShipmentStatusChangeMode::Automatic === $request->mode ) {
 			if ( ShipmentStatus::Cancelled !== $target || ! ShipmentStatusTransitionPolicy::allows_automatic_cancel( $current->status ) ) {
 				return ShipmentStatusChangeResult::failure(
@@ -90,7 +106,7 @@ final class ShipmentStatusService {
 					'transition_not_allowed'
 				);
 			}
-		} elseif ( ! $correction && ! ShipmentStatusTransitionPolicy::allows_normal( $current->status, $target ) ) {
+		} elseif ( ! $correction && ! ShipmentStatusTransitionPolicy::allows_normal( $current->status, $target, $current->fulfilment_choice ) ) {
 			return ShipmentStatusChangeResult::failure(
 				__( 'That shipment status change is not allowed.', 'cetech-woocommerce-delivery-engine' ),
 				'transition_not_allowed'
@@ -135,10 +151,82 @@ final class ShipmentStatusService {
 			$this->issues->clear_shipment( $saved->id );
 		}
 
+		if ( ShipmentStatusChangeMode::Normal === $request->mode ) {
+			$this->announce( $saved );
+		}
+
 		return ShipmentStatusChangeResult::success(
 			$saved,
 			__( 'Shipment status was updated.', 'cetech-woocommerce-delivery-engine' )
 		);
+	}
+
+	/**
+	 * Starts the days of CollectionHold again from today for a pickup that waits for its customer.
+	 * Written as a history note, so no email, webhook or status change goes out.
+	 */
+	public function keep_for_collection( int $shipment_id, string $reason, ?int $actor_user_id ): ShipmentStatusChangeResult {
+		$current = $shipment_id > 0 ? $this->shipments->findById( $shipment_id ) : null;
+
+		if ( ! $current instanceof Shipment ) {
+			return ShipmentStatusChangeResult::failure(
+				__( 'That shipment could not be found.', 'cetech-woocommerce-delivery-engine' ),
+				'shipment_not_found'
+			);
+		}
+
+		if ( ShipmentStatus::ReadyForCollection !== $current->status ) {
+			return ShipmentStatusChangeResult::failure(
+				__( 'Only a pickup that is ready for collection can be kept longer.', 'cetech-woocommerce-delivery-engine' ),
+				'transition_not_allowed'
+			);
+		}
+
+		$ready = [ 'status' => ShipmentStatus::ReadyForCollection->value ];
+
+		try {
+			$saved = $this->shipments->updateFieldsWithEvent(
+				$current->id,
+				$ready,
+				$ready,
+				ShipmentEvent::create(
+					$current->id,
+					ShipmentEventType::NoteAdded,
+					ShipmentEventSource::Staff,
+					null,
+					ShipmentStatus::ReadyForCollection,
+					null,
+					$this->sanitize_reason( $reason ),
+					$actor_user_id
+				)
+			);
+		} catch ( ShipmentConcurrentEditException ) {
+			return ShipmentStatusChangeResult::failure(
+				__( 'This shipment changed while you were editing it. Reload the page and try again.', 'cetech-woocommerce-delivery-engine' ),
+				'concurrent_edit'
+			);
+		}
+
+		return ShipmentStatusChangeResult::success(
+			$saved,
+			/* translators: %d: number of days */
+			sprintf( __( 'This pickup is now kept for %d days from today.', 'cetech-woocommerce-delivery-engine' ), CollectionHold::DAYS )
+		);
+	}
+
+	/** The status is already saved, so a failing listener must not report the change as failed. */
+	private function announce( Shipment $shipment ): void {
+		try {
+			do_action( self::STATUS_RECORDED_ACTION, $shipment->id, $shipment->status->value );
+		} catch ( \Throwable ) {
+			( new Logger() )->error(
+				'A listener failed after a shipment status change.',
+				[
+					'shipment_id' => $shipment->id,
+					'status'      => $shipment->status->value,
+				]
+			);
+		}
 	}
 
 	public function target_from_request( string $raw ): ?ShipmentStatus {
@@ -156,7 +244,7 @@ final class ShipmentStatusService {
 	}
 
 	private function clears_operational_issues( ShipmentStatus $status ): bool {
-		return ShipmentStatus::Cancelled === $status || ShipmentStatus::Delivered === $status;
+		return ShipmentStatusTransitionPolicy::is_terminal( $status );
 	}
 
 	private function sanitize_reason( string $raw ): ?string {

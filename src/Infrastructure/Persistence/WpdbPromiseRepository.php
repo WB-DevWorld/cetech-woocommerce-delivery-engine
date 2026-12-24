@@ -66,6 +66,11 @@ final class WpdbPromiseRepository {
 		if ( $object_id < 1 || $limit < 1 || $limit > 1001 ) { self::fail(); }
 		return $this->rows( 'promise_versions', ' WHERE site_id=%d AND site_key=%s AND object_id=%d ORDER BY domain_version ASC LIMIT %d FOR UPDATE', [ $this->binding->native_site_id(), $this->binding->site_key(), $object_id, $limit ] );
 	}
+	/** Plain (non-locking) read of an object's versions, oldest first; for staff listings. */
+	public function find_versions_for_object( int $object_id, int $limit = 1001 ): array {
+		if ( $object_id < 1 || $limit < 1 || $limit > 1001 ) { self::fail(); }
+		return $this->rows( 'promise_versions', ' WHERE site_id=%d AND site_key=%s AND object_id=%d ORDER BY domain_version ASC LIMIT %d', [ $this->binding->native_site_id(), $this->binding->site_key(), $object_id, $limit ] );
+	}
 	/** One bounded, sorted complete request. Conflicting or foreign references refuse before SQL. */
 	public function lock_exact_versions( string $kind, array $references ): array { return $this->exact_versions( $kind, $references, true ); }
 	public function load_policy_versions( array $references ): array {

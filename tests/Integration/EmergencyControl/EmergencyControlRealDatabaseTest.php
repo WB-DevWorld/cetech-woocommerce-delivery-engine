@@ -17,6 +17,7 @@ use CetechDeliveryEngine\Tests\Support\EmergencyControl\EmergencyControlProofFac
 use CetechDeliveryEngine\Tests\Support\EmergencyControl\EmergencyControlProofTransport;
 use CetechDeliveryEngine\Tests\Support\Operation\OperationProofBarrier;
 use CetechDeliveryEngine\Tests\Support\Operation\OperationProofProcess;
+use CetechDeliveryEngine\Tests\Support\RealDatabaseDialect;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
@@ -72,7 +73,7 @@ final class EmergencyControlRealDatabaseTest extends TestCase {
 		return $signal['connection_id'];
 	}
 	private function lock_wait_sql( int $waiter, int $blocker ): string {
-		return "SELECT COUNT(*) FROM information_schema.INNODB_LOCK_WAITS w JOIN information_schema.INNODB_LOCKS l ON l.lock_id=w.requested_lock_id JOIN information_schema.INNODB_TRX r ON r.trx_id=w.requesting_trx_id JOIN information_schema.INNODB_TRX b ON b.trx_id=w.blocking_trx_id WHERE l.lock_table=CONCAT('`', DATABASE(), '`.`{$this->prefix}options`') AND l.lock_index='option_name' AND r.trx_mysql_thread_id={$waiter} AND b.trx_mysql_thread_id={$blocker} AND r.trx_state='LOCK WAIT'";
+		return RealDatabaseDialect::lock_wait_sql( $this->database, $blocker, $waiter, $this->prefix . 'options', 'option_name' );
 	}
 	private function wait_for_lock_wait( int $waiter, int $blocker ): void {
 		self::assertNotSame( $waiter, $blocker );
@@ -90,8 +91,8 @@ final class EmergencyControlRealDatabaseTest extends TestCase {
 
 	public function test_native_options_identity_rr_snapshot_zero_and_two_second_wait_are_actual(): void {
 		$s = $this->factory->open(); self::assertTrue( $s->begin() ); ( new EmergencyControlStore() )->assert_ready( $s, 1 );
-		$runtime = $s->get_row( 'SELECT @@SESSION.tx_isolation AS isolation_level, @@SESSION.innodb_snapshot_isolation AS snapshot_isolation, @@SESSION.innodb_lock_wait_timeout AS lock_wait_seconds' );
-		self::assertSame( 'REPEATABLE-READ', $runtime['isolation_level'] ); self::assertSame( '0', (string) $runtime['snapshot_isolation'] ); self::assertSame( '2', (string) $runtime['lock_wait_seconds'] );
+		$runtime = $s->get_row( RealDatabaseDialect::runtime_sql( $this->database ) );
+		self::assertSame( 'REPEATABLE-READ', $runtime['isolation_level'] ); self::assertSame( RealDatabaseDialect::snapshot_isolation_off( $this->database ), (string) $runtime['snapshot_isolation'] ); self::assertSame( '2', (string) $runtime['lock_wait_seconds'] );
 		self::assertSame( 'InnoDB', DB::row( $this->database, "SHOW TABLE STATUS WHERE Name='{$this->prefix}options'" )['Engine'] ); self::assertTrue( $s->rollback() ); self::assertTrue( $s->retire() );
 	}
 	public function test_ready_absence_is_virtual_enabled_revision_one_without_initialization_write(): void {
@@ -253,7 +254,7 @@ final class EmergencyControlRealDatabaseTest extends TestCase {
 		foreach ( $flags->defaults() as $name => $value ) { $key = $flags->option_name( $name ); DB::insert_option( $this->database, $this->prefix, $key, $value ? '1' : '0', 'on' ); $names[] = $key; }
 		$before = DB::options( $this->database, $this->prefix ); $definitions = [];
 		foreach ( DataLifecycleManifest::RETAINED_QUOTE_DOMAIN_TABLE_SUFFIXES as $suffix ) { $definitions[$suffix] = $this->definition( $suffix ); }
-		self::assertCount( 23, $names );
+		self::assertCount( 31, $names );
 		self::assertCount( 32, DataLifecycleManifest::ORIGINAL_DOMAIN_TABLE_SUFFIXES );
 		self::assertCount( 32, array_intersect( DataLifecycleManifest::ORIGINAL_DOMAIN_TABLE_SUFFIXES, array_keys( $definitions ) ) );
 		self::assertCount( 35, $definitions ); $this->accept( $this->transition() ); $accepted = $this->records()[0]; $this->accept( $this->transition( 'resume', $this->payload( 'enabled' ) ) );

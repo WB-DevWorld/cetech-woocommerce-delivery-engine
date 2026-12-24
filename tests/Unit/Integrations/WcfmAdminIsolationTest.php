@@ -311,8 +311,8 @@ final class WcfmAdminIsolationTest extends TestCase {
 		}
 	}
 
-	public function test_current_schema_target_is_eleven(): void {
-		self::assertSame( '12', SchemaVersion::TARGET );
+	public function test_current_schema_target_is_fourteen(): void {
+		self::assertSame( '14', SchemaVersion::TARGET );
 	}
 
 	/**

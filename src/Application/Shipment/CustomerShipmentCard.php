@@ -24,7 +24,9 @@ final class CustomerShipmentCard {
 		public readonly ?string $tracking_number,
 		public readonly ?string $tracking_url,
 		public readonly ?string $dispatch_date_display,
-		public readonly ?string $public_note
+		public readonly ?string $public_note,
+		public readonly bool $is_pickup = false,
+		public readonly string $status_help = ''
 	) {
 	}
 }

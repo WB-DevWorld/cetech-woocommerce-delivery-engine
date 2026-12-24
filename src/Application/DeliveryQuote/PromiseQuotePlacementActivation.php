@@ -29,6 +29,22 @@ final class PromiseQuotePlacementActivation {
 		if ( null === $binding && ! $registry->is_empty() || $state['enabled'] && ( null === $binding || $registry->is_empty() ) || QuoteJson::encode( $state, self::MAX_BYTES ) !== $bytes ) { throw new \InvalidArgumentException( 'Incomplete promise adoption configuration.' ); }
 		return $state;
 	}
+	/**
+	 * The stored promise site binding and Delivery Option registry, read for promised dates (M3)
+	 * without quote adoption: it ignores the quote prerequisites, the quote switches and the
+	 * adoption `enabled` flag. It grants no quote, placement, capture or write authority.
+	 *
+	 * @return array{binding: PromiseSiteBinding, registry: PromiseNativeServiceRegistry, revision: int}|null
+	 *         Null when nothing is configured, the bytes are unreadable, or the binding is another site's.
+	 */
+	public static function stored_rules_configuration( mixed $bytes, int $site_id ): ?array {
+		if ( ! is_string( $bytes ) ) { return null; }
+		try {
+			$state = self::decode( $bytes ); if ( null === $state['binding'] ) { return null; }
+			$binding = PromiseSiteBinding::from_array( $state['binding'] ); if ( $binding->site_id() !== $site_id ) { return null; }
+			return [ 'binding' => $binding, 'registry' => PromiseNativeServiceRegistry::from_array( $state['registry'] ), 'revision' => $state['revision'] ];
+		} catch ( \Throwable ) { return null; }
+	}
 	public function status(): array {
 		$ready = false; try { $ready = true === ( $this->prerequisites )(); } catch ( \Throwable ) {}
 		try { $captured = $this->capture(); $state = self::decode( $captured['rows'][self::OPTION]['option_value'] ?? null ); $configured = null !== $state['binding'] && ! PromiseNativeServiceRegistry::from_array( $state['registry'] )->is_empty(); if ( $configured ) { if ( PromiseSiteBinding::from_array( $state['binding'] )->site_id() !== $captured['site'] ) { throw new \RuntimeException( 'Foreign promise configuration.' ); } } $ready = $ready && $configured && PromiseQuotePlacementPolicyFence::flags_ready( $captured['rows'] ); return [ ...$state, 'ready' => $ready, 'active' => $state['enabled'] && $ready, 'available' => true ]; }

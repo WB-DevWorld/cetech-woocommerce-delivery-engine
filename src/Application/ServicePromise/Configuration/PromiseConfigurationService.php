@@ -36,6 +36,11 @@ final class PromiseConfigurationService {
 		$identity = $this->authority->identity( $binding, 'promise.configuration.read', PromiseVersionCommand::target_key( $binding, $kind, $logical_id ), RequestContext::create()->request_id );
 		return $this->reader->version( $identity, $binding, $kind, $logical_id, $version, $scope );
 	}
+	/** Every version of one logical object (plain reads), for the guided rules list. */
+	public function inspect_versions( PromiseSiteBinding $binding, string $kind, string $logical_id, array $scope ): array {
+		$identity = $this->authority->identity( $binding, 'promise.configuration.read', PromiseVersionCommand::target_key( $binding, $kind, $logical_id ), RequestContext::create()->request_id );
+		return $this->reader->versions( $identity, $binding, $kind, $logical_id, $scope );
+	}
 	public function inspect_assignment( PromiseSiteBinding $binding, array $key ): array {
 		$identity = $this->authority->identity( $binding, 'promise.configuration.read', PromiseAssignmentCommand::target_key( $binding, $key ), RequestContext::create()->request_id );
 		return $this->reader->assignment( $identity, $binding, $key );
@@ -91,7 +96,11 @@ final class PromiseConfigurationService {
 		if ( ! $this->authority->authorize( $identity, $binding, $scope, 0 ) ) { self::deny(); }
 		return [ 'hypothetical' => true, 'admission' => false, 'destination_complete' => true, 'views' => $views ];
 	}
-	private static function hypothetical_input( PromiseSiteBinding $binding, ServicePromisePolicy $policy, RuleTime $at, array $runtime, string $principal ): PromiseInput {
+	/**
+	 * A hypothetical, quote-free input for one policy at one instant. Shared by the staff preview
+	 * and the promised-date provider (PromiseRulesDateProvider), so both calculate the same way.
+	 */
+	public static function hypothetical_input( PromiseSiteBinding $binding, ServicePromisePolicy $policy, RuleTime $at, array $runtime, string $principal ): PromiseInput {
 		$facts = $policy->private_facts(); $expires = RuleTime::from_epoch_microseconds( $at->epoch_microseconds() + 300000000 ); $deadline = $expires;
 		if ( null !== $policy->effective_until() && $policy->effective_until()->compare( $deadline ) < 0 ) { $deadline = $policy->effective_until(); }
 		$day = null; $math = new PromiseCalendarArithmetic();

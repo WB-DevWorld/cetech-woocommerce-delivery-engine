@@ -289,4 +289,12 @@ final class StaffShipmentTrackingTest extends TestCase {
 
 		return $shipment;
 	}
+
+	public function test_a_pickup_takes_a_public_note_but_no_tracking(): void {
+		$pickup = $this->repository->create( Shipment::create( 8801, 'in_store|store_pickup|p3', fulfilment_choice: 'store_pickup', shipment_number: '8801-P1' ) );
+
+		self::assertFalse( $this->tracking->save( $pickup->id, new ShipmentTrackingInput( 'DHL', 'X1', '', '', '' ), 7 )->ok );
+		self::assertTrue( $this->tracking->save( $pickup->id, new ShipmentTrackingInput( '', '', '', '', 'Ask at the front desk.' ), 7 )->ok );
+		self::assertSame( 'Ask at the front desk.', $this->repository->findById( $pickup->id )?->public_note );
+	}
 }

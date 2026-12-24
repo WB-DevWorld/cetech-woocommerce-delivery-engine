@@ -6,6 +6,7 @@ use CetechDeliveryEngine\Tests\Support\DeliveryQuote\{QuoteCartProofStack,QuoteP
 use CetechDeliveryEngine\Tests\Support\Operation\{OperationProofBarrier as Barrier,OperationProofProcess as Process};
 use CetechDeliveryEngine\Application\DeliveryQuote\{CartQuoteSessionEnvelope as Envelope,NativeCartQuoteSessionStore as Store,QuotePreparationCommand};
 use CetechDeliveryEngine\Domain\DeliveryQuote\{QuoteId,QuoteOwner};
+use CetechDeliveryEngine\Tests\Support\RealDatabaseDialect;
 use PHPUnit\Framework\Attributes\{DataProvider,Group};
 use PHPUnit\Framework\TestCase;
 
@@ -96,7 +97,7 @@ final class DeliveryQuoteCartReferenceRealDatabaseTest extends TestCase {
 	}
 
 	private function exact_session_wait(int $waiter,int $blocker):void {
-		self::assertNotSame($waiter,$blocker);$table=$this->prefix.'woocommerce_sessions';$sql="SELECT COUNT(*) FROM information_schema.INNODB_LOCK_WAITS w JOIN information_schema.INNODB_LOCKS l ON l.lock_id=w.requested_lock_id JOIN information_schema.INNODB_TRX r ON r.trx_id=w.requesting_trx_id JOIN information_schema.INNODB_TRX b ON b.trx_id=w.blocking_trx_id WHERE l.lock_table=CONCAT('`',DATABASE(),'`.`{$table}`') AND r.trx_mysql_thread_id={$waiter} AND b.trx_mysql_thread_id={$blocker} AND r.trx_state='LOCK WAIT'";$end=microtime(true)+1.5;do{if((int)DB::scalar($this->database,$sql)>0){self::assertTrue(true);return;}$remaining=$end-microtime(true);if($remaining<=0)break;usleep((int)min(120000,ceil($remaining*1000000)));}while(microtime(true)<$end);self::fail('Exact second native reference owner did not wait on first owner.');
+		self::assertNotSame($waiter,$blocker);$table=$this->prefix.'woocommerce_sessions';$sql=RealDatabaseDialect::lock_wait_sql($this->database,$blocker,$waiter,$table);$end=microtime(true)+1.5;do{if((int)DB::scalar($this->database,$sql)>0){self::assertTrue(true);return;}$remaining=$end-microtime(true);if($remaining<=0)break;usleep((int)min(120000,ceil($remaining*1000000)));}while(microtime(true)<$end);self::fail('Exact second native reference owner did not wait on first owner.');
 	}
 	public function test_two_native_session_cas_owners_serialize_and_the_loser_cannot_overwrite():void {
 		$store=$this->store();$original=$this->envelope();self::assertTrue($store->compare_and_swap(CartF::owner(),null,$original));$next=$original->with_phase('failed');$d=$this->directory();$a=$this->worker(['action'=>'cas','expected'=>$original->to_private_json(),'next'=>$next->to_private_json(),'lock_ready'=>$d.'/locked','lock_release'=>$d.'/release']);$blocker=$this->connection_signal($d.'/locked',$a);$b=$this->worker(['action'=>'cas','expected'=>$original->to_private_json(),'next'=>$next->to_private_json(),'dispatch_ready'=>$d.'/dispatch']);$waiter=$this->connection_signal($d.'/dispatch',$b);try{$this->exact_session_wait($waiter,$blocker);}finally{Barrier::signal($d.'/release');}$ar=$a->finish();$br=$b->finish();self::assertTrue($ar['cas']);self::assertFalse($br['cas']);self::assertSame(0,$ar['lock_timeouts']+$br['lock_timeouts']);self::assertSame(0,$ar['deadlocks']+$br['deadlocks']);self::assertSame($next->to_private_json(),$store->load(CartF::owner())->to_private_json());

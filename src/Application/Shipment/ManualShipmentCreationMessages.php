@@ -26,7 +26,15 @@ final class ManualShipmentCreationMessages {
 		};
 	}
 
-	public static function created(): string {
+	public static function ready_with_pickup(): string {
+		return __( 'Review the saved order details, then create the delivery and pickup records.', 'cetech-woocommerce-delivery-engine' );
+	}
+
+	public static function created( bool $has_pickup = false ): string {
+		if ( $has_pickup ) {
+			return __( 'Delivery and pickup records created from the saved order details.', 'cetech-woocommerce-delivery-engine' );
+		}
+
 		return __( 'Delivery shipment created from the historical order record.', 'cetech-woocommerce-delivery-engine' );
 	}
 

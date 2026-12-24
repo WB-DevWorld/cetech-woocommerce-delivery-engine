@@ -300,9 +300,10 @@ final class BulkJobAdminCopy {
 			'delivery_area_rule', 'delivery_area_rules', 'destination_rule', 'destination_rules' => __( 'Delivery Area Rule', 'cetech-woocommerce-delivery-engine' ),
 			'logistics_profile', 'logistics_profiles' => __( 'Logistics Profile', 'cetech-woocommerce-delivery-engine' ),
 			'pickup_location', 'pickup_locations' => __( 'Pickup Location', 'cetech-woocommerce-delivery-engine' ),
+			'pickup_schedules' => __( 'Pickup hours and capacity', 'cetech-woocommerce-delivery-engine' ),
 			'supplier', 'suppliers' => __( 'Supplier', 'cetech-woocommerce-delivery-engine' ),
 			'origin', 'origins' => __( 'Origin', 'cetech-woocommerce-delivery-engine' ),
-			'site_wide_defaults' => __( 'Site-wide defaults', 'cetech-woocommerce-delivery-engine' ),
+			'global', 'site_wide_defaults' => __( 'Site-wide defaults', 'cetech-woocommerce-delivery-engine' ),
 			'profile_defaults' => __( 'Fulfilment defaults', 'cetech-woocommerce-delivery-engine' ),
 			default => __( 'Product', 'cetech-woocommerce-delivery-engine' ),
 		};

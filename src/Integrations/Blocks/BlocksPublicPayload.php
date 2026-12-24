@@ -8,6 +8,8 @@ use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidationResult;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidator;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
+use CetechDeliveryEngine\Application\Selector\DeliveryEstimatePrecedence;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
@@ -21,6 +23,9 @@ use CetechDeliveryEngine\Presentation\Shared\DeliveryPresentationLabels;
 
 /**
  * Customer-safe Store API payloads. Never includes supplier, origin, cost, or internal ids.
+ *
+ * M3 (DE-PROMISE): while `enable_promised_dates` is on, a Delivery line's estimate fields carry the
+ * promised window from PromiseDateSurfaces when one applies; otherwise the stored M2 text.
  */
 final class BlocksPublicPayload {
 
@@ -60,6 +65,7 @@ final class BlocksPublicPayload {
 		$summary = CartDeliverySelectionSessionData::normalizeSummary(
 			$cart_item[ CartDeliverySelectionCapture::CART_SUMMARY_KEY ] ?? null
 		) ?? [];
+		$summary = PromiseDateSurfaces::summary_for_cart_item( $cart_item, $summary );
 
 		$choice = is_array( $intent ) ? sanitize_key( (string) ( $intent['fulfilment_choice'] ?? '' ) ) : '';
 		$availability = is_array( $intent ) ? sanitize_key( (string) ( $intent['fulfilment_availability'] ?? '' ) ) : '';
@@ -134,7 +140,7 @@ final class BlocksPublicPayload {
 			'selection_valid'         => $selection_valid,
 			'needs_reselection'       => $needs_reselection,
 			'reselection_message'     => $needs_reselection
-				? (
+				? $capture?->undeliverable_message( $cart_item ) ?? (
 					'' !== $product_name
 						? sprintf(
 							/* translators: %s: product name */
@@ -258,14 +264,21 @@ final class BlocksPublicPayload {
 				$label = '' !== $label ? $label : __( 'Store pickup', 'cetech-woocommerce-delivery-engine' );
 			}
 
+			// M3 (DE-PROMISE): an alternative with a promise shows the same window text as the line;
+			// otherwise (and always with `enable_promised_dates` off) its M2 text, unchanged.
+			$estimate = (string) DeliveryEstimatePrecedence::with_promise(
+				PromiseDateSurfaces::text_for_cart_alternative( $cart_item, $option ),
+				$option->estimate_text
+			);
+
 			$options[] = [
 				'display_key'       => $option->display_key,
 				'label'             => '' !== $label ? $label : __( 'Delivery option', 'cetech-woocommerce-delivery-engine' ),
 				'fulfilment_choice' => $option->fulfilment_choice,
-				'estimate_text'     => self::nullable_string( DeliveryPresentationLabels::strip_estimated_prefix( (string) $option->estimate_text ) ),
+				'estimate_text'     => self::nullable_string( DeliveryPresentationLabels::strip_estimated_prefix( $estimate ) ),
 				'estimate_line'     => self::nullable_string(
 					DeliveryPresentationLabels::format_product_estimate_line(
-						(string) $option->estimate_text,
+						$estimate,
 						$option->fulfilment_choice
 					)
 				),

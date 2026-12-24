@@ -115,7 +115,7 @@ final class EmergencyCheckoutHooksTest extends TestCase {
 			self::assertContains( 'cetech_de_delivery_selection', $errors->get_error_codes() );
 			self::assertSame( 'cetech_de_checkout_control', $errors->get_error_code(), 'Woo Checkout converts the first inserted WP_Error code before the draft-order hooks.' );
 			self::assertSame( [ 'cetech_de_checkout_control', 'cetech_de_delivery_selection' ], $errors->get_error_codes() );
-			self::assertStringStartsWith( 'Delivery and pickup checkouts are temporarily paused.', $errors->get_error_message() );
+			self::assertStringStartsWith( 'Delivery checkout is temporarily paused; please try again shortly.', $errors->get_error_message() );
 			self::assertMatchesRegularExpression( '/Reference: [A-Za-z0-9._:-]+$/', $errors->get_error_message() );
 			$projection = $errors->get_error_data( 'cetech_de_checkout_control' );
 			self::assertSame( [ 'contract_version', 'decision_kind', 'status', 'message_key', 'message', 'recovery_action', 'correlation_id' ], array_keys( $projection ) );
@@ -136,6 +136,28 @@ final class EmergencyCheckoutHooksTest extends TestCase {
 		$this->hooks->append_store_cart_errors( $errors, $cart );
 		self::assertSame( 'cetech_de_checkout_control', $errors->get_error_code() ); self::assertSame( $before, $cart->get_cart() );
 		self::assertSame( 0, $this->quote->validations ); self::assertSame( 0, $this->control->confirmations ); self::assertFalse( $this->admission->admitted( $this->order(), 'store_api' ) );
+	}
+	#[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+	#[\PHPUnit\Framework\Attributes\PreserveGlobalState( false )]
+	public function test_a_block_checkout_refused_during_the_cart_check_is_logged_only_when_it_is_submitted(): void {
+		require_once dirname( __DIR__, 2 ) . '/Support/Rest/wordpress-rest-stubs.php';
+		eval( 'function wc_get_logger(): object { return new class() { public function log( string $level, string $message, array $context ): void { $GLOBALS["cetech_de_log"][] = [ $level, $message ]; } }; }' ); // phpcs:ignore Squiz.PHP.Eval -- test bootstrap only.
+		$GLOBALS['cetech_de_log'] = []; $this->control->pause(); $cart = $this->install_cart( [ 'managed' => $this->line() ] );
+		$check = function ( string $method, string $route ) use ( $cart ): string {
+			$response = new \stdClass(); self::assertSame( $response, $this->hooks->note_store_api_request( $response, [], new \WP_REST_Request( $method, $route ) ) );
+			$errors = new \WP_Error(); $this->hooks->append_store_cart_errors( $errors, $cart ); return $errors->get_error_message();
+		};
+		foreach ( [ [ 'GET', '/wc/store/v1/cart' ], [ 'POST', '/wc/store/v1/cart/add-item' ], [ 'GET', '/wc/store/v1/checkout' ], [ 'PUT', '/wc/store/v1/checkout' ] ] as [ $method, $route ] ) { self::assertNotSame( '', $check( $method, $route ) ); }
+		self::assertSame( [], $GLOBALS['cetech_de_log'] );
+		$message = $check( 'POST', '/wc/store/v1/checkout' );
+		self::assertCount( 1, $GLOBALS['cetech_de_log'] ); self::assertSame( 'warning', $GLOBALS['cetech_de_log'][0][0] );
+		self::assertSame( 1, preg_match( '/Reference: (\S+)\z/', $message, $match ) ); self::assertStringEndsWith( 'Reference: ' . $match[1], $GLOBALS['cetech_de_log'][0][1] );
+		// WooCommerce checks the cart again to build the refusal's response: same reference, no second line.
+		$errors = new \WP_Error(); $this->hooks->append_store_cart_errors( $errors, $cart ); self::assertSame( $message, $errors->get_error_message() ); self::assertCount( 1, $GLOBALS['cetech_de_log'] );
+		$this->hooks->note_store_api_request( null, [], new \WP_REST_Request( 'POST', '/wc/store/v1/checkout' ) );
+		try { $this->hooks->early_store_api( $this->order(), null ); self::fail(); } catch ( \Exception ) {}
+		$this->hooks->append_store_cart_errors( new \WP_Error(), $cart ); self::assertCount( 2, $GLOBALS['cetech_de_log'], 'A refusal after the cart check is logged once too.' );
+		$check( 'GET', '/wc/store/v1/cart' ); self::assertCount( 2, $GLOBALS['cetech_de_log'], 'A later cart read in the same request is not a refusal.' );
 	}
 	public function test_store_cart_error_unavailable_is_safe_and_does_not_throw_or_mint_admission(): void {
 		$this->control->unavailable = true; $cart = $this->install_cart( [ 'managed' => $this->line() ] ); $errors = new \WP_Error();
@@ -164,7 +186,7 @@ final class EmergencyCheckoutHooksTest extends TestCase {
 		foreach ( [ 'classic', 'store_api' ] as $route ) {
 			foreach ( [ '10.00', '0.00' ] as $total ) {
 				try { if ( 'classic' === $route ) { $this->hooks->final_classic( 17, [], $this->order( total: $total ) ); } else { $this->hooks->final_store_api( $this->order( total: $total ) ); } ++$gateway; self::fail(); }
-				catch ( \Exception $error ) { self::assertStringStartsWith( 'Delivery and pickup checkouts are temporarily paused.', $error->getMessage() ); self::assertMatchesRegularExpression( '/Reference: [A-Za-z0-9._:-]+$/', $error->getMessage() ); self::assertStringNotContainsString( 'incident_pause', $error->getMessage() ); }
+				catch ( \Exception $error ) { self::assertStringStartsWith( 'Delivery checkout is temporarily paused; please try again shortly.', $error->getMessage() ); self::assertMatchesRegularExpression( '/Reference: [A-Za-z0-9._:-]+$/', $error->getMessage() ); self::assertStringNotContainsString( 'incident_pause', $error->getMessage() ); }
 			}
 		}
 		self::assertSame( 0, $gateway ); self::assertSame( 0, $this->quote->validations ); self::assertSame( 0, $this->control->confirmations );
@@ -204,11 +226,64 @@ final class EmergencyCheckoutHooksTest extends TestCase {
 		$this->control->pause(); $capture = $this->capture();
 		self::assertFalse( $capture->validate_add_to_cart( true, 101, 1 ) ); self::assertTrue( $capture->validate_add_to_cart( true, 102, 1 ) );
 		self::assertSame( [ 'requirement' => 'blocked', 'options' => [] ], $capture->assess_product_selection( 101, 0 ) );
-		try { $capture->add_cart_item_data( [], 101, 0 ); self::fail( 'Capture after a pause must refuse the selection.' ); } catch ( \Exception $error ) { self::assertStringStartsWith( 'Delivery and pickup checkouts are temporarily paused.', $error->getMessage() ); }
+		try { $capture->add_cart_item_data( [], 101, 0 ); self::fail( 'Capture after a pause must refuse the selection.' ); } catch ( \Exception $error ) { self::assertStringStartsWith( 'Delivery checkout is temporarily paused; please try again shortly.', $error->getMessage() ); }
+	}
+	/** WooCommerce sends '' as the variation when a variable product is added without choosing one, so neither callback may demand an int. */
+	public function test_add_to_cart_without_a_chosen_variation_is_answered_by_both_validation_callbacks(): void {
+		$old_filters = $GLOBALS['cetech_de_test_filters'] ?? []; $GLOBALS['cetech_de_test_filters'] = [];
+		try {
+			$this->hooks->register(); $callbacks = $GLOBALS['cetech_de_test_filters']['woocommerce_add_to_cart_validation'] ?? [];
+			self::assertCount( 1, $callbacks ); $callbacks[] = [ $this->capture(), 'validate_add_to_cart' ];
+			foreach ( $callbacks as $callback ) {
+				foreach ( [ '', null, '0', 0 ] as $none ) { self::assertTrue( $callback( true, 101, 1, $none, [] ) ); }
+				self::assertTrue( $callback( true, '101', '1', '', '' ) );
+				self::assertFalse( $callback( false, 101, 1, '', [] ) ); self::assertFalse( $callback( null, 101, 1, '', [] ) );
+			}
+			$this->control->pause();
+			foreach ( $callbacks as $callback ) { self::assertFalse( $callback( true, 101, 1, '', [] ) ); self::assertTrue( $callback( true, 102, 1, '', [] ) ); }
+		} finally { $GLOBALS['cetech_de_test_filters'] = $old_filters; }
+	}
+	public function test_added_line_action_accepts_an_empty_variation_from_other_plugins(): void {
+		$old_wc = $GLOBALS['cetech_de_test_wc'] ?? null; $GLOBALS['cetech_de_test_wc'] = (object) [ 'cart' => null ];
+		try { $this->hooks->latch_added_line( 'a', 101, 1, '', '', null ); self::assertTrue( $this->runtime->line_allowed( 'a', $this->line() ) ); }
+		finally { $GLOBALS['cetech_de_test_wc'] = $old_wc; }
+	}
+	/** Settings that give no option: the shop's own rates never serve the product, so it is refused before it can block a whole cart. */
+	public function test_a_product_whose_delivery_settings_give_no_option_is_refused_early(): void {
+		if ( ! class_exists( 'WooCommerce', false ) ) { eval( 'class WooCommerce {}' ); }
+		$flags = new FeatureFlags(); $GLOBALS['cetech_de_test_notices'] = [];
+		$switches = [ 'enable_checkout_delivery_selection_validation', 'enable_cart_delivery_selection_capture', 'enable_product_delivery_selector' ];
+		foreach ( $switches as $flag ) { $flags->set( $flag, true ); }
+		try {
+			$capture = $this->capture(); $requirements = new Requirements();
+			self::assertSame( [ 'requirement' => 'blocked', 'options' => [] ], $capture->assess_product_selection( 101, 0 ) );
+			self::assertFalse( $capture->validate_add_to_cart( true, 101, 1 ) );
+			self::assertSame( 'Delivery is currently unavailable for this product.', $GLOBALS['cetech_de_test_notices'][0]['message'] ?? null );
+			self::assertSame( [ 'requirement' => 'none', 'options' => [] ], $capture->assess_product_selection( 102, 0 ) );
+			self::assertTrue( $capture->validate_add_to_cart( true, 102, 1 ), 'A product without delivery settings stays with WooCommerce.' );
+
+			$selection = new ProductDeliverySelectionValidator( $flags, $requirements, $this->source, new ProductDeliveryOptionsBuilder( $this->createMock( DeliveryOfferRepositoryInterface::class ) ), $this->runtime );
+			$checkout = new CheckoutDeliverySelectionValidator( $flags, $requirements, $capture, new CartDeliverySelectionRevalidator( $flags, $requirements, $selection, $this->runtime ), null, $this->runtime );
+			$this->install_cart( [ 'old' => $this->line() + [ 'data' => $GLOBALS['cetech_de_test_wc_products'][101] ], 'native' => $this->line( 102 ) ] );
+			$result = $checkout->validate_cart();
+			self::assertFalse( $result->valid ); self::assertCount( 1, $result->messages );
+			self::assertStringEndsWith( 'can’t be delivered or collected at the moment. Please remove it from your cart to place this order.', $result->messages[0] );
+
+			// The settings broke after the shopper had already chosen an option: nothing is left to choose.
+			$chosen = $this->line() + [ 'data' => new \WC_Product( [ 'id' => 101, 'type' => 'simple', 'name' => 'Kettle' ] ), CartDeliverySelectionCapture::CART_SELECTION_KEY => [ 'display_key' => 'gone' ], CartDeliverySelectionCapture::CART_NEEDS_RESELECTION_KEY => true ];
+			$text = '“Kettle” can’t be delivered or collected at the moment. Please remove it from your cart to place this order.';
+			$this->install_cart( [ 'old' => $chosen ] );
+			self::assertSame( [ $text ], $checkout->validate_cart()->messages );
+			self::assertSame( $text, $capture->display_cart_item_data( [], $chosen )[0]['value'] );
+			self::assertNull( $capture->undeliverable_message( $this->line( 102 ) ) );
+
+			$GLOBALS['cetech_de_test_wc_products'][101] = new \WC_Product( [ 'id' => 101, 'type' => 'simple', 'virtual' => true ] );
+			self::assertTrue( $capture->validate_add_to_cart( true, 101, 1 ), 'A product that is not shipped needs no delivery option.' );
+		} finally { foreach ( $switches as $flag ) { $flags->set( $flag, false ); } $GLOBALS['cetech_de_test_notices'] = []; }
 	}
 	public function test_pause_between_validation_and_item_data_refuses_even_when_capture_flag_is_off(): void {
 		self::assertTrue( $this->hooks->validate_add_to_cart( true, 101, 1 ) ); $this->control->pause();
-		try { $this->hooks->guard_item_data( [], 101, 0 ); self::fail(); } catch ( \Exception $error ) { self::assertStringStartsWith( 'Delivery and pickup checkouts are temporarily paused.', $error->getMessage() ); }
+		try { $this->hooks->guard_item_data( [], 101, 0 ); self::fail(); } catch ( \Exception $error ) { self::assertStringStartsWith( 'Delivery checkout is temporarily paused; please try again shortly.', $error->getMessage() ); }
 		self::assertSame( [ 'native' => true ], $this->hooks->guard_item_data( [ 'native' => true ], 102, 0 ) );
 	}
 	public function test_order_pay_legacy_pending_refusal_stops_execution_without_mutating_order(): void {

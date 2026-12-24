@@ -76,6 +76,11 @@
 	box-sizing: border-box;
 }
 
+/* The forms the cart fields belong to hold only hidden fields; without this they show as empty boxes. */
+.cetech-de-cart-external-forms {
+	display: none;
+}
+
 .cetech-de-cart-context__section {
 	margin: 0 0 0.85rem;
 }
@@ -202,6 +207,14 @@
 	margin: 0.15rem 0;
 }
 
+.cetech-de-delivery-plan__change {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	min-width: 2.75rem;
+	font-weight: 600;
+}
+
 .cetech-de-delivery-plan__product {
 	display: block;
 	font-weight: 600;
@@ -257,7 +270,36 @@
 	}
 }
 
+/* The cart table squeezes its product column; long words may break only when nothing else fits. */
+td.product-name .cetech-de-cart-context,
+td.product-name .cetech-de-cart-reselection {
+	min-width: 12rem;
+	overflow-wrap: break-word;
+}
+
+/* A tablet with a sidebar can be too narrow for that; the table then scrolls instead of covering the sidebar. */
+@media (min-width: 768px) and (max-width: 1024px) {
+	.woocommerce-cart-form:has(.cetech-de-cart-context) {
+		overflow-x: auto;
+	}
+}
+
+/* On phones WooCommerce stacks the cart table and right-aligns every cell; text and fields read from the left. */
 @media (max-width: 768px) {
+	td.product-name .cetech-de-cart-context,
+	td.product-name .cetech-de-cart-reselection {
+		clear: both;
+		text-align: start;
+	}
+
+	.cetech-de-matching-location select,
+	.cetech-de-matching-location input[type="text"],
+	.cetech-de-matching-location input[type="search"],
+	.cetech-de-cart-context input[type="text"],
+	.cetech-de-cart-context input[type="number"],
+	.cetech-de-cart-context select {
+		font-size: max(16px, 1em);
+	}
 	.cetech-de-matching-location select,
 	.cetech-de-matching-location input[type="text"],
 	.cetech-de-cart-context__field input[type="text"],
@@ -296,8 +338,9 @@
 	padding-block: 0.25rem;
 }
 
-/* C12: locality suggestions inside the cart editor (same look as the product page). */
-.cetech-de-cart-context .cetech-de-locality-results {
+/* C12: locality suggestions inside the classic and block cart editors (same look as the product page). */
+.cetech-de-cart-context .cetech-de-locality-results,
+.cetech-de-blocks-editor .cetech-de-locality-results {
 	list-style: none;
 	margin: 0.15rem 0 0;
 	padding: 0;
@@ -308,14 +351,17 @@
 	border-radius: 0.25rem;
 	box-sizing: border-box;
 }
-.cetech-de-cart-context .cetech-de-locality-results [role="option"] {
+.cetech-de-cart-context .cetech-de-locality-results [role="option"],
+.cetech-de-blocks-editor .cetech-de-locality-results [role="option"] {
 	padding: 0.6rem 0.75rem;
 	min-height: 2.75rem;
 	box-sizing: border-box;
 	cursor: pointer;
 }
 .cetech-de-cart-context .cetech-de-locality-results [role="option"]:focus,
-.cetech-de-cart-context .cetech-de-locality-results [role="option"]:hover {
+.cetech-de-blocks-editor .cetech-de-locality-results [role="option"]:focus,
+.cetech-de-cart-context .cetech-de-locality-results [role="option"]:hover,
+.cetech-de-blocks-editor .cetech-de-locality-results [role="option"]:hover {
 	outline: 2px solid #2271b1;
 	outline-offset: -2px;
 }

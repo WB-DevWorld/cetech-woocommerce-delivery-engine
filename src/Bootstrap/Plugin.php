@@ -49,6 +49,7 @@ use CetechDeliveryEngine\Application\Cart\CartDeliveryReselectionService;
 use CetechDeliveryEngine\Application\Cart\CartCustomerContextMutationService;
 use CetechDeliveryEngine\Application\Cart\CartCustomerContextEditorService;
 use CetechDeliveryEngine\Application\Checkout\CheckoutDeliverySelectionValidator;
+use CetechDeliveryEngine\Application\Checkout\DeliveryPriceConfirmation;
 use CetechDeliveryEngine\Application\Checkout\CheckoutAddressCanonicalizer;
 use CetechDeliveryEngine\Application\Checkout\CheckoutAddressPolicy;
 use CetechDeliveryEngine\Application\CustomerContext\ApplyCustomerContextToEligibleLinesService;
@@ -61,6 +62,7 @@ use CetechDeliveryEngine\Application\CustomerContext\ProductPageDeliveryPriceQuo
 use CetechDeliveryEngine\Application\CustomerContext\ProductPageQuoteContext;
 use CetechDeliveryEngine\Application\CustomerContext\ShopperDeliveryLocationPrecision;
 use CetechDeliveryEngine\Application\ProductRule\ProductDeliveryRuleResolver;
+use CetechDeliveryEngine\Application\PromiseRules\FrozenShipmentEstimate;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOptionsBuilder;
 use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionValidator;
 use CetechDeliveryEngine\Application\Calculator\AdminRateCardTester;
@@ -154,6 +156,7 @@ use CetechDeliveryEngine\Application\Runtime\WooCommerceProductTypeInspector;
 use CetechDeliveryEngine\Domain\Configuration\LegacyProductRuleMigrationMapper;
 use CetechDeliveryEngine\Domain\Configuration\ScopedConfigurationRepositoryInterface;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbScopedConfigurationRepository;
+use CetechDeliveryEngine\Bootstrap\Module\PickupScheduleModule;
 use CetechDeliveryEngine\Core\AdminNoticeManager;
 use CetechDeliveryEngine\Core\Capabilities\Capabilities;
 use CetechDeliveryEngine\Core\Capabilities\RoleAccessService;
@@ -236,6 +239,7 @@ use CetechDeliveryEngine\Presentation\Admin\LocationPacksPage;
 use CetechDeliveryEngine\Presentation\Admin\EffectiveConfigurationPreviewPage;
 use CetechDeliveryEngine\Presentation\Admin\PreviewVariationsEndpoint;
 use CetechDeliveryEngine\Presentation\Admin\LogisticsProfilesPage;
+use CetechDeliveryEngine\Presentation\Admin\Pickup\PickupScheduleSection;
 use CetechDeliveryEngine\Presentation\Admin\PickupLocationsPage;
 use CetechDeliveryEngine\Presentation\Admin\OrderDeliverySnapshotAdminDisplay;
 use CetechDeliveryEngine\Presentation\Admin\OrderShippingItemPresentationGuard;
@@ -248,6 +252,7 @@ use CetechDeliveryEngine\Presentation\Admin\SuppliersOriginsPage;
 use CetechDeliveryEngine\Presentation\Admin\DeliverySettingsPage;
 use CetechDeliveryEngine\Presentation\Admin\SystemStatusPage;
 use CetechDeliveryEngine\Presentation\Email\CustomerOrderDeliveryEmailSummaryRenderer;
+use CetechDeliveryEngine\Presentation\Email\Status\ShipmentStatusEmails;
 use CetechDeliveryEngine\Presentation\Frontend\CartFulfilmentPackagePresentation;
 use CetechDeliveryEngine\Presentation\Frontend\CustomerOrderDeliverySummaryRenderer;
 use CetechDeliveryEngine\Presentation\Frontend\CustomerShipmentRenderer;
@@ -255,8 +260,10 @@ use CetechDeliveryEngine\Presentation\Frontend\CartDeliveryReselectionRenderer;
 use CetechDeliveryEngine\Presentation\Frontend\CartCustomerContextEditorRenderer;
 use CetechDeliveryEngine\Presentation\Frontend\CheckoutDeliveryPlanRenderer;
 use CetechDeliveryEngine\Presentation\Frontend\ProductDeliverySelectorRenderer;
+use CetechDeliveryEngine\Presentation\Frontend\ShopperPageCacheGuard;
 use CetechDeliveryEngine\Presentation\Frontend\VariableDeliverySelectorAssets;
 use CetechDeliveryEngine\Application\Selector\VariationDeliveryOptionsEndpoint;
+use CetechDeliveryEngine\Application\Shipment\CashOnDeliveryGateways;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentEvaluator;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentQuery;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentStore;
@@ -275,6 +282,7 @@ use CetechDeliveryEngine\Application\Shipment\ShipmentEtaService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentOperationsIssueQuery;
 use CetechDeliveryEngine\Application\Shipment\ShipmentOperationsIssueStore;
 use CetechDeliveryEngine\Application\Shipment\ShipmentService;
+use CetechDeliveryEngine\Application\Shipment\ShipmentStatusEmailContent;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentTrackingService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentWorkspaceQuery;
@@ -302,6 +310,9 @@ final class Plugin {
 	private bool $booted = false;
 
 	private ServiceContainer $container;
+
+	/** @var list<Module\PluginModule>|null */
+	private ?array $modules = null;
 
 	private function __construct() {
 		$this->container = new ServiceContainer();
@@ -446,6 +457,7 @@ final class Plugin {
 		$this->container->get( QuoteRateReferenceRuntime::class )->register();
 		$this->container->get( OrderDeliverySnapshotPersister::class )->set_quote_ownership_guard( [ $this->container->get( QuotePlacementRuntime::class ), 'owns_order' ] );
 
+		( new ShopperPageCacheGuard() )->register();
 		$this->container->get( ProductDeliverySelectorRenderer::class )->register();
 		$this->container->get( VariableDeliverySelectorAssets::class )->register();
 		$this->container->get( VariationDeliveryOptionsEndpoint::class )->register();
@@ -459,6 +471,7 @@ final class Plugin {
 		$this->container->get( MatchingLocationOptionsEndpoint::class )->register();
 		$this->container->get( StorefrontGeographyEndpoint::class )->register();
 		$this->container->get( CheckoutDeliverySelectionValidator::class )->register();
+		$this->container->get( DeliveryPriceConfirmation::class )->register();
 		$this->container->get( CheckoutAddressPolicy::class )->register();
 		$this->container->get( CheckoutDeliveryPlanRenderer::class )->register();
 		$this->container->get( ShippingPackageBuilder::class )->register();
@@ -474,10 +487,14 @@ final class Plugin {
 		$this->container->get( CustomerShipmentRenderer::class )->register();
 		$this->container->get( PromiseShipmentSummaryRenderer::class )->register();
 		$this->container->get( CustomerOrderDeliveryEmailSummaryRenderer::class )->register();
+		$this->container->get( ShipmentStatusEmails::class )->register();
 
 		if ( is_admin() ) {
 			$this->container->get( OrderDeliverySnapshotAdminDisplay::class )->register();
 		}
+
+		// M3–M8 lane modules add their hooks after the core runtime; each stays behind its own switch.
+		Module\PluginModules::boot_all( $this->container, $this->modules() );
 
 		$this->maybe_show_activation_notice();
 	}
@@ -1145,6 +1162,14 @@ final class Plugin {
 		);
 
 		$this->container->singleton(
+			DeliveryPriceConfirmation::class,
+			static fn ( ServiceContainer $container ): DeliveryPriceConfirmation => new DeliveryPriceConfirmation(
+				$container->get( ShippingRateCalculationGate::class ),
+				[ $container->get( QuotePlacementActivation::class ), 'requested' ]
+			)
+		);
+
+		$this->container->singleton(
 			CheckoutDeliveryPlanRenderer::class,
 			static fn ( ServiceContainer $container ): CheckoutDeliveryPlanRenderer => new CheckoutDeliveryPlanRenderer(
 				$container->get( FeatureFlags::class ),
@@ -1255,13 +1280,19 @@ final class Plugin {
 
 		$this->container->singleton(
 			HistoricalShipmentPlanner::class,
-			static fn (): HistoricalShipmentPlanner => new HistoricalShipmentPlanner()
+			// M3: a group's frozen promise (order meta) becomes the shipment's original estimate.
+			// PromiseRulesModule binds FrozenShipmentEstimate; with the switch off its reader is the
+			// Null one, so the planner keeps its M2 estimate text.
+			static fn ( ServiceContainer $container ): HistoricalShipmentPlanner => new HistoricalShipmentPlanner(
+				$container->has( FrozenShipmentEstimate::class ) ? $container->get( FrozenShipmentEstimate::class ) : null
+			)
 		);
 
 		$this->container->singleton(
 			HistoricalOrderShipmentContextFactory::class,
 			static fn ( ServiceContainer $container ): HistoricalOrderShipmentContextFactory => new HistoricalOrderShipmentContextFactory(
-				$container->get( OrderDeliverySnapshotReader::class )
+				$container->get( OrderDeliverySnapshotReader::class ),
+				$container->get( FeatureFlags::class )
 			)
 		);
 
@@ -1276,13 +1307,19 @@ final class Plugin {
 		);
 
 		$this->container->singleton(
+			CashOnDeliveryGateways::class,
+			static fn (): CashOnDeliveryGateways => new CashOnDeliveryGateways()
+		);
+
+		$this->container->singleton(
 			CodAwaitingShipmentEvaluator::class,
 			static fn ( ServiceContainer $container ): CodAwaitingShipmentEvaluator => new CodAwaitingShipmentEvaluator(
 				$container->get( FeatureFlags::class ),
 				$container->get( HistoricalOrderShipmentContextFactory::class ),
 				$container->get( HistoricalShipmentPlanner::class ),
 				$container->get( ShipmentRepositoryInterface::class ),
-				$container->get( CodAwaitingShipmentStore::class )
+				$container->get( CodAwaitingShipmentStore::class ),
+				$container->get( CashOnDeliveryGateways::class )
 			)
 		);
 
@@ -1467,6 +1504,19 @@ final class Plugin {
 		);
 
 		$this->container->singleton(
+			ShipmentStatusEmails::class,
+			static fn ( ServiceContainer $container ): ShipmentStatusEmails => new ShipmentStatusEmails(
+				$container->get( FeatureFlags::class ),
+				$container->get( Requirements::class ),
+				new ShipmentStatusEmailContent(
+					$container->get( ShipmentRepositoryInterface::class ),
+					$container->get( CustomerOrderDeliverySummaryBuilder::class ),
+					$container->get( CashOnDeliveryGateways::class )
+				)
+			)
+		);
+
+		$this->container->singleton(
 			ProductDeliverySelectorRenderer::class,
 			static fn ( ServiceContainer $container ): ProductDeliverySelectorRenderer => new ProductDeliverySelectorRenderer(
 				$container->get( FeatureFlags::class ),
@@ -1559,7 +1609,8 @@ final class Plugin {
 				$container->get( PickupLocationValidator::class ),
 				$container->get( AdminActionHandler::class ),
 				$container->get( ConfigurationAuditLogger::class ),
-				$container->get( AdminRecordDependencyChecker::class )
+				$container->get( AdminRecordDependencyChecker::class ),
+				$container->has( PickupScheduleSection::class ) ? $container->get( PickupScheduleSection::class ) : null
 			)
 		);
 
@@ -1780,7 +1831,8 @@ final class Plugin {
 				$container->get( RoleAccessService::class ),
 				$container->get( IntegrationStatusCatalog::class ),
 				$container->get( EmergencyControlSettings::class ),
-				$container->get( QuotePlacementSettings::class )
+				$container->get( QuotePlacementSettings::class ),
+				$container->get( CashOnDeliveryGateways::class )
 			)
 		);
 
@@ -1939,7 +1991,10 @@ final class Plugin {
 				$container->get( SupplierRepositoryInterface::class ),
 				$container->get( OriginRepositoryInterface::class ),
 				$container->get( ScopedConfigurationRepositoryInterface::class ),
-				$container->get( SiteWideDefaultsSettings::class )
+				$container->get( SiteWideDefaultsSettings::class ),
+				$container->get( ProductDeliveryRuleRepositoryInterface::class ),
+				$container->get( CoverageGroupRepositoryInterface::class ),
+				PickupScheduleModule::store_when_ready( $container )
 			)
 		);
 
@@ -1994,18 +2049,34 @@ final class Plugin {
 				$container->get( SupplierRepositoryInterface::class ),
 				$container->get( OriginRepositoryInterface::class ),
 				$container->get( SiteWideDefaultsSettings::class ),
-				$container->get( ScopedConfigurationRepositoryInterface::class )
+				$container->get( ScopedConfigurationRepositoryInterface::class ),
+				PickupScheduleModule::store_when_ready( $container )
 			)
 		);
 
 		$this->container->singleton(
 			CatalogCsvExportService::class,
-			static fn ( ServiceContainer $container ): CatalogCsvExportService => new CatalogCsvExportService(
-				$container->get( CatalogTargetQueryInterface::class ),
-				$container->get( ScopedConfigurationRepositoryInterface::class ),
-				$container->get( EffectiveConfigurationResolver::class ),
-				$container->get( EntityCodeResolver::class )
-			)
+			static function ( ServiceContainer $container ): CatalogCsvExportService {
+				// Like the Needs Attention scan, the export walks the whole catalog: it gets its own
+				// resolver over a batch-scoped repository view so each page is one presence query per
+				// scope type and its memos can be dropped per page without touching checkout.
+				$export_scopes   = new CatalogScanScopedConfigurationRepository(
+					$container->get( ScopedConfigurationRepositoryInterface::class )
+				);
+				$export_resolver = new EffectiveConfigurationResolver(
+					$export_scopes,
+					$container->get( EffectiveConfigurationValidator::class ),
+					$container->get( FulfilmentConstraintServiceInterface::class ),
+					$container->get( SiteWideDefaultsPolicyInterface::class )
+				);
+
+				return new CatalogCsvExportService(
+					$container->get( CatalogTargetQueryInterface::class ),
+					$export_scopes,
+					$export_resolver,
+					$container->get( EntityCodeResolver::class )
+				);
+			}
 		);
 
 		$this->container->singleton(
@@ -2079,6 +2150,20 @@ final class Plugin {
 				$container->get( PromiseConfigurationPage::class )
 			)
 		);
+
+		// M3–M8 lane modules bind their own services last (docs/m3-m8/LANE-PLAN.md §3).
+		Module\PluginModules::register_all( $this->container, $this->modules() );
+	}
+
+	/**
+	 * @return list<Module\PluginModule>
+	 */
+	private function modules(): array {
+		if ( null === $this->modules ) {
+			$this->modules = Module\PluginModules::all();
+		}
+
+		return $this->modules;
 	}
 
 	private function register_repository_bindings(): void {

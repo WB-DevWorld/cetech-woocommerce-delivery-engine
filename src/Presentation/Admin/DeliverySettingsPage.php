@@ -11,6 +11,8 @@ use CetechDeliveryEngine\Application\Configuration\OperationalStateService;
 use CetechDeliveryEngine\Application\Configuration\SetupWizardProgress;
 use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultsSettings;
 use CetechDeliveryEngine\Application\Runtime\ProductDeliveryRuntimeConfigurationRouter;
+use CetechDeliveryEngine\Application\Shipment\CashOnDeliveryGateways;
+use CetechDeliveryEngine\Application\Shipment\ContactNumber;
 use CetechDeliveryEngine\Application\Shipping\ShippingRateCalculationGate;
 use CetechDeliveryEngine\Application\Shipping\WooCommerceShippingReadiness;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
@@ -49,8 +51,11 @@ final class DeliverySettingsPage {
 		'enable_customer_order_delivery_summary',
 		'enable_customer_email_delivery_summary',
 		'enable_order_delivery_snapshot_persistence',
+		'enable_pickup_schedule',
 		'enable_shipment_records',
 		'enable_tracking_links',
+		'enable_pickup_collection',
+		'enable_shipment_status_emails',
 	];
 
 	public function __construct(
@@ -67,7 +72,9 @@ final class DeliverySettingsPage {
 		private ?RoleAccessService $role_access = null,
 		private ?IntegrationStatusCatalog $integration_status = null,
 		private ?EmergencyControlSettings $emergency_control = null,
-		private ?QuotePlacementSettings $quote_placement = null
+		private ?QuotePlacementSettings $quote_placement = null,
+		private ?CashOnDeliveryGateways $cash_on_delivery = null,
+		private ContactNumber $contact_number = new ContactNumber()
 	) {
 	}
 
@@ -169,6 +176,7 @@ final class DeliverySettingsPage {
 			AdminFormHelper::nonce_field( self::ACTION_ACTIVATE );
 			echo '<input type="hidden" name="cetech_de_action" value="' . esc_attr( self::ACTION_ACTIVATE ) . '" />';
 			echo '<p><button type="submit" class="button button-primary">' . esc_html__( 'Activate Delivery Engine', 'cetech-woocommerce-delivery-engine' ) . '</button></p>';
+			echo '<p class="description">' . esc_html__( 'This also turns on delivery details on order pages and in emails, pickup hours, shipment records, store pickup records and shipment status emails to customers. You can turn each of them off below.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 			echo '</form>';
 		}
 		AdminPageLayout::close_section();
@@ -211,7 +219,7 @@ final class DeliverySettingsPage {
 
 		AdminPageLayout::open_section(
 			__( 'Shipments', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Optional staff shipment records and customer tracking links. These stay off after an upgrade until you turn them on.', 'cetech-woocommerce-delivery-engine' )
+			__( 'Optional staff shipment records and customer tracking links. These stay off after an upgrade until you turn them on or activate the Delivery Engine.', 'cetech-woocommerce-delivery-engine' )
 		);
 		AdminPageLayout::open_form_panel(
 			__( 'Shipment records and tracking', 'cetech-woocommerce-delivery-engine' )
@@ -219,6 +227,8 @@ final class DeliverySettingsPage {
 		foreach ( $this->shipment_release_settings() as $setting ) {
 			$this->render_setting_checkbox( $setting, $flags );
 		}
+		$this->render_cash_on_delivery_methods();
+		$this->render_contact_number();
 		echo '<tr><th scope="row"></th><td>';
 		echo '<p class="description">' . esc_html__(
 			'Customer Track shipment still requires shipment records to be on, a tracking link setting that is on, and a safe http or https tracking URL. Turning on tracking links alone does not create shipment records or change checkout.',
@@ -320,6 +330,20 @@ final class DeliverySettingsPage {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$delete_on_uninstall = isset( $_POST['delete_data_on_uninstall'] );
 		update_option( Uninstaller::DELETE_DATA_OPTION, $delete_on_uninstall ? 1 : 0, false );
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( null !== $this->cash_on_delivery && isset( $_POST['cash_on_delivery_present'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing
+			$methods = $_POST['cash_on_delivery_methods'] ?? [];
+			$this->cash_on_delivery->save_chosen( is_array( $methods ) ? wp_unslash( $methods ) : [] );
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( isset( $_POST['contact_number'] ) && is_string( $_POST['contact_number'] ) && ! $this->contact_number->save( wp_unslash( $_POST['contact_number'] ) ) ) {
+			$this->action_handler->notices()->flash_error(
+				__( 'The contact phone number was not saved. Use digits, spaces and an optional + at the start.', 'cetech-woocommerce-delivery-engine' )
+			);
+		}
 
 		if ( null !== $this->role_access && $this->role_access->can_edit() && isset( $_POST['access'] ) && is_array( $_POST['access'] ) ) {
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing
@@ -699,6 +723,11 @@ final class DeliverySettingsPage {
 				'label'       => __( 'Save delivery details on orders', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Stores a read-only delivery snapshot on each order for staff reference.', 'cetech-woocommerce-delivery-engine' ),
 			],
+			[
+				'flag'        => 'enable_pickup_schedule',
+				'label'       => __( 'Pickup hours, closures and capacity', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Shows customers their planned collection day, and stops them choosing a Pickup Location that is closed or fully booked. Locations with nothing set work as before. Needs delivery details saved on orders.', 'cetech-woocommerce-delivery-engine' ),
+			],
 		];
 	}
 
@@ -717,7 +746,66 @@ final class DeliverySettingsPage {
 				'label'       => __( 'Enable customer tracking links', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Allows customers to use Track shipment when a shipment has a valid tracking URL. This does not contact carriers or update tracking automatically.', 'cetech-woocommerce-delivery-engine' ),
 			],
+			[
+				'flag'        => 'enable_pickup_collection',
+				'label'       => __( 'Record store pickups', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Lets staff mark store pickups as ready for collection and collected. Needs shipment records.', 'cetech-woocommerce-delivery-engine' ),
+			],
+			[
+				'flag'        => 'enable_shipment_status_emails',
+				'label'       => __( 'Email customers about shipment status', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Sends an email when staff record that an order is dispatched, out for delivery, delivered, not delivered, delayed or ready for collection. Needs shipment records. Change the wording in WooCommerce → Settings → Emails.', 'cetech-woocommerce-delivery-engine' ),
+			],
 		];
+	}
+
+	private function render_contact_number(): void {
+		echo '<tr><th scope="row"><label for="cetech-de-contact-number">' . esc_html__( 'Contact phone number', 'cetech-woocommerce-delivery-engine' ) . '</label></th><td>';
+		printf(
+			'<input type="tel" class="regular-text" id="cetech-de-contact-number" name="contact_number" value="%1$s" maxlength="%2$d" aria-describedby="cetech-de-contact-number-help" />',
+			esc_attr( $this->contact_number->get() ),
+			ContactNumber::MAX_LENGTH
+		);
+		echo '<p class="description" id="cetech-de-contact-number-help">' . esc_html__(
+			'Customers are asked to call or message this number in the Delivered, Delivery attempt failed and Ready for collection emails. Leave it empty and they are only asked to reply by email.',
+			'cetech-woocommerce-delivery-engine'
+		) . '</p></td></tr>';
+	}
+
+	private function render_cash_on_delivery_methods(): void {
+		$methods = $this->cash_on_delivery?->installed() ?? [];
+
+		if ( [] === $methods ) {
+			return;
+		}
+
+		echo '<tr><th scope="row">' . esc_html__( 'Cash on Delivery methods', 'cetech-woocommerce-delivery-engine' ) . '</th><td>';
+		echo '<input type="hidden" name="cash_on_delivery_present" value="1" />';
+		echo '<fieldset><legend class="screen-reader-text">' . esc_html__( 'Cash on Delivery methods', 'cetech-woocommerce-delivery-engine' ) . '</legend>';
+
+		foreach ( $methods as $method ) {
+			$label = $method['label'];
+
+			if ( $method['automatic'] ) {
+				/* translators: %s: payment method name */
+				$label = sprintf( __( '%s (always included)', 'cetech-woocommerce-delivery-engine' ), $label );
+			}
+
+			printf(
+				'<label><input type="checkbox" name="cash_on_delivery_methods[]" value="%1$s" %2$s %3$s /> %4$s</label><br />',
+				esc_attr( $method['id'] ),
+				checked( $method['recognised'], true, false ),
+				disabled( $method['automatic'], true, false ),
+				esc_html( $label )
+			);
+		}
+
+		echo '</fieldset>';
+		echo '<p class="description">' . esc_html__(
+			'Tick every payment method where the customer pays when the order arrives. These orders wait in Needs Attention for staff to create the shipment. Leave methods that take payment online unticked.',
+			'cetech-woocommerce-delivery-engine'
+		) . '</p>';
+		echo '</td></tr>';
 	}
 
 	private function runtime_settings(): array {

@@ -12,6 +12,9 @@
         <testsuite name="Stage2-Stage5A">
             <directory>tests/Unit</directory>
         </testsuite>
+        <testsuite name="Delivery-HQ">
+            <directory>hq/tests</directory>
+        </testsuite>
     </testsuites>
     <groups>
         <exclude>
@@ -30,6 +33,7 @@
             <group>rule-lifecycle-real-db</group>
             <group>data-lifecycle-real-db</group>
             <group>emergency-control-real-db</group>
+            <group>emergency-pause-real-db</group>
             <group>quote-storage-real-db</group>
             <group>quote-lifecycle-real-db</group>
             <group>quote-provider-real-db</group>
@@ -37,6 +41,8 @@
             <group>service-promise-persistence-real-db</group>
             <group>promotion-commercial-real-db</group>
             <group>attention-snapshot-real-db</group>
+            <group>events-real-db</group>
+            <group>pickup-schedule-real-db</group>
         </exclude>
     </groups>
 </phpunit>

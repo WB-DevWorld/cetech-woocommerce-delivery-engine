@@ -218,7 +218,7 @@ final class WpdbCoverageGroupRepository implements CoverageGroupRepositoryInterf
 
 	public function replace_for_zone( int $zone_id, array $groups ): array {
 		global $wpdb;
-		$wpdb->query( 'START TRANSACTION' );
+		AbstractWpdbRepository::begin_shared_transaction();
 		try {
 			$existing = $this->list_by_zone( $zone_id );
 			$owned    = [];
@@ -262,14 +262,14 @@ final class WpdbCoverageGroupRepository implements CoverageGroupRepositoryInterf
 				}
 			}
 
-			$wpdb->query( 'COMMIT' );
+			AbstractWpdbRepository::commit_shared_transaction();
 
 			return $saved;
 		} catch ( \InvalidArgumentException $e ) {
-			$wpdb->query( 'ROLLBACK' );
+			AbstractWpdbRepository::rollback_shared_transaction();
 			throw $e;
 		} catch ( \Throwable $e ) {
-			$wpdb->query( 'ROLLBACK' );
+			AbstractWpdbRepository::rollback_shared_transaction();
 
 			return [];
 		}

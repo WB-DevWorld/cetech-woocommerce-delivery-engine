@@ -86,7 +86,7 @@ function isCheckoutPost(url, method, nativeUrl, origin) {
     const checkout = await requestObserved;
     const value = await checkout.json();
     stage = 'refusal';
-    await page.getByText('Delivery and pickup checkouts are temporarily paused.', {exact:false}).first().waitFor({state:'visible'});
+    await page.getByText('Delivery checkout is temporarily paused; please try again shortly.', {exact:false}).first().waitFor({state:'visible'});
     dom.shopper_pause_visible = true;
     const observed = await context.request.get('/?cetech_c07_fixture=inspect', {headers,timeout:20000}); const after = await observed.json();
     check('HTTP-C07-BLOCKS-AFTER-RENDER-PAUSE-UI-SUBMIT-REFUSED', checkout.status() === 409 && value.code === 'cetech_de_checkout_control' && value.message.includes('temporarily paused') && value.message.includes('Reference:') && after.success && after.data.gateway_count === gatewayBefore,
@@ -95,7 +95,7 @@ function isCheckoutPost(url, method, nativeUrl, origin) {
   } catch (error) {
     // These selectors expose presence only. Never retain HTML, field values,
     // error text, screenshots, cookies or nonce-bearing URLs in diagnostics.
-    try { dom.checkout_visible = await page.locator('.wc-block-checkout').isVisible(); dom.place_order_visible = await page.locator('.wc-block-components-checkout-place-order-button').isVisible(); dom.shopper_pause_visible = await page.getByText('Delivery and pickup checkouts are temporarily paused.', {exact:false}).first().isVisible(); } catch (_) {}
+    try { dom.checkout_visible = await page.locator('.wc-block-checkout').isVisible(); dom.place_order_visible = await page.locator('.wc-block-components-checkout-place-order-button').isVisible(); dom.shopper_pause_visible = await page.getByText('Delivery checkout is temporarily paused; please try again shortly.', {exact:false}).first().isVisible(); } catch (_) {}
     throw error;
   } finally { await context.close(); await browser.close(); }
 })().catch(error => {

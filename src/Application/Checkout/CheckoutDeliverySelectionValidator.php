@@ -13,6 +13,7 @@ use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidationResul
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidator;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
 use CetechDeliveryEngine\Application\CustomerContext\LocationOfferQuoteProbe;
+use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Core\Requirements;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
@@ -145,13 +146,18 @@ final class CheckoutDeliverySelectionValidator {
 
 		if ( $has_selection ) {
 			if ( $this->has_hash_mismatch( $cart_item ) ) {
-				return [ 'status' => CartDeliverySelectionRevalidationResult::STATUS_INVALID ];
+				return $this->failed_choice( CartDeliverySelectionRevalidationResult::STATUS_INVALID, $cart_item );
 			}
 
 			$revalidation = $this->cart_revalidator->revalidate_cart_item( $cart_item_key, $cart_item );
 
 			if ( CartDeliverySelectionRevalidationResult::STATUS_VALID !== $revalidation->status ) {
-				return [ 'status' => $revalidation->status ];
+				// A closed or fully booked pickup location says so instead of "options have changed".
+				if ( CartDeliverySelectionRevalidationResult::STATUS_UNAVAILABLE === $revalidation->status && PickupScheduleSurfaces::active() && null !== PickupScheduleSurfaces::unavailable_for_cart_item( $cart_item, [] ) ) {
+					return [ 'status' => $revalidation->status, 'message' => $revalidation->message ];
+				}
+
+				return $this->failed_choice( $revalidation->status, $cart_item );
 			}
 
 			$context_result = $this->validate_customer_context( $cart_item );
@@ -173,10 +179,23 @@ final class CheckoutDeliverySelectionValidator {
 		}
 
 		if ( 'blocked' === $assessment['requirement'] ) {
-			return [ 'status' => CartDeliverySelectionRevalidationResult::STATUS_UNAVAILABLE ];
+			return $this->failed_choice( CartDeliverySelectionRevalidationResult::STATUS_UNAVAILABLE, $cart_item );
 		}
 
 		return [ 'status' => CartDeliverySelectionRevalidationResult::STATUS_MISSING ];
+	}
+
+	/**
+	 * "Choose again" is the default text for a failed line; a product with no option left says so.
+	 *
+	 * @param array<string, mixed> $cart_item
+	 *
+	 * @return array{status: string, message?: string}
+	 */
+	private function failed_choice( string $status, array $cart_item ): array {
+		$message = $this->cart_capture->undeliverable_message( $cart_item );
+
+		return null === $message ? [ 'status' => $status ] : [ 'status' => $status, 'message' => $message ];
 	}
 
 	/**

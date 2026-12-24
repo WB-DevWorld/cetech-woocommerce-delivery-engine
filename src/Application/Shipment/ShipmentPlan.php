@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Shipment;
 
+use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentItem;
 
 /**
@@ -32,6 +33,10 @@ final class ShipmentPlan {
 		public readonly ?string $eta_original,
 		public readonly array $items
 	) {
+	}
+
+	public function is_pickup(): bool {
+		return FulfilmentChoice::StorePickup->value === $this->fulfilment_choice;
 	}
 
 	/**

@@ -36,7 +36,7 @@ final readonly class WpdbPromiseHandoffSources {
 	/** Acquire the complete census in one order before group reads can interleave locks. */
 	private function prime_census( QuoteContext $base, array $services, RuleTime $at, WpdbPromiseRepository $repository ): void {
 		$this->binding->assert_session( $this->session ); if ( ! $this->session->in_transaction() ) { throw new OperationStorageException(); }
-		$isolation = $this->session->get_row( 'SELECT @@SESSION.tx_isolation AS isolation_level, @@SESSION.innodb_lock_wait_timeout AS lock_wait_seconds' );
+		$isolation = OperationSessionIsolation::read( $this->session );
 		if ( ! is_array( $isolation ) || 'REPEATABLE-READ' !== strtoupper( (string) ( $isolation['isolation_level'] ?? '' ) ) || '2' !== (string) ( $isolation['lock_wait_seconds'] ?? '' ) ) { throw new OperationStorageException(); }
 		$all = [];
 		foreach ( $services as $component => $service ) { foreach ( self::keys( $base, $component, $service, $this->binding ) as $key ) { $all[PromiseStoredAssignment::key_digest( $key )] = $key; } } ksort( $all, SORT_STRING ); $decisions = [];

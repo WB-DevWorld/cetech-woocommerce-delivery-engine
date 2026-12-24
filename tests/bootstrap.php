@@ -272,6 +272,21 @@ if ( ! function_exists( 'wp_unslash' ) ) {
 	}
 }
 
+if ( ! function_exists( 'map_deep' ) ) {
+	function map_deep( mixed $value, callable $callback ): mixed {
+		return is_array( $value ) ? array_map( static fn ( mixed $item ): mixed => map_deep( $item, $callback ), $value ) : $callback( $value );
+	}
+}
+
+if ( ! function_exists( 'wp_timezone' ) ) {
+	function wp_timezone(): DateTimeZone {
+		$name    = (string) get_option( 'timezone_string', '' );
+		$minutes = (int) round( 60 * (float) get_option( 'gmt_offset', 0 ) );
+
+		return new DateTimeZone( '' !== $name ? $name : ( 0 === $minutes ? 'UTC' : sprintf( '%s%02d:%02d', $minutes < 0 ? '-' : '+', intdiv( abs( $minutes ), 60 ), abs( $minutes ) % 60 ) ) );
+	}
+}
+
 if ( ! function_exists( 'wp_verify_nonce' ) ) {
 	function wp_verify_nonce( string $nonce, string $action ): bool {
 		return $nonce === 'test-nonce-' . $action;
@@ -320,6 +335,12 @@ if ( ! function_exists( 'do_action' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_doing_cron' ) ) {
+	function wp_doing_cron(): bool {
+		return false;
+	}
+}
+
 if ( ! function_exists( 'wp_next_scheduled' ) ) {
 	function wp_next_scheduled( string $hook, array $args = [] ): int|false {
 		unset( $args );
@@ -355,16 +376,87 @@ if ( ! function_exists( 'wp_cache_delete' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wpautop' ) ) {
+	function wpautop( string $text ): string {
+		return '<p>' . implode( "</p>\n<p>", preg_split( '/\n\s*\n/', trim( $text ) ) ) . "</p>\n";
+	}
+}
+
 if ( ! class_exists( 'WC_Email' ) ) {
 	/**
 	 * Minimal WooCommerce email double: customer or non-customer routing.
 	 */
 	class WC_Email {
-		public function __construct( private bool $customer_email = true ) {
+		public $id;
+		public $title;
+		public $description;
+		public $object;
+		public $recipient;
+		public $placeholders = [];
+		public $form_fields = [];
+
+		public function __construct( public $customer_email = true ) {
+			$this->init_form_fields();
+		}
+
+		public function init_form_fields() {
+			$this->form_fields = array_fill_keys( [ 'enabled', 'subject', 'heading', 'additional_content', 'email_type' ], [] );
+		}
+
+		public function get_option( $key, $empty_value = null ) {
+			return $GLOBALS['cetech_de_test_options'][ 'woocommerce_' . $this->id . '_settings' ][ $key ] ?? $this->form_fields[ $key ]['default'] ?? $empty_value ?? '';
+		}
+
+		public function format_string( $string ) {
+			return strtr( $string, $this->placeholders );
 		}
 
 		public function is_customer_email(): bool {
 			return $this->customer_email;
+		}
+
+		public function setup_locale() {
+		}
+
+		public function restore_locale() {
+		}
+
+		public function is_enabled() {
+			return ! in_array( $this->id, $GLOBALS['cetech_de_test_disabled_emails'] ?? [], true );
+		}
+
+		public function get_recipient() {
+			return $this->recipient;
+		}
+
+		public function get_subject() {
+			return strtr( $this->get_default_subject(), $this->placeholders );
+		}
+
+		public function get_heading() {
+			return strtr( $this->get_default_heading(), $this->placeholders );
+		}
+
+		public function get_additional_content() {
+			return '';
+		}
+
+		public function get_content() {
+			return $this->get_content_html();
+		}
+
+		public function get_headers() {
+			return '';
+		}
+
+		public function get_attachments() {
+			return [];
+		}
+
+		public function send( $to, $subject, $message, $headers, $attachments ) {
+			$GLOBALS['cetech_de_test_sent_emails'][] = compact( 'to', 'subject', 'message' );
+
+			return true;
 		}
 	}
 }
@@ -537,6 +629,12 @@ if ( ! function_exists( 'wc_price' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wc_format_datetime' ) ) {
+	function wc_format_datetime( mixed $date, string $format = '' ): string {
+		return is_scalar( $date ) ? (string) $date : '';
+	}
+}
+
 if ( ! defined( 'MINUTE_IN_SECONDS' ) ) {
 	define( 'MINUTE_IN_SECONDS', 60 );
 }
@@ -699,6 +797,17 @@ if ( ! function_exists( 'update_user_meta' ) ) {
 if ( ! function_exists( 'checked' ) ) {
 	function checked( mixed $checked, mixed $current = true, bool $display = true ): string {
 		$result = (string) $checked === (string) $current ? ' checked="checked"' : '';
+		if ( $display ) {
+			echo $result;
+		}
+
+		return $result;
+	}
+}
+
+if ( ! function_exists( 'disabled' ) ) {
+	function disabled( mixed $disabled, mixed $current = true, bool $display = true ): string {
+		$result = (string) $disabled === (string) $current ? ' disabled="disabled"' : '';
 		if ( $display ) {
 			echo $result;
 		}

@@ -1593,3 +1593,22 @@
 		outline-color: Highlight;
 	}
 }
+
+/* Pickup Location form: one row per weekday and per closed period. */
+.cetech-de-pickup-day {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 8px;
+	margin: 0 0 8px;
+}
+
+.cetech-de-pickup-day legend {
+	float: left;
+	min-width: 7em;
+	font-weight: 600;
+}
+
+.cetech-de-pickup-day legend.screen-reader-text {
+	min-width: 0;
+}

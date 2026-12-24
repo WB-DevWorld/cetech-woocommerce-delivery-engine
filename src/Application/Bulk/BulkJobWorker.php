@@ -308,15 +308,12 @@ final class BulkJobWorker {
 		$warnings   = 0;
 		$examples   = is_array( $job->summary['examples'] ?? null ) ? $job->summary['examples'] : [];
 
-		foreach ( $items as $item ) {
+		foreach ( $items as $index => $item ) {
 			if ( $this->over_budget( $started ) ) {
-				$this->jobs->save_item(
-					$item->with(
-						[
-							'status' => BulkJobItemStatus::Pending,
-						]
-					)
-				);
+				// Give back the whole rest of the batch: rows for one product apply in file order.
+				foreach ( array_slice( $items, $index ) as $unprocessed ) {
+					$this->jobs->save_item( $unprocessed->with( [ 'status' => BulkJobItemStatus::Pending ] ) );
+				}
 				break;
 			}
 
@@ -345,6 +342,7 @@ final class BulkJobWorker {
 			if ( ! is_array( $result ) ) {
 				continue;
 			}
+			$result = self::name_csv_line( $item, $result );
 			$this->cross_boundary( 'after_result' );
 
 			$status = match ( $result['outcome'] ) {
@@ -452,42 +450,23 @@ final class BulkJobWorker {
 		$rolled = 0;
 		$skipped = 0;
 		$failed = 0;
-		foreach ( $items as $item ) {
+		foreach ( $items as $index => $item ) {
 			if ( $this->over_budget( $started ) ) {
-				$this->jobs->save_item( $item->with( [ 'status' => BulkJobItemStatus::Pending ] ) );
+				// Give back the whole rest of the batch: items must be undone in order.
+				foreach ( array_slice( $items, $index ) as $unprocessed ) {
+					$this->jobs->save_item( $unprocessed->with( [ 'status' => BulkJobItemStatus::Pending ] ) );
+				}
 				break;
 			}
-			$parent = $item->parent_target_id;
 			$this->cross_boundary( 'before_source' );
 			try {
 				$result = $this->jobs->call_while_item_claimed(
 					(int) $item->id,
 					$token,
-					function () use ( $item, $parent ): array {
+					function () use ( $item ): array {
 						$this->cross_boundary( 'inside_source' );
-						if ( 'rate_card' === $item->target_type ) {
-							if ( ! $this->rate_mutator instanceof RateCardBulkMutator ) {
-								return [
-									'outcome'       => 'rollback_failed',
-									'error_code'    => 'rate_processor_unavailable',
-									'error_summary' => 'Delivery Charge rollback is not available.',
-								];
-							}
 
-							return $this->rate_mutator->rollback(
-								$item->target_id,
-								$item->before_snapshot,
-								$item->after_fingerprint
-							);
-						}
-
-						return $this->mutator->rollback(
-							$item->target_type,
-							$item->target_id,
-							$parent,
-							$item->before_snapshot,
-							$item->after_fingerprint
-						);
+						return $this->rollback_claimed_item( $item );
 					}
 				);
 			} catch ( \Throwable ) {
@@ -500,6 +479,7 @@ final class BulkJobWorker {
 			if ( ! is_array( $result ) ) {
 				continue;
 			}
+			$result = self::name_csv_line( $item, $result );
 			$this->cross_boundary( 'after_result' );
 			$status = match ( $result['outcome'] ) {
 				'rolled_back'      => BulkJobItemStatus::RolledBack,
@@ -514,6 +494,7 @@ final class BulkJobWorker {
 							'status'        => $status,
 							'error_code'    => $result['error_code'],
 							'error_summary' => $result['error_summary'],
+							'result'        => $this->rollback_presentation( $item, $result ),
 							'completed_at' => gmdate( 'Y-m-d H:i:s' ),
 						]
 					),

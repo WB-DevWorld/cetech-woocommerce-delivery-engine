@@ -178,6 +178,18 @@ if ( ! class_exists( 'WC_Order', false ) ) {
 			return (string) ( $this->data['billing_last_name'] ?? '' );
 		}
 
+		public function get_billing_email(): string {
+			return (string) ( $this->data['billing_email'] ?? '' );
+		}
+
+		public function get_currency(): string {
+			return (string) ( $this->data['currency'] ?? '' );
+		}
+
+		public function get_total(): string {
+			return (string) ( $this->data['total'] ?? '0' );
+		}
+
 		public function get_billing_company(): string {
 			return (string) ( $this->data['billing_company'] ?? '' );
 		}

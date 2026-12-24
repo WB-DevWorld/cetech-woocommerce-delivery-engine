@@ -9,6 +9,7 @@ use CetechDeliveryEngine\Domain\Operation\OperationSession;
 use CetechDeliveryEngine\Infrastructure\WordPress\OperationConnection;
 use CetechDeliveryEngine\Infrastructure\WordPress\OperationConnectionMysqliTransport;
 use CetechDeliveryEngine\Tests\Support\DataLifecycle\DataLifecycleProofDatabase;
+use CetechDeliveryEngine\Tests\Support\RealDatabaseDialect;
 
 /** Independent physical owners with a finite reproducible native UTC clock. */
 final class QuoteLifecycleProofFactory implements OperationConnectionFactory {
@@ -24,9 +25,10 @@ final class QuoteLifecycleProofFactory implements OperationConnectionFactory {
 			(string) ( getenv( 'CETECH_DE_REAL_DB_PASSWORD' ) ?: '' ), (string) ( getenv( 'CETECH_DE_REAL_DB_NAME' ) ?: '' ), (int) ( getenv( 'CETECH_DE_REAL_DB_PORT' ) ?: 3306 )
 		);
 		if ( $this->clock < 1 ) { $native->close(); throw new \RuntimeException( 'Disposable quote clock refused.' ); }
-		foreach ( [ 'SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ', 'SET SESSION innodb_snapshot_isolation=0', "SET SESSION time_zone='+00:00'", 'SET timestamp=' . $this->clock ] as $sql ) {
+		foreach ( [ 'SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ', "SET SESSION time_zone='+00:00'", 'SET timestamp=' . $this->clock ] as $sql ) {
 			if ( ! $native->execute( $sql )->acknowledged ) { $native->close(); throw new \RuntimeException( 'Disposable quote runtime refused.' ); }
 		}
+		if ( ! RealDatabaseDialect::set_snapshot_isolation( $native, 0 ) ) { $native->close(); throw new \RuntimeException( 'Disposable quote runtime refused.' ); }
 		$transport = new QuoteLifecycleProofTransport( $native ); $this->transports[] = $transport;
 		if ( null !== $this->configure ) { ( $this->configure )( $transport, count( $this->transports ) ); }
 		$session = new OperationConnection( $this->site_id, $this->prefix, $transport, 'utf8mb4', 'utf8mb4_unicode_ci' ); $this->sessions[] = $session; return $session;

@@ -8,6 +8,7 @@ use CetechDeliveryEngine\Tests\Support\DeliveryQuote\{QuoteProviderProofDatabase
 use CetechDeliveryEngine\Application\DeliveryQuote\LegacyQuoteEngineCapture;
 use CetechDeliveryEngine\Domain\DeliveryQuote\QuoteContext;
 use CetechDeliveryEngine\Tests\Support\Operation\{OperationProofBarrier,OperationProofProcess};
+use CetechDeliveryEngine\Tests\Support\RealDatabaseDialect;
 use PHPUnit\Framework\Attributes\{DataProvider,Group};
 use PHPUnit\Framework\TestCase;
 
@@ -92,7 +93,7 @@ final class LegacyPriceProviderRealDatabaseTest extends TestCase {
 	private function worker(array $args):OperationProofProcess{$p=new OperationProofProcess([__DIR__.'/provider-process-worker.php',json_encode(['prefix'=>$this->prefix]+$args,JSON_THROW_ON_ERROR)]);$this->processes[]=$p;return $p;}
 	private function connection_signal(string $path,OperationProofProcess $process):int{OperationProofProcess::wait_for($path);$r=json_decode((string)file_get_contents($path),true,4,JSON_THROW_ON_ERROR);self::assertSame($process->pid(),$r['process_id']);self::assertGreaterThan(0,$r['connection_id']);return $r['connection_id'];}
 	private function wait_for_rate_wait(int $waiter,int $blocker):void {
-		self::assertNotSame($waiter,$blocker);$table=$this->prefix.'delivery_engine_rate_cards';$sql="SELECT COUNT(*) FROM information_schema.INNODB_LOCK_WAITS w JOIN information_schema.INNODB_LOCKS l ON l.lock_id=w.requested_lock_id JOIN information_schema.INNODB_TRX r ON r.trx_id=w.requesting_trx_id JOIN information_schema.INNODB_TRX b ON b.trx_id=w.blocking_trx_id WHERE l.lock_table=CONCAT('`',DATABASE(),'`.`{$table}`') AND r.trx_mysql_thread_id={$waiter} AND b.trx_mysql_thread_id={$blocker} AND r.trx_state='LOCK WAIT'";$end=microtime(true)+1.5;
+		self::assertNotSame($waiter,$blocker);$table=$this->prefix.'delivery_engine_rate_cards';$sql=RealDatabaseDialect::lock_wait_sql($this->database,$blocker,$waiter,$table);$end=microtime(true)+1.5;
 		do{if((int)DB::scalar($this->database,$sql)>0){self::assertTrue(true);return;}$remaining=$end-microtime(true);if($remaining<=0){break;}usleep((int)min(120000,ceil($remaining*1000000)));}while(microtime(true)<$end);self::fail('The exact source writer did not enter the held native rate-range lock.');
 	}
 	public static function rate_writes():array{return ['same-second existing row'=>['edit'],'higher-precedence insert into captured range'=>['insert']];}

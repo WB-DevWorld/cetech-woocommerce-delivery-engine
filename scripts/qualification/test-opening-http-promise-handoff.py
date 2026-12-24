@@ -41,6 +41,12 @@ class ProtocolTest(unittest.TestCase):
         for changed in mutations:
             with self.subTest(changed=changed): self.assertFalse(p04.case_valid(changed))
 
+    def test_a_case_that_would_cross_midnight_starts_on_the_new_day(self):
+        for now, waits in ((86400 * 9 - 180, [180]), (86400 * 9 - 10, [10]), (86400 * 9 - 181, []), (86400 * 9, [])):
+            with self.subTest(now=now), patch.object(p04.time, 'time', return_value=now), patch.object(p04.time, 'sleep') as sleep:
+                p04.wait_past_midnight()
+                self.assertEqual(waits, [call.args[0] for call in sleep.call_args_list])
+
     def test_boolean_failure_is_not_passing_evidence(self):
         changed = self.case(); changed['status'] = 'FAIL'; changed['evidence'][next(iter(changed['evidence']))] = False
         self.assertTrue(p04.case_valid(changed))

@@ -102,6 +102,38 @@ final class FeatureFlagLabels {
 				'label'       => 'Use Site-wide Defaults for product variations',
 				'description' => 'Variation inheritance and overrides follow Site-wide Defaults when that runtime is active.',
 			],
+			'enable_promised_dates' => [
+				'label'       => 'Show promised delivery dates',
+				'description' => 'Shows a delivery date range from the published delivery promise rules instead of a duration. Where no rule applies, customers keep seeing the duration.',
+			],
+			'enable_emergency_pause_control' => [
+				'label'       => 'Emergency pause control',
+				'description' => 'Lets administrators pause and resume delivery checkout, with a reason and an optional end time.',
+			],
+			'enable_delivery_embeds' => [
+				'label'       => 'Delivery shortcodes and blocks',
+				'description' => 'Makes the delivery selector and delivery information available as shortcodes and blocks.',
+			],
+			'enable_rest_api' => [
+				'label'       => 'Delivery Engine REST API',
+				'description' => 'Turns on the read-only Delivery Engine REST API for authorised users and systems.',
+			],
+			'enable_webhooks' => [
+				'label'       => 'Delivery events and webhooks',
+				'description' => 'Records delivery events and sends them, signed, to the webhook addresses that have been added. Nothing is sent until an address is added.',
+			],
+			'enable_pickup_schedule' => [
+				'label'       => 'Pickup hours, closures and capacity',
+				'description' => 'Uses the opening hours, closed days and daily capacity set on each Pickup Location: customers see their planned collection day, and cannot choose a location that is closed or fully booked. Locations with nothing set work as before. Needs “Save delivery details on the order”.',
+			],
+			'enable_pickup_collection' => [
+				'label'       => 'Record store pickups',
+				'description' => 'Lets staff mark store pickups as ready for collection and collected. Needs shipment records. Orders made while this is off get no pickup record automatically.',
+			],
+			'enable_shipment_status_emails' => [
+				'label'       => 'Shipment status emails',
+				'description' => 'Emails the customer when staff record that an order is dispatched, out for delivery, delivered, not delivered, delayed or ready for collection. Needs shipment records. Each email can be switched off or reworded in WooCommerce → Settings → Emails.',
+			],
 			'demo_data_on_activation' => [
 				'label'       => 'Demo data on activation',
 				'description' => 'Not used. This release does not seed demo Delivery Areas, Delivery Options, or Delivery Charges.',

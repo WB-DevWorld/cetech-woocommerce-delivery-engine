@@ -87,6 +87,10 @@ final class BulkJobEngine {
 		if ( ! $job->status->allows_apply() ) {
 			throw new \InvalidArgumentException( 'This job is not ready to apply.' );
 		}
+		if ( BulkOperationType::CatalogCsvImport === $job->operation_type && $this->jobs->count_items( $job_id ) < $job->total_count ) {
+			// Older versions kept one row per product and dropped the others without saying so.
+			throw new \InvalidArgumentException( 'This preview is from an older plugin version and left out some rows of the file. Upload the CSV again.' );
+		}
 		if ( ! $this->queue->is_available() ) {
 			return $this->jobs->save_job(
 				$job->with_status( BulkJobStatus::Failed )->with_error(
@@ -164,11 +168,10 @@ final class BulkJobEngine {
 		$child = $child->with_status( BulkJobStatus::RollbackQueued );
 		$child = $this->jobs->save_job( $child );
 
-		$after_id = 0;
-		do {
-			$changed = $this->jobs->list_items( $job_id, 100, $after_id, BulkJobItemStatus::Changed );
-			$copies  = [];
-			foreach ( $changed as $item ) {
+		// Last change first: an imported Delivery Charge must go before the area and option it uses.
+		for ( $page = (int) ceil( $this->jobs->count_items( $job_id, BulkJobItemStatus::Changed ) / 100 ); $page >= 1; --$page ) {
+			$copies = [];
+			foreach ( array_reverse( $this->jobs->list_items_page( $job_id, $page, 100, BulkJobItemStatus::Changed ) ) as $item ) {
 				$copies[] = BulkJobItem::pending(
 					(int) $child->id,
 					$item->target_type,
@@ -183,12 +186,9 @@ final class BulkJobEngine {
 						'result'                   => $item->result,
 					]
 				);
-				$after_id = (int) $item->id;
 			}
-			if ( [] !== $copies ) {
-				$this->jobs->insert_items( $copies );
-			}
-		} while ( count( $changed ) === 100 );
+			$this->jobs->insert_items( $copies, false );
+		}
 
 		$child = $child->with_progress(
 			$this->jobs->count_items( (int) $child->id ),

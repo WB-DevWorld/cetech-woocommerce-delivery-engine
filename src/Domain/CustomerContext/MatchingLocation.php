@@ -66,6 +66,46 @@ final class MatchingLocation {
 	}
 
 	/**
+	 * Whether both describe the same country, region, town and postcode.
+	 *
+	 * The location key is stored only when the customer picks a suggestion, so a town typed in full
+	 * has none. A missing key is not a different place; two different keys are, because they tell
+	 * apart towns that share a name.
+	 */
+	public function isSamePlaceAs( self $other ): bool {
+		return $this->isPresent()
+			&& $this->identity_without_key() === $other->identity_without_key()
+			&& ( '' === $this->canonical_location_key
+				|| '' === $other->canonical_location_key
+				|| $this->canonical_location_key === $other->canonical_location_key );
+	}
+
+	/**
+	 * @param list<self> $locations
+	 */
+	public static function countDistinctPlaces( array $locations ): int {
+		$keys = [];
+		foreach ( $locations as $location ) {
+			$place          = $location->identity_without_key();
+			$keys[ $place ] = $keys[ $place ] ?? [];
+			if ( '' !== $location->canonical_location_key ) {
+				$keys[ $place ][ $location->canonical_location_key ] = true;
+			}
+		}
+
+		return array_sum( array_map( static fn ( array $known ): int => max( 1, count( $known ) ), $keys ) );
+	}
+
+	private function identity_without_key(): string {
+		return LocationIdentity::matching(
+			$this->country_identity,
+			$this->state_identity,
+			$this->city_identity,
+			$this->postcode_identity
+		);
+	}
+
+	/**
 	 * Matching-level geography for DestinationZoneMatcher (no street).
 	 *
 	 * @return array<string, string>
@@ -97,10 +137,27 @@ final class MatchingLocation {
 		];
 	}
 
+	/**
+	 * The most specific place the customer chose, in words: the town, else the region's name, else
+	 * the country's name. A region-wide Delivery Area prices a destination that has no town, and
+	 * every customer surface (product page, cart, checkout, shipping label, order, emails) prints
+	 * this text, so it must never be a bare code such as "GH" while a name is available. The
+	 * country code is only the last resort, when WooCommerce cannot name the country.
+	 */
 	public function publicLocalityLabel(): string {
 		$city = trim( $this->city );
+		if ( '' !== $city ) {
+			return $city;
+		}
 
-		return '' !== $city ? $city : $this->country;
+		$region = LocationNormalizer::stateLabel( $this->country, $this->state );
+		if ( '' !== $region ) {
+			return $region;
+		}
+
+		$country = LocationNormalizer::countryLabel( $this->country );
+
+		return '' !== $country ? $country : $this->country;
 	}
 
 	/**

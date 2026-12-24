@@ -80,7 +80,7 @@ final class CatalogCsvMapper {
 
 	/**
 	 * @param array<string, string> $row
-	 * @return array{ok: bool, errors: list<string>, target_type: string, scope: string, slice: string, sku: string, product_id: int, variation_id: int, actions: list<array<string, mixed>>}
+	 * @return array{line: int, ok: bool, errors: list<string>, target_type: string, scope: string, slice: string, sku: string, product_id: int, variation_id: int, actions: list<array<string, mixed>>}
 	 */
 	public function map_row( array $row, int $line ): array {
 		$errors = [];
@@ -122,6 +122,7 @@ final class CatalogCsvMapper {
 		$this->map_collection( $actions, $errors, $line, $row );
 
 		return [
+			'line'         => $line,
 			'ok'           => [] === $errors,
 			'errors'       => $errors,
 			'target_type'  => $scope,

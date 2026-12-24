@@ -25,9 +25,11 @@ Q05_INTEGRATED_HEAD = "6cc1edd6153aeb21ec9b3bbec467f7ec7b7c0799"
 Q05_NATIVE_COUNT = 475
 # Reunification batch 2026-10-30: the three NATIVE-W2Q04-MIXED-* cases were renamed to
 # ...-SPLITS-INTO-HOMOGENEOUS-GROUPS-BOTH-MEMBER-ORDERS (D1 option A); count unchanged.
-Q05_NATIVE_IDS_HASH = "84c31d8902d33f9002415a44c08167e950d306296de5a5ab5c1420a9edf6fe97"
+# 2026-12-24 (PR #284): the C07 changed-price case was renamed in both lists, because an unpaid order
+# now keeps its saved delivery price at order-pay; counts unchanged.
+Q05_NATIVE_IDS_HASH = "03fdaacc09d2682b3196cc5f6b689fe1b89b6f1e985c216f33663989b6e1e914"
 Q05_HTTP_COUNT = 112
-Q05_HTTP_IDS_HASH = "bf18990bb8d20d4d01f1693b1c5d6a523d96abcb3278c7b9df04ca6476ce8b48"
+Q05_HTTP_IDS_HASH = "bb83f1c7888d0ff4e7fdeb3f4794eaa3e79cd457a44d9bbb4b686d23586f2e15"
 NATIVE_PREFIX = "NATIVE-W2Q06-"
 CPT_PREFIX = "NATIVE-W2Q06-HPOS-OFF-"
 IDENTITY_KEYS = ("source_head", "candidate_head", "source_tree", "installed_php_sources_hash")
@@ -261,7 +263,7 @@ def report_common(report, expected, kind):
         require(environment.get(key) == value, "Pinned native runtime differs")
     require(isinstance(environment.get("database_version"), str) and re.fullmatch(r"11\.4\.13-MariaDB(?:-[A-Za-z0-9_.]+)*", environment["database_version"]), "Pinned database runtime differs")
     if kind != "cpt":
-        require(environment.get("schema" if kind == "http" else "schema_before") == "12", "Installed schema differs")
+        require(environment.get("schema" if kind == "http" else "schema_before") == "14", "Installed schema differs")
     if kind != "http":
         require(report["limits"] == (CPT_LIMITS if kind == "cpt" else NATIVE_LIMITS), "Invalid native scope")
     return cases
@@ -280,7 +282,7 @@ def baseline(cases, prefix, count, digest):
             require(facts["cleanup_restored"] is True, "Retained fixture cleanup failed")
     for case in retained:
         if case["id"] == "NATIVE-FIXTURE-SCHEMA-RESTORED":
-            require(case["evidence"] == {"schema_after": "12"}, "Retained schema cleanup differs")
+            require(case["evidence"] == {"schema_after": "14"}, "Retained schema cleanup differs")
         if case["id"] == "HTTP-FIXTURE-MU-AND-CREDENTIAL-FILES-REMOVED":
             require(case["evidence"] == {"fixture_mu_removed": True, "private_directory_removed": True}, "Retained HTTP cleanup differs")
 

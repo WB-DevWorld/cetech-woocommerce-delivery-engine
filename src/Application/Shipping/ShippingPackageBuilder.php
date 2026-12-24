@@ -11,6 +11,7 @@ use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
 use CetechDeliveryEngine\Application\Pickup\PickupLocationAddressFormatter;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
+use CetechDeliveryEngine\Infrastructure\WooCommerce\Shipping\PickupZoneDestination;
 
 /**
  * Splits WooCommerce cart shipping packages into delivery groups.
@@ -227,7 +228,8 @@ final class ShippingPackageBuilder {
 
 		$context = $this->first_customer_context( $contents );
 		if ( $context instanceof CustomerCartContext ) {
-			$package['destination'] = $context->toWcPackageDestination();
+			$destination            = $context->toWcPackageDestination();
+			$package['destination'] = $context->isPickup() ? PickupZoneDestination::resolve( $destination ) : $destination;
 		}
 
 		return $package;

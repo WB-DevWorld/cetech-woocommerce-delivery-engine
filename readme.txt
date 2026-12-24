@@ -1,55 +1,70 @@
 === CETECH WooCommerce Delivery Engine ===
 Contributors: cetech
 Requires at least: 6.5
-Tested up to: 6.8
+Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.1
+Stable tag: 1.0.0-m3.0-dev.7
 License: Proprietary
 WC requires at least: 8.0
-WC tested up to: 10.9
+WC tested up to: 11.4
 
 Delivery, fulfilment-choice, delivery-pricing, shipment-status, and tracking engine for WooCommerce.
 
 == Description ==
 
-CETECH WooCommerce Delivery Engine is a reusable commercial-style WooCommerce plugin that adds a structured delivery and fulfilment layer on top of WooCommerce.
+The plugin lets shoppers choose delivery or store pickup for each product, prices delivery by area, and records what was promised on the order. WooCommerce keeps its own cart, checkout, payment and order records.
 
-**Hard dependency:** WooCommerce only.
+What it covers:
 
-**PHP:** Minimum supported PHP is 8.3. Recommended production PHP is the latest qualified stable release. Currently qualified latest stable is PHP 8.5.x. PHP 8.1 and 8.2 are not supported. PHP 8.6 pre-release is not a production target.
+* Delivery and pickup choices on the product page, cart and checkout (classic and block checkout)
+* Delivery Areas, Delivery Options and rates, set site-wide, per category, per product or per variation
+* Promised delivery dates, and pickup hours, closures and daily capacity
+* Shipment records, delivery and pickup statuses, and customer status emails
+* A Needs Attention list for staff, bulk import with undo, and configuration export and import
+* A REST API, signed webhooks and WP-CLI commands
 
-**Optional integrations (not required):** WoodMart, WPML, WCML, WCFM, VitePOS, Redis, WP Rocket, WooCommerce Blocks, tracking plugins, and future carrier APIs.
+This is a pre-release version. The newer features have their own switches and are off until staff turn them on.
 
-This 0.1.0 release is the **Phase 1A core foundation skeleton**. It does not yet change product, cart, checkout, shipping, order, or customer-facing delivery behaviour.
+**Requires:** WooCommerce 8.0 or later and PHP 8.3 to 8.5. PHP 8.5 is recommended.
 
-== Version 1 exclusions ==
+**Tested with:** WordPress 7.2 and WooCommerce 11.4 on a test shop with sample data. WoodMart, WP Rocket, Redis, B2BKing, online payment and currency-switching plugins have not been tested with this version.
 
-This plugin will not include in Version 1:
+== Not included ==
 
-* Proof of delivery, buyer confirmation, OTP, QR, or GPS
-* Driver accounts or driver apps
-* Live carrier quotes, carrier API dispatch, or automatic tracking sync
-* Automatic order completion from delivery events
-* Warehouse scanning, returns automation, supplier portal, or courier marketplace
+* Proof of delivery by code or GPS, and driver accounts or apps
+* Live carrier quotes, carrier booking or automatic tracking updates
+* Automatic order completion when a delivery is marked delivered
+* Warehouse scanning, returns automation or a supplier portal
 
 == Installation ==
 
-1. Upload the plugin folder to `/wp-content/plugins/cetech-woocommerce-delivery-engine/`
-2. Run `composer install` inside the plugin directory to generate the autoloader
-3. Activate the plugin through the Plugins screen
-4. Ensure WooCommerce is installed and active
+1. Back up the database and the current plugin folder.
+2. In WordPress, open Plugins, Add New, Upload Plugin, and choose the release ZIP. The ZIP is complete; no build step is needed.
+3. Activate the plugin. WooCommerce must be active.
+4. On a new site, set up Delivery Areas, options and rates, then press Activate Delivery Engine.
+5. Open Needs Attention and fix what it lists. Clear the page cache.
+
+When you update a site that is already active, the Activate button does not switch on new features. Turn those on in Settings.
 
 == Frequently Asked Questions ==
 
 = Does this plugin require WPML or WoodMart? =
 
-No. WooCommerce is the only required dependency.
+No. WooCommerce is the only required plugin.
 
-= Does this version change checkout shipping? =
+= What happens to a product whose delivery settings give no usable option? =
 
-No. Phase 1A is a safe core skeleton only.
+It cannot be added to the cart until the settings are fixed. It does not fall back to WooCommerce's own shipping rates. Needs Attention lists such products.
+
+= Can I go back to an older version? =
+
+Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.7 =
+* Development build. Database version 14. Asks the shopper to confirm a changed delivery price, fits phone screens, saves the promised date on delivery orders, and fixes faults on the product page, cart and checkout.
+* Versions between 1.0.0-rc.10 and this one are recorded in docs/STATUS_CURRENT.md in the repository.
 
 = 1.0.0-rc.10 =
 * Promotes the owner-qualified 1.0.0-dev.qual.1 core runtime to the tagged collaboration baseline. Schema remains 5. Not Stage 15. WPML/WCML and WP Rocket certification remain separate. Historical 1.0.0-dev.qual.1 and tagged 1.0.0-rc.9 remain unchanged.

@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Integrations\ServicePromise\Presentation;
 use CetechDeliveryEngine\Application\CustomerContext\{CustomerBrowsingLocationStore, ShopperDeliveryLocationPrecision};
 use CetechDeliveryEngine\Application\DeliveryQuote\PromiseQuotePlacementActivation;
 use CetechDeliveryEngine\Application\ProductRule\ProductRuleResolutionResult;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Application\ServicePromise\Calculation\DeterministicPromiseCalculator;
 use CetechDeliveryEngine\Application\ServicePromise\Persistence\PromiseVersionReadService;
@@ -17,10 +18,19 @@ use CetechDeliveryEngine\Domain\ServicePromise\{PromiseInput, PromiseShape, Publ
 use CetechDeliveryEngine\Domain\ServicePromise\Persistence\{PromiseAssignmentCommand, PromiseEffectiveAssignment, PromiseSiteBinding};
 use CetechDeliveryEngine\Integrations\ServicePromise\NativePromiseRuntimeCapture;
 
-/** Native public catalog preview. No cart, quote, acceptance, source mutation or arbitrary version read. */
+/**
+ * Native public catalog preview. No cart, quote, acceptance, source mutation or arbitrary version read.
+ *
+ * M3 (DE-PROMISE): while `enable_promised_dates` is on, the product page takes its promised window
+ * from PromiseSurfaceTexts (PromiseDateProvider and PromiseDateRangeFormatter) and this quote-tied
+ * "Preliminary estimate" path is retired, so the product page never shows two different texts.
+ * With the switch off nothing below changes.
+ */
 final class NativePromisePdpRuntime {
 	public function __construct( private OperationConnectionFactory $factory, private PromiseQuotePlacementActivation $activation, private CustomerBrowsingLocationStore $browsing, private ?ShopperDeliveryLocationPrecision $precision = null ) {}
 	public function decorate( ProductDeliveryOption $option, ProductRuleResolutionResult $resolution ): ProductDeliveryOption {
+		$promise_dates = PromiseDateSurfaces::current();
+		if ( null !== $promise_dates ) { return $promise_dates->decorate_product_option( $option, $resolution ); }
 		if ( ! $this->activation->requested() || ! $option->is_available ) { return $option; }
 		try {
 			$config = $this->activation->configuration(); if ( null === $config || null === $option->delivery_offer_id || ! function_exists( 'wc_get_product' ) ) { return $this->unavailable( $option ); }

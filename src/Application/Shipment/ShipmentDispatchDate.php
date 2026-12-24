@@ -97,7 +97,7 @@ final class ShipmentDispatchDate {
 		}
 	}
 
-	private static function site_timezone(): \DateTimeZone {
+	public static function site_timezone(): \DateTimeZone {
 		if ( function_exists( 'wp_timezone' ) ) {
 			$timezone = wp_timezone();
 

@@ -55,7 +55,13 @@ final class DataLifecycleManifest {
 	public const RETAINED_SHIPMENT_PROMISE_DOMAIN_TABLE_SUFFIXES = [ ...self::RETAINED_PROMISE_DOMAIN_TABLE_SUFFIXES, ...self::SHIPMENT_PROMISE_TABLE_SUFFIXES ];
 	/** E08 registers unconditional preservation only; no allocation, redemption or cleanup grant. */
 	public const PROMOTION_BUDGET_TABLE_SUFFIXES = [ 'promotion_budget_accounts', 'promotion_budget_reservations' ];
-	public const DOMAIN_TABLE_SUFFIXES = [ ...self::RETAINED_SHIPMENT_PROMISE_DOMAIN_TABLE_SUFFIXES, ...self::PROMOTION_BUDGET_TABLE_SUFFIXES ];
+	public const RETAINED_PROMOTION_BUDGET_DOMAIN_TABLE_SUFFIXES = [ ...self::RETAINED_SHIPMENT_PROMISE_DOMAIN_TABLE_SUFFIXES, ...self::PROMOTION_BUDGET_TABLE_SUFFIXES ];
+	/** L8 registers preservation only: no event, webhook or delivery row is cleaned up yet. */
+	public const EVENT_TABLE_SUFFIXES = [ 'event_outbox', 'webhook_subscriptions', 'webhook_deliveries' ];
+	public const RETAINED_EVENT_DOMAIN_TABLE_SUFFIXES = [ ...self::RETAINED_PROMOTION_BUDGET_DOMAIN_TABLE_SUFFIXES, ...self::EVENT_TABLE_SUFFIXES ];
+	/** L6 registers preservation only: no schedule or reservation is cleaned up. */
+	public const PICKUP_SCHEDULE_TABLE_SUFFIXES = [ 'pickup_schedules', 'pickup_reservations' ];
+	public const DOMAIN_TABLE_SUFFIXES = [ ...self::RETAINED_EVENT_DOMAIN_TABLE_SUFFIXES, ...self::PICKUP_SCHEDULE_TABLE_SUFFIXES ];
 
 	public const CAPABILITIES = [
 		'view_delivery_engine', 'manage_delivery_settings', 'manage_site_wide_defaults',
@@ -77,6 +83,9 @@ final class DataLifecycleManifest {
 		'cetech_de_enable_blocks_adapter', 'cetech_de_enable_category_rules', 'cetech_de_enable_site_fallback_rule',
 		'cetech_de_enable_effective_configuration_runtime', 'cetech_de_enable_variable_product_ecr_runtime',
 		'cetech_de_demo_data_on_activation',
+		'cetech_de_enable_promised_dates', 'cetech_de_enable_emergency_pause_control', 'cetech_de_enable_delivery_embeds',
+		'cetech_de_enable_rest_api', 'cetech_de_enable_webhooks', 'cetech_de_enable_pickup_schedule', 'cetech_de_enable_pickup_collection',
+		'cetech_de_enable_shipment_status_emails',
 	];
 
 	/** Original value/autoload disposition survives ordinary and explicit maintenance. */
@@ -84,12 +93,14 @@ final class DataLifecycleManifest {
 		'cetech_de_db_version', 'cetech_de_last_migration_status', 'cetech_de_global_configuration_version',
 		'cetech_de_v3_config_migration_report', 'cetech_de_sitewide_defaults', 'cetech_de_setup_wizard',
 		'cetech_de_shipment_creation_failure_order_ids', 'cetech_de_cod_awaiting_shipment_order_ids',
+		'cetech_de_cash_on_delivery_gateways', 'cetech_de_contact_number',
 		'cetech_de_shipment_ops_issues', 'cetech_de_schema6_coverage_upgrade',
 		'cetech_de_country_identity_repair_revision', 'cetech_de_country_identity_repair_lock',
 		'cetech_de_country_identity_repair', 'cetech_de_coverage_migration_report', 'cetech_de_geography_revision',
 		...self::FEATURE_FLAG_OPTIONS, self::COORDINATOR_OPTION, self::UNINSTALL_STATUS, self::CHECKOUT_CONTROL_OPTION,
 		'cetech_de_quote_placement_adoption',
 		'cetech_de_service_promise_adoption',
+		'cetech_de_event_cursors',
 	];
 	public const CONDITIONAL_OPTIONS = [ self::CAPABILITIES_MARKER, self::UNINSTALL_INTENT ];
 	public const OPTIONS = [ ...self::PRESERVED_OPTIONS, ...self::CONDITIONAL_OPTIONS ];
@@ -104,15 +115,25 @@ final class DataLifecycleManifest {
 		'_cetech_de_cart_item_key', 'cetech_de_group_id', '_cetech_de_shipment_creation_state',
 		'_cetech_de_shipment_creation_error_code', '_cetech_de_shipment_creation_attempted_at',
 		'_cetech_de_cod_awaiting_shipment',
+		// M3 promise frozen at order placement (FrozenOrderPromiseReader::META_KEY).
+		'_cetech_de_promise_snapshot',
+		// Collection days the order holds (OrderCollectionDays::META_KEY).
+		'_cetech_de_pickup_collection',
 	];
 	public const USER_KEYS = [
 		'cetech_de_dismissed_notices', '_cetech_de_shipments_reviewed_event_id', 'cetech_de_bulk_list_per_page',
+		// Signed-in shopper's advisory destination (EmbedNames::DESTINATION_USER_META_KEY).
+		'cetech_de_shopping_destination',
 	];
 	public const WOO_SESSION_KEYS = [
 		'cetech_de_quote_payment_continuation',
-		'cetech_de_browsing_matching_location', 'cetech_de_delivery_selection',
+		'cetech_de_browsing_matching_location', 'cetech_de_pickup_days_shown', 'cetech_de_delivery_selection',
 		'cetech_de_delivery_selection_summary', 'cetech_de_delivery_selection_hash',
 		'cetech_de_needs_reselection', 'cetech_de_customer_context', 'cetech_de_customer_location',
+		// Guest's advisory destination (EmbedNames::DESTINATION_SESSION_KEY).
+		'cetech_de_shopping_destination',
+		// Delivery prices the customer was last shown (DeliveryPriceConfirmation::SESSION_KEY).
+		'cetech_de_delivery_prices_shown',
 	];
 
 	private const TABLE_OWNERS = [
@@ -133,6 +154,8 @@ final class DataLifecycleManifest {
 		'promise_objects' => 'promise_storage', 'promise_versions' => 'promise_storage', 'promise_assignments' => 'promise_storage',
 		'shipment_promises' => 'shipment_promise',
 		'promotion_budget_accounts' => 'promotion_budget', 'promotion_budget_reservations' => 'promotion_budget',
+		'event_outbox' => 'events', 'webhook_subscriptions' => 'events', 'webhook_deliveries' => 'events',
+		'pickup_schedules' => 'pickup_schedule', 'pickup_reservations' => 'pickup_schedule',
 	];
 
 	private function __construct() {
@@ -152,9 +175,11 @@ final class DataLifecycleManifest {
 			$promise = in_array( $suffix, self::PROMISE_TABLE_SUFFIXES, true );
 			$shipment_promise = in_array( $suffix, self::SHIPMENT_PROMISE_TABLE_SUFFIXES, true );
 			$promotion_budget = in_array( $suffix, self::PROMOTION_BUDGET_TABLE_SUFFIXES, true );
-			$entries[] = self::entry( 'table.' . $suffix, $owner, 'plugin_table', $suffix, 'observe_domain_table_v1', $promotion_budget ? 'schema12' : ( $shipment_promise ? 'schema11' : ( $promise ? 'schema10' : ( $quote ? 'schema9' : 'schema8' ) ) ),
+			$events = in_array( $suffix, self::EVENT_TABLE_SUFFIXES, true );
+			$pickup = in_array( $suffix, self::PICKUP_SCHEDULE_TABLE_SUFFIXES, true );
+			$entries[] = self::entry( 'table.' . $suffix, $owner, 'plugin_table', $suffix, 'observe_domain_table_v1', $pickup ? 'schema14' : ( $events ? 'schema13' : ( $promotion_budget ? 'schema12' : ( $shipment_promise ? 'schema11' : ( $promise ? 'schema10' : ( $quote ? 'schema9' : 'schema8' ) ) ) ) ),
 				protections: self::table_protections( $suffix ),
-				sources: [ self::table_source( $owner, $suffix ) ], proofs: $promotion_budget ? [ 'E08-01', 'E08-02', 'E08-03' ] : ( $shipment_promise ? [ 'W2P-28', 'W2P-32' ] : ( $promise ? [ 'W2P-18', 'W2P-32' ] : ( $quote ? [ 'W2Q-09', 'W2Q-39' ] : [ 'C06-01', 'C06-02', 'C06-24' ] ) ) ) );
+				sources: [ self::table_source( $owner, $suffix ) ], proofs: $pickup ? [ 'L6-01' ] : ( $events ? [ 'L8-01' ] : ( $promotion_budget ? [ 'E08-01', 'E08-02', 'E08-03' ] : ( $shipment_promise ? [ 'W2P-28', 'W2P-32' ] : ( $promise ? [ 'W2P-18', 'W2P-32' ] : ( $quote ? [ 'W2Q-09', 'W2Q-39' ] : [ 'C06-01', 'C06-02', 'C06-24' ] ) ) ) ) ) );
 		}
 		foreach ( self::OPTIONS as $name ) {
 			$policy = match ( $name ) {
@@ -177,13 +202,13 @@ final class DataLifecycleManifest {
 		foreach ( self::USER_KEYS as $name ) {
 			$entries[] = self::entry( 'user.' . $name, 'user_preferences', 'wp_user_api', $name, 'observe_user_key_v1', 'wordpress_user_value',
 				scope: 'shared_observe_only', protections: [ 'preserve_user_grants_and_preferences', 'retained_event_cursor_reference' ],
-				sources: [ 'src/Core/AdminNoticeManager.php', 'src/Application/Shipment/ShipmentActivityCursor.php', 'src/Presentation/Admin/BulkAdminListPreferences.php' ],
+				sources: [ 'src/Core/AdminNoticeManager.php', 'src/Application/Shipment/ShipmentActivityCursor.php', 'src/Presentation/Admin/BulkAdminListPreferences.php', 'src/Presentation/Embeds/ShoppingDestinationStore.php' ],
 				proofs: [ 'C06-01', 'C06-24', 'C06-26' ] );
 		}
 		foreach ( self::WOO_SESSION_KEYS as $name ) {
 			$entries[] = self::entry( 'session.' . $name, 'customer_context', 'woo_session', $name, 'observe_woo_session_v1', 'woo_session_value',
 				protections: [ 'woo_owns_storage_and_expiry', 'no_shared_session_deletion' ],
-				sources: [ 'src/Application/Cart/CartDeliverySelectionCapture.php', 'src/Domain/CustomerContext/CustomerCartContext.php' ], proofs: [ 'C06-01', 'C06-06' ] );
+				sources: [ 'src/Application/Cart/CartDeliverySelectionCapture.php', 'src/Domain/CustomerContext/CustomerCartContext.php', 'src/Presentation/Embeds/ShoppingDestinationStore.php' ], proofs: [ 'C06-01', 'C06-06' ] );
 		}
 		foreach ( [
 			'activation_notice' => [ self::ACTIVATION_NOTICE, 60, 'activation_notice_removal' ],
@@ -191,18 +216,24 @@ final class DataLifecycleManifest {
 			'admin_draft' => [ 'cetech_de_admin_draft_', 60, 'preserve' ],
 			'scoped_draft' => [ 'cetech_de_scoped_draft_', 900, 'preserve' ],
 			'geography_rate_bucket' => [ 'cetech_de_geo_rl_', 60, 'preserve' ],
+			'embed_rate_bucket' => [ 'cetech_de_embed_rl_', 60, 'preserve' ],
+			'api_rate_bucket' => [ 'cetech_de_api_rl_', 60, 'preserve' ],
 			'legacy_geography_response' => [ 'cetech_de_geo_', 120, 'preserve' ],
 		] as $id => [ $key, $ttl, $explicit ] ) {
 			$entries[] = self::entry( 'transient.' . $id, 'legacy_ephemeral', 'wp_transient', $key, 'observe_legacy_transient_v1', 'wordpress_transient_pair',
 				normal: 'owner_expiry_only', explicit: $explicit, ttl: $ttl,
 				protections: [ 'unfenced_pair_not_worker_eligible', 'existing_owner_expiry_and_consumption' ],
-				sources: [ 'src/Presentation/Admin/AdminNoticeService.php', 'src/Presentation/Admin/ScopedConfigurationPage.php', 'src/Application/Geography/StorefrontGeographyEndpoint.php' ],
+				sources: [ 'src/Presentation/Admin/AdminNoticeService.php', 'src/Presentation/Admin/ScopedConfigurationPage.php', 'src/Application/Geography/StorefrontGeographyEndpoint.php', 'src/Presentation/Embeds/DeliveryEmbedOptionsEndpoint.php', 'src/Presentation/Rest/RateLimit/PublicRateLimiter.php' ],
 				proofs: [ 'C06-01', 'C06-06', 'C06-23', 'C06-24' ] );
 		}
 		$entries[] = self::entry( self::CACHE_CLASS, 'geography_cache', 'native_options_envelope_v1', self::CACHE_PREFIX,
 			'managed_geo_current_site_options_v1', 'managed_geo_envelope_v1', normal: 'managed_cache_expiry', explicit: 'managed_cache_removal', ttl: self::CACHE_TTL_SECONDS,
 			protections: [ 'current_owned_site_table_and_full_lower_hex_key', 'exact_physical_id_and_current_generation', 'valid_inline_expiry_strictly_before_cutoff', 'non_authoritative_response_only' ],
 			sources: [ 'src/Application/Geography/StorefrontGeographyEndpoint.php' ], proofs: [ 'C06-01', 'C06-06', 'C06-07', 'C06-13', 'C06-14', 'C06-29' ] );
+		$entries[] = self::entry( 'option_rows.rest_api_request', 'rest_api', 'wp_options_rows', 'cetech_de_api_req_',
+			'observe_rest_api_request_v1', 'expiry_stamp_and_json', normal: 'owner_expiry_only', ttl: 604800,
+			protections: [ 'claim_and_replay_evidence_until_expiry', 'bounded_owner_purge_of_expired_rows_only', 'not_in_the_option_api_or_autoload' ],
+			sources: [ 'src/Application/Api/Idempotency/WpdbIdempotencyStore.php', 'src/Application/Api/Idempotency/IdempotentWrites.php' ], proofs: [ 'C06-01', 'C06-06', 'C06-24' ] );
 		foreach ( [
 			'geography_generation_source' => 'country_token_checksum_txt',
 			'geography_incoming' => 'country_token_incoming_txt',
@@ -220,17 +251,19 @@ final class DataLifecycleManifest {
 			'geography_liveness' => [ 'cetech_de_geography_pack_liveness', 'cetech-delivery-engine-geography-liveness' ],
 			'schema6_tick' => [ 'cetech_de_schema6_coverage_upgrade_tick', 'cetech-delivery-engine-schema6' ],
 			'data_lifecycle_tick' => [ self::CLEANUP_HOOK, self::CLEANUP_GROUP ],
+			'events_run' => [ 'cetech_de_events_run', 'cetech-delivery-engine-events' ],
 		] as $id => [ $hook, $group ] ) {
 			$protections = [ 'scheduler_storage_is_shared', 'no_global_drain_or_table_delete', 'only_owned_pending_dispatch_api' ];
 			if ( in_array( $id, [ 'geography_tick', 'geography_download' ], true ) ) { $protections[] = 'pack_group_suffix_is_bounded_owner_pack_id'; }
 			$entries[] = self::entry( 'queue.' . $id, 'owned_dispatch', 'action_scheduler_api', $hook, 'observe_owned_hook_group_v1', 'owned_action_arguments',
 				protections: $protections, hook: $hook, group: $group,
-				sources: [ 'src/Application/Bulk/Queue/ActionSchedulerQueue.php', 'src/Application/Geography/GeographyPackService.php', 'src/Application/Geography/Schema6CoverageUpgradeService.php' ],
+				sources: [ 'src/Application/Bulk/Queue/ActionSchedulerQueue.php', 'src/Application/Geography/GeographyPackService.php', 'src/Application/Geography/Schema6CoverageUpgradeService.php', 'src/Infrastructure/Events/EventWorkerSchedule.php' ],
 				proofs: [ 'C06-01', 'C06-21', 'C06-24' ] );
 		}
 		foreach ( [
 			'legacy_geography_object_cache' => [ 'cetech_de_geography', 'object_cache_provider' ],
 			'managed_geography_object_cache' => [ 'cetech_de_geography_managed_v1', 'object_cache_provider' ],
+			'api_rate_object_cache' => [ 'cetech_de_api_rate', 'object_cache_provider' ],
 			'wordpress_options_cache' => [ 'options_alloptions_notoptions', 'object_cache_provider' ],
 			'woo_diagnostic_log' => [ 'cetech-delivery-engine', 'woo_or_php_logger' ],
 			'wordpress_roles' => [ 'wordpress_role_permissions', 'wordpress_role_api' ],
@@ -281,12 +314,16 @@ final class DataLifecycleManifest {
 			'promise_storage' => 'src/Infrastructure/Persistence/PromiseStorageSchema.php',
 			'shipment_promise' => 'src/Infrastructure/Persistence/ShipmentPromiseSchema.php',
 			'promotion_budget' => 'src/Infrastructure/Persistence/FixedPromotionBudgetSchema.php',
+			'events' => 'src/Infrastructure/Persistence/EventOutboxSchema.php',
+			'pickup_schedule' => 'src/Infrastructure/Persistence/PickupScheduleSchema.php',
 			default => 'database/migrations/20260705160000_create_configuration_tables.php',
 		};
 	}
 
 	/** @return list<string> */
 	private static function table_protections( string $suffix ): array {
+		if ( in_array( $suffix, self::PICKUP_SCHEDULE_TABLE_SUFFIXES, true ) ) { return [ 'preserve_all_rows_and_identities', 'preserve_held_and_released_collection_days', 'no_pickup_schedule_cleanup_grant' ]; }
+		if ( in_array( $suffix, self::EVENT_TABLE_SUFFIXES, true ) ) { return [ 'preserve_all_rows_and_identities', 'preserve_event_source_keys_delivery_outcomes_and_encrypted_secrets', 'no_event_or_webhook_cleanup_grant' ]; }
 		if ( in_array( $suffix, self::PROMOTION_BUDGET_TABLE_SUFFIXES, true ) ) { return [ 'preserve_all_rows_and_identities', 'preserve_known_and_unknown_budget_formats_and_all_money_and_claim_history', 'no_promotion_budget_cleanup_release_redemption_or_rewrite_grant' ]; }
 		if ( 'shipment_promises' === $suffix ) { return [ 'preserve_all_rows_and_identities', 'preserve_original_acknowledged_promise_packet_and_separate_current_receipts', 'no_shipment_promise_cleanup_or_rewrite_grant' ]; }
 		$promise_reference = match ( $suffix ) {
@@ -319,6 +356,8 @@ final class DataLifecycleManifest {
 		if ( '_cetech_de_cod_awaiting_shipment' === $name ) { return 'src/Application/Shipment/CodAwaitingShipmentStore.php'; }
 		if ( str_contains( $name, 'shipment_creation' ) ) { return 'src/Application/Shipment/ShipmentCreationFailureStore.php'; }
 		if ( 'cetech_de_group_id' === $name ) { return 'src/Presentation/Admin/OrderShippingItemPresentationGuard.php'; }
+		if ( '_cetech_de_pickup_collection' === $name ) { return 'src/Application/Pickup/OrderCollectionDays.php'; }
+		if ( '_cetech_de_promise_snapshot' === $name ) { return 'src/Application/PromiseDates/FrozenOrderPromiseReader.php'; }
 		return 'src/Application/Order/OrderDeliverySnapshot.php';
 	}
 
@@ -326,6 +365,7 @@ final class DataLifecycleManifest {
 		if ( self::CHECKOUT_CONTROL_OPTION === $name ) { return 'emergency_control'; }
 		if ( in_array( $name, self::FEATURE_FLAG_OPTIONS, true ) ) { return 'feature_flags'; }
 		if ( in_array( $name, [ self::COORDINATOR_OPTION, self::UNINSTALL_STATUS, self::UNINSTALL_INTENT ], true ) ) { return 'data_lifecycle'; }
+		if ( 'cetech_de_event_cursors' === $name ) { return 'events'; }
 		if ( str_contains( $name, 'shipment' ) ) { return 'shipment'; }
 		if ( str_contains( $name, 'geography' ) || str_contains( $name, 'coverage' ) || str_contains( $name, 'country_identity' ) ) { return 'geography'; }
 		if ( in_array( $name, [ 'cetech_de_db_version', 'cetech_de_last_migration_status', self::CAPABILITIES_MARKER ], true ) ) { return 'bootstrap'; }
@@ -346,11 +386,14 @@ final class DataLifecycleManifest {
 			'cetech_de_setup_wizard' => 'src/Application/Configuration/SetupWizardProgress.php',
 			'cetech_de_shipment_creation_failure_order_ids' => 'src/Application/Shipment/ShipmentCreationFailureStore.php',
 			'cetech_de_cod_awaiting_shipment_order_ids' => 'src/Application/Shipment/CodAwaitingShipmentStore.php',
+			'cetech_de_cash_on_delivery_gateways' => 'src/Application/Shipment/CashOnDeliveryGateways.php',
+			'cetech_de_contact_number' => 'src/Application/Shipment/ContactNumber.php',
 			'cetech_de_shipment_ops_issues' => 'src/Application/Shipment/ShipmentOperationsIssueStore.php',
 			'cetech_de_schema6_coverage_upgrade' => 'src/Application/Geography/Schema6CoverageUpgradeService.php',
 			'cetech_de_country_identity_repair_revision', 'cetech_de_country_identity_repair_lock' => 'src/Application/Geography/CountryIdentityReconciler.php',
 			'cetech_de_country_identity_repair' => 'src/Bootstrap/Uninstaller.php',
 			'cetech_de_coverage_migration_report' => 'src/Application/Geography/LegacyDestinationCoverageMigrator.php',
+			'cetech_de_event_cursors' => 'src/Infrastructure/Events/OptionEventCursorStore.php',
 			'cetech_de_geography_revision' => 'src/Application/Geography/GeographyPackService.php',
 			default => 'src/Bootstrap/DataLifecycleManifest.php',
 		};

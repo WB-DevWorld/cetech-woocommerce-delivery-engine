@@ -1,4 +1,7 @@
 # WS3 Status
+
+> **History.** This file was last true in September 2026 and authorises nothing. For the present state read [`docs/STATUS_CURRENT.md`](../../STATUS_CURRENT.md) and [`docs/m3-m8/RUN-STATE.md`](../../m3-m8/RUN-STATE.md).
+
 State: **POST-RC.12 REPOSITORY/TRUTH SYNCHRONIZATION CHECKPOINT** under Issue #45 / PR #46. After PR #46 merges and Issue #45 closes, this checkpoint is historical-complete and does not authorize further runtime work.
 
 Canonical repository: `WB-DevWorld/cetech-woocommerce-delivery-engine`

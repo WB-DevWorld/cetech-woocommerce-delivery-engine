@@ -330,13 +330,14 @@ def run_emergency(client, state, bridge, recorder, Page, login):
                        and "temporarily paused" in landing.page().text, evidence(before, after, response))
 
     bridge.call("resumeemergency"); bridge.call("ratechangeemergency")
-    rendered = client.get(state["new_order_pay_url"]); forms = [x for x in rendered.page().forms if "woocommerce-pay-nonce" in x.fields]
+    rendered = client.get(state["repriced_order_pay_url"]); forms = [x for x in rendered.page().forms if "woocommerce-pay-nonce" in x.fields]
     if len(forms) != 1:
         raise RuntimeError("Resume price comparison requires an actual unpaid payment form")
-    before = snapshot(); response = client.post(state["new_order_pay_url"], dict(forms[0].fields, payment_method="cetech_c07_local_gateway", woocommerce_pay="1")); after = snapshot()
-    recorder.check(prefix + "ORDER-PAY-RESUME-PRICE-MISMATCH-NO-REPRICE", response.status == 303
-                   and before["gateway_count"] == after["gateway_count"] and before["protected_order_hash"] == after["protected_order_hash"]
-                   and "need to be checked again" in follow(response).page().text, evidence(before, after, response))
+    before = snapshot(); response = client.post(state["repriced_order_pay_url"], dict(forms[0].fields, payment_method="cetech_c07_local_gateway", woocommerce_pay="1")); after = snapshot()
+    recorder.check(prefix + "ORDER-PAY-RESUME-CHANGED-PRICE-KEEPS-ORDER-TOTAL-GATEWAY-ONCE", response.status in (302, 303)
+                   and after["gateway_count"] == before["gateway_count"] + 1
+                   and after["orders"][str(state["repriced_order_id"])]["paid"] is True
+                   and after["orders"][str(state["repriced_order_id"])]["total"] == before["orders"][str(state["repriced_order_id"])]["total"], evidence(before, after, response))
     bridge.call("restorepriceemergency")
     rendered = client.get(state["missing_order_pay_url"]); forms = [x for x in rendered.page().forms if "woocommerce-pay-nonce" in x.fields]
     if len(forms) != 1:

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Application\Shipment;
 
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
-use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
+use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Shipment\Shipment;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentItem;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
@@ -42,18 +42,15 @@ final class CustomerShipmentQuery {
 		$cards     = [];
 
 		foreach ( $shipments as $shipment ) {
-			$card = $this->card_for_shipment( $shipment );
-
-			if ( $card instanceof CustomerShipmentCard ) {
-				$cards[] = $card;
-			}
+			$cards[] = $this->card_for_shipment( $shipment );
 		}
 
 		return $cards;
 	}
 
 	/**
-	 * Order item ids already represented by a delivery shipment card.
+	 * Order item ids already represented by a delivery shipment card. Pickup items stay in the
+	 * order's delivery details, because only those show the pickup address and preparation time.
 	 *
 	 * @return array<int, true>
 	 */
@@ -65,6 +62,10 @@ final class CustomerShipmentQuery {
 		$covered = [];
 
 		foreach ( $this->shipments->findByOrderId( $order_id ) as $shipment ) {
+			if ( $shipment->isPickup() ) {
+				continue;
+			}
+
 			foreach ( $this->shipments->findItems( $shipment->id ) as $item ) {
 				$covered[ $item->order_item_id ] = true;
 			}
@@ -73,11 +74,7 @@ final class CustomerShipmentQuery {
 		return $covered;
 	}
 
-	private function card_for_shipment( Shipment $shipment ): ?CustomerShipmentCard {
-		if ( FulfilmentChoice::StorePickup->value === $shipment->fulfilment_choice ) {
-			return null;
-		}
-
+	private function card_for_shipment( Shipment $shipment ): CustomerShipmentCard {
 		$items = $this->shipments->findItems( $shipment->id );
 
 		return new CustomerShipmentCard(
@@ -92,8 +89,26 @@ final class CustomerShipmentQuery {
 			$this->nullable( $shipment->tracking_number ),
 			$this->safe_tracking_url( $shipment->tracking_url ),
 			$this->dispatch_display( $shipment->dispatch_at ),
-			$this->nullable( $shipment->public_note )
+			$this->nullable( $shipment->public_note ),
+			$shipment->isPickup(),
+			$this->status_help( $shipment )
 		);
+	}
+
+	/**
+	 * What the recorded status means for the customer now. It never promises a later step.
+	 */
+	private function status_help( Shipment $shipment ): string {
+		return match ( $shipment->status ) {
+			ShipmentStatus::AwaitingFulfilment, ShipmentStatus::Processing => $shipment->isPickup()
+				? __( 'Not ready yet. Please wait until this says “Ready for collection” before you come.', 'cetech-woocommerce-delivery-engine' )
+				: '',
+			ShipmentStatus::OutForDelivery => __( 'Your items are on the way to you.', 'cetech-woocommerce-delivery-engine' ),
+			ShipmentStatus::FailedAttempt => __( 'We could not complete the delivery. Contact us to arrange another attempt.', 'cetech-woocommerce-delivery-engine' ),
+			ShipmentStatus::ReturnedToStore => __( 'Your items are back at our store. Contact us to agree what happens next.', 'cetech-woocommerce-delivery-engine' ),
+			ShipmentStatus::ReadyForCollection => __( 'Your items are set aside for you to collect.', 'cetech-woocommerce-delivery-engine' ),
+			default => '',
+		};
 	}
 
 	private function reference( Shipment $shipment ): string {
@@ -108,6 +123,10 @@ final class CustomerShipmentQuery {
 
 	private function delivery_option_label( Shipment $shipment ): string {
 		$label = trim( (string) $shipment->delivery_offer_public_label );
+
+		if ( $shipment->isPickup() ) {
+			return $label;
+		}
 
 		return '' !== $label ? $label : __( 'Delivery option unavailable', 'cetech-woocommerce-delivery-engine' );
 	}

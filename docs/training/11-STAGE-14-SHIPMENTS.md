@@ -70,6 +70,7 @@ Shipment-related rows can include:
 
 - Cash on Delivery order awaiting shipment creation
 - delayed shipment
+- pickup that the customer has not collected in 7 days
 - order cancelled after the shipment already progressed
 - refund that needs a physical fulfilment review
 
@@ -89,6 +90,11 @@ The **Needs Attention** menu badge counts these unresolved operational items. It
 | Processing | Staff are preparing the shipment. |
 | Dispatched | The shipment has been sent. |
 | In transit | The shipment is on the way. |
+| Out for delivery | The rider has it and is on the way to the customer. |
+| Delivery attempt failed | The rider tried and could not hand it over. Write the internal reason. |
+| Returned to store | The goods are back at the store. Send them again (Processing) or cancel. |
+| Ready for collection | Pickup only. The goods are set aside and the customer may come. |
+| Collected | Pickup only. The customer has the goods. |
 | Delayed | The shipment is late or blocked and needs attention. |
 | Delivered | The shipment is complete. |
 | Cancelled | The shipment will not be fulfilled. |
@@ -103,13 +109,33 @@ Typical happy path:
 
 **Awaiting fulfilment → Processing → Dispatched → In transit → Delivered**
 
+**Out for delivery** can come between Dispatched or In transit and Delivered.
+
+Pickup path: **Awaiting fulfilment → Processing → Ready for collection → Collected**. Choose Ready for collection only when the goods are really set aside, not when the order is paid.
+
+The store keeps a pickup for 7 days, counted from the last time it was marked Ready for collection. The shipment page shows the last day, and so does the customer's email. The day after, the pickup appears in **Needs Attention**: call the customer. Nothing is cancelled automatically. If the customer asks for more time, press **Keep for 7 days from today** on the shipment page and tell the customer the new day, because no email goes out. The row then leaves Needs Attention until the new day passes.
+
+At collection, check the order number and the name on the order. Ask for an ID card only for expensive items. If someone else collects, the customer must have given you that person's name first.
+
 **Delayed** can appear when the shipment is late; recover it to a progressed status when movement resumes.
 
 Use only the supported status actions on the shipment screen. Do not invent a status.
 
 Marking **Dispatched** does not invent a dispatch date. A shipment may be dispatched with no dispatch date.
 
-**Delivered** and **Cancelled** are finished outcomes for ordinary work.
+**Delivered**, **Collected** and **Cancelled** are finished outcomes for ordinary work.
+
+---
+
+## Emails to the customer
+
+If an Administrator turns on **Email customers about shipment status** in Settings, the customer gets an email when staff record Dispatched, Out for delivery, Delivered, Delivery attempt failed, Delayed or Ready for collection. In transit, Collected, Cancelled and corrections send nothing.
+
+Record a status only when it has really happened: the email goes out straight away and cannot be taken back. The internal reason is never in the email. The public note is shown in the Delayed and Delivery attempt failed emails, so check it before you save the status.
+
+An Administrator can change the subject, heading and main message, or switch off a single email under **WooCommerce → Settings → Emails**.
+
+The **Contact phone number** in Settings appears in the Delivered, Delivery attempt failed and Ready for collection emails. While it is empty, those emails only ask the customer to reply, so someone must read the replies.
 
 ---
 
@@ -203,7 +229,7 @@ On **Delivery Engine → Shipments**:
 Rules:
 
 - One shipment per eligible historical **delivery** group.
-- Store Pickup groups are skipped. No fake pickup shipment.
+- Store Pickup groups are skipped, unless pickup records are turned on.
 - Creating the same order twice does **not** create a duplicate shipment.
 - If the shipment already exists, the screen shows it.
 
@@ -219,6 +245,8 @@ Store Pickup is not a delivery shipment.
 - A mixed order (pickup + delivery) creates a shipment only for the genuine delivery group.
 
 Do not invent a pickup shipment so the counts “look even.”
+
+If an Administrator turns on **pickup records**, each pickup gets its own record, numbered with **P** (for example 50386-P1), and staff mark it Ready for collection and Collected. A pickup has no carrier, tracking or dispatch date.
 
 ---
 

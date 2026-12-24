@@ -41,6 +41,20 @@ final class DeliveryAddress {
 		);
 	}
 
+	/**
+	 * The same street and recipient at the location the customer already chose.
+	 */
+	public function atLocation( MatchingLocation $location ): self {
+		return new self(
+			$location,
+			$this->address_1,
+			$this->address_2,
+			$this->address_1_identity,
+			$this->address_2_identity,
+			$this->recipient
+		);
+	}
+
 	public function isComplete(): bool {
 		return $this->matching->isPresent() && '' !== $this->address_1_identity;
 	}

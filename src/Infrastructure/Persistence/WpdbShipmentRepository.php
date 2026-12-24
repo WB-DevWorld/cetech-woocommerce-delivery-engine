@@ -37,7 +37,7 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 			return $existing;
 		}
 
-		$now = gmdate( 'Y-m-d H:i:s' );
+		$now = $this->database_now();
 		$row = $this->to_shipment_row( $shipment, $now, true );
 
 		$id = $this->insert_row( $row['data'], $row['formats'] );
@@ -190,6 +190,13 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 
 			$where .= ' AND `status` = %s';
 			$args[] = $status->value;
+
+			if ( isset( $criteria['in_status_since_before'] ) ) {
+				$events = TableNames::for( ShipmentSchema::EVENTS_SUFFIX );
+				$where .= " AND NOT EXISTS ( SELECT 1 FROM `{$events}` WHERE `{$events}`.`shipment_id` = `{$table}`.`id` AND `{$events}`.`to_status` = %s AND `{$events}`.`event_at` >= %s )";
+				$args[] = $status->value;
+				$args[] = (string) $criteria['in_status_since_before'];
+			}
 		}
 
 		if ( isset( $criteria['order_id'] ) ) {
@@ -252,7 +259,7 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 			throw new \InvalidArgumentException( 'Cannot update a shipment that has not been persisted.' );
 		}
 
-		$now = gmdate( 'Y-m-d H:i:s' );
+		$now = $this->database_now();
 		$row = $this->to_shipment_row( $shipment, $now, false );
 
 		if ( ! $this->update_row( $shipment->id, $row['data'], $row['formats'] ) ) {
@@ -289,7 +296,7 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 				throw new \InvalidArgumentException( 'replaceItems expects ShipmentItem instances.' );
 			}
 
-			$now = gmdate( 'Y-m-d H:i:s' );
+			$now = $this->database_now();
 
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 			$inserted = $wpdb->insert(
@@ -311,6 +318,8 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 				throw new \RuntimeException( 'Failed to persist shipment item.' );
 			}
 		}
+
+		$this->touch( $shipment_id );
 	}
 
 	public function findItems( int $shipment_id ): array {
@@ -386,7 +395,7 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 
 		global $wpdb;
 
-		$now   = gmdate( 'Y-m-d H:i:s' );
+		$now   = $this->database_now();
 		$table = TableNames::for( ShipmentSchema::EVENTS_SUFFIX );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
@@ -411,7 +420,8 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 			throw new \RuntimeException( 'Failed to append shipment event.' );
 		}
 
-		$id     = (int) $wpdb->insert_id;
+		$id = (int) $wpdb->insert_id;
+		$this->touch( $event->shipment_id );
 		$stored = $this->find_event_by_id( $id );
 
 		if ( null === $stored ) {
@@ -419,6 +429,41 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 		}
 
 		return $stored;
+	}
+
+	/**
+	 * The database server's UTC time. Promise revisions stamp `updated_at` from that clock, so these
+	 * writes use it too: with two clocks a later write could carry an earlier time and be missed by
+	 * "changed since" readers. PHP's clock is used only when the server gives no usable answer.
+	 */
+	private function database_now(): string {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$now = $wpdb->get_var( 'SELECT UTC_TIMESTAMP()' );
+
+		return is_string( $now ) && 1 === preg_match( '/\A\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\z/', $now )
+			? $now
+			: gmdate( 'Y-m-d H:i:s' );
+	}
+
+	/**
+	 * Marks the parent shipment as changed now, so "changed since" readers see item and event
+	 * writes as well as field writes. Runs inside the caller's transaction when there is one.
+	 */
+	private function touch( int $shipment_id ): void {
+		if ( $shipment_id <= 0 ) {
+			return;
+		}
+
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$touched = $wpdb->update( $this->table_name(), [ 'updated_at' => $this->database_now() ], [ 'id' => $shipment_id ], [ '%s' ], [ '%d' ] );
+
+		if ( false === $touched ) {
+			throw new \RuntimeException( sprintf( 'Failed to mark shipment %d as changed.', $shipment_id ) );
+		}
 	}
 
 	public function findEvents( int $shipment_id ): array {
@@ -497,6 +542,7 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 
 				if ( ShipmentAggregateWriteResult::CREATED !== $status && $changed ) {
 					$status = ShipmentAggregateWriteResult::REPAIRED;
+					$this->touch( $existing->id );
 				}
 
 				$reloaded = $this->findById( $existing->id );
@@ -519,17 +565,17 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->query( 'START TRANSACTION' );
+		AbstractWpdbRepository::begin_shared_transaction();
 
 		try {
 			$result = $work();
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$wpdb->query( 'COMMIT' );
+			AbstractWpdbRepository::commit_shared_transaction();
 
 			return $result;
 		} catch ( \Throwable $exception ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$wpdb->query( 'ROLLBACK' );
+			AbstractWpdbRepository::rollback_shared_transaction();
 
 			throw $exception;
 		}
@@ -569,7 +615,7 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 
 				$table = $this->table_name();
 				$data  = $fields;
-				$data['updated_at'] = gmdate( 'Y-m-d H:i:s' );
+				$data['updated_at'] = $this->database_now();
 				$where = array_merge( [ 'id' => $shipment_id ], $expected );
 
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -643,7 +689,7 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 	}
 
 	private function insert_new_shipment( Shipment $shipment ): Shipment {
-		$now = gmdate( 'Y-m-d H:i:s' );
+		$now = $this->database_now();
 		$row = $this->to_shipment_row( $shipment, $now, true );
 		$id  = $this->insert_row( $row['data'], $row['formats'] );
 
@@ -762,7 +808,7 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 		global $wpdb;
 
 		$table = TableNames::for( ShipmentSchema::ITEMS_SUFFIX );
-		$now   = gmdate( 'Y-m-d H:i:s' );
+		$now   = $this->database_now();
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$inserted = $wpdb->insert(
@@ -909,7 +955,9 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 			'public_note'                   => $shipment->public_note,
 			'private_note'                  => $shipment->private_note,
 			'wc_fulfillment_id'             => $shipment->wc_fulfillment_id,
-			'updated_at'                    => '' !== $shipment->updated_at && ! $for_insert ? $shipment->updated_at : $now,
+			// Every write stamps the time of the write, never a value loaded earlier: readers that page
+			// by "changed since" (the REST shipments cursor) must see each change.
+			'updated_at'                    => $now,
 		];
 
 		$formats = [
