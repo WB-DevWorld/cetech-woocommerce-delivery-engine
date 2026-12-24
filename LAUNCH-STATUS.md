@@ -1,6 +1,6 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 10:19 Ghana time (UTC)
+**Last updated:** 24 Dec 2026, 10:22 Ghana time (UTC)
 **Last checked other teams:** 24 Dec 2026, 10:19
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; it now runs `ca288fa`, with Medusa 2.24.3, since 24 Dec 03:37, as its release endpoint shows at 08:25). On staging the Medusa team, who hold the key, report the delivery check passing, pickup included, and the shopper's half of MoMo passing. Not yet tested on staging: the staff half (Confirm, Reject, refund), which needs a sign-in to staging Admin, and free delivery from GHS 10,000.
 
@@ -89,8 +89,8 @@ Open questions to us in the other teams' issues, pull requests and status files:
 
 - **Matlao:** the Store API for MoMo and delivery is in CETECH_Medusa `docs/handover/MANUAL-MOMO.md` and `MATLAO-STOREFRONT-CONTRACT.md`, rows 4 and 7a.
 - **Bridge and ERPNext:** a confirmed MoMo order arrives captured, provider `pp_momo_momo`, with the transaction ID as the payment reference.
-- **Bridge, after the launch** (its `docs/JOBS.md`, job 10, B5 to B7): dispatch, tracking and proof of delivery go back and forth only once the WooCommerce plugin accepts status updates and sends events. Today its shipments have no REST route (the Bridge's `docs/DELIVERY_ENGINE_FIELDS.md`). Plugin work, not started.
-- **ERPNext, after the launch** (its ADR-0012 and `docs/contracts/delivery-hq/README.md`): Delivery HQ, one delivery authority for the Bridge, Medusa and WooCommerce. Their contract is a proposal that says the Delivery Engine team owns the HQ side, and that our own OpenAPI file wins once we publish it. Plugin PR 288 is the first part (storage and web address, switched off). The OpenAPI file isn't published yet.
+- **Bridge, after the launch** (its `docs/JOBS.md`, job 10, B5 to B7: dispatch, tracking, proof of delivery). Their `DELIVERY_ENGINE_FIELDS.md` describes m3.0-dev.2. Since then the plugin has the `cetech-de/v1` REST routes, including changing a shipment's status (PRs 239 and 247, `docs/api/README.md`), and signed events and webhooks (PR 242, `docs/api/EVENTS.md`). These are in the batch branch, not master. Both switches ship off. REST keys on these routes and a real checkout with webhooks on are not proven on a real site. Nothing is on the live shop. **Told the Bridge team in [cetech_commerce_bridge issue 96](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/96)**, asking what dispatch, tracking and proof of delivery still need. Gaps we see: tracking can be read but not written by REST, and proof of delivery has no field.
+- **ERPNext, after the launch** (its ADR-0012 and `docs/contracts/delivery-hq/README.md`): Delivery HQ. Their contract is a proposal, and the HQ side is ours. **Our contract 0.2 is `hq/contract/delivery-hq-v1.openapi.json`**, merged with PR 288 into the batch branch (not master). It has the same seven calls as their 0.1. HQ is off and deployed nowhere. **Told the ERPNext team on [CETECH-ERPNext issue 120](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/120)**, which already asked them about the four changes, the selling company's fields and who fills in the PIM's delivery facts.
 - **Storefront:** D1 to D3, below.
 
 
@@ -137,7 +137,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 ### Pending tasks
 - **Launch (Medusa):** the staff half of MoMo on staging (Confirm, Reject, refund) and free delivery from GHS 10,000; the practice order end to end, which also proves the delivery-charge account in ERPNext.
 - **Plugin:** PR 287 (the batch into master) needs one approving review from a second person. Then the next package, with PR 284. Staff-login tests of dev.7 on WooCommerce staging (orders, pickup, emails).
-- **After the launch:** the Delivery HQ OpenAPI file and its next parts (after PR 288); status updates and events for the Bridge (B5 to B7); the storefront's D2 and D3; the Dependabot upgrades that were left until after the 26th.
+- **After the launch:** answers on CETECH-ERPNext issue 120 (HQ contract 0.2) and cetech_commerce_bridge issue 96 (what B5 to B7 still need), then the plugin side of those answers. Also the storefront's D2 and D3, and the Dependabot upgrades left until after the 26th.
 
 ### Decisions
 - 23 Dec: launch on Medusa first; the WooCommerce plugin is not in this launch.
@@ -154,15 +154,16 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ### Blockers
 - **Needs the owner:** the launch decision at 18:00; a sign-in to staging Admin for the staff half, if the Medusa team can't; the production MoMo settings, typed by the owner, and the seed; the CETECH store address before the seed runs for it; the storefront's D1 and D2; one second-person review of plugin PR 287.
-- **Needs another team:** answers on Medusa issues 52 and 62.
+- **Needs another team:** answers on Medusa issues 52 and 62. After the launch: CETECH-ERPNext issue 120 and cetech_commerce_bridge issue 96.
 
 ### Next steps
 1. Keep the 15- and 30-minute rounds, re-testing when delivery or MoMo code merges.
 2. At 18:00, on the owner's yes: production MoMo settings and seed, the delivery check from outside (`scripts/check-delivery.mjs`), the practice order, then the delivery-charge account check.
-3. After the launch: hand the Delivery HQ and Bridge pieces to their own threads, then D2 and D3.
+3. After the launch: act on the ERPNext and Bridge answers (issues 120 and 96), then D2 and D3.
 
 ## Update log
 
+- 24 Dec 10:22: corrected: the Bridge's B5 to B7 and Delivery HQ are already built in the batch branch (REST routes and shipment status, PRs 239 and 247; signed events, PR 242; HQ contract 0.2, PR 288). Told the ERPNext team on issue 120 and the Bridge team on issue 96, with the limits: batch only, switched off, not proven on a real site, nothing on the live shop.
 - 24 Dec 10:19: read every team's main branch and status file for asks of us. Nothing for the launch. For later: Delivery HQ (ERPNext says we own its contract) and status updates and events for the Bridge (B5 to B7). Added the whole-project record and a copy on the owner's computer.
 - 24 Dec 10:00: Medusa merged PR 61 (a speed test, not shop code; staging still runs `ca288fa`). The storefront merged eight PRs on designs, search, quick order and lists, none touching delivery or payment. No re-test needed. Medusa issues 52 and 62: no new replies. Plugin PR 287 waits for its review. Nothing new from the owner.
 - 24 Dec 09:44: no change. Plugin PR 287 waits for its review. Nothing new from the owner.
