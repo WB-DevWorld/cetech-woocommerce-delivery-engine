@@ -83,7 +83,7 @@ For the first real requests to a test shop. The answers below are those of a cle
 **If it fails**
 
 - **404 `rest_no_route`:** the API switch is off.
-- **401 on a read:** the key did not sign in. Try the same key on `/wp-json/wc/v3/orders`. If it works there, another plugin resolved the user too early: tell us.
+- **401 on a read:** the key did not sign in. Try the same key on `/wp-json/wc/v3/orders`. If it works there, either the site address in WordPress's settings has another path than the one you call, or another plugin resolved the user too early: tell us.
 - **401 on a write only:** the key is read-only.
 - **403:** the key's user lacks the capability.
 - Send us the `X-Request-ID` of the answer, never the key.

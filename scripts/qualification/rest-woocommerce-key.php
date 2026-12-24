@@ -6,7 +6,7 @@
  *
  * Run with `wp eval-file … <base URL>` on a disposable site that is served at that address, with
  * the switches enable_rest_api and enable_shipment_records on. It adds and removes a user role, a
- * user, two keys, a must-use file and the permalink setting.
+ * user, two keys and a must-use file, and sets the site's address and permalinks back afterwards.
  */
 declare(strict_types=1);
 
@@ -26,6 +26,13 @@ if ( '' === $cetech_base ) {
 $cetech_https = WPMU_PLUGIN_DIR . '/cetech-test-https.php';
 wp_mkdir_p( WPMU_PLUGIN_DIR );
 file_put_contents( $cetech_https, "<?php\nif ( 'https' === ( \$_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '' ) ) { \$_SERVER['HTTPS'] = 'on'; }\n" );
+
+// WP-CLI installs a site with its folder name in the address (`…:8085/clean`), although it is
+// served without it. The key sign-in compares the request with the site's own address.
+$cetech_addresses = [ 'home' => (string) get_option( 'home' ), 'siteurl' => (string) get_option( 'siteurl' ) ];
+foreach ( array_keys( $cetech_addresses ) as $cetech_option ) {
+	update_option( $cetech_option, $cetech_base );
+}
 
 $cetech_permalinks = (string) get_option( 'permalink_structure' );
 $cetech_set_links  = static function ( string $structure ): void {
@@ -58,13 +65,16 @@ $cetech_key = static function ( string $permissions ) use ( $cetech_user ): stri
 	return $key . ':' . $secret;
 };
 
-$cetech_clean_up = static function () use ( $cetech_https, $cetech_permalinks, $cetech_set_links, $cetech_user ): void {
+$cetech_clean_up = static function () use ( $cetech_https, $cetech_addresses, $cetech_permalinks, $cetech_set_links, $cetech_user ): void {
 	global $wpdb;
 	require_once ABSPATH . 'wp-admin/includes/user.php';
 	$wpdb->delete( $wpdb->prefix . 'woocommerce_api_keys', [ 'user_id' => $cetech_user ] );
 	wp_delete_user( $cetech_user );
 	remove_role( 'cetech_test_integration' );
 	$cetech_set_links( $cetech_permalinks );
+	foreach ( $cetech_addresses as $option => $address ) {
+		update_option( $option, $address );
+	}
 	unlink( $cetech_https );
 };
 
