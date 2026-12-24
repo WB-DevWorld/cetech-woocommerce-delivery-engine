@@ -64,7 +64,7 @@ Every release is on one of these versions: rc.2 and rc.4 on 3; rc.5 and rc.6 on 
 - They only go forward. **There is no `down()`.** The way back is a restored backup: [BACKUP_AND_RECOVERY.md](../operations/BACKUP_AND_RECOVERY.md).
 - They run by themselves on the first request after an update. A database lock lets one request do the work, and the others carry on with the old version.
 - The version is stored only after `verify()` passes. The last result is in the option `cetech_de_last_migration_status`.
-- An upgrade that fails is tried again on the next request. Before that, the runner repeats `verify()` of the version the shop is at, while tables of the failed upgrade may already exist. So `verify()` checks **only what its own migration made**, and never refuses because something else exists ([lesson 45](../../LESSONS_LEARNED.md#45-check-what-you-made-not-what-should-be-missing)).
+- An upgrade that fails is tried again on the next request. Before that, the runner repeats `verify()` of the version the shop is at, while tables of the failed upgrade may already exist. So `verify()` checks **only what its own migration made**, and never refuses because something else exists ([lesson 46](../../LESSONS_LEARNED.md#46-check-what-you-made-not-what-should-be-missing)).
 - `up()` must be safe to repeat after a stop at any point. Copying rows goes in one transaction.
 - A migration whose number is at or below the stored version is **skipped without an error**. Two branches must never use the same number.
 
