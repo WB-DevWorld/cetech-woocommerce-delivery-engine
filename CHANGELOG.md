@@ -27,6 +27,8 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Changed:** a product refused at add to cart because checkout is paused or cannot be checked is written to the log, like a refused checkout.
 - **Added:** a setting "Delivered completes the order", off by default. A paid order in Processing becomes Completed once everything in it was delivered or collected.
 - **Added:** Clean Start, a page where an administrator empties the plugin and keeps the installed locations. Orders stay; their delivery details and shipments go into a checked, encrypted backup file that is deleted after 30 days. Behind the switch "Clean start tool", which is off. No database change ([#50](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/50), [guide](docs/operations/CLEAN_START.md)).
+- **Added:** the plugin can be translated. `languages/` holds a template with every text, and translations placed there are loaded. No translation is included ([how](docs/engineering/DEVELOPMENT_GUIDE.md#translations)).
+- **Fixed:** the block editor texts of the delivery blocks can be translated too.
 
 ## 1.0.0-m3.0-dev.10, 24 December 2026 (development, database 14)
 

@@ -102,6 +102,9 @@ if ( ! \CetechDeliveryEngine\Bootstrap\RuntimeContracts::load( CETECH_DE_PATH ) 
 register_activation_hook( __FILE__, [ CetechDeliveryEngine\Bootstrap\Activator::class, 'activate' ] );
 register_deactivation_hook( __FILE__, [ CetechDeliveryEngine\Bootstrap\Deactivator::class, 'deactivate' ] );
 
+// WordPress finds languages/ by itself only from 6.8. The plugin supports 6.5.
+add_action( 'init', static fn (): bool => load_plugin_textdomain( 'cetech-woocommerce-delivery-engine', false, dirname( CETECH_DE_BASENAME ) . '/languages' ), 0 );
+
 add_action(
 	'plugins_loaded',
 	static function (): void {

@@ -57,7 +57,7 @@ From talks on 4 and 5 December 2026. The build order made then was withdrawn on 
 | Ease-of-use lessons from a sister project | Use at acceptance | [#273](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/273) |
 | Pricing methods | Weight bands, first plus additional, volume weight, per vehicle, distance, surcharges, size limits. Save the inputs of each price on the order | no issue |
 | Geography | One list of served countries, staff spellings that survive a new import, demand from towns not served, postcode ranges, minimum order per area | no issue |
-| Languages | A translation template file and right-to-left layout | no issue |
+| Languages | The first translation, and right-to-left layout. The template exists: [translations](../engineering/DEVELOPMENT_GUIDE.md#translations) | no issue |
 | Marketplaces | One shared joint, then WCFM, Dokan and others. Sellers never get the plugin's own rights | no issue |
 | Central delivery service | A test server, answers from the other teams | [hq/README.md](../../hq/README.md) |
 | Open place list in the plugin | Connect [cetech-open-places](https://github.com/WB-DevWorld/cetech-open-places) as a location source | no issue |

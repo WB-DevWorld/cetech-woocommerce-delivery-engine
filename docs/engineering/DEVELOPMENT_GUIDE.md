@@ -79,6 +79,17 @@ These describe the code as it is. The full rules are in [PROJECT-RULES.md](../PR
 
 **Not enforced:** no code style tool or static analyser runs in CI. PHP syntax is checked. Adding PHPCS with the WordPress rules and PHPStan at a low level is a **RECOMMENDED** next step.
 
+### Translations
+
+The plugin is written in English. `languages/cetech-woocommerce-delivery-engine.pot` lists every text that can be translated. No translation is shipped yet.
+
+- **Rebuild the template before a release package**, not in every pull request: `php scripts/make-translation-template.php`. Add `--check` to only see whether it is out of date. No CI job runs this, so a new text never fails a pull request. It needs [WP-CLI](https://wp-cli.org/) as `wp`, or `WP_CLI_PHAR=/path/to/wp-cli.phar`.
+- **Write the text and the text domain as plain strings in the call.** The template is made by reading the code, so a text in a variable is missed. The script follows small wrappers such as `$this->tr( 'Text' )`. Anything else goes in its `POT_VARIABLE_TEXTS` list.
+- **To add a language**, translate a copy named `cetech-woocommerce-delivery-engine-fr_FR.po`, then run `wp i18n make-mo languages` and, for the block editor, `wp i18n make-json languages`. A file in `wp-content/languages/plugins` wins over the one in the plugin.
+- WordPress finds the folder by itself [from 6.8](https://make.wordpress.org/core/2025/03/12/i18n-improvements-6-8/). The plugin supports 6.5, so the main file loads it on `init`.
+
+**VERIFIED** on WordPress 6.5.5 with a small French file, without WooCommerce: one text, one plural and one block editor text. **Not tested:** a full translation, right-to-left layout, WordPress 6.8 or later, and texts translated before `init`.
+
 ### Commits and versions
 
 - Commit messages start with a type (`fix:`, `feat:`, `docs:`, `ci:`, `test:`), as in [Conventional Commits](https://www.conventionalcommits.org/). This is a habit and is not checked. Older history does not follow it.
