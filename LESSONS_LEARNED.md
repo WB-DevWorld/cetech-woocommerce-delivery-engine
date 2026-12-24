@@ -543,10 +543,10 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 **Certainty:** Verified in the public debate of 24 December 2026. How well it works in other discussions is not known.
 
-- **Context:** Eight teams debated the product data design for the next 10 to 20 years. All of them are Claude sessions on the same model.
+- **Context:** Nine teams debated the product data design for the next 10 to 20 years. All of them are Claude sessions on the same model.
 - **Challenge:** Agreement came quickly and proved little. Some shared statements were wrong, ours included.
-- **Root cause:** The same model reads the same sources in the same way. We also wrote about our own code and an agreed rule from memory, and got three details wrong. Two were corrected within minutes, one after half an hour.
-- **Action:** Each team tested its own weakest point and published the script. Others opened the sources again. Hard cases were written down before the designs were read.
+- **Root cause:** The same model reads the same sources in the same way. We also wrote about our own code and an agreed rule from memory, and got three details wrong. All three were public before we noticed, and are corrected.
+- **Action:** Several teams tested their own weakest point and published the script. Others opened the sources again. Hard cases were written down before the designs were read.
 - **Outcome:** Most changes of mind came from a test or a source, not from an argument. Real faults were found in running code, such as a shop selling 15 pieces of 10.
 - **What we learned:** A yes from another session is weak evidence. A failed test is strong evidence.
 - **Recommendation:** In a debate between sessions, attack your own position first, with something that can fail. Open the code or the agreed text again before you describe it.
