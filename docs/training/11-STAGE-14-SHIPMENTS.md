@@ -199,6 +199,8 @@ Confirmation means WooCommerce payment complete, or a persisted paid date. A “
 
 Automatic creation uses the historical order delivery groups. It does **not** reread today’s product configuration.
 
+An order that is set to **Completed** before a shipment exists gets **no** automatic shipment. Completed means finished, so there is nothing left to prepare. This holds for Cash on Delivery too. If the goods still have to go out, create the shipment from the Order ID. The exception is a shop where the payment itself completes the order: the shipment is created then.
+
 ---
 
 ## Cash on Delivery workflow
