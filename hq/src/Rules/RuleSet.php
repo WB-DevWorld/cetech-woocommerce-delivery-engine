@@ -13,6 +13,7 @@ use CetechDeliveryHq\Contract\CanonicalJson;
 use CetechDeliveryHq\Contract\HqProblem;
 use CetechDeliveryHq\Contract\Input;
 use CetechDeliveryHq\Contract\MinorMoney;
+use CetechDeliveryHq\Master\MasterSets;
 
 /**
  * One published set of delivery rules, read only. Prices, countries, currencies and areas are data
@@ -42,8 +43,11 @@ final class RuleSet {
 	/** @var list<array<string, mixed>> Engine rate card rows. */
 	private array $rate_cards = [];
 
-	/** @var array<string, array{offers: list<string>, needs_packed_weight: bool, staff_quote: bool, profile: ?string}> */
+	/** @var array<string, array{offers: list<string>, needs_packed_weight: bool, needs_flags: bool, staff_quote: bool, profile: ?string}> */
 	private array $classes = [];
+
+	/** @var array<string, array{never_offers: list<string>, staff_quote: bool}> By flag, such as "flammable". */
+	private array $flag_rules = [];
 
 	/** @var array<string, list<string>> Offer ids by product code. */
 	private array $products = [];
@@ -68,7 +72,7 @@ final class RuleSet {
 	 * @throws HqProblem When anything in the document is wrong.
 	 */
 	public static function from_array( array $document ): self {
-		$input = new Input( $document, [ 'format', 'version', 'published_at', 'channels', 'areas', 'offers', 'rate_cards', 'delivery_classes', 'products' ] );
+		$input = new Input( $document, [ 'format', 'version', 'published_at', 'channels', 'areas', 'offers', 'rate_cards', 'delivery_classes', 'flag_rules', 'products' ] );
 		if ( self::FORMAT !== $input->text( 'format' ) ) {
 			throw HqProblem::invalid( 'The rule set format is not ' . self::FORMAT . '.' );
 		}
@@ -79,6 +83,7 @@ final class RuleSet {
 		$set->read_offers( $input );
 		$set->read_rate_cards( $input );
 		$set->read_classes( $input );
+		$set->read_flag_rules( $input );
 		$set->read_products( $input );
 
 		return $set;
@@ -120,7 +125,7 @@ final class RuleSet {
 	}
 
 	/**
-	 * @return array{offers: list<string>, needs_packed_weight: bool, staff_quote: bool, profile: ?string}|null
+	 * @return array{offers: list<string>, needs_packed_weight: bool, needs_flags: bool, staff_quote: bool, profile: ?string}|null
 	 */
 	public function delivery_class( ?string $code ): ?array {
 		return null === $code ? null : ( $this->classes[ $code ] ?? null );
@@ -133,6 +138,23 @@ final class RuleSet {
 	 */
 	public function offers_for( string $product_code, string $class ): array {
 		return $this->products[ $product_code ] ?? $this->classes[ $class ]['offers'] ?? [];
+	}
+
+	/**
+	 * What a product's flags forbid for its delivery. Every flag counts, so the strictest rule wins.
+	 *
+	 * @param list<string> $flags
+	 *
+	 * @return array{never_offers: list<string>, staff_quote: bool}
+	 */
+	public function flag_limits( array $flags ): array {
+		$limits = [ 'never_offers' => [], 'staff_quote' => false ];
+		foreach ( array_intersect_key( $this->flag_rules, array_flip( $flags ) ) as $rule ) {
+			$limits['never_offers'] = [ ...$limits['never_offers'], ...$rule['never_offers'] ];
+			$limits['staff_quote']  = $limits['staff_quote'] || $rule['staff_quote'];
+		}
+
+		return $limits;
 	}
 
 	public function profile_id( ?string $profile ): ?int {
@@ -265,13 +287,37 @@ final class RuleSet {
 	}
 
 	private function read_classes( Input $input ): void {
-		foreach ( $this->map( $input, 'delivery_classes', [ 'offers', 'needs_packed_weight', 'staff_quote', 'profile' ] ) as $code => $row ) {
+		foreach ( $this->map( $input, 'delivery_classes', [ 'offers', 'needs_packed_weight', 'needs_flags', 'staff_quote', 'profile' ] ) as $code => $row ) {
 			$this->classes[ $code ] = [
 				'offers'              => $this->known_offers( $row, "Delivery class $code" ),
 				'needs_packed_weight' => $row->flag( 'needs_packed_weight' ) ?? false,
+				'needs_flags'         => $row->flag( 'needs_flags' ) ?? false,
 				'staff_quote'         => $row->flag( 'staff_quote' ) ?? false,
 				'profile'             => $row->text( 'profile' ),
 			];
+		}
+	}
+
+	private function read_flag_rules( Input $input ): void {
+		if ( ! $input->has( 'flag_rules' ) ) {
+			return;
+		}
+		foreach ( $this->map( $input, 'flag_rules', [ 'never_offers', 'staff_quote' ] ) as $flag => $row ) {
+			if ( ! in_array( $flag, MasterSets::FLAGS, true ) ) {
+				throw HqProblem::invalid( "flag_rules has a flag that does not exist: $flag." );
+			}
+			$never = $this->known_offers( $row, "Flag rule $flag", 'never_offers' );
+			foreach ( $never as $offer ) {
+				if ( FulfilmentChoice::Delivery->value !== $this->offers[ $offer ]['fulfilment_choice'] ) {
+					throw HqProblem::invalid( "Flag rule $flag names a pickup. Use pickup_allowed on the product for that." );
+				}
+			}
+			$staff_quote = $row->flag( 'staff_quote' ) ?? false;
+			// A rule that forbids nothing is a mistake somebody would rely on.
+			if ( [] === $never && ! $staff_quote ) {
+				throw HqProblem::invalid( "Flag rule $flag needs never_offers or staff_quote." );
+			}
+			$this->flag_rules[ $flag ] = [ 'never_offers' => $never, 'staff_quote' => $staff_quote ];
 		}
 	}
 
@@ -287,8 +333,8 @@ final class RuleSet {
 	/**
 	 * @return list<string>
 	 */
-	private function known_offers( Input $row, string $what ): array {
-		$offers = $row->texts( 'offers', 100 ) ?? [];
+	private function known_offers( Input $row, string $what, string $key = 'offers' ): array {
+		$offers = $row->texts( $key, 100 ) ?? [];
 		foreach ( $offers as $offer ) {
 			if ( ! isset( $this->offers[ $offer ] ) ) {
 				throw HqProblem::invalid( "$what names an offer that does not exist: $offer." );

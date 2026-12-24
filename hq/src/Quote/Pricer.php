@@ -157,15 +157,18 @@ final class Pricer {
 		}
 
 		if ( FulfilmentChoice::Delivery->value === $choice ) {
-			if ( $class['staff_quote'] ) {
+			$limits = $this->rules->flag_limits( $facts['flags'] ?? [] );
+			if ( $class['staff_quote'] || $limits['staff_quote'] ) {
 				return 'needs_staff_quote';
 			}
-			if ( $class['needs_packed_weight'] && ! isset( $facts['packed_weight_kg'] ) ) {
+			if ( ( $class['needs_packed_weight'] && ! isset( $facts['packed_weight_kg'] ) ) || ( $class['needs_flags'] && ! isset( $facts['flags'] ) ) ) {
 				return 'missing_product_facts';
 			}
 			if ( [] === $zones ) {
 				return 'outside_area';
 			}
+			// Only now, so that goods with no delivery left do not turn into a pickup nobody asked for.
+			$usable = array_values( array_diff( $usable, $limits['never_offers'] ) );
 		} elseif ( false === ( $facts['pickup_allowed'] ?? null ) ) {
 			return 'no_offer';
 		}

@@ -159,6 +159,86 @@ final class PricingTest extends HqTestCase {
 	}
 
 	/**
+	 * @param array<string, mixed> $flag_rules
+	 * @param array<string, mixed> $class      Changes to the small_parcel class.
+	 */
+	private function flagged( array $flag_rules, array $class = [] ): void {
+		$rules                                     = self::rules();
+		$rules['flag_rules']                       = $flag_rules;
+		$rules['delivery_classes']['small_parcel'] = $class + $rules['delivery_classes']['small_parcel'];
+		$this->stores->rules                       = RuleSet::from_array( $rules );
+		$item                                      = [ 'delivery_class' => 'small_parcel', 'packed_weight_kg' => 1 ];
+		$this->facts(
+			[
+				[ 'product_code' => 'PLAIN', 'flags' => [] ] + $item,
+				[ 'product_code' => 'UNSEEN' ] + $item,
+				[ 'product_code' => 'PAINT', 'flags' => [ 'flammable' ] ] + $item,
+				[ 'product_code' => 'BOTH', 'flags' => [ 'battery', 'flammable' ] ] + $item,
+			]
+		);
+	}
+
+	/**
+	 * @return list<string>
+	 */
+	private function offered( string $product ): array {
+		return array_column( $this->call( 'GET', '/options', query: [ 'channel' => 'test_shop', 'product_code' => $product, 'country' => 'GH', 'region' => 'Test Region' ] )->body['offers'], 'offer_id' );
+	}
+
+	public function test_flags_change_nothing_until_a_rule_names_them(): void {
+		$this->flagged( [] );
+		foreach ( [ 'PLAIN', 'UNSEEN', 'PAINT', 'BOTH' ] as $product ) {
+			self::assertSame( [ 'std', 'exp', 'pick' ], $this->offered( $product ) );
+		}
+
+		$this->flagged( [ 'fragile' => [ 'staff_quote' => true ] ] );
+		self::assertSame( [ 'std', 'exp', 'pick' ], $this->offered( 'BOTH' ) );
+	}
+
+	public function test_a_flag_can_keep_goods_from_an_offer(): void {
+		$this->flagged( [ 'flammable' => [ 'never_offers' => [ 'std' ] ] ] );
+
+		self::assertSame( [ 'exp', 'pick' ], $this->offered( 'PAINT' ) );
+		self::assertSame( [ 'std', 'exp', 'pick' ], $this->offered( 'PLAIN' ) );
+		// The next delivery takes the place of the default one, and asking for the forbidden one fails.
+		self::assertSame( 'exp', $this->quote( [ 'lines' => [ self::line( 'L1', 'PAINT' ) ] ] )['groups'][0]['offer']['offer_id'] );
+		$asked = $this->quote( [ 'lines' => [ [ 'offer_id' => 'std' ] + self::line( 'L1', 'PAINT' ) ] ] );
+		self::assertSame( [ [ 'line_key' => 'L1', 'reason' => 'no_offer' ] ], $asked['unpriced_lines'] );
+	}
+
+	public function test_a_mixed_cart_never_offers_the_forbidden_offer_to_the_flagged_goods(): void {
+		$this->flagged( [ 'flammable' => [ 'never_offers' => [ 'exp' ] ] ] );
+		$quote = $this->quote( [ 'lines' => [ self::line( 'L1', 'PLAIN' ), self::line( 'L2', 'PAINT' ) ] ] );
+
+		self::assertCount( 1, $quote['groups'] );
+		self::assertSame( [], $quote['groups'][0]['alternatives'] );
+	}
+
+	public function test_goods_with_every_delivery_forbidden_do_not_become_a_free_pickup(): void {
+		$this->flagged( [ 'flammable' => [ 'never_offers' => [ 'std', 'exp' ] ] ] );
+
+		self::assertSame( 'no_offer', $this->quote( [ 'lines' => [ self::line( 'L1', 'PAINT' ) ] ] )['unpriced_lines'][0]['reason'] );
+		self::assertSame( [ 'pick' ], $this->offered( 'PAINT' ) );
+	}
+
+	public function test_the_strictest_flag_wins(): void {
+		$this->flagged( [ 'battery' => [ 'never_offers' => [ 'exp' ] ], 'flammable' => [ 'never_offers' => [ 'std' ] ] ] );
+		self::assertSame( [ 'pick' ], $this->offered( 'BOTH' ) );
+
+		$this->flagged( [ 'battery' => [ 'never_offers' => [ 'exp' ] ], 'flammable' => [ 'staff_quote' => true ] ] );
+		self::assertSame( 'needs_staff_quote', $this->quote( [ 'lines' => [ self::line( 'L1', 'BOTH' ) ] ] )['unpriced_lines'][0]['reason'] );
+		self::assertSame( [ 'pick' ], $this->offered( 'BOTH' ) );
+	}
+
+	public function test_a_class_can_ask_whether_anybody_looked_at_the_flags(): void {
+		$this->flagged( [ 'flammable' => [ 'never_offers' => [ 'std' ] ] ], [ 'needs_flags' => true ] );
+
+		self::assertSame( 'missing_product_facts', $this->quote( [ 'lines' => [ self::line( 'L1', 'UNSEEN' ) ] ] )['unpriced_lines'][0]['reason'] );
+		self::assertSame( [ 'pick' ], $this->offered( 'UNSEEN' ) );
+		self::assertSame( [ 'std', 'exp', 'pick' ], $this->offered( 'PLAIN' ) );
+	}
+
+	/**
 	 * @return iterable<string, array{array<string, mixed>}>
 	 */
 	public static function refused_carts(): iterable {
@@ -211,6 +291,10 @@ final class PricingTest extends HqTestCase {
 		yield 'an area with no rules' => [ $with( 'areas', 'zone_a', [ 'rules' => [] ] ) ];
 		yield 'a class with a missing offer' => [ $with( 'delivery_classes', 'small_parcel', [ 'offers' => [ 'std', 'drone' ] ] ) ];
 		yield 'a channel with no country' => [ $with( 'channels', 'test_shop', [ 'countries' => [] ] ) ];
+		yield 'a rule for a flag that does not exist' => [ $with( 'flag_rules', 'flamable', [ 'staff_quote' => true ] ) ];
+		yield 'a flag rule with a missing offer' => [ $with( 'flag_rules', 'flammable', [ 'never_offers' => [ 'drone' ] ] ) ];
+		yield 'a flag rule for a pickup' => [ $with( 'flag_rules', 'flammable', [ 'never_offers' => [ 'pick' ] ] ) ];
+		yield 'a flag rule that forbids nothing' => [ $with( 'flag_rules', 'flammable', [ 'staff_quote' => false ] ) ];
 		yield 'a misspelt field' => [ $with( 'offers', 'std', [ 'lable' => 'Standard' ] ) ];
 	}
 
