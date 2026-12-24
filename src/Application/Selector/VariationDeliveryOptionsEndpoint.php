@@ -145,7 +145,7 @@ final class VariationDeliveryOptionsEndpoint {
 						'unavailable',
 						$product_id,
 						$variation_id,
-						__( 'Delivery options are not available for this variation.', 'cetech-woocommerce-delivery-engine' ),
+						__( 'This option needs no delivery.', 'cetech-woocommerce-delivery-engine' ),
 						[]
 					);
 				}

@@ -58,6 +58,36 @@ final class QuoteValidationTest extends TestCase {
 		$order = $this->order(); $before = $order->get_meta( OrderDeliverySnapshot::META_ORDER_QUOTE_SNAPSHOT, true ); $line = $order->get_items()[0]->get_meta( OrderDeliverySnapshot::META_LINE_SNAPSHOT, true );
 		self::assertTrue( $this->validator()->validate_order( $order, 'order_pay' ) ); self::assertSame( $before, $order->get_meta( OrderDeliverySnapshot::META_ORDER_QUOTE_SNAPSHOT, true ) ); self::assertSame( $line, $order->get_items()[0]->get_meta( OrderDeliverySnapshot::META_LINE_SNAPSHOT, true ) ); self::assertSame( [ 3, 3 ], $this->rate->zone_calls );
 	}
+	/** A service or download carries no delivery, so it neither needs a saved quote nor stops the goods that do. */
+	public function test_goods_that_are_not_shipped_need_no_saved_delivery(): void {
+		$GLOBALS['cetech_de_test_wc_products'][30] = new \WC_Product( [ 'id' => 30, 'type' => 'simple', 'virtual' => true ] );
+		$service = static fn ( array $meta = [] ): \WC_Order_Item_Product => new \WC_Order_Item_Product( [ 'id' => 2, 'product_id' => 30, 'quantity' => 1, 'meta' => $meta ] );
+		$make = static function ( array $items, array $shipping, array $meta, string $total ): CheckoutOrderFixture {
+			$order = new CheckoutOrderFixture( [ 'id' => 19, 'items' => $items, 'shipping_items' => $shipping, 'meta' => $meta ] );
+			$order->facts['shipping'] = $total;
+			return $order;
+		};
+		$base = $this->order(); $package = [ OrderDeliverySnapshot::META_ORDER_QUOTE_SNAPSHOT => $base->get_meta( OrderDeliverySnapshot::META_ORDER_QUOTE_SNAPSHOT, true ), OrderDeliverySnapshot::META_ORDER_SNAPSHOT_VERSION => '1' ];
+		try {
+			foreach ( [ 'classic', 'blocks', 'store_api', 'order_pay' ] as $route ) {
+				self::assertTrue( $this->validator()->validate_order( $make( [ $service() ], [], [], '0' ), $route ), $route );
+				self::assertTrue( $this->validator()->validate_order( $make( [ ...$base->get_items(), $service() ], $base->get_items( 'shipping' ), $package, '10.00' ), $route ), $route );
+			}
+			// Nothing is shipped, so nothing may be charged or claimed for delivery.
+			self::assertFalse( $this->validator()->validate_order( $make( [ $service() ], [], [], '10.00' ), 'classic' ) );
+			self::assertFalse( $this->validator()->validate_order( $make( [ $service() ], $base->get_items( 'shipping' ), [], '10.00' ), 'classic' ) );
+			self::assertFalse( $this->validator()->validate_order( $make( [ $service() ], [], $package, '0' ), 'classic' ) );
+			// Malformed evidence on the line is still refused.
+			self::assertFalse( $this->validator()->validate_order( $make( [ $service( [ OrderDeliverySnapshot::META_LINE_SNAPSHOT => '{' ] ) ], [], [], '0' ), 'classic' ) );
+			// The same line is refused as soon as the product is shipped, or can't be read.
+			$GLOBALS['cetech_de_test_wc_products'][30] = new \WC_Product( [ 'id' => 30, 'type' => 'simple' ] );
+			self::assertFalse( $this->validator()->validate_order( $make( [ $service() ], [], [], '0' ), 'classic' ) );
+			unset( $GLOBALS['cetech_de_test_wc_products'][30] );
+			self::assertFalse( $this->validator()->validate_order( $make( [ $service() ], [], [], '0' ), 'classic' ) );
+		} finally {
+			unset( $GLOBALS['cetech_de_test_wc_products'][30] );
+		}
+	}
 	public function test_changed_current_price_refuses_a_new_order_without_repricing(): void {
 		foreach ( [ 'classic', 'blocks', 'store_api' ] as $route ) {
 			$order = $this->order(); $this->rate->amount = '11'; self::assertFalse( $this->validator()->validate_order( $order, $route ), $route ); self::assertSame( '10.00', $order->get_items( 'shipping' )[0]->get_total() );
