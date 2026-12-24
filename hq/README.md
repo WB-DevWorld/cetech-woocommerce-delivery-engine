@@ -89,6 +89,14 @@ The Bridge can send these four marks with a product, as `flags`. On their own th
 
 Which goods may go by rider is the owner's decision. The example above is not a proposal.
 
+## Many pieces of the same goods
+
+One bag of cement and sixty are the same product, but they don't travel the same way. A delivery class can have a highest number of pieces: `"max_pieces": 10`. Above it, delivery answers `needs_staff_quote` for those lines, and collection stays possible. Without a limit nothing is counted.
+
+- HQ adds up all pieces of the class that leave from one origin, over every line of the cart that is to be delivered.
+- A piece is one of what the customer orders. A box of 100 sold under its own code is one piece, and so is a half yard sold by the half yard.
+- The number is the owner's decision. None is set.
+
 ## What changed from contract 0.1
 
 | Change | Why |

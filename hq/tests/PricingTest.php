@@ -238,6 +238,44 @@ final class PricingTest extends HqTestCase {
 		self::assertSame( [ 'std', 'exp', 'pick' ], $this->offered( 'PLAIN' ) );
 	}
 
+	public function test_too_many_pieces_of_one_class_need_a_staff_quote(): void {
+		$cart = fn ( int ...$pieces ): array => $this->quote( [ 'lines' => array_map( static fn ( int $count, int $n ): array => [ 'quantity' => $count ] + self::line( "L$n" ), $pieces, array_keys( $pieces ) ) ] );
+		self::assertTrue( $cart( 600 )['payable'] );
+
+		$rules = self::rules();
+		$rules['delivery_classes']['small_parcel']['max_pieces'] = 5;
+		$this->stores->rules                                     = RuleSet::from_array( $rules );
+		self::assertTrue( $cart( 5 )['payable'] );
+		self::assertTrue( $cart( 2, 3 )['payable'] );
+		self::assertSame( [ [ 'line_key' => 'L0', 'reason' => 'needs_staff_quote' ] ], $cart( 6 )['unpriced_lines'] );
+		$options = fn ( string $pieces ): array => array_column( $this->call( 'GET', '/options', query: [ 'channel' => 'test_shop', 'product_code' => 'T-SMALL', 'country' => 'GH', 'region' => 'Test Region', 'quantity' => $pieces ] )->body['offers'], 'offer_id' );
+		self::assertSame( [ 'std', 'exp', 'pick' ], $options( '5' ) );
+		self::assertSame( [ 'pick' ], $options( '6' ) );
+		// Six pieces in two lines are still six pieces.
+		self::assertSame( [ 'needs_staff_quote', 'needs_staff_quote' ], array_column( $cart( 3, 3 )['unpriced_lines'], 'reason' ) );
+	}
+
+	public function test_the_piece_limit_counts_deliveries_from_one_origin_only(): void {
+		$rules = self::rules();
+		$rules['delivery_classes']['small_parcel']['max_pieces'] = 5;
+		$this->stores->rules                                     = RuleSet::from_array( $rules );
+		$item = [ 'delivery_class' => 'small_parcel', 'packed_weight_kg' => 1 ];
+		$this->facts( [ [ 'product_code' => 'NEAR', 'origin_id' => 'Near Store' ] + $item, [ 'product_code' => 'FAR', 'origin_id' => 'Far Store' ] + $item ] );
+		$four = [ 'quantity' => 4 ];
+
+		self::assertTrue( $this->quote( [ 'lines' => [ $four + self::line( 'L1', 'NEAR' ), $four + self::line( 'L2', 'FAR' ) ] ] )['payable'] );
+		self::assertTrue( $this->quote( [ 'lines' => [ $four + self::line( 'L1', 'NEAR' ), [ 'fulfilment_choice' => 'store_pickup', 'quantity' => 9 ] + self::line( 'L2', 'NEAR' ) ] ] )['payable'] );
+	}
+
+	public function test_a_class_can_be_for_collection_only(): void {
+		$rules = self::rules();
+		$rules['delivery_classes']['small_parcel']['offers'] = [ 'pick' ];
+		$this->stores->rules                                 = RuleSet::from_array( $rules );
+
+		self::assertSame( 'pick', $this->quote()['groups'][0]['offer']['offer_id'] );
+		self::assertSame( 'no_offer', $this->quote( [ 'lines' => [ [ 'fulfilment_choice' => 'delivery' ] + self::line( 'L1' ) ] ] )['unpriced_lines'][0]['reason'] );
+	}
+
 	/**
 	 * @return iterable<string, array{array<string, mixed>}>
 	 */
@@ -295,6 +333,7 @@ final class PricingTest extends HqTestCase {
 		yield 'a flag rule with a missing offer' => [ $with( 'flag_rules', 'flammable', [ 'never_offers' => [ 'drone' ] ] ) ];
 		yield 'a flag rule for a pickup' => [ $with( 'flag_rules', 'flammable', [ 'never_offers' => [ 'pick' ] ] ) ];
 		yield 'a flag rule that forbids nothing' => [ $with( 'flag_rules', 'flammable', [ 'staff_quote' => false ] ) ];
+		yield 'a limit of no pieces' => [ $with( 'delivery_classes', 'small_parcel', [ 'max_pieces' => 0 ] ) ];
 		yield 'a misspelt field' => [ $with( 'offers', 'std', [ 'lable' => 'Standard' ] ) ];
 	}
 
