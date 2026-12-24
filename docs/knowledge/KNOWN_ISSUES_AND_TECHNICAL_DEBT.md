@@ -45,7 +45,7 @@ Written and passing automated tests, but not confirmed where it counts:
 - A real iPhone. Mobile work was checked in a browser at phone width.
 - Delivery emails in a real inbox.
 - A webhook caused by a real checkout.
-- API sign-in with WooCommerce keys from an outside system.
+- API sign-in with WooCommerce keys on staging or the live shop, with their other plugins. It works on a clean shop, and CI checks it there. The steps for the first test are in the [API guide](../api/README.md#first-test-from-another-system).
 - An upgrade with a copy of real shop data. The trials used sample data.
 
 ## Decisions waiting for the owner

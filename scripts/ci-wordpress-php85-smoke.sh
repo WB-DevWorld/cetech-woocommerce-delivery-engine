@@ -265,6 +265,8 @@ STORE_SMOKE_STAGE="rest_shipment_writes"
 "${WP[@]}" option update cetech_de_enable_shipment_records 1 --path="$CLEAN"
 "${WP[@]}" option update cetech_de_enable_rest_api 1 --path="$CLEAN"
 "${WP[@]}" eval-file "$ROOT/scripts/qualification/rest-shipment-writes.php" --use-include --path="$CLEAN"
+STORE_SMOKE_STAGE="rest_woocommerce_key"
+"${WP[@]}" eval-file "$ROOT/scripts/qualification/rest-woocommerce-key.php" "http://127.0.0.1:8085" --use-include --path="$CLEAN"
 
 DEBUG_LOG="$CLEAN/wp-content/debug.log"
 STORE_SMOKE_STAGE="debug_log"
