@@ -1,7 +1,8 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 14:17 Ghana time (UTC)
+**Last updated:** 24 Dec 2026, 14:18 Ghana time (UTC)
 **Last checked other teams:** 24 Dec 2026, 14:17
+**When the shop opens:** there is no fixed decision time. On the owner's word of 23 Dec, the shop opens once production passes every test, even if that is after 26 December ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; its server code is `ca288fa`, with Medusa 2.24.3, since 24 Dec 03:37; since 10:05 its release endpoint shows `7a90af6`, which adds documents only). **Production Medusa runs `ca288fa` on all three servers since 24 Dec 09:49**, on the owner's yes, with the crash test repeated on it (Medusa team). It still has a Paystack test key and no published products. Its seed ran on 23 Dec 23:51, before PR 50, so the CETECH store address there is still "To be confirmed". On staging the Medusa team, who hold the key, report the delivery check passing, pickup included, and the shopper's half of MoMo passing. Not yet tested on staging: the staff half (Confirm, Reject, refund), which needs a sign-in to staging Admin, and free delivery from GHS 10,000.
 
 This file is on the `status/launch-2026-12-26` branch, with an identical copy in the project folder on the owner's computer, updated in the same round. It is the team's living record: the launch first, then the whole project's pending tasks, decisions, dependencies, blockers and next steps (the **Project record** section). It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
@@ -74,7 +75,7 @@ Script and results: `launch-evidence/` on this branch.
 | Medusa | Keep the old flat delivery option on until Matlao shows the new choices | PRs 32–38 merged, including manual MoMo. Deployed to staging: staging runs `ca288fa` (Medusa 2.24.3) |
 
 
-**Asked on GitHub, 24 Dec 02:20, before the owner's launch decision at 18:00.** We check for replies every 30 minutes.
+**Asked on GitHub, 24 Dec 02:20.** We check for replies every 30 minutes.
 
 | Team | Asked | Link | Reply |
 |---|---|---|---|
@@ -113,7 +114,7 @@ Checked on a throwaway local Medusa at `6a3b246`, not staging:
 
 ## Risks
 
-- If manual MoMo fails the staging test by Thursday 24 Dec, 18:00: launch without it (its settings left empty). Paystack, including its own Mobile Money, still works.
+- If manual MoMo can't pass the staging test before the shop opens, open without it (its settings left empty). Paystack, including its own Mobile Money, still works.
 - Medusa doesn't check the time of day. Staff apply the 3:00 pm, 1:00 pm and 5:00 pm cut-offs (staff guide, section 4).
 - On staging, only the delivery check and the shopper's half of MoMo are tested (by the Medusa team). The staff half (Confirm, Reject, refund) and free delivery from GHS 10,000 are not.
 - Production runs Medusa 2.24.3 since 09:49, with its crash test repeated. Our delivery and MoMo checks passed on it locally; a paid checkout on production isn't tested yet.
@@ -154,16 +155,17 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 - AccessLobby: no production release during the Dokploy maintenance.
 
 ### Blockers
-- **Needs the owner:** the launch decision at 18:00; a sign-in to staging Admin for the staff half, if the Medusa team can't; the production MoMo settings, typed by the owner, and the seed; the CETECH store address before the seed runs for it; the storefront's D1 and D2; nothing more on the plugin right now.
+- **Needs the owner:** the GO to open the shop, once production passes every test; a sign-in to staging Admin for the staff half, if the Medusa team can't; the production MoMo settings, typed by the owner, and the seed; the CETECH store address before the seed runs for it; the storefront's D1 and D2; nothing more on the plugin right now.
 - **Needs another team:** an answer on Medusa issue 52. After the launch: the owner on who fills in the PIM's delivery facts (CETECH-ERPNext issue 120).
 
 ### Next steps
 1. Keep the 15- and 30-minute rounds, re-testing when delivery or MoMo code merges.
-2. At 18:00, on the owner's yes: production MoMo settings and seed, the delivery check from outside (`scripts/check-delivery.mjs`), the practice order, then the delivery-charge account check.
+2. Once production passes every test, on the owner's GO: production MoMo settings and seed, the delivery check from outside (`scripts/check-delivery.mjs`), the practice order, then the delivery-charge account check.
 3. After the launch: act on the ERPNext and Bridge answers (issues 120 and 96), then D2 and D3.
 
 ## Update log
 
+- 24 Dec 14:18: removed 18:00 as the launch decision time. The shop opens once production passes every test, by the owner's word recorded by Matlao and Medusa.
 - 24 Dec 14:17: **matlao.com runs the launch version `27e41a1` since 13:23, with payments off** (Matlao's status). The Matlao and Medusa status files say that, on the owner's word of 23 Dec, there are no fixed clock times: the shop opens once the production servers pass every test, even after 26 December. That would replace the 18:00 decision in this file, and the coordinator is checking it. Plugin PRs 295 and 298 merged into the batch, and dev.8 is being built. Nobody asked us for anything new. No change touches delivery or MoMo code, so no re-test. Issue 52: no reply.
 - 24 Dec 14:01: plugin PRs 295 and 296 are green and open; PR 298 (dev.8) has one check still running. Nothing new from the owner.
 - 24 Dec 13:45: plugin PR 297 merged into the batch; PR 298 (dev.8) is in checks, and 295 and 296 are green. Medusa reports production alerts confirmed and an encrypted backup restored. ERPNext put PIM 0.31.0 and Bridge 0.26.0 on staging (production stays on the launch versions). Nobody asked us for anything new. No change touches delivery or MoMo code, so no re-test. Issue 52: no reply.
