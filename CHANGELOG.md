@@ -10,6 +10,8 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Removed:** an unused field from the Location Packs form handler.
 - **Added:** shipment tracking details over the REST API ([#292](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/292)).
 - **Added:** Delivery HQ, a separate plugin in `hq/`, off and not deployed ([#288](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/288)).
+- **Added:** API clients can set a shipment's carrier, tracking number and link ([#292](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/292)), and give the real time of a delivery that is reported late ([#295](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/295)). Both are behind the API switch.
+- **Fixed:** `delivered_at` is stored when a shipment becomes delivered; it was always empty ([#295](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/295)).
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 
 ## 1.0.0-m3.0-dev.7, 24 December 2026 (development, database 14)

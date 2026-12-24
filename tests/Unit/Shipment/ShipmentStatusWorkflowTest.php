@@ -254,6 +254,15 @@ final class ShipmentStatusWorkflowTest extends TestCase {
 		self::assertStringContainsString( 'In transit', ShipmentPresentation::event_label( $events[0] ) );
 	}
 
+	public function test_delivery_time_is_stored_by_staff_and_cleared_by_a_correction(): void {
+		$shipment = $this->store_with_status( 4207, ShipmentStatus::OutForDelivery );
+		$this->status->change( $shipment->id, ShipmentStatus::Delivered, ShipmentStatusChangeRequest::staff_normal( '', 9 ) );
+		self::assertMatchesRegularExpression( '/\A[0-9-]{10} [0-9:]{8}\z/', (string) $this->repository->findById( $shipment->id )?->delivered_at );
+
+		$this->status->change( $shipment->id, ShipmentStatus::InTransit, ShipmentStatusChangeRequest::staff_correction( 'Wrong parcel', 9 ) );
+		self::assertNull( $this->repository->findById( $shipment->id )?->delivered_at );
+	}
+
 	public function test_repeat_same_status_does_not_append_event(): void {
 		$shipment = $this->store_with_status( 4206, ShipmentStatus::Processing );
 		$first    = $this->status->change(

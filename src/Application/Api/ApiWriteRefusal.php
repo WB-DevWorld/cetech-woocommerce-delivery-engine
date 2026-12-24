@@ -24,6 +24,8 @@ final class ApiWriteRefusal extends \RuntimeException {
 
 	public const INVALID_STATUS = 'cetech_de_rest_invalid_status';
 
+	public const INVALID_OCCURRED_AT = 'cetech_de_rest_invalid_occurred_at';
+
 	public const REASON_REQUIRED = 'cetech_de_rest_reason_required';
 
 	public const STATUS_CONFLICT = 'cetech_de_rest_status_conflict';
@@ -53,6 +55,7 @@ final class ApiWriteRefusal extends \RuntimeException {
 		self::SHIPMENT_NOT_FOUND,
 		self::ORDER_NOT_FOUND,
 		self::INVALID_STATUS,
+		self::INVALID_OCCURRED_AT,
 		self::REASON_REQUIRED,
 		self::STATUS_CONFLICT,
 		self::STATUS_CHANGE_NOT_ALLOWED,

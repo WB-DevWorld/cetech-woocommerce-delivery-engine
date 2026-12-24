@@ -265,6 +265,10 @@
                     "type": "string",
                     "maxLength": 1000,
                     "description": "Staff-only reason kept in the shipment history. Needed to move a shipment to delayed, failed_attempt, returned_to_store or cancelled, or out of delayed."
+                  },
+                  "occurred_at": {
+                    "type": "string",
+                    "description": "When the delivery really happened, as an RFC 3339 date-time with an offset. Only with the status delivered; without it, delivered_at is the time of this request. Not in the future (5 minutes of clock difference are allowed) and not more than 30 days ago."
                   }
                 }
               },
@@ -295,7 +299,7 @@
             }
           },
           "400": {
-            "description": "`cetech_de_rest_invalid_idempotency_key`, `cetech_de_rest_invalid_status`, `cetech_de_rest_reason_required`, or WordPress's `rest_invalid_param` or `rest_missing_callback_param`.",
+            "description": "`cetech_de_rest_invalid_idempotency_key`, `cetech_de_rest_invalid_status`, `cetech_de_rest_invalid_occurred_at`, `cetech_de_rest_reason_required`, or WordPress's `rest_invalid_param` or `rest_missing_callback_param`.",
             "headers": {
               "X-Request-ID": {
                 "$ref": "#/components/headers/X-Request-ID"
@@ -1014,7 +1018,8 @@
               "string",
               "null"
             ],
-            "format": "date-time"
+            "format": "date-time",
+            "description": "When the delivery happened. Null until delivered, and for deliveries recorded by versions that did not store it."
           },
           "created_at": {
             "type": [
@@ -1518,6 +1523,7 @@
     "cetech_de_rest_request_in_progress",
     "cetech_de_rest_shipments_disabled",
     "cetech_de_rest_invalid_status",
+    "cetech_de_rest_invalid_occurred_at",
     "cetech_de_rest_reason_required",
     "cetech_de_rest_status_conflict",
     "cetech_de_rest_status_change_not_allowed",
