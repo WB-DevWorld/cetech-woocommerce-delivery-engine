@@ -7,6 +7,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 ## Not in the plugin package
 
 - **Added:** Delivery HQ, a separate plugin in `hq/`, off and not deployed ([#288](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/288)).
+- **Added:** Delivery HQ's rule sets can keep battery, flammable, fragile or oversize goods from a delivery offer, or ask for a staff quote. No such rule is set ([#302](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/302)).
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 
 ## 1.0.0-m3.0-dev.9, 24 December 2026 (development, database 14)
