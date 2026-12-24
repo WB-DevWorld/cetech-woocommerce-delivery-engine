@@ -1,7 +1,7 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 03:52 Ghana time (UTC)
-**Last checked other teams:** 24 Dec 2026, 03:44
+**Last updated:** 24 Dec 2026, 04:13 Ghana time (UTC)
+**Last checked other teams:** 24 Dec 2026, 04:13
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; it now runs `6a3b246`, Medusa main as of 24 Dec 00:07, as its release endpoint shows). On staging the Medusa team, who hold the key, report the delivery check passing, pickup included, and the shopper's half of MoMo passing. Not yet tested on staging: the staff half (Confirm, Reject, refund), which needs a sign-in to staging Admin, and free delivery from GHS 10,000.
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
@@ -44,6 +44,8 @@ Re-run 24 Dec 02:36 after Medusa PR 49 (a Paystack return page per shop; it touc
 Re-run 24 Dec 03:08 after Medusa PR 57 (AccessLobby sign-in, off until its key is set) and PR 56 (withdrawn products, two dependency updates): Medusa `d710b04` with Matlao `fdbbec5`, **29 of 29 pass**, and `check-momo.mjs` steps 1 to 6 pass.
 
 Re-run 24 Dec 03:43 after Medusa PR 60 (**Medusa 2.24.3 and vite 8**, merged 03:23 and on staging): Medusa `ca288fa` with Matlao `fdbbec5`, **29 of 29 pass**, and `check-momo.mjs` steps 1 to 6 pass.
+
+Re-run 24 Dec 04:12 after Matlao PR 281 (Medusa's own line amounts): Medusa `ca288fa` with Matlao `27e41a1`, **29 of 29 pass**.
 
 Script and results: `launch-evidence/` on this branch.
 
@@ -122,6 +124,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 24 Dec 04:13: Matlao merged PR 281, which changes how its shop reads Medusa's line amounts in delivery and MoMo, so I re-ran the local test: 29 of 29 pass. The Bridge merged PR 79 (shipped and delivered from Medusa, off) to main at 03:56. It is not in the 0.23.0 launch candidate, which was made before. ERPNext's runbook now names one update to 0.30.0 and 0.23.0. Medusa issues 52 and 62: no replies yet. Plugin PR 287 checks still running.
 - 24 Dec 03:52: plugin PR 289 merged; PR 287 is ready, with its checks running, then needs a second person's review; PR 288 passed its checks and waits for 287. Nothing new from the owner.
 - 24 Dec 03:45: asked the Medusa team whether they will rehearse the production update again on Medusa 2.24.3 or launch on the rehearsed version (issue 62).
 - 24 Dec 03:44: Medusa merged PR 60, which moves Medusa to 2.24.3 and vite 8 (now on staging, `ca288fa`). I re-ran the local test: 29 of 29 pass, and the MoMo check passes. ERPNext's launch candidate is now PIM 0.30.0 with Bridge 0.23.0, whose changes are all switched off and touch no order or payment code. The PIM added "Can it be sent abroad?" (D49). Medusa issue 52: no reply yet. Plugin PR 284 merged into the batch, for the next package.
