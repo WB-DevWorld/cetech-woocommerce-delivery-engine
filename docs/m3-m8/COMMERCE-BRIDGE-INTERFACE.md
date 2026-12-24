@@ -41,7 +41,7 @@ The registry of these keys is `DataLifecycleManifest::WOO_META_KEYS`. They are v
 - Pickup groups get a record numbered `{order number}-P{n}` only while the switch `enable_pickup_collection` is on (default off). Without it, "ready for collection" and "collected" are not recorded anywhere.
 - A shipment change does not save the WooCommerce order. A reader that polls by order modification date therefore does not see dispatch or delivery. This is inferred from the code and has not been run.
 
-### Events and routes
+### Events and routes (before M8; both exist now, see [docs/api](../api/README.md))
 
 - No REST routes and no webhook topics.
 - The order's REST output is not extended.

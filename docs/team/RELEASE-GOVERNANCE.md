@@ -13,7 +13,10 @@ Rules:
 - licensed integrations must be marked PASS/BLOCKED/NOT CERTIFIED honestly;
 - production promotion remains a human decision.
 
-## Current release truth — 2026-09-22
+## Release truth of 22 September 2026 (history)
+
+The current state is in [STATUS_CURRENT.md](../STATUS_CURRENT.md). How a release is built is in [CI_CD_AND_RELEASE.md](../engineering/CI_CD_AND_RELEASE.md).
+
 - Current immutable published release candidate: `v1.0.0-rc.12`.
 - RC.12 release source: `78594ad8962868683726373f58f4a8b1b48e4d0e`; schema `6`.
 - RC.12 must not be retagged, moved, rebuilt, or overwritten.

@@ -1,0 +1,59 @@
+# Integrations
+
+What the plugin connects to, how, and how well each connection is proven. State on 24 December 2026.
+
+"Proven" means that somebody saw it work, not that code exists.
+
+## Other plugins, themes and services
+
+| System | How it connects | Status | Evidence or gap |
+| --- | --- | --- | --- |
+| WooCommerce | Hooks, a shipping method, Store API, order data functions | **VERIFIED** on 11.3.1 and 11.4.1, classic and block checkout | [regression record](../../scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.7-source-wp72.md) |
+| Action Scheduler | Background jobs, inside WooCommerce | **VERIFIED** in CI | |
+| GeoNames | Country files, downloaded when staff ask, or uploaded | **VERIFIED** for Ghana | Data under CC BY 4.0: name the source when showing it |
+| Page caches | Pages with personal values are kept out | **VERIFIED** with WP Super Cache. **UNKNOWN** with WP Rocket on this version | [#268](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/268) |
+| Redis object cache | Through WordPress only | **HISTORICAL**: used on test sites with older versions | |
+| WoodMart theme | WooCommerce's normal hooks, no special code | **HISTORICAL** for M2. **UNKNOWN** for the batch | acceptance list |
+| WCFM marketplace | Sellers are kept out of delivery administration, always on when WCFM is present | **HISTORICAL**, tested in September | [record](../POST-RC9-WCFM-ISOLATION-QA.md) |
+| WPML, WCML, VitePOS | A reserved switch name only | **Not built** | switch labels |
+| Currency switchers (WOOCS) | None. Rates are read in the order's currency and never converted | **UNKNOWN**, never tested | [known limit](../knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#known-limits) |
+| Payment plugins (Paystack and others) | Through WooCommerce order statuses | **UNKNOWN** for the batch | |
+| Cities Shipping Zones | None | Reported as clashing. Do not run it beside this plugin | Reported, not tested again |
+| Carriers | None. Staff type tracking details | By design | constitution, section 10 |
+
+## Interfaces that others can use
+
+| Interface | Contract | Switch | Proven with a real outside system |
+| --- | --- | --- | --- |
+| REST API `cetech-de/v1` | [api/README.md](../api/README.md), [OpenAPI file](../api/cetech-de-v1.openapi.json) | `enable_rest_api` | No |
+| Delivery block in WooCommerce's order response | Same page | `enable_rest_api` | No |
+| Events and signed webhooks | [EVENTS.md](../api/EVENTS.md), [AsyncAPI file](../api/cetech-de-events-v1.asyncapi.json) | `enable_webhooks` | No. Never fired by a real checkout on a real site |
+| Commands | [cli/README.md](../cli/README.md) | none | Used on throwaway shops |
+| Shortcodes and blocks | `src/Presentation/Embeds` | `enable_delivery_embeds` | Throwaway shops |
+| PHP hooks | [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#extension-points-for-php-code-6) | none | |
+
+The two contract files are tested against the code, so they cannot drift without a red check. The API is marked experimental. GraphQL is not offered.
+
+### Webhooks in short
+
+- An event is written to `event_outbox` in the same transaction as the change, then sent by a background worker.
+- Every message is signed, and the receiver must check the signature and the time.
+- Secrets are stored encrypted. Failed messages are tried again.
+- A receiver can get a message twice or late. It should use the event id, then read the current state from the API.
+
+## Related projects
+
+| Project | Relation |
+| --- | --- |
+| [cetech-open-places](https://github.com/WB-DevWorld/cetech-open-places) | An open list of places, built by the same owner. **Not connected** to the plugin yet. The data licence is ODbL 1.0 |
+| Delivery HQ, [`hq/`](../../hq/README.md) | A future central delivery service with its own contract. Off, not deployed |
+| Commerce Bridge | A planned reader of the API and events. What we offered is in [COMMERCE-BRIDGE-INTERFACE.md](../m3-m8/COMMERCE-BRIDGE-INTERFACE.md) |
+| Storefront team | Shares our lessons, in their repository's `docs/lessons/delivery-engine/` |
+
+## Before you add an integration
+
+1. Agree on one call with one real system, and let it use that call before you write the next ([why](../knowledge/WHAT_WE_WOULD_DO_DIFFERENTLY.md#api-and-integrations)).
+2. Core code must work without it.
+3. Put the adapter in `src/Integrations` or a module, never in Domain.
+4. Send no supplier, origin, cost or address that the receiver does not need.
+5. Update this page with what was really tested.

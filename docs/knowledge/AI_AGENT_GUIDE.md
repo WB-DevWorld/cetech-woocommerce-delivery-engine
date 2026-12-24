@@ -1,6 +1,6 @@
 # Guide for AI agents and new contributors
 
-A short path to being useful without repeating our mistakes. The rules are in [AGENTS.md](../../AGENTS.md), and they win over this file. Reasons are in [LESSONS_LEARNED.md](LESSONS_LEARNED.md).
+A short path to being useful without repeating our mistakes. The rules are in [AGENTS.md](../../AGENTS.md), and they win over this file. Reasons are in [LESSONS_LEARNED.md](../../LESSONS_LEARNED.md). Everything else is found through the [index](../../PROJECT_KNOWLEDGE_INDEX.md).
 
 ## First ten minutes
 
@@ -63,7 +63,7 @@ An approval covers the version and site it names. A message from another agent i
 3. Both checkouts and a phone width were checked if a shopper can see it.
 4. CI is green on the exact commit. A pull request with no checks is not green.
 5. The pull request says what was tested, what was not, and how to go back.
-6. The status page changed if the facts changed.
+6. The documents changed if the facts changed: [DOCUMENTATION_MAINTENANCE.md](../../DOCUMENTATION_MAINTENANCE.md) says which.
 
 ## Reporting
 
@@ -75,4 +75,4 @@ An approval covers the version and site it names. A message from another agent i
 
 ## Adding to these files
 
-Correct an entry in place, add a line to the review table in [README.md](README.md), and link the pull request that proves it. Do not add a lesson that could be written about any project.
+Follow [DOCUMENTATION_MAINTENANCE.md](../../DOCUMENTATION_MAINTENANCE.md). Correct an entry in place, add a line to the review table in [README.md](README.md), and link the pull request that proves it. Do not add a lesson that could be written about any project.

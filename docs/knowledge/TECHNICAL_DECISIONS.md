@@ -1,6 +1,6 @@
 # Technical decisions
 
-The choices that shape the code, why they were made, and whether we would make them again. State at 23 December 2026.
+The choices that shape the code, why they were made, and whether we would make them again. State at 24 December 2026.
 
 This is a guide, not a second authority. Binding decisions are in [DECISION-CONFLICT-REGISTER.md](../product/DECISION-CONFLICT-REGISTER.md), [PRODUCT-CONSTITUTION.md](../product/PRODUCT-CONSTITUTION.md) and [L2-PROMISE-RULES-DESIGN.md](../m3-m8/L2-PROMISE-RULES-DESIGN.md). If this file disagrees with them, they win.
 
@@ -13,7 +13,7 @@ This is a guide, not a second authority. Binding decisions are in [DECISION-CONF
 | 5 | New features are behind switches that are off in the code, and staff activate them. See [FeatureFlags.php](../../src/Bootstrap/FeatureFlags.php) | Merged work cannot surprise a shop | 31 switches. "Switched off" was read in two ways: off in the code, or off in this shop | Yes, with an end date for each switch |
 | 6 | Numbered, forward-only migrations. See [MigrationRunner.php](../../src/Core/Versioning/MigrationRunner.php) | Safe upgrades | A number at or below the stored one is skipped, so two branches must never pick the same number. The way back is a restored backup | Yes, with one keeper of numbers |
 | 7 | A saved, locked delivery quote (October) | Prove the price the shopper saw | About 855 KB of code no shopper uses | **No.** Decision 8 answers the need |
-| 8 | If the delivery price changes, show the new price and ask before payment (23 December) | Simple and honest, no expiry rules | Paying an older unpaid order is still undecided (#278) | Yes |
+| 8 | If the delivery price changes, show the new price and ask before payment (23 December) | Simple and honest, no expiry rules | An older unpaid order keeps its saved price ([#284](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/284)) | Yes |
 | 9 | Never store a page that contains a shopper's place or fee. Dates come by a separate request (#221, [#223](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/223), [#268](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/268)) | A page cache must not show one shopper's data to another | An old stored page can hold an expired security token | Yes |
 | 10 | Repeat-safe API writes use a unique database key, not `add_option` (#247) | `add_option` can let two requests through | One more table | Yes |
 | 11 | Webhooks are written to an outbox in the same transaction, then sent and signed (#242) | A crash cannot lose or invent an event | Needs a worker and retries | Yes |
@@ -24,9 +24,15 @@ This is a guide, not a second authority. Binding decisions are in [DECISION-CONF
 | 16 | Tests run on MariaDB and MySQL (#241, [#251](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/251)) | Shops use both | Longer CI | Yes, from the first database query |
 | 17 | Location data from open sources only, with the source kept per place | It can be published and shared | Slow human checking | Yes |
 | 18 | A central delivery service later; platform-built delivery for the December launch | The date was too close for a new service | Two sets of delivery rules for a while | Yes |
+| 19 | One index, one lessons file, facts generated from code, and a check in CI (24 December) | Pages went stale without anyone noticing | Each change must also correct its pages | Too early to say |
+| 20 | The plugin may arrange payment through WooCommerce orders, and never processes a payment or decides that one succeeded (owner, 5 December) | WooCommerce and the payment provider are the authority | Deposits need linked orders | Yes |
+| 21 | Store pickup wherever a product has an active pickup location, whatever its source (owner, 28 October) | Warehouse goods can be collected too | An older rule table had to be corrected | Yes |
+
+Directions that the owner has confirmed but that are not built are in the [roadmap](ROADMAP_AND_BACKLOG.md#product-directions-the-owner-has-confirmed).
 
 ## Choices we rejected
 
+- **Shipping only the tested October commit, packaging `master` with two engines, or rebuilding** (28 October). The first left out accepted corrections, the second could refuse purchases, the third threw away the only tested product. The project extended the one working engine instead, in releases that are useful by themselves.
 - **Holding the price for a time.** More states, expiry rules and support questions than the problem deserves.
 - **Reviving the promotion and returns stacks as they are.** Nothing in them has been in front of a user. [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227) and [#228](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/228) start from the need.
 - **Copying places from closed map services.** Their terms do not allow it for a public list.

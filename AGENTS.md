@@ -1,6 +1,6 @@
 # CETECH WooCommerce Delivery Engine — Agent Operating Rules
 
-This repository is a production-intent WooCommerce plugin maintained by three human developers using ChatGPT and Cursor.
+This repository is a production-intent WooCommerce plugin maintained by the owner and two developers, with AI agents (Claude, ChatGPT, Cursor) doing much of the work.
 
 ## Authority
 Read `docs/AUTHORITY.md`, `docs/STATUS_CURRENT.md`, `OWNERSHIP.md`, `CURRENT-WORK.md`, the relevant task/issue, and existing project governance before implementation. Repository truth outranks private AI memory.
@@ -27,6 +27,7 @@ Do not create permanent `develop`, `qa`, `uat` or `integration` branches merely 
 - review fixes normally return to the original owner;
 - automatic continuation only within the same owner's authorized queue;
 - record durable checkpoints in Git/repository state;
+- correct the documents a change makes untrue in the same pull request (`DOCUMENTATION_MAINTENANCE.md`), and record significant lessons in `LESSONS_LEARNED.md`;
 - perform the bounded two-pass freshness check at final handoff, not after every commit.
 
 ## Environment safety
@@ -40,5 +41,5 @@ Release packages must be built from a clean committed SHA and the extracted ZIP 
 ## Current release baseline
 See `docs/STATUS_CURRENT.md`. Do not infer a later release than the documented current baseline. Do not infer Stage 15 has started.
 
-## Learning from earlier work
-Before you plan new work, read `docs/knowledge/README.md`: project history, lessons, known issues and a short guide for AI agents. It explains the past and is not a status source.
+## Project knowledge
+`PROJECT_KNOWLEDGE_INDEX.md` is the entry point to all project knowledge. Before you plan new work, read `docs/knowledge/AI_AGENT_GUIDE.md`, `LESSONS_LEARNED.md` and the known issues it leads to. They explain, and are not a status source.

@@ -1,5 +1,7 @@
 # V1 Release Candidate — Feature Flag Matrix
 
+> **History.** Describes rc.2 on a test shop in August 2026. It does not describe today's live shop, which does not run the plugin. All present switches are in [CODE_REFERENCE.md](reference/CODE_REFERENCE.md#feature-switches-31).
+
 **Plugin:** CETECH WooCommerce Delivery Engine  
 **Version:** `1.0.0-rc.2`  
 **Schema target:** `3`  

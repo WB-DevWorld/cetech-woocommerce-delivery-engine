@@ -1,5 +1,7 @@
 # V1 Release Candidate — Packaging Guide
 
+> **History.** Written for rc.2 in August 2026. Build packages as described in [CI_CD_AND_RELEASE.md](engineering/CI_CD_AND_RELEASE.md#build-a-package).
+
 **Target:** `v1.0.0-rc.2`  
 **Plugin slug:** `cetech-woocommerce-delivery-engine`  
 **Package name:** `cetech-woocommerce-delivery-engine-v1.0.0-rc.2.zip`

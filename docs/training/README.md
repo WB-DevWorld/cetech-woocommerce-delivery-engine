@@ -3,6 +3,8 @@
 **Plugin:** CETECH WooCommerce Delivery Engine **1.0.0-rc.12** (schema **6**)
 **Everyday home:** WordPress admin → **Delivery Engine → Overview**
 
+**Newer versions have more than these guides describe:** promised dates, pickup hours and capacity, more shipment and pickup statuses, status emails and a checkout pause. A new guide is planned (issue 225).
+
 Staff training for the actual RC.12 plugin. You do **not** need PHP, databases, or plugin architecture.
 
 **Start here:** [00-START-HERE.md](00-START-HERE.md)

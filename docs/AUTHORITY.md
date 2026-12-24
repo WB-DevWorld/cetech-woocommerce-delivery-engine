@@ -13,6 +13,8 @@ Use this order when sources conflict:
 
 Existing project governance files such as `docs/PROJECT-GOVERNANCE.md`, `docs/PROJECT-RULES.md` and `docs/AI-HANDOFF.md` remain important. They must be reconciled against newer repository/release truth; stale historical implementation-status statements must not override newer evidence.
 
+`PROJECT_KNOWLEDGE_INDEX.md` and the pages it calls the knowledge base explain and connect these sources. They do not outrank them, except `docs/reference/CODE_REFERENCE.md`, which is generated from the code.
+
 Never erase historical decisions merely because they are superseded. Mark them historical/superseded and link to the newer authority.
 
 ## Product control plane

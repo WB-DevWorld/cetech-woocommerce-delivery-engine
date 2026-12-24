@@ -1,0 +1,37 @@
+# Troubleshooting
+
+Symptoms, causes and what to do. Each row comes from something that happened here. Staff questions are in the [training FAQ](../training/07-TROUBLESHOOTING-FAQ.md). If a shop cannot sell, go to [INCIDENT_RESPONSE.md](../operations/INCIDENT_RESPONSE.md) first.
+
+## In a shop
+
+Start with **Delivery Engine, Needs Attention**, then `wp cetech-de doctor`, then the WooCommerce log named `cetech-delivery-engine`.
+
+| Symptom | Likely cause | Do |
+| --- | --- | --- |
+| No delivery choices on the product page | Delivery Engine is not activated, or the product has no usable option | Overview shows the state. `wp cetech-de simulate product <id> --country=GH --city=Accra` shows what a shopper gets |
+| "Cannot be added to the cart" | No active option, area or charge fits | Needs Attention names the product. The shop's own shipping rates are never used instead |
+| Choices are missing only for visitors | A stored page from before the update | Clear page, minified file and object caches. After an install this is required, not optional |
+| Order refused with a "Reference" | A check failed on purpose | Search the reference in the WooCommerce log |
+| "The delivery price has changed" | The rate changed since the shopper last saw it | Normal. Placing the order again confirms it |
+| Every checkout is refused | Checkout is paused, or the pause cannot be read | `wp cetech-de pause status` |
+| A new switch does nothing after an update | On a site that is already active, the Activate button changes nothing | Tick it in Settings |
+| Paid order without a shipment | Shipment records were off, or creating it failed | Needs Attention, then the order's delivery box |
+| Shipment list fails after going back to an older version | It holds a status that the old version does not know | Go forward again, or restore the matching database backup |
+| A town is not found | No location pack for the country, or the pack has not finished | Delivery Engine, Location Packs |
+| Upgrade does not finish | A migration failed | `wp option get cetech_de_last_migration_status`, then [BACKUP_AND_RECOVERY.md](../operations/BACKUP_AND_RECOVERY.md). Do not edit the version by hand |
+| Status emails do not arrive | The switch is off, or the site blocks mail, as staging does | Settings, then WooCommerce, Settings, Emails |
+
+## In development and CI
+
+| Symptom | Cause | Do |
+| --- | --- | --- |
+| Tests need SQLite | PHP was built without it | Run with `-d extension=pdo_sqlite -d extension=sqlite3` |
+| Unit tests pass, the shop fails | A stand-in accepted what a database refuses | Add a real-database test |
+| "Migration" of yours never runs | Its number is at or below the stored version | Take the next free number |
+| `DataLifecycleRegistryTest` fails after a merge | It counts tables, options and switches | Rebase and set the new totals |
+| Documentation check fails | A link, an index entry or the code reference is out of date | Each line says which file. [DOCUMENTATION_MAINTENANCE.md](../../DOCUMENTATION_MAINTENANCE.md#when-the-check-fails) |
+| The WordPress job stops at "Restore exact qualified PHP" | The outside archive changed | Compare the printed hashes, then pin again in a pull request of its own |
+| A check was cancelled | A newer push to the same branch | Wait for the new run |
+| A failed test names a time near midnight | The test uses the real clock | [Lesson 8](../../LESSONS_LEARNED.md#8-clocks-break-tests-at-night) |
+| A secret scanner flags the CI database password | It is made up for each run | Show it, ask the owner, record the exception for that case |
+| Wrong commit counts | A shallow clone | `git fetch --unshallow` |

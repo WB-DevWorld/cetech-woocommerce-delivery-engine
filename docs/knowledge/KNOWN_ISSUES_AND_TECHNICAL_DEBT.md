@@ -8,7 +8,21 @@ The faults listed here on 23 December are fixed in the batch and in the `1.0.0-m
 
 Paying an older unpaid order after a rate change is fixed by [#284](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/284), which is not in dev.7.
 
-## Known limit
+## Open faults and doubts
+
+None of these is known to stop an order on the current version.
+
+| Subject | What we know | Certainty |
+| --- | --- | --- |
+| Database upgrade from version 3 to 4 | If migration 4 fails half way, the check of migration 3 blocks every retry. See [database design](../architecture/DATABASE_DESIGN.md#known-limits) | Found by reading. Not reproduced |
+| Block add to cart | The choice travels through global variables that are overwritten and never cleared (`BlocksAddToCartBridge.php`) | Found by reading. No mix-up seen |
+| Currency fallback | Thirteen places assume GHS or USD when WooCommerce gives no currency. WooCommerce always gives one, so shoppers should never meet it | Found by reading |
+| Late shipment | When staff set a paid order to Completed before a shipment exists, a delivery shipment may start as "awaiting fulfilment" | Found by reading. Not tested |
+| WooCommerce's order API | May return the plugin's hidden order fields. See [security gaps](../operations/SECURITY_AND_PRIVACY.md#gaps) | Unknown. One read on staging settles it |
+| Package contents | `hq/` is not on the build script's exclusion list. See [builds](../engineering/CI_CD_AND_RELEASE.md#known-problems) | Verified in the script. No ZIP checked |
+| REST switch text | Staff read "read-only", but the API can also change a status and create shipments | Verified |
+
+## Known limits
 
 - **More than one currency.** Delivery rates are read in the order's currency and never converted. A shop that switches currency needs rates in each one. This has not been tested with a currency-switching plugin.
 
@@ -36,7 +50,9 @@ Written and passing automated tests, but not confirmed where it counts:
 ## Decisions waiting for the owner
 
 - Which contact number shoppers see, and who pays for a second delivery attempt.
-- Whether an order becomes Completed when delivered. We found no recorded answer.
+- Whether an order becomes Completed when delivered **is** answered: the administrator decides (5 December 2026). The setting is not built.
+
+All open decisions are in the [roadmap](ROADMAP_AND_BACKLOG.md#decisions-the-owner-still-has-to-make).
 
 ## Technical debt
 
@@ -49,6 +65,7 @@ Written and passing automated tests, but not confirmed where it counts:
 | Lines over 400 characters | 396 lines in 135 files | Unreadable changes | Reformat a file when it is next changed |
 | 31 feature switches | | Many combinations are never tested together | Remove each switch once its feature is accepted |
 | Exact totals in tests, such as `DataLifecycleRegistryTest` | | Parallel work collides | Check for required items instead |
+| Database tests COR-004 to COR-007 run in no CI job | Four classes | Repairs are not proven again after a change | Add their groups to the real-database job |
 | Two lines of code (M2 and batch) | | Every fix made twice | Retire M2 after go-live |
 | WordPress CI job of 30 to 57 minutes | One job, 90-minute limit | Slow merges. A new push cancels the older run | It cannot simply be split: each proof checks the receipts of the ones before it. [#251](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/251) already skips it for documents |
 | 297 files in `docs/`, about 485,000 words | About 200 old stage records at the top | Nobody can read it, and old files look current | Move old records to an archive folder |
@@ -59,4 +76,4 @@ Written and passing automated tests, but not confirmed where it counts:
 
 The batch goes to `master` in one pull request. [#191](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/191), [#203](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/203), [#224](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/224) and [#249](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/249) are also open against `master`; the batch holds the content of all four, so they can be closed when it lands.
 
-Six issues: [#50](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/50), [#225](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/225), [#226](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/226), [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227), [#228](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/228) and [#273](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/273) (lessons and page checks from a sister project, worth using at acceptance).
+Seven issues: [#50](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/50), [#225](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/225), [#226](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/226), [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227), [#228](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/228) and [#273](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/273) (lessons and page checks from a sister project, worth using at acceptance) and [#285](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/285) (delivery questions for the CETECH shop).

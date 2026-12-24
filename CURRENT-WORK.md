@@ -11,6 +11,7 @@ Frank (`wbdevworld`) said on 2026-12-20 that the original M3–M8 scope is no lo
 |---|---|
 | `db.php` drop-in refusal and the operation connection (PR #238, merged) | `src/Infrastructure/WordPress/OperationConnection*`, `src/Application/Operation/*` |
 | MySQL 8.4 and MariaDB 11.8 jobs, portable integration tests (PR #241 and #251, merged) | `.github/workflows/ci.yml`, `tests/Integration/**` |
+| Project knowledge base and its CI check (Frank, 2026-12-24) | `PROJECT_KNOWLEDGE_INDEX.md`, `DOCUMENTATION_MAINTENANCE.md`, `LESSONS_LEARNED.md`, `CHANGELOG.md`, `docs/{architecture,engineering,operations,knowledge,reference}/`, `scripts/verify-docs.php` |
 | Migration numbers, the copy of the m2.7 fixes, and these records | `CURRENT-WORK.md`, `docs/STATUS_CURRENT.md`, `docs/m3-m8/*` |
 
 - **Cross-workstream reassignment (Frank, 2026-12-21).** The cash-on-delivery recognition fix moves from WS2 to Claude, because the plugin recognises only WooCommerce's standard cash-on-delivery method. Scope: `src/Application/Shipment/Cod*`, the paid-date check in `ShipmentService`, one settings field in `DeliverySettingsPage`, their wiring in `Plugin.php` and `Uninstaller.php`, and tests. It goes first to `fix/m2-2026-10` from `claude/project-thread-sr2i0j` and stops at a pull request for Frank's approval. The batch takes the same change afterwards in its own pull request, with one new option name in `DataLifecycleManifest.php`. No WS2 branch or open pull request exists for it.

@@ -1,0 +1,86 @@
+# Roadmap and backlog
+
+What comes next, what is wanted, and what was decided about it. **This list authorises nothing.** Work that may start is in [CURRENT-WORK.md](../../CURRENT-WORK.md) and in the owner's latest words. State on 24 December 2026.
+
+## The road to going live
+
+| Step | State |
+| --- | --- |
+| 1. dev.7 on staging | Done, 24 December |
+| 2. Batch into `master` (pull request [#287](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/287)) | Checks green. Waits for a review by a second person |
+| 3. Test orders on staging by staff | Not started. Needs a staff login |
+| 4. The [staging checklist](../m3-m8/RUN-STATE.md#checks-to-include-in-the-staging-test), with the real theme, cache and payment plugins | Not started |
+| 5. Upgrade and restore with a copy of real data | Not done |
+| 6. Release candidate: tag, ZIP, checksum | After 2 to 5 |
+| 7. Live shop | Planned for January 2027. Needs its own written approval |
+
+[RECOMMENDATIONS.md](RECOMMENDATIONS.md) has the same period as advice, with reasons.
+
+The launch on 26 December 2026 is another shop on another platform. Its status is in the [launch status file](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/status/launch-2026-12-26/LAUNCH-STATUS.md).
+
+## Product directions the owner has confirmed
+
+From talks on 4 and 5 December 2026. The build order made then was withdrawn on 20 December, but the directions were not taken back. "Agreed" means that the owner said so. "Proposed" parts still need a yes.
+
+| Direction | Agreed | Still only proposed | Built |
+| --- | --- | --- | --- |
+| Everything a seller needs works with WordPress, WooCommerce and this plugin alone | Yes | | Yes |
+| Anything optional is a setting with a safe default | Yes | | Yes |
+| The plugin may arrange payment through WooCommerce orders. It never processes a payment or decides that one succeeded | Yes | | Nothing breaks it today |
+| Admin decides which payment methods count as pay on delivery | Yes | Limits per area, option or value | The list: yes ([#253](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/253)). Limits: no |
+| Order data names the delivery area and town | Yes | | Yes |
+| Admin controls towns: own spellings, served towns, requests from shoppers | Yes | | No |
+| Admin chooses the countries served | Yes | | No |
+| Price by weight and size before 1.0 | Yes | The list of methods | No |
+| "Delivery arranged after the order", for places that cannot be priced ahead. If the customer refuses the fee, the order becomes a pickup, or is cancelled and refunded | Yes | That the customer chooses between the two, and how the money goes back | No |
+| Deposits and later delivery fees, through linked orders | The need | The way to build it | No |
+| Staff confirm manual payments in WordPress | Yes | Transaction number, second person | No |
+| Admin decides whether the last delivery completes the order | Yes | Off by default | No |
+| A code to prove handover | The idea | How it is checked | No |
+| WhatsApp beside email, with consent set per country | Yes | How it is built | No |
+| Origin of imported goods hidden from customers by default | Yes | | Origin is private: yes. Import milestones: no |
+| Ready-made defaults and a guided setup that can be opened again | Yes | A tour | The Setup Guide: yes |
+| Cater for sellers who ship straight from a supplier | Yes | The features | Partly: suppliers and origins |
+| The test site acts like the live one but never contacts real customers | Yes | Removing personal data from it | Staging blocks email |
+| Separate charges per currency | Unclear | Four ways of working | Charges are read in the order's currency and never converted |
+| Location packs that do not depend on one server | Unclear | Signed, ready-made packs | No |
+
+## Backlog
+
+| Subject | What is wanted | Tracked in |
+| --- | --- | --- |
+| Business-day previews, phone workflow for staff | Replan | [#226](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/226) |
+| Promotions | Start with one discount in one shop | [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227) |
+| Return and refund policies | Start with one policy | [#228](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/228) |
+| Tester guide for the new scope | Replaces the rc.12 material | [#225](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/225) |
+| Clean start for an administrator that keeps location packs | | [#50](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/50) |
+| Ease-of-use lessons from a sister project | Use at acceptance | [#273](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/273) |
+| Pricing methods | Weight bands, first plus additional, volume weight, per vehicle, distance, surcharges, size limits. Save the inputs of each price on the order | no issue |
+| Geography | One list of served countries, staff spellings that survive a new import, demand from towns not served, postcode ranges, minimum order per area | no issue |
+| Languages | A translation template file and right-to-left layout | no issue |
+| Marketplaces | One shared joint, then WCFM, Dokan and others. Sellers never get the plugin's own rights | no issue |
+| Central delivery service | A test server, answers from the other teams, free delivery above an order value | [hq/README.md](../../hq/README.md) |
+| Open place list in the plugin | Connect [cetech-open-places](https://github.com/WB-DevWorld/cetech-open-places) as a location source | no issue |
+
+The full list of wishes is the [requirement register](../product/CAPABILITY-REGISTRY.md). It is a list to choose from, not a list to build ([lesson 14](../../LESSONS_LEARNED.md#14-put-something-in-front-of-people-before-building-the-engine)).
+
+## Technical work
+
+| Priority | Work | Why |
+| --- | --- | --- |
+| Before live | Keep `hq/`, `docs/` and `scripts/` out of the package | [CI page](../engineering/CI_CD_AND_RELEASE.md#known-problems) |
+| Before live | Run the four forgotten database test classes | [Lesson 33](../../LESSONS_LEARNED.md#33-a-test-that-no-job-runs-looks-like-cover) |
+| Before live | An alert when checkouts are refused | [Operations gap](../operations/OPERATIONS_GUIDE.md#everyday-watching) |
+| Before live | Erase or keep the address in delivery records, on purpose | [Personal data](../operations/SECURITY_AND_PRIVACY.md#personal-data) |
+| Soon after | Retire the M2 line, host pinned tools, remove or archive unused engines | [Recommendations](RECOMMENDATIONS.md) |
+| Later | Split `Plugin.php` and large admin pages, one editor for all four screens, style and static checks | [Technical debt](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#technical-debt) |
+
+## Decisions the owner still has to make
+
+1. Who the second reviewer is. Nothing reaches `master` without one.
+2. Which contact number shoppers see, and who pays for a second delivery attempt.
+3. Whether a customer who refuses a later delivery fee chooses between pickup and cancelling, or the shop does.
+4. How long delivery records are kept, and how much data loss and downtime is acceptable.
+5. Who may pause checkout without asking.
+6. Whether to turn on Dependabot alerts.
+7. When tax falls due on prepaid, pay-on-delivery and deposit orders. This needs an accountant.
