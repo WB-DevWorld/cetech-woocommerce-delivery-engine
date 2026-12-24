@@ -1,6 +1,6 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 15:21 Ghana time (UTC)
+**Last updated:** 24 Dec 2026, 15:36 Ghana time (UTC)
 **Last checked other teams:** 24 Dec 2026, 15:21
 **When the shop opens:** there is no fixed decision time. On the owner's word of 23 Dec, the shop opens once production passes every test, even if that is after 26 December ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; its server code is `ca288fa`, with Medusa 2.24.3, since 24 Dec 03:37; since 10:05 its release endpoint shows `7a90af6`, which adds documents only). **Production Medusa runs `ca288fa` on all three servers since 24 Dec 09:49**, on the owner's yes, with the crash test repeated on it (Medusa team). It still has a Paystack test key and no published products. Its seed ran on 23 Dec 23:51, before PR 50, so the CETECH store address there is still "To be confirmed". On staging the Medusa team, who hold the key, report the delivery check passing, pickup included, and the shopper's half of MoMo passing. Not yet tested on staging: the staff half (Confirm, Reject, refund), which needs a sign-in to staging Admin, and free delivery from GHS 10,000.
@@ -138,7 +138,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ### Pending tasks
 - **Launch (Medusa):** the staff half of MoMo on staging (Confirm, Reject, refund) and free delivery from GHS 10,000; the practice order end to end, which also proves the delivery-charge account in ERPNext.
-- **Plugin:** the owner's yes to install dev.9 on WooCommerce staging (dev.7 there has the shipment-write fault). PR 301 (records the dev.9 package) is open, checks running. PRs 291 to 294 merged. A Delivery HQ test site: the owner offered a staging server and has the list of what it needs; no decision yet, not needed for the launch. Then the next package, with PR 284. Staff-login tests of dev.7 on WooCommerce staging (orders, pickup, emails).
+- **Plugin:** the owner's yes to install dev.9 on WooCommerce staging (dev.7 there has the shipment-write fault). PR 301 (records the dev.9 package) is open: 9 checks passed, 1 skipped, 1 running at 15:36. PRs 291 to 294 merged. A Delivery HQ test site: the owner offered a staging server and has the list of what it needs; no decision yet, not needed for the launch. Then the next package, with PR 284. Staff-login tests of dev.7 on WooCommerce staging (orders, pickup, emails).
 - **After the launch:** the plugin side of the Bridge's asks on issue 96: tracking by REST (PR 292) and `occurred_at` (PR 295), merged into the batch; working from dev.9 (fix PR 299), which isn't on staging yet, then `proof_method` and a customer-only delivery code (designed, not built). The owner's confirmation of who fills in the PIM's delivery facts (issue 120). Also the storefront's D2 and D3, and the Dependabot upgrades left until after the 26th.
 
 ### Decisions
@@ -166,6 +166,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 24 Dec 15:36: the owner approved one trim of the shared staging build cache, used only while space is short. It has not been reported done. dev.9 is still waiting for the owner's install yes, so staging stays on dev.7. PR 301 has one check still running.
 - 24 Dec 15:21: fix PR 299 merged into the batch at 15:06, as GitHub shows. dev.9 built and checked (run 51611196795), not installed; staging stays on dev.7 until the owner's yes. The Bridge was told, and its notes on our fields now match (its 25dd310). PR 301 (records dev.9) is open. Medusa and other teams hold staging builds while space is short (AccessLobby issue 367). No change touches delivery or MoMo code, so no re-test. Issue 52: no reply.
 - 24 Dec 15:04: fix PR 299 (dev.9) still has one check running. No new test version is published. Nothing new from the owner.
 - 24 Dec 14:49: plugin PR 296 merged into the batch; fix PR 299 (dev.9) has one check left. The Bridge team says nothing of theirs calls our write routes yet; their sending part comes after the launch, switched off. We told them not to rely on the writes until the fix merges. The teams are agreeing one storage plan for the shared staging server (AccessLobby issue 367). No change touches delivery or MoMo code, so no re-test. Issue 52: no reply.
