@@ -15,7 +15,9 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
-## Next development version
+## 1.0.0-m3.0-dev.11, 25 December 2026 (development, database 14)
+
+Not installed anywhere yet.
 
 - **Changed:** the package leaves out `docs/`, `scripts/`, `hq/` and the project's own records. A shop needs none of them.
 - **Fixed:** an order set to Completed before it had a delivery shipment no longer gets one that says "Awaiting fulfilment". It was most visible with cash on delivery. Pickups already worked this way. When the payment itself completes the order, the shipment is still created.

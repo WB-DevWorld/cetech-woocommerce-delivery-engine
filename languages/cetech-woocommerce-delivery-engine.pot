@@ -2,17 +2,17 @@
 # This file is distributed under the same license as the CETECH WooCommerce Delivery Engine plugin.
 msgid ""
 msgstr ""
-"Content-Transfer-Encoding: 8bit\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"MIME-Version: 1.0\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-24T21:18:17+00:00\n"
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.10\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.11\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-24T23:45:28+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
-"X-Generator: WP-CLI 3.0.1\n"
 
 #: src/Application/ServicePromise/Presentation/PublicPromiseFormatter.php
 msgid "minute"
@@ -1673,11 +1673,13 @@ msgstr ""
 msgid "%1$s, %2$s–%3$s"
 msgstr ""
 
+#. translators: %s: pickup location name.
 #: src/Application/Pickup/PickupScheduleTexts.php
 #, php-format
 msgid "Every collection day at %s is taken at the moment."
 msgstr ""
 
+#. translators: %s: pickup location name.
 #: src/Application/Pickup/PickupScheduleTexts.php
 #, php-format
 msgid "%s is closed for collection at the moment."
@@ -2022,6 +2024,10 @@ msgstr ""
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Admin/SystemStatusPage.php
 msgid "Item"
+msgstr ""
+
+#: src/Application/Shipment/DeliveredOrderCompletionSubscriber.php
+msgid "Delivery Engine: everything in this order was delivered or collected."
 msgstr ""
 
 #: src/Application/Shipment/ManualShipmentCreationMessages.php
@@ -2582,6 +2588,10 @@ msgstr ""
 msgid "Quantity to move"
 msgstr ""
 
+#: src/Integrations/CleanStart/CleanStartCheckoutHold.php
+msgid "We are updating our delivery options. Please try again in a few minutes."
+msgstr ""
+
 #: src/Integrations/DeliveryQuote/QuoteReviewRuntime.php
 #: src/Presentation/Frontend/QuoteReviewRenderer.php
 msgid "Delivery price is held until"
@@ -2848,6 +2858,7 @@ msgstr ""
 
 #: src/Presentation/Admin/AdminMenu.php
 #: src/Presentation/Admin/BulkToolsPage.php
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
 #: src/Presentation/Admin/DeliveryOffersPage.php
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
 #: src/Presentation/Admin/DestinationZonesPage.php
@@ -2881,6 +2892,7 @@ msgstr ""
 #: src/Presentation/Admin/AdminOperationsDashboard.php
 #: src/Presentation/Admin/BulkJobAdminCopy.php
 #: src/Presentation/Admin/BulkToolsPage.php
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
 #: src/Presentation/Admin/DeliveryOffersPage.php
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -2890,6 +2902,7 @@ msgstr ""
 
 #: src/Presentation/Admin/AdminMenu.php
 #: src/Presentation/Admin/AdminOperationsDashboard.php
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
 #: src/Presentation/Admin/DestinationZonesPage.php
 msgid "Delivery Areas"
 msgstr ""
@@ -2901,11 +2914,13 @@ msgstr ""
 
 #: src/Presentation/Admin/AdminMenu.php
 #: src/Presentation/Admin/AdminOperationsDashboard.php
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
 #: src/Presentation/Admin/RateCardsPage.php
 msgid "Delivery Charges"
 msgstr ""
 
 #: src/Presentation/Admin/AdminMenu.php
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
 #: src/Presentation/Admin/PickupLocationsPage.php
 msgid "Pickup Locations"
 msgstr ""
@@ -2921,6 +2936,7 @@ msgid "Bulk Tools"
 msgstr ""
 
 #: src/Presentation/Admin/AdminMenu.php
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
 #: src/Presentation/Admin/DeliverySettingsPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Shipments"
@@ -3433,6 +3449,7 @@ msgid "Permanently delete this record? This cannot be undone."
 msgstr ""
 
 #: src/Presentation/Admin/AdminPermanentDeleteFlow.php
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
 msgid "Danger zone"
 msgstr ""
 
@@ -3958,6 +3975,7 @@ msgid "Fulfilment Availability"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobItemResultPresenter.php
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
 #: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
 msgid "Result"
 msgstr ""
@@ -4417,6 +4435,7 @@ msgid "Type"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
 #: src/Presentation/Admin/DeliveryOffersPage.php
 #: src/Presentation/Admin/DeliverySettingsPage.php
 #: src/Presentation/Admin/DestinationZonesPage.php
@@ -4808,6 +4827,414 @@ msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
 msgid "Confirm entire catalog before downloading a complete CSV."
+msgstr ""
+
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+msgid "Marked as checked. If it happens again, it will be listed here again."
+msgstr ""
+
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+msgid "The list was being updated, so nothing was changed. Please try again."
+msgstr ""
+
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+msgid "Refused checkouts"
+msgstr ""
+
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+msgid "The plugin stopped customers from ordering. Place a test order to see whether it still happens. To find the details, search for the reference in the WooCommerce log."
+msgstr ""
+
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+#: src/Presentation/Admin/NeedsAttentionPage.php
+msgid "Problem"
+msgstr ""
+
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+msgid "How often"
+msgstr ""
+
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+#: src/Presentation/Admin/NeedsAttentionPage.php
+msgid "Action"
+msgstr ""
+
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+msgid "Customers tried to order while checkout was paused"
+msgstr ""
+
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+msgid "Somebody paused checkout. If the pause is no longer needed, end it."
+msgstr ""
+
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+msgid "A delivery choice did not pass the last check"
+msgstr ""
+
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+msgid "Once or twice can happen when settings change while a customer is ordering. If the number keeps growing, check the delivery options and charges you changed last."
+msgstr ""
+
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+msgid "A collection day could not be reserved"
+msgstr ""
+
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+msgid "This is a technical fault, not a full day. Pass it on to technical support."
+msgstr ""
+
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+msgid "The plugin could not finish its last check"
+msgstr ""
+
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+msgid "This is a technical fault and can stop every delivery order. Pass it on to technical support now."
+msgstr ""
+
+#. translators: %d: number of refused attempts
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+#, php-format
+msgid "%d time"
+msgid_plural "%d times"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: date and time
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+#, php-format
+msgid "First: %s"
+msgstr ""
+
+#. translators: %s: date and time
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+#, php-format
+msgid "Last: %s"
+msgstr ""
+
+#. translators: %s: reference shown to the customer and written in the log
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+#, php-format
+msgid "Last reference: %s"
+msgstr ""
+
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+msgid "Mark as checked"
+msgstr ""
+
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+msgid "Open the log"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Clean Start"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "The backup file was deleted."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "The backup file could not be deleted."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Empty the Delivery Engine and set it up again from the beginning, without downloading locations again."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Nothing was removed."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "The database stopped answering. Look at the numbers below to see whether the clean start happened, and at the log for the cause."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "The backup file is no longer there, or it is damaged."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "What will be removed"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Counted just now."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Data"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Records"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Customers who are shopping now lose the delivery choice in their cart, or the whole cart. Queued bulk work is cancelled, and messages that wait to be sent to connected systems are dropped."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "What stays"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Location Pack"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/LocationPacksPage.php
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "Version"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Installed"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Orders with their products, customers, addresses, totals and shipping lines, and all products and users."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "The switches in Settings, the permissions of your staff, and a checkout pause that is on."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "The addresses of connected systems (webhooks)."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Everything that belongs to WordPress, WooCommerce and other plugins."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "A clean start is not possible now"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Open Location Packs"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "This cannot be undone with a button. Make a full backup of the database first: that is the complete way back."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Clean start, keep Location Packs"
+msgstr ""
+
+#. translators: %s: number of orders
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+#, php-format
+msgid "%s order still has to be delivered. I understand that its delivery option, promised date, pickup details and shipment will be gone."
+msgid_plural "%s orders still have to be delivered. I understand that their delivery options, promised dates, pickup details and shipments will be gone."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: the words to type
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+#, php-format
+msgid "Type %s to confirm"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "The plugin first writes what it removes to a backup file and checks it. If anything goes wrong, or an order comes in meanwhile, nothing is removed. Customers cannot place an order until it is finished. A large shop can take a few minutes: leave this page open."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Remove the data and start clean"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "The Delivery Engine is empty"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Checked afterwards: nothing is left of the removed data, and no installed location, location file or kept setting has changed."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "The check afterwards did not finish, or a location changed in the meantime. Look at Location Packs."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "A visitor or a background task saved new delivery data in the meantime. You can run the clean start again."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "What to do now"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Empty your page cache, if you use one, so no old delivery choices are shown."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Products show up in Needs Attention until delivery is set up again. That is expected."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Open Needs Attention"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Start the Setup Guide"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Earlier clean starts"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "A backup file can hold order details of customers. On the server it is encrypted, and it is deleted after 30 days. A downloaded file is not encrypted: keep it somewhere safe."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "When (UTC)"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Who"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Backup file"
+msgstr ""
+
+#. translators: %s: number of records
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+#, php-format
+msgid "Done, %s records removed"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Download"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Delete"
+msgstr ""
+
+#. translators: %s: date
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+#, php-format
+msgid "Is deleted on %s."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Deleted"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Site-wide Defaults and Product Exceptions"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Suppliers, origins and logistics profiles"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Delivery promise rules"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Bulk jobs and saved recipes"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "History entries"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Delivery details saved on orders"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Carts and visits with a delivery choice"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Other records that belong to these"
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "This site is part of a WordPress network. Sites in a network share their users, so one site cannot be cleaned on its own."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "This version stores data for which nobody has decided yet whether a clean start removes it. Please report this fault."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "The database update of the plugin has not finished. Open Technical Diagnostics first."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Some database tables do not use InnoDB, so a clean start could not be taken back if it stopped halfway. Ask your host to convert them."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "A Location Pack is still being installed. Wait until it is ready, or continue it in Location Packs."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "A bulk job is still working. Wait until it is finished, or cancel it in Bulk Tools."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Messages are being sent to connected systems right now. Try again in a minute."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "An order was placed or changed less than a minute ago. Wait a minute and open this page again."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "An order was placed, paid or changed in the meantime, so everything was put back. Try again in a minute."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Delivery Areas are being updated in the background. Try again in a few minutes."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "The backup file cannot be written. Check that the uploads folder is writable."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Another clean start is running."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Choose what kind of clean start you want."
+msgstr ""
+
+#. translators: %s: the words to type
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+#, php-format
+msgid "Type %s exactly as shown."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "There are orders that still have to be delivered. Tick the box about them first; the number may have changed since you opened the page."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Data changed while it was being copied. Try again."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "Something that must stay had changed, so everything was put back. Try again when no other work is running."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "New delivery data was saved in the meantime, or some data could not be removed, so everything was put back. Try again."
+msgstr ""
+
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+msgid "An error stopped it and everything was put back. The details are in the WooCommerce log."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryEstimateHelpText.php
@@ -5604,6 +6031,14 @@ msgid "These items are not part of the supported storefront in this release."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Data tools"
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Tools that change stored data. Only administrators can use them."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Development and testing"
 msgstr ""
 
@@ -5759,12 +6194,6 @@ msgid "Integration"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-#: src/Presentation/Admin/LocationPacksPage.php
-#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
-msgid "Version"
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Adapter"
 msgstr ""
 
@@ -5913,6 +6342,14 @@ msgid "Sends an email when staff record that an order is dispatched, out for del
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Delivered completes the order"
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Sets a paid order from Processing to Completed when staff record that everything in it was delivered or collected. WooCommerce then sends its own “order completed” email. An order whose payment is not confirmed, such as cash on delivery, stays open for staff. Needs shipment records."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Contact phone number"
 msgstr ""
 
@@ -5940,6 +6377,18 @@ msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Reserved for a future customer-facing tracking timeline. Not part of this release."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Clean start tool"
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Shows Delivery Engine → Clean Start to administrators. That page removes all delivery settings, shipments and history, and keeps the installed locations. Turning this on removes nothing."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Meant for test and training shops. Turn it off again when you are done."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
@@ -6923,6 +7372,7 @@ msgid "Opened automatically at the end time"
 msgstr ""
 
 #. translators: 1: state before, 2: state after.
+#. translators: 1: first closed day, 2: last closed day.
 #: src/Presentation/Admin/EmergencyPause/EmergencyPauseStaffView.php
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
@@ -7033,10 +7483,6 @@ msgstr ""
 
 #: src/Presentation/Admin/LocationPacksPage.php
 msgid "Checksum"
-msgstr ""
-
-#: src/Presentation/Admin/LocationPacksPage.php
-msgid "Installed"
 msgstr ""
 
 #: src/Presentation/Admin/LocationPacksPage.php
@@ -7419,14 +7865,6 @@ msgstr ""
 msgid "Fix Now"
 msgstr ""
 
-#: src/Presentation/Admin/NeedsAttentionPage.php
-msgid "Problem"
-msgstr ""
-
-#: src/Presentation/Admin/NeedsAttentionPage.php
-msgid "Action"
-msgstr ""
-
 #. translators: %d: product rows shown
 #: src/Presentation/Admin/NeedsAttentionPage.php
 #, php-format
@@ -7729,6 +8167,7 @@ msgstr[1] ""
 msgid "No daily limit"
 msgstr ""
 
+#. translators: %d: number of orders.
 #: src/Presentation/Admin/Pickup/PickupScheduleSection.php
 #, php-format
 msgid "%d order a day"
@@ -7814,6 +8253,7 @@ msgstr ""
 msgid "Planned collections"
 msgstr ""
 
+#. translators: 1: day, 2: number of orders.
 #: src/Presentation/Admin/Pickup/PickupScheduleSection.php
 #, php-format
 msgid "%1$s: %2$d order"
@@ -7821,6 +8261,7 @@ msgid_plural "%1$s: %2$d orders"
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: 1: day, 2: number of orders, 3: the daily limit.
 #: src/Presentation/Admin/Pickup/PickupScheduleSection.php
 #, php-format
 msgid "%1$s: %2$d of %3$d"
@@ -9108,11 +9549,13 @@ msgstr ""
 msgid "Delivery group %s"
 msgstr ""
 
+#. translators: %s: the promise rule reference, for example promise:site:<id>.
 #: src/Presentation/Admin/PromiseRules/FrozenPromiseOrderMetaBox.php
 #, php-format
 msgid "Rule: %s"
 msgstr ""
 
+#. translators: %s: the time-zone data and calculation identity, for example tz-2025.2-c1.
 #: src/Presentation/Admin/PromiseRules/FrozenPromiseOrderMetaBox.php
 #, php-format
 msgid "Frozen when the order was placed (%s). Later rule changes do not move these dates."
@@ -9522,6 +9965,7 @@ msgstr ""
 msgid "Rules do not apply to any Delivery Option yet, so no rule can be used and customers keep each Delivery Option's own estimate. Tick the Delivery Options below and save to start."
 msgstr ""
 
+#. translators: %s: comma-separated Delivery Option names.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 #, php-format
 msgid "Rules apply to: %s."
@@ -9669,6 +10113,7 @@ msgstr ""
 msgid "Reason for retiring version %d"
 msgstr ""
 
+#. translators: %d: version number.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 msgid "A retired version no longer applies to any order. Kept with the version history."
 msgstr ""
@@ -10024,6 +10469,7 @@ msgstr ""
 msgid "Customer dates off"
 msgstr ""
 
+#. translators: %s: the date and time the version starts, for example "Mon 1 Dec 2026, 09:00".
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "Scheduled for %s"
@@ -10035,11 +10481,13 @@ msgstr ""
 msgid "Applies to: %s"
 msgstr ""
 
+#. translators: %s: start date and time.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "From %s, with no end date"
 msgstr ""
 
+#. translators: 1: start date and time, 2: end date and time.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "From %1$s until %2$s"
@@ -10067,11 +10515,13 @@ msgstr ""
 msgid "user %d"
 msgstr ""
 
+#. translators: 1: weekday name, 2: cut-off time such as 15:00.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "%1$s: cut-off %2$s"
 msgstr ""
 
+#. translators: %s: weekday name.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "%s: no cut-off, every order that day counts"
@@ -10093,6 +10543,7 @@ msgstr ""
 msgid "%1$s, %2$s: %3$s"
 msgstr ""
 
+#. translators: %d: number of working days.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "%d working day"
@@ -10100,6 +10551,7 @@ msgid_plural "%d working days"
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: %d: number of calendar days.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "%d calendar day"
@@ -10107,11 +10559,13 @@ msgid_plural "%d calendar days"
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: 1: minimum days, 2: maximum days.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "%1$d to %2$d working days"
 msgstr ""
 
+#. translators: 1: minimum days, 2: maximum days.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "%1$d to %2$d calendar days"
@@ -10123,11 +10577,13 @@ msgstr ""
 msgid "Delivery Area %d (not active)"
 msgstr ""
 
+#. translators: %s: UTC offset such as +00:00.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "Times are in the site time zone, UTC%s."
 msgstr ""
 
+#. translators: 1: time zone name such as Africa/Accra, 2: UTC offset such as +00:00.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "Times are in the site time zone, %1$s (UTC%2$s now)."
@@ -11162,6 +11618,7 @@ msgstr ""
 msgid "A delivery shipment was only partly saved for this paid order and needs to be completed."
 msgstr ""
 
+#. translators: %s: pickup location name
 #: src/Presentation/Admin/ShipmentPresentation.php
 #, php-format
 msgid "Store pickup: %s"
@@ -13194,6 +13651,7 @@ msgstr ""
 msgid "Hi,"
 msgstr ""
 
+#. translators: %s: customer first name
 #: src/Presentation/Email/Status/ShipmentStatusEmail.php
 #, php-format
 msgid "Hi %s,"
@@ -13272,6 +13730,7 @@ msgstr ""
 msgid "Pickup %s"
 msgstr ""
 
+#. translators: %s: customer-facing shipment or pickup reference
 #: src/Presentation/Frontend/CustomerShipmentRenderer.php
 #, php-format
 msgid "Shipment %s"
