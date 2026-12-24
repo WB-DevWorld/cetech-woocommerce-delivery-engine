@@ -20,6 +20,7 @@ use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 use CetechDeliveryEngine\Domain\Enum\ProductTargetType;
 use CetechDeliveryEngine\Presentation\Shared\DeliveryPresentationLabels;
 use WC_Product;
+use CetechDeliveryEngine\Support\StorefrontRequestCheck;
 
 /**
  * Customer-facing AJAX endpoint for variation delivery options (Stage 6A).
@@ -67,7 +68,7 @@ final class VariationDeliveryOptionsEndpoint {
 
 		$nonce = isset( $_REQUEST['nonce'] ) ? sanitize_text_field( wp_unslash( (string) $_REQUEST['nonce'] ) ) : '';
 
-		if ( '' === $nonce || ! wp_verify_nonce( $nonce, self::ACTION ) ) {
+		if ( ! StorefrontRequestCheck::passes( $nonce, self::ACTION ) ) {
 			$this->respond_error( __( 'Delivery options are temporarily unavailable. Please try again.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 

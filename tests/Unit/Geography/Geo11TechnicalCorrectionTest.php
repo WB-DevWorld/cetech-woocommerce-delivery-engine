@@ -565,6 +565,8 @@ final class Geo11TechnicalCorrectionTest extends TestCase {
 		$chunk = substr( $src, (int) $start, (int) $end - (int) $start );
 		self::assertStringContainsString( 'allow_request', $chunk );
 		self::assertStringContainsString( 'cache_', $chunk );
+		// A cached answer is not counted against the shopper's address.
+		self::assertLessThan( strpos( $chunk, 'allow_request' ), strpos( $chunk, 'wp_send_json_success( $cached )' ) );
 	}
 
 	/**

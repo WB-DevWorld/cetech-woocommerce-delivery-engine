@@ -18,6 +18,7 @@ use CetechDeliveryEngine\Domain\CustomerContext\ShopperLocationPrecision;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Presentation\Shared\DeliveryPresentationLabels;
+use CetechDeliveryEngine\Support\StorefrontRequestCheck;
 
 /**
  * AJAX: resolve delivery options for a PDP matching location.
@@ -46,7 +47,7 @@ final class MatchingLocationOptionsEndpoint {
 	public function handle(): void {
 		$nonce = isset( $_REQUEST['nonce'] ) ? sanitize_text_field( wp_unslash( (string) $_REQUEST['nonce'] ) ) : '';
 
-		if ( '' === $nonce || ! wp_verify_nonce( $nonce, self::ACTION ) ) {
+		if ( ! StorefrontRequestCheck::passes( $nonce, self::ACTION ) ) {
 			wp_send_json_error( [ 'message' => __( 'Delivery options are temporarily unavailable. Please try again.', 'cetech-woocommerce-delivery-engine' ) ], 400 );
 		}
 
