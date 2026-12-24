@@ -1,8 +1,8 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 08:08 Ghana time (UTC)
-**Last checked other teams:** 24 Dec 2026, 07:53
-**Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; it now runs `6a3b246`, Medusa main as of 24 Dec 00:07, as its release endpoint shows). On staging the Medusa team, who hold the key, report the delivery check passing, pickup included, and the shopper's half of MoMo passing. Not yet tested on staging: the staff half (Confirm, Reject, refund), which needs a sign-in to staging Admin, and free delivery from GHS 10,000.
+**Last updated:** 24 Dec 2026, 08:25 Ghana time (UTC)
+**Last checked other teams:** 24 Dec 2026, 08:25
+**Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; it now runs `ca288fa`, with Medusa 2.24.3, since 24 Dec 03:37, as its release endpoint shows at 08:25). On staging the Medusa team, who hold the key, report the delivery check passing, pickup included, and the shopper's half of MoMo passing. Not yet tested on staging: the staff half (Confirm, Reject, refund), which needs a sign-in to staging Admin, and free delivery from GHS 10,000.
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
 
@@ -71,7 +71,7 @@ Script and results: `launch-evidence/` on this branch.
 | Matlao (ContentDomains) | Show the delivery choices; MoMo waiting page; a MoMo order is **not paid** until confirmed | **Built** in ContentDomains PR 263 (M-151), **merged** 11:07, and tested locally with Medusa (above). Plan payments (PR 261) merged 10:41 |
 | Commerce Bridge | Draft a Sales Order only once a MoMo payment is confirmed | **Merged**: Bridge 0.21.0 (PR 65). Since 12:10 (PR 68) the draft also carries the promised delivery day, from our same-day and next-day option names and the time of payment (staff guide section 4 rules). Checked against our option names: they match |
 | ERPNext | Production update to the candidate with PIM 0.30.0 and Bridge 0.23.0 (moved again 24 Dec 03:26, PRs 123–124; Bridge 0.23.0 changes no order, payment or delivery-day code). Where MoMo money lands, since a sister company collects it | Candidate image and runbook **merged** (CETECH-ERPNext PRs 86–89). Launch stock script and rehearsed runbook merged (PR 90). Not deployed yet. The account set-up waits for the owner's accountant |
-| Medusa | Keep the old flat delivery option on until Matlao shows the new choices | PRs 32–38 merged, including manual MoMo. Deployed to staging: staging runs `6a3b246` |
+| Medusa | Keep the old flat delivery option on until Matlao shows the new choices | PRs 32–38 merged, including manual MoMo. Deployed to staging: staging runs `ca288fa` (Medusa 2.24.3) |
 
 
 **Asked on GitHub, 24 Dec 02:20, before the owner's launch decision at 18:00.** We check for replies every 30 minutes.
@@ -130,6 +130,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 24 Dec 08:25: corrected the top line and the Medusa row: staging runs `ca288fa`, not `6a3b246`. The storefront merged seven PRs at 08:14–08:22, including checkout sign-in and saved addresses (PR 43) and whole-order tests on staging's Medusa version (PR 37). None changes delivery choices or payment, so no re-test. Medusa issues 52 and 62: no new replies. Plugin PR 287 waits for its review. Nothing new from the owner.
 - 24 Dec 08:08: no change. Plugin PR 287 waits for its review. Nothing new from the owner.
 - 24 Dec 07:53: no new commits in the other teams' repositories since 07:21. Staging Medusa still runs `ca288fa`. Medusa issues 52 and 62: no new replies. Plugin PR 287 waits for its review. Nothing new from the owner.
 - 24 Dec 07:36: no change. Plugin PR 287 waits for its review. Nothing new from the owner.
