@@ -54,11 +54,11 @@ Source identity `1.0.0-m3.0-dev.7`, schema target 14. `master` is at 12; the bat
 
 ## What stands between the batch and `master`
 
-Frank chose the batch, not the M2 line, for the January 2027 go-live (2026-12-23). Installing on staging, merging into `master` and going live each still need Frank's approval.
+Frank chose the batch, not the M2 line, for the January 2027 go-live (2026-12-23). On 2026-12-24 Frank approved merging the pending pull requests. The merge into `master` still needs an approving review from a second person. Going live needs its own approval.
 
-1. **Staging.** `1.0.0-m3.0-dev.6` was installed on 2026-12-23 with Frank's approval, after a backup, and staging is at schema 14. It stays there while staff test. The faults found on it since then are fixed in `dev.7`. Installing `dev.7` needs Frank's go-ahead for that version and a fresh backup.
+1. **Staging.** `1.0.0-m3.0-dev.7` was installed on 2026-12-24 with Frank's approval, after a backup. Staging stays at schema 14. The customer delivery summary, shipment records, pickup records and status emails are switched on. Pages load, the error log and Needs Attention were empty after the install, and a product with options now asks the shopper to choose. No order has been placed on it yet: staging has guest checkout off and shows "Coming soon" to visitors, so staff have to log in for that. WordPress email is blocked there, so the status emails cannot be read in a mail app.
 2. **Staff acceptance.** The M2 regression run on this line (`scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.2.md`) was mostly blocked by staging settings and has not been repeated.
-3. **Approval.** The `master` ruleset requires all eight checks on an up-to-date branch and one approving review. Frank approves this merge.
+3. **Approval.** The `master` ruleset requires all eight checks on an up-to-date branch and one approving review from someone other than the author. The pull request is #287.
 
 `master` was merged into the batch at `0af0f303` (#236). Anything `master` takes after that has to come in before the final pull request.
 
