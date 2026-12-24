@@ -1,6 +1,6 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 02:20 Ghana time (UTC)
+**Last updated:** 24 Dec 2026, 02:27 Ghana time (UTC)
 **Last checked other teams:** 24 Dec 2026, 02:02
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; it now runs `6a3b246`, Medusa main as of 24 Dec 00:07, as its release endpoint shows). Not yet tested on staging: the test waits for the staging publishable key and the owner's word that the test MoMo settings and seed are done.
 
@@ -90,7 +90,7 @@ Checked on a throwaway local Medusa at `6a3b246`, not staging:
 - Every delivery choice shows on the "CETECH Next.js shop" channel, with either `cb` or `cetech` as the seller. Matlao's channel is unchanged.
 - If CETECH is the seller, its "CETECH store" location still has the address "To be confirmed", and the seed doesn't fill it.
 - `flat-delivery.ts` switches the old GHS 30 option off for every channel at once. The storefront has been asked to hide it on their side until then.
-- The CETECH store address: [CETECH_Medusa PR 50](https://github.com/WB-DevWorld/CETECH_Medusa/pull/50) makes the seed fill it with the CETECH Ghana address. It is **built, not merged**, and waits for the owner's answer on D1. The owner gave that address as the pickup place for Matlao, and hasn't said it is the CETECH store's or that CETECH will sell.
+- The CETECH store address: [CETECH_Medusa PR 50](https://github.com/WB-DevWorld/CETECH_Medusa/pull/50) makes the seed fill it with the CETECH Ghana address. **Merged** 24 Dec 02:27 (`342e7e5`), on the owner's approval of 02:21 to merge pending pull requests. That approval doesn't confirm the address, so the seed is not to be run on production for it until the owner does.
 - The storefront's first working shop (their PR 14, merged 01:47) shows the delivery choices Medusa offers for the basket. It lists no payment methods for the CETECH shop yet, so manual MoMo isn't offered there. If they add it, they need the MoMo waiting screen (`/store/momo/...`) as Matlao has.
 
 ## Risks
@@ -112,6 +112,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 24 Dec 02:27: merged CETECH_Medusa PR 50 (`342e7e5`, all checks green) on the owner's 02:21 approval. The address itself is not confirmed, so the seed is not to run on production for it until it is. The merge releases to staging.
 - 24 Dec 02:20: asked the Medusa team for help with the staging test (issue 52) and ERPNext to confirm the delivery-charge account (issue 118). Recorded what Medusa already reports from staging. No open questions to us found in the other teams' repositories.
 - 24 Dec 02:16: Complicated-Storefront PR 19 merged; linked our delivery answers page. No answer yet from the owner on D1, delivery abroad, the CETECH store address (PR 50) or installing dev.7. Still waiting for the staging key.
 - 24 Dec 02:02: opened CETECH_Medusa PR 50 (the CETECH store gets the CETECH Ghana address; not merged, waits for the owner on D1). Corrected the staging commit: it runs `6a3b246`. Since 01:31, the storefront merged its first working shop with checkout (PR 14), which uses Medusa's delivery choices and offers no MoMo yet, plus categories (15) and search (16). The Bridge added its shop contract and optional wholesale VAT (off). The PIM added voice notes (off). ERPNext added a set-up script for a US-dollar company. None changes Medusa delivery or MoMo, so no re-test. Still waiting for the staging key.
