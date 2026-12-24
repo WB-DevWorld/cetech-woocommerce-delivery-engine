@@ -13,6 +13,11 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
+## After dev.10, not in a package yet
+
+- **Fixed:** a database upgrade from version 3 to 4 that fails half way finishes on the next request. Before, every retry was refused. Shops already stuck there continue by themselves.
+- **Fixed:** an upgrade from version 2 to 3 that is interrupted while it copies product rules starts the copy again. Before, the retry kept half-copied rules and reported success.
+
 ## 1.0.0-m3.0-dev.10, 24 December 2026 (development, database 14)
 
 Not installed anywhere yet.

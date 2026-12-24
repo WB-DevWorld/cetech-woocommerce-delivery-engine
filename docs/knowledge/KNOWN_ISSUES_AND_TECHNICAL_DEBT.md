@@ -15,7 +15,7 @@ Only the first of these is known to stop an order on the current version.
 | Subject | What we know | Certainty |
 | --- | --- | --- |
 | Services and downloads | Up to `dev.9`, a product marked *Virtual* can't be bought when shop-wide delivery settings are on. Repaired in `dev.10` | Verified by tests and by orders in a throwaway shop. Not tried: virtual variations, online payment |
-| Database upgrade from version 3 to 4 | If migration 4 fails half way, the check of migration 3 blocks every retry. See [database design](../architecture/DATABASE_DESIGN.md#known-limits) | Found by reading. Not reproduced |
+| Database upgrade from version 3 to 4 | Up to `dev.10`, a failure half way blocks every retry. Repaired after `dev.10`. See [database design](../architecture/DATABASE_DESIGN.md#known-limits) | Verified: reproduced and repaired in a throwaway shop |
 | Block add to cart | The choice travels through global variables that are overwritten and never cleared (`BlocksAddToCartBridge.php`) | Found by reading. No mix-up seen |
 | Currency fallback | Thirteen places assume GHS or USD when WooCommerce gives no currency. WooCommerce always gives one, so shoppers should never meet it | Found by reading |
 | Late shipment | When staff set a paid order to Completed before a shipment exists, a delivery shipment may start as "awaiting fulfilment" | Found by reading. Not tested |

@@ -18,6 +18,7 @@ Start with **Delivery Engine, Needs Attention**, then `wp cetech-de doctor`, the
 | Paid order without a shipment | Shipment records were off, or creating it failed | Needs Attention, then the order's delivery box |
 | Shipment list fails after going back to an older version | It holds a status that the old version does not know | Go forward again, or restore the matching database backup |
 | A town is not found | No location pack for the country, or the pack has not finished | Delivery Engine, Location Packs |
+| Upgrade stays at database version 3 with "unexpected shipment table created" | The upgrade to version 4 failed once, and packages up to `1.0.0-m3.0-dev.10` then refuse every retry | Install a newer package. The next request finishes the upgrade |
 | Upgrade does not finish | A migration failed | `wp option get cetech_de_last_migration_status`, then [BACKUP_AND_RECOVERY.md](../operations/BACKUP_AND_RECOVERY.md). Do not edit the version by hand |
 | Status emails do not arrive | The switch is off, or the site blocks mail, as staging does | Settings, then WooCommerce, Settings, Emails |
 

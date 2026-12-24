@@ -75,6 +75,12 @@ final class WpdbProductDeliveryRuleRepository extends AbstractWpdbRepository imp
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $wpdb->get_results( $wpdb->prepare( $sql, ...$args ), ARRAY_A );
 
+		// wpdb answers a failed read with an empty list. Inside a transaction (the v3 backfill) that
+		// must stop the work, or "could not read the rules" is recorded as "there are no rules".
+		if ( AbstractWpdbRepository::shared_transaction_is_open() && '' !== trim( (string) ( $wpdb->last_error ?? '' ) ) ) {
+			throw new \RuntimeException( 'Product delivery rules could not be read. ' . trim( (string) $wpdb->last_error ) );
+		}
+
 		return is_array( $rows ) ? $rows : [];
 	}
 
