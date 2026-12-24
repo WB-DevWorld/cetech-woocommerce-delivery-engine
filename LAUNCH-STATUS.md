@@ -1,6 +1,6 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 05:48 Ghana time (UTC)
+**Last updated:** 24 Dec 2026, 06:00 Ghana time (UTC)
 **Last checked other teams:** 24 Dec 2026, 05:48
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; it now runs `6a3b246`, Medusa main as of 24 Dec 00:07, as its release endpoint shows). On staging the Medusa team, who hold the key, report the delivery check passing, pickup included, and the shopper's half of MoMo passing. Not yet tested on staging: the staff half (Confirm, Reject, refund), which needs a sign-in to staging Admin, and free delivery from GHS 10,000.
 
@@ -128,6 +128,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 24 Dec 06:00: no change. Nothing new from the owner.
 - 24 Dec 05:48: Matlao merged PR 283 (dollar view, off), which touches its shop service, so I re-ran the local test: 29 of 29 pass. The Bridge merged dollar orders (PR 83) and several sellers per product (PR 88) to main, both off and not in the launch candidate. Medusa issues 52 and 62: no new replies. Plugin PR 288 merged into the batch; 287 re-runs its checks, ready for review around 07:30.
 - 24 Dec 05:28: no change. Nothing new from the owner.
 - 24 Dec 05:13: the Medusa team hasn't answered issues 52 and 62. Their live status says they mean to launch `ca288fa` (Medusa 2.24.3), with no new rehearsal recorded. Matlao's release commit is now `27e41a1`, which our 04:12 test passed 29 of 29 with `ca288fa`. Since 04:44: Bridge quantity prices at Medusa (off) on main, and Matlao help and reporting changes. No delivery or MoMo change, so no re-test. Plugin PR 287 passed all eight checks and will run them again.
