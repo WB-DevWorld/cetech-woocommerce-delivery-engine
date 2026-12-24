@@ -29,15 +29,19 @@ final class HqProblem extends \RuntimeException {
 		'internal'          => 500,
 	];
 
-	public function __construct( public readonly string $problem_code, string $detail = '' ) {
+	/**
+	 * @param string|null $field The field that was refused, when it is one field.
+	 * @param string      $fault What was wrong with it: unknown_field, unknown_value or invalid_value.
+	 */
+	public function __construct( public readonly string $problem_code, string $detail = '', public readonly ?string $field = null, public readonly string $fault = 'invalid_value' ) {
 		if ( ! isset( self::CODES[ $problem_code ] ) ) {
 			throw new \LogicException( 'Unknown problem code: ' . $problem_code );
 		}
 		parent::__construct( $detail );
 	}
 
-	public static function invalid( string $detail ): self {
-		return new self( 'invalid_request', $detail );
+	public static function invalid( string $detail, ?string $field = null, string $fault = 'invalid_value' ): self {
+		return new self( 'invalid_request', $detail, $field, $fault );
 	}
 
 	public function status(): int {

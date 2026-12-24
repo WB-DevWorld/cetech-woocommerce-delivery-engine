@@ -364,7 +364,7 @@
         },
         "responses": {
           "200": {
-            "description": "Counts of what changed",
+            "description": "Counts of what changed, and the products that were refused",
             "content": {
               "application/json": {
                 "schema": {
@@ -374,7 +374,8 @@
                     "created",
                     "updated",
                     "removed",
-                    "unchanged"
+                    "unchanged",
+                    "refused"
                   ],
                   "properties": {
                     "kind": {
@@ -391,6 +392,42 @@
                     },
                     "unchanged": {
                       "type": "integer"
+                    },
+                    "refused": {
+                      "type": "array",
+                      "description": "Products HQ could not read. Always present, empty when there are none, and always empty for places and holidays. The other counts leave them out. Clients must show them to staff: until a good record arrives, each one answers missing_product_facts.",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "product_code",
+                          "code",
+                          "field",
+                          "reason"
+                        ],
+                        "properties": {
+                          "product_code": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "unknown_field",
+                              "unknown_value",
+                              "invalid_value"
+                            ]
+                          },
+                          "field": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "description": "For people. Don't build on its wording."
+                          }
+                        }
+                      }
                     }
                   }
                 }

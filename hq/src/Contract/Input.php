@@ -17,7 +17,7 @@ final class Input {
 	public function __construct( private readonly array $data, array $known, private readonly string $where = '' ) {
 		foreach ( array_keys( $data ) as $key ) {
 			if ( ! in_array( $key, $known, true ) ) {
-				throw HqProblem::invalid( sprintf( 'Unknown field: %s.', $this->name( (string) $key ) ) );
+				throw HqProblem::invalid( sprintf( 'Unknown field: %s.', $this->name( (string) $key ) ), (string) $key, 'unknown_field' );
 			}
 		}
 	}
@@ -32,7 +32,7 @@ final class Input {
 			return null;
 		}
 		if ( ! is_string( $value ) || strlen( $value ) > $max * 4 || 1 !== preg_match( '/\A[^\x00-\x1F\x7F]*\z/u', $value ) || preg_match_all( '/./us', $value ) > $max ) {
-			throw HqProblem::invalid( sprintf( '%s must be plain text of at most %d characters.', $this->name( $key ), $max ) );
+			throw HqProblem::invalid( sprintf( '%s must be plain text of at most %d characters.', $this->name( $key ), $max ), $key );
 		}
 		$value = trim( $value );
 
@@ -40,13 +40,13 @@ final class Input {
 	}
 
 	public function required_text( string $key, int $max = 140 ): string {
-		return $this->text( $key, $max ) ?? throw HqProblem::invalid( sprintf( '%s is required.', $this->name( $key ) ) );
+		return $this->text( $key, $max ) ?? throw HqProblem::invalid( sprintf( '%s is required.', $this->name( $key ) ), $key );
 	}
 
 	public function matching( string $key, string $pattern, string $expected ): ?string {
 		$value = $this->text( $key );
 		if ( null !== $value && 1 !== preg_match( $pattern, $value ) ) {
-			throw HqProblem::invalid( sprintf( '%s must be %s.', $this->name( $key ), $expected ) );
+			throw HqProblem::invalid( sprintf( '%s must be %s.', $this->name( $key ), $expected ), $key );
 		}
 
 		return $value;
@@ -66,7 +66,7 @@ final class Input {
 	public function one_of( string $key, array $allowed ): ?string {
 		$value = $this->text( $key );
 		if ( null !== $value && ! in_array( $value, $allowed, true ) ) {
-			throw HqProblem::invalid( sprintf( '%s must be one of: %s.', $this->name( $key ), implode( ', ', $allowed ) ) );
+			throw HqProblem::invalid( sprintf( '%s must be one of: %s.', $this->name( $key ), implode( ', ', $allowed ) ), $key, 'unknown_value' );
 		}
 
 		return $value;
@@ -78,7 +78,7 @@ final class Input {
 			return null;
 		}
 		if ( ! is_int( $value ) || $value < $min || $value > $max ) {
-			throw HqProblem::invalid( sprintf( '%s must be a whole number from %d to %d.', $this->name( $key ), $min, $max ) );
+			throw HqProblem::invalid( sprintf( '%s must be a whole number from %d to %d.', $this->name( $key ), $min, $max ), $key );
 		}
 
 		return $value;
@@ -90,7 +90,7 @@ final class Input {
 			return null;
 		}
 		if ( ( ! is_int( $value ) && ! is_float( $value ) ) || $value < $min || $value > $max ) {
-			throw HqProblem::invalid( sprintf( '%s must be a number from %s to %s.', $this->name( $key ), $min, $max ) );
+			throw HqProblem::invalid( sprintf( '%s must be a number from %s to %s.', $this->name( $key ), $min, $max ), $key );
 		}
 
 		return $value;
@@ -99,7 +99,7 @@ final class Input {
 	public function flag( string $key ): ?bool {
 		$value = $this->data[ $key ] ?? null;
 		if ( null !== $value && ! is_bool( $value ) ) {
-			throw HqProblem::invalid( sprintf( '%s must be true or false.', $this->name( $key ) ) );
+			throw HqProblem::invalid( sprintf( '%s must be true or false.', $this->name( $key ) ), $key );
 		}
 
 		return $value;
@@ -114,13 +114,13 @@ final class Input {
 		if ( 1 === preg_match( '/\A(\d{4})-(\d\d)-(\d\d)T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,6})?(?:Z|[+-](?:0\d|1[0-4]):[0-5]\d)\z/', $value, $m ) && checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ) {
 			return ( new \DateTimeImmutable( $value ) )->setTimezone( new \DateTimeZone( 'UTC' ) );
 		}
-		throw HqProblem::invalid( sprintf( '%s must be a date and time with its offset, such as 2027-01-31T09:00:00Z.', $this->name( $key ) ) );
+		throw HqProblem::invalid( sprintf( '%s must be a date and time with its offset, such as 2027-01-31T09:00:00Z.', $this->name( $key ) ), $key );
 	}
 
 	public function date( string $key ): ?string {
 		$value = $this->text( $key );
 		if ( null !== $value && ( 1 !== preg_match( '/\A(\d{4})-(\d\d)-(\d\d)\z/', $value, $m ) || ! checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ) ) {
-			throw HqProblem::invalid( sprintf( '%s must be a date such as 2027-01-31.', $this->name( $key ) ) );
+			throw HqProblem::invalid( sprintf( '%s must be a date such as 2027-01-31.', $this->name( $key ) ), $key );
 		}
 
 		return $value;
@@ -135,7 +135,7 @@ final class Input {
 			return null;
 		}
 		if ( ! is_array( $value ) || ( [] !== $value && array_is_list( $value ) ) ) {
-			throw HqProblem::invalid( sprintf( '%s must be an object.', $this->name( $key ) ) );
+			throw HqProblem::invalid( sprintf( '%s must be an object.', $this->name( $key ) ), $key );
 		}
 
 		return new self( $value, $known, $this->name( $key ) );
@@ -147,23 +147,34 @@ final class Input {
 	 * @return list<self>|null
 	 */
 	public function objects( string $key, array $known, int $max ): ?array {
+		$items = [];
+		foreach ( $this->raw_objects( $key, $max ) ?? [] as $index => $item ) {
+			$items[] = new self( $item, $known, sprintf( '%s[%d]', $this->name( $key ), $index ) );
+		}
+
+		return $this->has( $key ) ? $items : null;
+	}
+
+	/**
+	 * A list of objects whose fields nobody has checked yet.
+	 *
+	 * @return list<array<mixed>>|null
+	 */
+	public function raw_objects( string $key, int $max ): ?array {
 		$value = $this->data[ $key ] ?? null;
 		if ( null === $value ) {
 			return null;
 		}
 		if ( ! is_array( $value ) || ! array_is_list( $value ) || count( $value ) > $max ) {
-			throw HqProblem::invalid( sprintf( '%s must be a list of at most %d entries.', $this->name( $key ), $max ) );
+			throw HqProblem::invalid( sprintf( '%s must be a list of at most %d entries.', $this->name( $key ), $max ), $key );
 		}
-		$items = [];
 		foreach ( $value as $index => $item ) {
-			$where = sprintf( '%s[%d]', $this->name( $key ), $index );
 			if ( ! is_array( $item ) || ( [] !== $item && array_is_list( $item ) ) ) {
-				throw HqProblem::invalid( sprintf( '%s must be an object.', $where ) );
+				throw HqProblem::invalid( sprintf( '%s[%d] must be an object.', $this->name( $key ), $index ), $key );
 			}
-			$items[] = new self( $item, $known, $where );
 		}
 
-		return $items;
+		return $value;
 	}
 
 	/**
@@ -177,11 +188,14 @@ final class Input {
 			return null;
 		}
 		if ( ! is_array( $value ) || ! array_is_list( $value ) || count( $value ) > $max ) {
-			throw HqProblem::invalid( sprintf( '%s must be a list of at most %d entries.', $this->name( $key ), $max ) );
+			throw HqProblem::invalid( sprintf( '%s must be a list of at most %d entries.', $this->name( $key ), $max ), $key );
 		}
 		foreach ( $value as $text ) {
-			if ( ! is_string( $text ) || strlen( $text ) > 560 || ( null !== $allowed && ! in_array( $text, $allowed, true ) ) ) {
-				throw HqProblem::invalid( sprintf( '%s has an entry that is not allowed.', $this->name( $key ) ) );
+			if ( ! is_string( $text ) || strlen( $text ) > 560 ) {
+				throw HqProblem::invalid( sprintf( '%s has an entry that is not allowed.', $this->name( $key ) ), $key );
+			}
+			if ( null !== $allowed && ! in_array( $text, $allowed, true ) ) {
+				throw HqProblem::invalid( sprintf( '%s has an entry that is not allowed: %s.', $this->name( $key ), $text ), $key, 'unknown_value' );
 			}
 		}
 
@@ -194,11 +208,11 @@ final class Input {
 			return null;
 		}
 		$money->flag( 'tax_inclusive' );
-		$currency = $money->currency( 'currency' ) ?? throw HqProblem::invalid( sprintf( '%s.currency is required.', $this->name( $key ) ) );
+		$currency = $money->currency( 'currency' ) ?? throw HqProblem::invalid( sprintf( '%s.currency is required.', $this->name( $key ) ), $key );
 		try {
 			return MinorMoney::exact( $money->required_text( 'amount' ), $currency );
 		} catch ( \InvalidArgumentException $error ) {
-			throw HqProblem::invalid( sprintf( '%s.amount: %s', $this->name( $key ), $error->getMessage() ) );
+			throw HqProblem::invalid( sprintf( '%s.amount: %s', $this->name( $key ), $error->getMessage() ), $key );
 		}
 	}
 
