@@ -48,6 +48,7 @@ The two contract files are tested against the code, so they cannot drift without
 | [cetech-open-places](https://github.com/WB-DevWorld/cetech-open-places) | An open list of places, built by the same owner. **Not connected** to the plugin yet. The data licence is ODbL 1.0 |
 | Delivery HQ, [`hq/`](../../hq/README.md) | A future central delivery service with its own contract. Off, not deployed |
 | Commerce Bridge | A planned reader of the API and events. What we offered is in [COMMERCE-BRIDGE-INTERFACE.md](../m3-m8/COMMERCE-BRIDGE-INTERFACE.md) |
+| DonLoft and the Commerce Bridge's picture store | None. Neither this plugin nor Delivery HQ reads, stores or publishes a product's pictures or papers. The WooCommerce shop keeps its own in WordPress's media library. Our view on files, and what delivery needs from them: [DonLoft issue 122](https://github.com/WB-DevWorld/DonLoft/issues/122#issuecomment-8043218334), a proposal still under discussion |
 | Storefront team | Shares our lessons, in their repository's `docs/lessons/delivery-engine/` |
 
 ## Before you add an integration
