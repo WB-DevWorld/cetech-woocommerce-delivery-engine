@@ -28,14 +28,14 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 ## 1.0.0-m3.0-dev.10, 24 December 2026 (development, database 14)
 
-Not installed anywhere yet.
+On staging since 24 December. Not accepted by staff yet.
 
 - **Fixed:** a product marked *Virtual* (a service, a download) is sold without a delivery choice. Shop-wide delivery settings made the product page ask for one, and the last check refused the order ([#303](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/303)).
 - **Fixed:** when a product has delivered and virtual variations, choosing the virtual one puts the location fields away. The line that names an earlier delivery choice goes too, also when a variation has no option or the options can't be loaded ([#309](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/309)).
 
 ## 1.0.0-m3.0-dev.9, 24 December 2026 (development, database 14)
 
-On staging since 24 December. Not accepted by staff yet.
+On staging on 24 December, until `dev.10` replaced it.
 
 - **Fixed:** the three API writes (a status, tracking details, the shipments of a pay-on-delivery order) work. On a real WordPress they answered 404 "No shipment has this id" for every shipment, in all versions since [#247](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/247) ([#299](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/299)).
 
