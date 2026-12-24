@@ -55,8 +55,6 @@ final class LocationPacksPage {
 					$this->action_handler->notices()->flash_error( __( 'The uploaded pack could not be stored. Use a country .txt or .zip file.', 'cetech-woocommerce-delivery-engine' ) );
 					return;
 				}
-			} else {
-				$path = sanitize_text_field( wp_unslash( (string) ( $_POST['source_path'] ?? '' ) ) );
 			}
 
 			$op   = sanitize_key( (string) ( $_POST['pack_op'] ?? 'install' ) );

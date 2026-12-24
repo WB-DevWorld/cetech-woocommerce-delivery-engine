@@ -7,6 +7,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 ## Not in a package yet
 
 - **Fixed:** an older unpaid order is paid at the delivery price saved on it ([#284](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/284)).
+- **Removed:** an unused field from the Location Packs form handler.
 - **Added:** Delivery HQ, a separate plugin in `hq/`, off and not deployed ([#288](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/288)).
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 

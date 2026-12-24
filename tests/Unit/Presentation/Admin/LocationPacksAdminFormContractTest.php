@@ -117,6 +117,19 @@ final class LocationPacksAdminFormContractTest extends TestCase {
 		self::assertStringContainsString( 'queued', (string) ( $this->notice()['message'] ?? '' ) );
 	}
 
+	public function test_install_ignores_fields_that_the_form_does_not_have(): void {
+		$form = array_keys( $this->form_payload( $this->render_html( $this->harness()['page'] ), self::ACTION_INSTALL ) );
+		self::assertNotContains( 'source_path', $form );
+
+		foreach ( [ 'install', 'update' ] as $operation ) {
+			$plain = $this->install_result( [ 'pack_op' => $operation ] );
+			$extra = $this->install_result( [ 'pack_op' => $operation, 'source_path' => __FILE__ ] );
+
+			self::assertSame( $plain, $extra, $operation );
+			self::assertSame( '', $extra['source_reference'], $operation );
+		}
+	}
+
 	public function test_natural_retry_post_invokes_retry_and_tick(): void {
 		$harness = $this->harness();
 		$pack    = $this->seed_failed_pack( $harness['packs'] );
@@ -230,6 +243,26 @@ final class LocationPacksAdminFormContractTest extends TestCase {
 				$upgrade
 			),
 			'packs' => $packs,
+		];
+	}
+
+	/**
+	 * @param array<string, string> $overrides
+	 * @return array{status:string,error:string,source_reference:string,notice:string}
+	 */
+	private function install_result( array $overrides ): array {
+		$GLOBALS['cetech_de_test_transients'] = [];
+		$harness                              = $this->harness();
+		$_POST                                = $this->install_post( $overrides );
+		$harness['page']->handle_actions();
+		$pack = $harness['packs']->find_by_country_provider( 'GH', GeographyProvider::GeoNames );
+		self::assertNotNull( $pack );
+
+		return [
+			'status'           => $pack->status->value,
+			'error'            => $pack->last_error,
+			'source_reference' => $pack->source_reference,
+			'notice'           => (string) ( $this->notice()['message'] ?? '' ),
 		];
 	}
 
