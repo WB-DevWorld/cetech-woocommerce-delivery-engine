@@ -14,7 +14,7 @@ Source identity `1.0.0-m3.0-dev.7`, schema target 14. `master` has all of this s
 | Promise rules | Guided staff screen; saved rules are the ones the engine uses. A version takes effect when published; future start dates are refused | `enable_promised_dates` | #215, #219 |
 | Emergency pause | Administrators only, with reason, optional end time, banner and audit trail | `enable_emergency_pause_control` | #211, #218 |
 | Shortcodes and blocks | Delivery selector, delivery information, advisory shopping destination | `enable_delivery_embeds` | #210, #223 |
-| REST API | `cetech-de/v1`: reads, two shipment writes with idempotency keys (change a status; create the shipments of a pay-on-delivery order), and a delivery block on WooCommerce's order response | `enable_rest_api` | #209, #239, #247 |
+| REST API | `cetech-de/v1`: reads, three shipment writes with idempotency keys (change a status; set the carrier, tracking number and link, not in `dev.7`; create the shipments of a pay-on-delivery order), and a delivery block on WooCommerce's order response | `enable_rest_api` | #209, #239, #247, #292 |
 | Delivery events and webhooks | Events recorded in three new tables and sent as signed webhooks | `enable_webhooks` | #242 |
 | Bulk imports | Undo of a configuration import restores the earlier records; replace mode keeps every Delivery Area rule; every product CSV row is imported; an area rule that can never match is refused; pickup hours, closures and capacity travel in the configuration export | none | #243, #255, #267 |
 | Cash on Delivery | Staff can name other pay-on-delivery methods, not only WooCommerce's own | none | #253 |

@@ -12,7 +12,7 @@ use CetechDeliveryEngine\Domain\Shipment\ShipmentEvent;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
 
 /**
- * Manual staff tracking updates. Does not change shipment status.
+ * Tracking updates by staff and authorised API clients. Does not change shipment status.
  */
 final class ShipmentTrackingService {
 
@@ -25,34 +25,35 @@ final class ShipmentTrackingService {
 	) {
 	}
 
-	public function save( int $shipment_id, ShipmentTrackingInput $input, ?int $actor_user_id ): ShipmentTrackingSaveResult {
-		if ( $shipment_id <= 0 ) {
-			return ShipmentTrackingSaveResult::failure(
-				__( 'That shipment could not be found.', 'cetech-woocommerce-delivery-engine' )
-			);
-		}
-
-		$current = $this->shipments->findById( $shipment_id );
+	/**
+	 * @param ShipmentTrackingInput|null $expected What the caller believes the carrier, number and URL are
+	 *                                             now. A null field is not checked. The other fields never are.
+	 */
+	public function save( int $shipment_id, ShipmentTrackingInput $input, ?int $actor_user_id, ?ShipmentTrackingInput $expected = null ): ShipmentTrackingSaveResult {
+		$current = $shipment_id > 0 ? $this->shipments->findById( $shipment_id ) : null;
 
 		if ( ! $current instanceof Shipment ) {
 			return ShipmentTrackingSaveResult::failure(
-				__( 'That shipment could not be found.', 'cetech-woocommerce-delivery-engine' )
+				__( 'That shipment could not be found.', 'cetech-woocommerce-delivery-engine' ),
+				ShipmentTrackingSaveResult::NOT_FOUND
 			);
 		}
 
 		try {
-			$carrier = $this->sanitize_short_text( $input->carrier, self::CARRIER_MAX );
-			$number  = $this->sanitize_tracking_number( $input->tracking_number );
-			$url     = TrackingUrl::normalize( $input->tracking_url );
-			$dispatch = ShipmentDispatchDate::from_staff_date( $input->dispatch_date );
-			$note    = $this->sanitize_note( $input->public_note );
+			// An omitted field keeps its stored value untouched, not a re-parsed copy of it.
+			$carrier  = null === $input->carrier ? $current->tracking_carrier_display : $this->sanitize_short_text( $input->carrier, self::CARRIER_MAX );
+			$number   = null === $input->tracking_number ? $current->tracking_number : $this->sanitize_tracking_number( $input->tracking_number );
+			$url      = null === $input->tracking_url ? $current->tracking_url : TrackingUrl::normalize( $input->tracking_url );
+			$dispatch = null === $input->dispatch_date ? $current->dispatch_at : ShipmentDispatchDate::from_staff_date( $input->dispatch_date );
+			$note     = null === $input->public_note ? $current->public_note : $this->sanitize_note( $input->public_note );
 		} catch ( \InvalidArgumentException $exception ) {
-			return ShipmentTrackingSaveResult::failure( $this->error_message( $exception->getMessage() ) );
+			return ShipmentTrackingSaveResult::failure( $this->error_message( $exception->getMessage() ), ShipmentTrackingSaveResult::INVALID );
 		}
 
 		if ( $current->isPickup() && ( null !== $carrier || null !== $number || null !== $url || null !== $dispatch ) ) {
 			return ShipmentTrackingSaveResult::failure(
-				__( 'A store pickup has no carrier, tracking or dispatch date. Only the public note can be saved.', 'cetech-woocommerce-delivery-engine' )
+				__( 'A store pickup has no carrier, tracking or dispatch date. Only the public note can be saved.', 'cetech-woocommerce-delivery-engine' ),
+				ShipmentTrackingSaveResult::PICKUP
 			);
 		}
 
@@ -64,6 +65,10 @@ final class ShipmentTrackingService {
 				__( 'No tracking changes were needed.', 'cetech-woocommerce-delivery-engine' ),
 				true
 			);
+		}
+
+		if ( null !== $expected && ! $this->matches( $current, $expected ) ) {
+			return $this->conflict();
 		}
 
 		try {
@@ -87,15 +92,37 @@ final class ShipmentTrackingService {
 				...$this->history_events( $current, $updated, $actor_user_id )
 			);
 		} catch ( ShipmentConcurrentEditException ) {
-			return ShipmentTrackingSaveResult::failure(
-				__( 'This shipment changed while you were editing it. Reload the page and try again.', 'cetech-woocommerce-delivery-engine' )
-			);
+			return $this->conflict();
 		}
 
 		return ShipmentTrackingSaveResult::success(
 			$saved,
 			__( 'Shipment tracking was saved.', 'cetech-woocommerce-delivery-engine' )
 		);
+	}
+
+	private function conflict(): ShipmentTrackingSaveResult {
+		return ShipmentTrackingSaveResult::failure(
+			__( 'This shipment changed while you were editing it. Reload the page and try again.', 'cetech-woocommerce-delivery-engine' ),
+			ShipmentTrackingSaveResult::CONFLICT
+		);
+	}
+
+	/** Compared with what readers are shown: a stored URL that is not safe to show counts as none. */
+	private function matches( Shipment $current, ShipmentTrackingInput $expected ): bool {
+		$url = TrackingUrl::is_safe_http_url( $current->tracking_url ) ? TrackingUrl::normalize( (string) $current->tracking_url ) : null;
+
+		foreach ( [
+			[ $expected->carrier, $current->tracking_carrier_display ],
+			[ $expected->tracking_number, $current->tracking_number ],
+			[ $expected->tracking_url, $url ],
+		] as [ $believed, $stored ] ) {
+			if ( null !== $believed && $this->nullable( $believed ) !== $this->nullable( $stored ) ) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/**

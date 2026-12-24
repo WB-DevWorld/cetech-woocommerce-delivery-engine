@@ -33,6 +33,7 @@ final class RestRoutesTest extends RestTestCase {
 				'cetech-de/v1/shipments'                       => 'GET',
 				'cetech-de/v1/shipments/(?P<id>[\d]+)'         => 'GET',
 				'cetech-de/v1/shipments/(?P<id>[\d]+)/status'  => 'POST',
+				'cetech-de/v1/shipments/(?P<id>[\d]+)/tracking' => 'POST',
 				'cetech-de/v1/orders/(?P<id>[\d]+)/shipments'  => 'POST',
 				'cetech-de/v1/delivery-options'                => 'GET',
 			],

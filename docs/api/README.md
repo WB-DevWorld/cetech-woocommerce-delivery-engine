@@ -6,7 +6,7 @@ Events and webhooks are described in [EVENTS.md](EVENTS.md).
 
 The central delivery service for all shops, Delivery HQ, has its own contract and is not part of the plugin package: [hq/README.md](../../hq/README.md).
 
-The API reads delivery records and makes two shipment changes. It exists only while the Delivery Engine REST API switch (`enable_rest_api`) is on. The switch ships off. Stability is **experimental** until the product owner classifies it (DE-API-011).
+The API reads delivery records and makes three kinds of shipment change. It exists only while the Delivery Engine REST API switch (`enable_rest_api`) is on. The switch ships off. Stability is **experimental** until the product owner classifies it (DE-API-011).
 
 ## Routes
 
@@ -16,6 +16,7 @@ The API reads delivery records and makes two shipment changes. It exists only wh
 | `GET /wp-json/cetech-de/v1/shipments` | Staff |
 | `GET /wp-json/cetech-de/v1/shipments/{id}` | Staff |
 | `POST /wp-json/cetech-de/v1/shipments/{id}/status` | Staff with `update_shipment_status` |
+| `POST /wp-json/cetech-de/v1/shipments/{id}/tracking` | Staff with `manage_shipments` |
 | `POST /wp-json/cetech-de/v1/orders/{id}/shipments` | Staff with `manage_shipments` |
 | `GET /wp-json/cetech-de/v1/delivery-options` | Public, rate-limited |
 
@@ -34,6 +35,12 @@ The same order delivery block is also added to WooCommerce's own order response 
   - Send `expected_status` to be refused with 409 when somebody else changed the shipment first. The answer names the `current_status`.
   - `delayed`, `failed_attempt`, `returned_to_store`, `cancelled` and leaving `delayed` need a `reason`. Corrections stay with staff in WordPress.
   - `ready_for_collection` and `collected` exist only for `fulfilment_choice` `store_pickup`. The dispatch, transit, attempt, return and `delivered` statuses exist only for deliveries.
+- **Setting tracking details** covers `carrier`, `tracking_number` and `tracking_url`, with the rules of the shipment screen in WordPress. It is recorded in the shipment history under the calling user and raises `shipment.tracking_updated`.
+  - Send only what should change. A field that is left out keeps its value; null or an empty text clears it.
+  - Send `expected_carrier`, `expected_tracking_number` or `expected_tracking_url` to be refused with 409 `cetech_de_rest_tracking_conflict` when somebody else changed that detail first. The answer gives the current values. Without them, the last write wins.
+  - The link must be a full `http` or `https` address, without a user name or password.
+  - **Set the tracking details first, then change the status to `dispatched`.** They are two requests, each with its own key. The customer's status email shows the details stored when the status changes.
+  - The dispatch date (`dispatched_at`) and the public note are not set here. Store pickups have no tracking details.
 - **Accept status codes you don't know.** New ones can be added without a new API version. Show `status_label` and treat the code as "not finished".
 - **Creating shipments** is for pay-on-delivery orders only. Prepaid orders get theirs when payment completes.
   - One shipment is created per delivery group, from the delivery record frozen on the order. Existing shipments are returned, never duplicated.

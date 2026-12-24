@@ -9,6 +9,9 @@ use CetechDeliveryEngine\Application\Api\ApiWriteResult;
 use CetechDeliveryEngine\Application\Api\Idempotency\IdempotentWrites;
 use CetechDeliveryEngine\Application\Api\Shipments\ShipmentWriteModel;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
+use CetechDeliveryEngine\Application\Shipment\ShipmentTrackingInput;
+use CetechDeliveryEngine\Application\Shipment\ShipmentTrackingService;
+use CetechDeliveryEngine\Application\Shipment\TrackingUrl;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Presentation\Rest\RestApi;
 use CetechDeliveryEngine\Presentation\Rest\RestAuthorization;
@@ -16,14 +19,24 @@ use CetechDeliveryEngine\Presentation\Rest\RestErrors;
 use CetechDeliveryEngine\Presentation\Rest\RestSchemas;
 
 /**
- * `POST /cetech-de/v1/shipments/{id}/status` and `POST /cetech-de/v1/orders/{id}/shipments`.
+ * `POST /cetech-de/v1/shipments/{id}/status`, `POST /cetech-de/v1/shipments/{id}/tracking` and
+ * `POST /cetech-de/v1/orders/{id}/shipments`.
  *
- * Both need an `Idempotency-Key` header; a repeated request gets the first answer again, with
+ * All need an `Idempotency-Key` header; a repeated request gets the first answer again, with
  * `Idempotency-Replayed: true`.
  */
 final class ShipmentWritesController extends RestReadController {
 
 	public const STATUS_ROUTE = '/shipments/(?P<id>[\d]+)/status';
+
+	public const TRACKING_ROUTE = '/shipments/(?P<id>[\d]+)/tracking';
+
+	/** Request field => its description and longest value. */
+	private const TRACKING_FIELDS = [
+		'carrier'         => [ 'The carrier\'s name as customers see it.', ShipmentTrackingService::CARRIER_MAX ],
+		'tracking_number' => [ 'The carrier\'s tracking number.', ShipmentTrackingService::TRACKING_NUMBER_MAX ],
+		'tracking_url'    => [ 'The page where the customer can follow the parcel: a full http or https address.', TrackingUrl::MAX_LENGTH ],
+	];
 
 	public const CREATE_ROUTE = '/orders/(?P<id>[\d]+)/shipments';
 
@@ -70,6 +83,14 @@ final class ShipmentWritesController extends RestReadController {
 		);
 		$this->register(
 			RestApi::CREATABLE,
+			self::TRACKING_ROUTE,
+			[ $this, 'set_tracking' ],
+			[ $this->authorization, 'shipment_tracking_write' ],
+			[ $this, 'get_public_item_schema' ],
+			array_merge( self::id_arg(), self::tracking_args() )
+		);
+		$this->register(
+			RestApi::CREATABLE,
 			self::CREATE_ROUTE,
 			[ $this, 'create_for_order' ],
 			[ $this->authorization, 'shipment_create' ],
@@ -101,6 +122,28 @@ final class ShipmentWritesController extends RestReadController {
 				'reason'   => $reason,
 			],
 			fn (): ApiWriteResult => $this->writes->change_status( $id, $status, $expected, $reason, $actor )
+		);
+	}
+
+	public function set_tracking( mixed $request ): \WP_REST_Response|\WP_Error {
+		$id     = self::url_id( $request );
+		$actor  = $this->authorization->actor();
+		$values = [];
+		foreach ( array_keys( self::TRACKING_FIELDS ) as $field ) {
+			$values[ $field ]               = self::sent_text( $request, $field );
+			$values[ 'expected_' . $field ] = self::sent_text( $request, 'expected_' . $field );
+		}
+
+		return $this->run(
+			$request,
+			'shipment.tracking',
+			[ 'id' => $id ] + $values,
+			fn (): ApiWriteResult => $this->writes->set_tracking(
+				$id,
+				new ShipmentTrackingInput( $values['carrier'], $values['tracking_number'], $values['tracking_url'] ),
+				new ShipmentTrackingInput( $values['expected_carrier'], $values['expected_tracking_number'], $values['expected_tracking_url'] ),
+				$actor
+			)
 		);
 	}
 
@@ -138,6 +181,39 @@ final class ShipmentWritesController extends RestReadController {
 		}
 
 		return $response;
+	}
+
+	/**
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function tracking_args(): array {
+		$args = [];
+		foreach ( self::TRACKING_FIELDS as $field => [ $description, $max ] ) {
+			$args[ $field ] = [
+				'description' => $description . ' Leave it out to keep the stored value; send null or an empty text to clear it.',
+				'type'        => [ 'string', 'null' ],
+				'maxLength'   => $max,
+			];
+		}
+		foreach ( self::TRACKING_FIELDS as $field => [ , $max ] ) {
+			$args[ 'expected_' . $field ] = [
+				'description' => sprintf( 'The %s the caller believes the shipment has now; null or an empty text means none. When it differs, the change is refused.', $field ),
+				'type'        => [ 'string', 'null' ],
+				'maxLength'   => $max,
+			];
+		}
+
+		return $args;
+	}
+
+	/** Null when the field was not sent; an empty string when it was sent as null. */
+	private static function sent_text( mixed $request, string $name ): ?string {
+		if ( ! $request instanceof \WP_REST_Request || ! $request->has_param( $name ) ) {
+			return null;
+		}
+		$value = $request->get_param( $name );
+
+		return is_scalar( $value ) ? (string) $value : '';
 	}
 
 	/**

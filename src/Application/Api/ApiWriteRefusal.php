@@ -30,6 +30,12 @@ final class ApiWriteRefusal extends \RuntimeException {
 
 	public const STATUS_CHANGE_NOT_ALLOWED = 'cetech_de_rest_status_change_not_allowed';
 
+	public const INVALID_TRACKING = 'cetech_de_rest_invalid_tracking';
+
+	public const TRACKING_CONFLICT = 'cetech_de_rest_tracking_conflict';
+
+	public const PICKUP_HAS_NO_TRACKING = 'cetech_de_rest_pickup_has_no_tracking';
+
 	public const NOT_PAY_ON_DELIVERY = 'cetech_de_rest_not_pay_on_delivery';
 
 	public const ORDER_NOT_ELIGIBLE = 'cetech_de_rest_order_not_eligible';
@@ -50,6 +56,9 @@ final class ApiWriteRefusal extends \RuntimeException {
 		self::REASON_REQUIRED,
 		self::STATUS_CONFLICT,
 		self::STATUS_CHANGE_NOT_ALLOWED,
+		self::INVALID_TRACKING,
+		self::TRACKING_CONFLICT,
+		self::PICKUP_HAS_NO_TRACKING,
 		self::NOT_PAY_ON_DELIVERY,
 		self::ORDER_NOT_ELIGIBLE,
 		self::NO_DELIVERY_RECORD,
@@ -57,7 +66,7 @@ final class ApiWriteRefusal extends \RuntimeException {
 	];
 
 	/**
-	 * @param array<string, int|string> $facts Public facts for `data`, for example `current_status`.
+	 * @param array<string, int|string|null> $facts Public facts for `data`, for example `current_status`.
 	 */
 	public function __construct( public readonly string $error_code, public readonly array $facts = [] ) {
 		if ( ! in_array( $error_code, self::CODES, true ) ) {

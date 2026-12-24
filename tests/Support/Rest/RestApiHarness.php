@@ -22,6 +22,7 @@ use CetechDeliveryEngine\Application\Shipment\ShipmentCreationFailureStore;
 use CetechDeliveryEngine\Application\Shipment\ShipmentOperationsIssueStore;
 use CetechDeliveryEngine\Application\Shipment\ShipmentService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
+use CetechDeliveryEngine\Application\Shipment\ShipmentTrackingService;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\DeliveryOptionsController;
@@ -142,7 +143,7 @@ final class RestApiHarness {
 			[
 				new OrderDeliveryController( $auth, $blocks ),
 				new ShipmentsController( $auth, new ShipmentReadModel( $this->shipments, $feed, $view ) ),
-				new ShipmentWritesController( $auth, new ShipmentWriteModel( $flags, $this->shipments, new ShipmentStatusService( $this->shipments, new ShipmentOperationsIssueStore() ), $creation, $evaluator, new OrderDeliverySnapshotReader(), $view, fn ( int $id ): mixed => $this->orders[ $id ] ?? false ), new IdempotentWrites( $this->idempotency, fn (): int => $this->now ) ),
+				new ShipmentWritesController( $auth, new ShipmentWriteModel( $flags, $this->shipments, new ShipmentStatusService( $this->shipments, new ShipmentOperationsIssueStore() ), new ShipmentTrackingService( $this->shipments ), $creation, $evaluator, new OrderDeliverySnapshotReader(), $view, fn ( int $id ): mixed => $this->orders[ $id ] ?? false ), new IdempotentWrites( $this->idempotency, fn (): int => $this->now ) ),
 				new DeliveryOptionsController( $auth, new DeliveryOptionsReadModel( $this->offers ) ),
 			]
 		);
