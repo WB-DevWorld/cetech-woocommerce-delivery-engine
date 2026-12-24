@@ -1,7 +1,7 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 04:24 Ghana time (UTC)
-**Last checked other teams:** 24 Dec 2026, 04:13
+**Last updated:** 24 Dec 2026, 04:44 Ghana time (UTC)
+**Last checked other teams:** 24 Dec 2026, 04:44
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; it now runs `6a3b246`, Medusa main as of 24 Dec 00:07, as its release endpoint shows). On staging the Medusa team, who hold the key, report the delivery check passing, pickup included, and the shopper's half of MoMo passing. Not yet tested on staging: the staff half (Confirm, Reject, refund), which needs a sign-in to staging Admin, and free delivery from GHS 10,000.
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
@@ -47,6 +47,8 @@ Re-run 24 Dec 03:43 after Medusa PR 60 (**Medusa 2.24.3 and vite 8**, merged 03:
 
 Re-run 24 Dec 04:12 after Matlao PR 281 (Medusa's own line amounts): Medusa `ca288fa` with Matlao `27e41a1`, **29 of 29 pass**.
 
+Re-run 24 Dec 04:43 after Matlao PR 280 (prices in cedis or dollars, switched off): Medusa `ca288fa` with Matlao `d30525a`, **29 of 29 pass**.
+
 Script and results: `launch-evidence/` on this branch.
 
 ## In progress
@@ -74,7 +76,7 @@ Script and results: `launch-evidence/` on this branch.
 |---|---|---|---|
 | Medusa | Confirm the test MoMo account and the seed on staging. Post the staging test results by step. Do the staff half (Confirm, Reject, refund) if someone can sign in to staging Admin. Add stock for the GHS 10,000 check. No key in the issue | [CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52) | None yet |
 | ERPNext | Confirm that the production update covers the delivery-charge account (runbook row 6b, `delivery_income.py`), or that production already has it | [CETECH-ERPNext issue 118](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/118) | **Answered 02:24:** production already has the account, named on the CB store in Medusa, so row 6b is only a check. Not yet proven end to end: the practice order will show it |
-| Medusa | PR 60 (Medusa 2.24.3, vite 8) came after the production rehearsal, and against the plan to wait until after the 26th. Will they rehearse again, or launch on the rehearsed version? Our local test passed 29 of 29 on 2.24.3 | [CETECH_Medusa issue 62](https://github.com/WB-DevWorld/CETECH_Medusa/issues/62) | None yet |
+| Medusa | PR 60 (Medusa 2.24.3, vite 8) came after the production rehearsal, and against the plan to wait until after the 26th. Will they rehearse again, or launch on the rehearsed version? Our local test passed 29 of 29 on 2.24.3 | [CETECH_Medusa issue 62](https://github.com/WB-DevWorld/CETECH_Medusa/issues/62) | No answer from the Medusa team yet. At 04:27 the ERPNext team added that Bridge 0.23.0 works with staging on 2.24.3 (connection, products and stock rounds, one stock figure), with sending a product and tax lines not yet tested |
 
 What the Medusa team already reports on staging (their live status, 24 Dec 02:18): the delivery check passes, pickup included. The shopper's half of MoMo passed (orders 20 and 21): the 15 minutes, one extension and no second, proof sent, a reused transaction ID refused, and expiry with the stock back. Not yet tested: the staff half, which needs a sign-in to staging's Admin (order 20 waits for it), and free delivery from GHS 10,000, which needs a product with enough stock. **We haven't run these on staging ourselves**, because we have no key.
 
@@ -124,6 +126,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 24 Dec 04:44: Matlao merged PR 280 (cedis or dollars, off), which touches its shop service and checkout, so I re-ran the local test: 29 of 29 pass. On issue 62 the ERPNext team posted their Bridge check against staging on 2.24.3; the Medusa team hasn't answered. Issue 52: no reply. The Bridge merged PR 80 (packs at Medusa, off) to main, which is not in the launch candidate.
 - 24 Dec 04:24: plugin PR 287 checks expected to finish around 04:45. Nothing new from the owner.
 - 24 Dec 04:13: Matlao merged PR 281, which changes how its shop reads Medusa's line amounts in delivery and MoMo, so I re-ran the local test: 29 of 29 pass. The Bridge merged PR 79 (shipped and delivered from Medusa, off) to main at 03:56. It is not in the 0.23.0 launch candidate, which was made before. ERPNext's runbook now names one update to 0.30.0 and 0.23.0. Medusa issues 52 and 62: no replies yet. Plugin PR 287 checks still running.
 - 24 Dec 03:52: plugin PR 289 merged; PR 287 is ready, with its checks running, then needs a second person's review; PR 288 passed its checks and waits for 287. Nothing new from the owner.
