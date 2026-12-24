@@ -1,0 +1,153 @@
+# Staff test guide: delivery and pickup orders on staging
+
+For shop staff. You place one delivery order and one pickup order on the staging shop, take each to the end, and write down what you saw. You need no technical knowledge.
+
+| | |
+| --- | --- |
+| Version to test | `1.0.0-m3.0-dev.10`, database (schema) 14 |
+| Where | The staging shop only, **never the live shop** |
+| Time | Plan about an hour for tests 1 to 4. The extra tests are for afterwards |
+| Report | Copy the [test report](TEST-REPORT.md) and fill it in as you go |
+
+The steps were written from the plugin's source on 24 December 2026. Nobody has walked through them on staging yet. If a button has another name than here, write that down too: the guide may be wrong.
+
+## Rules
+
+1. This guide is public. The staging address and your login come from the test coordinator. Never write them, a customer's name or a phone number in a GitHub issue.
+2. Use made-up customer details. First name `TEST`, last name your initials. Use an email address of your own, not a customer's.
+3. Pay with **Cash on Delivery** only. Don't enter a real card or mobile money number. If Cash on Delivery isn't offered, write BLOCKED.
+4. Don't change prices, areas or settings, unless a test says so.
+5. **Don't cancel or delete your test orders.** We check the records behind them afterwards, and cancelling one that has already left the store makes a new task in Needs Attention.
+6. When something goes wrong, take a screenshot **before** you try again.
+
+Three things are normal on staging:
+
+- Visitors who aren't logged in see "Coming soon", and guests can't check out. Stay logged in for every step.
+- No email leaves the site. An empty inbox is not a fault. Test 2 shows where to look instead.
+- A Cash on Delivery order does **not** get its shipment by itself. Staff create it.
+
+## Test 1: before you start
+
+1. Log in to staging. If the WP Rocket menu is in the bar at the top, use it to clear the cache.
+2. Open **Delivery Engine → Settings**. The line near the top must read `Delivery Engine 1.0.0-m3.0-dev.10 · schema 14`. Can't open Settings? Ask an administrator to read the line to you. Another version? Stop, and tell the coordinator.
+3. On the same page, an administrator checks that these are ticked:
+   - Show delivery summary on customer order pages
+   - Enable shipment records
+   - Record store pickups
+   - Email customers about shipment status
+4. Check that **Shipments** and **Needs Attention** are in the Delivery Engine menu. Open Needs Attention and write down what is already there.
+5. In the shop, find one product that offers **Delivery** and one that offers **Store Pickup**. It can be the same product.
+
+**Pass when** the version is right, the four boxes are ticked, both menus are there and you have your products. If something is missing, write **BLOCKED** and stop. Don't set up areas, prices or pickup places yourself.
+
+## Test 2: a delivery order
+
+### Place it
+
+1. Open the product. Under **Delivery & pickup**, choose **Delivery**.
+2. Choose the country, region and town if the page asks for them. Then choose a delivery option.
+3. Write down the option, the estimated time and the **delivery fee**. Add the product to the cart.
+4. In the cart, check that the option, place and fee are the same.
+5. Go to the checkout. Fill in the TEST name and address, with the same town. If the page shows **Add delivery address** or says to complete the delivery address, fill that in, or press **Use my checkout address**.
+6. Check that the fee is still the same and that the total is products plus delivery. Choose Cash on Delivery and place the order. Write down the order number.
+
+**Pass when** the order is placed, and option, place and fee were the same on every page.
+
+### Look at it as the customer
+
+7. Open **My account → Orders** and open the order. It must show **Delivery details** with your delivery option.
+
+### Create the shipment
+
+8. In the admin, open the order under **WooCommerce → Orders**. The box **Delivery information** must show the option and charge you wrote down.
+9. Open **Delivery Engine → Needs Attention**. Your order must be under **Cash on Delivery — action required**. Press **Create Shipment**.
+10. Check the order, the option and the items, then press **Create shipment**. The shipment opens. Its number is the order number with `-D1`, and its status is **Awaiting fulfilment**.
+11. Open Needs Attention again. Your order must be gone from the Cash on Delivery list.
+
+**Pass when** there is exactly one shipment, with the right items, and the task is gone.
+
+### Take it to the customer
+
+12. On the shipment page, under **Available actions**, press these one at a time. After each, open the order in My account in another tab and reload it.
+
+| Press | The customer's order page must say |
+| --- | --- |
+| Mark as Processing | Processing |
+| Mark as Dispatched | Dispatched |
+| Mark as Out for delivery | Out for delivery, "Your items are on the way to you." |
+| Mark as Delivered | Delivered |
+
+The page now shows the shipment under **Delivery shipments** instead of Delivery details. That is right.
+
+13. At the bottom of the shipment page, **History** must list every step with your name.
+
+**Pass when** the customer's page followed every step and History is complete.
+
+### Look for the emails
+
+14. Dispatched, Out for delivery and Delivered each make one email. Processing makes none. Look in the **order notes** on the admin order page, or ask an administrator to open **WooCommerce → Status → Logs** and the log `transactional-emails`.
+
+Staging stops the email from leaving, so a note may say *sent* or *failed*. Both show that the shop tried. An older WooCommerce keeps neither notes nor this log. If you find nothing in either place, write **NOT TESTED**, not FAIL.
+
+## Test 3: a pickup order
+
+1. Open the product. Under **Delivery & pickup**, choose **Store Pickup**, then a pickup location. Write down the location and the text about when it is ready. Add it to the cart.
+2. Check the cart and the checkout. They must name the same location. No delivery fee may appear, unless that location charges one.
+3. If the shop has set opening hours and a preparation time for the location, you also see "Planned for" and a day. Check that it is not a closed day. No day shown means none is set up, which is not a fault.
+4. Fill in the TEST name, choose Cash on Delivery and place the order. Write down the order number.
+5. Open the order in My account. It must show the pickup location and its address.
+6. In Needs Attention, press **Create Shipment** for this order, check it, and press **Create shipment**. The number ends in `-P1`.
+7. Take it through these steps, and reload the customer's page after each. At Ready for collection, stop and check that the shipment page says **Keep for the customer until**, with the day 7 days from today:
+
+| Press | The customer's order page must say |
+| --- | --- |
+| (nothing yet) | Awaiting fulfilment, "Not ready yet. Please wait until this says “Ready for collection” before you come." |
+| Mark as Processing | Processing, with the same "Not ready yet" sentence |
+| Mark as Ready for collection | Ready for collection, "Your items are set aside for you to collect." |
+| Mark as Collected | Collected |
+
+8. Look for one email, for Ready for collection, as in test 2. Collected makes none.
+
+**Pass when** the location stayed the same everywhere, the customer was never told to come too early, and the record ends at Collected. The buttons Dispatched and Delivered must never appear on a pickup.
+
+## Test 4: on a phone
+
+Use a real phone, logged in to staging. Write down the phone and browser.
+
+1. Open the shop, a product, the cart and the checkout.
+2. On the product, switch between Delivery and Store Pickup, and choose a town.
+3. Open your two orders in My account.
+
+**Pass when** you can read and press everything, nothing is cut off or on top of something else, and you never have to scroll sideways. You don't have to place another order.
+
+## Extra tests
+
+Do these only after tests 1 to 4. Each needs a new Cash on Delivery order with a shipment, unless it says otherwise.
+
+| Test | Do | Must happen |
+| --- | --- | --- |
+| 5. Failed delivery | Take a delivery to Out for delivery. Fill in "What happened at the delivery attempt" and press **Record a failed delivery attempt**. Later press **Mark as Out for delivery** again, then **Mark as Delivered** | The shipment appears in Needs Attention under **Shipment operations**, and leaves it when it is out for delivery again. The customer never sees your reason |
+| 6. Delay | On a delivery that is Processing, fill in "Reason for delay or issue" and press **Mark as Delayed / issue**. Then fill in a reason and press **Resume as Processing** | It appears in Needs Attention, and leaves it when you resume. The customer never sees your reason |
+| 7. Keep a pickup longer | On a pickup that is Ready for collection, press **Keep for 7 days from today** | A message confirms it, and History says "Kept longer for collection". No email |
+| 8. Service or download | Buy a product marked *Virtual*, alone. Then buy it together with a delivered product | The virtual product never asks for a delivery option or adds a fee. Both orders can be placed. New in dev.10 |
+| 9. Product with choices | Press Add to cart on a product with options (size, colour) without choosing one | You are asked to choose. No error page |
+| 10. Price changed during checkout. Only for someone who looks after Delivery Charges | Go to the checkout with a delivery product and leave the page open. In another tab, change that Delivery Charge. Go back and place the order. **Then put the old charge back** | The first try is refused, and names the old and the new price. The second try places the order at the new price |
+
+## Results and faults
+
+| Word | Use it when |
+| --- | --- |
+| PASS | You did every step yourself and it matched |
+| FAIL | You did it and something was different |
+| BLOCKED | You couldn't do it, because something was missing |
+| NOT TESTED | You left it out, or couldn't see the result |
+
+**Tell the coordinator at once**, and stop testing, if an order charged the wrong amount, delivery was free when it shouldn't be, you saw another customer's details, or nobody can check out.
+
+If the checkout refuses an order, copy the whole message, with its **Reference** if there is one. We can find the cause with it.
+
+When you finish, send the coordinator the filled-in [test report](TEST-REPORT.md).
+
+## Learn more
+
+[What the shipment statuses mean](../training/11-STAGE-14-SHIPMENTS.md) · [All checks planned for staging](../m3-m8/RUN-STATE.md#checks-to-include-in-the-staging-test), the technical ones included
