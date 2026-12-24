@@ -11,7 +11,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 ## 1.0.0-m3.0-dev.9, 24 December 2026 (development, database 14)
 
-Not installed anywhere yet.
+On staging since 24 December. Not accepted by staff yet.
 
 - **Fixed:** the three API writes (a status, tracking details, the shipments of a pay-on-delivery order) work. On a real WordPress they answered 404 "No shipment has this id" for every shipment, in all versions since [#247](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/247) ([#299](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/299)).
 
@@ -26,7 +26,7 @@ Built, tried on a throwaway shop and replaced by `dev.9` before any install, bec
 
 ## 1.0.0-m3.0-dev.7, 24 December 2026 (development, database 14)
 
-On staging since 24 December. Not accepted by staff yet.
+On staging on 24 December, until `dev.9` replaced it.
 
 - **Added:** the customer confirms a changed delivery price ([#278](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/278)). Bulk commands name a person and ask first ([#276](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/276)).
 - **Changed:** screens fit phones ([#277](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/277)). A product without a usable delivery option is refused at add to cart ([#280](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/280), [#282](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/282)).

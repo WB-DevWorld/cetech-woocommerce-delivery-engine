@@ -40,7 +40,7 @@ Run the [Training operations](../../scripts/training-ops/README.md) workflow wit
 
 | Exercise | Result | Status |
 | --- | --- | --- |
-| Upgrade dev.2 to dev.4, dev.5, dev.6, and dev.6 to dev.7, on a throwaway shop | Every row kept | **VERIFIED**, [record](../m3-m8/RUN-STATE.md) |
+| Upgrade dev.2 to dev.4, dev.5, dev.6, dev.6 to dev.7, and dev.7 to dev.8, on a throwaway shop | Every row kept | **VERIFIED**, [record](../m3-m8/RUN-STATE.md) |
 | Restore folder and database to dev.2 | Everything back, a new checkout worked | **VERIFIED** |
 | The same with a copy of real data | | **Not done.** Do it before going live |
 | Staging restore | | **Not done** |
