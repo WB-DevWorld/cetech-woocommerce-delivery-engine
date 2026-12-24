@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 24 Dec 2026, 23:27 Ghana time (UTC)
+**Last updated:** 24 Dec 2026, 23:43 Ghana time (UTC)
 **Last checked other teams:** 24 Dec 2026, 23:27
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -177,6 +177,7 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 
 ## Update log
 
+- 24 Dec 23:43: plugin PR 314 still has one check running, expected to finish around midnight; it merges then, and the clean start's pull request follows.
 - 24 Dec 23:27: plugin PR 314 has one check left, none failed; PRs 311 and 313 to 317 are still open beside it. The nightly clean-up on the shared staging server is switched back on, every app running. No change touches Medusa's delivery or MoMo code; no re-test. Issue 52 and Bridge issue 96: no new replies.
 - 24 Dec 23:11: plugin PR 314 holds every commit of PRs 311, 313, 315, 316 and 317; its checks are running, none failed.
 - 24 Dec 22:55: plugin PR 312 merged; the finished pieces are joined in PR 314, checks running, none failed. The CETECH shop holds its staging release until after the nightly clean-up, so its staging page still answers "not found". Teams agreed one plan to have enough space on the shared staging server by 06:00 (AccessLobby issue 367). No change touches Medusa's delivery or MoMo code; no re-test. Issue 52 and Bridge issue 96: no new replies.
