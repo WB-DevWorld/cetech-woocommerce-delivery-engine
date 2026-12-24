@@ -1,6 +1,6 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 08:25 Ghana time (UTC)
+**Last updated:** 24 Dec 2026, 08:40 Ghana time (UTC)
 **Last checked other teams:** 24 Dec 2026, 08:25
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; it now runs `ca288fa`, with Medusa 2.24.3, since 24 Dec 03:37, as its release endpoint shows at 08:25). On staging the Medusa team, who hold the key, report the delivery check passing, pickup included, and the shopper's half of MoMo passing. Not yet tested on staging: the staff half (Confirm, Reject, refund), which needs a sign-in to staging Admin, and free delivery from GHS 10,000.
 
@@ -130,6 +130,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 24 Dec 08:40: no change. Plugin PR 287 waits for its review. Nothing new from the owner.
 - 24 Dec 08:25: corrected the top line and the Medusa row: staging runs `ca288fa`, not `6a3b246`. The storefront merged seven PRs at 08:14–08:22, including checkout sign-in and saved addresses (PR 43) and whole-order tests on staging's Medusa version (PR 37). None changes delivery choices or payment, so no re-test. Medusa issues 52 and 62: no new replies. Plugin PR 287 waits for its review. Nothing new from the owner.
 - 24 Dec 08:08: no change. Plugin PR 287 waits for its review. Nothing new from the owner.
 - 24 Dec 07:53: no new commits in the other teams' repositories since 07:21. Staging Medusa still runs `ca288fa`. Medusa issues 52 and 62: no new replies. Plugin PR 287 waits for its review. Nothing new from the owner.
