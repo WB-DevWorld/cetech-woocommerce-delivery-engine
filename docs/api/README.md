@@ -4,6 +4,8 @@ The contract is `cetech-de-v1.openapi.json` (OpenAPI 3.1) in this folder. A unit
 
 Events and webhooks are described in [EVENTS.md](EVENTS.md).
 
+The central delivery service for all shops, Delivery HQ, has its own contract and is not part of the plugin package: [hq/README.md](../../hq/README.md).
+
 The API reads delivery records and makes two shipment changes. It exists only while the Delivery Engine REST API switch (`enable_rest_api`) is on. The switch ships off. Stability is **experimental** until the product owner classifies it (DE-API-011).
 
 ## Routes

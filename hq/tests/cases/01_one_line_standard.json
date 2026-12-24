@@ -1,0 +1,21 @@
+{
+  "case": "01_one_line_standard",
+  "request": {
+    "call": "POST /quotes",
+    "body": {
+      "channel": "test_shop",
+      "currency": "XTS",
+      "destination": {"country": "GH", "region": "Test Region", "town": "Zone A Town"},
+      "lines": [{"line_key": "L1", "product_code": "T-SMALL", "quantity": 2}]
+    }
+  },
+  "expect": {
+    "status": "priced",
+    "currency": "XTS",
+    "groups": [
+      {"line_keys": ["L1"], "offer": {"offer_id": "std", "fulfilment_choice": "delivery"}, "price": {"amount": "10.00", "currency": "XTS"}}
+    ],
+    "total": {"amount": "10.00", "currency": "XTS"},
+    "unpriced_lines": []
+  }
+}

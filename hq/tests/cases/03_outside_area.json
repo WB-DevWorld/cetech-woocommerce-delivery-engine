@@ -1,0 +1,18 @@
+{
+  "case": "03_outside_area",
+  "request": {
+    "call": "POST /quotes",
+    "body": {
+      "channel": "test_shop",
+      "currency": "XTS",
+      "destination": {"country": "GH", "region": "Far Region", "town": "Far Town"},
+      "lines": [{"line_key": "L1", "product_code": "T-SMALL", "quantity": 1, "fulfilment_choice": "delivery"}]
+    }
+  },
+  "expect": {
+    "status": "not_deliverable",
+    "groups": [],
+    "total": {"amount": "0.00", "currency": "XTS"},
+    "unpriced_lines": [{"line_key": "L1", "reason": "outside_area"}]
+  }
+}

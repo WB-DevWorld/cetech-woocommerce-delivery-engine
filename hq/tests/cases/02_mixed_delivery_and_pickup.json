@@ -1,0 +1,24 @@
+{
+  "case": "02_mixed_delivery_and_pickup",
+  "request": {
+    "call": "POST /quotes",
+    "body": {
+      "channel": "test_shop",
+      "currency": "XTS",
+      "destination": {"country": "GH", "region": "Test Region", "town": "Zone A Town"},
+      "lines": [
+        {"line_key": "L1", "product_code": "T-SMALL", "quantity": 1, "fulfilment_choice": "delivery", "offer_id": "exp"},
+        {"line_key": "L2", "product_code": "T-SMALL", "quantity": 1, "fulfilment_choice": "store_pickup", "offer_id": "pick"}
+      ]
+    }
+  },
+  "expect": {
+    "status": "priced",
+    "groups": [
+      {"line_keys": ["L1"], "offer": {"offer_id": "exp", "fulfilment_choice": "delivery"}, "price": {"amount": "20.00", "currency": "XTS"}},
+      {"line_keys": ["L2"], "offer": {"offer_id": "pick", "fulfilment_choice": "store_pickup"}, "price": {"amount": "0.00", "currency": "XTS"}}
+    ],
+    "total": {"amount": "20.00", "currency": "XTS"},
+    "unpriced_lines": []
+  }
+}

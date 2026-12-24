@@ -1,0 +1,1281 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Delivery HQ",
+    "version": "0.2.0",
+    "summary": "The one delivery authority and its clients. Built, switched off, deployed nowhere.",
+    "description": "HQ decides what delivery costs and promises; clients show, carry and check its answers. Based on contract 0.1 from CETECH-ERPNext. The changes, and what is still open, are in hq/README.md."
+  },
+  "servers": [
+    {
+      "url": "https://hq.example.invalid/wp-json/cetech-de/v1/hq",
+      "description": "Placeholder. The real base address is a setting in each client."
+    }
+  ],
+  "security": [
+    {
+      "bearerKey": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "shop",
+      "description": "Called by shop connectors (WooCommerce add-on, Medusa connector)"
+    },
+    {
+      "name": "bridge",
+      "description": "Called by the Commerce Bridge"
+    }
+  ],
+  "paths": {
+    "/options": {
+      "get": {
+        "tags": [
+          "shop"
+        ],
+        "operationId": "getOptions",
+        "summary": "Delivery and pickup choices for one product at one destination",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "product_code",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "quantity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "description": "Omitted = the channel's first currency"
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "town",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "postcode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Choices, possibly none",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "For example \"max-age=300\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptionsAnswer"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/quotes": {
+      "post": {
+        "tags": [
+          "shop"
+        ],
+        "operationId": "createQuote",
+        "summary": "Price a whole cart",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A quote. Not fully priced carts answer 200 with status partly_priced or not_deliverable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/quotes/{quote_id}/confirm": {
+      "post": {
+        "tags": [
+          "shop",
+          "bridge"
+        ],
+        "operationId": "confirmQuote",
+        "summary": "Freeze the order's delivery record",
+        "parameters": [
+          {
+            "name": "quote_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Timestamp"
+          },
+          {
+            "$ref": "#/components/parameters/Signature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Record frozen (or already frozen for this order; same answer)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmAnswer"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/records/{channel}/{store_order_id}": {
+      "get": {
+        "tags": [
+          "bridge"
+        ],
+        "operationId": "getRecord",
+        "summary": "The frozen delivery record of one order",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "store_order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/records/{record_id}/events": {
+      "post": {
+        "tags": [
+          "bridge"
+        ],
+        "operationId": "postEvent",
+        "summary": "A dispatch status (and later real cost) for one delivery group",
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Timestamp"
+          },
+          {
+            "$ref": "#/components/parameters/Signature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Event"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Kept. The result says what it did.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "result",
+                    "needs_attention"
+                  ],
+                  "properties": {
+                    "result": {
+                      "type": "string",
+                      "enum": [
+                        "applied",
+                        "kept_in_history",
+                        "repeat"
+                      ]
+                    },
+                    "needs_attention": {
+                      "type": "boolean",
+                      "description": "True when a status came in after the group had already ended"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/masters/{kind}": {
+      "put": {
+        "tags": [
+          "bridge"
+        ],
+        "operationId": "putMasters",
+        "summary": "Replace the whole set of one kind of master data that HQ reads but does not own",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "origins",
+                "pickup_points",
+                "holidays",
+                "products"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Timestamp"
+          },
+          {
+            "$ref": "#/components/parameters/Signature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterSet"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Counts of what changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "created",
+                    "updated",
+                    "removed",
+                    "unchanged"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string"
+                    },
+                    "created": {
+                      "type": "integer"
+                    },
+                    "updated": {
+                      "type": "integer"
+                    },
+                    "removed": {
+                      "type": "integer"
+                    },
+                    "unchanged": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/rule-sets/current": {
+      "get": {
+        "tags": [
+          "shop"
+        ],
+        "operationId": "getCurrentRuleSet",
+        "summary": "The last published rule set, for offline quoting by the WooCommerce add-on",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The rule set",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "version",
+                    "published_at",
+                    "format",
+                    "rules",
+                    "signature"
+                  ],
+                  "properties": {
+                    "version": {
+                      "type": "string"
+                    },
+                    "published_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "format": {
+                      "type": "string",
+                      "description": "Engine rule-set format id, owned by the engine"
+                    },
+                    "rules": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "signature": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not changed"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerKey": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "parameters": {
+      "Timestamp": {
+        "name": "X-HQ-Timestamp",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "description": "Unix seconds"
+        }
+      },
+      "Signature": {
+        "name": "X-HQ-Signature",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "base64 HMAC-SHA256(secret, timestamp + \"\\n\" + METHOD + \"\\n\" + path + \"\\n\" + body). The path starts at /quotes, /records or /masters, percent-encoded as sent."
+        }
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "An error",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Money": {
+        "type": "object",
+        "required": [
+          "amount",
+          "currency"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]+)?$"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "tax_inclusive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Destination": {
+        "type": "object",
+        "required": [
+          "country"
+        ],
+        "properties": {
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "region": {
+            "type": "string"
+          },
+          "town": {
+            "type": "string"
+          },
+          "postcode": {
+            "type": "string"
+          },
+          "digital_address": {
+            "type": "string",
+            "description": "Guides the rider; never sets the price"
+          },
+          "landmark": {
+            "type": "string"
+          }
+        }
+      },
+      "Promise": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "earliest": {
+            "type": "string",
+            "format": "date"
+          },
+          "latest": {
+            "type": "string",
+            "format": "date"
+          },
+          "cut_off": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Order by this time for this promise"
+          },
+          "text": {
+            "type": "string",
+            "description": "Customer wording, for example \"Tomorrow by 5 pm\""
+          }
+        },
+        "description": "Only text in this version. HQ does not send dates it has not worked out."
+      },
+      "Offer": {
+        "type": "object",
+        "required": [
+          "offer_id",
+          "label",
+          "fulfilment_choice"
+        ],
+        "properties": {
+          "offer_id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "fulfilment_choice": {
+            "type": "string",
+            "enum": [
+              "delivery",
+              "store_pickup"
+            ]
+          },
+          "service_level": {
+            "type": "string",
+            "enum": [
+              "express",
+              "same_day",
+              "next_day",
+              "standard",
+              "relaxed"
+            ]
+          },
+          "pickup_point_id": {
+            "type": "string"
+          },
+          "price": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "promise": {
+            "$ref": "#/components/schemas/Promise"
+          }
+        }
+      },
+      "OptionsAnswer": {
+        "type": "object",
+        "required": [
+          "product_code",
+          "currency",
+          "offers"
+        ],
+        "properties": {
+          "product_code": {
+            "type": "string"
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Offer"
+            }
+          },
+          "not_available_reason": {
+            "type": "string",
+            "description": "Set when offers is empty, for example \"outside_area\""
+          },
+          "currency": {
+            "type": "string"
+          }
+        }
+      },
+      "QuoteLine": {
+        "type": "object",
+        "required": [
+          "line_key",
+          "product_code",
+          "quantity"
+        ],
+        "properties": {
+          "line_key": {
+            "type": "string",
+            "description": "The shop's own cart line id"
+          },
+          "product_code": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "fulfilment_choice": {
+            "type": "string",
+            "enum": [
+              "delivery",
+              "store_pickup"
+            ]
+          },
+          "offer_id": {
+            "type": "string",
+            "description": "The customer's pick; omitted = HQ's default"
+          }
+        }
+      },
+      "QuoteRequest": {
+        "type": "object",
+        "required": [
+          "channel",
+          "currency",
+          "destination",
+          "lines"
+        ],
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "market": {
+            "type": "string",
+            "description": "Accepted, and not used by any rule yet."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "destination": {
+            "$ref": "#/components/schemas/Destination"
+          },
+          "payment_method": {
+            "type": "string",
+            "description": "Accepted, and not used by any rule yet."
+          },
+          "cart_subtotal": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              }
+            ],
+            "description": "Accepted, and not used by any rule yet."
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/QuoteLine"
+            }
+          }
+        },
+        "description": "The selling company is left open until the ERPNext team sends its exact fields. HQ refuses fields it does not know, so nothing meant to change a price can be ignored by mistake."
+      },
+      "QuoteGroup": {
+        "type": "object",
+        "required": [
+          "group_id",
+          "line_keys",
+          "offer",
+          "price"
+        ],
+        "properties": {
+          "group_id": {
+            "type": "string"
+          },
+          "line_keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "origin_id": {
+            "type": "string"
+          },
+          "offer": {
+            "$ref": "#/components/schemas/Offer"
+          },
+          "price": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "alternatives": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Offer"
+            }
+          }
+        }
+      },
+      "Quote": {
+        "type": "object",
+        "required": [
+          "quote_id",
+          "status",
+          "payable",
+          "currency",
+          "expires_at",
+          "cart_hash",
+          "groups",
+          "total",
+          "mode"
+        ],
+        "properties": {
+          "quote_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "priced",
+              "partly_priced",
+              "not_deliverable"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "offline"
+            ]
+          },
+          "currency": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cart_hash": {
+            "type": "string",
+            "description": "Hash of channel, currency, destination places and lines. Clients keep and return it; they do not compute it.",
+            "destination and lines; a changed cart needs a new quote": null
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuoteGroup"
+            }
+          },
+          "total": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              }
+            ],
+            "description": "The sum of the priced groups. It is 0.00 for not_deliverable, which does not mean free: read payable first."
+          },
+          "unpriced_lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "line_key",
+                "reason"
+              ],
+              "properties": {
+                "line_key": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "outside_area",
+                    "no_offer",
+                    "needs_staff_quote",
+                    "missing_product_facts",
+                    "product_unknown"
+                  ]
+                }
+              }
+            }
+          },
+          "rule_set_version": {
+            "type": "string"
+          },
+          "payable": {
+            "type": "boolean",
+            "description": "True only when every line is priced. A shop must not take the order, or show the total as the delivery price, while this is false."
+          }
+        }
+      },
+      "ConfirmRequest": {
+        "type": "object",
+        "required": [
+          "channel",
+          "store_order_id",
+          "charged_total",
+          "cart_hash"
+        ],
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "store_order_id": {
+            "type": "string"
+          },
+          "charged_total": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "cart_hash": {
+            "type": "string"
+          },
+          "recipient": {
+            "type": "object",
+            "description": "Personal data. Checked for its form and not kept in this version. Best not sent yet.",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "address_lines": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "destination": {
+            "$ref": "#/components/schemas/Destination"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuoteLine"
+            },
+            "description": "The lines of the order as placed, in the same form as they were quoted. Send with destination. Without them HQ cannot see a cart that changed after the quote."
+          }
+        }
+      },
+      "ConfirmAnswer": {
+        "type": "object",
+        "required": [
+          "record_id",
+          "match",
+          "mismatches",
+          "record"
+        ],
+        "properties": {
+          "record_id": {
+            "type": "string"
+          },
+          "match": {
+            "type": "boolean"
+          },
+          "mismatches": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "amount_differs",
+                "currency_differs",
+                "cart_changed",
+                "quote_expired",
+                "not_fully_priced"
+              ]
+            }
+          },
+          "record": {
+            "$ref": "#/components/schemas/Record"
+          }
+        }
+      },
+      "Record": {
+        "type": "object",
+        "required": [
+          "record_id",
+          "channel",
+          "store_order_id",
+          "quote_id",
+          "snapshot_format",
+          "frozen_at",
+          "snapshot",
+          "groups_status"
+        ],
+        "properties": {
+          "record_id": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "store_order_id": {
+            "type": "string"
+          },
+          "quote_id": {
+            "type": "string"
+          },
+          "frozen_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "snapshot": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Uses the engine order snapshot's names where they mean the same: package_total_delivery_amount, currency_code, quote_status, groups, matching_location."
+          },
+          "groups_status": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "group_id": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "needs_attention": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "snapshot_format": {
+            "type": "string",
+            "const": "cetech-hq-snapshot/1"
+          }
+        }
+      },
+      "Event": {
+        "type": "object",
+        "required": [
+          "event_id",
+          "group_id",
+          "status",
+          "at"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "description": "Unique; repeats are dropped"
+          },
+          "group_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "packed",
+              "ready_for_collection",
+              "handed_to_courier",
+              "out_for_delivery",
+              "failed_attempt",
+              "delivered",
+              "collected",
+              "returned_to_origin",
+              "cancelled"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source_document": {
+            "type": "string",
+            "description": "ERPNext document, for example \"Delivery Note/MAT-DN-0001\""
+          },
+          "courier": {
+            "type": "string"
+          },
+          "tracking_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "note": {
+            "type": "string"
+          },
+          "actual_cost": {
+            "$ref": "#/components/schemas/Money"
+          }
+        }
+      },
+      "MasterSet": {
+        "type": "object",
+        "required": [
+          "source",
+          "generated_at",
+          "items"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "For example \"erpnext\" or \"pim\""
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "With its offset. A set older than the one HQ has is refused."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Origin"
+                },
+                {
+                  "$ref": "#/components/schemas/Holiday"
+                },
+                {
+                  "$ref": "#/components/schemas/ProductFacts"
+                }
+              ]
+            },
+            "description": "The whole set. Leave a value out, or send null, when it is not known."
+          }
+        }
+      },
+      "Origin": {
+        "type": "object",
+        "description": "An origin or a pickup point (ERPNext Warehouse + Address)",
+        "required": [
+          "id",
+          "company",
+          "country"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "town": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "opening_hours": {
+            "type": "string",
+            "description": "For example \"Mo-Sa 08:30-17:00\""
+          },
+          "holiday_list": {
+            "type": "string"
+          },
+          "is_pickup_point": {
+            "type": "boolean"
+          },
+          "disabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Holiday": {
+        "type": "object",
+        "required": [
+          "holiday_list",
+          "date"
+        ],
+        "properties": {
+          "holiday_list": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "ProductFacts": {
+        "type": "object",
+        "required": [
+          "product_code"
+        ],
+        "properties": {
+          "product_code": {
+            "type": "string"
+          },
+          "delivery_class": {
+            "type": "string",
+            "description": "Set in the PIM; priced in HQ"
+          },
+          "packed_weight_kg": {
+            "type": "number"
+          },
+          "packed_length_cm": {
+            "type": "number"
+          },
+          "packed_width_cm": {
+            "type": "number"
+          },
+          "packed_height_cm": {
+            "type": "number"
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "battery",
+                "flammable",
+                "fragile",
+                "oversize"
+              ]
+            }
+          },
+          "fulfilment_availability": {
+            "type": "string",
+            "enum": [
+              "in_store",
+              "in_warehouse",
+              "international_fulfilment"
+            ]
+          },
+          "pickup_allowed": {
+            "type": "boolean"
+          },
+          "lead_time_days": {
+            "type": "integer"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "origin_id": {
+            "type": "string",
+            "description": "Where this product leaves from (an origin id). Products from different origins are charged separately."
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "unauthorised",
+              "forbidden_channel",
+              "forbidden_call",
+              "bad_signature",
+              "stale_timestamp",
+              "invalid_request",
+              "unknown_channel",
+              "unknown_product",
+              "quote_unknown",
+              "record_unknown",
+              "not_found",
+              "already_confirmed",
+              "stale_masters",
+              "rate_limited",
+              "hq_paused",
+              "internal"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "case": "05_confirm_mismatch",
+  "given": "Case 01's quote, still within its expiry",
+  "request": {
+    "call": "POST /quotes/{quote_id}/confirm",
+    "body": {
+      "channel": "test_shop",
+      "store_order_id": "1001",
+      "charged_total": {"amount": "5.00", "currency": "XTS"},
+      "cart_hash": "<cart_hash from case 01>"
+    }
+  },
+  "expect": {
+    "match": false,
+    "mismatches": ["amount_differs"]
+  },
+  "client_rule": "The Bridge puts the order in Needs Attention and keeps its Sales Order a draft."
+}
