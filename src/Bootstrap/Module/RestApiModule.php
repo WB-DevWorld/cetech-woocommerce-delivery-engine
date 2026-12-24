@@ -20,6 +20,7 @@ use CetechDeliveryEngine\Application\PromiseDates\NullFrozenOrderPromiseReader;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentEvaluator;
 use CetechDeliveryEngine\Application\Shipment\ShipmentService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
+use CetechDeliveryEngine\Application\Shipment\ShipmentTrackingService;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Bootstrap\ServiceContainer;
 use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
@@ -90,6 +91,7 @@ final class RestApiModule implements PluginModule {
 				$c->get( FeatureFlags::class ),
 				$c->get( ShipmentRepositoryInterface::class ),
 				$c->get( ShipmentStatusService::class ),
+				$c->get( ShipmentTrackingService::class ),
 				$c->get( ShipmentService::class ),
 				$c->get( CodAwaitingShipmentEvaluator::class ),
 				$c->get( OrderDeliverySnapshotReader::class ),

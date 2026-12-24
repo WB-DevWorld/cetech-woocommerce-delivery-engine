@@ -17,8 +17,8 @@ use CetechDeliveryEngine\Application\Api\ApiWriteResult;
  * - A refused or failed write stores nothing and frees the key, because nothing was accepted.
  *
  * A claim whose process died is taken over after LEASE_SECONDS and the write runs again. That is safe
- * because both writes converge: a shipment is unique per order and group, and a status that is
- * already set is accepted as it is.
+ * because every write converges: a shipment is unique per order and group, and a status or tracking
+ * details that are already set are accepted as they are.
  *
  * Only a hash of the key is stored, and it is scoped to the user, so one caller can never see
  * another caller's answer.

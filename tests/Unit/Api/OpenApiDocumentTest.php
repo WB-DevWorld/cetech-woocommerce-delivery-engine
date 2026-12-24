@@ -76,6 +76,7 @@ final class OpenApiDocumentTest extends RestTestCase {
 			'cetech-de/v1/shipments'                     => [ '/shipments', 'Shipment', 'ShipmentList' ],
 			'cetech-de/v1/shipments/(?P<id>[\d]+)'       => [ '/shipments/{id}', 'Shipment', 'Shipment' ],
 			'cetech-de/v1/shipments/(?P<id>[\d]+)/status' => [ '/shipments/{id}/status', 'Shipment', 'Shipment' ],
+			'cetech-de/v1/shipments/(?P<id>[\d]+)/tracking' => [ '/shipments/{id}/tracking', 'Shipment', 'Shipment' ],
 			'cetech-de/v1/orders/(?P<id>[\d]+)/shipments' => [ '/orders/{id}/shipments', 'OrderShipments', 'OrderShipments' ],
 			'cetech-de/v1/delivery-options'              => [ '/delivery-options', 'DeliveryOption', 'DeliveryOptionList' ],
 		];
@@ -104,7 +105,7 @@ final class OpenApiDocumentTest extends RestTestCase {
 		$key    = $this->doc['components']['parameters']['idempotency_key'];
 		self::assertSame( [ ShipmentWritesController::KEY_HEADER, 'header', true ], [ $key['name'], $key['in'], $key['required'] ] );
 
-		foreach ( [ '/shipments/{id}/status', '/orders/{id}/shipments' ] as $path ) {
+		foreach ( [ '/shipments/{id}/status', '/shipments/{id}/tracking', '/orders/{id}/shipments' ] as $path ) {
 			$operation = $this->doc['paths'][ $path ]['post'];
 			self::assertContains( [ '$ref' => '#/components/parameters/idempotency_key' ], $operation['parameters'], $path );
 			self::assertArrayHasKey( ShipmentWritesController::REPLAYED_HEADER, $operation['responses']['200']['headers'], $path );
@@ -123,6 +124,12 @@ final class OpenApiDocumentTest extends RestTestCase {
 			unset( $arg['required'] );
 			self::assertEquals( $arg, $body['properties'][ $name ], $name );
 		}
+
+		$tracking = $this->doc['paths']['/shipments/{id}/tracking']['post']['requestBody']['content']['application/json']['schema'];
+		$args     = $routes['cetech-de/v1/shipments/(?P<id>[\d]+)/tracking'][0]['args'];
+		unset( $args['id'] );
+		self::assertSame( array_keys( $args ), array_keys( $tracking['properties'] ) );
+		self::assertEquals( $args, $tracking['properties'] );
 
 		$text = (string) wp_json_encode( [ $this->doc['paths'], $this->doc['components']['responses'] ] );
 		foreach ( ApiWriteRefusal::CODES as $code ) {

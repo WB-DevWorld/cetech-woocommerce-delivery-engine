@@ -20,7 +20,7 @@ use CetechDeliveryEngine\Tests\Unit\Order\PromiseSnapshotFixtures;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * The two writes end to end, over the real shipment services.
+ * The writes end to end, over the real shipment services.
  */
 final class ShipmentWritesTest extends RestTestCase {
 
@@ -96,6 +96,108 @@ final class ShipmentWritesTest extends RestTestCase {
 
 		self::assertSame( [ 200, 'dispatched' ], [ $response->get_status(), $response->get_data()['status'] ] );
 		self::assertSame( [], $this->api->shipments->findEvents( $shipment->id ) );
+	}
+
+	public function test_tracking_details_are_set_once_and_recorded_under_the_caller(): void {
+		$shipment = $this->tracked();
+		$body     = [ 'carrier' => 'Example Courier', 'tracking_number' => 'EX-1', 'tracking_url' => 'https://courier.example/EX-1' ];
+
+		$first = $this->track( $shipment->id, $body );
+		$again = $this->track( $shipment->id, $body );
+
+		self::assertSame( [ 200, 'Example Courier', 'EX-1', 'https://courier.example/EX-1' ], [ $first->get_status(), $first->get_data()['carrier'], $first->get_data()['tracking_number'], $first->get_data()['tracking_url'] ] );
+		self::assertSame( [ $first->get_data(), 'true' ], [ $again->get_data(), $again->get_headers()['Idempotency-Replayed'] ?? null ] );
+		self::assertSame( [], PublicPayloadGuard::violations( $first->get_data() ) );
+
+		$events = $this->tracking_events( $shipment->id );
+		self::assertCount( 1, $events );
+		self::assertSame( [ ShipmentEventSource::Staff, 3 ], [ $events[0]->source, $events[0]->actor_user_id ] );
+		$after = $this->api->shipments->findById( $shipment->id );
+		self::assertSame( [ $shipment->status, '2026-12-01 09:41:07', 'Ask  for Ama' ], [ $after?->status, $after?->dispatch_at, $after?->public_note ], 'Nothing else moves, not even the time of day.' );
+	}
+
+	public function test_only_the_sent_tracking_details_change_and_null_clears(): void {
+		$shipment = $this->tracked( 'OLD-1', 'https://courier.example/OLD-1', 'Old Courier' );
+
+		$this->track( $shipment->id, [ 'tracking_number' => 'NEW-1' ] );
+		$after = $this->api->shipments->findById( $shipment->id );
+		self::assertSame( [ 'Old Courier', 'NEW-1', 'https://courier.example/OLD-1' ], [ $after?->tracking_carrier_display, $after?->tracking_number, $after?->tracking_url ] );
+
+		$cleared = $this->track( $shipment->id, [ 'tracking_url' => null, 'carrier' => '' ], 'fixture-key-0002' );
+		self::assertSame( [ 200, null, 'NEW-1', null ], [ $cleared->get_status(), $cleared->get_data()['carrier'], $cleared->get_data()['tracking_number'], $cleared->get_data()['tracking_url'] ] );
+	}
+
+	public function test_leaving_a_field_out_and_clearing_it_are_different_requests(): void {
+		$shipment = $this->tracked( 'OLD-1', null, 'Old Courier' );
+		$this->track( $shipment->id, [ 'tracking_number' => 'NEW-1' ] );
+		$response = $this->track( $shipment->id, [ 'tracking_number' => 'NEW-1', 'carrier' => null ] );
+
+		self::assertSame( [ 422, ApiWriteRefusal::IDEMPOTENCY_KEY_REUSED ], [ $response->get_status(), $response->get_data()['code'] ] );
+		self::assertSame( 'Old Courier', $this->api->shipments->findById( $shipment->id )?->tracking_carrier_display );
+	}
+
+	/**
+	 * @return iterable<string, array{0: array<string, mixed>, 1: int, 2: string}>
+	 */
+	public static function refused_tracking(): iterable {
+		yield 'nothing to set' => [ [], 400, ApiWriteRefusal::INVALID_TRACKING ];
+		yield 'only expectations' => [ [ 'expected_carrier' => 'Old Courier' ], 400, ApiWriteRefusal::INVALID_TRACKING ];
+		yield 'script link' => [ [ 'tracking_url' => 'javascript:alert(1)' ], 400, ApiWriteRefusal::INVALID_TRACKING ];
+		yield 'link with a user name' => [ [ 'tracking_url' => 'https://user@courier.example/1' ], 400, ApiWriteRefusal::INVALID_TRACKING ];
+		yield 'number too long' => [ [ 'tracking_number' => str_repeat( '1', 192 ) ], 400, ApiWriteRefusal::INVALID_TRACKING ];
+		yield 'number changed first' => [ [ 'tracking_number' => 'NEW-1', 'expected_tracking_number' => 'OTHER' ], 409, ApiWriteRefusal::TRACKING_CONFLICT ];
+		yield 'expected none' => [ [ 'tracking_number' => 'NEW-1', 'expected_tracking_number' => null ], 409, ApiWriteRefusal::TRACKING_CONFLICT ];
+		yield 'another field changed first' => [ [ 'tracking_number' => 'NEW-1', 'expected_tracking_number' => 'OLD-1', 'expected_carrier' => 'Other' ], 409, ApiWriteRefusal::TRACKING_CONFLICT ];
+	}
+
+	/**
+	 * @param array<string, mixed> $body
+	 */
+	#[DataProvider( 'refused_tracking' )]
+	public function test_refused_tracking_changes_nothing( array $body, int $http, string $code ): void {
+		$shipment = $this->tracked( 'OLD-1', 'https://courier.example/OLD-1', 'Old Courier' );
+		$response = $this->track( $shipment->id, $body );
+		$facts    = 409 === $http ? [ 'current_carrier' => 'Old Courier', 'current_tracking_number' => 'OLD-1', 'current_tracking_url' => 'https://courier.example/OLD-1' ] : [];
+
+		self::assertSame( [ $http, $code ], [ $response->get_status(), $response->get_data()['code'] ] );
+		self::assertSame( [ 'status' => $http ] + $facts, $response->get_data()['data'] );
+		self::assertSame( 'OLD-1', $this->api->shipments->findById( $shipment->id )?->tracking_number );
+		self::assertSame( [], $this->tracking_events( $shipment->id ) );
+		self::assertSame( [], $this->api->idempotency->records, 'A refusal does not use up the key.' );
+	}
+
+	public function test_met_expectations_and_details_already_stored_are_accepted(): void {
+		$shipment = $this->tracked( 'OLD-1', null, 'Old Courier' );
+		$changed  = $this->track( $shipment->id, [ 'tracking_number' => 'NEW-1', 'expected_tracking_number' => 'OLD-1', 'expected_carrier' => 'Old Courier', 'expected_tracking_url' => null ] );
+		$same     = $this->track( $shipment->id, [ 'tracking_number' => 'NEW-1', 'expected_tracking_number' => 'OLD-1' ], 'fixture-key-0002' );
+
+		self::assertSame( [ 200, 200 ], [ $changed->get_status(), $same->get_status() ] );
+		self::assertCount( 1, $this->tracking_events( $shipment->id ) );
+	}
+
+	public function test_a_pickup_or_unknown_shipment_gets_no_tracking(): void {
+		$pickup   = $this->api->shipments->create( Shipment::create( 4001, 'in_store|store_pickup|1', fulfilment_choice: 'store_pickup', shipment_number: '4001-P1' ) );
+		$response = $this->track( $pickup->id, [ 'carrier' => 'Example Courier' ] );
+
+		self::assertSame( [ 409, ApiWriteRefusal::PICKUP_HAS_NO_TRACKING ], [ $response->get_status(), $response->get_data()['code'] ] );
+		self::assertSame( RestErrors::SHIPMENT_NOT_FOUND, $this->track( 999, [ 'carrier' => 'Example Courier' ] )->get_data()['code'] );
+	}
+
+	public function test_tracking_needs_the_shipment_capability_a_key_and_the_switch(): void {
+		$shipment = $this->tracked();
+		$body     = [ 'tracking_number' => 'EX-1' ];
+		self::assertSame( 400, $this->track( $shipment->id, $body, null )->get_status() );
+
+		$this->api->caps = [ 'read_private_shop_orders', 'edit_shop_orders', 'update_shipment_status' ];
+		self::assertSame( 403, $this->track( $shipment->id, $body )->get_status() );
+		$this->api->user_id = 0;
+		self::assertSame( 401, $this->track( $shipment->id, $body )->get_status() );
+
+		$this->api->caps    = [ 'manage_shipments' ];
+		$this->api->user_id = 3;
+		$this->api->flags->set( 'enable_shipment_records', false );
+		self::assertSame( ApiWriteRefusal::SHIPMENTS_DISABLED, $this->track( $shipment->id, $body )->get_data()['code'] );
+		self::assertNull( $this->api->shipments->findById( $shipment->id )?->tracking_number );
 	}
 
 	public function test_a_body_id_never_redirects_a_write(): void {
@@ -223,6 +325,26 @@ final class ShipmentWritesTest extends RestTestCase {
 
 	private function shipment( ShipmentStatus $status ): Shipment {
 		return $this->api->shipments->create( RestOrderFixtures::shipment( 4001, 'in_warehouse|delivery|1', $status, 1 ) );
+	}
+
+	private function tracked( ?string $number = null, ?string $url = null, ?string $carrier = null ): Shipment {
+		return $this->api->shipments->create(
+			RestOrderFixtures::shipment( 4001, 'in_warehouse|delivery|1', ShipmentStatus::Processing, 1 )->withTrackingDetails( $number, $url, $carrier, '2026-12-01 09:41:07', 'Ask  for Ama' )
+		);
+	}
+
+	/**
+	 * @return list<\CetechDeliveryEngine\Domain\Shipment\ShipmentEvent>
+	 */
+	private function tracking_events( int $id ): array {
+		return array_values( array_filter( $this->api->shipments->findEvents( $id ), static fn ( $event ): bool => $event->event_type->is( ShipmentEventType::TrackingAdded ) || $event->event_type->is( ShipmentEventType::TrackingUpdated ) ) );
+	}
+
+	/**
+	 * @param array<string, mixed> $body
+	 */
+	private function track( int $id, array $body, ?string $key = 'fixture-key-0001' ): \WP_REST_Response {
+		return $this->api->post( '/cetech-de/v1/shipments/' . $id . '/tracking', $body, $key );
 	}
 
 	private function order( string $payment_method, string $status = 'processing' ): void {

@@ -5,16 +5,18 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Application\Shipment;
 
 /**
- * Staff-submitted tracking fields. Not trusted until ShipmentTrackingService validates them.
+ * Submitted tracking fields. Not trusted until ShipmentTrackingService validates them.
+ *
+ * Null leaves a field as it is; an empty string clears it. The staff form always sends every field.
  */
 final class ShipmentTrackingInput {
 
 	public function __construct(
-		public readonly string $carrier,
-		public readonly string $tracking_number,
-		public readonly string $tracking_url,
-		public readonly string $dispatch_date,
-		public readonly string $public_note
+		public readonly ?string $carrier,
+		public readonly ?string $tracking_number,
+		public readonly ?string $tracking_url,
+		public readonly ?string $dispatch_date = null,
+		public readonly ?string $public_note = null
 	) {
 	}
 
