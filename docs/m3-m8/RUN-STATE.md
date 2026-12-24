@@ -6,7 +6,7 @@ Last updated: 2026-12-24, from live GitHub and the batch source, together with t
 
 ## What the batch contains
 
-Source identity `1.0.0-m3.0-dev.7`, schema target 14. `master` is at 12; the batch adds two migrations, for delivery events (13) and for pickup hours and capacity (14). It holds `1.0.0-m2.6` and these additions:
+Source identity `1.0.0-m3.0-dev.7`, schema target 14. `master` has all of this since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events and 14 for pickup hours and capacity. It holds `1.0.0-m2.6` and these additions:
 
 | Area | Built | Switch (default off) | Pull requests |
 |---|---|---|---|
@@ -53,21 +53,24 @@ Source identity `1.0.0-m3.0-dev.7`, schema target 14. `master` is at 12; the bat
 - Block checkout on `dev.5`: a pickup order completed. On a desktop screen a delivery order could not: WooCommerce prints the order summary twice and hides one copy, and the delivery address step went into the hidden one. The M2 line has the same code. With the fix below, a delivery order completed after the address was added.
 - Not covered: a copy of staging's data and its other plugins.
 
-## What stands between the batch and `master`
+## What stands between `master` and go-live
 
-Frank chose the batch, not the M2 line, for the January 2027 go-live (2026-12-23). On 2026-12-24 Frank approved merging the pending pull requests. The merge into `master` still needs an approving review from a second person. Going live needs its own approval.
+Frank chose the batch, not the M2 line, for the January 2027 go-live (2026-12-23). It reached `master` on 2026-12-24. Going live needs its own approval, which names the package.
 
 1. **Staging.** `1.0.0-m3.0-dev.7` was installed on 2026-12-24 with Frank's approval, after a backup. Staging stays at schema 14. The customer delivery summary, shipment records, pickup records and status emails are switched on. Pages load, the error log and Needs Attention were empty after the install, and a product with options now asks the shopper to choose. No order has been placed on it yet: staging has guest checkout off and shows "Coming soon" to visitors, so staff have to log in for that. WordPress email is blocked there, so the status emails cannot be read in a mail app.
 2. **Staff acceptance.** The M2 regression run on this line (`scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.2.md`) was mostly blocked by staging settings and has not been repeated.
-3. **Approval.** The `master` ruleset requires all eight checks on an up-to-date branch and one approving review from someone other than the author. The pull request is #287.
+3. **A package from `master`.** `dev.7` was built before #284. The version that goes live has to be built again, tested and installed on staging first.
 
-`master` was merged into the batch at `0af0f303` (#236). Anything `master` takes after that has to come in before the final pull request.
+### The next pull request into `master`
 
-#191, #203, #224 and #249 are open against `master`, but the batch contains their commits. They close with the batch.
+Finished work is collected in `batch/m3-m8-2026-11`, one tested merge at a time. Before the next pull request, `master` has to be merged into the batch. Two protections apply:
+
+- The ruleset asks for eight checks on an up-to-date branch and one approving review from someone other than the author. A new commit drops the approval, so the batch stays still during a review.
+- An older branch protection asks for two checks that no longer exist ("PHP / PHPUnit 8.2" and "Runtime PHP 8.1") and for a code owner's review. For most files the only code owner is `wbdevworld`, who cannot approve their own pull request. No pull request from that account can meet it. Frank allowed going past it once, for #287, which had the review and all eight checks.
 
 ## Migration numbers
 
-The batch is at schema 14: 13 is delivery events and webhooks (#242), 14 is pickup opening hours, closures and capacity (#258). The next free version is 15. The runner skips a migration at or below the stored version, so numbers must reach the batch in order.
+`master` and the batch are at schema 14: 13 is delivery events and webhooks (#242), 14 is pickup opening hours, closures and capacity (#258). The next free version is 15. The runner skips a migration at or below the stored version, so numbers must reach the batch in order.
 
 ## Checks to include in the staging test
 
