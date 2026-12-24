@@ -56,6 +56,33 @@ final class BlocksPerItemCustomerUxTest extends TestCase {
 		self::assertSame( 'in_warehouse:delivery:1', $bridge->filter_submitted_option_key( '' ) );
 	}
 
+	public function test_the_choice_is_forgotten_when_its_own_request_ends_and_not_before(): void {
+		$capture = ( new ReflectionClass( CartDeliverySelectionCapture::class ) )->newInstanceWithoutConstructor();
+		$bridge  = new BlocksAddToCartBridge( $capture );
+		$request = new class() {
+			public function get_param( string $name ): mixed {
+				return 'extensions' === $name ? [
+					BlocksCheckoutAdapter::NAMESPACE => [
+						'delivery_option_key' => 'in_warehouse:delivery:1',
+						'variation_id'        => 7,
+						'matching_location'   => [ 'country' => 'GH', 'state' => 'AA', 'city' => 'Accra' ],
+					],
+				] : null;
+			}
+		};
+		$bridge->prime_cart_item_data( [], $request );
+
+		$bridge->forget_after_request( null, [], new \stdClass() );
+		self::assertSame( 'in_warehouse:delivery:1', $bridge->filter_submitted_option_key( '' ), 'A request made inside the add must not end it.' );
+
+		// WordPress runs this for a refused add too, before the next part of a batch.
+		self::assertSame( 'the answer', $bridge->forget_after_request( 'the answer', [], $request ) );
+		self::assertSame( '', $bridge->filter_submitted_option_key( '' ) );
+		self::assertSame( 0, $bridge->filter_submitted_variation_id( 0 ) );
+		self::assertNull( $bridge->filter_submitted_matching_location( null ) );
+		self::assertArrayNotHasKey( 'cetech_de_blocks_delivery_option_key', $GLOBALS );
+	}
+
 	public function test_blocks_add_to_cart_bridge_reads_pdp_context_payload(): void {
 		$capture = ( new ReflectionClass( CartDeliverySelectionCapture::class ) )->newInstanceWithoutConstructor();
 		$bridge  = new BlocksAddToCartBridge( $capture );
