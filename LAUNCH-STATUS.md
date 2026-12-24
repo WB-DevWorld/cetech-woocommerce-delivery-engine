@@ -1,6 +1,6 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 01:45 Ghana time (UTC)
+**Last updated:** 24 Dec 2026, 01:57 Ghana time (UTC)
 **Last checked other teams:** 24 Dec 2026, 01:30
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 21:30; it now runs `e1feced`, Medusa main with PR 44, as its release endpoint shows). Not yet tested on staging: the test waits for the staging publishable key and the owner's word that the test MoMo settings and seed are done.
 
@@ -64,6 +64,22 @@ Script and results: `launch-evidence/` on this branch.
 - **Matlao:** the Store API for MoMo and delivery is in CETECH_Medusa `docs/handover/MANUAL-MOMO.md` and `MATLAO-STOREFRONT-CONTRACT.md`, rows 4 and 7a.
 - **Bridge and ERPNext:** a confirmed MoMo order arrives captured, provider `pp_momo_momo`, with the transaction ID as the payment reference.
 
+
+### The storefront team's requests (Complicated-Storefront)
+
+Their list is `docs/plan/REQUESTS-TO-TEAMS.md`. D1 to D3 are ours, and **our answers are in [Complicated-Storefront PR 19](https://github.com/WB-DevWorld/Complicated-Storefront/pull/19)**.
+
+| Request | State |
+|---|---|
+| D1: the same Ghana delivery prices for the CETECH shop | Waits for the owner's answer |
+| D2: delivery abroad | A proposal, waiting for the owner |
+| D3: goods that can't be sent abroad | A draft |
+
+Checked on a throwaway local Medusa at `6a3b246`, not staging:
+- Every delivery choice shows on the "CETECH Next.js shop" channel, with either `cb` or `cetech` as the seller. Matlao's channel is unchanged.
+- If CETECH is the seller, its "CETECH store" location still has the address "To be confirmed", and the seed doesn't fill it.
+- `flat-delivery.ts` switches the old GHS 30 option off for every channel at once. The storefront has been asked to hide it on their side until then.
+
 ## Risks
 
 - If manual MoMo fails the staging test by Thursday 24 Dec, 18:00: launch without it (its settings left empty). Paystack, including its own Mobile Money, still works.
@@ -78,11 +94,12 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 - PR 269 (pickup orders check out in every shop setup; pickup hours on at activation): **merged** 13:14, as GitHub shows.
 - PR 270 (delivery address step on the block checkout; refused checkouts logged): **merged** 13:24, as GitHub shows. The batch thread reports that dev build dev.6 is built and passed its upgrade trial on a throwaway shop. Its full CI run 51343234629 on `batch/m3-m8-2026-11` passed, as GitHub shows. PR 271 (docs) is merged. The owner said yes at 14:41 to backing up the WooCommerce staging site and installing dev.6. Reported by the threads doing it: dev.6 is installed on WooCommerce staging after a checked backup. Its checkout still needs a logged-in staff test.
 - PR 272 fixes the error page shown when a product with options is added to the cart without choosing them. Merged into the batch (reported by the batch thread). A new dev build, dev.7, is in progress and not built yet.
-- PRs 274, 275, 276 (safer bulk command-line tools), 277 (mobile layouts and pickup day), 278 (customers confirm a changed delivery price), 280 (four storefront faults), 281, 282 and 283 (lessons documents): merged into the batch. dev.7 is being built from `d83a5aa0`. Its source passed the test on WordPress 7.2 with WooCommerce 11.4.1, with all eight faults fixed (batch thread report). Its full automatic checks are still running, so it is not finished. PR 279: open, not merged. PR 284: a draft waiting for an owner decision.
+- PRs 274, 275, 276 (safer bulk command-line tools), 277 (mobile layouts and pickup day), 278 (customers confirm a changed delivery price), 280 (four storefront faults), 281, 282 and 283 (lessons documents): merged into the batch. PR 279 is merged too. dev.7 is **built**, with all checks passed, from `d83a5aa0`. It passed on WordPress 7.2 with WooCommerce 11.4.1, with all eight faults fixed (batch thread report). It is not installed on staging: the owner has been asked. PR 284: a draft waiting for an owner decision.
 - A test on WordPress 7.2 with WooCommerce 11.4.1 found eight faults. They are being fixed before dev.7 is built; the block cart one may wait for the version after (reported by the batch thread).
 
 ## Update log
 
+- 24 Dec 01:57: added the storefront team's requests D1 to D3, with our answers in Complicated-Storefront PR 19. Plugin dev.7 is built with all checks passed and PR 279 is merged; not installed on staging. Still waiting for the staging key.
 - 24 Dec 01:45: no change. Plugin dev.7 checks still running at last report. Staging Medusa unchanged. Still waiting for the staging key.
 - 24 Dec 01:30: the plugin dev.7 source passed on WordPress 7.2 with WooCommerce 11.4.1; its full checks are still running. Since 01:01 only the PIM changed: two photo features, both off to start (PRs 88, 94). No delivery or MoMo code changed, so no re-test. Staging unchanged. Still waiting for the staging key.
 - 24 Dec 01:15: plugin PRs 281 and 282 merged into the batch; dev.7 is being built from `d83a5aa0`, checks running. Staging Medusa unchanged. Still waiting for the staging key.
