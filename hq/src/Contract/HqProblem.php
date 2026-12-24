@@ -50,7 +50,7 @@ final class HqProblem extends \RuntimeException {
 	public function to_array(): array {
 		return [
 			'type'   => 'about:blank',
-			'title'  => ucfirst( str_replace( '_', ' ', $this->problem_code ) ),
+			'title'  => str_replace( 'Hq ', 'HQ ', ucfirst( str_replace( '_', ' ', $this->problem_code ) ) ),
 			'status' => $this->status(),
 			'detail' => $this->getMessage(),
 			'code'   => $this->problem_code,

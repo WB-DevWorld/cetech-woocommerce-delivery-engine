@@ -2,11 +2,11 @@
 
 One place that decides what delivery costs and promises, for every shop. Shops ask it; none of them works out a price. This is "Option A", chosen by the owner on 23 December 2026 and recorded by the ERPNext team as [ADR-0012](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/docs/adr/0012-delivery-hq-connected-mode.md).
 
-**State, 24 December 2026:** the rules, quotes, order records and signed calls are built and tested in memory. Nothing serves them over the web yet, nothing stores them, and nothing is deployed. It is not part of the 26 December launch.
+**State, 24 December 2026:** the rules, quotes, order records, signed calls, storage and web address are built. They were tested on a throwaway WordPress site with a real MariaDB database. HQ is switched off until someone switches it on, and it is not deployed anywhere. It is not part of the 26 December launch.
 
 ## How it relates to the plugin
 
-- This folder is **not in the plugin package**. The WooCommerce plugin, its checkout and its database are unchanged.
+- This folder is **not in the plugin package**. The WooCommerce plugin, its checkout and its database are unchanged. HQ is a small WordPress plugin of its own, `cetech-delivery-hq.php`, for a site that is not a shop.
 - HQ uses the plugin's own `DestinationZoneMatcher` and `RateQuoteEngine`, fed from a published rule set. There is one price engine, not two.
 - No price, country, currency or area is written in code. They are data in the rule set (`src/Rules/RuleSet.php`, example in `tests/cases/rules.json`).
 
@@ -19,9 +19,37 @@ One place that decides what delivery costs and promises, for every shop. Shops a
 | `src/Record` | The frozen order record, the charge check, the status ladder |
 | `src/Master` | Places, holidays and product facts sent by the Bridge |
 | `src/Api` | Every call behind one method, with keys, roles and signatures |
-| `src/Store` | What storage must do. The only version so far is in memory, in the tests |
+| `src/Store` | What storage must do |
+| `src/WordPress` | The real storage (seven tables of HQ's own), the web address and the commands |
+| `tests/live` | A check that calls a running HQ over HTTP |
 
 Run the tests with `vendor/bin/phpunit --testsuite Delivery-HQ`.
+
+## Set it up on a test site
+
+HQ needs WordPress, WooCommerce and the Delivery Engine plugin, all active, on a site that sells nothing. Never add it to a shop.
+
+1. Put this folder in `wp-content/plugins/cetech-delivery-hq` and activate it. That makes HQ's tables and leaves HQ off.
+2. Set `CETECH_HQ_SITE_SECRET` in `wp-config.php` to at least 32 random characters. It locks the clients' signing secrets in the database. If it is lost or changed, every client needs a new key.
+3. Check and publish a rule set. `tests/cases/rules.json` is an example with made-up prices.
+4. Add a client for each shop and one for the Bridge. The key and signing secret are shown once.
+5. Switch HQ on.
+
+```
+wp cetech-hq rules check rules.json
+wp cetech-hq rules publish rules.json
+wp cetech-hq client add my_shop --role=shop --channels=my_shop
+wp cetech-hq client add bridge --role=bridge --channels=my_shop
+wp cetech-hq switch on
+wp cetech-hq status
+```
+
+- The address is `/wp-json/cetech-de/v1/hq`. HQ refuses calls that do not come over HTTPS, except on a site whose `WP_ENVIRONMENT_TYPE` is `local` or `development`.
+- `switch off` answers every call with 503 `hq_paused`, so clients use their fallback. `client revoke` stops one key at once.
+- A published version cannot be changed. Publish a new version instead.
+- Quotes that no order used are deleted after 30 days. Order records are kept.
+- Deactivating or deleting HQ leaves its tables in place.
+- `tests/live/check.php` checks a running test site. It needs `tests/cases/rules.json` published and a shop client for the channel `test_shop`. It writes data, so never point it at a real HQ.
 
 ## Who owns what
 
@@ -66,8 +94,9 @@ Run the tests with `vendor/bin/phpunit --testsuite Delivery-HQ`.
 
 ## Next
 
-1. Storage and a web front for HQ, on an engine instance that is not a shop, with a way to publish a rule set.
+1. A test server for HQ.
 2. One test shop connected on a test server.
 3. The Bridge's client, then Medusa's shipping option.
+4. Screens for staff. Today everything is done from the server's command line.
 
 Running HQ needs a server, which is a cost and so the owner's decision.
