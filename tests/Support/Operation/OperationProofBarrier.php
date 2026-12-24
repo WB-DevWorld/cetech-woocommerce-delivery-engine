@@ -13,8 +13,10 @@ final class OperationProofBarrier {
 		return $path;
 	}
 
-	public static function signal( string $path ): void {
-		if ( false === file_put_contents( $path, 'ready', LOCK_EX ) ) { throw new \RuntimeException( 'Operation proof barrier signal failed.' ); }
+	/** Moved into place, so a process that waits for the file never reads it while it is still empty. */
+	public static function signal( string $path, string $content = 'ready' ): void {
+		$draft = $path . '.' . getmypid() . '.tmp';
+		if ( strlen( $content ) !== file_put_contents( $draft, $content ) || ! rename( $draft, $path ) ) { throw new \RuntimeException( 'Operation proof barrier signal failed.' ); }
 	}
 
 	public static function pause( string $ready, string $release ): void {
