@@ -69,6 +69,26 @@ wp cetech-hq status
 4. Give up after 3 seconds and use your fallback. Never show 0.00 because HQ did not answer.
 5. Accept new fields in answers. HQ, on the other side, refuses fields it does not know in requests, so that nothing meant to change a price is ignored.
 
+## Goods that are flammable, fragile, oversize or hold a battery
+
+The Bridge can send these four marks with a product, as `flags`. On their own they change nothing. A rule set can say what each mark means for delivery, in `flag_rules`:
+
+```json
+"flag_rules": {
+  "flammable": {"never_offers": ["rider"]},
+  "oversize": {"staff_quote": true}
+}
+```
+
+- `never_offers` lists delivery offers that such goods never get. The next delivery offer on the product's list takes the place of a forbidden one. If none is left, the answer is `no_offer`.
+- `staff_quote` means that staff have to price the delivery. The answer is `needs_staff_quote`.
+- With several marks, every rule counts, so the strictest one wins.
+- Collection stays possible. Send `pickup_allowed: false` for goods that can't be collected.
+- A rule set with a misspelt mark, an unknown offer or a rule that forbids nothing is refused.
+- `flags: []` means that somebody looked and no mark applies. No `flags` at all means that nobody has said. Such goods get no mark's rule, unless their delivery class has `"needs_flags": true`: then delivery answers `missing_product_facts`.
+
+Which goods may go by rider is the owner's decision. The example above is not a proposal.
+
 ## What changed from contract 0.1
 
 | Change | Why |

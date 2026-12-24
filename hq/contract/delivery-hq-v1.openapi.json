@@ -1198,6 +1198,7 @@
             "type": "number"
           },
           "flags": {
+            "description": "Send an empty list when none applies, and leave it out when nobody has looked. HQ's rule set can keep marked goods from some delivery offers (no_offer) or ask for a staff quote (needs_staff_quote). See hq/README.md.",
             "type": "array",
             "items": {
               "type": "string",
