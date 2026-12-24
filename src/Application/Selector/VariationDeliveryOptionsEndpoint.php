@@ -98,7 +98,8 @@ final class VariationDeliveryOptionsEndpoint {
 	 *     product_id: int,
 	 *     variation_id: int,
 	 *     message: string,
-	 *     options: list<array<string, mixed>>
+	 *     options: list<array<string, mixed>>,
+	 *     needs_delivery?: false
 	 * }
 	 */
 	public function build_payload( int $product_id, int $variation_id, ?MatchingLocation $location = null, int $quantity = 1 ): array {
@@ -140,8 +141,8 @@ final class VariationDeliveryOptionsEndpoint {
 					);
 				}
 
-				if ( method_exists( $variation, 'is_virtual' ) && $variation->is_virtual() ) {
-					return $this->payload(
+				if ( method_exists( $variation, 'needs_shipping' ) && ! $variation->needs_shipping() ) {
+					return [ 'needs_delivery' => false ] + $this->payload(
 						'unavailable',
 						$product_id,
 						$variation_id,

@@ -198,6 +198,7 @@
 .cetech-de-delivery-selector__location[hidden],
 [data-cetech-de-active-choice="store_pickup"] [data-cetech-de-location-panel],
 [data-cetech-de-active-choice=""] [data-cetech-de-location-panel],
+[data-cetech-de-no-delivery="1"] [data-cetech-de-location-panel],
 .cetech-de-matching-location [hidden],
 .cetech-de-matching-location [data-cetech-de-reveal][hidden] {
 	display: none !important;
