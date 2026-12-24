@@ -1,7 +1,7 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 02:48 Ghana time (UTC)
-**Last checked other teams:** 24 Dec 2026, 02:37
+**Last updated:** 24 Dec 2026, 03:09 Ghana time (UTC)
+**Last checked other teams:** 24 Dec 2026, 03:09
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; it now runs `6a3b246`, Medusa main as of 24 Dec 00:07, as its release endpoint shows). On staging the Medusa team, who hold the key, report the delivery check passing, pickup included, and the shopper's half of MoMo passing. Not yet tested on staging: the staff half (Confirm, Reject, refund), which needs a sign-in to staging Admin, and free delivery from GHS 10,000.
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
@@ -40,6 +40,8 @@ Re-run 23 Dec 17:05 after Matlao changed its shop service (PR 272), on Matlao `5
 Re-run 23 Dec 22:34 after Medusa PR 44 (company delivery codes), on Medusa `e1feced` with Matlao `517dcdc`: **29 of 29 pass**, and `check-momo.mjs` steps 1 to 6 pass.
 
 Re-run 24 Dec 02:36 after Medusa PR 49 (a Paystack return page per shop; it touches the MoMo routes' set-up) and Matlao PR 277 (shop descriptions as words): Medusa `76cb4ba` with Matlao `0a5abe9`, **29 of 29 pass**, and `check-momo.mjs` steps 1 to 6 pass.
+
+Re-run 24 Dec 03:08 after Medusa PR 57 (AccessLobby sign-in, off until its key is set) and PR 56 (withdrawn products, two dependency updates): Medusa `d710b04` with Matlao `fdbbec5`, **29 of 29 pass**, and `check-momo.mjs` steps 1 to 6 pass.
 
 Script and results: `launch-evidence/` on this branch.
 
@@ -93,7 +95,7 @@ Checked on a throwaway local Medusa at `6a3b246`, not staging:
 - If CETECH is the seller, its "CETECH store" location still has the address "To be confirmed", and the seed doesn't fill it.
 - `flat-delivery.ts` switches the old GHS 30 option off for every channel at once. The storefront has been asked to hide it on their side until then.
 - The CETECH store address: [CETECH_Medusa PR 50](https://github.com/WB-DevWorld/CETECH_Medusa/pull/50) makes the seed fill it with the CETECH Ghana address. **Merged** 24 Dec 02:27 (`342e7e5`), on the owner's approval of 02:21 to merge pending pull requests. That approval doesn't confirm the address, so the seed is not to be run on production for it until the owner does.
-- The storefront's first working shop (their PR 14, merged 01:47) shows the delivery choices Medusa offers for the basket. It lists no payment methods for the CETECH shop yet, so manual MoMo isn't offered there. If they add it, they need the MoMo waiting screen (`/store/momo/...`) as Matlao has.
+- The storefront's first working shop (their PR 14, merged 01:47) shows the delivery choices Medusa offers for the basket. It lists no payment methods for the CETECH shop yet, so manual MoMo isn't offered there. If they add it, they need the MoMo waiting screen (`/store/momo/...`) as Matlao has. Since their PR 24 (merged 02:38), it offers Medusa's real delivery choices and never the old flat GHS 30 one, which it recognises by its code. That matches our option codes.
 
 ## Risks
 
@@ -117,6 +119,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 24 Dec 03:09: Medusa issue 52 has no reply yet. Medusa merged PR 57 (customer sign-in, off) and PR 56 (withdrawn products, two dependency updates), both near our code, so I re-ran the local test: 29 of 29 pass, and the MoMo check passes. The storefront now offers the real delivery choices and hides the old flat one. Also: ERPNext ADR-0014 (several sellers per product) and a runbook for part-delivered lines; Matlao: plans only with real money in live mode. Staging Medusa runs `76cb4ba`.
 - 24 Dec 02:48: plugin section brought up to date (284 and 286 open, 287 a draft, 288 waits for 287). No answer yet from the owner on the Ghana prices, delivery abroad or the CETECH store address.
 - 24 Dec 02:37: ERPNext answered issue 118: production already has the delivery-charge account. Medusa issue 52 has no reply yet. Medusa merged PR 49 (Paystack return page per shop) and Matlao PR 277 (shop text), both touching code near delivery and MoMo, so I re-ran the local test: 29 of 29 pass, and the MoMo check passes. Plugin dev.7 is on WooCommerce staging. Also: PIM 0.30.0; ERPNext ADR-0013 on fulfilment in the Bridge (for after launch); the storefront merged checkout fixes and pages. Staging Medusa still reports `6a3b246`.
 - 24 Dec 02:27: merged CETECH_Medusa PR 50 (`342e7e5`, all checks green) on the owner's 02:21 approval. The address itself is not confirmed, so the seed is not to run on production for it until it is. The merge releases to staging.
