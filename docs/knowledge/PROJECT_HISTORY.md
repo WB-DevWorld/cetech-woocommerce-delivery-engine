@@ -125,10 +125,10 @@ On 20 December the owner withdrew the old scope, and work restarted in parallel 
 | Cached pages | [#268](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/268) | A stored page could show one shopper's place and fee to another | Merged |
 | Block checkout address step | [#270](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/270) | On desktop, the step was placed in a hidden copy of the order summary | Merged |
 | Add to cart without choosing options | [#272](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/272) | A strict `int` type on a WooCommerce hook that sometimes passes an empty string gave an error page | Merged |
-| Mobile screens and cart faults | [#277](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/277), [#280](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/280), [#281](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/281) | See the regression row | First two merged, [#281](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/281) open |
-| Changed price at checkout | [#278](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/278) | Needed a decision first: show the new price, no hold | Open |
-| Regression on WordPress 7.2 and WooCommerce 11.4.1 | [#279](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/279) | Eight faults. Late retest: three fixed, one mostly fixed, one fixed in [#277](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/277), three waiting for [#281](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/281) | Open |
-| Development packages | dev.3 to dev.6, records in [RUN-STATE.md](../m3-m8/RUN-STATE.md) | dev.3 was replaced before use. dev.4 and dev.5 must not be used | dev.6 installed on staging after a checked backup. dev.7 not built |
+| Mobile screens and cart faults | [#277](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/277), [#280](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/280), [#281](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/281) | See the regression row | Merged |
+| Changed price at checkout | [#278](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/278) | Needed a decision first: show the new price, no hold | Merged |
+| Regression on WordPress 7.2 and WooCommerce 11.4.1 | [#279](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/279) | Eight faults, all fixed in dev.7 | Merged |
+| Development packages | dev.3 to dev.7, records in [RUN-STATE.md](../m3-m8/RUN-STATE.md) | dev.3 was replaced before use. dev.4 and dev.5 must not be used | dev.6 installed on staging after a checked backup. dev.7 built on 24 December |
 
 ### Related work outside this plugin
 

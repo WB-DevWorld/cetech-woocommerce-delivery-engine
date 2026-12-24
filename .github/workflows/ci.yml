@@ -14,9 +14,10 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - master
-      # Temporary milestone integration branches (AGENTS.md "Branches"):
-      # pull requests into them are tested on the merge result too.
+      # Temporary milestone integration branches (AGENTS.md "Branches") and the M2
+      # release line: pull requests into them are tested on the merge result too.
       - 'batch/**'
+      - 'fix/m2-2026-10'
   push:
     branches:
       - master
