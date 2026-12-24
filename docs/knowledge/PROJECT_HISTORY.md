@@ -128,7 +128,7 @@ On 20 December the owner withdrew the old scope, and work restarted in parallel 
 | Mobile screens and cart faults | [#277](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/277), [#280](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/280), [#281](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/281) | See the regression row | Merged |
 | Changed price at checkout | [#278](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/278) | Needed a decision first: show the new price, no hold | Merged |
 | Regression on WordPress 7.2 and WooCommerce 11.4.1 | [#279](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/279) | Eight faults, all fixed in dev.7 | Merged |
-| Development packages | dev.3 to dev.7, records in [RUN-STATE.md](../m3-m8/RUN-STATE.md) | dev.3 was replaced before use. dev.4 and dev.5 must not be used | dev.6 installed on staging after a checked backup. dev.7 built on 24 December |
+| Development packages | dev.3 to dev.7, records in [RUN-STATE.md](../m3-m8/RUN-STATE.md) | dev.3 was replaced before use. dev.4 and dev.5 must not be used | dev.6, then dev.7 on 24 December, installed on staging after checked backups |
 
 ### Related work outside this plugin
 
