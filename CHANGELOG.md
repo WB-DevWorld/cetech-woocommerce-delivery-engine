@@ -13,7 +13,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 Not installed anywhere yet.
 
-- **Fixed:** the three API writes (a status, tracking details, the shipments of a pay-on-delivery order) work. On a real WordPress they answered 404 "No shipment has this id" for every shipment, in all versions since [#247](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/247).
+- **Fixed:** the three API writes (a status, tracking details, the shipments of a pay-on-delivery order) work. On a real WordPress they answered 404 "No shipment has this id" for every shipment, in all versions since [#247](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/247) ([#299](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/299)).
 
 ## 1.0.0-m3.0-dev.8, 24 December 2026 (development, database 14)
 
