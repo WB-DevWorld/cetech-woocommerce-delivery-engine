@@ -1,7 +1,7 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 03:20 Ghana time (UTC)
-**Last checked other teams:** 24 Dec 2026, 03:09
+**Last updated:** 24 Dec 2026, 03:44 Ghana time (UTC)
+**Last checked other teams:** 24 Dec 2026, 03:44
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; it now runs `6a3b246`, Medusa main as of 24 Dec 00:07, as its release endpoint shows). On staging the Medusa team, who hold the key, report the delivery check passing, pickup included, and the shopper's half of MoMo passing. Not yet tested on staging: the staff half (Confirm, Reject, refund), which needs a sign-in to staging Admin, and free delivery from GHS 10,000.
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
@@ -43,6 +43,8 @@ Re-run 24 Dec 02:36 after Medusa PR 49 (a Paystack return page per shop; it touc
 
 Re-run 24 Dec 03:08 after Medusa PR 57 (AccessLobby sign-in, off until its key is set) and PR 56 (withdrawn products, two dependency updates): Medusa `d710b04` with Matlao `fdbbec5`, **29 of 29 pass**, and `check-momo.mjs` steps 1 to 6 pass.
 
+Re-run 24 Dec 03:43 after Medusa PR 60 (**Medusa 2.24.3 and vite 8**, merged 03:23 and on staging): Medusa `ca288fa` with Matlao `fdbbec5`, **29 of 29 pass**, and `check-momo.mjs` steps 1 to 6 pass.
+
 Script and results: `launch-evidence/` on this branch.
 
 ## In progress
@@ -60,7 +62,7 @@ Script and results: `launch-evidence/` on this branch.
 |---|---|---|
 | Matlao (ContentDomains) | Show the delivery choices; MoMo waiting page; a MoMo order is **not paid** until confirmed | **Built** in ContentDomains PR 263 (M-151), **merged** 11:07, and tested locally with Medusa (above). Plan payments (PR 261) merged 10:41 |
 | Commerce Bridge | Draft a Sales Order only once a MoMo payment is confirmed | **Merged**: Bridge 0.21.0 (PR 65). Since 12:10 (PR 68) the draft also carries the promised delivery day, from our same-day and next-day option names and the time of payment (staff guide section 4 rules). Checked against our option names: they match |
-| ERPNext | Production update to the candidate with PIM 0.29.1 and Bridge 0.22.0 (moved from 0.28.0 and 0.21.0 this evening, PRs 99–103). Where MoMo money lands, since a sister company collects it | Candidate image and runbook **merged** (CETECH-ERPNext PRs 86–89). Launch stock script and rehearsed runbook merged (PR 90). Not deployed yet. The account set-up waits for the owner's accountant |
+| ERPNext | Production update to the candidate with PIM 0.30.0 and Bridge 0.23.0 (moved again 24 Dec 03:26, PRs 123–124; Bridge 0.23.0 changes no order, payment or delivery-day code). Where MoMo money lands, since a sister company collects it | Candidate image and runbook **merged** (CETECH-ERPNext PRs 86–89). Launch stock script and rehearsed runbook merged (PR 90). Not deployed yet. The account set-up waits for the owner's accountant |
 | Medusa | Keep the old flat delivery option on until Matlao shows the new choices | PRs 32–38 merged, including manual MoMo. Deployed to staging: staging runs `6a3b246` |
 
 
@@ -113,12 +115,13 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 - PR 272 fixes the error page shown when a product with options is added to the cart without choosing them. Merged into the batch (reported by the batch thread). It is in dev.7.
 - PRs 274, 275, 276 (safer bulk command-line tools), 277 (mobile layouts and pickup day), 278 (customers confirm a changed delivery price), 280 (four storefront faults), 281, 282 and 283 (lessons documents): merged into the batch. PR 279 is merged too. dev.7 is **built**, with all checks passed, from `d83a5aa0`. It passed on WordPress 7.2 with WooCommerce 11.4.1, with all eight faults fixed (batch thread report). It is not installed on staging: the owner has been asked. PR 284: a draft waiting for an owner decision.
 - dev.7 was **installed on WooCommerce staging** at 02:21, after a checked backup, on the owner's approval. No errors have been logged since. Order, pickup and email tests have not been run: they need a staff login (reported by the plugin threads).
-- PR 286: merged into the batch. PR 284: on its last check; its option was chosen by the coordinator, not the owner. PR 289 (the record of the dev.7 staging install): checks running.
+- PRs 284 and 286: merged into the batch. PR 284 (its option chosen by the coordinator, not the owner) passed all its checks. It isn't in dev.7, so it goes in the next package. PR 289 (the record of the dev.7 staging install): checks running.
 - PR 287 brings the batch into master. It stays a draft until 284 and 289 are in, and it needs a review from a second person.
 - PR 288: the first part of the central delivery service, for after the launch. It now has its storage and web address, is switched off and runs nowhere. It waits until 287 is merged.
 
 ## Update log
 
+- 24 Dec 03:44: Medusa merged PR 60, which moves Medusa to 2.24.3 and vite 8 (now on staging, `ca288fa`). I re-ran the local test: 29 of 29 pass, and the MoMo check passes. ERPNext's launch candidate is now PIM 0.30.0 with Bridge 0.23.0, whose changes are all switched off and touch no order or payment code. The PIM added "Can it be sent abroad?" (D49). Medusa issue 52: no reply yet. Plugin PR 284 merged into the batch, for the next package.
 - 24 Dec 03:20: plugin PR 286 merged into the batch; 284 on its last check; 289 checks running; 287 stays a draft. Nothing new from the owner.
 - 24 Dec 03:09: Medusa issue 52 has no reply yet. Medusa merged PR 57 (customer sign-in, off) and PR 56 (withdrawn products, two dependency updates), both near our code, so I re-ran the local test: 29 of 29 pass, and the MoMo check passes. The storefront now offers the real delivery choices and hides the old flat one. Also: ERPNext ADR-0014 (several sellers per product) and a runbook for part-delivered lines; Matlao: plans only with real money in live mode. Staging Medusa runs `76cb4ba`.
 - 24 Dec 02:48: plugin section brought up to date (284 and 286 open, 287 a draft, 288 waits for 287). No answer yet from the owner on the Ghana prices, delivery abroad or the CETECH store address.
