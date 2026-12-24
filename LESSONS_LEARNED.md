@@ -16,7 +16,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 | Theme | Lessons |
 | --- | --- |
-| [Testing](#testing) | 1 to 8, 33 |
+| [Testing](#testing) | 1 to 8, 33, 40 |
 | [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13 |
 | [Planning and scope](#planning-and-scope) | 14 to 19 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
@@ -132,6 +132,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Open.
 - **What we learned:** "There is a test for that" is not the same as "that is tested".
 - **Recommendation:** Add these groups to the real-database job. Have CI fail when a test class belongs to no suite that runs.
+
+### 40. A documented field can be empty for everyone
+
+**Certainty:** Verified ([#295](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/295)).
+
+- **Context:** The API publishes `delivered_at` for each shipment, and we told another team to rely on it.
+- **Challenge:** It was always empty. No code ever filled the column.
+- **Root cause:** The column, the API field and the contract test were made from the data model. The tests accepted "a time or null", so null passed every time.
+- **Action:** Every change to delivered now stores the time, and a correction clears it. The other team was told.
+- **Outcome:** Found while answering that team's request, before anyone used the field. Older deliveries stay empty.
+- **What we learned:** A contract test proves the shape of a field, not that anything writes it.
+- **Recommendation:** For each field you publish, have one test that performs the real action and then reads the value.
 
 ## WordPress, WooCommerce and databases
 
