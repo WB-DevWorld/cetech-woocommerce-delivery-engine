@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Integrations\EmergencyControl;
 
+use CetechDeliveryEngine\Application\Checkout\CheckoutRefusalAlerts;
 use CetechDeliveryEngine\Application\EmergencyControl\EmergencyAdmissionResult;
 use CetechDeliveryEngine\Application\EmergencyControl\EmergencyControlProjection;
 use CetechDeliveryEngine\Domain\Contracts\RequestContext;
@@ -28,7 +29,7 @@ final class EmergencyControlResponse {
 		$view = self::shopper_projection( $decision, $request );
 		return ( $view['message'] ?? self::message() ) . ' ' . sprintf( __( 'Reference: %s', 'cetech-woocommerce-delivery-engine' ), $view['correlation_id'] );
 	}
-	/** Records a refused checkout under the reference the shopper sees. A log that cannot be written never changes the refusal. */
+	/** Records a refused checkout under the reference the shopper sees, in the log and for Needs Attention. A record that cannot be written never changes the refusal. */
 	public static function log_refusal( EmergencyAdmissionResult $decision, RequestContext $request ): void {
 		try {
 			$facts = EmergencyControlProjection::for_diagnostic_log( $decision );
@@ -36,8 +37,10 @@ final class EmergencyControlResponse {
 				sprintf( 'Checkout refused (%s). Reference: %s', $facts['reason_code'], $request->correlation_id ),
 				$facts + [ 'correlation_id' => $request->correlation_id ] );
 		} catch ( \Throwable ) {}
+		( new CheckoutRefusalAlerts() )->record( $decision->code, $request->correlation_id );
 	}
-	private static function refusal_message( EmergencyAdmissionResult $decision ): string {
+	/** The shopper's message for a refusal that is recorded here. */
+	public static function refusal_message( EmergencyAdmissionResult $decision ): string {
 		$request = RequestContext::create(); self::log_refusal( $decision, $request );
 		return self::shopper_message( $decision, $request );
 	}

@@ -68,7 +68,6 @@ The full list of wishes is the [requirement register](../product/CAPABILITY-REGI
 
 | Priority | Work | Why |
 | --- | --- | --- |
-| Before live | An alert when checkouts are refused | [Operations gap](../operations/OPERATIONS_GUIDE.md#everyday-watching) |
 | Before live | Erase or keep the address in delivery records, on purpose | [Personal data](../operations/SECURITY_AND_PRIVACY.md#personal-data) |
 | Soon after | Retire the M2 line, host pinned tools, remove or archive unused engines | [Recommendations](RECOMMENDATIONS.md) |
 | Later | Split `Plugin.php` and large admin pages, one editor for all four screens, style and static checks | [Technical debt](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#technical-debt) |

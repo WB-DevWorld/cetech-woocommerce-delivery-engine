@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Tests\Unit\Pickup;
 
+use CetechDeliveryEngine\Application\Checkout\CheckoutRefusalAlerts;
 use CetechDeliveryEngine\Application\Pickup\OrderCollectionDays;
 use CetechDeliveryEngine\Domain\Pickup\PickupSchedule;
 use CetechDeliveryEngine\Integrations\Pickup\PickupScheduleCheckoutHooks;
@@ -49,6 +50,7 @@ final class PickupScheduleCheckoutHooksTest extends PickupScheduleTestCase {
 		self::assertSame( [ '2026-12-01', '2026-12-02' ], [ self::day( $first ), self::day( $second ) ] );
 		self::assertSame( 'Every collection day at Main showroom is taken at the moment. Your order has not been placed. Choose another option in your cart.', $this->place( $third ) );
 		self::assertFalse( OrderCollectionDays::has( $third ) );
+		self::assertSame( 0, ( new CheckoutRefusalAlerts() )->count(), 'A full day is not a fault.' );
 	}
 
 	public function test_block_checkout_is_refused_the_same_way(): void {
@@ -102,6 +104,7 @@ final class PickupScheduleCheckoutHooksTest extends PickupScheduleTestCase {
 		$this->store->broken = true;
 
 		self::assertSame( 'We could not confirm your collection day. Your order has not been placed. Please try again.', $this->place( self::order( 1, [ 4 => 'Main showroom' ] ) ) );
+		self::assertSame( [ CheckoutRefusalAlerts::PICKUP_DAY_FAILED ], array_keys( ( new CheckoutRefusalAlerts() )->all() ), 'Staff see the fault in Needs Attention.' );
 	}
 
 	public function test_paid_and_cash_orders_keep_the_day_and_a_waiting_order_does_not_yet(): void {

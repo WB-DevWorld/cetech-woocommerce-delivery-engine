@@ -46,13 +46,13 @@ To copy a setup to another site, use `wp cetech-de config export` and `config im
 
 | Look at | How often | What it tells you |
 | --- | --- | --- |
-| Needs Attention | Daily | Products without a usable option, orders without a shipment, late pickups |
+| Needs Attention | Daily | Refused checkouts, products without a usable option, orders without a shipment, late pickups |
 | WooCommerce, Status, Logs, `cetech-delivery-engine` | After an install, and when something is reported | Refused checkouts with their reference, failed background work |
 | WooCommerce, Status, Scheduled Actions, search `cetech` | Weekly | Failed or stuck background jobs |
 | `wp cetech-de doctor` | Weekly and after changes | The same checks as the diagnostics page. It exits with 1 on an error, so a monitor can call it |
 | Webhook deliveries, when webhooks are on | Daily | Receivers that do not answer |
 
-**What does not exist (gap):** no alert is sent when checkouts are refused, no dashboard, no uptime check that places an order. The log is only read when somebody looks. **RECOMMENDED** before going live: run `doctor` from the server's scheduler and have it write to a person.
+**What does not exist (gap):** no message is sent when checkouts are refused (they show in Needs Attention and its badge), no dashboard, no uptime check that places an order. The log is only read when somebody looks. **RECOMMENDED** before going live: run `doctor` from the server's scheduler and have it write to a person.
 
 Logs leave out suppliers, origins, costs and customer details. How long they are kept is WooCommerce's setting.
 

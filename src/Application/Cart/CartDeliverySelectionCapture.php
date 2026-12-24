@@ -104,7 +104,7 @@ final class CartDeliverySelectionCapture {
 		$variation_id = is_numeric( $variation_id ) ? (int) $variation_id : 0;
 		$decision     = $passed ? $this->emergency_control?->product_decision( $product_id, $variation_id > 0 ? $variation_id : null ) : null;
 		if ( null !== $decision && ! $decision->allowed ) {
-			if ( function_exists( 'wc_add_notice' ) ) { wc_add_notice( EmergencyControlResponse::shopper_message( $decision ), 'error' ); } return false;
+			if ( function_exists( 'wc_add_notice' ) ) { wc_add_notice( EmergencyControlResponse::refusal_message( $decision ), 'error' ); } return false;
 		}
 		if ( ! $passed || ! $this->is_capture_enabled() || ! $this->should_apply_capture( $product_id, $variation_id ) ) {
 			return $passed;

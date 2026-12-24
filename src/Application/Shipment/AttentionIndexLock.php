@@ -32,14 +32,15 @@ final class AttentionIndexLock {
 	/**
 	 * @template T
 	 * @param callable(): T $work
+	 * @param int|null $max_attempts Fewer attempts, for a writer that must not wait long.
 	 * @return T
 	 *
 	 * @throws AttentionIndexBusyException When the lock could not be taken within the attempts.
 	 */
-	public static function run( string $option, callable $work ): mixed {
+	public static function run( string $option, callable $work, ?int $max_attempts = null ): mixed {
 		$lock = $option . self::LOCK_SUFFIX;
 
-		if ( ! self::acquire( $lock ) ) {
+		if ( ! self::acquire( $lock, $max_attempts ?? self::$max_attempts ) ) {
 			throw new AttentionIndexBusyException( $option );
 		}
 
@@ -54,8 +55,8 @@ final class AttentionIndexLock {
 		}
 	}
 
-	private static function acquire( string $lock ): bool {
-		$attempts = max( 1, self::$max_attempts );
+	private static function acquire( string $lock, int $max_attempts ): bool {
+		$attempts = max( 1, $max_attempts );
 
 		for ( $attempt = 0; $attempt < $attempts; $attempt++ ) {
 			if ( add_option( $lock, (string) time(), '', false ) ) {

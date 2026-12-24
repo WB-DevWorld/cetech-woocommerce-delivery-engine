@@ -23,6 +23,8 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Fixed:** after a refused add to cart on the block pages, a product that another plugin added in the same request could take the refused product's delivery choice.
 - **Fixed:** a database upgrade from version 3 to 4 that fails half way finishes on the next request. Before, every retry was refused. Shops already stuck there continue by themselves.
 - **Fixed:** an upgrade from version 2 to 3 that is interrupted while it copies product rules starts the copy again. Before, the retry kept half-copied rules and reported success.
+- **Added:** Needs Attention lists refused checkouts, one row per reason, with how often, when and the last reference. Staff mark a row as checked. No customer details are stored.
+- **Changed:** a product refused at add to cart because checkout is paused or cannot be checked is written to the log, like a refused checkout.
 
 ## 1.0.0-m3.0-dev.10, 24 December 2026 (development, database 14)
 

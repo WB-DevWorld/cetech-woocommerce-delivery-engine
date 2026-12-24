@@ -53,7 +53,7 @@ final class EmergencyCheckoutHooks {
 		$product_id = is_numeric( $product_id ) ? (int) $product_id : 0; $variation_id = is_numeric( $variation_id ) ? (int) $variation_id : 0;
 		$decision = $this->runtime->product_decision( $product_id, $variation_id > 0 ? $variation_id : null );
 		if ( $decision->allowed ) { return true; }
-		if ( function_exists( 'wc_add_notice' ) ) { wc_add_notice( EmergencyControlResponse::shopper_message( $decision ), 'error' ); } return false;
+		if ( function_exists( 'wc_add_notice' ) ) { wc_add_notice( EmergencyControlResponse::refusal_message( $decision ), 'error' ); } return false;
 	}
 	public function validate_store_add_to_cart( mixed $product, mixed $request ): void {
 		if ( ! $product instanceof \WC_Product ) { EmergencyControlResponse::reject_store_api( EmergencyControlRuntime::unavailable() ); }
