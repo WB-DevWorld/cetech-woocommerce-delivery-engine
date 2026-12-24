@@ -26,7 +26,7 @@ Source identity `1.0.0-m3.0-dev.10`, schema target 14. `master` has all of this 
 | Pickup and shipping zones | Pickup orders were refused when our Delivery method was only in the shop's own shipping zone | none | #269 |
 | Block checkout | The delivery address step was hidden on desktop screens, so no delivery order could be placed there | none | #270 |
 | Product with options | A bare add-to-cart link, with no option chosen, ended in a critical error page. The shopper is now asked to choose. `dev.2` to `dev.6` have this fault | none | #272 |
-| Refused checkouts | Written to the WooCommerce log under the reference the shopper sees. After `dev.10`, Needs Attention lists them too, one row per reason, until staff mark the row as checked | none | #270 |
+| Refused checkouts | Written to the WooCommerce log under the reference the shopper sees. After `dev.10`, Needs Attention lists them too, one row per reason, until staff mark the row as checked | none | #270, #314 |
 | Cached product pages | A page showing one shopper's saved location, or the pause notice, stays out of the page cache | none | #268 |
 | Changed delivery price | If the price changed since the customer last saw it, the order is not placed the first time: the message names the old and new price, and placing it again confirms. Classic and block checkout. There is no price hold | none | #278 |
 | Phones | The Delivery and Store Pickup switch, location fields, cart table and buttons fit small screens; "Your deliveries" shows the new pickup day after a day fills up | none | #277 |
@@ -38,6 +38,10 @@ Source identity `1.0.0-m3.0-dev.10`, schema target 14. `master` has all of this 
 | Command-line tools | WP-CLI commands that read status, configuration, shipments and the pause, and commands for imports, shipments and the pause. The `bulk` commands need a named staff member with the right permission, and ask before they apply, cancel or undo | none | #240, #250, #254, #261, #276 |
 | Personal data | WordPress's export and erase tools cover the saved shopping destination | none | #252 |
 | Older unpaid orders | An unpaid order is paid at the delivery price saved on it, also after the rate changed. Not in `dev.7` | none | #284 |
+| Delivered completes the order | A paid order in Processing becomes Completed once every item was delivered, collected or refunded. Not in `dev.10`, and not in the Activate button | `enable_complete_order_on_delivery` | #314 |
+| Hidden order fields | WooCommerce's own order API and webhooks give only the plugin's fields that the Commerce Bridge reads. Not in `dev.10` | none | #316 |
+| Completed before a shipment | Such an order no longer starts a shipment "Awaiting fulfilment". Not in `dev.10` | none | #315 |
+| Interrupted upgrades | An upgrade from version 2 or 3 that stops half way finishes on the next request. Not in `dev.10` | none | #317 |
 | Central delivery service (Delivery HQ) | The first part of a separate WordPress plugin in `hq/`, for a site that is not a shop. It is not in the plugin package, changes no plugin code or table, and answers nothing until it is switched on. Not deployed anywhere. See `hq/README.md` | its own | #288 |
 | CI and records | Checks on pull requests into `batch/**` and `fix/m2-2026-10`, WP-CLI pin, PHP 8.5.13 pin, regression records, project history and lessons, README and navigation | none | #204, #212, #216, #222, #224, #231, #235, #241, #249, #251, #259, #279, #283 |
 
