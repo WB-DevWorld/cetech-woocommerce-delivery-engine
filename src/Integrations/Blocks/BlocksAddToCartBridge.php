@@ -22,6 +22,15 @@ final class BlocksAddToCartBridge {
 
 	public const EXTENSION_MATCHING_LOCATION = 'matching_location';
 
+	private const GLOBALS = [
+		'cetech_de_blocks_delivery_option_key',
+		'cetech_de_blocks_delivery_variation_id',
+		'cetech_de_blocks_matching_location',
+	];
+
+	/** The add-to-cart request whose choice is held, so that a request made inside it does not end it. */
+	private ?object $held_for = null;
+
 	public function __construct(
 		private CartDeliverySelectionCapture $cart_capture
 	) {
@@ -30,6 +39,8 @@ final class BlocksAddToCartBridge {
 	public function register(): void {
 		add_action( 'woocommerce_store_api_validate_add_to_cart', [ $this, 'prime_from_request' ], 5, 2 );
 		add_filter( 'woocommerce_store_api_add_to_cart_data', [ $this, 'prime_cart_item_data' ], 5, 2 );
+		// Runs for every REST request, a refused one and each part of a batch included.
+		add_filter( 'rest_request_after_callbacks', [ $this, 'forget_after_request' ], 10, 3 );
 		add_filter( 'cetech_de_submitted_delivery_option_key', [ $this, 'filter_submitted_option_key' ] );
 		add_filter( 'cetech_de_submitted_delivery_variation_id', [ $this, 'filter_submitted_variation_id' ] );
 		add_filter( 'cetech_de_submitted_matching_location', [ $this, 'filter_submitted_matching_location' ] );
@@ -54,6 +65,28 @@ final class BlocksAddToCartBridge {
 		$this->store_from_request( $request );
 
 		return $cart_item_data;
+	}
+
+	/**
+	 * Drops the held choice once its request is over. A refused add leaves it behind otherwise, and a
+	 * product that another plugin adds later in the same batch would take it.
+	 *
+	 * @param mixed $response
+	 * @param mixed $handler
+	 * @param mixed $request
+	 *
+	 * @return mixed
+	 */
+	public function forget_after_request( $response, $handler = null, $request = null ) {
+		unset( $handler );
+		if ( null !== $this->held_for && $request === $this->held_for ) {
+			$this->held_for = null;
+			foreach ( self::GLOBALS as $name ) {
+				unset( $GLOBALS[ $name ] );
+			}
+		}
+
+		return $response;
 	}
 
 	public function filter_submitted_option_key( string $key ): string {
@@ -86,6 +119,10 @@ final class BlocksAddToCartBridge {
 		$key = $this->read_option_key( $request );
 		$variation_id = $this->read_variation_id( $request );
 		$matching     = $this->read_matching_location( $request );
+
+		if ( is_object( $request ) ) {
+			$this->held_for = $request;
+		}
 
 		$GLOBALS['cetech_de_blocks_delivery_option_key'] = $key;
 		$GLOBALS['cetech_de_blocks_delivery_variation_id'] = $variation_id;

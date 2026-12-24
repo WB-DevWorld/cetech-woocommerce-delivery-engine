@@ -57,8 +57,9 @@ final class SchemaV4MigrationTest extends TestCase {
 		$plugin_root = dirname( __DIR__, 3 );
 		$v3          = (string) file_get_contents( $plugin_root . '/database/migrations/20260810160000_create_scoped_configuration_tables.php' );
 
-		self::assertStringContainsString( 'shipments', $v3 );
-		self::assertStringContainsString( 'unexpected shipment table', $v3 );
+		self::assertStringNotContainsString( 'ShipmentSchema', $v3 );
+		// A check on tables of a later migration blocks every retry of that migration.
+		self::assertStringNotContainsString( 'shipment', $v3 );
 		self::assertSame(
 			[ 'shipments', 'shipment_items', 'shipment_events' ],
 			ShipmentSchema::SUFFIXES

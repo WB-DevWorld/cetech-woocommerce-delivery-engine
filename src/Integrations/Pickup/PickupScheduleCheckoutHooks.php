@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Integrations\Pickup;
 
+use CetechDeliveryEngine\Application\Checkout\CheckoutRefusalAlerts;
 use CetechDeliveryEngine\Application\Order\OrderDeliveryLineSnapshot;
 use CetechDeliveryEngine\Application\Order\PromiseOrderFreeze;
 use CetechDeliveryEngine\Application\Pickup\OrderCollectionDays;
@@ -160,6 +161,7 @@ final class PickupScheduleCheckoutHooks {
 			return $this->texts->refusal( $refusal, $names[ $refusal->location_id ] );
 		} catch ( \Throwable $error ) {
 			$this->logger->error( 'A collection day could not be held.', [ 'order_id' => $order->get_id(), 'error' => $error->getMessage() ] );
+			( new CheckoutRefusalAlerts() )->record( CheckoutRefusalAlerts::PICKUP_DAY_FAILED );
 
 			return __( 'We could not confirm your collection day. Your order has not been placed. Please try again.', 'cetech-woocommerce-delivery-engine' );
 		}

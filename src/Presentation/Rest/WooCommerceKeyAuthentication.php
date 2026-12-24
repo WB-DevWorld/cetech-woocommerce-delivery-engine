@@ -20,7 +20,8 @@ namespace CetechDeliveryEngine\Presentation\Rest;
  * Timing: WordPress resolves the current user once. The filter is added when the module registers
  * (plugins_loaded, priority 20), before core sets up the user; a plugin that resolves the user even
  * earlier would make a key fail here, and the order block on `/wc/v3/orders` stays the supported
- * path. Proven on a site only when L9 runs it on staging.
+ * path. CI signs in with a key on a clean site (`scripts/qualification/rest-woocommerce-key.php`);
+ * staging, with its other plugins, is still to be tried.
  */
 final class WooCommerceKeyAuthentication {
 

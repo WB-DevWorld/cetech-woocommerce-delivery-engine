@@ -41,8 +41,8 @@ final class PluginModulesTest extends TestCase {
 
 	public function test_batch_switches_exist_and_ship_off(): void {
 		$defaults = ( new FeatureFlags() )->defaults();
-		self::assertCount( 31, $defaults );
-		foreach ( [ 'enable_promised_dates', 'enable_emergency_pause_control', 'enable_delivery_embeds', 'enable_rest_api', 'enable_webhooks', 'enable_pickup_schedule', 'enable_pickup_collection', 'enable_shipment_status_emails' ] as $switch ) {
+		self::assertCount( 32, $defaults );
+		foreach ( [ 'enable_promised_dates', 'enable_emergency_pause_control', 'enable_delivery_embeds', 'enable_rest_api', 'enable_webhooks', 'enable_pickup_schedule', 'enable_complete_order_on_delivery', 'enable_pickup_collection', 'enable_shipment_status_emails' ] as $switch ) {
 			self::assertFalse( $defaults[ $switch ], $switch );
 		}
 		self::assertSame( [ 'enable_classic_checkout_adapter' => true ], array_filter( $defaults ) );

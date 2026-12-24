@@ -111,7 +111,7 @@ New-Item -ItemType Directory -Path $DistDir -Force | Out-Null
 $ExcludeDirNames = @(
     '.git', '.github', 'dist', 'build', 'node_modules', 'tests', 'coverage',
     '.vscode', '.idea', '.cursor', 'vendor', 'training', 'test-results',
-    'Design Reference', 'docker'
+    'Design Reference', 'docker', 'docs', 'scripts', 'hq'
 )
 
 $ExcludeDirPrefixes = @(
@@ -120,8 +120,11 @@ $ExcludeDirPrefixes = @(
 
 $ExcludeFilePatterns = @(
     '*.zip', '*.log', '.env', '.env.local', '.DS_Store', 'Thumbs.db', 'desktop.ini',
-    'phpunit.xml', 'phpunit.real-db.xml', 'phpunit-baseline.txt', 'package.json', 'package-lock.json',
-    'vitest.config.js', 'vitest.config.ts', 'npm-debug.log*'
+    '.gitattributes', '.gitignore', 'phpunit*.xml', 'phpunit-baseline.txt', 'package.json', 'package-lock.json',
+    'vitest.config.js', 'vitest.config.ts', 'npm-debug.log*',
+    # Records for people who work on the plugin, not for a shop.
+    'AGENTS.md', 'CONTRIBUTING.md', 'CURRENT-WORK.md', 'DOCUMENTATION_MAINTENANCE.md',
+    'LESSONS_LEARNED.md', 'OWNERSHIP.md', 'PROJECT_KNOWLEDGE_INDEX.md'
 )
 
 Write-Step 'Copying plugin files into staging folder'
@@ -149,24 +152,6 @@ Get-ChildItem -LiteralPath $RepoRoot -Force | ForEach-Object {
     }
 
     Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $StagePluginDir $name) -Force
-}
-
-$WoodmartPath = Join-Path $StagePluginDir 'docs/woodmart'
-if (Test-Path $WoodmartPath) {
-    Write-Step 'Removing docs/woodmart from staging (local compatibility copy only)'
-    Remove-Item -LiteralPath $WoodmartPath -Recurse -Force
-}
-
-$ReviewPath = Join-Path $StagePluginDir 'docs/review'
-if (Test-Path $ReviewPath) {
-    Write-Step 'Removing docs/review fixture harness and screenshots from staging'
-    Remove-Item -LiteralPath $ReviewPath -Recurse -Force
-}
-
-$DocsTrainingPath = Join-Path $StagePluginDir 'docs/training'
-if (Test-Path $DocsTrainingPath) {
-    Write-Step 'Removing docs/training from staging (not required at runtime)'
-    Remove-Item -LiteralPath $DocsTrainingPath -Recurse -Force
 }
 
 Write-Step 'Pruning nested development directories from staging'

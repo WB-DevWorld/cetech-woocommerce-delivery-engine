@@ -67,6 +67,6 @@ On Windows the same build is `scripts/build-v1-rc-package.ps1 -Version <version>
 
 ## Known problems
 
-- **The package may contain `hq/`.** Records say that Delivery HQ is not in the plugin package. The build script's exclusion list does not name `hq`, and dev.7 was built before that folder existed. **Check the next ZIP**, or add `hq` to the list first. It also ships most of `docs/` and `scripts/` to the shop, which adds size and shows internal records to anyone who can read plugin files.
+- **Packages up to `dev.10` hold `hq/`** (from `dev.8`) **and most of `docs/` and `scripts/`.** The build script now leaves these folders and the records in the root folder out, and the package check refuses a package that has them. The first smaller package is the one after `dev.10`.
 - One job depends on a PHP archive that we do not control. It broke at least three times ([lesson 27](../../LESSONS_LEARNED.md#27-things-you-download-will-change-or-vanish)).
 - Dependabot alerts are off, and Actions are mostly pinned by tag. Both are settings for the owner to decide.

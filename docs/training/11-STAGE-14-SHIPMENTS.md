@@ -74,9 +74,11 @@ Shipment-related rows can include:
 - order cancelled after the shipment already progressed
 - refund that needs a physical fulfilment review
 
-Each row should take you to the WooCommerce order and/or the shipment, as permitted.
+**Refused checkouts** can be listed at the top: the plugin stopped customers from ordering. See the [admin guide](02-COMPLETE-ADMIN-GUIDE.md#page-needs-attention).
 
-A task disappears when the underlying work is done (for example the COD shipment is created, the delayed shipment is recovered, or the shipment is cancelled or delivered according to the existing rules). Do not look for a separate “dismiss” button for a correctly completed task.
+Each shipment row should take you to the WooCommerce order and/or the shipment, as permitted.
+
+A task disappears when the underlying work is done (for example the COD shipment is created, the delayed shipment is recovered, or the shipment is cancelled or delivered according to the existing rules). Do not look for a separate “dismiss” button for a correctly completed task. Only refused checkouts have one, **Mark as checked**.
 
 The **Needs Attention** menu badge counts these unresolved operational items. It is **not** the same as the **Shipments** activity badge.
 
@@ -199,6 +201,8 @@ Confirmation means WooCommerce payment complete, or a persisted paid date. A “
 
 Automatic creation uses the historical order delivery groups. It does **not** reread today’s product configuration.
 
+An order that is set to **Completed** before a shipment exists gets **no** automatic shipment. Completed means finished, so there is nothing left to prepare. This holds for Cash on Delivery too. If the goods still have to go out, create the shipment from the Order ID. The exception is a shop where the payment itself completes the order: the shipment is created then.
+
 ---
 
 ## Cash on Delivery workflow
@@ -214,6 +218,22 @@ Cash on Delivery is a real fulfilment job even when payment has not been recorde
 7. If payment is recorded later, Delivery Engine must **not** create a second shipment.
 
 Do **not** mark the order paid just to force a shipment. Do **not** expect automatic COD creation.
+
+---
+
+## Delivered completes the order (optional)
+
+**Settings → Delivered completes the order** is off by default. An administrator decides. While it is off, staff complete orders in WooCommerce as before.
+
+When it is on, recording **Delivered** or **Collected** also sets the WooCommerce order to **Completed**, if all of this is true:
+
+- the order is **Processing** and its payment is confirmed;
+- every shipment and pickup record of the order is closed;
+- every product line was delivered or collected, apart from refunded pieces.
+
+WooCommerce then sends its own “order completed” email, next to any delivery email. The order gets a note that says why it changed.
+
+These stay open for staff: Cash on Delivery orders whose payment is not confirmed, orders with a service or another line without a shipment, store pickups while pickup records are off, and orders where a cancelled shipment was not refunded. A **correction** to Delivered does not complete the order, and correcting a delivery later does not open the order again.
 
 ---
 

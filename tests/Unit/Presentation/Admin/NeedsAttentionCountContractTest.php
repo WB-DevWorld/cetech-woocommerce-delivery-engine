@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Tests\Unit\Presentation\Admin;
 
 use CetechDeliveryEngine\Application\Bulk\BulkStaleJobQuery;
+use CetechDeliveryEngine\Application\Checkout\CheckoutRefusalAlerts;
 use CetechDeliveryEngine\Application\Configuration\Catalog\CatalogInheritanceClassifier;
 use CetechDeliveryEngine\Application\Configuration\Catalog\InMemoryCatalogIndex;
 use CetechDeliveryEngine\Application\Configuration\Catalog\NeedsAttentionCountQuery;
@@ -504,6 +505,27 @@ final class NeedsAttentionCountContractTest extends TestCase {
 		$after = $this->render_page( $counter, $catalog, $snapshot );
 		self::assertStringContainsString( 'Showing the first 200 of 230.', $after );
 		self::assertSame( 230, $this->badge_count( $counter ) );
+	}
+
+	public function test_refused_checkouts_count_once_per_reason_and_are_listed(): void {
+		$alerts = new CheckoutRefusalAlerts();
+		for ( $i = 0; $i < 20; $i++ ) {
+			$alerts->record( 'control_unavailable', 'ref-' . $i );
+		}
+		$alerts->record( 'checkout_suspended', 'ref-paused' );
+		$catalog = $this->safe_empty_catalog();
+		$counter = $this->counter( $catalog );
+
+		foreach ( [ [ true, false ], [ false, true ] ] as [ $sees_catalog, $sees_shipments ] ) {
+			$this->grant( $sees_catalog, $sees_shipments );
+			self::assertSame( 2, $counter->unresolved_count_for_current_user() );
+			$html = $this->render_page( $counter, $catalog );
+			self::assertStringContainsString( 'Refused checkouts', $html );
+			self::assertStringNotContainsString( 'Nothing needs attention', $html );
+		}
+
+		$this->grant( false, false );
+		self::assertSame( 0, $counter->unresolved_count_for_current_user() );
 	}
 
 	private function grant( bool $catalog, bool $shipments ): void {

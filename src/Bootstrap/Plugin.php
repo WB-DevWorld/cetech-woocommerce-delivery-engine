@@ -249,6 +249,7 @@ use CetechDeliveryEngine\Presentation\Admin\RateCardsPage;
 use CetechDeliveryEngine\Presentation\Admin\ScopedConfigurationAdminAssets;
 use CetechDeliveryEngine\Presentation\Admin\ScopedConfigurationPage;
 use CetechDeliveryEngine\Presentation\Admin\SuppliersOriginsPage;
+use CetechDeliveryEngine\Presentation\Rest\WooCommerceOrderPrivateFields;
 use CetechDeliveryEngine\Presentation\Admin\DeliverySettingsPage;
 use CetechDeliveryEngine\Presentation\Admin\SystemStatusPage;
 use CetechDeliveryEngine\Presentation\Email\CustomerOrderDeliveryEmailSummaryRenderer;
@@ -265,6 +266,7 @@ use CetechDeliveryEngine\Presentation\Frontend\VariableDeliverySelectorAssets;
 use CetechDeliveryEngine\Application\Selector\VariationDeliveryOptionsEndpoint;
 use CetechDeliveryEngine\Application\Shipment\CashOnDeliveryGateways;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentEvaluator;
+use CetechDeliveryEngine\Application\Shipment\DeliveredOrderCompletionSubscriber;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentQuery;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentStore;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentSubscriber;
@@ -482,7 +484,9 @@ final class Plugin {
 		$this->container->get( PaidOrderShipmentSubscriber::class )->register();
 		$this->container->get( CodAwaitingShipmentSubscriber::class )->register();
 		$this->container->get( OrderShipmentOperationsSubscriber::class )->register();
+		$this->container->get( DeliveredOrderCompletionSubscriber::class )->register();
 		$this->container->get( OrderShippingItemPresentationGuard::class )->register();
+		( new WooCommerceOrderPrivateFields() )->register();
 		$this->container->get( CustomerOrderDeliverySummaryRenderer::class )->register();
 		$this->container->get( CustomerShipmentRenderer::class )->register();
 		$this->container->get( PromiseShipmentSummaryRenderer::class )->register();
@@ -1392,6 +1396,16 @@ final class Plugin {
 				$container->get( ShipmentStatusService::class ),
 				new ShipmentRefundInspector(),
 				$container->get( ShipmentOperationsIssueStore::class )
+			)
+		);
+
+		$this->container->singleton(
+			DeliveredOrderCompletionSubscriber::class,
+			static fn ( ServiceContainer $container ): DeliveredOrderCompletionSubscriber => new DeliveredOrderCompletionSubscriber(
+				$container->get( FeatureFlags::class ),
+				$container->get( ShipmentRepositoryInterface::class ),
+				$container->get( CodAwaitingShipmentEvaluator::class ),
+				new ShipmentRefundInspector()
 			)
 		);
 

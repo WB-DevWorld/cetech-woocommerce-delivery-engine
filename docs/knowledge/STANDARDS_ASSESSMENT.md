@@ -34,9 +34,9 @@ Only the sources with a link were opened during this review. ISO texts are not f
 | A04 Cryptographic failures | Webhook secrets encrypted, messages signed. Everything else rests on the shop's HTTPS |
 | A05 Injection | Prepared statements and an extra SQL guard. Output is escaped |
 | A06 Insecure design | Server decides, missing price is refused, pause for emergencies |
-| A07 Authentication failures | WordPress and WooCommerce sign-in only. WooCommerce keys on our own API not proven on a live site |
+| A07 Authentication failures | WordPress and WooCommerce sign-in only. WooCommerce keys on our own API proven on a clean shop, not on staging or the live one |
 | A08 Software or data integrity failures | Checksums, protected tags, build from a named commit. No signature on packages |
-| A09 Security logging and alerting failures | Changes and refused checkouts are logged. **Nobody is alerted** |
+| A09 Security logging and alerting failures | Changes and refused checkouts are logged. Refused checkouts show in Needs Attention. **No message is sent to anyone** |
 | A10 Mishandling of exceptional conditions | Checkout stops when it cannot be sure. Some errors were swallowed in the past ([lesson 3](../../LESSONS_LEARNED.md#3-test-data-must-look-like-real-data)) |
 
 ## ISO/IEC 25010:2023, in our words

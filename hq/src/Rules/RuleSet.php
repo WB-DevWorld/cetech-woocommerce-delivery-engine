@@ -28,7 +28,7 @@ final class RuleSet {
 
 	public const SERVICE_LEVELS = [ 'express', 'same_day', 'next_day', 'standard', 'relaxed' ];
 
-	/** @var array<string, array{enabled: bool, currencies: list<string>, countries: list<string>, quote_minutes: int, tax_inclusive: ?bool}> */
+	/** @var array<string, array{enabled: bool, currencies: list<string>, countries: list<string>, quote_minutes: int, tax_inclusive: ?bool, sellers: list<string>, delivery_company: ?string}> */
 	private array $channels = [];
 
 	/** @var array<int, array<string, mixed>> Engine zone rows by id. */
@@ -42,6 +42,9 @@ final class RuleSet {
 
 	/** @var list<array<string, mixed>> Engine rate card rows. */
 	private array $rate_cards = [];
+
+	/** @var array<int, ?MinorMoney> By rate card id: the order value from which its delivery is free. */
+	private array $free_from = [];
 
 	/** @var array<string, array{offers: list<string>, needs_packed_weight: bool, needs_flags: bool, staff_quote: bool, max_pieces: ?int, profile: ?string}> */
 	private array $classes = [];
@@ -90,7 +93,7 @@ final class RuleSet {
 	}
 
 	/**
-	 * @return array{enabled: bool, currencies: list<string>, countries: list<string>, quote_minutes: int, tax_inclusive: ?bool}|null
+	 * @return array{enabled: bool, currencies: list<string>, countries: list<string>, quote_minutes: int, tax_inclusive: ?bool, sellers: list<string>, delivery_company: ?string}|null
 	 */
 	public function channel( string $code ): ?array {
 		return $this->channels[ $code ] ?? null;
@@ -122,6 +125,26 @@ final class RuleSet {
 	 */
 	public function rate_cards(): array {
 		return $this->rate_cards;
+	}
+
+	public function free_from( int $rate_card_id ): ?MinorMoney {
+		return $this->free_from[ $rate_card_id ] ?? null;
+	}
+
+	/**
+	 * What somebody should look at before publishing. None of it is a mistake.
+	 *
+	 * @return list<string>
+	 */
+	public function warnings(): array {
+		$found = [];
+		foreach ( $this->channels as $code => $channel ) {
+			if ( count( $channel['sellers'] ) > 1 && null === $channel['delivery_company'] ) {
+				$found[] = "Channel $code has several sellers and no delivery_company. When one delivery holds goods of two sellers and neither owns the place it leaves from, HQ names no company for the charge, and staff have to decide.";
+			}
+		}
+
+		return $found;
 	}
 
 	/**
@@ -182,7 +205,7 @@ final class RuleSet {
 	}
 
 	private function read_channels( Input $input ): void {
-		foreach ( $this->map( $input, 'channels', [ 'enabled', 'currencies', 'countries', 'quote_minutes', 'tax_inclusive' ] ) as $code => $row ) {
+		foreach ( $this->map( $input, 'channels', [ 'enabled', 'currencies', 'countries', 'quote_minutes', 'tax_inclusive', 'sellers', 'delivery_company' ] ) as $code => $row ) {
 			$currencies = $row->texts( 'currencies', 50 ) ?? [];
 			$countries  = $row->texts( 'countries', 250 ) ?? [];
 			self::all_match( $currencies, '/\A[A-Z]{3}\z/', "Channel $code: currencies" );
@@ -190,12 +213,17 @@ final class RuleSet {
 			if ( [] === $currencies || [] === $countries ) {
 				throw HqProblem::invalid( "Channel $code needs at least one currency and one country." );
 			}
+			$sellers = $row->texts( 'sellers', 50 ) ?? [];
+			self::all_match( $sellers, '/\A\S(?:.*\S)?\z/u', "Channel $code: sellers" );
 			$this->channels[ $code ] = [
-				'enabled'       => $row->flag( 'enabled' ) ?? false,
-				'currencies'    => $currencies,
-				'countries'     => $countries,
-				'quote_minutes' => $row->whole_number( 'quote_minutes', 1, 1440 ) ?? throw HqProblem::invalid( "Channel $code needs quote_minutes." ),
-				'tax_inclusive' => $row->flag( 'tax_inclusive' ),
+				'enabled'          => $row->flag( 'enabled' ) ?? false,
+				'currencies'       => $currencies,
+				'countries'        => $countries,
+				'quote_minutes'    => $row->whole_number( 'quote_minutes', 1, 1440 ) ?? throw HqProblem::invalid( "Channel $code needs quote_minutes." ),
+				'tax_inclusive'    => $row->flag( 'tax_inclusive' ),
+				// The first one sells every line that names no seller.
+				'sellers'          => array_values( array_unique( $sellers ) ),
+				'delivery_company' => $row->text( 'delivery_company' ),
 			];
 		}
 	}
@@ -250,7 +278,7 @@ final class RuleSet {
 
 	private function read_rate_cards( Input $input ): void {
 		$areas = array_column( $this->zones, 'id', 'internal_code' );
-		foreach ( $this->map( $input, 'rate_cards', [ 'offer_id', 'area', 'currency', 'charge_type', 'amount', 'priority', 'profile', 'origin_id', 'valid_from', 'valid_to' ] ) as $code => $row ) {
+		foreach ( $this->map( $input, 'rate_cards', [ 'offer_id', 'area', 'currency', 'charge_type', 'amount', 'priority', 'profile', 'origin_id', 'valid_from', 'valid_to', 'free_from' ] ) as $code => $row ) {
 			$offer    = $this->offers[ $row->required_text( 'offer_id' ) ] ?? throw HqProblem::invalid( "Rate card $code names an offer that does not exist." );
 			$area     = $areas[ $row->required_text( 'area' ) ] ?? throw HqProblem::invalid( "Rate card $code names an area that does not exist." );
 			$currency = $row->currency( 'currency' ) ?? throw HqProblem::invalid( "Rate card $code needs a currency." );
@@ -258,17 +286,24 @@ final class RuleSet {
 				throw HqProblem::invalid( "Rate card $code prices a pickup. Pickup is never charged." );
 			}
 			try {
-				$amount = MinorMoney::exact( $row->required_text( 'amount' ), $currency );
+				$amount    = MinorMoney::exact( $row->required_text( 'amount' ), $currency );
+				$free_from = $row->has( 'free_from' ) ? MinorMoney::exact( $row->required_text( 'free_from' ), $currency ) : null;
 			} catch ( \InvalidArgumentException $error ) {
 				throw HqProblem::invalid( "Rate card $code: " . $error->getMessage() );
+			}
+			// From nothing would make every order free, which is a price of 0.00 and should say so.
+			if ( 0 === $free_from?->minor ) {
+				throw HqProblem::invalid( "Rate card $code: free_from must be more than nothing." );
 			}
 			$from = $row->moment( 'valid_from' );
 			$to   = $row->moment( 'valid_to' );
 			if ( null !== $from && null !== $to && $to <= $from ) {
 				throw HqProblem::invalid( "Rate card $code ends before it starts." );
 			}
-			$this->rate_cards[] = [
-				'id'                   => count( $this->rate_cards ) + 1,
+			$id                     = count( $this->rate_cards ) + 1;
+			$this->free_from[ $id ] = $free_from;
+			$this->rate_cards[]     = [
+				'id'                   => $id,
 				'internal_code'        => $code,
 				'delivery_offer_id'    => $offer['id'],
 				'destination_zone_id'  => $area,

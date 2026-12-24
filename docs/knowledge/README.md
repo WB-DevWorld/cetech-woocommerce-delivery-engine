@@ -48,5 +48,6 @@ Reviewed about every three days, from 23 December 2026. Each review:
 | 24 December 2026, afternoon | The trial of `dev.8` on a real WordPress | Lesson 41 added |
 | 24 December 2026, evening | Delivery facts for all 146 kinds of product | [Product delivery data](../reference/PRODUCT_DELIVERY_DATA.md) and lesson 42 added |
 | 24 December 2026, evening | The teams' discussion of files on product pages | Lesson 43 and a line in [integrations](../architecture/INTEGRATIONS.md#related-projects) added |
+| 24 December 2026, night | Failed database upgrades | Lesson 46 added; [database design](../architecture/DATABASE_DESIGN.md#how-migrations-work) says what a check may cover |
 
 Lessons that also help the team building the shared storefront are sent to [Complicated-Storefront](https://github.com/WB-DevWorld/Complicated-Storefront), rewritten for that project.

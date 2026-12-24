@@ -43,6 +43,7 @@
             <group>attention-snapshot-real-db</group>
             <group>events-real-db</group>
             <group>pickup-schedule-real-db</group>
+            <group>migration-recovery-real-db</group>
         </exclude>
     </groups>
 </phpunit>

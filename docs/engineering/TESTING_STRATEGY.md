@@ -54,8 +54,6 @@ Test data must look like real data: ids that contain `|`, empty strings, long na
 
 | Gap | Effect | Suggested action |
 | --- | --- | --- |
-| Four classes (COR-004 to COR-007) run in no suite and no job | Catalogue, bulk claim and scoped settings proofs are not repeated | List their groups in the real-database job |
-| `PickupScheduleRealDatabaseTest` has its minimum in one place only | It could be skipped unnoticed on MariaDB 11.8 and MySQL 8.4 | Add it to `PROOFS` |
 | No complete purchase in a browser in CI | The worst checkout faults were found by hand | Ten purchases on each package |
 | No test measures speed or number of queries | Slow pages were found by staff | A large made-up catalogue with query limits |
 | No automated accessibility test | Keyboard and screen reader use rests on review | Add axe checks to the browser tests |

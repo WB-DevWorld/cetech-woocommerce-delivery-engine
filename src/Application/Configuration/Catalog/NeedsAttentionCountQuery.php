@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Application\Configuration\Catalog;
 
 use CetechDeliveryEngine\Application\Bulk\BulkStaleJobQuery;
+use CetechDeliveryEngine\Application\Checkout\CheckoutRefusalAlerts;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentQuery;
 use CetechDeliveryEngine\Application\Shipment\ShipmentCreationIssueQuery;
 use CetechDeliveryEngine\Application\Shipment\ShipmentOperationsIssueQuery;
@@ -15,8 +16,9 @@ use CetechDeliveryEngine\Bootstrap\FeatureFlags;
  *
  * Uses the same sources as NeedsAttentionPage: incomplete product delivery
  * setup, paid-order shipment creation failures, operational shipment issues,
- * Cash on Delivery orders awaiting staff shipment creation, and genuinely
- * stalled Bulk Tools jobs. Does not invent a second definition of Needs Attention.
+ * Cash on Delivery orders awaiting staff shipment creation, genuinely stalled
+ * Bulk Tools jobs, and refused checkouts (one per reason, for everyone who can
+ * open the page). Does not invent a second definition of Needs Attention.
  *
  * Ordinary awaiting-fulfilment, processing, missing tracking, and pickup-only
  * orders are not counted unless those canonical queries already treat them as
@@ -36,12 +38,13 @@ final class NeedsAttentionCountQuery {
 		private readonly FeatureFlags $flags,
 		private readonly ?CodAwaitingShipmentQuery $cod_awaiting = null,
 		private readonly ?BulkStaleJobQuery $bulk_stale = null,
-		private readonly ?NeedsAttentionSnapshotService $snapshot = null
+		private readonly ?NeedsAttentionSnapshotService $snapshot = null,
+		private readonly CheckoutRefusalAlerts $refusals = new CheckoutRefusalAlerts()
 	) {
 	}
 
 	public function unresolved_count_for_current_user(): int {
-		$count = 0;
+		$count = $this->current_user_can_see_needs_attention() ? $this->refusals->count() : 0;
 
 		if ( $this->current_user_can_see_catalog_attention() ) {
 			$count += $this->catalog_count();

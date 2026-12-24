@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Delivery HQ",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "summary": "The one delivery authority and its clients. Built, switched off, deployed nowhere.",
     "description": "HQ decides what delivery costs and promises; clients show, carry and check its answers. Based on contract 0.1 from CETECH-ERPNext. The changes, and what is still open, are in hq/README.md."
   },
@@ -733,6 +733,11 @@
           "offer_id": {
             "type": "string",
             "description": "The customer's pick; omitted = HQ's default"
+          },
+          "seller": {
+            "type": "string",
+            "maxLength": 140,
+            "description": "The company that sells this line, by its ERPNext Company name. Omitted = the channel's default seller. It never changes a price. It is part of cart_hash, so send the same on confirm."
           }
         }
       },
@@ -769,7 +774,7 @@
                 "$ref": "#/components/schemas/Money"
               }
             ],
-            "description": "Accepted, and not used by any rule yet."
+            "description": "What the goods in the cart cost, in the cart's currency. HQ reads it only for free delivery from an order value. Without it, that rule never applies and the normal price is charged. It is part of cart_hash."
           },
           "lines": {
             "type": "array",
@@ -779,7 +784,7 @@
             }
           }
         },
-        "description": "The selling company is left open until the ERPNext team sends its exact fields. HQ refuses fields it does not know, so nothing meant to change a price can be ignored by mistake."
+        "description": "HQ refuses fields it does not know, so nothing meant to change a price can be ignored by mistake."
       },
       "QuoteGroup": {
         "type": "object",
@@ -813,6 +818,10 @@
             "items": {
               "$ref": "#/components/schemas/Offer"
             }
+          },
+          "charged_by": {
+            "type": "string",
+            "description": "The company that books this group's delivery charge, by its ERPNext Company name. Missing when HQ can't tell. The price is right all the same: take the order, and let staff choose the company."
           }
         }
       },
@@ -857,8 +866,7 @@
           },
           "cart_hash": {
             "type": "string",
-            "description": "Hash of channel, currency, destination places and lines. Clients keep and return it; they do not compute it.",
-            "destination and lines; a changed cart needs a new quote": null
+            "description": "Hash of channel, currency, destination places, cart_subtotal and lines. Clients keep and return it; they do not compute it. A changed cart needs a new quote."
           },
           "groups": {
             "type": "array",
@@ -956,6 +964,14 @@
               "$ref": "#/components/schemas/QuoteLine"
             },
             "description": "The lines of the order as placed, in the same form as they were quoted. Send with destination. Without them HQ cannot see a cart that changed after the quote."
+          },
+          "cart_subtotal": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              }
+            ],
+            "description": "The goods total of the order as placed. Send it with lines and destination when it was sent with the quote. Without it HQ takes the quoted one as unchanged."
           }
         }
       },
@@ -1024,7 +1040,7 @@
           "snapshot": {
             "type": "object",
             "additionalProperties": true,
-            "description": "Uses the engine order snapshot's names where they mean the same: package_total_delivery_amount, currency_code, quote_status, groups, matching_location."
+            "description": "Uses the engine order snapshot's names where they mean the same: package_total_delivery_amount, currency_code, quote_status, groups, matching_location. Each line carries seller, and each group carries charged_by when HQ could tell."
           },
           "groups_status": {
             "type": "array",

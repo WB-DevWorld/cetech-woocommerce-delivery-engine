@@ -9,20 +9,34 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Added:** Delivery HQ, a separate plugin in `hq/`, off and not deployed ([#288](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/288)).
 - **Added:** Delivery HQ's rule sets can keep battery, flammable, fragile or oversize goods from a delivery offer, or ask for a staff quote. No such rule is set ([#302](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/302)).
 - **Added:** a delivery class in Delivery HQ can have a highest number of pieces; above it, staff give the price. No limit is set. HQ also accepts the mark `dangerous` ([#304](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/304)).
+- **Added:** Delivery HQ can deliver free from an order value, and says which company books a delivery charge when an order has several sellers. No amount or company is set ([#313](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/313)).
 - **Changed:** Delivery HQ refuses a product it can't read on its own and takes the rest of the set. Its answer lists what was refused ([#307](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/307)).
+- **Tests:** CI signs in to the API with a WooCommerce key over HTTP and sends every call of one delivery. The [API guide](docs/api/README.md#first-test-from-another-system) has the steps for a first test from another system.
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
+## Next development version
+
+- **Changed:** the package leaves out `docs/`, `scripts/`, `hq/` and the project's own records. A shop needs none of them.
+- **Fixed:** an order set to Completed before it had a delivery shipment no longer gets one that says "Awaiting fulfilment". It was most visible with cash on delivery. Pickups already worked this way. When the payment itself completes the order, the shipment is still created.
+- **Changed:** WooCommerce's own order API and order webhooks give fewer of the plugin's hidden order fields: only what the Commerce Bridge reads. Refunds give none. The stored order keeps everything. See [the list](docs/api/README.md#hidden-order-fields-in-woocommerces-own-answers).
+- **Fixed:** after a refused add to cart on the block pages, a product that another plugin added in the same request could take the refused product's delivery choice.
+- **Fixed:** a database upgrade from version 3 to 4 that fails half way finishes on the next request. Before, every retry was refused. Shops already stuck there continue by themselves.
+- **Fixed:** an upgrade from version 2 to 3 that is interrupted while it copies product rules starts the copy again. Before, the retry kept half-copied rules and reported success.
+- **Added:** Needs Attention lists refused checkouts, one row per reason, with how often, when and the last reference. Staff mark a row as checked. No customer details are stored.
+- **Changed:** a product refused at add to cart because checkout is paused or cannot be checked is written to the log, like a refused checkout.
+- **Added:** a setting "Delivered completes the order", off by default. A paid order in Processing becomes Completed once everything in it was delivered or collected.
+
 ## 1.0.0-m3.0-dev.10, 24 December 2026 (development, database 14)
 
-Not installed anywhere yet.
+On staging since 24 December. Not accepted by staff yet.
 
 - **Fixed:** a product marked *Virtual* (a service, a download) is sold without a delivery choice. Shop-wide delivery settings made the product page ask for one, and the last check refused the order ([#303](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/303)).
 - **Fixed:** when a product has delivered and virtual variations, choosing the virtual one puts the location fields away. The line that names an earlier delivery choice goes too, also when a variation has no option or the options can't be loaded ([#309](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/309)).
 
 ## 1.0.0-m3.0-dev.9, 24 December 2026 (development, database 14)
 
-On staging since 24 December. Not accepted by staff yet.
+On staging on 24 December, until `dev.10` replaced it.
 
 - **Fixed:** the three API writes (a status, tracking details, the shipments of a pay-on-delivery order) work. On a real WordPress they answered 404 "No shipment has this id" for every shipment, in all versions since [#247](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/247) ([#299](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/299)).
 
