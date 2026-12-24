@@ -1,6 +1,6 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 16:57 Ghana time (UTC)
+**Last updated:** 24 Dec 2026, 17:12 Ghana time (UTC)
 **Last checked other teams:** 24 Dec 2026, 16:57
 **When the shop opens:** there is no fixed decision time. On the owner's word of 23 Dec, the shop opens once production passes every test, even if that is after 26 December ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; its server code is `ca288fa`, with Medusa 2.24.3, since 24 Dec 03:37; its release endpoint shows `1e249a5` at 16:57, with Medusa PR 81, which our local test passed 29 of 29). **Production Medusa runs `ca288fa` on all three servers since 24 Dec 09:49**, on the owner's yes, with the crash test repeated on it (Medusa team). It still has a Paystack test key and no published products. Its seed ran on 23 Dec 23:51, before PR 50, so the CETECH store address there is still "To be confirmed". On staging the Medusa team, who hold the key, report the delivery check passing, pickup included, and the shopper's half of MoMo passing. Not yet tested on staging: the staff half (Confirm, Reject, refund), which needs a sign-in to staging Admin, and free delivery from GHS 10,000.
@@ -168,6 +168,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 24 Dec 17:12: no change since 24 Dec 16:57. Nothing new from the owner.
 - 24 Dec 16:57: the batch checks on `9be334c0` all passed. Staging Medusa now reports `1e249a5` (with PR 81), which our 16:29 local test passed. The storefront rebuilt its basket and checkout, switched off (its PR 105), and shows accounts on staging. Other changes are product facts for the PIM and Bridge, off. Nothing touches Medusa's delivery or MoMo code, so no re-test. Issue 52 and Bridge issue 96: no new replies.
 - 24 Dec 16:40: batch checks on `9be334c0`: 9 passed, none failed, one (WordPress and WooCommerce) still running. Nothing new from the owner.
 - 24 Dec 16:30: Medusa merged PR 81, which works out a basket with a promotion again when any payment starts, MoMo included. I re-ran the local test on `1e249a5`: 29 of 29 pass, and the MoMo check passes. Plugin PR 301 merged; none is open, and the batch checks are running. The storefront now shows delivery cost and time on the product page (its PR 110). Issue 52: no reply. Bridge issue 96: our dev.9 note; no Bridge reply since.
