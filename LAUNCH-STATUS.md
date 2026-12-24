@@ -1,7 +1,7 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 24 Dec 2026, 18:18 Ghana time (UTC)
-**Last checked other teams:** 24 Dec 2026, 18:03
+**Last updated:** 24 Dec 2026, 18:35 Ghana time (UTC)
+**Last checked other teams:** 24 Dec 2026, 18:35
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
 **The plan for 28 December**, both Matlao and the CETECH shop, as proposed on issue 52: real costs and product approval on 25 and 26 Dec, ERPNext's last production update on Sunday 27, then the opening. Until that update, no order that ERPNext should see goes on production Medusa.
@@ -106,7 +106,7 @@ Their list is `docs/plan/REQUESTS-TO-TEAMS.md`. D1 to D3 are ours. **Our answers
 
 | Request | State |
 |---|---|
-| D1: the same Ghana delivery prices for the CETECH shop | Waits for the owner's answer |
+| D1: the same Ghana delivery prices for the CETECH shop | Waits for the owner's answer. **Needed by Sat 26 Dec, 18:00** (storefront, [issue 285](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/285), 24 Dec 18:31); different prices would be set at Medusa, with no change to the shop's code |
 | D2: delivery abroad | A proposal, waiting for the owner |
 | D3: goods that can't be sent abroad | A draft |
 
@@ -143,7 +143,7 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 
 ### Pending tasks
 - **Launch (Medusa):** the staff half of MoMo on staging (Confirm, Reject, refund) and free delivery from GHS 10,000; the practice order end to end, which also proves the delivery-charge account in ERPNext.
-- **Plugin:** on staging, dev.9 is installed; still to test are orders (staff login) and the API writes, which need the REST API switch on. PR 301 (records the dev.9 package and its staging install) **merged** at 16:18 (`9be334c0`). Open: PR 302 (Delivery HQ rules for flammable, fragile, oversize and battery goods; HQ stays off), 10 checks passed and 1 running at 18:18. The batch's own checks on `9be334c0` **all passed** (11 of 11, as GitHub shows). PRs 291 to 294 merged. A Delivery HQ test site: the owner offered a staging server and has the list of what it needs; no decision yet, not needed for the launch. Then the next package, with PR 284. Staff-login tests of dev.7 on WooCommerce staging (orders, pickup, emails).
+- **Plugin:** on staging, dev.9 is installed; still to test are orders (staff login) and the API writes, which need the REST API switch on. PR 301 (records the dev.9 package and its staging install) **merged** at 16:18 (`9be334c0`). Open: PR 302 (Delivery HQ rules for flammable, fragile, oversize and battery goods; HQ stays off), 10 checks passed and 1 running at 18:35. The batch's own checks on `9be334c0` **all passed** (11 of 11, as GitHub shows). PRs 291 to 294 merged. A Delivery HQ test site: the owner offered a staging server and has the list of what it needs; no decision yet, not needed for the launch. Then the next package, with PR 284. Staff-login tests of dev.7 on WooCommerce staging (orders, pickup, emails).
 - **After the launch:** the plugin side of the Bridge's asks on issue 96: tracking by REST (PR 292) and `occurred_at` (PR 295), merged into the batch; working from dev.9 (fix PR 299), on staging with the REST API switch off, then `proof_method` and a customer-only delivery code (designed, not built). The owner's confirmation of who fills in the PIM's delivery facts (issue 120). Also the storefront's D2 and D3, and the Dependabot upgrades left until after the 26th.
 
 ### Decisions
@@ -171,6 +171,7 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 
 ## Update log
 
+- 24 Dec 18:35: our issue 285: the storefront's three questions were answered at 18:19. They now need the owner's Ghana delivery prices (D1) by Sat 26 Dec 18:00. Their 17:27 questions on delivery facts by product, and Matlao's of 17:54, are being answered as part of CETECH-ERPNext issue 157. The storefront lets the owner set how customers pay for delivery (its PR 126, off). PIM 0.32.0 and Bridge 0.27.0 are released, as ERPNext candidates. Staging Medusa unchanged. No change touches Medusa's delivery or MoMo code, so no re-test. Issue 52 and Bridge issue 96: no new replies.
 - 24 Dec 18:18: our answer on CETECH-ERPNext issue 157 (product rules for every kind of product) is posted, with five points left to the owner and no dates promised. Plugin PR 302 (Delivery HQ rules for marked goods, HQ still off) is open into the batch with one check running. Storefront D1 still waits for the owner.
 - 24 Dec 18:03: no change to the 28 December plan, and nothing new on issue 52 since 17:24; that plan asks nothing of this team. The storefront merged its own checkout work (its PR 122: the rider is paid for delivery, two companies in one basket, discounts), in its code only. Other changes are product facts, off. No change touches Medusa's delivery or MoMo code, so no re-test. Bridge issue 96: no reply. Storefront D1 still waits for the owner.
 - 24 Dec 17:44: title and opening line now say 28 December, as reported by the Medusa team on issue 52, not yet from the owner directly. The branch keeps its name, since other teams link to it. Nothing new from the owner.
