@@ -7,13 +7,17 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 ## Not in the plugin package
 
 - **Added:** Delivery HQ, a separate plugin in `hq/`, off and not deployed ([#288](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/288)).
-- **Added:** API clients can set a shipment's carrier, tracking number and link ([#292](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/292)), and give the real time of a delivery that is reported late ([#295](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/295)). Both are behind the API switch.
-- **Fixed:** `delivered_at` is stored when a shipment becomes delivered; it was always empty ([#295](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/295)).
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
+
+## 1.0.0-m3.0-dev.9, 24 December 2026 (development, database 14)
+
+Not installed anywhere yet.
+
+- **Fixed:** the three API writes (a status, tracking details, the shipments of a pay-on-delivery order) work. On a real WordPress they answered 404 "No shipment has this id" for every shipment, in all versions since [#247](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/247).
 
 ## 1.0.0-m3.0-dev.8, 24 December 2026 (development, database 14)
 
-Not installed anywhere yet.
+Built, tried on a throwaway shop and replaced by `dev.9` before any install, because its API writes do not work.
 
 - **Fixed:** an older unpaid order is paid at the delivery price saved on it ([#284](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/284)).
 - **Removed:** an unused field from the Location Packs form handler ([#293](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/293)).

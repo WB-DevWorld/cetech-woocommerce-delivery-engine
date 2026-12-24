@@ -16,7 +16,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 | Theme | Lessons |
 | --- | --- |
-| [Testing](#testing) | 1 to 8, 33, 40 |
+| [Testing](#testing) | 1 to 8, 33, 40, 41 |
 | [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13 |
 | [Planning and scope](#planning-and-scope) | 14 to 19 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
@@ -144,6 +144,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Found while answering that team's request, before anyone used the field. Older deliveries stay empty.
 - **What we learned:** A contract test proves the shape of a field, not that anything writes it.
 - **Recommendation:** For each field you publish, have one test that performs the real action and then reads the value.
+
+### 41. A stand-in must change values the way the real thing does
+
+**Certainty:** Verified on a real WordPress, 24 December 2026.
+
+- **Context:** The API writes had many unit tests, all passing. They ran against stand-ins for WordPress's request classes.
+- **Challenge:** On a real WordPress every write answered 404, from 22 to 24 December, in every package since [#247](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/247).
+- **Root cause:** WordPress turns the id in the URL into a number before our code runs. The stand-in left it as text, and the code accepted only text.
+- **Action:** The stand-in now converts typed values as WordPress does. CI also sends the three writes to a real WordPress (`scripts/qualification/rest-shipment-writes.php`).
+- **Outcome:** With the corrected stand-in, 26 existing tests failed before the fix and pass after it.
+- **What we learned:** A stand-in repeats its author's assumptions, so the tests agree with the mistake.
+- **Recommendation:** Give every new API route one check on a real WordPress before calling it done.
 
 ## WordPress, WooCommerce and databases
 
