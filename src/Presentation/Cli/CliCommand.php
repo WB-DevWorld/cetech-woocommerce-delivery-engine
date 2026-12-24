@@ -76,10 +76,7 @@ abstract class CliCommand {
 	 * same change needs in wp-admin, so history always names someone who may make it.
 	 */
 	protected function actor_or_fail( string $capability ): int {
-		$user = function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0;
-		if ( $user < 1 ) {
-			throw new CliFailure( 'Add --user=<login> so that the change is recorded under a person.' );
-		}
+		$user = $this->user_or_fail();
 		if ( AdminPageAccess::current_user_is_restricted() || ! current_user_can( $capability ) ) {
 			throw new CliFailure( sprintf( 'This user may not make this change. It needs the "%s" permission.', $capability ) );
 		}
@@ -87,13 +84,27 @@ abstract class CliCommand {
 		return $user;
 	}
 
-	/** Continues only with `--yes` or an explicit yes at the terminal. */
-	protected function confirm_or_fail( CliArguments $input, string $question ): void {
+	/** The person given with `--user`, before any permission is checked. */
+	protected function user_or_fail(): int {
+		$user = function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0;
+		if ( $user < 1 ) {
+			throw new CliFailure( 'Add --user=<login> so that the change is recorded under a person.' );
+		}
+
+		return $user;
+	}
+
+	/**
+	 * Continues only with `--yes` or an explicit yes at the terminal.
+	 *
+	 * @param string $look_first How to see the change first; empty for a command without a dry run.
+	 */
+	protected function confirm_or_fail( CliArguments $input, string $question, string $look_first = ', or --dry-run to look first' ): void {
 		if ( $input->flag( 'yes' ) ) {
 			return;
 		}
 		if ( ! $this->out->interactive() ) {
-			throw new CliFailure( 'Nothing was changed. Add --yes to confirm, or --dry-run to look first.' );
+			throw new CliFailure( 'Nothing was changed. Add --yes to confirm' . $look_first . '.' );
 		}
 		if ( ! $this->out->ask( $question ) ) {
 			throw new CliFailure( 'Nothing was changed.' );

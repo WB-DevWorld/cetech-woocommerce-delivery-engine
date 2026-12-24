@@ -179,7 +179,21 @@ final class CheckoutDeliverySelectionValidator {
 		}
 
 		if ( 'blocked' === $assessment['requirement'] ) {
-			return [ 'status' => CartDeliverySelectionRevalidationResult::STATUS_UNAVAILABLE ];
+			if ( [] !== $assessment['options'] ) {
+				return [ 'status' => CartDeliverySelectionRevalidationResult::STATUS_UNAVAILABLE ];
+			}
+			$name = $this->line_name( $cart_item );
+
+			return [
+				'status'  => CartDeliverySelectionRevalidationResult::STATUS_UNAVAILABLE,
+				'message' => '' !== $name
+					? sprintf(
+						/* translators: %s: product name */
+						__( '“%s” can’t be delivered or collected at the moment. Please remove it from your cart to place this order.', 'cetech-woocommerce-delivery-engine' ),
+						$name
+					)
+					: __( 'An item in your cart can’t be delivered or collected at the moment. Please remove it from your cart to place this order.', 'cetech-woocommerce-delivery-engine' ),
+			];
 		}
 
 		return [ 'status' => CartDeliverySelectionRevalidationResult::STATUS_MISSING ];

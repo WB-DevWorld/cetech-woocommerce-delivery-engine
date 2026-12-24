@@ -72,6 +72,8 @@ The batch is at schema 14: 13 is delivery events and webhooks (#242), 14 is pick
 - A fresh Cash on Delivery order (#253).
 - An order for a product whose delivery settings name a supplier, an origin or a logistics profile (#266).
 - On the block checkout, a delivery order on a desktop screen and on a phone, with the address added from checkout.
+- The product page, cart and checkout on a real iPhone and with the WoodMart theme (#277). They were tried only in Chromium with the Storefront theme.
+- An order paid online.
 - WP Rocket with promised dates and shortcodes switched on: a cached product page must not show one shopper's date or destination to another.
 - WordPress's export and erase tools for a shopper with a saved destination (#252).
 - All six status emails, sent by the real WooCommerce and read in a mail app (#263). Then open one under WooCommerce, Settings, Emails, change its Main message and send it again (#265).
@@ -102,7 +104,14 @@ The follow-ups listed under "Follow-ups recorded" in the 6 December section were
 
 - For Frank to confirm: the "Reference: …" text on refused checkouts (#218) and "label — date" on alternatives (#220).
 
-Closed on 2026-12-23 with this change:
+Found on 2026-12-23 on a throwaway shop with WordPress 7.2 and WooCommerce 11.4.1, and closed:
+
+- The location search stopped for every shopper behind one busy address, such as a mobile network's. It allowed 40 requests a minute and never started counting again under steady traffic. It now allows 300 new lookups a minute per address, counts afresh every minute, and leaves cached answers out. The options request of the shortcodes and blocks had the same fault and has the same fix.
+- A product whose delivery settings give no usable option could be added to the cart, and then blocked payment for the whole cart, because our products never use the shop's own shipping rates. It is now refused when it is added. If it is already in the cart, checkout names it and asks the shopper to remove it. Products that are not shipped are not affected.
+- With promised dates on, the date was never saved on a delivery order, so the order page and the shipment showed the general estimate. The saved record refused the "|" in every real delivery group id; the tests used ids without it. Both checkouts were tried again with real orders.
+- A page cache that keeps a product page longer than 12 to 24 hours also kept an expired security token, and the page could not offer delivery. The options, location and destination requests now also accept a guest whose browser says the request came from this site. A signed-in customer still needs a valid token.
+
+Closed on 2026-12-23 with #275:
 
 - A resumed checkout gets the delivery window of that moment (#214 N1). It applies to an unpaid order (pending or failed) without a shipment. Every other order keeps the window it was given.
 - Creating a shipment and updating its estimate now lock the shipment first, then the promise (#214 N2).
@@ -172,7 +181,7 @@ After #216 merges, a branch whose WordPress job failed needs `batch` merged in, 
 - #218: end time in the repeated hour when clocks go back; the " Reference: …" customer text needs Frank; a runbook note that an expired pause is never recorded as resumed while the switch is off.
 - #220: Classic alternatives now read "label — date" (Frank to confirm the wording); reselection lists stay on M2 unless a lease on `CartDeliveryReselectionRenderer` is granted.
 - #221 review: N1, the uncached-request guard also trusts `wp_is_json_request()` (the client's Accept header), so a product-page GET with `Accept: application/json` could put a date into HTML a cold page cache stores; decide on AJAX and REST only. N2 (Gate A item): until the L5 half lands, simple products show M2 text on the product page with the switch on, and the embed's `DONOTCACHEPAGE` (#210) still makes embed pages uncacheable. N3: WP Rocket check and m2.6 speed comparison on staging.
-- #223 review: the selector-after-embed pre-fill step and the overwrite guard need real tests (mutations survived); the guest nonce is printed into cacheable pages (check with the WP Rocket measurement).
+- #223 review: the selector-after-embed pre-fill step and the overwrite guard need real tests (mutations survived). The guest nonce printed into cacheable pages no longer matters (see the expired token fix above).
 - #223 (L5): the M2 product-page hook still prints the shopper's browsing location and fee into product HTML (unchanged since M2, even with every switch off); a page cache could serve it to another shopper. Gate A item: move it to the browser using the new `cetech_de_shopping_context` read. Known gaps: the info embed shows M2 text when the shopper has no location; a destination outside the base country pre-fills the country only. Not yet tested in a browser.
 - #219: a real-database test for a v2 published over a live v1, then reassigned (the `ci.yml` pin becomes 3). The version list skips the receipt checks of the single read; one calendar per save (data lifecycle); on `+00:00` sites the runtime identity now records `UTC` (no promise was captured on staging: every M3–M8 switch is off there).
 

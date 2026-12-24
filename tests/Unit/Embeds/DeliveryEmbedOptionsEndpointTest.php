@@ -126,15 +126,16 @@ final class DeliveryEmbedOptionsEndpointTest extends TestCase {
 		}
 		$endpoint = $this->endpoint();
 
-		for ( $round = 1; $round <= 6; $round++ ) {
+		// The budget starts again with every clock minute, so do not begin at the end of one.
+		if ( time() % 60 > 50 ) { sleep( 61 - time() % 60 ); }
+		for ( $round = 1; $round <= EmbedNames::OPTIONS_RATE_LIMIT / 10; $round++ ) {
 			self::assertTrue( $endpoint->respond( $this->request( $ten, [] ), '203.0.113.7' )['ok'], 'round ' . $round );
 		}
 		$refused = $endpoint->respond( $this->request( [ [ 'product_id' => 101 ] ], [] ), '203.0.113.7' );
 
 		self::assertFalse( $refused['ok'] );
 		self::assertSame( 429, $refused['status'] );
-		self::assertCount( 60, $this->calls, 'the refused request resolved nothing' );
-		self::assertSame( 60, get_transient( EmbedNames::OPTIONS_RATE_PREFIX . md5( '203.0.113.7' ) ) );
+		self::assertCount( EmbedNames::OPTIONS_RATE_LIMIT, $this->calls, 'the refused request resolved nothing' );
 		self::assertTrue( $endpoint->respond( $this->request( [ [ 'product_id' => 101 ] ], [] ), '198.51.100.2' )['ok'], 'another IP has its own budget' );
 		self::assertSame( 'cetech_de_embed_rl_', EmbedNames::OPTIONS_RATE_PREFIX );
 	}

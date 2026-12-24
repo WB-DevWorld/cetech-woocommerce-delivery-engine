@@ -55,9 +55,10 @@ final class PromiseOrderFreezeSnapshot {
 		}
 	}
 
+	/** Real ids join their parts with "|": `in_warehouse|delivery|1|d82e40d783c5fcdd` (DeliveryGroupIdentity). */
 	private static function group_id( mixed $group ): bool {
 		$group = is_int( $group ) ? (string) $group : $group;
-		return is_string( $group ) && 1 === preg_match( '/\A[A-Za-z0-9][A-Za-z0-9:._\-]{0,190}\z/D', $group );
+		return is_string( $group ) && 1 === preg_match( '/\A[A-Za-z0-9][A-Za-z0-9:._|\-]{0,190}\z/D', $group );
 	}
 
 	private static function runtime_id( string $runtime ): bool {

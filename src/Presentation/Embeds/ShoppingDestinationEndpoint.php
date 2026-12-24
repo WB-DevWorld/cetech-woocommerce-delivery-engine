@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Presentation\Embeds;
 
 use CetechDeliveryEngine\Application\CustomerContext\CustomerBrowsingLocationStore;
 use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
+use CetechDeliveryEngine\Support\StorefrontRequestCheck;
 
 /**
  * AJAX: save the site-wide shopping destination (DE-CTX-007), and read it back.
@@ -58,7 +59,7 @@ final class ShoppingDestinationEndpoint {
 	 */
 	public function read( array $request ): array {
 		$nonce = isset( $request['nonce'] ) && is_string( $request['nonce'] ) ? sanitize_text_field( $request['nonce'] ) : '';
-		if ( '' === $nonce || ! wp_verify_nonce( $nonce, EmbedNames::CONTEXT_ACTION ) || ! ( $this->enabled )() ) {
+		if ( ! StorefrontRequestCheck::passes( $nonce, EmbedNames::CONTEXT_ACTION ) || ! ( $this->enabled )() ) {
 			return self::failure( '' );
 		}
 
@@ -97,7 +98,7 @@ final class ShoppingDestinationEndpoint {
 	 */
 	public function respond( array $request ): array {
 		$nonce = isset( $request['nonce'] ) && is_string( $request['nonce'] ) ? sanitize_text_field( $request['nonce'] ) : '';
-		if ( '' === $nonce || ! wp_verify_nonce( $nonce, EmbedNames::DESTINATION_ACTION ) || ! ( $this->enabled )() ) {
+		if ( ! StorefrontRequestCheck::passes( $nonce, EmbedNames::DESTINATION_ACTION ) || ! ( $this->enabled )() ) {
 			return self::failure( EmbedCopy::destination_save_failed() );
 		}
 
