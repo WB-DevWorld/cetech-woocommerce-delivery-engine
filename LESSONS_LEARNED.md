@@ -17,11 +17,11 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | Theme | Lessons |
 | --- | --- |
 | [Testing](#testing) | 1 to 8, 33, 40 to 42 |
-| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43 |
+| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 |
 | [Planning and scope](#planning-and-scope) | 14 to 19 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
-| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39 |
+| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45 |
 
 ## Testing
 
@@ -126,12 +126,12 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 **Certainty:** Verified by reading [phpunit.xml](phpunit.xml), [phpunit.real-db.xml](phpunit.real-db.xml) and [ci.yml](.github/workflows/ci.yml) on 24 December 2026.
 
 - **Context:** Four real-database test classes prove repairs COR-004 to COR-007: catalogue identity, catalogue apply, bulk claims and scoped settings.
-- **Challenge:** They never run. The default suite excludes their groups, the real-database suite does not list them, and no CI job starts their own configuration files.
+- **Challenge:** They never ran. The default suite excluded their groups, the real-database suite did not list them, and no CI job started their own configuration files.
 - **Root cause:** Each new database test has to be registered by hand in more than one place. These were run once, by hand, when the repairs were made (assumed).
-- **Action:** Recorded as [technical debt](docs/knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md). Not repaired yet.
-- **Outcome:** Open.
+- **Action:** On 24 December they joined the real-database suite on all three database servers, each with a minimum number of tests, so that a skipped class fails the job.
+- **Outcome:** The repairs still hold: all 31 tests pass on MariaDB 11.4 and 11.8 and on MySQL 8.4. The tests themselves had two faults, seen on the first run elsewhere: one gave its helper process only part of the database settings, and two asked a question that only MariaDB answers.
 - **What we learned:** "There is a test for that" is not the same as "that is tested".
-- **Recommendation:** Add these groups to the real-database job. Have CI fail when a test class belongs to no suite that runs.
+- **Recommendation:** Register a database test in the same pull request that adds it. Have CI fail when a test class belongs to no suite that runs; that check is still missing.
 
 ### 40. A documented field can be empty for everyone
 
@@ -159,13 +159,13 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 ### 42. A setting for the whole shop reaches products nobody pictured
 
-**Certainty:** Verified by tests and by completed orders in a throwaway shop on 24 December 2026. The cause is assumed. Virtual variations and online payment weren't tried.
+**Certainty:** Verified by tests and by completed orders in a throwaway shop on 24 December 2026. The cause is assumed. Virtual variations were tried the same day. Online payment wasn't.
 
 - **Context:** Delivery settings can be made once for the whole shop. While listing the delivery facts for all 146 kinds of product, we came to services and downloads.
 - **Challenge:** A product marked *Virtual* was asked for a delivery option. Had it passed the basket, the last check would still have refused the order, together with everything else in it.
 - **Root cause:** The question "is this shipped at all?" was asked only where no option was found. The one test with such a product covered that case only.
 - **Action:** The question is now asked first, on the product page, in the basket and in the last check, with a test for each.
-- **Outcome:** Such a product is sold without a delivery choice, alone or with goods that are delivered.
+- **Outcome:** Such a product is sold without a delivery choice, alone or with goods that are delivered. Virtual variations, left out at first, had one more fault: the location fields stayed on the page.
 - **What we learned:** A list of every kind of product finds faults that a list of features does not.
 - **Recommendation:** Test each rule for the whole shop with a product that it should leave alone, and follow the order to the last check.
 
@@ -242,6 +242,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Of 43 originals looked at on the present shop, 29 carried camera data, none a place and none the mark.
 - **What we learned:** "WordPress removes it" and "WordPress keeps it" are both true, on different servers.
 - **Recommendation:** When pictures move to another system, take the originals. Look for a place in a photo before uploading it.
+
+### 46. Check what you made, not what should be missing
+
+**Certainty:** Verified in a throwaway shop on 24 December 2026.
+
+- **Context:** After a failed database upgrade, the next request checks the current version again and then retries.
+- **Challenge:** An upgrade from version 3 to 4 that failed half way could never finish, even when the database was healthy again.
+- **Root cause:** The check of version 3 also proved that version 3 had made no shipment tables. After the failed attempt they existed, left there by version 4. A second fault came out of the same test: version 3 copied product rules one statement at a time, and the retry took a half-copied rule for a finished one.
+- **Action:** Every single query of the upgrades to version 14 was made to fail, and then to kill the process, 1,144 times in all. The check now covers only its own tables, and the copy is one transaction.
+- **Outcome:** Before, 63 of those failures ended stuck or with wrong data. Afterwards the first retry finished every time. The other upgrades had neither fault.
+- **What we learned:** "This must not exist yet" is true on the first try and false on the second.
+- **Recommendation:** Let a check cover only what its own step made. To test recovery, break every step in turn. It took about a minute.
 
 ### 47. All or nothing also means others wait
 
@@ -574,3 +586,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Most changes of mind came from a test or a source, not from an argument. Real faults were found in running code, such as a shop selling 15 pieces of 10.
 - **What we learned:** A yes from another session is weak evidence. A failed test is strong evidence.
 - **Recommendation:** In a debate between sessions, attack your own position first, with something that can fail. Open the code or the agreed text again before you describe it.
+
+### 45. Hidden on the screen is not hidden in the API
+
+**Certainty:** Verified on a throwaway shop (WordPress 7.2, WooCommerce 11.4.1), 24 December 2026.
+
+- **Context:** The plugin keeps its delivery record in order fields whose names start with `_`, and hides them on order pages and in emails.
+- **Challenge:** WooCommerce's order API, refunds and order webhooks gave the whole record to every system that may read orders.
+- **Root cause:** The hiding filters change only how a field is displayed. The question had been written down in November and left open, because it seemed to need staging.
+- **Action:** The answer now keeps a short list. Before cutting, we read what the Commerce Bridge takes from it, and ran its reader on the old and the new answer.
+- **Outcome:** Same details for the Bridge, nothing internal beside them.
+- **What we learned:** An undocumented field can already have a reader. A throwaway shop settled in minutes what had waited a month.
+- **Recommendation:** For each new order field, decide who may read it through the API. Look for readers before removing one.

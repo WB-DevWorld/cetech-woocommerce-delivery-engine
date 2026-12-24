@@ -418,7 +418,7 @@ Exceptions are intentional and Ready.
 ## PAGE: Needs Attention
 
 **What this page is for**  
-Operational to-do list for products missing a usable delivery setup.
+Operational to-do list: refused checkouts, products missing a usable delivery setup, and shipment tasks.
 
 **Who**  
 Everyday staff.
@@ -429,8 +429,14 @@ Daily, and after default or option changes.
 **Steps**  
 Open **Needs Attention** → **Fix Now** on a product → complete Site-wide classification or the product Delivery customization → Preview.
 
+**Refused checkouts**  
+Listed first when the plugin stopped customers from ordering. There is one row per reason, with the number of times and the last reference.  
+1. Read the advice in the row. A technical fault goes to technical support at once, with the reference.  
+2. Place a test order to see whether it still happens.  
+3. Press **Mark as checked**. If it happens again, the row comes back. Only staff who may change product delivery settings see this button.
+
 **Empty state**  
-“Nothing needs attention” means listed products currently have a usable setup.
+“Nothing needs attention” means no checkout was refused since the last check, and listed products currently have a usable setup.
 
 **Escalate when**  
 Items remain after defaults and the product Delivery tab look complete.

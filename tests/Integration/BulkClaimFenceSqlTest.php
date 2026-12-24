@@ -261,7 +261,7 @@ final class BulkClaimFenceSqlTest extends TestCase {
 		$rules = $this->pdo->query( 'SELECT rule_value FROM cor006_delivery_engine_destination_rules' )->fetchAll( \PDO::FETCH_COLUMN );
 
 		self::assertSame( 'failed', $result['outcome'] ?? null );
-		self::assertSame( 0, (int) $this->pdo->query( 'SELECT @@in_transaction' )->fetchColumn() );
+		self::assertSame( 0, $this->open_transactions( $this->pdo ) );
 		self::assertSame( [ 'NG' ], $rules );
 		self::assertStringContainsString(
 			'rejected destination_rules insert',
@@ -329,7 +329,7 @@ final class BulkClaimFenceSqlTest extends TestCase {
 		self::assertStringContainsString( 'Rollback also failed.', $diagnostics->getMessage() );
 		self::assertStringContainsString( 'Simulated SQL failure: ROLLBACK', $diagnostics->getMessage() );
 		self::assertSame( [ 'NG' ], $reader->pdo()->query( 'SELECT rule_value FROM cor006_delivery_engine_destination_rules' )->fetchAll( \PDO::FETCH_COLUMN ) );
-		self::assertSame( 0, (int) $reader->pdo()->query( 'SELECT @@in_transaction' )->fetchColumn() );
+		self::assertSame( 0, $this->open_transactions( $reader->pdo() ) );
 
 		$this->repository->claim_job( $seed['job_id'], 'next-worker', 300 );
 		try {
@@ -338,7 +338,7 @@ final class BulkClaimFenceSqlTest extends TestCase {
 		}
 
 		self::assertSame( [ 'NG' ], $reader->pdo()->query( 'SELECT rule_value FROM cor006_delivery_engine_destination_rules' )->fetchAll( \PDO::FETCH_COLUMN ) );
-		self::assertSame( 0, (int) $reader->pdo()->query( 'SELECT @@in_transaction' )->fetchColumn() );
+		self::assertSame( 0, $this->open_transactions( $reader->pdo() ) );
 		$close_at = array_search( 'CLOSE', $worker->sql_log, true );
 		self::assertIsInt( $close_at );
 		self::assertGreaterThan( 0, $worker->reconnect_count );
@@ -643,7 +643,11 @@ final class BulkClaimFenceSqlTest extends TestCase {
 				'CETECH_DE_COR006_JOB_ID'  => (string) $job_id,
 				'CETECH_DE_COR006_TOKEN'   => $token,
 				'CETECH_DE_COR006_BARRIER' => $barrier ? '1' : '0',
+				'CETECH_DE_COR006_DB_HOST' => (string) ( getenv( 'CETECH_DE_COR006_DB_HOST' ) ?: '127.0.0.1' ),
 				'CETECH_DE_COR006_DB_PORT' => (string) ( getenv( 'CETECH_DE_COR006_DB_PORT' ) ?: 33079 ),
+				'CETECH_DE_COR006_DB_USER' => (string) ( getenv( 'CETECH_DE_COR006_DB_USER' ) ?: 'root' ),
+				'CETECH_DE_COR006_DB_PASSWORD' => (string) ( getenv( 'CETECH_DE_COR006_DB_PASSWORD' ) ?: 'cetech-cor004' ),
+				'CETECH_DE_COR006_DB_NAME' => (string) ( getenv( 'CETECH_DE_COR006_DB_NAME' ) ?: 'cetech_cor006_worker' ),
 				'SystemRoot'               => (string) getenv( 'SystemRoot' ),
 			],
 			$extra
@@ -681,6 +685,17 @@ final class BulkClaimFenceSqlTest extends TestCase {
 	 */
 	private function spawn( string $mode, int $job_id, string $token, bool $barrier ): array {
 		return $this->finish( $this->start( $mode, $job_id, $token, $barrier ) );
+	}
+
+	/** MySQL has no @@in_transaction, so ask InnoDB there. */
+	private function open_transactions( \PDO $pdo ): int {
+		$mariadb = str_contains( (string) $pdo->query( 'SELECT VERSION()' )->fetchColumn(), 'MariaDB' );
+
+		return (int) $pdo->query(
+			$mariadb
+				? 'SELECT @@in_transaction'
+				: 'SELECT COUNT(*) FROM information_schema.innodb_trx WHERE trx_mysql_thread_id = CONNECTION_ID()'
+		)->fetchColumn();
 	}
 
 	private function connect(): ?RealMysqliWpdb {

@@ -172,10 +172,11 @@ final class CashOnDeliveryGatewaysTest extends TestCase {
 		self::assertFalse( $this->store->is_awaiting( $order ) );
 	}
 
-	public function test_completed_order_counts_as_paid(): void {
+	public function test_completed_order_counts_as_paid_and_finished(): void {
 		$order = $this->delivery_order( 5205, 'zone_cod', 'completed', self::STAMPED );
 
-		self::assertSame( ShipmentCreationOutcome::Created, $this->service->create_for_paid_order( $order )->outcome );
+		self::assertSame( ShipmentCreationOutcome::OrderAlreadyCompleted, $this->service->create_for_paid_order( $order )->outcome );
+		self::assertSame( [], $this->shipments->findByOrderId( 5205 ) );
 	}
 
 	public function test_staff_retry_is_not_blocked_by_the_stamped_date_rule(): void {

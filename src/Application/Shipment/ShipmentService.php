@@ -83,19 +83,21 @@ final class ShipmentService {
 			return ShipmentCreationResult::of( ShipmentCreationOutcome::InvalidSnapshot, [], $error );
 		}
 
-		// An order that reaches "completed" is finished. A pickup record that starts now would tell
-		// staff to prepare goods the customer already has.
 		$plans = 'completed' === $this->order_status( $order )
-			? array_values( array_filter( $plan_result->plans, static fn ( ShipmentPlan $plan ): bool => ! $plan->is_pickup() ) )
+			? $this->plans_of_completed_order( $plan_result->plans, $source, $from_payment_complete_event )
 			: $plan_result->plans;
 
 		if ( [] === $plans ) {
+			$outcome = [] === array_filter( $plan_result->plans, static fn ( ShipmentPlan $plan ): bool => ! $plan->is_pickup() )
+				? ShipmentCreationOutcome::ZeroShipmentsPickupOnly
+				: ShipmentCreationOutcome::OrderAlreadyCompleted;
+
 			$metadata_order = $this->metadata_order( $order );
 			if ( null !== $metadata_order ) { $this->failures->mark_succeeded( $metadata_order ); }
 			$this->refresh_cod_awaiting( $order );
-			$this->audit_success( $order, ShipmentCreationOutcome::ZeroShipmentsPickupOnly, $source, [] );
+			$this->audit_success( $order, $outcome, $source, [] );
 
-			return ShipmentCreationResult::of( ShipmentCreationOutcome::ZeroShipmentsPickupOnly );
+			return ShipmentCreationResult::of( $outcome );
 		}
 
 		try {
@@ -133,6 +135,30 @@ final class ShipmentService {
 				ShipmentCreationErrorCode::RepositoryWriteFailed
 			);
 		}
+	}
+
+	/**
+	 * An order that reaches "completed" is finished. A record that starts now would tell staff to
+	 * prepare goods the customer already has.
+	 *
+	 * A delivery still gets its record when the payment itself completed the order (some shops skip
+	 * "processing", and nothing was sent yet), when staff ask for it with a retry, and when a record
+	 * exists already and may need repair.
+	 *
+	 * @param list<ShipmentPlan> $plans
+	 *
+	 * @return list<ShipmentPlan>
+	 */
+	private function plans_of_completed_order( array $plans, ShipmentEventSource $source, bool $from_payment_complete_event ): array {
+		$may_start = $from_payment_complete_event || ShipmentEventSource::Retry === $source;
+
+		return array_values(
+			array_filter(
+				$plans,
+				fn ( ShipmentPlan $plan ): bool => ! $plan->is_pickup()
+					&& ( $may_start || null !== $this->shipments->findByOrderAndGroup( $plan->order_id, $plan->delivery_group_id ) )
+			)
+		);
 	}
 
 	/**
@@ -411,7 +437,7 @@ final class ShipmentService {
 			? 'shipment_creation_retry_succeeded'
 			: 'shipment_creation_succeeded';
 
-		if ( ShipmentCreationOutcome::Created !== $outcome && ShipmentCreationOutcome::CompletedExistingIncomplete !== $outcome && ShipmentCreationOutcome::ZeroShipmentsPickupOnly !== $outcome ) {
+		if ( ShipmentCreationOutcome::Created !== $outcome && ShipmentCreationOutcome::CompletedExistingIncomplete !== $outcome && ShipmentCreationOutcome::ZeroShipmentsPickupOnly !== $outcome && ShipmentCreationOutcome::OrderAlreadyCompleted !== $outcome ) {
 			$action = 'shipment_creation_idempotent';
 		}
 

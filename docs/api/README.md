@@ -53,6 +53,43 @@ The same order delivery block is also added to WooCommerce's own order response 
 - **What a write never does:** it does not change the WooCommerce order's status, payment, prices or totals.
 - **Give the integration its own user** with only the capabilities it needs, and a WooCommerce key with read/write permission.
 
+## First test from another system
+
+For the first real requests to a test shop. The answers below are those of a clean WordPress and WooCommerce, where an automatic check sends the same calls.
+
+**Needed first**
+
+1. Package `1.0.0-m3.0-dev.9` or later. In earlier ones every write answers 404.
+2. The switches `enable_rest_api` and `enable_shipment_records` on. With the first one off, every route answers 404.
+3. A WooCommerce key with **read/write** permission. Its user needs `manage_shipments` and `update_shipment_status`. Administrators and shop managers have both unless they were taken away under the plugin's access settings. An existing key of such a user works, and no second key is needed.
+4. A test order for **delivery**, not pickup, with a shipment in `awaiting_fulfilment`. A paid order has one. For pay on delivery, call `POST /orders/{id}/shipments` first.
+5. The key sent as user name and password (HTTP Basic) over `https`.
+
+**The calls**, each write with its own new `Idempotency-Key`:
+
+| # | Request | Expected |
+|---|---|---|
+| 1 | `GET /orders/{id}/delivery` | 200, with the shipment's `id` and status |
+| 2 | `POST /shipments/{id}/status` `{"status":"dispatched"}` | 409: a step can't be skipped |
+| 3 | `POST /shipments/{id}/status` `{"status":"processing","expected_status":"awaiting_fulfilment"}` | 200 |
+| 4 | `POST /shipments/{id}/tracking` `{"carrier":"Test courier","tracking_number":"TEST-1","tracking_url":"https://example.com/TEST-1"}` | 200 |
+| 5 | Call 4 again with the **same** `Idempotency-Key` | 200 with `Idempotency-Replayed: true` |
+| 6 | `POST /shipments/{id}/tracking` `{"tracking_number":"TEST-2","expected_tracking_number":"OTHER"}` | 409 `cetech_de_rest_tracking_conflict` |
+| 7 | `POST /shipments/{id}/status` `{"status":"dispatched","expected_status":"processing"}` | 200 |
+| 8 | `POST /shipments/{id}/status` `{"status":"out_for_delivery","expected_status":"dispatched"}` | 200 |
+| 9 | `POST /shipments/{id}/status` `{"status":"delivered","expected_status":"out_for_delivery","occurred_at":"<half an hour ago, with offset>"}` | 200 |
+| 10 | `GET /shipments/{id}` | 200, `delivered`, `TEST-1`, and `delivered_at` equal to `occurred_at` |
+
+**If it fails**
+
+- **404 `rest_no_route`:** the API switch is off.
+- **401 on a read:** the key did not sign in. Try the same key on `/wp-json/wc/v3/orders`. If it works there, either the site address in WordPress's settings has another path than the one you call, or another plugin resolved the user too early: tell us.
+- **401 on a write only:** the key is read-only.
+- **403:** the key's user lacks the capability.
+- Send us the `X-Request-ID` of the answer, never the key.
+
+Customer emails for these statuses go out if that switch is on and the shop can send email. Use a test order with your own address.
+
 ## Points to design for
 
 - **`group_ref` changes if the site's salts are rotated.**
@@ -75,10 +112,26 @@ The same order delivery block is also added to WooCommerce's own order response 
   - Every response carries `X-Request-ID`. A safe incoming `X-Request-ID` is kept.
 - **WooCommerce REST keys on `cetech-de/v1`.**
   - Accepted only for requests whose REST route starts with `/cetech-de/`, in the `/wp-json/…` path or a `?rest_route=` query.
-  - This is not yet proven on a live site: a plugin that resolves the current user very early defeats it. Until it is, the `/wc/v3/orders` block is the supported path.
+  - Proven over HTTP on a clean WordPress and WooCommerce, reads and writes, and checked there on every change (`scripts/qualification/rest-woocommerce-key.php`).
+  - Not yet proven on staging or the live shop: a plugin that resolves the current user very early defeats it. Until it is, the `/wc/v3/orders` block is the supported path for reads.
 - **Privacy.** No payload carries supplier, origin or logistics-profile ids, internal costs, rate cards, notes, the customer's delivery address, the matching location or the internal group id. The town name is the one exception, in the order delivery block only (see the next point).
 - **Delivery Area and town.**
   - Each delivery group in the order delivery block carries `delivery_area` (`code`, `name`) and `place` (`name`, the town), so a reader can report orders by area and town. Both are null for pickup.
   - The block is served only to staff and authorised API clients: on its own route, and in WooCommerce's order response, which already contains the full address. No public route carries either field.
   - Key on `delivery_area.code`. The area is the one frozen on the order; its code and name are read from the area record, so a rename shows on old orders too, and a deleted area gives null.
   - `place` is the town as the customer chose it, which can be free text. It never holds a street, postcode or recipient.
+
+## Hidden order fields in WooCommerce's own answers
+
+WooCommerce puts every field of an order and its lines in `meta_data`, hidden ones too, and sends the same answer in its order webhooks. This holds whether or not our own API is switched on. The plugin therefore shortens its part of that answer (`WooCommerceOrderPrivateFields`):
+
+| Where | What stays |
+| --- | --- |
+| Order, `wc/v2` and `wc/v3` | `_cetech_de_delivery_quote_snapshot` (shortened), `_cetech_de_order_delivery_snapshot_version`, `_cetech_de_shipment_creation_state`, `_cetech_de_shipment_creation_error_code`, `_cetech_de_shipment_creation_attempted_at`, `_cetech_de_cod_awaiting_shipment` |
+| Order line, `wc/v2` and `wc/v3` | `_cetech_de_delivery_snapshot` (shortened), `_cetech_de_delivery_snapshot_version` |
+| Refunds, and `wc/v4` | Nothing of ours |
+
+- **Left out of the two records:** the internal group id, rate card, rule and option ids, the price quote, and the recipient's address and phone per line. The place keeps country, region and town. The order's own `shipping` address is WooCommerce's and does not change.
+- **`cetech_de_group_id` on shipping lines is left out.** Use the shipping line's `id`, which the delivery block gives as `shipping_line_id`.
+- **These fields are a courtesy to the Commerce Bridge, not a contract.** New readers use `cetech_delivery`. A new hidden field is left out until it is added to the list in the class.
+- **Sending an order back is safe.** A change to either record through `wc/v2` or `wc/v3` is ignored, so the shortened copy can't replace the stored one.

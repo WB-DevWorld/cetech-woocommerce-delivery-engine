@@ -56,6 +56,7 @@ final class DeliverySettingsPage {
 		'enable_tracking_links',
 		'enable_pickup_collection',
 		'enable_shipment_status_emails',
+		'enable_complete_order_on_delivery',
 		'enable_clean_start',
 	];
 
@@ -765,6 +766,11 @@ final class DeliverySettingsPage {
 				'flag'        => 'enable_shipment_status_emails',
 				'label'       => __( 'Email customers about shipment status', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Sends an email when staff record that an order is dispatched, out for delivery, delivered, not delivered, delayed or ready for collection. Needs shipment records. Change the wording in WooCommerce → Settings → Emails.', 'cetech-woocommerce-delivery-engine' ),
+			],
+			[
+				'flag'        => 'enable_complete_order_on_delivery',
+				'label'       => __( 'Delivered completes the order', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Sets a paid order from Processing to Completed when staff record that everything in it was delivered or collected. WooCommerce then sends its own “order completed” email. An order whose payment is not confirmed, such as cash on delivery, stays open for staff. Needs shipment records.', 'cetech-woocommerce-delivery-engine' ),
 			],
 		];
 	}

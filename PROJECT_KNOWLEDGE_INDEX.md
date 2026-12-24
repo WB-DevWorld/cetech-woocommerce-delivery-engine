@@ -22,7 +22,7 @@ These pages change often. Everything below explains and does not report status.
 | A developer | [Development guide](docs/engineering/DEVELOPMENT_GUIDE.md), [testing](docs/engineering/TESTING_STRATEGY.md), [known issues](docs/knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md) |
 | An AI agent | [AGENTS.md](AGENTS.md), [guide for AI agents](docs/knowledge/AI_AGENT_GUIDE.md), [lessons](LESSONS_LEARNED.md) |
 | Running a site | [Operations guide](docs/operations/OPERATIONS_GUIDE.md), [backup](docs/operations/BACKUP_AND_RECOVERY.md), [incidents](docs/operations/INCIDENT_RESPONSE.md) |
-| Shop staff | [Training guides](docs/training/README.md) |
+| Shop staff | [Training guides](docs/training/README.md), [staff test guide for staging](docs/testing/README.md) |
 | Another team | [Knowledge transfer](docs/knowledge/KNOWLEDGE_TRANSFER.md) |
 | The owner or a manager | [Overview](docs/knowledge/PROJECT_OVERVIEW.md), [roadmap and open decisions](docs/knowledge/ROADMAP_AND_BACKLOG.md), [risks](docs/knowledge/RISKS_AND_MITIGATIONS.md) |
 
@@ -59,6 +59,7 @@ These pages change often. Everything below explains and does not report status.
 | --- | --- |
 | [Development guide](docs/engineering/DEVELOPMENT_GUIDE.md) | Set-up, workflow, coding standards, dependencies |
 | [Testing strategy](docs/engineering/TESTING_STRATEGY.md) | Levels, commands, gaps |
+| [Staff test guide](docs/testing/README.md), [test report](docs/testing/TEST-REPORT.md) | Delivery and pickup orders on staging, step by step |
 | [CI, builds and releases](docs/engineering/CI_CD_AND_RELEASE.md) | Workflows, versions, packages |
 | [Troubleshooting](docs/engineering/TROUBLESHOOTING.md) | Symptoms, causes, answers |
 | [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md) | Binding working rules |
@@ -95,7 +96,7 @@ These pages change often. Everything below explains and does not report status.
 | --- | --- | --- | --- | --- |
 | Prices that change | [8](docs/knowledge/TECHNICAL_DECISIONS.md) | [Flow](docs/architecture/ARCHITECTURE.md#from-product-page-to-delivery) | [Troubleshooting](docs/engineering/TROUBLESHOOTING.md#in-a-shop) | [15](LESSONS_LEARNED.md#15-ask-the-business-question-first) |
 | Rules that inherit | [3](docs/knowledge/TECHNICAL_DECISIONS.md) | [Architecture](docs/architecture/ARCHITECTURE.md) | [Set up a site](docs/operations/OPERATIONS_GUIDE.md#set-up-a-new-site) | [22](LESSONS_LEARNED.md#22-say-how-far-you-read) |
-| Promised dates | [4, 8, 9](docs/knowledge/TECHNICAL_DECISIONS.md) | [Promise rules design](docs/m3-m8/L2-PROMISE-RULES-DESIGN.md) | [Switches](docs/reference/CODE_REFERENCE.md#feature-switches-32) | [3](LESSONS_LEARNED.md#3-test-data-must-look-like-real-data) |
+| Promised dates | [4, 8, 9](docs/knowledge/TECHNICAL_DECISIONS.md) | [Promise rules design](docs/m3-m8/L2-PROMISE-RULES-DESIGN.md) | [Switches](docs/reference/CODE_REFERENCE.md#feature-switches-33) | [3](LESSONS_LEARNED.md#3-test-data-must-look-like-real-data) |
 | Pickup hours and places | [Owner's rules](docs/m3-m8/L6-PICKUP-SCHEDULE.md) | [Database](docs/architecture/DATABASE_DESIGN.md) | [Staging checks](docs/m3-m8/RUN-STATE.md#checks-to-include-in-the-staging-test) | [6](LESSONS_LEARNED.md#6-race-the-code-on-purpose) |
 | Database upgrades | [6](docs/knowledge/TECHNICAL_DECISIONS.md) | [Migrations](docs/architecture/DATABASE_DESIGN.md#how-migrations-work) | [Going back](docs/operations/BACKUP_AND_RECOVERY.md) | [7](LESSONS_LEARNED.md#7-test-the-way-back-not-only-the-way-forward), [12](LESSONS_LEARNED.md#12-nested-transactions-do-not-nest) |
 | Cached pages | [9](docs/knowledge/TECHNICAL_DECISIONS.md) | [Integrations](docs/architecture/INTEGRATIONS.md) | [After an install](docs/operations/OPERATIONS_GUIDE.md#install-or-update) | [10](LESSONS_LEARNED.md#10-a-cached-page-is-a-public-page) |

@@ -12,7 +12,7 @@ One place that decides what delivery costs and promises, for every shop. Shops a
 
 | Folder | What is in it |
 |---|---|
-| `contract/` | The contract clients build against, version 0.2 |
+| `contract/` | The contract clients build against, version 0.3 |
 | `src/Contract` | Money, strict reading of input, refusals |
 | `src/Rules` | The published rule set, handed to the engine's classes |
 | `src/Quote` | Pricing a cart, and the choices for one product |
@@ -110,6 +110,40 @@ One bag of cement and sixty are the same product, but they don't travel the same
 - A piece is one of what the customer orders. A box of 100 sold under its own code is one piece, and so is a half yard sold by the half yard.
 - The number is the owner's decision. None is set.
 
+## Free delivery from an order value
+
+A price in the rule set can end at an order value: `"free_from": "500.00"` on a rate card, in the card's currency.
+
+- When the goods cost that much or more, this price becomes `0.00`. Other offers keep theirs, so one can be free while another is not.
+- The shop sends what the goods cost as `cart_subtotal`: the whole cart, after discounts, without delivery. That is what Medusa's rule counts today (`item_total`). HQ can't check the amount when it gives the quote. On `confirm`, send it again with `lines` and `destination`: a different total gives `cart_changed`.
+- Without `cart_subtotal` the normal price is charged. The product page (`/options`) always shows the normal price, because it knows no cart.
+- Goods without a price for delivery don't become free. `payable` stays the answer to read.
+- A shop that promises free delivery only until a certain hour still tells its customers and staff so itself. HQ sends no dates yet.
+
+The amount is the owner's decision. None is set; the one in `tests/cases/rules.json` is made up.
+
+## Who sells, and who books the delivery charge
+
+One order can hold goods of several companies. Two things say who is who, and neither changes a price.
+
+- **`seller`** on a line, from the shop: the ERPNext Company name. A line without it belongs to the first name in the channel's `sellers`, if there is one. HQ doesn't check the name, so that a new company can't stop a checkout.
+- **`charged_by`** on a group, from HQ: the company that books that delivery charge. HQ takes the first that fits:
+  1. the channel's `delivery_company`;
+  2. the company that owns the place the goods leave from, if it sells a line in the group;
+  3. the seller, if all lines of the group have the same one.
+
+**When none fits, `charged_by` is missing and the quote stays payable.** The price is right, and only the bookkeeping is open, so the customer goes on and staff choose the company. `rules check` and `rules publish` warn when a channel with several sellers has no `delivery_company`.
+
+Send the same `seller` values on `confirm` as in the quote. The record keeps `seller` for each line and `charged_by` for each group. Tax stays with ERPNext. Whether a delivery company is set is the owner's decision. None is set.
+
+## What changed from contract 0.2
+
+| Change | Why |
+|---|---|
+| `seller` on a line, `charged_by` on a group | One order can hold goods of several companies |
+| `cart_subtotal` is used, must be in the cart's currency, and is part of `cart_hash` | Free delivery from an order value |
+| `confirm` may carry `cart_subtotal` | To see a goods total that changed after the quote |
+
 ## What changed from contract 0.1
 
 | Change | Why |
@@ -128,8 +162,6 @@ One bag of cement and sixty are the same product, but they don't travel the same
 
 ## Left open on purpose
 
-- **The selling company.** The ERPNext team will send the exact fields. Until then HQ refuses such a field.
-- **Free delivery above an order value.** The engine has no active rule for it. Medusa's options have one today, so HQ cannot replace them before the engine gets it.
 - **Promise dates.** HQ sends the promise as text only. The engine's date rules are not connected.
 - **Regions and towns** are matched by the exact name in the rule set (capitals don't matter). The plugin's place list, with its other spellings, is not connected.
 - **Offline quotes.** `/rule-sets/current` gives the rules, but no client prices from them yet.

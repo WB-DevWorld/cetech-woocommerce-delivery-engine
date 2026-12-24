@@ -288,12 +288,82 @@ final class PricingTest extends HqTestCase {
 		self::assertSame( 'no_offer', $this->quote( [ 'lines' => [ [ 'fulfilment_choice' => 'delivery' ] + self::line( 'L1' ) ] ] )['unpriced_lines'][0]['reason'] );
 	}
 
+	public function test_delivery_is_free_from_the_order_value_on_its_price_only(): void {
+		$offers = function ( ?string $goods ): array {
+			$group = $this->quote( null === $goods ? [] : [ 'cart_subtotal' => [ 'amount' => $goods, 'currency' => 'XTS' ] ] )['groups'][0];
+
+			return [ $group['price']['amount'], $group['alternatives'][0]['price']['amount'] ];
+		};
+
+		// Only the standard price has free_from, 500.00, so express is always charged.
+		self::assertSame( [ '10.00', '20.00' ], $offers( null ) );
+		self::assertSame( [ '10.00', '20.00' ], $offers( '499.99' ) );
+		self::assertSame( [ '0.00', '20.00' ], $offers( '500.00' ) );
+	}
+
+	public function test_a_free_delivery_is_still_a_priced_delivery(): void {
+		$quote = $this->quote( [ 'cart_subtotal' => [ 'amount' => '500', 'currency' => 'XTS' ] ] );
+		self::assertSame( [ true, 'std', '0.00' ], [ $quote['payable'], $quote['groups'][0]['offer']['offer_id'], $quote['total']['amount'] ] );
+
+		$far = $this->quote( [ 'cart_subtotal' => [ 'amount' => '500', 'currency' => 'XTS' ], 'destination' => [ 'country' => 'GH', 'region' => 'Far Region' ] ] );
+		self::assertSame( [ false, 'outside_area' ], [ $far['payable'], $far['unpriced_lines'][0]['reason'] ] );
+	}
+
+	/**
+	 * @param array<string, mixed> $channel Changes to the channel's settings.
+	 * @param list<string|null>    $sellers One line for each.
+	 */
+	private function charged_by( array $channel, array $sellers, string $owner = 'Warehouse Company' ): ?string {
+		$rules                          = self::rules();
+		$rules['channels']['test_shop'] = $channel + $rules['channels']['test_shop'];
+		$this->stores->rules            = RuleSet::from_array( $rules );
+		$this->facts( [ [ 'product_code' => 'KEPT', 'delivery_class' => 'small_parcel', 'packed_weight_kg' => 1, 'origin_id' => 'Store' ] ] );
+		$sent = $this->call( 'PUT', '/masters/origins', [ 'source' => 'test', 'generated_at' => '2027-01-01T00:00:00Z', 'items' => [ [ 'id' => 'Store', 'company' => $owner, 'country' => 'GH' ] ] ], self::BRIDGE_KEY );
+		self::assertSame( 200, $sent->status );
+		$lines = [];
+		foreach ( $sellers as $n => $seller ) {
+			$lines[] = ( null === $seller ? [] : [ 'seller' => $seller ] ) + self::line( (string) $n, 'KEPT' );
+		}
+		$quote = $this->quote( [ 'lines' => $lines ] );
+		// Who books the charge never changes the price, and never stops the customer.
+		self::assertSame( [ true, 1, '10.00' ], [ $quote['payable'], count( $quote['groups'] ), $quote['total']['amount'] ] );
+
+		return $quote['groups'][0]['charged_by'] ?? null;
+	}
+
+	public function test_the_company_that_books_the_charge_follows_the_agreed_order(): void {
+		$none = [ 'sellers' => [] ];
+		self::assertSame( 'Carrier', $this->charged_by( [ 'delivery_company' => 'Carrier' ], [ 'A', 'B' ], 'A' ) );
+		self::assertSame( 'B', $this->charged_by( $none, [ 'A', 'B' ], 'B' ) );
+		self::assertSame( 'A', $this->charged_by( $none, [ 'A', 'A' ] ) );
+		self::assertNull( $this->charged_by( $none, [ 'A', 'B' ] ) );
+		// A line that names nobody is the default seller's, or nobody's when the channel has none.
+		self::assertSame( 'A', $this->charged_by( [ 'sellers' => [ 'A', 'B' ] ], [ null, 'A' ] ) );
+		self::assertNull( $this->charged_by( [ 'sellers' => [ 'A', 'B' ] ], [ null, 'B' ] ) );
+		self::assertNull( $this->charged_by( $none, [ null, 'A' ] ) );
+		self::assertNull( $this->charged_by( $none, [ null ] ) );
+	}
+
+	public function test_the_set_up_warns_when_a_charge_may_have_no_company(): void {
+		$warnings = static function ( array $channel ): int {
+			$rules                          = self::rules();
+			$rules['channels']['test_shop'] = $channel + $rules['channels']['test_shop'];
+
+			return count( RuleSet::from_array( $rules )->warnings() );
+		};
+
+		self::assertSame( 0, $warnings( [] ) );
+		self::assertSame( 1, $warnings( [ 'sellers' => [ 'A', 'B' ] ] ) );
+		self::assertSame( 0, $warnings( [ 'sellers' => [ 'A', 'B' ], 'delivery_company' => 'A' ] ) );
+	}
+
 	/**
 	 * @return iterable<string, array{array<string, mixed>}>
 	 */
 	public static function refused_carts(): iterable {
 		yield 'another currency' => [ [ 'currency' => 'USD' ] ];
-		yield 'a seller, until its fields are agreed' => [ [ 'seller' => 'somebody' ] ];
+		yield 'a seller for the whole cart' => [ [ 'seller' => 'somebody' ] ];
+		yield 'a goods total in another currency' => [ [ 'cart_subtotal' => [ 'amount' => '900.00', 'currency' => 'USD' ] ] ];
 		yield 'no lines' => [ [ 'lines' => [] ] ];
 		yield 'the same line twice' => [ [ 'lines' => [ self::line( 'L1' ), self::line( 'L1' ) ] ] ];
 		yield 'no quantity' => [ [ 'lines' => [ [ 'quantity' => 0 ] + self::line( 'L1' ) ] ] ];
@@ -346,6 +416,9 @@ final class PricingTest extends HqTestCase {
 		yield 'a flag rule for a pickup' => [ $with( 'flag_rules', 'flammable', [ 'never_offers' => [ 'pick' ] ] ) ];
 		yield 'a flag rule that forbids nothing' => [ $with( 'flag_rules', 'flammable', [ 'staff_quote' => false ] ) ];
 		yield 'a limit of no pieces' => [ $with( 'delivery_classes', 'small_parcel', [ 'max_pieces' => 0 ] ) ];
+		yield 'free from nothing' => [ $with( 'rate_cards', 'std_a', [ 'free_from' => '0.00' ] ) ];
+		yield 'free from an amount that is no amount' => [ $with( 'rate_cards', 'std_a', [ 'free_from' => 'always' ] ) ];
+		yield 'a seller without a name' => [ $with( 'channels', 'test_shop', [ 'sellers' => [ ' ' ] ] ) ];
 		yield 'a misspelt field' => [ $with( 'offers', 'std', [ 'lable' => 'Standard' ] ) ];
 	}
 

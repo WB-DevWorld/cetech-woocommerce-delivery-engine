@@ -137,7 +137,7 @@ final class SchemaV4InspectionTest extends TestCase {
 		$sha         = trim( (string) shell_exec( $git . ' 2>/dev/null' ) );
 
 		if ( 1 !== preg_match( '/^[0-9a-f]{40}$/', $sha ) ) {
-			$sha = trim( (string) shell_exec( $git . ' 2>NUL' ) );
+			$sha = trim( (string) shell_exec( $git . ( 'Windows' === PHP_OS_FAMILY ? ' 2>NUL' : ' 2>/dev/null' ) ) );
 		}
 
 		if ( 1 !== preg_match( '/^[0-9a-f]{40}$/', $sha ) ) {

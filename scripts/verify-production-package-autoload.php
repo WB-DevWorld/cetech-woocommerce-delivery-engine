@@ -675,8 +675,11 @@ if ( ( $is_schema5_release || $is_schema6_release || $is_schema7_release || $is_
 $forbidden = [
 	'/tests',
 	'/phpunit.xml',
-	'/docs/RC6-ADVERSARIAL-SECURITY-AUDIT.md',
-	'/docs/audit',
+	'/docs',
+	'/scripts',
+	'/hq',
+	'/AGENTS.md',
+	'/CURRENT-WORK.md',
 	'/.env',
 	'/.env.local',
 ];

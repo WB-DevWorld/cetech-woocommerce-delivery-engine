@@ -37,11 +37,12 @@ final class RecordService {
 	 * @return array{record_id: string, match: bool, mismatches: list<string>, record: array<string, mixed>}
 	 */
 	public function confirm( string $quote_id, array $body, \DateTimeImmutable $now ): array {
-		$input   = new Input( $body, [ 'channel', 'store_order_id', 'charged_total', 'cart_hash', 'destination', 'lines', 'recipient' ] );
+		$input   = new Input( $body, [ 'channel', 'store_order_id', 'charged_total', 'cart_hash', 'cart_subtotal', 'destination', 'lines', 'recipient' ] );
 		$channel = $input->required_text( 'channel' );
 		$order   = $input->required_text( 'store_order_id' );
 		$charged = $input->money( 'charged_total' ) ?? throw HqProblem::invalid( 'charged_total is required.' );
 		$hash    = $input->required_text( 'cart_hash' );
+		$input->money( 'cart_subtotal' );
 		// Checked for its form and then dropped: nothing in this version needs the customer's details.
 		$recipient = $input->object( 'recipient', [ 'name', 'phone', 'address_lines' ] );
 		$recipient?->text( 'name' );
@@ -55,8 +56,14 @@ final class RecordService {
 		if ( $input->has( 'lines' ) !== $input->has( 'destination' ) ) {
 			throw HqProblem::invalid( 'Send lines and destination together, as they were quoted, or neither.' );
 		}
+		if ( $input->has( 'cart_subtotal' ) && ! $input->has( 'lines' ) ) {
+			throw HqProblem::invalid( 'Send cart_subtotal together with lines and destination.', 'cart_subtotal' );
+		}
 		if ( $input->has( 'lines' ) ) {
-			$cart = QuoteRequest::from_array( [ 'channel' => $channel, 'currency' => $entry['quote']['currency'], 'destination' => $body['destination'], 'lines' => $body['lines'] ] );
+			// A subtotal the quote never had did not set its price, so it cannot have changed.
+			$quoted   = $entry['request']['cart_subtotal'];
+			$subtotal = null === $quoted ? null : ( $body['cart_subtotal'] ?? $quoted );
+			$cart     = QuoteRequest::from_array( [ 'channel' => $channel, 'currency' => $entry['quote']['currency'], 'destination' => $body['destination'], 'cart_subtotal' => $subtotal, 'lines' => $body['lines'] ] );
 			// The order as it was placed decides, not the hash the shop carried along.
 			$hash = hash_equals( $entry['quote']['cart_hash'], $hash ) ? $cart->cart_hash() : $hash;
 		}
@@ -127,6 +134,7 @@ final class RecordService {
 				'snapshotted_at'                => $frozen,
 				'rule_set_version'              => $quote['rule_set_version'],
 				'matching_location'             => $entry['request']['destination'],
+				'cart_subtotal'                 => $entry['request']['cart_subtotal'],
 				'lines'                         => $entry['request']['lines'],
 				'unpriced_lines'                => $quote['unpriced_lines'],
 				'groups'                        => array_map(
@@ -135,6 +143,7 @@ final class RecordService {
 							'group_id'                      => $group['group_id'],
 							'line_keys'                     => $group['line_keys'],
 							'origin_id'                     => $group['origin_id'] ?? null,
+							'charged_by'                    => $group['charged_by'] ?? null,
 							'offer_id'                      => $group['offer']['offer_id'],
 							'shipping_method_label'         => $group['offer']['label'],
 							'fulfilment_choice'             => $group['offer']['fulfilment_choice'],

@@ -29,7 +29,6 @@ Customer addresses and phone numbers, prices at checkout, supplier and cost info
 | No outside security review | Unknown faults | One review of checkout, API and webhooks before switching the last two on | High |
 | Dependabot alerts are off, Actions pinned by tag | A changed tool could reach the build | Turn alerts on. Pin Actions by commit | Medium |
 | Security scan of code (such as CodeQL for JavaScript, or a PHP scanner) is not run | Known patterns are missed | Add one in CI | Medium |
-| WooCommerce's own order response may include the plugin's hidden order fields | A system with order access might read delivery details that it does not need | One read of a staging order settles it. See [open checks](../m3-m8/COMMERCE-BRIDGE-INTERFACE.md) | Medium |
 | The package carries most of `docs/` and `scripts/` to the shop | Shows internal records | Exclude them from the build | Medium |
 | Old commits and early records hold a few server details | They help an attacker a little | Removed from current files. The owner decides about the rest | Low |
 | One GitHub account does most work and can pass by the review rule | One stolen login is enough | Two-factor login, a second reviewer, an account of its own for automation | High |
@@ -42,6 +41,7 @@ Customer addresses and phone numbers, prices at checkout, supplier and cost info
 | Town and area | Session, order, delivery record | Session: until it ends. Order: with it |
 | Saved shopping destination of a signed-in customer | User profile | Until removed. WordPress's export and erase tools cover it |
 | Staff name on changes | Shipment history, audit log | No limit |
+| Refused checkouts: reason, number, times, last reference. No customer details | One site option | Until staff mark them as checked |
 | Network address | Counters that limit requests | 60 seconds |
 | Delivery details of orders removed by a [clean start](CLEAN_START.md) | A file in `uploads/cetech-delivery-engine/clean-start/` (encrypted) | 30 days, or until an administrator deletes it on the Clean Start page |
 

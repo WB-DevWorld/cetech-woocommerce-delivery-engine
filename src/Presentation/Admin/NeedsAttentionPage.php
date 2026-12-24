@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Presentation\Admin;
 
 use CetechDeliveryEngine\Application\Bulk\BulkStaleJobQuery;
+use CetechDeliveryEngine\Application\Checkout\CheckoutRefusalAlerts;
 use CetechDeliveryEngine\Application\Configuration\Catalog\NeedsAttentionCountQuery;
 use CetechDeliveryEngine\Application\Configuration\Catalog\NeedsAttentionCatalogListing;
 use CetechDeliveryEngine\Application\Configuration\Catalog\NeedsAttentionQuery;
@@ -23,7 +24,7 @@ use CetechDeliveryEngine\Domain\Enum\ShipmentEventSource;
 /**
  * Products whose effective delivery configuration is incomplete, paid-order
  * shipment creation failures, Cash on Delivery orders awaiting shipment
- * creation, and operational shipment review items.
+ * creation, operational shipment review items, and refused checkouts.
  */
 final class NeedsAttentionPage {
 
@@ -32,6 +33,8 @@ final class NeedsAttentionPage {
 	public const ACTION_RETRY_SHIPMENT = 'cetech_de_retry_shipment_creation';
 
 	private const CATALOG_ROWS = 200;
+
+	private readonly CheckoutRefusalSection $refusals;
 
 	public function __construct(
 		private readonly NeedsAttentionQuery $query,
@@ -44,11 +47,15 @@ final class NeedsAttentionPage {
 		private readonly NeedsAttentionCountQuery $attention_count,
 		private readonly ?CodAwaitingShipmentQuery $cod_actions = null,
 		private readonly ?BulkStaleJobQuery $bulk_stale = null,
-		private readonly ?NeedsAttentionSnapshotService $attention_snapshot = null
+		private readonly ?NeedsAttentionSnapshotService $attention_snapshot = null,
+		CheckoutRefusalAlerts $refusals = new CheckoutRefusalAlerts()
 	) {
+		$this->refusals = new CheckoutRefusalSection( $refusals, $action_handler );
 	}
 
 	public function handle_actions(): void {
+		$this->refusals->handle_action();
+
 		if ( ! $this->action_handler->verify_post(
 			self::ACTION_RETRY_SHIPMENT,
 			self::ACTION_RETRY_SHIPMENT,
@@ -122,6 +129,7 @@ final class NeedsAttentionPage {
 			);
 		}
 
+		$refused = $this->refusals->render();
 		$this->render_cod_actions( $cod );
 		$this->render_omitted_rows( count( $cod ), $can_shipment_attention && $this->cod_actions instanceof CodAwaitingShipmentQuery ? $this->cod_actions->count() : 0 );
 		$this->render_shipment_issues( $shipments );
@@ -130,7 +138,7 @@ final class NeedsAttentionPage {
 		$this->render_omitted_rows( count( $operations ), $can_shipment_attention ? $this->operations_issues->count() : 0 );
 		$this->render_bulk_stale( $bulk );
 
-		if ( [] === $items && [] === $shipments && [] === $operations && [] === $cod && [] === $bulk ) {
+		if ( ! $refused && [] === $items && [] === $shipments && [] === $operations && [] === $cod && [] === $bulk ) {
 			AdminPageLayout::render_empty_state(
 				__( 'Nothing needs attention', 'cetech-woocommerce-delivery-engine' ),
 				__( 'No items need attention in the sections you can access.', 'cetech-woocommerce-delivery-engine' )

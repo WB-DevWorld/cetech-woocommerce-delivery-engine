@@ -68,6 +68,35 @@ final class RecordTest extends HqTestCase {
 		self::assertProblem( 'invalid_request', $this->confirm( $quote, [ 'lines' => $cart['lines'] ] ) );
 	}
 
+	public function test_a_goods_total_that_changed_after_the_quote_is_noticed(): void {
+		$cart  = [ 'destination' => self::cart()['destination'], 'lines' => self::cart()['lines'] ];
+		$goods = static fn ( string $amount ): array => [ 'cart_subtotal' => [ 'amount' => $amount, 'currency' => 'XTS' ] ];
+		$quote = $this->quote( $goods( '500.00' ) );
+		self::assertSame( '0.00', $quote['total']['amount'] );
+
+		self::assertSame( [ 'cart_changed' ], $this->confirm( $quote, $goods( '499.00' ) + $cart )->body['mismatches'] );
+		self::assertTrue( $this->confirm( $quote, $goods( '500.00' ) + $cart )->body['match'] );
+		self::assertTrue( $this->confirm( $quote, $cart )->body['match'] );
+		self::assertProblem( 'invalid_request', $this->confirm( $quote, $goods( '500.00' ) ) );
+		self::assertSame( [ 'amount' => '500.00', 'currency' => 'XTS' ], $this->confirm( $quote )->body['record']['snapshot']['cart_subtotal'] );
+
+		// A quote that never had the goods total did not use it.
+		$plain = $this->quote();
+		self::assertTrue( $this->confirm( $plain, [ 'store_order_id' => '1002' ] + $goods( '900.00' ) + $cart )->body['match'] );
+	}
+
+	public function test_the_record_names_each_seller_and_who_books_the_charge(): void {
+		$cart   = self::cart();
+		$quote  = $this->quote();
+		$answer = $this->confirm( $quote, [ 'destination' => $cart['destination'], 'lines' => $cart['lines'] ] );
+		self::assertTrue( $answer->body['match'] );
+		self::assertSame( 'Test Company', $answer->body['record']['snapshot']['lines'][0]['seller'] );
+		self::assertSame( 'Test Company', $answer->body['record']['snapshot']['groups'][0]['charged_by'] );
+
+		$sold = [ [ 'seller' => 'Somebody Else' ] + $cart['lines'][0] ];
+		self::assertSame( [ 'cart_changed' ], $this->confirm( $quote, [ 'destination' => $cart['destination'], 'lines' => $sold ] )->body['mismatches'] );
+	}
+
 	public function test_another_currency_is_never_compared_as_an_amount(): void {
 		self::assertSame( [ 'currency_differs' ], $this->confirm( $this->quote(), [ 'charged_total' => [ 'amount' => '10.00', 'currency' => 'USD' ] ] )->body['mismatches'] );
 	}

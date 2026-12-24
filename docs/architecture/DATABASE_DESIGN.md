@@ -64,6 +64,8 @@ Every release is on one of these versions: rc.2 and rc.4 on 3; rc.5 and rc.6 on 
 - They only go forward. **There is no `down()`.** The way back is a restored backup: [BACKUP_AND_RECOVERY.md](../operations/BACKUP_AND_RECOVERY.md).
 - They run by themselves on the first request after an update. A database lock lets one request do the work, and the others carry on with the old version.
 - The version is stored only after `verify()` passes. The last result is in the option `cetech_de_last_migration_status`.
+- An upgrade that fails is tried again on the next request. Before that, the runner repeats `verify()` of the version the shop is at, while tables of the failed upgrade may already exist. So `verify()` checks **only what its own migration made**, and never refuses because something else exists ([lesson 46](../../LESSONS_LEARNED.md#46-check-what-you-made-not-what-should-be-missing)).
+- `up()` must be safe to repeat after a stop at any point. Copying rows goes in one transaction.
 - A migration whose number is at or below the stored version is **skipped without an error**. Two branches must never use the same number.
 
 **To add one:**
@@ -71,7 +73,7 @@ Every release is on one of these versions: rc.2 and rc.4 on 3; rc.5 and rc.6 on 
 1. Agree on the number. The next free one is in [RUN-STATE.md](../m3-m8/RUN-STATE.md#migration-numbers).
 2. Add only: new tables or columns that older code can ignore.
 3. Register new tables, options and data keys in `DataLifecycleManifest`, and decide in `CleanStartPolicy` whether a [clean start](../operations/CLEAN_START.md) removes them.
-4. Test a new install and an upgrade on MariaDB and MySQL.
+4. Test a new install and an upgrade on MariaDB and MySQL. `MigrationRecoveryRealDatabaseTest` finds every migration by itself, refuses each new table once and expects the retry to finish.
 5. Run `php scripts/verify-docs.php --write`.
 6. Database changes need the owner's approval.
 
@@ -90,5 +92,6 @@ An administrator can empty the plugin's tables with a [clean start](../operation
 
 ## Known limits
 
-- **An upgrade from version 3 can lock itself.** If migration 4 creates its tables and then fails, the next request checks migration 3 again. That check refuses when shipment tables exist, so migration 4 is never tried again. Found by reading `MigrationRunner::reconcile_current_status` and the check of migration 3; not reproduced. Restore the backup, and never restore single tables. It cannot affect a site that is already past version 4.
+- **Packages up to `1.0.0-m3.0-dev.10` can lock themselves between version 3 and 4.** When migration 4 fails after its first table, every retry is refused with "unexpected shipment table created". Reproduced on 24 December 2026 and repaired after `dev.10`. A stuck shop needs no manual work: with the newer code, the next request finishes the upgrade. A shop at version 4 or later was never affected.
+- The upgrade to version 3 copies the first 500 old product rules only. Found by reading; it matters only to a shop that is still at version 2 with more rules than that.
 - Nothing measures table growth or slow queries.

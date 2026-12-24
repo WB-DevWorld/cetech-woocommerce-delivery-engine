@@ -15,7 +15,7 @@ Built from the source by `php scripts/verify-docs.php --write`. CI fails when th
 | WooCommerce, at least | 8.0 |
 | Text domain | `cetech-woocommerce-delivery-engine` |
 
-## Feature switches (32)
+## Feature switches (33)
 
 Each switch is a WordPress option named `cetech_de_` plus the name below. The texts are the ones staff see.
 
@@ -52,6 +52,7 @@ Each switch is a WordPress option named `cetech_de_` plus the name below. The te
 | `enable_pickup_schedule` | off | Pickup hours, closures and capacity | Uses the opening hours, closed days and daily capacity set on each Pickup Location: customers see their planned collection day, and cannot choose a location that is closed or fully booked. Locations with nothing set work as before. Needs “Save delivery details on the order”. |
 | `enable_pickup_collection` | off | Record store pickups | Lets staff mark store pickups as ready for collection and collected. Needs shipment records. Orders made while this is off get no pickup record automatically. |
 | `enable_shipment_status_emails` | off | Shipment status emails | Emails the customer when staff record that an order is dispatched, out for delivery, delivered, not delivered, delayed or ready for collection. Needs shipment records. Each email can be switched off or reworded in WooCommerce → Settings → Emails. |
+| `enable_complete_order_on_delivery` | off | Delivered completes the order | Sets a paid order from Processing to Completed when staff record that everything in it was delivered or collected. WooCommerce then sends its own “order completed” email. An order whose payment is not confirmed, such as cash on delivery, stays open for staff. Needs shipment records. |
 | `enable_clean_start` | off | Clean start tool | Shows Delivery Engine → Clean Start to administrators. That page removes all delivery settings, shipments and history, and keeps the installed locations. Turning this on removes nothing. |
 
 ## Migrations (14)
@@ -124,6 +125,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | wp_option | `cetech_de_quote_placement_adoption` | configuration |  |
 | wp_option | `cetech_de_service_promise_adoption` | configuration |  |
 | wp_option | `cetech_de_event_cursors` | events |  |
+| wp_option | `cetech_de_checkout_refusal_alerts` | configuration |  |
 | wp_option | `cetech_de_clean_start_receipts` | data_lifecycle |  |
 | wp_option | `cetech_de_capabilities_version` | bootstrap |  |
 | wp_option | `cetech_de_delete_data_on_uninstall` | data_lifecycle |  |

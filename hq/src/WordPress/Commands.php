@@ -59,6 +59,9 @@ final class Commands {
 		} catch ( \JsonException | HqProblem $error ) {
 			\WP_CLI::error( $error->getMessage() );
 		}
+		foreach ( $rules->warnings() as $warning ) {
+			\WP_CLI::warning( $warning );
+		}
 		\WP_CLI::success( sprintf( 'publish' === $action ? 'Version %s is in force.' : 'Version %s has no mistakes. Nothing was changed.', $rules->version ) );
 	}
 

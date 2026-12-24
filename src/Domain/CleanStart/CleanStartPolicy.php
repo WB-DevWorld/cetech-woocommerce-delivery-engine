@@ -50,7 +50,7 @@ final class CleanStartPolicy {
 		'cetech_de_global_configuration_version', // Written again as 1, with the empty site-wide scope.
 		'cetech_de_v3_config_migration_report', 'cetech_de_coverage_migration_report',
 		'cetech_de_sitewide_defaults', 'cetech_de_setup_wizard', 'cetech_de_cash_on_delivery_gateways', 'cetech_de_contact_number',
-		'cetech_de_shipment_creation_failure_order_ids', 'cetech_de_cod_awaiting_shipment_order_ids', 'cetech_de_shipment_ops_issues',
+		'cetech_de_shipment_creation_failure_order_ids', 'cetech_de_cod_awaiting_shipment_order_ids', 'cetech_de_shipment_ops_issues', 'cetech_de_checkout_refusal_alerts',
 		'cetech_de_service_promise_adoption', // Lists Delivery Options by id.
 	];
 

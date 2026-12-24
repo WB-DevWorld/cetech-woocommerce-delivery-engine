@@ -35,7 +35,7 @@ From talks on 4 and 5 December 2026. The build order made then was withdrawn on 
 | "Delivery arranged after the order", for places that cannot be priced ahead. If the customer refuses the fee, the order becomes a pickup, or is cancelled and refunded | Yes | That the customer chooses between the two, and how the money goes back | No |
 | Deposits and later delivery fees, through linked orders | The need | The way to build it | No |
 | Staff confirm manual payments in WordPress | Yes | Transaction number, second person | No |
-| Admin decides whether the last delivery completes the order | Yes | Off by default | No |
+| Admin decides whether the last delivery completes the order | Yes | Off by default | Yes: the setting "Delivered completes the order", off by default |
 | A code to prove handover | The idea | How it is checked | No |
 | WhatsApp beside email, with consent set per country | Yes | How it is built | No |
 | Origin of imported goods hidden from customers by default | Yes | | Origin is private: yes. Import milestones: no |
@@ -52,14 +52,14 @@ From talks on 4 and 5 December 2026. The build order made then was withdrawn on 
 | Business-day previews, phone workflow for staff | Replan | [#226](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/226) |
 | Promotions | Start with one discount in one shop | [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227) |
 | Return and refund policies | Start with one policy | [#228](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/228) |
-| Tester guide for the new scope | Replaces the rc.12 material | [#225](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/225) |
+| Tester guide for the new scope | The [first guide](../testing/README.md) covers delivery and pickup orders. Promised dates, checkout pause, imports and setting up pickup hours still need one | [#225](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/225) |
 | Clean start for an administrator that keeps location packs | Built, behind a switch: [CLEAN_START.md](../operations/CLEAN_START.md). To do: try it on staging, with the owner's yes | [#50](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/50) |
 | Ease-of-use lessons from a sister project | Use at acceptance | [#273](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/273) |
 | Pricing methods | Weight bands, first plus additional, volume weight, per vehicle, distance, surcharges, size limits. Save the inputs of each price on the order | no issue |
 | Geography | One list of served countries, staff spellings that survive a new import, demand from towns not served, postcode ranges, minimum order per area | no issue |
 | Languages | A translation template file and right-to-left layout | no issue |
 | Marketplaces | One shared joint, then WCFM, Dokan and others. Sellers never get the plugin's own rights | no issue |
-| Central delivery service | A test server, answers from the other teams, free delivery above an order value | [hq/README.md](../../hq/README.md) |
+| Central delivery service | A test server, answers from the other teams | [hq/README.md](../../hq/README.md) |
 | Open place list in the plugin | Connect [cetech-open-places](https://github.com/WB-DevWorld/cetech-open-places) as a location source | no issue |
 
 The full list of wishes is the [requirement register](../product/CAPABILITY-REGISTRY.md). It is a list to choose from, not a list to build ([lesson 14](../../LESSONS_LEARNED.md#14-put-something-in-front-of-people-before-building-the-engine)).
@@ -68,9 +68,6 @@ The full list of wishes is the [requirement register](../product/CAPABILITY-REGI
 
 | Priority | Work | Why |
 | --- | --- | --- |
-| Before live | Keep `hq/`, `docs/` and `scripts/` out of the package | [CI page](../engineering/CI_CD_AND_RELEASE.md#known-problems) |
-| Before live | Run the four forgotten database test classes | [Lesson 33](../../LESSONS_LEARNED.md#33-a-test-that-no-job-runs-looks-like-cover) |
-| Before live | An alert when checkouts are refused | [Operations gap](../operations/OPERATIONS_GUIDE.md#everyday-watching) |
 | Before live | Erase or keep the address in delivery records, on purpose | [Personal data](../operations/SECURITY_AND_PRIVACY.md#personal-data) |
 | Soon after | Retire the M2 line, host pinned tools, remove or archive unused engines | [Recommendations](RECOMMENDATIONS.md) |
 | Later | Split `Plugin.php` and large admin pages, one editor for all four screens, style and static checks | [Technical debt](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#technical-debt) |
