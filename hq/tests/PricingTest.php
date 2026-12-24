@@ -1,0 +1,229 @@
+<?php
+
+declare(strict_types=1);
+
+namespace CetechDeliveryHq\Tests;
+
+use CetechDeliveryHq\Contract\HqProblem;
+use CetechDeliveryHq\Rules\RuleSet;
+use CetechDeliveryHq\Tests\Support\HqTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+final class PricingTest extends HqTestCase {
+
+	public function test_a_full_quote_is_payable_and_expires(): void {
+		$quote = $this->quote();
+
+		self::assertTrue( $quote['payable'] );
+		self::assertSame( '2027-01-04T09:30:00Z', $quote['expires_at'] );
+		self::assertSame( 'test-1', $quote['rule_set_version'] );
+		self::assertSame( [ 'exp' ], array_column( $quote['groups'][0]['alternatives'], 'offer_id' ) );
+	}
+
+	public function test_a_cart_that_is_not_fully_priced_is_never_payable(): void {
+		self::assertFalse( $this->quote( [ 'lines' => [ self::line( 'L1' ), self::line( 'L2', 'T-BULKY' ) ] ] )['payable'] );
+		self::assertFalse( $this->quote( [ 'destination' => [ 'country' => 'GH', 'region' => 'Far Region' ] ] )['payable'] );
+	}
+
+	public function test_an_address_outside_every_area_does_not_become_a_free_pickup(): void {
+		$quote = $this->quote( [ 'destination' => [ 'country' => 'GH', 'region' => 'Far Region' ] ] );
+
+		self::assertSame( [ [ 'line_key' => 'L1', 'reason' => 'outside_area' ] ], $quote['unpriced_lines'] );
+	}
+
+	public function test_a_country_the_channel_does_not_serve_is_outside_even_with_an_everywhere_else_area(): void {
+		$rules                             = self::rules();
+		$rules['areas']['rest']            = [ 'name' => 'Rest', 'everywhere_else' => true ];
+		$rules['rate_cards']['std_rest']   = [ 'area' => 'rest', 'amount' => '35.00' ] + $rules['rate_cards']['std_a'];
+		$this->stores->rules               = RuleSet::from_array( $rules );
+
+		self::assertSame( '35.00', $this->quote( [ 'destination' => [ 'country' => 'GH', 'region' => 'Far Region' ] ] )['total']['amount'] );
+		self::assertSame( 'not_deliverable', $this->quote( [ 'destination' => [ 'country' => 'TG' ] ] )['status'] );
+	}
+
+	/**
+	 * @return iterable<string, array{array<string, mixed>, string}>
+	 */
+	public static function unpriced_lines(): iterable {
+		yield 'no weight' => [ self::line( 'L1', 'T-NOFACTS' ), 'missing_product_facts' ];
+		yield 'not known' => [ self::line( 'L1', 'T-NEW' ), 'product_unknown' ];
+		yield 'offer that does not exist' => [ [ 'offer_id' => 'drone' ] + self::line( 'L1' ), 'no_offer' ];
+		yield 'offer of the other kind' => [ [ 'offer_id' => 'std', 'fulfilment_choice' => 'store_pickup' ] + self::line( 'L1' ), 'no_offer' ];
+		yield 'bulky delivery' => [ [ 'fulfilment_choice' => 'delivery' ] + self::line( 'L1', 'T-BULKY' ), 'needs_staff_quote' ];
+	}
+
+	/**
+	 * @param array<string, mixed> $line
+	 */
+	#[DataProvider( 'unpriced_lines' )]
+	public function test_what_cannot_be_priced_says_why( array $line, string $reason ): void {
+		$quote = $this->quote( [ 'lines' => [ $line ] ] );
+
+		self::assertSame( 'not_deliverable', $quote['status'] );
+		self::assertSame( [ [ 'line_key' => 'L1', 'reason' => $reason ] ], $quote['unpriced_lines'] );
+	}
+
+	public function test_a_bulky_product_can_still_be_collected(): void {
+		self::assertSame( 'priced', $this->quote( [ 'lines' => [ [ 'fulfilment_choice' => 'store_pickup' ] + self::line( 'L1', 'T-BULKY' ) ] ] )['status'] );
+	}
+
+	public function test_products_that_were_switched_off_or_cannot_be_collected_get_no_offer(): void {
+		$this->facts(
+			[
+				[ 'product_code' => 'OFF', 'delivery_class' => 'small_parcel', 'packed_weight_kg' => 1, 'disabled' => true ],
+				[ 'product_code' => 'NOPICK', 'delivery_class' => 'small_parcel', 'packed_weight_kg' => 1, 'pickup_allowed' => false ],
+				[ 'product_code' => 'NOCLASS', 'packed_weight_kg' => 1 ],
+			]
+		);
+		$quote = $this->quote( [ 'lines' => [ self::line( 'L1', 'OFF' ), [ 'fulfilment_choice' => 'store_pickup' ] + self::line( 'L2', 'NOPICK' ), self::line( 'L3', 'NOCLASS' ) ] ] );
+
+		self::assertSame( [ 'no_offer', 'no_offer', 'missing_product_facts' ], array_column( $quote['unpriced_lines'], 'reason' ) );
+	}
+
+	public function test_lines_with_the_same_offer_share_one_charge(): void {
+		$quote = $this->quote( [ 'lines' => [ self::line( 'L1' ), self::line( 'L2' ) ] ] );
+
+		self::assertCount( 1, $quote['groups'] );
+		self::assertSame( [ 'L1', 'L2' ], $quote['groups'][0]['line_keys'] );
+		self::assertSame( '10.00', $quote['total']['amount'] );
+	}
+
+	public function test_a_charge_per_item_counts_every_item_in_the_group(): void {
+		$rules                                      = self::rules();
+		$rules['rate_cards']['std_a']['charge_type'] = 'fixed_per_item';
+		$rules['rate_cards']['std_a']['amount']      = '0.35';
+		$this->stores->rules                        = RuleSet::from_array( $rules );
+
+		self::assertSame( '1.75', $this->quote( [ 'lines' => [ [ 'quantity' => 2 ] + self::line( 'L1' ), [ 'quantity' => 3 ] + self::line( 'L2' ) ] ] )['total']['amount'] );
+	}
+
+	public function test_goods_from_two_origins_travel_and_cost_separately(): void {
+		$rules                             = self::rules();
+		$rules['rate_cards']['std_a_far']  = [ 'origin_id' => 'Far Store', 'amount' => '15.00' ] + $rules['rate_cards']['std_a'];
+		$this->stores->rules               = RuleSet::from_array( $rules );
+		$this->facts(
+			[
+				[ 'product_code' => 'NEAR', 'delivery_class' => 'small_parcel', 'packed_weight_kg' => 1, 'origin_id' => 'Near Store' ],
+				[ 'product_code' => 'FAR', 'delivery_class' => 'small_parcel', 'packed_weight_kg' => 1, 'origin_id' => 'Far Store' ],
+			]
+		);
+		$quote = $this->quote( [ 'lines' => [ self::line( 'L1', 'NEAR' ), self::line( 'L2', 'FAR' ) ] ] );
+
+		self::assertSame( [ 'Near Store', 'Far Store' ], array_column( $quote['groups'], 'origin_id' ) );
+		self::assertSame( [ '10.00', '15.00' ], array_map( static fn ( array $group ): string => $group['price']['amount'], $quote['groups'] ) );
+		self::assertSame( '25.00', $quote['total']['amount'] );
+	}
+
+	public function test_the_default_offer_gives_way_only_to_another_delivery(): void {
+		$rules = self::rules();
+		unset( $rules['rate_cards']['std_a'] );
+		$this->stores->rules = RuleSet::from_array( $rules );
+		self::assertSame( 'exp', $this->quote()['groups'][0]['offer']['offer_id'] );
+
+		unset( $rules['rate_cards']['exp_a'] );
+		$this->stores->rules = RuleSet::from_array( $rules );
+		self::assertSame( 'no_offer', $this->quote()['unpriced_lines'][0]['reason'] );
+	}
+
+	public function test_a_rate_card_outside_its_dates_is_not_used(): void {
+		$rules                                    = self::rules();
+		$rules['rate_cards']['std_a']['valid_to'] = '2020-01-01T00:00:00Z';
+		$this->stores->rules                      = RuleSet::from_array( $rules );
+
+		self::assertSame( 'exp', $this->quote()['groups'][0]['offer']['offer_id'] );
+	}
+
+	public function test_a_closed_or_unknown_pickup_point_offers_no_pickup(): void {
+		$rules                                      = self::rules();
+		$rules['offers']['pick']['pickup_point_id'] = 'Shop 1';
+		$this->stores->rules                        = RuleSet::from_array( $rules );
+		$pickup                                     = [ 'lines' => [ [ 'fulfilment_choice' => 'store_pickup' ] + self::line( 'L1' ) ] ];
+		self::assertSame( 'not_deliverable', $this->quote( $pickup )['status'] );
+
+		$point = [ 'id' => 'Shop 1', 'company' => 'Test Company', 'country' => 'GH' ];
+		foreach ( [ [ false, 'priced' ], [ true, 'not_deliverable' ] ] as [ $disabled, $status ] ) {
+			$sent = $this->call( 'PUT', '/masters/pickup_points', [ 'source' => 'test', 'generated_at' => '2027-01-01T00:00:00Z', 'items' => [ [ 'disabled' => $disabled ] + $point ] ], self::BRIDGE_KEY );
+			self::assertSame( 200, $sent->status );
+			self::assertSame( $status, $this->quote( $pickup )['status'] );
+		}
+	}
+
+	public function test_options_lists_delivery_and_pickup_with_prices(): void {
+		$query  = [ 'channel' => 'test_shop', 'product_code' => 'T-SMALL', 'country' => 'GH', 'region' => 'Test Region' ];
+		$answer = $this->call( 'GET', '/options', query: $query );
+		self::assertSame( [ 'std' => '10.00', 'exp' => '20.00', 'pick' => '0.00' ], array_column( array_map( static fn ( array $offer ): array => [ $offer['offer_id'], $offer['price']['amount'] ], $answer->body['offers'] ), 1, 0 ) );
+
+		$far = $this->call( 'GET', '/options', query: [ 'product_code' => 'T-SMALL', 'region' => 'Far Region' ] + $query );
+		self::assertSame( [ 'pick' ], array_column( $far->body['offers'], 'offer_id' ) );
+		self::assertProblem( 'unknown_product', $this->call( 'GET', '/options', query: [ 'product_code' => 'T-NEW' ] + $query ) );
+	}
+
+	/**
+	 * @return iterable<string, array{array<string, mixed>}>
+	 */
+	public static function refused_carts(): iterable {
+		yield 'another currency' => [ [ 'currency' => 'USD' ] ];
+		yield 'a seller, until its fields are agreed' => [ [ 'seller' => 'somebody' ] ];
+		yield 'no lines' => [ [ 'lines' => [] ] ];
+		yield 'the same line twice' => [ [ 'lines' => [ self::line( 'L1' ), self::line( 'L1' ) ] ] ];
+		yield 'no quantity' => [ [ 'lines' => [ [ 'quantity' => 0 ] + self::line( 'L1' ) ] ] ];
+		yield 'a quantity as text' => [ [ 'lines' => [ [ 'quantity' => '2' ] + self::line( 'L1' ) ] ] ];
+		yield 'no country' => [ [ 'destination' => [ 'town' => 'Zone A Town' ] ] ];
+		yield 'a country name' => [ [ 'destination' => [ 'country' => 'Ghana' ] ] ];
+	}
+
+	/**
+	 * @param array<string, mixed> $changes
+	 */
+	#[DataProvider( 'refused_carts' )]
+	public function test_a_cart_hq_does_not_fully_understand_is_refused( array $changes ): void {
+		self::assertProblem( 'invalid_request', $this->call( 'POST', '/quotes', self::cart( $changes ) ) );
+		self::assertSame( [], $this->stores->quotes );
+	}
+
+	public function test_the_cart_hash_follows_what_sets_the_price_only(): void {
+		$hash  = $this->quote()['cart_hash'];
+		$place = self::cart()['destination'];
+
+		self::assertSame( $hash, $this->quote( [ 'destination' => $place + [ 'landmark' => 'Blue gate' ] ] )['cart_hash'] );
+		self::assertNotSame( $hash, $this->quote( [ 'destination' => [ 'town' => 'Elsewhere' ] + $place ] )['cart_hash'] );
+		self::assertNotSame( $hash, $this->quote( [ 'lines' => [ [ 'quantity' => 3 ] + self::line( 'L1' ) ] ] )['cart_hash'] );
+
+		$two = [ self::line( 'L1' ), self::line( 'L2' ) ];
+		self::assertSame( $this->quote( [ 'lines' => $two ] )['cart_hash'], $this->quote( [ 'lines' => array_reverse( $two ) ] )['cart_hash'] );
+	}
+
+	/**
+	 * @return iterable<string, array{callable(array<string, mixed>): array<string, mixed>}>
+	 */
+	public static function broken_rules(): iterable {
+		$with = static fn ( string $part, string $code, array $row ): callable => static function ( array $rules ) use ( $part, $code, $row ): array {
+			$rules[ $part ][ $code ] = $row + ( $rules[ $part ][ $code ] ?? [] );
+
+			return $rules;
+		};
+		yield 'format' => [ static fn ( array $rules ): array => [ 'format' => 'other/1' ] + $rules ];
+		yield 'a card for a missing area' => [ $with( 'rate_cards', 'std_a', [ 'area' => 'nowhere' ] ) ];
+		yield 'a card for a pickup' => [ $with( 'rate_cards', 'std_a', [ 'offer_id' => 'pick' ] ) ];
+		yield 'a price as a number' => [ $with( 'rate_cards', 'std_a', [ 'amount' => 10 ] ) ];
+		yield 'a negative price' => [ $with( 'rate_cards', 'std_a', [ 'amount' => '-1.00' ] ) ];
+		yield 'more decimals than the currency' => [ $with( 'rate_cards', 'std_a', [ 'amount' => '1.005' ] ) ];
+		yield 'an area with no rules' => [ $with( 'areas', 'zone_a', [ 'rules' => [] ] ) ];
+		yield 'a class with a missing offer' => [ $with( 'delivery_classes', 'small_parcel', [ 'offers' => [ 'std', 'drone' ] ] ) ];
+		yield 'a channel with no country' => [ $with( 'channels', 'test_shop', [ 'countries' => [] ] ) ];
+		yield 'a misspelt field' => [ $with( 'offers', 'std', [ 'lable' => 'Standard' ] ) ];
+	}
+
+	#[DataProvider( 'broken_rules' )]
+	public function test_a_rule_set_with_a_mistake_cannot_be_used( callable $break ): void {
+		$this->expectException( HqProblem::class );
+		RuleSet::from_array( $break( self::rules() ) );
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	private static function line( string $key, string $product = 'T-SMALL' ): array {
+		return [ 'line_key' => $key, 'product_code' => $product, 'quantity' => 1 ];
+	}
+}
