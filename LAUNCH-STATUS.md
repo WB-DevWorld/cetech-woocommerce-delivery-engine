@@ -1,7 +1,7 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 06:32 Ghana time (UTC)
-**Last checked other teams:** 24 Dec 2026, 06:17
+**Last updated:** 24 Dec 2026, 06:52 Ghana time (UTC)
+**Last checked other teams:** 24 Dec 2026, 06:52
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; it now runs `6a3b246`, Medusa main as of 24 Dec 00:07, as its release endpoint shows). On staging the Medusa team, who hold the key, report the delivery check passing, pickup included, and the shopper's half of MoMo passing. Not yet tested on staging: the staff half (Confirm, Reject, refund), which needs a sign-in to staging Admin, and free delivery from GHS 10,000.
 
 This file is on the `status/launch-2026-12-26` branch only. It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
@@ -50,6 +50,8 @@ Re-run 24 Dec 04:12 after Matlao PR 281 (Medusa's own line amounts): Medusa `ca2
 Re-run 24 Dec 04:43 after Matlao PR 280 (prices in cedis or dollars, switched off): Medusa `ca288fa` with Matlao `d30525a`, **29 of 29 pass**.
 
 Re-run 24 Dec 05:47 after Matlao PR 283 (the dollar view, switched off): Medusa `ca288fa` with Matlao `1a75fea`, **29 of 29 pass**.
+
+Re-run 24 Dec 06:51 after Matlao PR 288 (reads the seller the Bridge names, switched off): Medusa `ca288fa` with Matlao `50148c1`, **29 of 29 pass**.
 
 Script and results: `launch-evidence/` on this branch.
 
@@ -128,6 +130,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 24 Dec 06:52: Matlao merged PR 288 (reads the seller the Bridge names, off), which touches its shop service, so I re-ran the local test: 29 of 29 pass. Also: the Bridge notes several sellers on Matlao (off), and AccessLobby clears page caches when sign-in settings change. Medusa issues 52 and 62: no new replies. Plugin PR 287 waits for its review. Nothing new from the owner.
 - 24 Dec 06:32: plugin PR 287 passed all eight required checks at `77e9b423` and waits for one review from a second person. Nothing new from the owner.
 - 24 Dec 06:17: the PIM released 0.31.0 and the Bridge 0.24.0 (packing and delivering orders, several sellers, dollar orders and more, all off). ERPNext names them as the next candidate for staging only, **after** the launch: production's launch update stays on PIM 0.30.0 and Bridge 0.23.0 (their PR 127). No Medusa or Matlao change touching delivery or MoMo, so no re-test. Medusa issues 52 and 62: no new replies. Nothing new from the owner.
 - 24 Dec 06:00: no change. Nothing new from the owner.
