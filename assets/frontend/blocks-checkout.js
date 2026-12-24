@@ -115,6 +115,92 @@
 			escapeHtml(value || '') + '"' + (extra || '') + ' /></label>';
 	}
 
+	/**
+	 * WooCommerce's own country list for this page, limited to where the shop ships. Null when it, or
+	 * the classic cart editor's picker script, is not on the page: then the location stays free text.
+	 */
+	function pickerCountries() {
+		var settings = (window.wc && window.wc.wcSettings) || {};
+		var picker = window.CetechDeCartContextEditor || {};
+		if (typeof settings.getSetting !== 'function' || typeof picker.bindDestination !== 'function') {
+			return null;
+		}
+		var names = settings.getSetting('countries', null);
+		var data = settings.getSetting('countryData', null);
+		if (!names || !data) {
+			return null;
+		}
+		var countries = Object.keys(names).filter(function (code) {
+			return data[code] && data[code].allowShipping;
+		}).map(function (code) {
+			return { code: code, name: names[code], states: data[code].states || {} };
+		});
+		return countries.length ? countries : null;
+	}
+
+	function pickerSelect(id, name, label, choices, value, control, i18n) {
+		var known = choices.some(function (choice) { return choice.code === value; });
+		var html = '<label class="cetech-de-blocks-editor__field" for="' + escapeHtml(id) + '">' + escapeHtml(label) +
+			'<select id="' + escapeHtml(id) + '" name="' + escapeHtml(name) + '" data-cetech-de-destination-control="' + control + '">' +
+			'<option value="">' + escapeHtml(i18n.select || 'Select…') + '</option>';
+		// Keep a saved value that is not on the list, so saving the editor cannot silently drop it.
+		(value && !known ? [{ code: value, name: value }] : []).concat(choices).forEach(function (choice) {
+			html += '<option value="' + escapeHtml(choice.code) + '"' + (choice.code === value ? ' selected' : '') + '>' +
+				escapeHtml(choice.name) + '</option>';
+		});
+		return html + '</select></label>';
+	}
+
+	/** Same pickers as the classic cart editor, whose script binds them (region list, town suggestions). */
+	function locationPickers(item, matching, i18n, countries) {
+		var country = countries.filter(function (row) { return row.code === matching.country; })[0];
+		var states = country ? country.states : {};
+		var regions = Object.keys(states).map(function (code) { return { code: code, name: states[code] }; });
+		var hasRegion = regions.length > 0 || !!matching.state;
+		var listId = fieldId(item.key, 'city-list');
+		return '<div class="cetech-de-blocks-editor__location" data-cetech-de-matching-location="1">' +
+			'<input type="hidden" name="cetech_de_matching_location_key" value="" data-cetech-de-location-key="1" />' +
+			pickerSelect(fieldId(item.key, 'country'), 'cetech_de_matching_country', i18n.country || 'Country', countries, matching.country || '', 'country', i18n) +
+			'<div data-cetech-de-reveal="region"' + (hasRegion ? '' : ' hidden') + '>' +
+			pickerSelect(fieldId(item.key, 'state'), 'cetech_de_matching_state', i18n.state || 'State / Region', regions, matching.state || '', 'region', i18n) + '</div>' +
+			'<div data-cetech-de-reveal="locality"' + (matching.state || matching.city || (country && !hasRegion) ? '' : ' hidden') + '>' +
+			fieldInput(fieldId(item.key, 'city'), 'cetech_de_matching_city', i18n.city || 'City', matching.city,
+				' data-cetech-de-destination-control="locality" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" aria-controls="' + escapeHtml(listId) + '"') +
+			'<ul id="' + escapeHtml(listId) + '" class="cetech-de-locality-results" role="listbox" hidden></ul></div>' +
+			fieldInput(fieldId(item.key, 'postcode'), 'cetech_de_matching_postcode', i18n.postcode || 'Postcode', matching.postcode, ' data-cetech-de-destination-control="postcode"') +
+			'</div>';
+	}
+
+	function bindLocationPickers(editor) {
+		var pickers = editor.querySelector('[data-cetech-de-matching-location]');
+		if (!pickers) {
+			return;
+		}
+		var reveals = pickers.querySelectorAll('[data-cetech-de-reveal]');
+		var rendered = Array.prototype.map.call(reveals, function (node) { return node.hidden; });
+		window.CetechDeCartContextEditor.bindDestination(editor);
+		// The shared script shows the region field for every country; not all of them have regions.
+		Array.prototype.forEach.call(reveals, function (node, index) {
+			node.hidden = rendered[index];
+			node.setAttribute('data-cetech-de-initial-hidden', rendered[index] ? '1' : '0');
+		});
+		var region = pickers.querySelector('[data-cetech-de-destination-control="region"]');
+		editor.cetechDeRegionOptions = region.innerHTML;
+	}
+
+	/** Cancel after another country was chosen: bring back the first country's regions. */
+	function resetLocationPickers(editor) {
+		var pickers = editor.querySelector('[data-cetech-de-matching-location]');
+		if (!pickers) {
+			return;
+		}
+		pickers.querySelector('[data-cetech-de-destination-control="region"]').innerHTML = editor.cetechDeRegionOptions;
+		pickers.querySelector('.cetech-de-locality-results').hidden = true;
+		pickers.querySelectorAll('[data-cetech-de-reveal]').forEach(function (node) {
+			node.hidden = node.getAttribute('data-cetech-de-initial-hidden') === '1';
+		});
+	}
+
 	function isDisplayed(el) {
 		for (var node = el; node && node.nodeType === 1; node = node.parentElement) {
 			if (window.getComputedStyle(node).display === 'none') {
@@ -157,6 +243,7 @@
 		var extensions = getExtensions(cart);
 		var items = editableItems(cart);
 		return JSON.stringify({
+			pickers: !!pickerCountries(),
 			items: items.map(function (item) {
 				var ext = item.ext || {};
 				return [
@@ -244,6 +331,7 @@
 	}
 
 	function resetEditor(editor) {
+		resetLocationPickers(editor);
 		editor.querySelectorAll('input, select, textarea').forEach(function (el) {
 			if (!el.hasAttribute('data-cetech-de-initial')) {
 				return;
@@ -275,7 +363,8 @@
 				country: val('cetech_de_matching_country'),
 				state: val('cetech_de_matching_state'),
 				city: val('cetech_de_matching_city'),
-				postcode: val('cetech_de_matching_postcode')
+				postcode: val('cetech_de_matching_postcode'),
+				canonical_location_key: val('cetech_de_matching_location_key')
 			},
 			delivery_address: {
 				address_1: val('cetech_de_address_1'),
@@ -356,10 +445,15 @@
 		}
 		html += '<details class="cetech-de-blocks-editor__disclosure"' + (ext.has_matching_location ? '' : ' open') + '>';
 		html += '<summary>' + escapeHtml(i18n.changeDestination || 'Change destination') + '</summary>';
-		html += fieldInput(fieldId(item.key, 'country'), 'cetech_de_matching_country', i18n.country || 'Country', matching.country, ' data-cetech-de-destination-control="country" data-cetech-de-field="country"');
-		html += fieldInput(fieldId(item.key, 'state'), 'cetech_de_matching_state', i18n.state || 'State / Region', matching.state, ' data-cetech-de-destination-control="region" data-cetech-de-field="region"');
-		html += fieldInput(fieldId(item.key, 'city'), 'cetech_de_matching_city', i18n.city || 'City', matching.city, ' data-cetech-de-destination-control="locality" data-cetech-de-field="locality"');
-		html += fieldInput(fieldId(item.key, 'postcode'), 'cetech_de_matching_postcode', i18n.postcode || 'Postcode', matching.postcode, ' data-cetech-de-destination-control="postcode" data-cetech-de-field="postcode"');
+		var countries = pickerCountries();
+		if (countries) {
+			html += locationPickers(item, matching, i18n, countries);
+		} else {
+			html += fieldInput(fieldId(item.key, 'country'), 'cetech_de_matching_country', i18n.country || 'Country', matching.country, ' data-cetech-de-destination-control="country" data-cetech-de-field="country"');
+			html += fieldInput(fieldId(item.key, 'state'), 'cetech_de_matching_state', i18n.state || 'State / Region', matching.state, ' data-cetech-de-destination-control="region" data-cetech-de-field="region"');
+			html += fieldInput(fieldId(item.key, 'city'), 'cetech_de_matching_city', i18n.city || 'City', matching.city, ' data-cetech-de-destination-control="locality" data-cetech-de-field="locality"');
+			html += fieldInput(fieldId(item.key, 'postcode'), 'cetech_de_matching_postcode', i18n.postcode || 'Postcode', matching.postcode, ' data-cetech-de-destination-control="postcode" data-cetech-de-field="postcode"');
+		}
 		html += '</details></section>';
 
 		html += '<section class="cetech-de-blocks-editor__section">';
@@ -478,6 +572,7 @@
 				});
 			}
 			syncMethodState(editor);
+			bindLocationPickers(editor);
 			snapshotEditor(editor);
 		});
 	}
@@ -772,19 +867,48 @@
 			});
 	}
 
+	var updatesInFlight = 0;
+
+	/**
+	 * A line's cart key depends on its delivery details, so changing them gives the line a new key.
+	 * WooCommerce reads the vanished key as a removal and tells the shopper the product is gone.
+	 */
+	function trackUpdate(request) {
+		if (!request || typeof request.then !== 'function') {
+			return request;
+		}
+		updatesInFlight += 1;
+		function done() {
+			updatesInFlight -= 1;
+		}
+		request.then(done, done);
+		return request;
+	}
+
+	function showRemovedNotice(show, item) {
+		return updatesInFlight > 0 && itemExtension(item).cart_item_key ? false : show;
+	}
+
+	function registerNoticeFilter() {
+		var hooks = (window.wp && window.wp.hooks) || {};
+		if (typeof hooks.addFilter === 'function') {
+			hooks.addFilter('woocommerce_show_cart_item_removed_notice', NAMESPACE + '/delivery-details-changed', showRemovedNotice);
+		}
+	}
+
 	function submitReselection(cartItemKey, displayKey) {
 		var blocksCheckout = (window.wc && window.wc.blocksCheckout) || {};
 		if (typeof blocksCheckout.extensionCartUpdate !== 'function' || !cartItemKey || !displayKey) {
 			return;
 		}
-		blocksCheckout.extensionCartUpdate({
+		trackUpdate(blocksCheckout.extensionCartUpdate({
 			namespace: NAMESPACE,
 			data: {
 				action: 'reselect_option',
 				cart_item_key: cartItemKey,
 				display_key: displayKey
 			}
-		});
+		}));
 	}
 
 	function registerReselectionPanel() {
@@ -866,10 +990,10 @@
 		if (typeof blocksCheckout.extensionCartUpdate !== 'function') {
 			return;
 		}
-		return blocksCheckout.extensionCartUpdate({
+		return trackUpdate(blocksCheckout.extensionCartUpdate({
 			namespace: NAMESPACE,
 			data: data
-		});
+		}));
 	}
 
 	function editableItems(cart) {
@@ -911,6 +1035,7 @@
 		itemsNeedingReselection: itemsNeedingReselection,
 		submitReselection: submitReselection,
 		submitCommand: submitCommand,
+		showRemovedNotice: showRemovedNotice,
 		editableItems: editableItems,
 		renderDomUi: renderDomUi,
 		uiSignature: uiSignature,
@@ -928,6 +1053,7 @@
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', function () {
+			registerNoticeFilter();
 			registerSlotFill();
 			registerReselectionPanel();
 			registerContextEditors();
@@ -936,6 +1062,7 @@
 			setTimeout(apply, 400);
 		});
 	} else {
+		registerNoticeFilter();
 		registerSlotFill();
 		registerReselectionPanel();
 		registerContextEditors();

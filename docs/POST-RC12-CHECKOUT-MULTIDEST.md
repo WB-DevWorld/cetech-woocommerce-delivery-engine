@@ -57,6 +57,8 @@ Proven compatibility rule: **identical matching-location identity**.
 
 Street/recipient may be completed only when the line’s selected matching identity equals the checkout address matching identity. That cannot change delivery geography or fees.
 
+Updated 2026-12-23: a town typed in full has no location key, so the same place with and without a key counts as identical (`MatchingLocation::isSamePlaceAs()`). Two different keys still mean two places. The line keeps the location it already had, so its fee cannot change.
+
 Heterogeneous incomplete destinations (two or more distinct selected matching identities among incomplete Delivery lines):
 
 - preserve every selected destination;

@@ -232,8 +232,7 @@ final class ApplyCustomerContextToEligibleLinesService {
 			return $empty;
 		}
 
-		$incomplete_matching = $this->incomplete_delivery_matching_identities( $contents );
-		if ( count( $incomplete_matching ) > 1 ) {
+		if ( MatchingLocation::countDistinctPlaces( $this->incomplete_delivery_locations( $contents ) ) > 1 ) {
 			return [
 				'contents'  => $contents,
 				'updated'   => [],
@@ -247,7 +246,6 @@ final class ApplyCustomerContextToEligibleLinesService {
 		$preserved = [];
 		$skipped   = [];
 		$working   = $contents;
-		$checkout_matching_id = $address->matching->isPresent() ? $address->matching->identity() : '';
 		$checkout_is_international = $this->destination_is_international( $address->matching->country_identity );
 
 		foreach ( array_keys( $contents ) as $key ) {
@@ -303,9 +301,9 @@ final class ApplyCustomerContextToEligibleLinesService {
 				continue;
 			}
 
-			if ( $context instanceof CustomerCartContext && $context->hasMatchingLocation() ) {
-				$line_matching_id = (string) $context->matching_identity;
-				if ( '' === $checkout_matching_id || $line_matching_id !== $checkout_matching_id ) {
+			$line_address = $address;
+			if ( $context instanceof CustomerCartContext && $context->matching_location instanceof MatchingLocation && $context->hasMatchingLocation() ) {
+				if ( ! $context->matching_location->isSamePlaceAs( $address->matching ) ) {
 					$preserved[] = [
 						'key'    => (string) $key,
 						'name'   => $name,
@@ -313,12 +311,14 @@ final class ApplyCustomerContextToEligibleLinesService {
 					];
 					continue;
 				}
+				// Keep the location the line was priced for, so adding the street cannot change the charge.
+				$line_address = $address->atLocation( $context->matching_location );
 			}
 
 			$offer_id = isset( $intent['delivery_offer_id'] ) ? (int) $intent['delivery_offer_id'] : 0;
 			$currency = function_exists( 'get_woocommerce_currency' ) ? (string) get_woocommerce_currency() : 'GHS';
 
-			if ( $offer_id <= 0 || ! $this->quote_probe->offer_quotes_for_destination( $offer_id, $address->toWcPackageDestination(), $currency ) ) {
+			if ( $offer_id <= 0 || ! $this->quote_probe->offer_quotes_for_destination( $offer_id, $line_address->toWcPackageDestination(), $currency ) ) {
 				$skipped[] = [
 					'key'    => (string) $key,
 					'name'   => $name,
@@ -327,7 +327,7 @@ final class ApplyCustomerContextToEligibleLinesService {
 				continue;
 			}
 
-			$next   = CustomerCartContext::delivery( $offer_id, $address->matching, $address );
+			$next   = CustomerCartContext::delivery( $offer_id, $line_address->matching, $line_address );
 			$result = $this->mutation->updateWholeLine( $working, (string) $key, $next );
 
 			if ( ! $result->ok ) {
@@ -356,14 +356,14 @@ final class ApplyCustomerContextToEligibleLinesService {
 	}
 
 	/**
-	 * Unique matching identities on incomplete Delivery lines.
+	 * Chosen locations of the Delivery lines that still need a street address.
 	 *
 	 * @param array<string, array<string, mixed>> $contents
 	 *
-	 * @return list<string>
+	 * @return list<MatchingLocation>
 	 */
-	private function incomplete_delivery_matching_identities( array $contents ): array {
-		$identities = [];
+	private function incomplete_delivery_locations( array $contents ): array {
+		$locations = [];
 
 		foreach ( $contents as $item ) {
 			if ( ! is_array( $item ) ) {
@@ -386,14 +386,12 @@ final class ApplyCustomerContextToEligibleLinesService {
 				continue;
 			}
 
-			if ( ! $context->hasMatchingLocation() || ! is_string( $context->matching_identity ) || '' === $context->matching_identity ) {
-				continue;
+			if ( $context->matching_location instanceof MatchingLocation && $context->hasMatchingLocation() ) {
+				$locations[] = $context->matching_location;
 			}
-
-			$identities[ $context->matching_identity ] = $context->matching_identity;
 		}
 
-		return array_values( $identities );
+		return $locations;
 	}
 
 	/**

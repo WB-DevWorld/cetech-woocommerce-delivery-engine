@@ -98,6 +98,15 @@
 	gap: 0.25rem;
 }
 
+.cetech-de-blocks-editor__location {
+	display: grid;
+	gap: 0.5rem;
+}
+
+.cetech-de-blocks-editor__location [hidden] {
+	display: none;
+}
+
 .cetech-de-blocks-editor__grid {
 	display: grid;
 	grid-template-columns: 1fr;
