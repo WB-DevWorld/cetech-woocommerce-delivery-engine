@@ -13,6 +13,7 @@ use CetechDeliveryEngine\Infrastructure\EmergencyPause\WpdbEmergencyPauseStore;
 use CetechDeliveryEngine\Infrastructure\Persistence\AbstractWpdbRepository;
 use CetechDeliveryEngine\Presentation\Admin\AdminPageAccess;
 use CetechDeliveryEngine\Presentation\Admin\EmergencyPause\EmergencyPauseControlScreen;
+use CetechDeliveryEngine\Presentation\Cli\BulkCommand;
 use CetechDeliveryEngine\Presentation\Cli\CliCommand;
 use CetechDeliveryEngine\Presentation\Cli\ConfigImportCommand;
 use CetechDeliveryEngine\Presentation\Cli\ConfigReadCommand;
@@ -46,6 +47,7 @@ final class CliModule implements PluginModule {
 		StatusCommand::class,
 		ConfigReadCommand::class,
 		ConfigImportCommand::class,
+		BulkCommand::class,
 		SimulateCommand::class,
 		ShipmentReadCommand::class,
 		ShipmentWriteCommand::class,

@@ -90,7 +90,7 @@ Chosen WordPress-native fallback:
 2. **Best-effort kick** of Action Scheduler’s async request runner. Tolerate loopback failure. Never run an unbounded `process_queue()`.
 3. **Bounded admin continue** from the open Bulk Tools page (AJAX poll + explicit “Process next batch”). Same `claim_job` lock as the background worker.
 4. **Cancel** still persists first; an unclaimed waiting job can finalize cancel on the same admin request so Cancel does not wait for cron.
-5. **CLI** `wp cetech-de bulk continue <id>` remains available and is not the normal customer requirement.
+5. **CLI** `wp cetech-de bulk continue <id> --user=<login>` remains available and is not the normal customer requirement.
 
 Waiting / stale are derived (`BulkJobRunnerState`), not a schema change. A claimed tick is **Processing**. After the claim is released, recent worker activity stays **Processing**. If nothing advances the job for **12 seconds**, the UI becomes **Waiting for the site’s background runner** with **Process next batch**, including after a batch already ran. After **10 minutes** the job is stale (Needs Attention).
 
