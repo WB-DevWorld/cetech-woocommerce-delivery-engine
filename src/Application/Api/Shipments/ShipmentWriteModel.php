@@ -11,6 +11,9 @@ use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentEvaluator;
 use CetechDeliveryEngine\Application\Shipment\ShipmentService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusChangeRequest;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
+use CetechDeliveryEngine\Application\Shipment\ShipmentTrackingInput;
+use CetechDeliveryEngine\Application\Shipment\ShipmentTrackingSaveResult;
+use CetechDeliveryEngine\Application\Shipment\ShipmentTrackingService;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Domain\Enum\ShipmentCreationOutcome;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
@@ -18,8 +21,9 @@ use CetechDeliveryEngine\Domain\Shipment\Shipment;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
 
 /**
- * The two shipment writes of `cetech-de/v1`. It adds no rule of its own: the status rules are
- * ShipmentStatusService's, creation is the staff path of ShipmentService, and what counts as pay on
+ * The shipment writes of `cetech-de/v1`. It adds no rule of its own: the status rules are
+ * ShipmentStatusService's, the tracking rules are ShipmentTrackingService's, creation is
+ * the staff path of ShipmentService, and what counts as pay on
  * delivery is CodAwaitingShipmentEvaluator's answer. Corrections (moving a status backwards) stay
  * with staff in WordPress. The order's status, payment, prices
  * and totals are never changed.
@@ -36,6 +40,7 @@ final class ShipmentWriteModel {
 		private readonly FeatureFlags $flags,
 		private readonly ShipmentRepositoryInterface $shipments,
 		private readonly ShipmentStatusService $statuses,
+		private readonly ShipmentTrackingService $tracking,
 		private readonly ShipmentService $creation,
 		private readonly CodAwaitingShipmentEvaluator $pay_on_delivery,
 		private readonly OrderDeliverySnapshotReader $snapshots,
@@ -72,6 +77,35 @@ final class ShipmentWriteModel {
 				'transition_not_allowed' => new ApiWriteRefusal( ApiWriteRefusal::STATUS_CHANGE_NOT_ALLOWED, [ 'current_status' => $this->find( $shipment_id )->status->value ] ),
 				'concurrent_edit'        => new ApiWriteRefusal( ApiWriteRefusal::STATUS_CONFLICT, [ 'current_status' => $this->find( $shipment_id )->status->value ] ),
 				default                  => new \RuntimeException( 'The shipment status was not changed.' ),
+			};
+		}
+
+		return new ApiWriteResult( 200, $this->detail( $result->shipment ) );
+	}
+
+	/**
+	 * Sets the carrier, tracking number and tracking link. The dispatch date and the public note stay
+	 * as they are.
+	 *
+	 * @param ShipmentTrackingInput $input    A null field is left as it is.
+	 * @param ShipmentTrackingInput $expected What the caller believes is stored; a null field is not checked.
+	 *
+	 * @throws ApiWriteRefusal
+	 */
+	public function set_tracking( int $shipment_id, ShipmentTrackingInput $input, ShipmentTrackingInput $expected, int $actor_user_id ): ApiWriteResult {
+		$this->assert_enabled();
+		if ( null === $input->carrier && null === $input->tracking_number && null === $input->tracking_url ) {
+			throw new ApiWriteRefusal( ApiWriteRefusal::INVALID_TRACKING );
+		}
+
+		$result = $this->tracking->save( $shipment_id, $input, $actor_user_id, $expected );
+		if ( ! $result->ok || null === $result->shipment ) {
+			throw match ( $result->code ) {
+				ShipmentTrackingSaveResult::NOT_FOUND => new ApiWriteRefusal( ApiWriteRefusal::SHIPMENT_NOT_FOUND ),
+				ShipmentTrackingSaveResult::INVALID   => new ApiWriteRefusal( ApiWriteRefusal::INVALID_TRACKING ),
+				ShipmentTrackingSaveResult::PICKUP    => new ApiWriteRefusal( ApiWriteRefusal::PICKUP_HAS_NO_TRACKING ),
+				ShipmentTrackingSaveResult::CONFLICT  => new ApiWriteRefusal( ApiWriteRefusal::TRACKING_CONFLICT, $this->current_tracking( $shipment_id ) ),
+				default                               => new \RuntimeException( 'The tracking details were not saved.' ),
 			};
 		}
 
@@ -133,6 +167,19 @@ final class ShipmentWriteModel {
 	 */
 	private function detail( Shipment $shipment ): array {
 		return $this->view->detail( $shipment, $this->shipments->findItems( $shipment->id ) );
+	}
+
+	/**
+	 * @return array{current_carrier: string|null, current_tracking_number: string|null, current_tracking_url: string|null}
+	 */
+	private function current_tracking( int $shipment_id ): array {
+		$shown = $this->view->summary( $this->find( $shipment_id ) );
+
+		return [
+			'current_carrier'         => $shown['carrier'],
+			'current_tracking_number' => $shown['tracking_number'],
+			'current_tracking_url'    => $shown['tracking_url'],
+		];
 	}
 
 	private function find( int $shipment_id ): Shipment {

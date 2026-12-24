@@ -8,11 +8,20 @@ use CetechDeliveryEngine\Domain\Shipment\Shipment;
 
 final class ShipmentTrackingSaveResult {
 
+	public const NOT_FOUND = 'shipment_not_found';
+
+	public const INVALID = 'invalid_tracking';
+
+	public const PICKUP = 'pickup_has_no_tracking';
+
+	public const CONFLICT = 'concurrent_edit';
+
 	public function __construct(
 		public readonly bool $ok,
 		public readonly string $message,
 		public readonly bool $unchanged = false,
-		public readonly ?Shipment $shipment = null
+		public readonly ?Shipment $shipment = null,
+		public readonly string $code = ''
 	) {
 	}
 
@@ -20,7 +29,8 @@ final class ShipmentTrackingSaveResult {
 		return new self( true, $message, $unchanged, $shipment );
 	}
 
-	public static function failure( string $message ): self {
-		return new self( false, $message );
+	/** @param string $code One of this class's constants. */
+	public static function failure( string $message, string $code ): self {
+		return new self( false, $message, false, null, $code );
 	}
 }

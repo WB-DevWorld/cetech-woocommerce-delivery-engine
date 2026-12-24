@@ -21,8 +21,9 @@ use CetechDeliveryEngine\Presentation\Rest\RateLimit\PublicRateLimiter;
  * vendors are refused even when their role still holds a capability (AdminPageAccess).
  *
  * Writes need the capability the matching admin action needs, and no WooCommerce order capability
- * stands in for it: `update_shipment_status` to change a status, `manage_shipments` to create
- * shipments. A WooCommerce key must also have write permission; WooCommerce checks that itself.
+ * stands in for it: `update_shipment_status` to change a status, `manage_shipments` to set
+ * tracking details or create shipments. A WooCommerce key must also have write permission;
+ * WooCommerce checks that itself.
  *
  * The public route needs no account and is rate-limited per client address and route.
  */
@@ -32,6 +33,8 @@ final class RestAuthorization {
 	public const STAFF_READ_CAPABILITIES = [ 'read_private_shop_orders', 'edit_shop_orders', 'manage_shipments' ];
 
 	public const STATUS_WRITE_CAPABILITY = 'update_shipment_status';
+
+	public const TRACKING_WRITE_CAPABILITY = 'manage_shipments';
 
 	public const CREATE_CAPABILITY = 'manage_shipments';
 
@@ -76,6 +79,12 @@ final class RestAuthorization {
 		unset( $request );
 
 		return $this->staff( [ self::STATUS_WRITE_CAPABILITY ], RestErrors::write_forbidden( ... ) );
+	}
+
+	public function shipment_tracking_write( mixed $request = null ): bool|\WP_Error {
+		unset( $request );
+
+		return $this->staff( [ self::TRACKING_WRITE_CAPABILITY ], RestErrors::write_forbidden( ... ) );
 	}
 
 	public function shipment_create( mixed $request = null ): bool|\WP_Error {

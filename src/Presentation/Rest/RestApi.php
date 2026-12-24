@@ -7,7 +7,7 @@ namespace CetechDeliveryEngine\Presentation\Rest;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\RestReadController;
 
 /**
- * The `cetech-de/v1` namespace (M8 item 1, DE-API-001): reads, and two shipment writes that need an
+ * The `cetech-de/v1` namespace (M8 item 1, DE-API-001): reads, and shipment writes that need an
  * idempotency key.
  *
  * Registered only while the `enable_rest_api` switch is on (RestApiModule). Every route has a

@@ -14,6 +14,7 @@ use CetechDeliveryEngine\Application\Shipment\ShipmentCreationFailureStore;
 use CetechDeliveryEngine\Application\Shipment\ShipmentOperationsIssueStore;
 use CetechDeliveryEngine\Application\Shipment\ShipmentService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
+use CetechDeliveryEngine\Application\Shipment\ShipmentTrackingService;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Bootstrap\Module\PluginModules;
 use CetechDeliveryEngine\Bootstrap\Module\RestApiModule;
@@ -82,7 +83,7 @@ final class RestApiModuleTest extends RestTestCase {
 		self::assertSame( [], PluginModules::failures( $container )->all() );
 		do_action( 'rest_api_init' );
 		self::assertSame(
-			[ '/orders/(?P<id>[\d]+)/delivery', '/shipments', '/shipments/(?P<id>[\d]+)', '/shipments/(?P<id>[\d]+)/status', '/orders/(?P<id>[\d]+)/shipments', '/delivery-options' ],
+			[ '/orders/(?P<id>[\d]+)/delivery', '/shipments', '/shipments/(?P<id>[\d]+)', '/shipments/(?P<id>[\d]+)/status', '/shipments/(?P<id>[\d]+)/tracking', '/orders/(?P<id>[\d]+)/shipments', '/delivery-options' ],
 			array_column( $GLOBALS['cetech_de_test_rest_routes'], 'route' )
 		);
 		self::assertSame( [ RestApi::NAMESPACE ], array_values( array_unique( array_column( $GLOBALS['cetech_de_test_rest_routes'], 'namespace' ) ) ) );
@@ -114,6 +115,7 @@ final class RestApiModuleTest extends RestTestCase {
 		$evaluator = new CodAwaitingShipmentEvaluator( $flags, $context, new HistoricalShipmentPlanner(), $shipments, new CodAwaitingShipmentStore() );
 		$container->singleton( CodAwaitingShipmentEvaluator::class, static fn (): CodAwaitingShipmentEvaluator => $evaluator );
 		$container->singleton( ShipmentStatusService::class, static fn (): ShipmentStatusService => new ShipmentStatusService( $shipments, new ShipmentOperationsIssueStore() ) );
+		$container->singleton( ShipmentTrackingService::class, static fn (): ShipmentTrackingService => new ShipmentTrackingService( $shipments ) );
 		$container->singleton( ShipmentService::class, static fn (): ShipmentService => new ShipmentService( $flags, $context, new HistoricalShipmentPlanner(), $shipments, new ShipmentCreationFailureStore(), new InMemoryAuditLogRepository(), new Logger(), $evaluator ) );
 		$container->singleton( DeliveryOfferRepositoryInterface::class, static fn (): DeliveryOfferRepositoryInterface => new InMemoryDeliveryOfferRepository() );
 		$container->singleton( DestinationZoneRepositoryInterface::class, static fn (): DestinationZoneRepositoryInterface => new InMemoryDestinationZoneRepository() );

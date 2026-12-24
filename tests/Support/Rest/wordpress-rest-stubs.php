@@ -79,6 +79,10 @@ if ( ! class_exists( 'WP_REST_Request', false ) ) {
 			return $this->params[ $key ] ?? null;
 		}
 
+		public function has_param( string $key ): bool {
+			return array_key_exists( $key, $this->params );
+		}
+
 		public function set_param( string $key, mixed $value ): void {
 			$this->params[ $key ] = $value;
 		}
