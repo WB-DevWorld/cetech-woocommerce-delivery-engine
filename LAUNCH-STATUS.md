@@ -1,8 +1,8 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 10:22 Ghana time (UTC)
-**Last checked other teams:** 24 Dec 2026, 10:19
-**Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; it now runs `ca288fa`, with Medusa 2.24.3, since 24 Dec 03:37, as its release endpoint shows at 08:25). On staging the Medusa team, who hold the key, report the delivery check passing, pickup included, and the shopper's half of MoMo passing. Not yet tested on staging: the staff half (Confirm, Reject, refund), which needs a sign-in to staging Admin, and free delivery from GHS 10,000.
+**Last updated:** 24 Dec 2026, 10:34 Ghana time (UTC)
+**Last checked other teams:** 24 Dec 2026, 10:34
+**Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; its server code is `ca288fa`, with Medusa 2.24.3, since 24 Dec 03:37; since 10:05 its release endpoint shows `7a90af6`, which adds documents only). **Production Medusa runs `ca288fa` on all three servers since 24 Dec 09:49**, on the owner's yes, with the crash test repeated on it (Medusa team). It still has a Paystack test key and no published products. Its seed ran on 23 Dec 23:51, before PR 50, so the CETECH store address there is still "To be confirmed". On staging the Medusa team, who hold the key, report the delivery check passing, pickup included, and the shopper's half of MoMo passing. Not yet tested on staging: the staff half (Confirm, Reject, refund), which needs a sign-in to staging Admin, and free delivery from GHS 10,000.
 
 This file is on the `status/launch-2026-12-26` branch, with an identical copy in the project folder on the owner's computer, updated in the same round. It is the team's living record: the launch first, then the whole project's pending tasks, decisions, dependencies, blockers and next steps (the **Project record** section). It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
 
@@ -80,7 +80,7 @@ Script and results: `launch-evidence/` on this branch.
 |---|---|---|---|
 | Medusa | Confirm the test MoMo account and the seed on staging. Post the staging test results by step. Do the staff half (Confirm, Reject, refund) if someone can sign in to staging Admin. Add stock for the GHS 10,000 check. No key in the issue | [CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52) | None yet |
 | ERPNext | Confirm that the production update covers the delivery-charge account (runbook row 6b, `delivery_income.py`), or that production already has it | [CETECH-ERPNext issue 118](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/118) | **Answered 02:24:** production already has the account, named on the CB store in Medusa, so row 6b is only a check. Not yet proven end to end: the practice order will show it |
-| Medusa | PR 60 (Medusa 2.24.3, vite 8) came after the production rehearsal, and against the plan to wait until after the 26th. Will they rehearse again, or launch on the rehearsed version? Our local test passed 29 of 29 on 2.24.3 | [CETECH_Medusa issue 62](https://github.com/WB-DevWorld/CETECH_Medusa/issues/62) | No answer on the issue. Their live status (03:37, still at 05:05) says `ca288fa` with Medusa 2.24.3 **"is the version we mean to launch"**, and that staging on it is healthy. Their recorded production rehearsal is still the 23 Dec one on the older version, and no new one is recorded. At 04:27 the ERPNext team added that Bridge 0.23.0 works with staging on 2.24.3 (connection, products and stock rounds, one stock figure), with sending a product and tax lines not yet tested |
+| Medusa | PR 60 (Medusa 2.24.3, vite 8) came after the production rehearsal. Will they rehearse again, or launch on the rehearsed version? | [CETECH_Medusa issue 62](https://github.com/WB-DevWorld/CETECH_Medusa/issues/62) | **Closed by us, overtaken:** production moved to `ca288fa` (2.24.3) at 09:49 on the owner's yes, and the crash test was repeated on it. A paid checkout on production is not tested yet: that's the practice order |
 
 What the Medusa team already reports on staging (their live status, 24 Dec 02:18): the delivery check passes, pickup included. The shopper's half of MoMo passed (orders 20 and 21): the 15 minutes, one extension and no second, proof sent, a reused transaction ID refused, and expiry with the stock back. Not yet tested: the staff half, which needs a sign-in to staging's Admin (order 20 waits for it), and free delivery from GHS 10,000, which needs a product with enough stock. **We haven't run these on staging ourselves**, because we have no key.
 
@@ -89,8 +89,8 @@ Open questions to us in the other teams' issues, pull requests and status files:
 
 - **Matlao:** the Store API for MoMo and delivery is in CETECH_Medusa `docs/handover/MANUAL-MOMO.md` and `MATLAO-STOREFRONT-CONTRACT.md`, rows 4 and 7a.
 - **Bridge and ERPNext:** a confirmed MoMo order arrives captured, provider `pp_momo_momo`, with the transaction ID as the payment reference.
-- **Bridge, after the launch** (its `docs/JOBS.md`, job 10, B5 to B7: dispatch, tracking, proof of delivery). Their `DELIVERY_ENGINE_FIELDS.md` describes m3.0-dev.2. Since then the plugin has the `cetech-de/v1` REST routes, including changing a shipment's status (PRs 239 and 247, `docs/api/README.md`), and signed events and webhooks (PR 242, `docs/api/EVENTS.md`). These are in the batch branch, not master. Both switches ship off. REST keys on these routes and a real checkout with webhooks on are not proven on a real site. Nothing is on the live shop. **Told the Bridge team in [cetech_commerce_bridge issue 96](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/96)**, asking what dispatch, tracking and proof of delivery still need. Gaps we see: tracking can be read but not written by REST, and proof of delivery has no field.
-- **ERPNext, after the launch** (its ADR-0012 and `docs/contracts/delivery-hq/README.md`): Delivery HQ. Their contract is a proposal, and the HQ side is ours. **Our contract 0.2 is `hq/contract/delivery-hq-v1.openapi.json`**, merged with PR 288 into the batch branch (not master). It has the same seven calls as their 0.1. HQ is off and deployed nowhere. **Told the ERPNext team on [CETECH-ERPNext issue 120](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/120)**, which already asked them about the four changes, the selling company's fields and who fills in the PIM's delivery facts.
+- **Bridge, after the launch** (its `docs/JOBS.md`, job 10, B5 to B7: dispatch, tracking, proof of delivery). Their `DELIVERY_ENGINE_FIELDS.md` describes m3.0-dev.2. Since then the plugin has the `cetech-de/v1` REST routes, including changing a shipment's status (PRs 239 and 247, `docs/api/README.md`), and signed events and webhooks (PR 242, `docs/api/EVENTS.md`). These are in the batch branch, not master. Both switches ship off. REST keys on these routes and a real checkout with webhooks on are not proven on a real site. Nothing is on the live shop. **Told the Bridge team in [cetech_commerce_bridge issue 96](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/96)**, asking what dispatch, tracking and proof of delivery still need. **They answered at 10:26:** both gaps are real. They ask us, first, for a call that sets carrier, tracking number and link (plugin PR 292, open into the batch, does this); second, an optional `occurred_at` time on the status call; then `proof_method` (`delivery_code` or `none`) on `delivered`, and a write-only delivery code that only the customer sees. Their docs are being corrected (Bridge PR 97).
+- **ERPNext, after the launch** (its ADR-0012 and `docs/contracts/delivery-hq/README.md`): Delivery HQ. Their contract is a proposal, and the HQ side is ours. **Our contract 0.2 is `hq/contract/delivery-hq-v1.openapi.json`**, merged with PR 288 into the batch branch (not master). It has the same seven calls as their 0.1. HQ is off and deployed nowhere. **Told the ERPNext team on [CETECH-ERPNext issue 120](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/120)**, which already asked them about the four changes, the selling company's fields and who fills in the PIM's delivery facts. **They answered at 10:30:** all four changes are fine, and the Bridge will build its HQ client to 0.2. Their contract README will point at our file (CETECH-ERPNext PR 133, open). Who fills in the product facts is a proposal the owner hasn't confirmed.
 - **Storefront:** D1 to D3, below.
 
 
@@ -116,7 +116,7 @@ Checked on a throwaway local Medusa at `6a3b246`, not staging:
 - If manual MoMo fails the staging test by Thursday 24 Dec, 18:00: launch without it (its settings left empty). Paystack, including its own Mobile Money, still works.
 - Medusa doesn't check the time of day. Staff apply the 3:00 pm, 1:00 pm and 5:00 pm cut-offs (staff guide, section 4).
 - On staging, only the delivery check and the shopper's half of MoMo are tested (by the Medusa team). The staff half (Confirm, Reject, refund) and free delivery from GHS 10,000 are not.
-- Medusa 2.24.3 (PR 60) came after the production rehearsal. Our local test passes on it, but the production update hasn't been rehearsed on it (issue 62).
+- Production runs Medusa 2.24.3 since 09:49, with its crash test repeated. Our delivery and MoMo checks passed on it locally; a paid checkout on production isn't tested yet.
 - Every paid delivery choice (GHS 80, 50 or 30) needs a delivery-charge account for Consolidated Businesses in ERPNext. Without it, the Bridge holds those orders for a person. ERPNext has a script for it (`delivery_income.py`, CETECH-ERPNext PR 97, merged 13:35); it has to be run on production with the update.
 
 ## WooCommerce Delivery Engine plugin (this repository)
@@ -136,25 +136,25 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ### Pending tasks
 - **Launch (Medusa):** the staff half of MoMo on staging (Confirm, Reject, refund) and free delivery from GHS 10,000; the practice order end to end, which also proves the delivery-charge account in ERPNext.
-- **Plugin:** PR 287 (the batch into master) needs one approving review from a second person. Then the next package, with PR 284. Staff-login tests of dev.7 on WooCommerce staging (orders, pickup, emails).
-- **After the launch:** answers on CETECH-ERPNext issue 120 (HQ contract 0.2) and cetech_commerce_bridge issue 96 (what B5 to B7 still need), then the plugin side of those answers. Also the storefront's D2 and D3, and the Dependabot upgrades left until after the 26th.
+- **Plugin:** PR 287 (the batch into master) needs one approving review from a second person. PRs 291 (knowledge base) and 292 (carrier, tracking number and link over REST) are open into the batch, waiting for their checks. Then the next package, with PR 284. Staff-login tests of dev.7 on WooCommerce staging (orders, pickup, emails).
+- **After the launch:** the plugin side of the Bridge's asks on issue 96: tracking by REST (PR 292, open), then `occurred_at`, `proof_method` and a customer-only delivery code. The owner's confirmation of who fills in the PIM's delivery facts (issue 120). Also the storefront's D2 and D3, and the Dependabot upgrades left until after the 26th.
 
 ### Decisions
 - 23 Dec: launch on Medusa first; the WooCommerce plugin is not in this launch.
 - 23 Dec: delivery choices and prices (same-day 80, next-day 50, station 30, pickup 0, Greater Accra), free same-day and next-day from GHS 10,000 before 1 pm, and manual MoMo, all by the owner.
 - 23 Dec, 21:54 and 24 Dec, 02:21: the owner approved building and merging what doesn't need them, and merging pending pull requests for 8 hours (until about 10:21 on 24 Dec). That didn't confirm the CETECH store address.
 - PR 284's option was chosen by the coordinator, not the owner.
-- Medusa 2.24.3: the Medusa team means to launch on it (their status). Whether a fresh rehearsal is needed is open (issue 62).
+- 24 Dec, 09:34: the owner approved updating production Medusa to `ca288fa` (Medusa 2.24.3), with one repeated crash test (Medusa team's status). That settles issue 62.
 
 ### Dependencies
-- Medusa team: staging key and Admin sign-in for the staff half; issue 52 (stock for the GHS 10,000 check, results by step); issue 62.
+- Medusa team: staging key and Admin sign-in for the staff half; issue 52 (stock for the GHS 10,000 check, results by step).
 - ERPNext team: the production update to PIM 0.30.0 and Bridge 0.23.0; launch products and stock in production Medusa.
 - Matlao: its release `27e41a1` on matlao.com, which our 29 checks passed with Medusa `ca288fa`.
 - AccessLobby: no production release during the Dokploy maintenance.
 
 ### Blockers
 - **Needs the owner:** the launch decision at 18:00; a sign-in to staging Admin for the staff half, if the Medusa team can't; the production MoMo settings, typed by the owner, and the seed; the CETECH store address before the seed runs for it; the storefront's D1 and D2; one second-person review of plugin PR 287.
-- **Needs another team:** answers on Medusa issues 52 and 62. After the launch: CETECH-ERPNext issue 120 and cetech_commerce_bridge issue 96.
+- **Needs another team:** an answer on Medusa issue 52. After the launch: the owner on who fills in the PIM's delivery facts (CETECH-ERPNext issue 120).
 
 ### Next steps
 1. Keep the 15- and 30-minute rounds, re-testing when delivery or MoMo code merges.
@@ -163,6 +163,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 24 Dec 10:34: **production Medusa runs `ca288fa` (Medusa 2.24.3) since 09:49**, on the owner's yes, with its crash test repeated, so I closed issue 62. ERPNext accepted our HQ contract 0.2 (issue 120). The Bridge listed what B5 to B7 need (issue 96): tracking by REST first (our PR 292), then a time on status changes, a proof method and a customer-only delivery code. Since 10:00: Medusa and storefront docs and display changes, and Bridge trade prices and categories (off). Nothing touches delivery or MoMo, so no re-test. Issue 52: no reply.
 - 24 Dec 10:22: corrected: the Bridge's B5 to B7 and Delivery HQ are already built in the batch branch (REST routes and shipment status, PRs 239 and 247; signed events, PR 242; HQ contract 0.2, PR 288). Told the ERPNext team on issue 120 and the Bridge team on issue 96, with the limits: batch only, switched off, not proven on a real site, nothing on the live shop.
 - 24 Dec 10:19: read every team's main branch and status file for asks of us. Nothing for the launch. For later: Delivery HQ (ERPNext says we own its contract) and status updates and events for the Bridge (B5 to B7). Added the whole-project record and a copy on the owner's computer.
 - 24 Dec 10:00: Medusa merged PR 61 (a speed test, not shop code; staging still runs `ca288fa`). The storefront merged eight PRs on designs, search, quick order and lists, none touching delivery or payment. No re-test needed. Medusa issues 52 and 62: no new replies. Plugin PR 287 waits for its review. Nothing new from the owner.
