@@ -1,6 +1,6 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 02:02 Ghana time (UTC)
+**Last updated:** 24 Dec 2026, 02:16 Ghana time (UTC)
 **Last checked other teams:** 24 Dec 2026, 02:02
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; it now runs `6a3b246`, Medusa main as of 24 Dec 00:07, as its release endpoint shows). Not yet tested on staging: the test waits for the staging publishable key and the owner's word that the test MoMo settings and seed are done.
 
@@ -67,7 +67,7 @@ Script and results: `launch-evidence/` on this branch.
 
 ### The storefront team's requests (Complicated-Storefront)
 
-Their list is `docs/plan/REQUESTS-TO-TEAMS.md`. D1 to D3 are ours, and **our answers are in [Complicated-Storefront PR 19](https://github.com/WB-DevWorld/Complicated-Storefront/pull/19)**.
+Their list is `docs/plan/REQUESTS-TO-TEAMS.md`. D1 to D3 are ours. **Our answers: [docs/plan/DELIVERY-ANSWERS.md](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/docs/plan/DELIVERY-ANSWERS.md)** on their main branch (from PR 19, merged).
 
 | Request | State |
 |---|---|
@@ -101,6 +101,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 24 Dec 02:16: Complicated-Storefront PR 19 merged; linked our delivery answers page. No answer yet from the owner on D1, delivery abroad, the CETECH store address (PR 50) or installing dev.7. Still waiting for the staging key.
 - 24 Dec 02:02: opened CETECH_Medusa PR 50 (the CETECH store gets the CETECH Ghana address; not merged, waits for the owner on D1). Corrected the staging commit: it runs `6a3b246`. Since 01:31, the storefront merged its first working shop with checkout (PR 14), which uses Medusa's delivery choices and offers no MoMo yet, plus categories (15) and search (16). The Bridge added its shop contract and optional wholesale VAT (off). The PIM added voice notes (off). ERPNext added a set-up script for a US-dollar company. None changes Medusa delivery or MoMo, so no re-test. Still waiting for the staging key.
 - 24 Dec 01:57: added the storefront team's requests D1 to D3, with our answers in Complicated-Storefront PR 19. Plugin dev.7 is built with all checks passed and PR 279 is merged; not installed on staging. Still waiting for the staging key.
 - 24 Dec 01:45: no change. Plugin dev.7 checks still running at last report. Staging Medusa unchanged. Still waiting for the staging key.
