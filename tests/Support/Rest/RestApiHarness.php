@@ -207,6 +207,7 @@ final class RestApiHarness {
 				$request->set_param( $key, $value );
 			}
 			$handler = $args[0];
+			self::sanitize( $request, $handler['args'] ?? [] );
 			$allowed = ( $handler['permission_callback'] )( $request );
 			$result  = true === $allowed ? ( $handler['callback'] )( $request ) : $allowed;
 
@@ -214,6 +215,28 @@ final class RestApiHarness {
 		}
 
 		return new \WP_REST_Response( [ 'code' => 'rest_no_route', 'message' => 'No route.', 'data' => [ 'status' => 404 ] ], 404 );
+	}
+
+	/**
+	 * WP_REST_Request::sanitize_params() casts every value of a typed argument before the callbacks
+	 * run, the ones from the URL included: an `integer` id arrives as an int, not as text.
+	 *
+	 * @param array<string, array<string, mixed>> $args
+	 */
+	private static function sanitize( \WP_REST_Request $request, array $args ): void {
+		$url = $request->get_url_params();
+		foreach ( $args as $name => $arg ) {
+			if ( 'integer' !== ( $arg['type'] ?? null ) ) {
+				continue;
+			}
+			if ( isset( $url[ $name ] ) && is_numeric( $url[ $name ] ) ) {
+				$url[ $name ] = (int) $url[ $name ];
+			}
+			if ( is_numeric( $request->get_param( $name ) ) ) {
+				$request->set_param( $name, (int) $request->get_param( $name ) );
+			}
+		}
+		$request->set_url_params( $url );
 	}
 
 	private static function error_response( \WP_Error $error ): \WP_REST_Response {

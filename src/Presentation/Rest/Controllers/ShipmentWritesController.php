@@ -228,10 +228,15 @@ final class ShipmentWritesController extends RestReadController {
 
 	/**
 	 * The id in the URL. WordPress lets a body or query parameter of the same name override it in
-	 * get_param(), which must never redirect a write to another record.
+	 * get_param(), which must never redirect a write to another record. It is an int here, because
+	 * WordPress casts typed arguments before the callback runs.
 	 */
 	private static function url_id( mixed $request ): int {
 		$id = $request instanceof \WP_REST_Request ? ( $request->get_url_params()['id'] ?? null ) : null;
+
+		if ( is_int( $id ) ) {
+			return max( 0, $id );
+		}
 
 		return is_string( $id ) && 1 === preg_match( '/\A[0-9]{1,18}\z/D', $id ) ? (int) $id : 0;
 	}

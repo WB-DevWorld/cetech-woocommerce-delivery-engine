@@ -6,7 +6,7 @@ Last updated: 2026-12-24, from live GitHub and the batch source, together with t
 
 ## What the batch contains
 
-Source identity `1.0.0-m3.0-dev.8`, schema target 14. `master` has all of this except #292, #293 and #295, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events and 14 for pickup hours and capacity. It holds `1.0.0-m2.6` and these additions:
+Source identity `1.0.0-m3.0-dev.9`, schema target 14. `master` has all of this except #292, #293, #295 and working API writes (`dev.9`), since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events and 14 for pickup hours and capacity. It holds `1.0.0-m2.6` and these additions:
 
 | Area | Built | Switch (default off) | Pull requests |
 |---|---|---|---|
@@ -41,7 +41,7 @@ Source identity `1.0.0-m3.0-dev.8`, schema target 14. `master` has all of this e
 | Central delivery service (Delivery HQ) | The first part of a separate WordPress plugin in `hq/`, for a site that is not a shop. It is not in the plugin package, changes no plugin code or table, and answers nothing until it is switched on. Not deployed anywhere. See `hq/README.md` | its own | #288 |
 | CI and records | Checks on pull requests into `batch/**` and `fix/m2-2026-10`, WP-CLI pin, PHP 8.5.13 pin, regression records, project history and lessons, README and navigation | none | #204, #212, #216, #222, #224, #231, #235, #241, #249, #251, #259, #279, #283 |
 
-**Evidence.** The newest package is `1.0.0-m3.0-dev.7`, built from `d83a5aa0` ([run 51480031527](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/actions/runs/51480031527), ZIP SHA-256 `94849deabde1200a8fd2e5b500855491eca7b6a22b8033b917931cd8e5eaad6f`). `dev.6` was built from `5caf98b9` (run 51343235747, ZIP SHA-256 `f36aca2a20eb67b60c71e0e650158104e9b8449a71f0b4e6fdf3e087479983f3`). It installed on two empty throwaway sites (PHP 8.3 with MariaDB 11.8, PHP 8.5 with MySQL 8.4) and reached schema 14. Every CI job was green on each pull request in it, including the real-database tests on MariaDB 11.4, MariaDB 11.8 and MySQL 8.4. The `dev.4` and `dev.5` packages must not be used: classic checkout in `dev.4` and block checkout in `dev.5` refuse delivery orders. No staff member has reported on these features yet. The `dev.7` source passed a retest on WordPress 7.2 and WooCommerce 11.4.1 (`scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.7-source-wp72.md`).
+**Evidence.** `1.0.0-m3.0-dev.8` was built from `d80a2c29` ([run 51602646754](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/actions/runs/51602646754), ZIP SHA-256 `cd15c0a56d3a4fc1fbf8eb10a652e3c7823bf89f4a93c53b82e968ef9c25cc85`) and must not be installed: its API writes answer 404. `dev.9` replaces it and is not built yet. Staging has `1.0.0-m3.0-dev.7`, built from `d83a5aa0` ([run 51480031527](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/actions/runs/51480031527), ZIP SHA-256 `94849deabde1200a8fd2e5b500855491eca7b6a22b8033b917931cd8e5eaad6f`). `dev.6` was built from `5caf98b9` (run 51343235747, ZIP SHA-256 `f36aca2a20eb67b60c71e0e650158104e9b8449a71f0b4e6fdf3e087479983f3`). It installed on two empty throwaway sites (PHP 8.3 with MariaDB 11.8, PHP 8.5 with MySQL 8.4) and reached schema 14. Every CI job was green on each pull request in it, including the real-database tests on MariaDB 11.4, MariaDB 11.8 and MySQL 8.4. The `dev.4` and `dev.5` packages must not be used: classic checkout in `dev.4` and block checkout in `dev.5` refuse delivery orders. No staff member has reported on these features yet. The `dev.7` source passed a retest on WordPress 7.2 and WooCommerce 11.4.1 (`scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.7-source-wp72.md`).
 
 **Upgrade trial, 2026-12-23.** A throwaway shop (WordPress 7.1.5, WooCommerce 11.3.1, PHP 8.3, MariaDB 11.8) ran `dev.2` with orders placed in a real browser, four shipments with history, rates, areas and settings. Both plugin folders were built from source, not taken from the package.
 
@@ -50,6 +50,7 @@ Source identity `1.0.0-m3.0-dev.8`, schema target 14. `master` has all of this e
 - `dev.2` alone over version 14 opened its screens and took an order. Once a shipment held a new status, its shipment list failed.
 - `dev.5` and `dev.6` were tried the same way and kept every row too. On `dev.6`, delivery and pickup orders completed on both the classic and the block checkout.
 - `dev.6` to `dev.7`, by source: every table and option was identical afterwards. Delivery and pickup orders completed.
+- `dev.7` to `dev.8`, by source, 2026-12-24: every row of the 94 tables was identical afterwards. Delivery orders completed on both checkouts and a pickup order on the classic one. An unpaid order kept its delivery price after the rate changed. The three API writes failed on this shop, and in `dev.7` too, and worked with the fix in `dev.9`: tracking set and cleared, a late delivery report kept its time, a repeated request got the first answer, and an id in the body did not redirect the write.
 - Block checkout on `dev.5`: a pickup order completed. On a desktop screen a delivery order could not: WooCommerce prints the order summary twice and hides one copy, and the delivery address step went into the hidden one. The M2 line has the same code. With the fix below, a delivery order completed after the address was added.
 - Not covered: a copy of staging's data and its other plugins.
 
@@ -59,7 +60,7 @@ Frank chose the batch, not the M2 line, for the January 2027 go-live (2026-12-23
 
 1. **Staging.** `1.0.0-m3.0-dev.7` was installed on 2026-12-24 with Frank's approval, after a backup. Staging stays at schema 14. The customer delivery summary, shipment records, pickup records and status emails are switched on. Pages load, the error log and Needs Attention were empty after the install, and a product with options now asks the shopper to choose. No order has been placed on it yet: staging has guest checkout off and shows "Coming soon" to visitors, so staff have to log in for that. WordPress email is blocked there, so the status emails cannot be read in a mail app.
 2. **Staff acceptance.** The M2 regression run on this line (`scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.2.md`) was mostly blocked by staging settings and has not been repeated.
-3. **A package from `master`.** `dev.7` was built before #284. The version that goes live has to be built again, tested and installed on staging first.
+3. **A package from `master`.** `dev.7` was built before #284, and its API writes do not work. The version that goes live has to be built from `dev.9` or later, tested and installed on staging first.
 
 ### The next pull request into `master`
 

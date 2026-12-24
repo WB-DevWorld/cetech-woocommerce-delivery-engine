@@ -261,6 +261,11 @@ STORE_SMOKE_STAGE="classic_pages"
 	}
 '
 
+STORE_SMOKE_STAGE="rest_shipment_writes"
+"${WP[@]}" option update cetech_de_enable_shipment_records 1 --path="$CLEAN"
+"${WP[@]}" option update cetech_de_enable_rest_api 1 --path="$CLEAN"
+"${WP[@]}" eval-file "$ROOT/scripts/qualification/rest-shipment-writes.php" --use-include --path="$CLEAN"
+
 DEBUG_LOG="$CLEAN/wp-content/debug.log"
 STORE_SMOKE_STAGE="debug_log"
 if [[ -f "$DEBUG_LOG" ]] && grep -E 'PHP (Fatal|Parse) error' "$DEBUG_LOG" | grep -Ei 'cetech|delivery.engine' >/dev/null; then
