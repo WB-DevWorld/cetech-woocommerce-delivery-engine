@@ -1,6 +1,6 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 04:13 Ghana time (UTC)
+**Last updated:** 24 Dec 2026, 04:24 Ghana time (UTC)
 **Last checked other teams:** 24 Dec 2026, 04:13
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; it now runs `6a3b246`, Medusa main as of 24 Dec 00:07, as its release endpoint shows). On staging the Medusa team, who hold the key, report the delivery check passing, pickup included, and the shopper's half of MoMo passing. Not yet tested on staging: the staff half (Confirm, Reject, refund), which needs a sign-in to staging Admin, and free delivery from GHS 10,000.
 
@@ -119,11 +119,12 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 - PRs 274, 275, 276 (safer bulk command-line tools), 277 (mobile layouts and pickup day), 278 (customers confirm a changed delivery price), 280 (four storefront faults), 281, 282 and 283 (lessons documents): merged into the batch. PR 279 is merged too. dev.7 is **built**, with all checks passed, from `d83a5aa0`. It passed on WordPress 7.2 with WooCommerce 11.4.1, with all eight faults fixed (batch thread report). It is not installed on staging: the owner has been asked. PR 284: a draft waiting for an owner decision.
 - dev.7 was **installed on WooCommerce staging** at 02:21, after a checked backup, on the owner's approval. No errors have been logged since. Order, pickup and email tests have not been run: they need a staff login (reported by the plugin threads).
 - PRs 284 and 286: merged into the batch. PR 284 (its option chosen by the coordinator, not the owner) passed all its checks. It isn't in dev.7, so it goes in the next package. PR 289 (the record of the dev.7 staging install): merged.
-- PR 287 brings the batch into master. It is marked ready and its required checks are running. Then it needs a review from a second person.
+- PR 287 brings the batch into master. It is marked ready, and its required checks are running and expected to finish around 04:45. Then it needs a review from a second person.
 - PR 288: the first part of the central delivery service, for after the launch. It now has its storage and web address, is switched off and runs nowhere. Its checks passed; it waits until 287 is merged.
 
 ## Update log
 
+- 24 Dec 04:24: plugin PR 287 checks expected to finish around 04:45. Nothing new from the owner.
 - 24 Dec 04:13: Matlao merged PR 281, which changes how its shop reads Medusa's line amounts in delivery and MoMo, so I re-ran the local test: 29 of 29 pass. The Bridge merged PR 79 (shipped and delivered from Medusa, off) to main at 03:56. It is not in the 0.23.0 launch candidate, which was made before. ERPNext's runbook now names one update to 0.30.0 and 0.23.0. Medusa issues 52 and 62: no replies yet. Plugin PR 287 checks still running.
 - 24 Dec 03:52: plugin PR 289 merged; PR 287 is ready, with its checks running, then needs a second person's review; PR 288 passed its checks and waits for 287. Nothing new from the owner.
 - 24 Dec 03:45: asked the Medusa team whether they will rehearse the production update again on Medusa 2.24.3 or launch on the rehearsed version (issue 62).
