@@ -132,6 +132,8 @@ final class DataLifecycleManifest {
 		'cetech_de_needs_reselection', 'cetech_de_customer_context', 'cetech_de_customer_location',
 		// Guest's advisory destination (EmbedNames::DESTINATION_SESSION_KEY).
 		'cetech_de_shopping_destination',
+		// Delivery prices the customer was last shown (DeliveryPriceConfirmation::SESSION_KEY).
+		'cetech_de_delivery_prices_shown',
 	];
 
 	private const TABLE_OWNERS = [
