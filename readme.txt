@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.9
+Stable tag: 1.0.0-m3.0-dev.10
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -61,6 +61,9 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.10 =
+* Development build. Database version 14. A virtual product (a service or a download) can be bought without a delivery choice when delivery settings are made for the whole shop.
 
 = 1.0.0-m3.0-dev.9 =
 * Development build. Database version 14. API clients can change shipments again: every such request was refused with "No shipment has this id".
