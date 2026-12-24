@@ -1,8 +1,10 @@
 # Delivery Engine team: status for the 26 December 2026 launch
 
-**Last updated:** 24 Dec 2026, 17:12 Ghana time (UTC)
-**Last checked other teams:** 24 Dec 2026, 16:57
+**Last updated:** 24 Dec 2026, 17:29 Ghana time (UTC)
+**Last checked other teams:** 24 Dec 2026, 17:29
 **When the shop opens:** there is no fixed decision time. On the owner's word of 23 Dec, the shop opens once production passes every test, even if that is after 26 December ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
+
+**New, 24 Dec 17:21:** the Medusa team reports the owner's word that the opening day is now **Monday 28 December 2026**, for Matlao and the CETECH shop ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)). Proposed there: real costs and product approval on 25 and 26 Dec, ERPNext's last production update on Sunday 27, then the opening. Until that update, no order that ERPNext should see goes on production Medusa.
 **Overall:** merged, and **tested locally together with Matlao: 29 of 29 checks pass**. **Deployed to staging** (since 23 Dec 21:30; its server code is `ca288fa`, with Medusa 2.24.3, since 24 Dec 03:37; its release endpoint shows `1e249a5` at 16:57, with Medusa PR 81, which our local test passed 29 of 29). **Production Medusa runs `ca288fa` on all three servers since 24 Dec 09:49**, on the owner's yes, with the crash test repeated on it (Medusa team). It still has a Paystack test key and no published products. Its seed ran on 23 Dec 23:51, before PR 50, so the CETECH store address there is still "To be confirmed". On staging the Medusa team, who hold the key, report the delivery check passing, pickup included, and the shopper's half of MoMo passing. Not yet tested on staging: the staff half (Confirm, Reject, refund), which needs a sign-in to staging Admin, and free delivery from GHS 10,000.
 
 This file is on the `status/launch-2026-12-26` branch, with an identical copy in the project folder on the owner's computer, updated in the same round. It is the team's living record: the launch first, then the whole project's pending tasks, decisions, dependencies, blockers and next steps (the **Project record** section). It is refreshed about every 15 minutes, with a check of the other teams' repositories about every 30 minutes. Status words: planned, built, merged, deployed, tested, accepted, production-ready.
@@ -168,6 +170,7 @@ Not part of the 26 December launch. Tagged release authority stays as in `docs/S
 
 ## Update log
 
+- 24 Dec 17:29: issue 52 has replies at last. ERPNext production gets one more update just before the opening, and no order that ERPNext should see goes on production Medusa until then. At 17:21 the Medusa team gave the owner's word: **opening Monday 28 December**, both shops, with the ERPNext update proposed for Sunday 27. Storefront D1 still waits for the owner; nothing new on it. Other changes are product facts and payment drafts in the Bridge and PIM, off. No change touches delivery or MoMo code, so no re-test. Bridge issue 96: no reply.
 - 24 Dec 17:12: no change since 24 Dec 16:57. Nothing new from the owner.
 - 24 Dec 16:57: the batch checks on `9be334c0` all passed. Staging Medusa now reports `1e249a5` (with PR 81), which our 16:29 local test passed. The storefront rebuilt its basket and checkout, switched off (its PR 105), and shows accounts on staging. Other changes are product facts for the PIM and Bridge, off. Nothing touches Medusa's delivery or MoMo code, so no re-test. Issue 52 and Bridge issue 96: no new replies.
 - 24 Dec 16:40: batch checks on `9be334c0`: 9 passed, none failed, one (WordPress and WooCommerce) still running. Nothing new from the owner.
