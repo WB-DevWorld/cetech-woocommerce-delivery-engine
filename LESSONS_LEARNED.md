@@ -17,7 +17,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | Theme | Lessons |
 | --- | --- |
 | [Testing](#testing) | 1 to 8, 33, 40 to 42 |
-| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43 |
+| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 |
 | [Planning and scope](#planning-and-scope) | 14 to 19 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
@@ -242,6 +242,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Of 43 originals looked at on the present shop, 29 carried camera data, none a place and none the mark.
 - **What we learned:** "WordPress removes it" and "WordPress keeps it" are both true, on different servers.
 - **Recommendation:** When pictures move to another system, take the originals. Look for a place in a photo before uploading it.
+
+### 46. Check what you made, not what should be missing
+
+**Certainty:** Verified in a throwaway shop on 24 December 2026.
+
+- **Context:** After a failed database upgrade, the next request checks the current version again and then retries.
+- **Challenge:** An upgrade from version 3 to 4 that failed half way could never finish, even when the database was healthy again.
+- **Root cause:** The check of version 3 also proved that version 3 had made no shipment tables. After the failed attempt they existed, left there by version 4. A second fault came out of the same test: version 3 copied product rules one statement at a time, and the retry took a half-copied rule for a finished one.
+- **Action:** Every single query of the upgrades to version 14 was made to fail, and then to kill the process, 1,144 times in all. The check now covers only its own tables, and the copy is one transaction.
+- **Outcome:** Before, 63 of those failures ended stuck or with wrong data. Afterwards the first retry finished every time. The other upgrades had neither fault.
+- **What we learned:** "This must not exist yet" is true on the first try and false on the second.
+- **Recommendation:** Let a check cover only what its own step made. To test recovery, break every step in turn. It took about a minute.
 
 ## Planning and scope
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use CetechDeliveryEngine\Application\Configuration\LegacyConfigurationMigrator;
 use CetechDeliveryEngine\Core\Versioning\VerifiableMigrationInterface;
 use CetechDeliveryEngine\Domain\Configuration\LegacyProductRuleMigrationMapper;
+use CetechDeliveryEngine\Infrastructure\Persistence\AbstractWpdbRepository;
 use CetechDeliveryEngine\Infrastructure\Persistence\ConfigurationTables;
 use CetechDeliveryEngine\Infrastructure\Persistence\ScopedConfigurationSchema;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbProductDeliveryRuleRepository;
@@ -55,9 +56,29 @@ return new class implements VerifiableMigrationInterface {
 			new Logger()
 		);
 
-		$migrator->migrate();
+		// All rules or none. A retry skips every rule that already has a scope, so a copy that stopped
+		// half way through a rule would otherwise be kept as if it were complete.
+		if ( ! AbstractWpdbRepository::begin_shared_transaction() ) {
+			throw new RuntimeException( 'Schema v3 backfill could not start its transaction.' );
+		}
+		try {
+			$migrator->migrate();
+			if ( ! AbstractWpdbRepository::commit_shared_transaction() ) {
+				// The helper has let go of the transaction, so its rollback below would do nothing.
+				$wpdb->query( 'ROLLBACK' );
+				throw new RuntimeException( 'Schema v3 backfill could not be committed.' );
+			}
+		} catch ( \Throwable $exception ) {
+			AbstractWpdbRepository::rollback_shared_transaction();
+			throw $exception;
+		}
 	}
 
+	/**
+	 * Checks only what this migration owns. The runner repeats this check after a later migration
+	 * failed, so a table that a later migration left behind must never be a reason to refuse: that
+	 * would block every retry.
+	 */
 	public function verify(): void {
 		foreach ( ScopedConfigurationSchema::SUFFIXES as $suffix ) {
 			if ( ! ConfigurationTables::exists( $suffix ) ) {
@@ -78,16 +99,6 @@ return new class implements VerifiableMigrationInterface {
 
 		if ( null === $global ) {
 			throw new RuntimeException( 'Schema v3 verification failed: global configuration scope missing.' );
-		}
-
-		$forbidden = [ 'shipments', 'shipment_items', 'shipment_events' ];
-
-		foreach ( $forbidden as $suffix ) {
-			if ( ConfigurationTables::exists( $suffix ) ) {
-				throw new RuntimeException(
-					sprintf( 'Schema v3 verification failed: unexpected shipment table created (%s).', $suffix )
-				);
-			}
 		}
 	}
 };

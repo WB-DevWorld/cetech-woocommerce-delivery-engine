@@ -151,9 +151,9 @@ Registered in `ServiceContainer`; **not** wired into selector/cart/checkout/ship
 
 1. Create v3 tables (`dbDelta`, idempotent)
 2. Ensure global scope
-3. Backfill product/variation rules via `LegacyConfigurationMigrator`
+3. Backfill product/variation rules via `LegacyConfigurationMigrator`, all in one transaction
 4. Quarantine category rules (report only; leave legacy rows)
-5. `verify()` requires tables + global scope + legacy table intact + no shipment tables
+5. `verify()` requires tables + global scope + legacy table intact. Until `1.0.0-m3.0-dev.10` it also refused when shipment tables existed, which blocked retries of migration 4
 6. Schema version set to `3` only after successful `up()` + `verify()`
 
 Legacy rows are **not** deleted or altered.

@@ -36,6 +36,7 @@
             <group>cor005-real-db</group>
             <group>cor006-real-db</group>
             <group>cor007-real-db</group>
+            <group>migration-recovery-real-db</group>
         </include>
     </groups>
 </phpunit>
