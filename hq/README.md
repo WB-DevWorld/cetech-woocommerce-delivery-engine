@@ -27,7 +27,7 @@ Run the tests with `vendor/bin/phpunit --testsuite Delivery-HQ`.
 
 ## Set it up on a test site
 
-HQ needs WordPress, WooCommerce and the Delivery Engine plugin, all active, on a site that sells nothing. Never add it to a shop.
+HQ needs WordPress, WooCommerce and the Delivery Engine plugin, all active, on a site that sells nothing. Never add it to a shop. The full steps for a server, with what the server needs, are in [INSTALL.md](INSTALL.md).
 
 1. Put this folder in `wp-content/plugins/cetech-delivery-hq` and activate it. That makes HQ's tables and leaves HQ off.
 2. Set `CETECH_HQ_SITE_SECRET` in `wp-config.php` to at least 32 random characters. It locks the clients' signing secrets in the database. If it is lost or changed, every client needs a new key.
