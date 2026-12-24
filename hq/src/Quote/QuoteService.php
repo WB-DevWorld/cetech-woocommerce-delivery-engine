@@ -35,7 +35,8 @@ final class QuoteService {
 		$channel = self::open_channel( $rules, $request->channel );
 		self::check_currency( $channel, $request->currency );
 
-		$priced  = ( new Pricer( $rules, $this->masters ) )->price( $request );
+		$cart    = $request->with_default_seller( $channel['sellers'][0] ?? null );
+		$priced  = ( new Pricer( $rules, $this->masters ) )->price( $cart );
 		$status  = [] === $priced['unpriced'] ? 'priced' : ( [] === $priced['groups'] ? 'not_deliverable' : 'partly_priced' );
 		$quote   = [
 			'quote_id'         => ( $this->new_id )(),
@@ -50,7 +51,7 @@ final class QuoteService {
 			'unpriced_lines'   => $priced['unpriced'],
 			'rule_set_version' => $rules->version,
 		];
-		$this->quotes->save( $quote['quote_id'], [ 'channel' => $request->channel, 'quote' => $quote, 'request' => $request->to_array() ] );
+		$this->quotes->save( $quote['quote_id'], [ 'channel' => $request->channel, 'quote' => $quote, 'request' => $cart->to_array() ] );
 
 		return $quote;
 	}
@@ -88,7 +89,7 @@ final class QuoteService {
 	}
 
 	/**
-	 * @return array{enabled: bool, currencies: list<string>, countries: list<string>, quote_minutes: int, tax_inclusive: ?bool}
+	 * @return array{enabled: bool, currencies: list<string>, countries: list<string>, quote_minutes: int, tax_inclusive: ?bool, sellers: list<string>, delivery_company: ?string}
 	 */
 	public static function open_channel( RuleSet $rules, string $code ): array {
 		$channel = $rules->channel( $code );

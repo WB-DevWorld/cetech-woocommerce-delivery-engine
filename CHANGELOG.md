@@ -9,6 +9,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Added:** Delivery HQ, a separate plugin in `hq/`, off and not deployed ([#288](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/288)).
 - **Added:** Delivery HQ's rule sets can keep battery, flammable, fragile or oversize goods from a delivery offer, or ask for a staff quote. No such rule is set ([#302](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/302)).
 - **Added:** a delivery class in Delivery HQ can have a highest number of pieces; above it, staff give the price. No limit is set. HQ also accepts the mark `dangerous` ([#304](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/304)).
+- **Added:** Delivery HQ can deliver free from an order value, and says which company books a delivery charge when an order has several sellers. No amount or company is set ([#313](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/313)).
 - **Changed:** Delivery HQ refuses a product it can't read on its own and takes the rest of the set. Its answer lists what was refused ([#307](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/307)).
 - **Tests:** CI signs in to the API with a WooCommerce key over HTTP and sends every call of one delivery. The [API guide](docs/api/README.md#first-test-from-another-system) has the steps for a first test from another system.
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).

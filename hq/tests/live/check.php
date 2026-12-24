@@ -125,6 +125,12 @@ foreach ( [ '01_one_line_standard', '02_mixed_delivery_and_pickup', '03_outside_
 	$answer = call( 'POST', '/quotes', $case( $name )['request']['body'] );
 	check( sprintf( 'agreed case %s (%d ms)', $name, 1000 * $answer['seconds'] ), 200 === $answer['status'] && holds( $case( $name )['expect'], $answer['body'] ), $answer );
 }
+$goods = static fn ( string $amount ): array => [ 'cart_subtotal' => [ 'amount' => $amount, 'currency' => 'XTS' ] ];
+$free  = array_map( static fn ( string $amount ): array => call( 'POST', '/quotes', $goods( $amount ) + $cart ), [ '499.99', '500.00' ] );
+check( 'delivers free from the order value on the price', [ '10.00', '0.00' ] === array_map( static fn ( array $a ): ?string => $a['body']['total']['amount'] ?? null, $free ) && true === $free[1]['body']['payable'], $free );
+$sold  = call( 'POST', '/quotes', [ 'lines' => [ [ 'seller' => 'Second Company' ] + $cart['lines'][0] ] ] + $cart );
+check( 'names the company that books the charge', [ 'Test Company', 'Second Company' ] === [ $free[0]['body']['groups'][0]['charged_by'] ?? null, $sold['body']['groups'][0]['charged_by'] ?? null ], $sold );
+
 $quote   = call( 'POST', '/quotes', $cart )['body'];
 $confirm = static fn ( array $quote, string $order, string $amount = '10.00' ): array => [ 'channel' => 'test_shop', 'store_order_id' => $order, 'charged_total' => [ 'amount' => $amount, 'currency' => 'XTS' ], 'cart_hash' => $quote['cart_hash'], 'destination' => $cart['destination'], 'lines' => $cart['lines'] ];
 $path    = static fn ( array $quote ): string => '/quotes/' . $quote['quote_id'] . '/confirm';

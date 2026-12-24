@@ -3,7 +3,7 @@
   "version": "test-1",
   "published_at": "2027-01-01T00:00:00Z",
   "channels": {
-    "test_shop": {"enabled": true, "currencies": ["XTS"], "countries": ["GH"], "quote_minutes": 30},
+    "test_shop": {"enabled": true, "currencies": ["XTS"], "countries": ["GH"], "quote_minutes": 30, "sellers": ["Test Company"]},
     "other_shop": {"enabled": true, "currencies": ["XTS"], "countries": ["GH"], "quote_minutes": 30},
     "closed_shop": {"enabled": false, "currencies": ["XTS"], "countries": ["GH"], "quote_minutes": 30}
   },
@@ -16,7 +16,7 @@
     "pick": {"label": "Pickup", "fulfilment_choice": "store_pickup", "promise_text": "Ready same day"}
   },
   "rate_cards": {
-    "std_a": {"offer_id": "std", "area": "zone_a", "currency": "XTS", "charge_type": "fixed_per_shipment", "amount": "10.00"},
+    "std_a": {"offer_id": "std", "area": "zone_a", "currency": "XTS", "charge_type": "fixed_per_shipment", "amount": "10.00", "free_from": "500.00"},
     "exp_a": {"offer_id": "exp", "area": "zone_a", "currency": "XTS", "charge_type": "fixed_per_shipment", "amount": "20.00"}
   },
   "delivery_classes": {

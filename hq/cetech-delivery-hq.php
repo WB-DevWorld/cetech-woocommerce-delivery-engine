@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       CETECH Delivery HQ
  * Description:       The central delivery service: one place that decides delivery prices for every shop. Install it only on a site of its own, never on a shop. Switched off until `wp cetech-hq switch on`.
- * Version:           0.2.0
+ * Version:           0.3.0
  * Requires at least: 6.5
  * Requires PHP:      8.3
  * Author:            CETECH

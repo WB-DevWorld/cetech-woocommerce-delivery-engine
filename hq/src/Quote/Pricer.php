@@ -44,7 +44,7 @@ final class Pricer {
 		$zones    = $this->zones( $request );
 		$unpriced = [];
 		$grouped  = [];
-		$choices  = array_map( fn ( array $line ): array|string => $this->choose( $line, $zones, $request->currency ), $request->lines );
+		$choices  = array_map( fn ( array $line ): array|string => $this->choose( $line, $zones, $request ), $request->lines );
 		$too_many = $this->too_many( $choices, $request->lines );
 		foreach ( $request->lines as $key => $line ) {
 			$choice = isset( $too_many[ $key ] ) ? 'needs_staff_quote' : $choices[ $key ];
@@ -69,7 +69,7 @@ final class Pricer {
 			$choice = $group['choice'];
 			$offers = [];
 			foreach ( $group['common'] as $offer_id ) {
-				$price = $this->amount( $offer_id, $group['quantity'], $choice['profile'], $choice['origin'], $zones, $request->currency );
+				$price = $this->amount( $offer_id, $group['quantity'], $choice['profile'], $choice['origin'], $zones, $request );
 				if ( null !== $price ) {
 					$offers[ $offer_id ] = $this->offer( $offer_id, $price, $request->channel );
 				}
@@ -86,6 +86,10 @@ final class Pricer {
 			$row   = [ 'group_id' => $group_id, 'line_keys' => $group['line_keys'] ];
 			if ( null !== $choice['origin'] ) {
 				$row['origin_id'] = $choice['origin'];
+			}
+			$company = $this->charged_by( $request, $group['line_keys'], $choice['origin'] );
+			if ( null !== $company ) {
+				$row['charged_by'] = $company;
 			}
 			$groups[] = $row + [
 				'offer'        => $offers[ $chosen ],
@@ -108,7 +112,7 @@ final class Pricer {
 		$offers = [];
 		$reason = null;
 		foreach ( FulfilmentChoice::cases() as $choice ) {
-			$found = $this->choose( [ 'fulfilment_choice' => $choice->value ] + $line, $zones, $request->currency );
+			$found = $this->choose( [ 'fulfilment_choice' => $choice->value ] + $line, $zones, $request );
 			if ( [] !== $this->too_many( [ $found ], [ $line ] ) ) {
 				$found = 'needs_staff_quote';
 			}
@@ -117,7 +121,7 @@ final class Pricer {
 				continue;
 			}
 			foreach ( $found['offers'] as $offer_id ) {
-				$price = $this->amount( $offer_id, $line['quantity'], $found['profile'], $found['origin'], $zones, $request->currency );
+				$price = $this->amount( $offer_id, $line['quantity'], $found['profile'], $found['origin'], $zones, $request );
 				if ( null !== $price ) {
 					$offers[] = $this->offer( $offer_id, $price, $request->channel );
 				}
@@ -135,7 +139,7 @@ final class Pricer {
 	 *
 	 * @return array{offers: non-empty-list<string>, class: string, delivery: bool, profile: ?string, origin: ?string}|string
 	 */
-	private function choose( array $line, array $zones, string $currency ): array|string {
+	private function choose( array $line, array $zones, QuoteRequest $request ): array|string {
 		$facts = $this->masters->item( 'products', $line['product_code'] );
 		if ( null === $facts ) {
 			return 'product_unknown';
@@ -179,7 +183,7 @@ final class Pricer {
 		}
 
 		$origin = $facts['origin_id'] ?? null;
-		$priced = array_values( array_filter( $usable, fn ( string $id ): bool => null !== $this->amount( $id, $line['quantity'], $class['profile'], $origin, $zones, $currency ) ) );
+		$priced = array_values( array_filter( $usable, fn ( string $id ): bool => null !== $this->amount( $id, $line['quantity'], $class['profile'], $origin, $zones, $request ) ) );
 		if ( [] === $priced || ( null !== $wanted && ! in_array( $wanted, $priced, true ) ) ) {
 			return 'no_offer';
 		}
@@ -228,12 +232,33 @@ final class Pricer {
 	}
 
 	/**
+	 * The company that books a group's delivery charge: the channel's delivery company, else the owner
+	 * of the origin when it sells a line of the group, else the only seller. Null means that none of
+	 * these fits. The price is certain all the same, so that never stops a customer: staff decide.
+	 *
+	 * @param list<string> $line_keys
+	 */
+	private function charged_by( QuoteRequest $request, array $line_keys, ?string $origin ): ?string {
+		$company = $this->rules->channel( $request->channel )['delivery_company'] ?? null;
+		if ( null !== $company ) {
+			return $company;
+		}
+		$sellers = array_values( array_unique( array_map( static fn ( string $key ): ?string => $request->lines[ $key ]['seller'], $line_keys ) ) );
+		$owner   = null === $origin ? null : ( $this->masters->item( 'origins', $origin )['company'] ?? null );
+		if ( null !== $owner && in_array( $owner, $sellers, true ) ) {
+			return $owner;
+		}
+
+		return 1 === count( $sellers ) ? $sellers[0] : null;
+	}
+
+	/**
 	 * The price of one offer, or null when it cannot be had. Matched areas are tried in order, and
 	 * only "no rate card here" moves on to the next, as in the engine.
 	 *
 	 * @param list<int> $zones
 	 */
-	private function amount( string $offer_id, int $quantity, ?string $profile, ?string $origin, array $zones, string $currency ): ?MinorMoney {
+	private function amount( string $offer_id, int $quantity, ?string $profile, ?string $origin, array $zones, QuoteRequest $request ): ?MinorMoney {
 		$offer = $this->rules->offer( $offer_id );
 		if ( FulfilmentChoice::StorePickup->value === $offer['fulfilment_choice'] ) {
 			if ( null !== $offer['pickup_point_id'] ) {
@@ -243,7 +268,7 @@ final class Pricer {
 				}
 			}
 
-			return MinorMoney::zero( $currency );
+			return MinorMoney::zero( $request->currency );
 		}
 		foreach ( $zones as $zone ) {
 			$result = $this->rates->quote(
@@ -251,13 +276,17 @@ final class Pricer {
 					delivery_offer_id: $offer['id'],
 					destination_zone_id: $zone,
 					quantity: $quantity,
-					currency: new CurrencyCode( $currency ),
+					currency: new CurrencyCode( $request->currency ),
 					logistics_profile_id: $this->rules->profile_id( $profile ),
 					origin_id: $this->rules->origin_number( $origin )
 				)
 			);
 			if ( $result->success && null !== $result->amount ) {
-				return MinorMoney::rounded( $result->amount->amount(), $currency );
+				$free_from = $this->rules->free_from( (int) $result->matched_rate_card_id );
+
+				return null !== $free_from && true === $request->subtotal?->reaches( $free_from )
+					? MinorMoney::zero( $request->currency )
+					: MinorMoney::rounded( $result->amount->amount(), $request->currency );
 			}
 			if ( RateQuoteEngine::ERROR_NO_MATCHING_RATE_CARD !== $result->error_code ) {
 				return null;
