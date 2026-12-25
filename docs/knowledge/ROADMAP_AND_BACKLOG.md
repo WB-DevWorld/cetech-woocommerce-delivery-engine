@@ -70,7 +70,7 @@ The full list of wishes is the [requirement register](../product/CAPABILITY-REGI
 | --- | --- | --- |
 | Before live | Erase or keep the address in delivery records, on purpose | [Personal data](../operations/SECURITY_AND_PRIVACY.md#personal-data) |
 | Soon after | Retire the M2 line, host pinned tools, remove or archive unused engines | [Recommendations](RECOMMENDATIONS.md) |
-| Later | Split `Plugin.php` and large admin pages, one editor for all four screens, style and static checks | [Technical debt](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#technical-debt) |
+| Later | Split `Plugin.php` and large admin pages, one editor for all four screens, code style checks | [Technical debt](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#technical-debt) |
 
 ## Decisions the owner still has to make
 
@@ -79,5 +79,5 @@ The full list of wishes is the [requirement register](../product/CAPABILITY-REGI
 3. Whether a customer who refuses a later delivery fee chooses between pickup and cancelling, or the shop does.
 4. How long delivery records are kept, and how much data loss and downtime is acceptable.
 5. Who may pause checkout without asking.
-6. Whether to turn on Dependabot alerts.
+6. Turning on Dependabot alerts, a setting only an administrator can change ([how](../engineering/DEVELOPMENT_GUIDE.md#dependencies)).
 7. When tax falls due on prepaid, pay-on-delivery and deposit orders. This needs an accountant.

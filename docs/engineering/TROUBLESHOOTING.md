@@ -30,6 +30,7 @@ Start with **Delivery Engine, Needs Attention**, then `wp cetech-de doctor`, the
 | Unit tests pass, the shop fails | A stand-in accepted what a database refuses | Add a real-database test |
 | "Migration" of yours never runs | Its number is at or below the stored version | Take the next free number |
 | `DataLifecycleRegistryTest` fails after a merge | It counts tables, options and switches | Rebase and set the new totals |
+| The static check in Control Plane fails | New code has a fault, or old code moved to another file | Correct it. [How it works](TESTING_STRATEGY.md#static-check-phpstan) |
 | Documentation check fails | A link, an index entry or the code reference is out of date | Each line says which file. [DOCUMENTATION_MAINTENANCE.md](../../DOCUMENTATION_MAINTENANCE.md#when-the-check-fails) |
 | The WordPress job stops at "Restore exact qualified PHP" | The outside archive changed | Compare the printed hashes, then pin again in a pull request of its own |
 | A check was cancelled | A newer push to the same branch | Wait for the new run |

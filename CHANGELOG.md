@@ -12,6 +12,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Added:** Delivery HQ can deliver free from an order value, and says which company books a delivery charge when an order has several sellers. No amount or company is set ([#313](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/313)).
 - **Changed:** Delivery HQ refuses a product it can't read on its own and takes the rest of the set. Its answer lists what was refused ([#307](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/307)).
 - **Tests:** CI signs in to the API with a WooCommerce key over HTTP and sends every call of one delivery. The [API guide](docs/api/README.md#first-test-from-another-system) has the steps for a first test from another system.
+- **Tests:** CI looks for faults in the PHP code without running it (PHPStan) and refuses new ones. See [the static check](docs/engineering/TESTING_STRATEGY.md#static-check-phpstan).
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
