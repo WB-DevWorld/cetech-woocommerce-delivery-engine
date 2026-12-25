@@ -180,6 +180,7 @@ $required_classes = [
 	'CetechDeliveryEngine\\Bootstrap\\DataLifecycleManifest',
 	'CetechDeliveryEngine\\Bootstrap\\DataLifecycleScheduler',
 	'CetechDeliveryEngine\\Bootstrap\\DataLifecycleUninstallExecutor',
+	'CetechDeliveryEngine\\Bootstrap\\FullDelete',
 	'CetechDeliveryEngine\\Application\\Order\\OrderDeliverySnapshotReader',
 	'CetechDeliveryEngine\\Application\\Order\\OrderDeliverySnapshotJson',
 	'CetechDeliveryEngine\\Application\\Order\\SnapshotExtensionParser',

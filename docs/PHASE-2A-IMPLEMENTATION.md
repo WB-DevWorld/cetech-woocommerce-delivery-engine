@@ -86,6 +86,8 @@ wp db query "SHOW TABLES LIKE '%delivery_engine_%'"
 
 ## How to test uninstall safety
 
+> **Superseded (25 December 2026):** since schema 8 the option `cetech_de_delete_data_on_uninstall` removes only temporary data and role permissions, never tables. What happens now is in the [operations guide](operations/OPERATIONS_GUIDE.md#delete-the-plugin-and-its-data).
+
 ### Default (safe)
 
 1. Activate plugin, confirm tables exist.

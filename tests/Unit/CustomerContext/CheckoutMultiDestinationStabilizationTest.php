@@ -26,7 +26,6 @@ use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 use CetechDeliveryEngine\Domain\Enum\RateCardChargeType;
 use CetechDeliveryEngine\Domain\ValueObject\CurrencyCode;
 use CetechDeliveryEngine\Presentation\Shared\CartDeliveryUiAnchor;
-use CetechDeliveryEngine\Presentation\Shared\CustomerStorefrontCopy;
 use CetechDeliveryEngine\Tests\Unit\Runtime\InMemoryQuoteRateCardRepository;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -82,9 +81,7 @@ final class CheckoutMultiDestinationStabilizationTest extends TestCase {
 		);
 		$this->policy = new CheckoutAddressPolicy(
 			new FeatureFlags(),
-			new Requirements(),
-			$this->service,
-			new CartCustomerContextMutationService()
+			new Requirements()
 		);
 	}
 
@@ -416,16 +413,9 @@ final class CheckoutMultiDestinationStabilizationTest extends TestCase {
 		self::assertCount( 1, array_unique( array_map( static fn ( array $item ): string => (string) DeliveryGroupIdentity::fromCartItem( $item ), $outcome['contents'] ) ) );
 	}
 
-	public function test_classic_and_blocks_copy_hide_destructive_bulk_action(): void {
-		self::assertSame(
-			'These items are going to different destinations. Add a delivery address for each item. Your selected destinations will be kept.',
-			CustomerStorefrontCopy::heterogeneous_incomplete_destinations()
-		);
-
+	public function test_the_bulk_address_action_stays_limited_to_lines_for_one_place(): void {
 		$policy = (string) file_get_contents( dirname( __DIR__, 3 ) . '/src/Application/Checkout/CheckoutAddressPolicy.php' );
 		self::assertStringContainsString( 'can_apply_checkout_address', $policy );
-		self::assertStringContainsString( 'heterogeneous_incomplete_destinations', $policy );
-		self::assertStringContainsString( 'CustomerStorefrontCopy::heterogeneous_incomplete_destinations()', $policy );
 
 		$blocks = (string) file_get_contents( dirname( __DIR__, 3 ) . '/src/Integrations/Blocks/BlocksStoreApiExtension.php' );
 		self::assertStringContainsString( "\$notices['can_apply_checkout_address']", $blocks );

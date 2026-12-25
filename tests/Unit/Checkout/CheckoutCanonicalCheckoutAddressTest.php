@@ -103,8 +103,6 @@ final class CheckoutCanonicalCheckoutAddressTest extends TestCase {
 		$this->policy = new CheckoutAddressPolicy(
 			new FeatureFlags(),
 			new Requirements(),
-			$this->service,
-			new CartCustomerContextMutationService(),
 			$this->canonicalizer
 		);
 	}

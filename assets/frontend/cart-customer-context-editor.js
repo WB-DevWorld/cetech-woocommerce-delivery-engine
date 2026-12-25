@@ -608,45 +608,7 @@
 		}
 	}
 
-	/**
-	 * "Use my checkout address" is its own form and reloads the checkout. Send the checkout fields
-	 * with it, so the address used is the one on screen and the contact details are not lost.
-	 */
-	function carryCheckoutFields(form) {
-		var checkout = document.querySelector('form.checkout');
-		if (!checkout) {
-			return;
-		}
-		Array.prototype.forEach.call(form.querySelectorAll('[data-cetech-de-carried]'), function (node) {
-			node.remove();
-		});
-		var shipElsewhere = checkout.querySelector('input[name="ship_to_different_address"]');
-		var useShipping = !!(shipElsewhere && shipElsewhere.checked);
-		Array.prototype.forEach.call(checkout.elements, function (field) {
-			var name = field.name || '';
-			var wanted = /^billing_|^order_comments$|^ship_to_different_address$/.test(name) ||
-				(useShipping && /^shipping_(?!method)/.test(name));
-			var unchecked = (field.type === 'checkbox' || field.type === 'radio') && !field.checked;
-			if (!wanted || unchecked || field.type === 'password' || field.type === 'file') {
-				return;
-			}
-			var copy = document.createElement('input');
-			copy.type = 'hidden';
-			copy.name = name;
-			copy.value = field.value;
-			copy.setAttribute('data-cetech-de-carried', '1');
-			form.appendChild(copy);
-		});
-	}
-
-	function bindUseCheckoutAddress(form) {
-		form.addEventListener('submit', function () {
-			carryCheckoutFields(form);
-		});
-	}
-
 	function boot() {
-		Array.prototype.forEach.call(document.querySelectorAll('.cetech-de-use-checkout-address'), bindUseCheckoutAddress);
 		Array.prototype.forEach.call(document.querySelectorAll('[data-cetech-de-qty-split]'), bindSplit);
 		Array.prototype.forEach.call(document.querySelectorAll('.cetech-de-cart-context'), function (root) {
 			bindChoice(root);
@@ -665,7 +627,6 @@
 		bindSplit: bindSplit,
 		bindChoice: bindChoice,
 		bindCancel: bindCancel,
-		bindUseCheckoutAddress: bindUseCheckoutAddress,
 		syncMethodState: syncMethodState,
 		bindDestination: bindDestination,
 		setReveal: setReveal,

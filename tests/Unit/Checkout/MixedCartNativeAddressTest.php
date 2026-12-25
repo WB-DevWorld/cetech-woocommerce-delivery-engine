@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Tests\Unit\Checkout;
 
-use CetechDeliveryEngine\Application\Cart\CartCustomerContextMutationService;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Application\Checkout\CheckoutAddressPolicy;
-use CetechDeliveryEngine\Application\CustomerContext\ApplyCustomerContextToEligibleLinesService;
 use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
 use CetechDeliveryEngine\Application\Shipping\ShippingPackageBuilder;
 use CetechDeliveryEngine\Application\Shipping\ShippingRateCalculationGate;
@@ -43,9 +41,7 @@ final class MixedCartNativeAddressTest extends TestCase {
 
 		$this->policy = new CheckoutAddressPolicy(
 			new FeatureFlags(),
-			new Requirements(),
-			( new ReflectionClass( ApplyCustomerContextToEligibleLinesService::class ) )->newInstanceWithoutConstructor(),
-			new CartCustomerContextMutationService()
+			new Requirements()
 		);
 	}
 

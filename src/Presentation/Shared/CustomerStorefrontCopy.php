@@ -175,13 +175,6 @@ final class CustomerStorefrontCopy {
 		return __( 'Use my checkout address', 'cetech-woocommerce-delivery-engine' );
 	}
 
-	public static function heterogeneous_incomplete_destinations(): string {
-		return __(
-			'These items are going to different destinations. Add a delivery address for each item. Your selected destinations will be kept.',
-			'cetech-woocommerce-delivery-engine'
-		);
-	}
-
 	public static function checkout_address_elsewhere( string $product, string $place ): string {
 		return sprintf(
 			/* translators: 1: product name, 2: the place chosen on the product page, such as "Accra" */

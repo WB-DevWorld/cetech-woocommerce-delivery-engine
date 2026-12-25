@@ -79,7 +79,7 @@ Status persistence stores machine codes only (`awaiting_fulfilment`, `processing
 ### Lifecycle
 
 - Deactivation does **not** drop shipment tables or data.
-- Uninstall drops shipment tables only when `cetech_de_delete_data_on_uninstall` is explicitly enabled (existing policy). `ConfigurationTables::all_suffixes()` and the `uninstall.php` fallback list include the three suffixes.
+- (Superseded: see the [operations guide](operations/OPERATIONS_GUIDE.md#delete-the-plugin-and-its-data).) Uninstall drops shipment tables only when `cetech_de_delete_data_on_uninstall` is explicitly enabled (existing policy). `ConfigurationTables::all_suffixes()` and the `uninstall.php` fallback list include the three suffixes.
 
 ### Runtime freeze (intentional)
 

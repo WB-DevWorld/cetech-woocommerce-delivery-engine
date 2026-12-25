@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Checkout;
 
-use CetechDeliveryEngine\Application\Cart\CartCustomerContextMutationService;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
-use CetechDeliveryEngine\Application\CustomerContext\ApplyCustomerContextToEligibleLinesService;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Core\Requirements;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
@@ -31,15 +29,9 @@ use CetechDeliveryEngine\Presentation\Shared\CustomerStorefrontCopy;
  */
 final class CheckoutAddressPolicy {
 
-	public const POST_USE_CHECKOUT_ADDRESS = 'cetech_de_use_checkout_address';
-
-	public const NONCE_ACTION = 'cetech_de_use_checkout_address';
-
 	public function __construct(
 		private FeatureFlags $feature_flags,
 		private Requirements $requirements,
-		private ApplyCustomerContextToEligibleLinesService $apply_all,
-		private CartCustomerContextMutationService $mutation,
 		private ?CheckoutAddressCanonicalizer $canonicalizer = null
 	) {
 	}
@@ -49,10 +41,7 @@ final class CheckoutAddressPolicy {
 			return;
 		}
 
-		add_action( 'wp_loaded', [ $this, 'maybe_handle_use_checkout_address' ], 22 );
 		add_action( 'woocommerce_before_checkout_form', [ $this, 'render_notices' ], 8 );
-		add_action( 'woocommerce_review_order_before_submit', [ $this, 'render_use_checkout_address_action' ], 12 );
-		add_filter( 'woocommerce_ship_to_different_address_checked', [ $this, 'keep_ship_to_different_address' ] );
 		add_filter( 'woocommerce_checkout_posted_data', [ $this, 'maybe_align_posted_shipping' ], 20 );
 	}
 
@@ -60,93 +49,6 @@ final class CheckoutAddressPolicy {
 		return $this->feature_flags->is_enabled( 'enable_checkout_delivery_selection_validation' )
 			&& $this->feature_flags->is_enabled( 'enable_cart_delivery_selection_capture' )
 			&& $this->requirements->is_woocommerce_active();
-	}
-
-	public function maybe_handle_use_checkout_address(): void {
-		if ( ! $this->is_active() ) {
-			return;
-		}
-
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing
-		if ( ! isset( $_POST[ self::POST_USE_CHECKOUT_ADDRESS ] ) ) {
-			return;
-		}
-
-		$nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['_wpnonce'] ) ) : '';
-		if ( '' === $nonce || ! wp_verify_nonce( $nonce, self::NONCE_ACTION ) ) {
-			wc_add_notice( __( 'Your cart could not be updated. Please try again.', 'cetech-woocommerce-delivery-engine' ), 'error' );
-
-			return;
-		}
-
-		if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
-			return;
-		}
-
-		$address = $this->read_checkout_shipping_address();
-		$outcome = $this->apply_all->applyCheckoutAddressToIncomplete( WC()->cart->get_cart(), $address );
-
-		if ( ! empty( $outcome['blocked'] ) ) {
-			wc_add_notice( CustomerStorefrontCopy::heterogeneous_incomplete_destinations(), 'notice' );
-
-			return;
-		}
-
-		if ( [] !== ( $outcome['updated'] ?? [] ) ) {
-			$this->mutation->commitToCart( $outcome['contents'] );
-			$names = array_filter( array_map( static fn ( array $row ): string => (string) ( $row['name'] ?? '' ), $outcome['updated'] ) );
-			wc_add_notice(
-				sprintf(
-					/* translators: %s: product names */
-					__( 'Updated: %s', 'cetech-woocommerce-delivery-engine' ),
-					implode( ', ', $names )
-				),
-				'success'
-			);
-		}
-
-		if ( [] !== ( $outcome['preserved'] ?? [] ) ) {
-			$lines = [];
-			foreach ( $outcome['preserved'] as $row ) {
-				$lines[] = trim( (string) ( $row['name'] ?? '' ) . ' — ' . (string) ( $row['reason'] ?? '' ) );
-			}
-			wc_add_notice(
-				sprintf(
-					/* translators: %s: preserved product reasons */
-					__( 'Kept: %s', 'cetech-woocommerce-delivery-engine' ),
-					implode( ' ', $lines )
-				),
-				'notice'
-			);
-		}
-
-		if ( [] !== ( $outcome['skipped'] ?? [] ) ) {
-			$lines = [];
-			foreach ( $outcome['skipped'] as $row ) {
-				$lines[] = trim( (string) ( $row['name'] ?? '' ) . ' — ' . (string) ( $row['reason'] ?? '' ) );
-			}
-			wc_add_notice(
-				sprintf(
-					/* translators: %s: skipped product reasons */
-					__( 'Could not update: %s', 'cetech-woocommerce-delivery-engine' ),
-					implode( ' ', $lines )
-				),
-				'notice'
-			);
-		}
-	}
-
-	/**
-	 * "Use my checkout address" reloads the checkout with what the customer typed. WooCommerce puts
-	 * the text fields back itself, but not this tick box.
-	 *
-	 * @param mixed $checked
-	 *
-	 * @return mixed
-	 */
-	public function keep_ship_to_different_address( $checked ) {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing
-		return isset( $_POST[ self::POST_USE_CHECKOUT_ADDRESS ], $_POST['billing_country'] ) ? ! empty( $_POST['ship_to_different_address'] ) : $checked;
 	}
 
 	public function render_notices(): void {
@@ -179,10 +81,6 @@ final class CheckoutAddressPolicy {
 				. esc_html( CustomerStorefrontCopy::native_lines_use_checkout_address() )
 				. '</p>';
 		}
-	}
-
-	public function render_use_checkout_address_action(): void {
-		// Secondary action is rendered next to the incomplete-address notice.
 	}
 
 	/**
@@ -242,41 +140,6 @@ final class CheckoutAddressPolicy {
 		}
 
 		return $data;
-	}
-
-	/**
-	 * @param array<string, mixed> $summary
-	 */
-	public function render_incomplete_actions( array $summary ): string {
-		$html  = '<div class="cetech-de-checkout-incomplete-address__actions">';
-		$href  = $this->primary_add_address_url( $summary );
-		if ( '' !== $href ) {
-			$html .= '<a class="button cetech-de-checkout-incomplete-address__primary" href="' . esc_url( $href ) . '">'
-				. esc_html( CustomerStorefrontCopy::add_delivery_address() )
-				. '</a> ';
-		}
-		if ( ! empty( $summary['can_apply_checkout_address'] ) ) {
-			$action = function_exists( 'wc_get_checkout_url' ) ? wc_get_checkout_url() : '';
-			$html  .= '<form class="cetech-de-use-checkout-address" method="post" action="' . esc_url( (string) $action ) . '">';
-			$html  .= '<input type="hidden" name="' . esc_attr( self::POST_USE_CHECKOUT_ADDRESS ) . '" value="1" />';
-			$html  .= wp_nonce_field( self::NONCE_ACTION, '_wpnonce', true, false );
-			$html  .= '<button type="submit" class="cetech-de-use-checkout-address__button cetech-de-use-checkout-address__button--secondary">';
-			$html  .= esc_html( CustomerStorefrontCopy::use_my_checkout_address() );
-			$html  .= '</button>';
-			$html  .= '</form>';
-		}
-		$html .= '</div>';
-
-		return $html;
-	}
-
-	/**
-	 * @param array<string, mixed> $summary
-	 */
-	public function primary_add_address_url( array $summary ): string {
-		$cart_url = function_exists( 'wc_get_cart_url' ) ? (string) wc_get_cart_url() : '';
-
-		return CartDeliveryUiAnchor::cart_url( $cart_url, (string) ( $summary['first_incomplete_anchor'] ?? '' ) );
 	}
 
 	/**

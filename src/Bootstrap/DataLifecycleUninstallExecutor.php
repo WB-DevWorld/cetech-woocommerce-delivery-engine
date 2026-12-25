@@ -40,6 +40,10 @@ final class DataLifecycleUninstallExecutor {
 			self::invalidate( $notice_names );
 			if ( false !== get_transient( DataLifecycleManifest::ACTIVATION_NOTICE ) ) { throw new \RuntimeException(); }
 			foreach ( $notice_names as $name ) { if ( null !== self::physical( $connections, $site, $name ) ) { throw new \RuntimeException(); } }
+			// The counted Needs Attention list is made again from the saved settings, so nothing is lost with it.
+			foreach ( DataLifecycleManifest::ATTENTION_OPTIONS as $name ) { delete_option( $name ); }
+			self::invalidate( DataLifecycleManifest::ATTENTION_OPTIONS );
+			foreach ( DataLifecycleManifest::ATTENTION_OPTIONS as $name ) { if ( null !== self::physical( $connections, $site, $name ) ) { throw new \RuntimeException(); } }
 			delete_option( DataLifecycleManifest::CAPABILITIES_MARKER ); self::invalidate( [ DataLifecycleManifest::CAPABILITIES_MARKER ] );
 			if ( null !== self::physical( $connections, $site, DataLifecycleManifest::CAPABILITIES_MARKER ) ) { throw new \RuntimeException(); }
 			// Confirm the supported steps before consuming their saved intent.
@@ -97,7 +101,7 @@ final class DataLifecycleUninstallExecutor {
 		try {
 			$store->assert_standard_wordpress_route( $session ); if ( ! $session->begin() ) { throw new \RuntimeException(); }
 			$store->assert_ready( $session, $site ); $table = $store->options_table( $session );
-			if ( ! in_array( $name, [ DataLifecycleManifest::UNINSTALL_INTENT, DataLifecycleManifest::CAPABILITIES_MARKER, '_transient_' . DataLifecycleManifest::ACTIVATION_NOTICE, '_transient_timeout_' . DataLifecycleManifest::ACTIVATION_NOTICE, $session->table_prefix() . 'user_roles' ], true ) ) { throw new \RuntimeException(); }
+			if ( ! in_array( $name, [ ...DataLifecycleManifest::ATTENTION_OPTIONS, DataLifecycleManifest::UNINSTALL_INTENT, DataLifecycleManifest::CAPABILITIES_MARKER, '_transient_' . DataLifecycleManifest::ACTIVATION_NOTICE, '_transient_timeout_' . DataLifecycleManifest::ACTIVATION_NOTICE, $session->table_prefix() . 'user_roles' ], true ) ) { throw new \RuntimeException(); }
 			$row = $session->get_row( $session->prepare( "SELECT option_id,CASE WHEN OCTET_LENGTH(option_value)<=1048576 THEN option_value ELSE NULL END AS option_value,autoload FROM `{$table}` WHERE option_name=%s LIMIT 1 FOR UPDATE", $name ) );
 			if ( false === $row || ( null !== $row && ! is_string( $row['option_value'] ?? null ) ) || ! $session->rollback() || ! $session->retire() ) { throw new \RuntimeException(); }
 			return $row;

@@ -211,13 +211,7 @@ final class ClassicPerItemCustomerUxTest extends TestCase {
 	public function test_checkout_complete_one_address_and_multi_address_policy(): void {
 		$policy = new CheckoutAddressPolicy(
 			new FeatureFlags(),
-			new Requirements(),
-			new ApplyCustomerContextToEligibleLinesService(
-				new CartCustomerContextMutationService(),
-				$this->always_valid_validator(),
-				$this->probe()
-			),
-			new CartCustomerContextMutationService()
+			new Requirements()
 		);
 
 		$accra = PerItemContextFixtures::deliveryContext( 10, PerItemContextFixtures::deliveryAccraStreet( '12 Boundary Rd' ) );

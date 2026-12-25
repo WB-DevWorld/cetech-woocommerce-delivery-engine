@@ -383,7 +383,7 @@ final class RateCardsPage {
 
 		AdminPageLayout::open_form_panel(
 			__( 'How should this delivery charge work?', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Choose a simple method first. Advanced pricing rules can be refined later if needed.', 'cetech-woocommerce-delivery-engine' )
+			__( 'Choose how the amount is counted. You can add more price rules after you save this charge.', 'cetech-woocommerce-delivery-engine' )
 		);
 		echo '<fieldset class="cetech-de-choice-fieldset"><legend class="screen-reader-text">' . esc_html__( 'How should this delivery charge work?', 'cetech-woocommerce-delivery-engine' ) . '</legend>';
 		$selected_charge = (string) ( $record['charge_type'] ?? RateCardChargeType::FixedPerShipment->value );
@@ -1192,7 +1192,7 @@ final class RateCardsPage {
 	private function charge_how_label( string $type ): string {
 		$options = $this->charge_type_options();
 
-		return $options[ $type ] ?? __( 'Advanced pricing rules', 'cetech-woocommerce-delivery-engine' );
+		return $options[ $type ] ?? __( 'Another way of charging', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	/**

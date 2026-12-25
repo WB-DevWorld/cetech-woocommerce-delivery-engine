@@ -100,35 +100,16 @@ final class CartCheckoutAddressUxTest extends TestCase {
 		self::assertStringNotContainsString( 'data-group-id', $html );
 	}
 
-	public function test_checkout_incomplete_primary_action_is_independent_of_can_apply(): void {
+	public function test_lines_for_different_places_do_not_take_the_checkout_address(): void {
 		$contents = [
 			'gh'    => $this->named_line( PerItemContextFixtures::incompleteContext( 10, PerItemContextFixtures::matchingGhanaCountry() ) ),
 			'accra' => $this->named_line( PerItemContextFixtures::incompleteContext( 10, PerItemContextFixtures::matchingAccra() ) ),
 		];
 		$summary = $this->policy->summarize_cart( $contents );
-		$html    = $this->policy->render_incomplete_actions( $summary );
 
 		self::assertGreaterThan( 0, $summary['incomplete_delivery'] );
 		self::assertFalse( $summary['can_apply_checkout_address'] );
-		self::assertStringContainsString( CustomerStorefrontCopy::add_delivery_address(), $html );
-		self::assertStringNotContainsString( CustomerStorefrontCopy::use_my_checkout_address(), $html );
-		self::assertStringContainsString( '#' . $summary['first_incomplete_anchor'], $html );
 		self::assertSame( CartDeliveryUiAnchor::for_cart_item_key( 'gh' ), $summary['first_incomplete_anchor'] );
-	}
-
-	public function test_checkout_can_apply_true_keeps_secondary_use_checkout_address(): void {
-		$contents = [
-			'accra' => $this->named_line( PerItemContextFixtures::incompleteContext( 10, PerItemContextFixtures::matchingAccra() ) ),
-		];
-		$summary = $this->policy->summarize_cart( $contents );
-		$html    = $this->policy->render_incomplete_actions( $summary );
-
-		self::assertTrue( $summary['can_apply_checkout_address'] );
-		self::assertStringContainsString( 'cetech-de-checkout-incomplete-address__primary', $html );
-		self::assertStringContainsString( CustomerStorefrontCopy::add_delivery_address(), $html );
-		self::assertStringContainsString( CustomerStorefrontCopy::use_my_checkout_address(), $html );
-		self::assertStringContainsString( 'cetech-de-use-checkout-address__button--secondary', $html );
-		self::assertStringContainsString( '#' . CartDeliveryUiAnchor::for_cart_item_key( 'accra' ), $html );
 	}
 
 	public function test_single_option_is_compact_and_retains_hidden_display_key(): void {
@@ -256,21 +237,6 @@ final class CartCheckoutAddressUxTest extends TestCase {
 		self::assertSame( [], CartExternalFormBuffer::queued_ids() );
 	}
 
-	public function test_checkout_incomplete_actions_use_div_flow_markup(): void {
-		$html = $this->policy->render_incomplete_actions(
-			[
-				'incomplete_delivery'        => 1,
-				'can_apply_checkout_address' => true,
-				'first_incomplete_anchor'    => CartDeliveryUiAnchor::for_cart_item_key( 'accra' ),
-			]
-		);
-
-		self::assertStringContainsString( '<div class="cetech-de-checkout-incomplete-address__actions">', $html );
-		self::assertStringNotContainsString( '<p class="cetech-de-checkout-incomplete-address__actions">', $html );
-		self::assertStringContainsString( CustomerStorefrontCopy::add_delivery_address(), $html );
-		self::assertStringContainsString( CustomerStorefrontCopy::use_my_checkout_address(), $html );
-	}
-
 	public function test_missing_destination_opens_destination_disclosure(): void {
 		$html = $this->render_line( 'no-dest', PerItemContextFixtures::emptyMatchingContext( 10 ) );
 
@@ -292,7 +258,6 @@ final class CartCheckoutAddressUxTest extends TestCase {
 
 		self::assertSame( 2, $summary['incomplete_delivery'] );
 		self::assertSame( CartDeliveryUiAnchor::for_cart_item_key( 'accra' ), $summary['first_incomplete_anchor'] );
-		self::assertStringContainsString( '#' . $summary['first_incomplete_anchor'], $this->policy->primary_add_address_url( $summary ) );
 	}
 
 	public function test_all_reselection_lines_leave_first_incomplete_anchor_empty(): void {
@@ -309,8 +274,6 @@ final class CartCheckoutAddressUxTest extends TestCase {
 
 		self::assertSame( 2, $summary['incomplete_delivery'] );
 		self::assertSame( '', $summary['first_incomplete_anchor'] );
-		self::assertSame( 'https://example.test/cart/', $this->policy->primary_add_address_url( $summary ) );
-		self::assertStringNotContainsString( '#', $this->policy->primary_add_address_url( $summary ) );
 	}
 
 	/**

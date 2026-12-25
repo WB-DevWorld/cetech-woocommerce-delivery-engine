@@ -5,7 +5,7 @@ namespace CetechDeliveryEngine\Bootstrap;
 /** Fixed own-source closure: no Composer, Woo or caller-supplied loader. */
 final class DataLifecycleBootstrap {
 	public const FILES = [
-		'Bootstrap/DataLifecycleManifest.php',
+		'Bootstrap/DataLifecycleManifest.php', 'Bootstrap/FullDelete.php',
 		'Domain/Contracts/RequestContext.php', 'Domain/Contracts/ContractError.php',
 		'Domain/Operation/OperationJson.php',
 		'Domain/Operation/OperationCommitResult.php', 'Domain/Operation/OperationSession.php', 'Domain/Operation/OperationConnectionFactory.php',

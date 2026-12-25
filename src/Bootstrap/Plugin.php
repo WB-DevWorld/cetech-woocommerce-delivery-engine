@@ -22,6 +22,7 @@ use CetechDeliveryEngine\Application\EmergencyControl\EmergencyOwnershipLatch;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyCheckoutHooks;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
 use CetechDeliveryEngine\Presentation\Admin\EmergencyControlSettings;
+use CetechDeliveryEngine\Presentation\Admin\FullDeleteSettings;
 use CetechDeliveryEngine\Application\DeliveryQuote\QuotePlacementActivation;
 use CetechDeliveryEngine\Application\DeliveryQuote\PromiseQuotePlacementActivation;
 use CetechDeliveryEngine\Application\DeliveryQuote\QuotePlacementCompositeGuard;
@@ -1225,8 +1226,6 @@ final class Plugin {
 			static fn ( ServiceContainer $container ): CheckoutAddressPolicy => new CheckoutAddressPolicy(
 				$container->get( FeatureFlags::class ),
 				$container->get( Requirements::class ),
-				$container->get( ApplyCustomerContextToEligibleLinesService::class ),
-				$container->get( CartCustomerContextMutationService::class ),
 				$container->get( CheckoutAddressCanonicalizer::class )
 			)
 		);
@@ -1904,7 +1903,8 @@ final class Plugin {
 				$container->get( IntegrationStatusCatalog::class ),
 				$container->get( EmergencyControlSettings::class ),
 				$container->get( QuotePlacementSettings::class ),
-				$container->get( CashOnDeliveryGateways::class )
+				$container->get( CashOnDeliveryGateways::class ),
+				full_delete: new FullDeleteSettings( $container->get( AdminActionHandler::class ) )
 			)
 		);
 

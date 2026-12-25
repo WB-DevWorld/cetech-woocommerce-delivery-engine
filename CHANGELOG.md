@@ -16,6 +16,19 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
+## 1.0.0-m3.0-dev.15, 25 December 2026 (development, database 15)
+
+Not on staging yet.
+
+- **Added:** an administrator can have all Delivery Engine data deleted together with the plugin. It is confirmed at the bottom of Settings by typing `DELETE ALL DATA`, ends by itself after 24 hours, can be cancelled, and is off by default. WooCommerce orders and the delivery details saved on them always stay ([what goes and what stays](docs/operations/OPERATIONS_GUIDE.md#delete-the-plugin-and-its-data)). The older checkbox for temporary data and permissions keeps its meaning.
+- **Added:** the Overview page links to Logistics Profiles and to Suppliers & Origins. Both pages worked, but nothing led to them.
+- **Fixed:** a promised date counted in business days was refused when the earliest and the latest start fell on different dates. It is now worked out, and still refused when the calendar can't prove the order of the dates ([#226](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/226)).
+- **Fixed:** "Manage product rules" on Logistics Profiles led to a page that no longer exists. It opens Product Exceptions.
+- **Fixed:** the checkbox for temporary data at uninstall also removes the counted Needs Attention list, which stayed behind.
+- **Changed:** "Delivery price review" is shown in Settings only where it can be turned on. Before, it named setup steps that could not turn it on. Two texts on Delivery Charges no longer name "advanced pricing rules" that do not exist.
+- **Removed:** the rest of the old "Use my checkout address" button on the Classic checkout, which was no longer shown. A page that is still open in a browser and sends it is ignored. The Checkout block keeps its own button.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.14, 25 December 2026 (development, database 15)
 
 On staging since 25 December 2026, 15:37 UTC.
