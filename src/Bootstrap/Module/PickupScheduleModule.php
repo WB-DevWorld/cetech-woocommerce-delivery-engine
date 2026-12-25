@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Bootstrap\Module;
 
+use CetechDeliveryEngine\Application\Holiday\HolidayStore;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotGate;
 use CetechDeliveryEngine\Application\Pickup\PickupScheduleService;
 use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
@@ -41,7 +42,7 @@ final class PickupScheduleModule implements PluginModule {
 		$container->singleton( PickupScheduleStore::class, static fn (): PickupScheduleStore => new WpdbPickupScheduleStore() );
 		$container->singleton(
 			PickupScheduleService::class,
-			static fn ( ServiceContainer $c ): PickupScheduleService => new PickupScheduleService( $c->get( PickupScheduleStore::class ), static fn (): \DateTimeZone => wp_timezone(), self::own_order( ... ) )
+			static fn ( ServiceContainer $c ): PickupScheduleService => new PickupScheduleService( $c->get( PickupScheduleStore::class ), static fn (): \DateTimeZone => wp_timezone(), self::own_order( ... ), holidays: $c->has( HolidayStore::class ) ? [ $c->get( HolidayStore::class ), 'days_without_pickup' ] : null )
 		);
 		$container->singleton(
 			PickupScheduleTexts::class,

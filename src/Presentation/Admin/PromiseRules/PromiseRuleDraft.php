@@ -17,7 +17,9 @@ final readonly class PromiseRuleDraft {
 
 	public const UNIT_WORKING_DAYS  = 'working_days';
 	public const UNIT_CALENDAR_DAYS = 'calendar_days';
-	public const UNITS              = [ self::UNIT_WORKING_DAYS, self::UNIT_CALENDAR_DAYS ];
+	/** Every day counts, also for the cut-off, but the delivery itself waits for a working day. */
+	public const UNIT_DELIVERY_DAYS = 'delivery_days';
+	public const UNITS              = [ self::UNIT_WORKING_DAYS, self::UNIT_DELIVERY_DAYS, self::UNIT_CALENDAR_DAYS ];
 
 	/**
 	 * @param list<string>               $working_days    Weekday codes in week order.

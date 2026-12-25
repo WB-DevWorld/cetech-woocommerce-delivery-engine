@@ -240,6 +240,7 @@ use CetechDeliveryEngine\Presentation\Admin\AdminNoticeService;
 use CetechDeliveryEngine\Presentation\Admin\AdminUxAssets;
 use CetechDeliveryEngine\Presentation\Admin\OverviewPage;
 use CetechDeliveryEngine\Presentation\Admin\ProductDeliveryPanel;
+use CetechDeliveryEngine\Presentation\Admin\Holidays\HolidaysPage;
 use CetechDeliveryEngine\Presentation\Admin\SetupWizardPage;
 use CetechDeliveryEngine\Presentation\Admin\ConfigurationAuditLogger;
 use CetechDeliveryEngine\Presentation\Admin\DeliveryOffersPage;
@@ -1986,7 +1987,8 @@ final class Plugin {
 				$container->get( WooCommerceShippingReadiness::class ),
 				$container->get( OperationalStateService::class ),
 				$container->get( NeedsAttentionSnapshotService::class ),
-				$container->get( GeographyPackService::class )
+				$container->get( GeographyPackService::class ),
+				$container->has( HolidaysPage::class ) ? $container->get( HolidaysPage::class ) : null
 			)
 		);
 

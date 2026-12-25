@@ -29,6 +29,7 @@ final class PickupSchedule {
 	/**
 	 * @param array<string, array{0: string, 1: string}|null>|null        $weekly   Opening and closing time (H:i) per DAYS key, null for a closed day. All seven days or null.
 	 * @param list<array{from: string, to: string, note: string}>         $closures Closed calendar days (Y-m-d), both ends included.
+	 * @param list<string>                                                $holidays Days (Y-m-d) the shop's holiday list closes. Never saved with the schedule.
 	 */
 	public function __construct(
 		public readonly int $location_id,
@@ -37,7 +38,8 @@ final class PickupSchedule {
 		public readonly array $closures = [],
 		public readonly ?int $daily_capacity = null,
 		public readonly ?int $preparation_days = null,
-		public readonly ?int $booking_window_days = null
+		public readonly ?int $booking_window_days = null,
+		private readonly array $holidays = []
 	) {
 		if ( $location_id < 1 ) {
 			throw new \InvalidArgumentException( 'A pickup schedule needs a pickup location.' );
@@ -76,6 +78,11 @@ final class PickupSchedule {
 		return null === $this->weekly && [] === $this->closures && null === $this->daily_capacity && null === $this->preparation_days && null === $this->booking_window_days;
 	}
 
+	/** @param list<string> $holidays */
+	public function with_holidays( array $holidays ): self {
+		return new self( $this->location_id, $this->timezone, $this->weekly, $this->closures, $this->daily_capacity, $this->preparation_days, $this->booking_window_days, $holidays );
+	}
+
 	public function zone( \DateTimeZone $site ): \DateTimeZone {
 		return null === $this->timezone ? $site : new \DateTimeZone( $this->timezone );
 	}
@@ -84,6 +91,9 @@ final class PickupSchedule {
 	 * @return array{0: string|null, 1: string|null}|null Opening and closing time (null when unknown), or null when closed.
 	 */
 	public function hours_on( string $date ): ?array {
+		if ( in_array( $date, $this->holidays, true ) ) {
+			return null;
+		}
 		foreach ( $this->closures as $closure ) {
 			if ( $closure['from'] <= $date && $date <= $closure['to'] ) {
 				return null;

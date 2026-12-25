@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.22
+Stable tag: 1.0.0-m3.0-dev.25
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -18,7 +18,7 @@ What it covers:
 
 * Delivery and pickup choices on the product page, cart and checkout (classic and block checkout)
 * Delivery Areas, Delivery Options and rates, set site-wide, per category, per product or per variation
-* Promised delivery dates, and pickup hours, closures and daily capacity
+* Promised delivery dates, a list of holidays, and pickup hours, closures and daily capacity
 * Shipment records, delivery and pickup statuses, and customer status emails
 * A delivery status page for customers, and optional WhatsApp messages
 * Records of goods that come back, with the shop's own returns policy
@@ -63,6 +63,10 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.25 =
+* Added: one list of holidays for the shop. Staff say for each day whether deliveries are available, during the setup or later under Delivery Engine, Holidays.
+* Added: date rules can count every day and deliver on a working day, so a next-day order on Sunday can arrive on Monday.
 
 = 1.0.0-m3.0-dev.22 =
 * Added: a Delivery Charge can be for the same day only. The option is then hidden on days without delivery, such as Sundays and holidays. Off by default.

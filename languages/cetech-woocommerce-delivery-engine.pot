@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-25T19:27:28+00:00\n"
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.22\n"
+"POT-Creation-Date: 2026-12-25T19:42:06+00:00\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.25\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -381,6 +381,7 @@ msgid "Doorstep"
 msgstr ""
 
 #: src/Presentation/Admin/PromiseConfigurationPage.php
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
 msgid "Pickup"
 msgstr ""
 
@@ -3444,6 +3445,14 @@ msgstr ""
 msgid "Plugin Activation Error"
 msgstr ""
 
+#: src/Bootstrap/Module/HolidaysModule.php
+msgid "Promised dates are off, so customers see no delivery dates and this list changes nothing for deliveries yet."
+msgstr ""
+
+#: src/Bootstrap/Module/HolidaysModule.php
+msgid "There is no published date rule yet, so this list changes nothing for deliveries. Make one under Delivery promises."
+msgstr ""
+
 #: src/Bootstrap/Plugin.php
 msgid "CETECH WooCommerce Delivery Engine core foundation is active. Delivery features are not enabled yet."
 msgstr ""
@@ -3597,6 +3606,50 @@ msgstr ""
 
 #: src/Domain/FulfilmentProfile/FulfilmentProfileRegistry.php
 msgid "International fulfilment. Delivery only, using air and/or sea. Store pickup is not available."
+msgstr ""
+
+#: src/Domain/Holiday/GhanaHolidays.php
+msgid "New Year’s Day"
+msgstr ""
+
+#: src/Domain/Holiday/GhanaHolidays.php
+msgid "Constitution Day"
+msgstr ""
+
+#: src/Domain/Holiday/GhanaHolidays.php
+msgid "Independence Day"
+msgstr ""
+
+#: src/Domain/Holiday/GhanaHolidays.php
+msgid "Good Friday"
+msgstr ""
+
+#: src/Domain/Holiday/GhanaHolidays.php
+msgid "Easter Monday"
+msgstr ""
+
+#: src/Domain/Holiday/GhanaHolidays.php
+msgid "Labour Day"
+msgstr ""
+
+#: src/Domain/Holiday/GhanaHolidays.php
+msgid "Republic Day"
+msgstr ""
+
+#: src/Domain/Holiday/GhanaHolidays.php
+msgid "Founder’s Day"
+msgstr ""
+
+#: src/Domain/Holiday/GhanaHolidays.php
+msgid "Farmer’s Day"
+msgstr ""
+
+#: src/Domain/Holiday/GhanaHolidays.php
+msgid "Christmas Day"
+msgstr ""
+
+#: src/Domain/Holiday/GhanaHolidays.php
+msgid "Boxing Day"
 msgstr ""
 
 #: src/Domain/RateCard/PriceRules.php
@@ -4187,6 +4240,7 @@ msgstr ""
 #: src/Presentation/Admin/DestinationZonesPage.php
 #: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
 #: src/Presentation/Admin/NeedsAttentionPage.php
 #: src/Presentation/Admin/OverviewPage.php
 #: src/Presentation/Admin/PickupLocationsPage.php
@@ -5638,6 +5692,7 @@ msgid "Add"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
 #: src/Presentation/Admin/LocationPacksPage.php
 msgid "Remove"
 msgstr ""
@@ -9457,6 +9512,7 @@ msgid "Collects instead"
 msgstr ""
 
 #: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
 #: src/Presentation/Admin/Pickup/PickupScheduleSection.php
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Closed"
@@ -9583,6 +9639,115 @@ msgstr ""
 
 #: src/Presentation/Admin/FullDeleteSettings.php
 msgid "To update the plugin, upload the new version and choose to replace the current one. Do not delete the old version first: while this is confirmed, that deletes all the data."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Holidays"
+msgstr ""
+
+#. translators: %d: highest number of holidays
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+#, php-format
+msgid "The list can hold at most %d holidays."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Not saved: someone else changed the holidays while you had them open. Your changes are below. Compare them with the list and save again."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "The holidays were saved. They count for new orders. Dates already promised to customers stay the same."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+#, php-format
+msgid "Nothing was saved. Type a name for the holiday on %s."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+#, php-format
+msgid "Nothing was saved. Check “%1$s”: it needs a real date and a name of at most %2$d characters."
+msgstr ""
+
+#. translators: 1 and 2: names of holidays
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+#, php-format
+msgid "Nothing was saved. “%1$s” and “%2$s” are on the same date. Keep one of them."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Coming holidays"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "You can add more later under Delivery Engine → Holidays."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Say for each holiday whether you deliver that day. On a day without deliveries, the promised date moves to the next delivery day."
+msgstr ""
+
+#. translators: %d: number of holidays
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+#, php-format
+msgid "%d holiday still needs your choice. Until then there are no deliveries that day."
+msgid_plural "%d holidays still need your choice. Until then there are no deliveries on those days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Date"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Holiday"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+#: src/Presentation/Rider/RiderPage.php
+msgid "Deliveries"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Until you choose, a holiday counts as a day without deliveries. “Closed” under Pickup counts at Pickup Locations with opening hours or preparation days. A holiday that comes back next year is a new line, so you choose again."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Save holidays"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Not chosen yet (no deliveries)"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "No deliveries"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Deliveries available"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "As usual"
+msgstr ""
+
+#. translators: %s: name of a date rule
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+#, php-format
+msgid "Still no deliveries: the date rule “%s” closes this day too. Remove it there."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Ghana’s public holidays of the next 12 months are filled in below. Nothing is saved yet. Check the dates, choose for each day, then save. The government can move a holiday to a Friday or Monday, and announces Eid-ul-Fitr, Shaqq Day and Eid-ul-Adha each year: add those yourself."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Fill in Ghana’s public holidays"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Past holidays"
 msgstr ""
 
 #: src/Presentation/Admin/LocationPacksPage.php
@@ -12800,7 +12965,7 @@ msgid "2. Working days and cut-off times"
 msgstr ""
 
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
-msgid "Tick each day orders are prepared and dispatched. The cut-off is the latest time an order can be placed and still count on that day; later orders count from the next working day. Leave a cut-off blank to count every order placed that day."
+msgid "Tick each day orders are prepared and dispatched. The cut-off is the latest time an order can be placed and still count on that day; later orders count from the next working day. Leave a cut-off blank to count every order placed that day. If you count “Every day, delivered on a working day” below, the cut-off also counts on the other days."
 msgstr ""
 
 #. translators: %s: weekday name.
@@ -12821,6 +12986,14 @@ msgstr ""
 
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 msgid "Each entry is one or more whole days with no preparation or dispatch. They are not working days, even when their weekday is. Leave the last day blank for a one-day closure. No dates are filled in for you."
+msgstr ""
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "Public holidays go in the shop’s holiday list, which counts for every rule. Use this only for days that close this rule alone."
+msgstr ""
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "Open the holiday list"
 msgstr ""
 
 #. translators: %d: row number.
@@ -12866,7 +13039,11 @@ msgid "Working days: skips non-working days and closures"
 msgstr ""
 
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
-msgid "Calendar days: every day counts"
+msgid "Every day, delivered on a working day: an order on Sunday can arrive on Monday"
+msgstr ""
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "Calendar days: every day counts, also for the delivery"
 msgstr ""
 
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
@@ -13055,6 +13232,10 @@ msgid "The order is after that day's cut-off, so it counts from the next working
 msgstr ""
 
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "The order is after the cut-off, so it counts from the next day."
+msgstr ""
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 msgid "The order is on a day that is not a working day, so it counts from the next working day."
 msgstr ""
 
@@ -13161,6 +13342,12 @@ msgstr ""
 msgid "%s: no cut-off, every order that day counts"
 msgstr ""
 
+#. translators: %s: cut-off time such as 15:00.
+#: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
+#, php-format
+msgid "Other days: no deliveries, the same cut-off %s"
+msgstr ""
+
 #. translators: %s: lead-time range such as "2 to 4 working days".
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
@@ -13175,6 +13362,12 @@ msgstr ""
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "%1$s, %2$s: %3$s"
+msgstr ""
+
+#. translators: %s: number of days such as "1 calendar day" or "2 to 4 calendar days".
+#: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
+#, php-format
+msgid "%s, then the first working day"
 msgstr ""
 
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
@@ -14871,7 +15064,7 @@ msgid "Fulfilment Types"
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "Towns, Areas & Charges"
+msgid "Towns, Areas, Charges & Holidays"
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -18077,10 +18270,6 @@ msgstr ""
 
 #: src/Presentation/Rider/RiderPage.php
 msgid "Not saved. Please try again."
-msgstr ""
-
-#: src/Presentation/Rider/RiderPage.php
-msgid "Deliveries"
 msgstr ""
 
 #: src/Presentation/Shared/CustomerStorefrontCopy.php

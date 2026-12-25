@@ -31,6 +31,7 @@ final class PluginModules {
 			new FeeAfterOrderModule(),
 			new RiderPageModule(),
 			new ProductMessagesModule(),
+			new HolidaysModule(),
 			new DeliveryLabelsModule(),
 			new ReturnsModule(),
 			new TranslationModule(),

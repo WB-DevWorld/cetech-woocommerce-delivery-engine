@@ -8,6 +8,7 @@ use CetechDeliveryEngine\Application\PromiseDates\PromiseDateRangeFormatter;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDisplay;
 use CetechDeliveryEngine\Presentation\Admin\AdminActionHandler;
 use CetechDeliveryEngine\Presentation\Admin\AdminFormHelper;
+use CetechDeliveryEngine\Presentation\Admin\Holidays\HolidaysPage;
 use CetechDeliveryEngine\Presentation\Admin\PromiseConfigurationPage;
 
 /**
@@ -782,7 +783,7 @@ final class PromiseRulesScreen {
 		// 2. Working days and cut-off times.
 		$days_help = PromiseRuleForm::id( 'days-help' );
 		echo '<fieldset class="cetech-de-promise-rules-group" aria-describedby="' . esc_attr( $days_help ) . '"><legend>' . esc_html__( '2. Working days and cut-off times', 'cetech-woocommerce-delivery-engine' ) . '</legend>';
-		echo '<p class="description" id="' . esc_attr( $days_help ) . '">' . esc_html__( 'Tick each day orders are prepared and dispatched. The cut-off is the latest time an order can be placed and still count on that day; later orders count from the next working day. Leave a cut-off blank to count every order placed that day.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p class="description" id="' . esc_attr( $days_help ) . '">' . esc_html__( 'Tick each day orders are prepared and dispatched. The cut-off is the latest time an order can be placed and still count on that day; later orders count from the next working day. Leave a cut-off blank to count every order placed that day. If you count “Every day, delivered on a working day” below, the cut-off also counts on the other days.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		foreach ( PromiseRuleDraft::WEEKDAYS as $day ) {
 			$label = PromiseRuleForm::day_label( $day );
 			echo '<div class="cetech-de-promise-rules-day">';
@@ -797,7 +798,7 @@ final class PromiseRulesScreen {
 		// 3. Holidays and closures.
 		$closure_help = PromiseRuleForm::id( 'closures-help' );
 		echo '<fieldset class="cetech-de-promise-rules-group" aria-describedby="' . esc_attr( $closure_help ) . '"><legend>' . esc_html__( '3. Holidays and closures', 'cetech-woocommerce-delivery-engine' ) . '</legend>';
-		echo '<p class="description" id="' . esc_attr( $closure_help ) . '">' . esc_html__( 'Each entry is one or more whole days with no preparation or dispatch. They are not working days, even when their weekday is. Leave the last day blank for a one-day closure. No dates are filled in for you.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p class="description" id="' . esc_attr( $closure_help ) . '">' . esc_html__( 'Each entry is one or more whole days with no preparation or dispatch. They are not working days, even when their weekday is. Leave the last day blank for a one-day closure. No dates are filled in for you.', 'cetech-woocommerce-delivery-engine' ) . ' ' . esc_html__( 'Public holidays go in the shop’s holiday list, which counts for every rule. Use this only for days that close this rule alone.', 'cetech-woocommerce-delivery-engine' ) . ' <a href="' . esc_url( HolidaysPage::url() ) . '">' . esc_html__( 'Open the holiday list', 'cetech-woocommerce-delivery-engine' ) . '</a></p>';
 		echo '<div class="cetech-de-promise-rules-rows" id="promise-rules-closures" data-promise-rules-rows="closure" data-max="' . esc_attr( (string) PromiseRuleForm::MAX_ROWS ) . '">';
 		foreach ( $form->closure_rows( $this->extra_closures ) as $index => $row ) {
 			echo '<fieldset class="cetech-de-promise-rules-row" data-promise-rules-row="closure">';
@@ -823,7 +824,8 @@ final class PromiseRulesScreen {
 			[
 				''                                    => __( 'Choose how days are counted', 'cetech-woocommerce-delivery-engine' ),
 				PromiseRuleDraft::UNIT_WORKING_DAYS   => __( 'Working days: skips non-working days and closures', 'cetech-woocommerce-delivery-engine' ),
-				PromiseRuleDraft::UNIT_CALENDAR_DAYS  => __( 'Calendar days: every day counts', 'cetech-woocommerce-delivery-engine' ),
+				PromiseRuleDraft::UNIT_DELIVERY_DAYS  => __( 'Every day, delivered on a working day: an order on Sunday can arrive on Monday', 'cetech-woocommerce-delivery-engine' ),
+				PromiseRuleDraft::UNIT_CALENDAR_DAYS  => __( 'Calendar days: every day counts, also for the delivery', 'cetech-woocommerce-delivery-engine' ),
 			],
 			$form->value( 'day_unit' )
 		);
@@ -945,6 +947,7 @@ final class PromiseRulesScreen {
 	private function note_text( string $code ): string {
 		return match ( $code ) {
 			'after_cutoff'          => __( 'The order is after that day\'s cut-off, so it counts from the next working day.', 'cetech-woocommerce-delivery-engine' ),
+			'after_cutoff_any_day'  => __( 'The order is after the cut-off, so it counts from the next day.', 'cetech-woocommerce-delivery-engine' ),
 			'non_working_day'       => __( 'The order is on a day that is not a working day, so it counts from the next working day.', 'cetech-woocommerce-delivery-engine' ),
 			'closure'               => __( 'A holiday or closure falls in the window, so those days are skipped.', 'cetech-woocommerce-delivery-engine' ),
 			'not_effective'         => __( 'The rule does not apply at the order time: check when this version applies.', 'cetech-woocommerce-delivery-engine' ),

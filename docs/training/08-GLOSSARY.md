@@ -61,7 +61,7 @@ Terms match what you see in the Delivery Engine screens. Technical implementatio
 
 **Overview** — The everyday Delivery Engine home. Shows whether delivery is ready and what needs attention.
 
-**Setup Guide** — First-time guided setup (Store Setup → Fulfilment Types → Site-wide Defaults → Towns, Areas & Charges → Apply to Products → Finish). After setup is complete, reopen from **Settings → Run Setup Guide Again**.
+**Setup Guide** — First-time guided setup (Store Setup → Fulfilment Types → Site-wide Defaults → Towns, Areas, Charges & Holidays → Apply to Products → Finish). After setup is complete, reopen from **Settings → Run Setup Guide Again**.
 
 **Site-wide Defaults** — The normal delivery rules for each fulfilment type. Eligible products inherit them automatically.
 

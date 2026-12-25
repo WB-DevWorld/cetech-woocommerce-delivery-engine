@@ -22,6 +22,7 @@ final class PickupScheduleService {
 	private \Closure $site_zone;
 	private \Closure $clock;
 	private \Closure $own_order;
+	private \Closure $holidays;
 
 	/** @var array<int, PickupSchedule>|null */
 	private ?array $schedules = null;
@@ -33,11 +34,13 @@ final class PickupScheduleService {
 	 * @param callable(): \DateTimeZone               $site_zone
 	 * @param (callable(): int)|null                  $own_order The unpaid order this customer is still checking out, or 0.
 	 * @param (callable(): \DateTimeImmutable)|null   $clock     Only for tests.
+	 * @param (callable(): list<string>)|null         $holidays  Days (Y-m-d) on which the shop's holiday list closes pickup.
 	 */
-	public function __construct( private readonly PickupScheduleStore $store, callable $site_zone, ?callable $own_order = null, ?callable $clock = null ) {
+	public function __construct( private readonly PickupScheduleStore $store, callable $site_zone, ?callable $own_order = null, ?callable $clock = null, ?callable $holidays = null ) {
 		$this->site_zone = \Closure::fromCallable( $site_zone );
 		$this->own_order = \Closure::fromCallable( $own_order ?? static fn (): int => 0 );
 		$this->clock     = \Closure::fromCallable( $clock ?? static fn (): \DateTimeImmutable => new \DateTimeImmutable( 'now', new \DateTimeZone( 'UTC' ) ) );
+		$this->holidays  = \Closure::fromCallable( $holidays ?? static fn (): array => [] );
 	}
 
 	/**
@@ -186,7 +189,7 @@ final class PickupScheduleService {
 			? []
 			: $this->store->booked( $schedule->location_id, $this->today( $schedule ), $now, $except_order_id );
 
-		return PickupAvailability::decide( $schedule, $booked, $now, ( $this->site_zone )(), $preferred );
+		return PickupAvailability::decide( $schedule?->with_holidays( ( $this->holidays )() ), $booked, $now, ( $this->site_zone )(), $preferred );
 	}
 
 	private function day_of( PickupSchedule $schedule, string $date ): PickupCollectionDay {

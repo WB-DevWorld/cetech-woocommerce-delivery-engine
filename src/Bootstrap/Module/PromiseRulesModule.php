@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Bootstrap\Module;
 
+use CetechDeliveryEngine\Application\Holiday\HolidayStore;
 use CetechDeliveryEngine\Application\Order\{PromiseOrderFreeze, PromiseOrderFreezeReader};
 use CetechDeliveryEngine\Application\PromiseDates\FrozenOrderPromiseReader;
 use CetechDeliveryEngine\Application\PromiseDates\NullFrozenOrderPromiseReader;
@@ -12,6 +13,7 @@ use CetechDeliveryEngine\Application\PromiseDates\PromiseDateProvider;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateRangeFormatter;
 use CetechDeliveryEngine\Application\PromiseRules\FrozenShipmentEstimate;
 use CetechDeliveryEngine\Application\PromiseRules\PromiseRulesDateProvider;
+use CetechDeliveryEngine\Application\PromiseRules\PromiseRuleWindowCalculator;
 use CetechDeliveryEngine\Application\PromiseRules\PromiseSiteTimezone;
 use CetechDeliveryEngine\Application\ServicePromise\Configuration\PromiseConfigurationService;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
@@ -35,6 +37,7 @@ final class PromiseRulesModule implements PluginModule {
 	}
 
 	public function register( ServiceContainer $container ): void {
+		$container->singleton( PromiseRuleWindowCalculator::class, static fn ( ServiceContainer $c ): PromiseRuleWindowCalculator => new PromiseRuleWindowCalculator( $c->has( HolidayStore::class ) ? [ $c->get( HolidayStore::class ), 'days_without_delivery' ] : null ) );
 		// Switch off (or no switch service): no rule applies and every surface keeps the M2 duration.
 		$container->singleton( PromiseDateProvider::class, static fn ( ServiceContainer $c ): PromiseDateProvider => self::switched_on( $c ) ? self::rules_provider( $c ) : new NullPromiseDateProvider() );
 		$container->singleton( FrozenOrderPromiseReader::class, static fn ( ServiceContainer $c ): FrozenOrderPromiseReader => self::switched_on( $c ) ? $c->get( PromiseOrderFreezeReader::class ) : new NullFrozenOrderPromiseReader() );
@@ -52,7 +55,7 @@ final class PromiseRulesModule implements PluginModule {
 		$container->singleton( PromiseRulesScreenGateway::class, static function ( ServiceContainer $c ): PromiseRulesScreenGateway {
 			$service = $c->get( PromiseConfigurationService::class );
 			$connections = $c->has( OperationConnectionFactory::class ) ? $c->get( OperationConnectionFactory::class ) : new \CetechDeliveryEngine\Infrastructure\WordPress\OperationConnectionFactory();
-			return new EnginePromiseRulesGateway( new ConfigurationServicePromiseRuleStore( $service ), new NativePromiseRulesGateway( $service, static fn (): bool => self::switched_on( $c ) ), $connections );
+			return new EnginePromiseRulesGateway( new ConfigurationServicePromiseRuleStore( $service ), new NativePromiseRulesGateway( $service, static fn (): bool => self::switched_on( $c ) ), $connections, calculator: $c->get( PromiseRuleWindowCalculator::class ) );
 		} );
 		$container->singleton( FrozenPromiseOrderMetaBox::class, static fn ( ServiceContainer $c ): FrozenPromiseOrderMetaBox => new FrozenPromiseOrderMetaBox( $c->get( PromiseOrderFreezeReader::class ), self::formatter( $c ) ) );
 	}
@@ -84,7 +87,8 @@ final class PromiseRulesModule implements PluginModule {
 			static fn (): bool => self::switched_on( $container ),
 			// Fixed offsets are normalized (+00:00 is UTC); a zone the engine cannot use gives no promise.
 			static fn (): \DateTimeZone => PromiseSiteTimezone::site() ?? throw new \RuntimeException( 'The site time zone cannot be used for promised dates.' ),
-			static fn (): array => ( new NativePromiseRuntimeCapture() )->capture()
+			static fn (): array => ( new NativePromiseRuntimeCapture() )->capture(),
+			$container->get( PromiseRuleWindowCalculator::class )
 		);
 	}
 }
