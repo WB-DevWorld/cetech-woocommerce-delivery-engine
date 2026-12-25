@@ -129,10 +129,10 @@ These come from the constitution and the [governing rules](../DELIVERY-ENGINE-GO
 
 | Part | State | Evidence |
 | --- | --- | --- |
-| Saved delivery quote (`DeliveryQuote` folders, tables of versions 9) | Complete, switched off. Superseded by "show the new price" | [decision 7](../knowledge/TECHNICAL_DECISIONS.md) |
-| Promotion, economics and currency rules (`DeliveryPromotion`, `DeliveryEconomics`, `DeliveryCurrency`) | Private engine, no screen | [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227) |
+| Saved delivery quote (`DeliveryQuote` folders, tables of versions 9) | Complete, switched off. Superseded by "show the new price". Its economics records, currency conversion and first lifecycle class were removed, because nothing called them. The rest is wired into the order path, so it can't be removed on its own | [decision 7](../knowledge/TECHNICAL_DECISIONS.md) |
+| Promotion: the part that reads an old order snapshot and installs two empty tables | The rest of the engine (budgets, eligibility, calculation) was removed. Nothing called it. It is in the Git history up to `1.0.0-m3.0-dev.11` | [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227) |
 | Return and refund policies | Not in the code. Branches only | [#228](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/228) |
-| Switches for WPML, WCML, WoodMart, WCFM, VitePOS, timeline, bulk import, blocks, demo data | Stored names without a function | [switch table](../reference/CODE_REFERENCE.md#feature-switches-37) |
+| Rows of eight removed switches (WPML, WCML, WoodMart, WCFM, VitePOS, timeline, bulk import, demo data) | Nothing reads them. The saved rows stay, and `RETIRED_FEATURE_FLAG_OPTIONS` in the data inventory lists them | [switch table](../reference/CODE_REFERENCE.md#feature-switches-29) |
 
 ## Known weak points
 

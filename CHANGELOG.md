@@ -54,6 +54,9 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Fixed:** a second install or update of a GeoNames pack could make a second, empty copy of a region, such as Greater Accra, and give it the region's WooCommerce code.
 - **Fixed:** the tables on Location Packs scroll sideways on a phone.
 - **Tests:** CI looks for faults in the PHP code without running it (PHPStan) and refuses new ones. See [the static check](docs/engineering/TESTING_STRATEGY.md#static-check-phpstan).
+- **Removed:** eight switches that never did anything: WPML, WCML, WoodMart, WCFM and Vitepos adapters, customer timeline, bulk import and demo data. Bulk Tools, WCFM isolation and the detection of those plugins work as before. Saved rows stay in the database. Settings → Advanced no longer shows the two panels that only said "not available".
+- **Removed:** the unused promotion engine: 23 files that nothing called. Prices, checkout and orders are not affected. The two promotion tables, and any rows in them, stay.
+- **Removed:** ten unused files around the saved delivery price: economics records, currency conversion, and a lifecycle class that a later one replaced. The saved price itself is unchanged and stays switched off.
 
 ## 1.0.0-m3.0-dev.12, 25 December 2026 (development, database 14)
 

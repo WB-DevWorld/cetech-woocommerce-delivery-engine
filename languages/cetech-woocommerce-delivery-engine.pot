@@ -4250,7 +4250,6 @@ msgid "Shown as names such as Air Shipping. The stable ID is stored internally."
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-#: src/Presentation/Admin/DeliverySettingsPage.php
 #: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
 #: src/Presentation/Admin/ScopedConfigurationPage.php
@@ -6023,35 +6022,11 @@ msgid "Support-only health and diagnostic details. Opening that screen does not 
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Experimental and future features"
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "These items are not part of the supported storefront in this release."
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Data tools"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Tools that change stored data. Only administrators can use them."
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Development and testing"
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Information only. This release does not seed demo catalog data."
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Demo data on activation"
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Not used. This release does not create demo Delivery Areas, Delivery Options, or Delivery Charges on activation or upgrade."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
@@ -6126,14 +6101,6 @@ msgid "Not showing yet"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "On"
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Off"
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Checkout and storefront"
 msgstr ""
 
@@ -6199,10 +6166,6 @@ msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Integration status is unavailable on this screen."
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Future / unavailable"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
@@ -6369,14 +6332,6 @@ msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Tick every payment method where the customer pays when the order arrives. These orders wait in Needs Attention for staff to create the shipment. Leave methods that take payment online unticked."
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Customer delivery timeline (future feature)"
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Reserved for a future customer-facing tracking timeline. Not part of this release."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php

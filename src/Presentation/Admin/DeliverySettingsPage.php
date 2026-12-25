@@ -38,11 +38,6 @@ final class DeliverySettingsPage {
 
 	private const ACTION_ACTIVATE = 'cetech_de_activate_delivery_engine';
 
-	/** @var list<string> */
-	private const UNAVAILABLE_EXPERIMENTAL_FLAGS = [
-		'enable_customer_timeline',
-	];
-
 	/**
 	 * Ordinary Settings checkboxes. Internal runtime/compatibility flags are not written from this form.
 	 *
@@ -242,15 +237,6 @@ final class DeliverySettingsPage {
 		$this->render_access_section();
 
 		AdminPageLayout::open_form_panel(
-			__( 'Experimental and future features', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Not ready for use in this release.', 'cetech-woocommerce-delivery-engine' )
-		);
-		foreach ( $this->experimental_settings() as $setting ) {
-			$this->render_setting_checkbox( $setting, $flags, true, ! empty( $setting['unavailable'] ) );
-		}
-		AdminPageLayout::close_form_panel();
-
-		AdminPageLayout::open_form_panel(
 			__( 'Data tools', 'cetech-woocommerce-delivery-engine' ),
 			__( 'Tools that change stored data. Only administrators can use them.', 'cetech-woocommerce-delivery-engine' )
 		);
@@ -258,15 +244,6 @@ final class DeliverySettingsPage {
 			$this->render_setting_checkbox( $setting, $flags );
 		}
 		$this->render_details_retention();
-		AdminPageLayout::close_form_panel();
-
-		AdminPageLayout::open_form_panel(
-			__( 'Development and testing', 'cetech-woocommerce-delivery-engine' ),
-			__( 'For information only.', 'cetech-woocommerce-delivery-engine' )
-		);
-		echo '<tr><th scope="row">' . esc_html__( 'Demo data', 'cetech-woocommerce-delivery-engine' ) . '</th><td>';
-		echo '<p>' . esc_html__( 'Not used. The plugin does not create demo Delivery Areas, Delivery Options or Delivery Charges.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
-		echo '</td></tr>';
 		AdminPageLayout::close_form_panel();
 
 		AdminPageLayout::open_form_panel(
@@ -328,9 +305,6 @@ final class DeliverySettingsPage {
 		$raw_flags = isset( $_POST['flags'] ) && is_array( $_POST['flags'] ) ? wp_unslash( $_POST['flags'] ) : [];
 
 		foreach ( self::ADMINISTRATOR_EDITABLE_FLAGS as $flag ) {
-			if ( in_array( $flag, self::UNAVAILABLE_EXPERIMENTAL_FLAGS, true ) ) {
-				continue;
-			}
 			$enabled = isset( $raw_flags[ $flag ] ) && '1' === (string) $raw_flags[ $flag ];
 			$this->feature_flags->set( $flag, $enabled );
 		}
@@ -414,7 +388,6 @@ final class DeliverySettingsPage {
 	 *     checkout_ready: bool,
 	 *     rate_calculation: string,
 	 *     rates_ready: bool,
-	 *     advanced_mode: string,
 	 *     checkout_warning: string
 	 * }
 	 */
@@ -423,7 +396,6 @@ final class DeliverySettingsPage {
 		$checkout_ready     = $this->shipping_gate->is_runtime_active();
 		$active_rate_cards  = $this->count_active_rate_cards();
 		$rates_ready        = $flags[ ShippingRateCalculationGate::SHIPPING_FLAG ] && $active_rate_cards > 0;
-		$advanced_on        = $this->count_advanced_flags_enabled( $flags ) > 0;
 
 		$checkout_warning = __( 'Customers do not see delivery prices at checkout until setup is finished and you have a Delivery Charge.', 'cetech-woocommerce-delivery-engine' );
 
@@ -449,9 +421,6 @@ final class DeliverySettingsPage {
 				? __( 'Ready', 'cetech-woocommerce-delivery-engine' )
 				: __( 'Needs setup', 'cetech-woocommerce-delivery-engine' ),
 			'rates_ready'         => $rates_ready,
-			'advanced_mode'       => $advanced_on
-				? __( 'On', 'cetech-woocommerce-delivery-engine' )
-				: __( 'Off', 'cetech-woocommerce-delivery-engine' ),
 			'checkout_warning'    => $checkout_warning,
 		];
 	}
@@ -466,34 +435,6 @@ final class DeliverySettingsPage {
 		}
 
 		return $count;
-	}
-
-	/**
-	 * @param array<string, bool> $flags
-	 */
-	private function count_advanced_flags_enabled( array $flags ): int {
-		$count = 0;
-
-		foreach ( $this->advanced_flag_keys() as $flag ) {
-			if ( ! empty( $flags[ $flag ] ) ) {
-				++$count;
-			}
-		}
-
-		return $count;
-	}
-
-	/**
-	 * @return list<string>
-	 */
-	private function advanced_flag_keys(): array {
-		$keys = [];
-
-		foreach ( $this->experimental_settings() as $setting ) {
-			$keys[] = $setting['flag'];
-		}
-
-		return $keys;
 	}
 
 	/**
@@ -582,38 +523,26 @@ final class DeliverySettingsPage {
 	}
 
 	/**
-	 * @param array{flag: string, label: string, description: string, caution?: string, unavailable?: bool} $setting
+	 * @param array{flag: string, label: string, description: string, caution?: string} $setting
 	 * @param array<string, bool>                                                         $flags
 	 */
-	private function render_setting_checkbox( array $setting, array $flags, bool $show_technical_name = false, bool $unavailable = false ): void {
+	private function render_setting_checkbox( array $setting, array $flags ): void {
 		$flag    = $setting['flag'];
 		$name    = 'flags[' . $flag . ']';
 		$checked = ! empty( $flags[ $flag ] );
-		$disabled = $unavailable || ! empty( $setting['unavailable'] );
 
 		echo '<tr><th scope="row"><label for="' . esc_attr( $flag ) . '">' . esc_html( $setting['label'] ) . '</label></th><td>';
 		printf(
-			'<input type="checkbox" id="%1$s" name="%2$s" value="1" aria-describedby="%1$s-help" %3$s %4$s />',
+			'<input type="checkbox" id="%1$s" name="%2$s" value="1" aria-describedby="%1$s-help" %3$s />',
 			esc_attr( $flag ),
 			esc_attr( $name ),
-			checked( $checked, true, false ),
-			disabled( $disabled, true, false )
+			checked( $checked, true, false )
 		);
 		echo '<p class="description" id="' . esc_attr( $flag . '-help' ) . '">' . esc_html( $setting['description'] ) . '</p>';
-
-		if ( $disabled ) {
-			echo '<p class="description"><em>' . esc_html__( 'Future / unavailable', 'cetech-woocommerce-delivery-engine' ) . '</em></p>';
-		}
 
 		if ( ! empty( $setting['caution'] ) ) {
 			echo '<p class="description" style="color:#996800;"><strong>' . esc_html__( 'Caution:', 'cetech-woocommerce-delivery-engine' ) . '</strong> ';
 			echo esc_html( (string) $setting['caution'] ) . '</p>';
-		}
-
-		if ( $show_technical_name ) {
-			echo '<details class="cetech-de-technical-details"><summary>' . esc_html__( 'Technical details', 'cetech-woocommerce-delivery-engine' ) . '</summary>';
-			echo '<p class="description cetech-de-setting-code">' . esc_html( $flag ) . '</p>';
-			echo '</details>';
 		}
 
 		echo '</td></tr>';
@@ -881,20 +810,6 @@ final class DeliverySettingsPage {
 
 	private function runtime_settings(): array {
 		return [];
-	}
-
-	/**
-	 * @return list<array{flag: string, label: string, description: string, caution?: string, unavailable?: bool}>
-	 */
-	private function experimental_settings(): array {
-		return [
-			[
-				'flag'         => 'enable_customer_timeline',
-				'label'        => __( 'Customer delivery timeline (future feature)', 'cetech-woocommerce-delivery-engine' ),
-				'description'  => __( 'Planned for later. It does nothing in this release.', 'cetech-woocommerce-delivery-engine' ),
-				'unavailable'  => true,
-			],
-		];
 	}
 
 	/**

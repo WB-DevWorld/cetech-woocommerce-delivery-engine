@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Tests\Unit\DeliveryQuote;
 
-use CetechDeliveryEngine\Application\DeliveryQuote\QuoteIssueCommand;
-use CetechDeliveryEngine\Application\DeliveryQuote\QuoteLifecycle;
 use CetechDeliveryEngine\Application\DeliveryQuote\QuoteProviderInterface;
 use CetechDeliveryEngine\Application\DeliveryQuote\QuoteProviderRegistry;
 use CetechDeliveryEngine\Domain\DeliveryQuote\QuoteContext;
-use CetechDeliveryEngine\Domain\DeliveryQuote\QuoteId;
 use CetechDeliveryEngine\Domain\DeliveryQuote\QuoteTerms;
 use CetechDeliveryEngine\Tests\Support\DeliveryQuote\QuoteFixtures;
 use PHPUnit\Framework\TestCase;
@@ -17,50 +14,6 @@ use PHPUnit\Framework\TestCase;
 require_once dirname( __DIR__, 2 ) . '/Support/DeliveryQuote/QuoteFixtures.php';
 
 final class ProviderRegistryTest extends TestCase {
-	public function test_empty_default_registry_never_captures_or_invents_a_price(): void {
-		$id = QuoteId::generate(); $result = ( new QuoteLifecycle() )->issue( $this->command(), $id, QuoteFixtures::reference( $id ), QuoteFixtures::time() );
-		self::assertFalse( $result->completed() ); self::assertNull( $result->quote() ); self::assertSame( 'quote_unavailable', $result->reason_code() );
-	}
-	public function test_injected_fixture_provider_issues_complete_detached_body_with_explicit_reference(): void {
-		$provider = $this->provider(); $registry = new QuoteProviderRegistry( [ $provider ] ); $id = QuoteId::generate(); $reference = QuoteFixtures::reference( $id );
-		$result = ( new QuoteLifecycle( $registry ) )->issue( $this->command(), $id, $reference, QuoteFixtures::time() ); $quote = $result->quote();
-		self::assertTrue( $result->completed() ); self::assertSame( 1, $provider->captures ); self::assertTrue( $quote->header()->matches_reference( $reference ) ); self::assertSame( 'issued', $quote->state() ); self::assertSame( QuoteFixtures::context()->digest(), $quote->context()->digest() ); self::assertSame( QuoteFixtures::terms()->to_private_json(), $quote->terms()->to_private_json() );
-		$facts = $quote->terms()->private_facts(); $facts['groups'][0]['final']['amount'] = '900.00'; self::assertSame( '12.50', $quote->terms()->private_facts()['groups'][0]['final']['amount'] );
-	}
-	public function test_unknown_code_version_profile_or_profile_version_refuses_before_capture(): void {
-		$provider = $this->provider(); $registry = new QuoteProviderRegistry( [ $provider ] );
-		foreach ( [ [ 'missing', 1, 'fixture_v1', 1 ], [ 'fixture_v1', 2, 'fixture_v1', 1 ], [ 'fixture_v1', 1, 'unknown_profile', 1 ], [ 'fixture_v1', 1, 'fixture_v1', 2 ] ] as $fields ) {
-			$command = QuoteIssueCommand::create( QuoteFixtures::owner(), QuoteFixtures::context(), $fields[0], $fields[1], $fields[2], $fields[3], 'original_token' ); $id = QuoteId::generate();
-			$result = ( new QuoteLifecycle( $registry ) )->issue( $command, $id, QuoteFixtures::reference( $id ), QuoteFixtures::time() ); self::assertFalse( $result->completed() ); self::assertNull( $result->quote() ); self::assertSame( 'quote_unavailable', $result->reason_code() );
-		}
-		self::assertSame( 0, $provider->captures );
-	}
-	public function test_unavailable_clock_or_mismatched_reference_performs_zero_provider_work(): void {
-		$provider = $this->provider(); $service = new QuoteLifecycle( new QuoteProviderRegistry( [ $provider ] ) ); $id = QuoteId::generate();
-		self::assertFalse( $service->issue( $this->command(), $id, QuoteFixtures::reference( $id ), null )->completed() ); self::assertFalse( $service->issue( $this->command(), $id, QuoteFixtures::reference( QuoteId::generate() ), QuoteFixtures::time() )->completed() ); self::assertSame( 0, $provider->captures );
-	}
-	public function test_capture_requires_exact_component_policy_currency_and_evidence_manifest(): void {
-		$base = QuoteFixtures::terms()->private_facts(); $variants = [];
-		$data = $base; $data['groups'][0]['component_key'] = QuoteFixtures::digest( 'unknown_component' ); $variants[] = $data;
-		$data = $base; $data['groups'][0]['policy_digest'] = QuoteFixtures::digest( 'new_policy' ); $variants[] = $data;
-		$data = $base; $data['groups'][0]['native_tax_receipt']['context_digest'] = QuoteFixtures::digest( 'new_tax_context' ); $variants[] = $data;
-		$data = $base; $data['groups'][0]['native_money_receipt']['evidence_digest'] = QuoteFixtures::digest( 'new_money_context' ); $variants[] = $data;
-		$data = $base; foreach ( [ 'list', 'final', 'tax', 'total' ] as $key ) { $data['groups'][0][$key]['currency'] = 'USD'; } $data['groups'][0]['promotion']['amount']['currency'] = 'USD'; $data['groups'][0]['native_tax_receipt']['rounded_tax']['currency'] = 'USD'; $data['groups'][0]['native_money_receipt']['native_total']['currency'] = 'USD'; $data['groups'][0]['native_money_receipt']['display_total']['currency'] = 'USD'; $variants[] = $data;
-		foreach ( $variants as $data ) {
-			$provider = $this->provider( QuoteTerms::from_array( $data ) ); $id = QuoteId::generate(); $result = ( new QuoteLifecycle( new QuoteProviderRegistry( [ $provider ] ) ) )->issue( $this->command(), $id, QuoteFixtures::reference( $id ), QuoteFixtures::time() );
-			self::assertFalse( $result->completed() ); self::assertNull( $result->quote() ); self::assertSame( 1, $provider->captures );
-		}
-	}
-	public function test_unknown_auxiliary_provider_cannot_become_retained_acceptance(): void {
-		$data = QuoteFixtures::terms()->private_facts(); $data['groups'][0]['promotion']['provider'] = [ 'code' => 'unknown_promoter', 'version' => 1 ]; $terms = QuoteTerms::from_array( $data ); $provider = $this->provider( $terms ); $id = QuoteId::generate();
-		self::assertFalse( ( new QuoteLifecycle( new QuoteProviderRegistry( [ $provider ] ) ) )->issue( $this->command(), $id, QuoteFixtures::reference( $id ), QuoteFixtures::time() )->completed() );
-		$quote = QuoteFixtures::issue( terms: $terms ); self::assertSame( 'quote_unavailable', $quote->reason_at( QuoteFixtures::time() ) ); self::assertFalse( $quote->usable_at( QuoteFixtures::time() ) );
-	}
-	public function test_unknown_main_provider_is_preserved_as_unavailable_in_pure_issue_model(): void {
-		$data = QuoteFixtures::terms()->private_facts(); $data['groups'][0]['provider'] = [ 'code' => 'unknown_provider', 'version' => 1 ]; $quote = QuoteFixtures::issue( terms: QuoteTerms::from_array( $data ) );
-		self::assertSame( 'issued', $quote->state() ); self::assertSame( 'unknown_provider', $quote->terms()->private_facts()['groups'][0]['provider']['code'] ); self::assertFalse( $quote->usable_at( QuoteFixtures::time() ) );
-		$result = ( new QuoteLifecycle() )->accept( $quote, QuoteFixtures::owner(), QuoteFixtures::reference( $quote->header()->id() ), QuoteFixtures::context(), QuoteFixtures::time(), 1, $quote->header()->body_digest(), $quote->header()->expires_at() ); self::assertFalse( $result->completed() ); self::assertNull( $quote->accepted_at() );
-	}
 	public function test_native_precise_tax_and_independent_display_precision_are_not_coerced(): void {
 		$data = QuoteFixtures::terms()->private_facts(); $group = &$data['groups'][0];
 		foreach ( [ 'list', 'final', 'tax', 'total' ] as $field ) { $group[$field]['precision'] = 6; }
@@ -82,11 +35,6 @@ final class ProviderRegistryTest extends TestCase {
 	public function test_duplicate_provider_identity_refuses_instead_of_shadowing_a_capture(): void {
 		$provider = $this->provider(); $this->expectException( \InvalidArgumentException::class ); new QuoteProviderRegistry( [ $provider, $this->provider() ] );
 	}
-	public function test_provider_failure_never_echoes_private_exception_details(): void {
-		$provider = $this->provider(); $provider->failure = true; $id = QuoteId::generate(); $result = ( new QuoteLifecycle( new QuoteProviderRegistry( [ $provider ] ) ) )->issue( $this->command(), $id, QuoteFixtures::reference( $id ), QuoteFixtures::time() );
-		self::assertFalse( $result->completed() ); self::assertSame( 'quote_unavailable', $result->reason_code() ); self::assertNull( $result->quote() );
-	}
-	private function command(): QuoteIssueCommand { return QuoteIssueCommand::create( QuoteFixtures::owner(), QuoteFixtures::context(), 'fixture_v1', 1, 'fixture_v1', 1, 'original_token' ); }
 	private function provider( ?QuoteTerms $terms = null ): QuoteProviderInterface {
 		return new class( $terms ?? QuoteFixtures::terms() ) implements QuoteProviderInterface {
 			public int $captures = 0; public bool $failure = false;

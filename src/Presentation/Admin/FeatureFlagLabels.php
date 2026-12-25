@@ -46,37 +46,9 @@ final class FeatureFlagLabels {
 				'label'       => 'Keep shipment records',
 				'description' => 'Creates a shipment for each paid delivery order and shows the Shipments page to staff.',
 			],
-			'enable_customer_timeline' => [
-				'label'       => 'Customer delivery timeline (future feature)',
-				'description' => 'Reserved for a future customer-facing tracking timeline. Not part of this release.',
-			],
 			'enable_tracking_links' => [
 				'label'       => 'Show tracking links to customers',
 				'description' => 'Shows customers a “Track shipment” button when staff have added a tracking link. It does not contact the carrier or update by itself.',
-			],
-			'enable_wpml_adapter' => [
-				'label'       => 'WPML translation support',
-				'description' => 'Not available in this release.',
-			],
-			'enable_wcml_adapter' => [
-				'label'       => 'WooCommerce Multilingual support',
-				'description' => 'Not available in this release.',
-			],
-			'enable_woodmart_adapter' => [
-				'label'       => 'WoodMart theme support',
-				'description' => 'Nothing to turn on. Delivery choices work in WoodMart as in any WooCommerce theme.',
-			],
-			'enable_wcfm_adapter' => [
-				'label'       => 'WCFM marketplace support',
-				'description' => 'Nothing to turn on. When WCFM is installed, vendors are always kept out of the delivery settings. There are no delivery screens for vendors.',
-			],
-			'enable_vitepos_adapter' => [
-				'label'       => 'Vitepos support',
-				'description' => 'Not available in this release.',
-			],
-			'enable_bulk_import' => [
-				'label'       => 'Bulk import tools',
-				'description' => 'Nothing to turn on. Bulk Tools are in the Delivery Engine menu for everyone who has permission.',
 			],
 			'enable_classic_checkout_adapter' => [
 				'label'       => 'Classic checkout support',
@@ -157,10 +129,6 @@ final class FeatureFlagLabels {
 			'enable_delivery_fee_after_order' => [
 				'label'       => 'Agree the delivery fee after the order',
 				'description' => 'For places without a delivery price: the customer orders and pays for the products, staff send a delivery fee, and the customer accepts it or collects the goods. Choose which Delivery Options under Delivery Engine → Delivery Fees. Needs “Save delivery details on the order”.',
-			],
-			'demo_data_on_activation' => [
-				'label'       => 'Demo data on activation',
-				'description' => 'Not used. The plugin never adds example Delivery Areas, Delivery Options or Delivery Charges.',
 			],
 			default => [
 				'label'       => $flag,

@@ -87,7 +87,9 @@ final class DataLifecycleRegistryTest extends TestCase {
 
 	public function test_exact_capabilities_and_authored_control_options_follow_existing_owners(): void {
 		$flags = new FeatureFlags();
-		$expected_flags = array_map( $flags->option_name( ... ), array_keys( $flags->defaults() ) );
+		$live_flags = array_map( $flags->option_name( ... ), array_keys( $flags->defaults() ) );
+		self::assertSame( [], array_intersect( $live_flags, DataLifecycleManifest::RETIRED_FEATURE_FLAG_OPTIONS ) );
+		$expected_flags = [ ...$live_flags, ...DataLifecycleManifest::RETIRED_FEATURE_FLAG_OPTIONS ];
 		self::assertSame( Capabilities::ALL, DataLifecycleManifest::CAPABILITIES );
 		self::assertCount( 18, DataLifecycleManifest::CAPABILITIES );
 		self::assertSame( $this->sorted( $expected_flags ), $this->sorted( DataLifecycleManifest::FEATURE_FLAG_OPTIONS ) );

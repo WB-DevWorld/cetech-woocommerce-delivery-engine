@@ -72,6 +72,14 @@ final class DataLifecycleManifest {
 		'view_delivery_logs', 'import_delivery_data', 'view_delivery_diagnostics',
 	];
 
+	/** Switches that never did anything and were taken out of FeatureFlags. Their saved rows stay. */
+	public const RETIRED_FEATURE_FLAG_OPTIONS = [
+		'cetech_de_enable_customer_timeline', 'cetech_de_enable_wpml_adapter', 'cetech_de_enable_wcml_adapter',
+		'cetech_de_enable_woodmart_adapter', 'cetech_de_enable_wcfm_adapter', 'cetech_de_enable_vitepos_adapter',
+		'cetech_de_enable_bulk_import', 'cetech_de_demo_data_on_activation',
+	];
+
+	/** Every switch row that a shop may hold, the retired ones included. */
 	public const FEATURE_FLAG_OPTIONS = [
 		'cetech_de_enable_product_delivery_selector', 'cetech_de_enable_cart_delivery_selection_capture',
 		'cetech_de_enable_checkout_delivery_selection_validation', 'cetech_de_enable_woocommerce_shipping_rate_calculation',
