@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Bootstrap\Module;
 
-use CetechDeliveryEngine\Application\Currency\ConvertedShippingRates;
 use CetechDeliveryEngine\Application\Currency\CurrencySwitcher;
 use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Bootstrap\ServiceContainer;
@@ -32,7 +31,6 @@ final class CurrencyModule implements PluginModule {
 		unset( $container );
 		// Switchers settle the shopper's currency while they load, or on init.
 		add_action( 'init', [ $this, 'connect' ], 0, 0 );
-		ConvertedShippingRates::register();
 	}
 
 	public function connect(): void {

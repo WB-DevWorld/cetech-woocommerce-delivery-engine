@@ -101,6 +101,19 @@ final class DeliveryPriceCurrencyTest extends TestCase {
 		self::assertSame( 50.0, $this->restored( 'a', round( 4.37 * 11.4376850128174, 2 ) ) );
 	}
 
+	public function test_only_a_price_in_another_currency_adds_a_step_to_the_shipping_rates(): void {
+		$GLOBALS['cetech_de_test_filters'] = [];
+		$this->shopper_pays_in( 'USD' );
+		ConvertedShippingRates::hand_over( 'a', '4.3700' );
+
+		self::assertArrayNotHasKey( 'woocommerce_package_rates', $GLOBALS['cetech_de_test_filters'] );
+
+		$this->shopper_pays_in( 'GHS' );
+		ConvertedShippingRates::hand_over( 'a', '50.0000' );
+
+		self::assertArrayHasKey( 'woocommerce_package_rates', $GLOBALS['cetech_de_test_filters'] );
+	}
+
 	public function test_a_discount_by_another_plugin_stays(): void {
 		$this->shopper_pays_in( 'GHS' );
 		ConvertedShippingRates::hand_over( 'a', '50.0000' );
