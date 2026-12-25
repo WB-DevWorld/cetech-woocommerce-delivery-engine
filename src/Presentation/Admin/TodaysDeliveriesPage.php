@@ -10,6 +10,7 @@ use CetechDeliveryEngine\Application\Shipment\DayDeliveriesQuery;
 use CetechDeliveryEngine\Application\Shipment\DayDeliveryRow;
 use CetechDeliveryEngine\Application\Shipment\ShipmentBulkStatusService;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
+use CetechDeliveryEngine\Bootstrap\Module\DeliveryLabelsModule;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 
 /**
@@ -176,6 +177,13 @@ final class TodaysDeliveriesPage {
 			$this->render_empty( $view );
 			AdminPageLayout::close_page();
 			return;
+		}
+
+		if ( DayDeliveriesQuery::VIEW_DONE !== $view && DeliveryLabelsModule::is_on( $this->flags ) ) {
+			DeliveryLabelPage::render_list_button(
+				array_map( static fn ( DayDeliveryRow $row ): int => $row->shipment->id, array_merge( ...array_values( $day->groups ) ) ),
+				__( 'Prints a label for each ticked delivery, or for all of them when none is ticked.', 'cetech-woocommerce-delivery-engine' )
+			);
 		}
 
 		$can_change = DayDeliveriesQuery::VIEW_DONE !== $view && current_user_can( 'update_shipment_status' );
@@ -384,13 +392,9 @@ final class TodaysDeliveriesPage {
 			return '';
 		}
 
-		$price = function_exists( 'wc_price' )
-			? wp_strip_all_tags( (string) wc_price( $row->unpaid_amount, '' !== $row->shipment->currency_code ? [ 'currency' => $row->shipment->currency_code ] : [] ) )
-			: $row->shipment->currency_code . ' ' . $row->unpaid_amount;
-
 		return '<br /><strong class="cetech-de-day-unpaid">' . esc_html(
 			/* translators: %s: amount of money */
-			sprintf( __( 'Not paid yet: %s for the whole order', 'cetech-woocommerce-delivery-engine' ), html_entity_decode( $price, ENT_QUOTES, 'UTF-8' ) )
+			sprintf( __( 'Not paid yet: %s for the whole order', 'cetech-woocommerce-delivery-engine' ), ShipmentPresentation::amount( $row->unpaid_amount, $row->shipment->currency_code ) )
 		) . '</strong>';
 	}
 

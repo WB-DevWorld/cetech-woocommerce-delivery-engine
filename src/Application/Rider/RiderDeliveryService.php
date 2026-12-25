@@ -37,7 +37,8 @@ final class RiderDeliveryService {
 	/** The goods left the shop, so the rider needs the address. */
 	private const ON_THE_WAY = [ ShipmentStatus::Dispatched, ShipmentStatus::InTransit, ShipmentStatus::OutForDelivery, ShipmentStatus::FailedAttempt ];
 
-	private const DEAD_ORDERS = [ 'cancelled', 'refunded', 'failed', 'trash', 'checkout-draft' ];
+	/** Nothing leaves the shop for an order in one of these WooCommerce statuses. */
+	public const DEAD_ORDERS = [ 'cancelled', 'refunded', 'failed', 'trash', 'checkout-draft' ];
 
 	/** @param \Closure(): \DateTimeImmutable $clock Now, in the site's time zone. */
 	public function __construct(
