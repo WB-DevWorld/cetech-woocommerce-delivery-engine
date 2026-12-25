@@ -19,7 +19,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 - **Added:** WordPress's erase and export tools cover the delivery details of orders, shipments and saved carts. For orders, WooCommerce's setting "Remove personal data from orders on request" decides ([how it works](docs/operations/SECURITY_AND_PRIVACY.md#erase-export-and-keep-times)).
 - **Added:** a setting for how long the delivery details of finished orders are kept. It starts at "Keep them", which removes nothing. No database change.
-- **Added:** the delivery option answers for product and cart pages have a request limit per address, like place search.
+- **Added:** the delivery option answers for product and cart pages have a request limit per address, like place search. They answer for published products only, except to staff who may see the draft.
 
 ## 1.0.0-m3.0-dev.11, 25 December 2026 (development, database 14)
 
