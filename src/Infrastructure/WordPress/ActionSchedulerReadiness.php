@@ -43,6 +43,16 @@ final class ActionSchedulerReadiness {
 		return function_exists( 'did_action' ) && did_action( 'action_scheduler_init' ) > 0;
 	}
 
+	/**
+	 * Action Scheduler runs its queue from the admin (admin-ajax.php included), WP-Cron and WP-CLI.
+	 * Repairing a lost queue entry on any other request only costs the shopper time.
+	 */
+	public static function request_can_run_queue(): bool {
+		return ( function_exists( 'is_admin' ) && is_admin() )
+			|| ( function_exists( 'wp_doing_cron' ) && wp_doing_cron() )
+			|| ( defined( 'WP_CLI' ) && WP_CLI );
+	}
+
 	public static function can_enqueue_async(): bool {
 		return self::is_initialized() && function_exists( 'as_enqueue_async_action' );
 	}

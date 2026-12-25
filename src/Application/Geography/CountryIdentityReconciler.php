@@ -81,6 +81,10 @@ final class CountryIdentityReconciler {
 		$this->cas = $cas ?? new WordPressOptionCasStore();
 	}
 
+	public function is_repaired(): bool {
+		return $this->stored_revision() >= self::REPAIR_REVISION;
+	}
+
 	/**
 	 * One-shot historical repair keyed to REPAIR_REVISION. Safe on storefront
 	 * and admin. Sequence: revision check → lease acquire → revision recheck

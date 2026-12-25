@@ -15,6 +15,15 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
+## After 1.0.0-m3.0-dev.11 (not packaged, database 14)
+
+- **Changed:** pages that show no delivery are lighter. In a test shop the plugin's own database reads went from 56 to 3 on the home and account pages and from 63 to 3 on the shop page, and it no longer opens 3 or 4 database connections of its own there. Saved switches are untouched: each keeps its own row, they are only read together.
+- **Changed:** the script and styles for the Cart and Checkout blocks load only where those blocks are shown. Before, a shop that uses the blocks sent them with every page.
+- **Changed:** a page view no longer writes "Optional integration detection completed" to the log. What was detected is on the System Status page.
+- **Changed:** the background queue is checked and repaired from the admin, WP-Cron and WP-CLI, where it also runs, and no longer from shoppers' pages.
+- **Fixed:** the form for choosing a delivery option again has its style in the classic mini-cart on every page.
+- **Tests:** CI fails when the plugin makes 10 or more database reads, or opens a connection of its own, on the home, account or shop page with an empty cart.
+
 ## 1.0.0-m3.0-dev.11, 25 December 2026 (development, database 14)
 
 Not installed anywhere yet.

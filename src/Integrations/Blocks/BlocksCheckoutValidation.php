@@ -111,6 +111,11 @@ final class BlocksCheckoutValidation {
 			return true;
 		}
 
+		// The mini-cart asks for cart errors on every shop page. An empty cart has nothing to price.
+		if ( method_exists( WC()->cart, 'is_empty' ) && WC()->cart->is_empty() ) {
+			return true;
+		}
+
 		$packages = WC()->cart->get_shipping_packages();
 
 		if ( ! is_array( $packages ) ) {

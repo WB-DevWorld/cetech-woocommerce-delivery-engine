@@ -99,11 +99,8 @@ final class BlocksCheckoutAdapter implements IntegrationInterface {
 		return $this->usage;
 	}
 
+	/** Only where the Cart or Checkout block is shown, not on every page of a shop that uses them. */
 	private function should_enqueue(): bool {
-		if ( $this->usage->is_in_use() ) {
-			return true;
-		}
-
 		if ( function_exists( 'is_cart' ) && is_cart() ) {
 			return true;
 		}

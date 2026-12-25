@@ -94,4 +94,4 @@ An administrator can empty the plugin's tables with a [clean start](../operation
 
 - **Packages up to `1.0.0-m3.0-dev.10` can lock themselves between version 3 and 4.** When migration 4 fails after its first table, every retry is refused with "unexpected shipment table created". Reproduced on 24 December 2026 and repaired after `dev.10`. A stuck shop needs no manual work: with the newer code, the next request finishes the upgrade. A shop at version 4 or later was never affected.
 - The upgrade to version 3 copies the first 500 old product rules only. Found by reading; it matters only to a shop that is still at version 2 with more rules than that.
-- Nothing measures table growth or slow queries.
+- Nothing measures table growth or slow queries. The number of reads on ordinary pages is [checked in CI](../engineering/TESTING_STRATEGY.md#page-reads).

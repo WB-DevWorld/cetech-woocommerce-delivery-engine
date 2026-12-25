@@ -658,7 +658,9 @@ final class GeographyPackService {
 	 */
 	public function register_liveness(): void {
 		add_action( self::LIVENESS_HOOK, [ $this, 'ensure_import_liveness' ] );
-		add_action( 'action_scheduler_init', [ $this, 'kick_liveness_if_needed' ] );
+		if ( ActionSchedulerReadiness::request_can_run_queue() ) {
+			add_action( 'action_scheduler_init', [ $this, 'kick_liveness_if_needed' ] );
+		}
 		add_action( 'action_scheduler_after_execute', [ $this, 'on_scheduler_after_execute' ], 20, 3 );
 		add_action( 'action_scheduler_failed_execution', [ $this, 'on_scheduler_failed_execution' ], 20, 3 );
 	}

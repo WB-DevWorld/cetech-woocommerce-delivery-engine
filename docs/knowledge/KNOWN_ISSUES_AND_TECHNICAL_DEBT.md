@@ -58,6 +58,7 @@ All open decisions are in the [roadmap](ROADMAP_AND_BACKLOG.md#decisions-the-own
 | Saved-quote engine that no shopper uses | About 855 KB in code that names it | Every reader and every CI run pays for it. Promise code refers to it, so it cannot simply be deleted | Map the links, then remove or archive after go-live |
 | Promotion code without a product behind it | About 94 KB | Same | Decide with [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227) |
 | `src/Bootstrap/Plugin.php` | 2,656 lines | Most conflicts and the hardest file to review | Move groups into modules as in [#206](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/206) |
+| Delivery settings are read again for every check of a cart line | About 18 times 6 reads for one line in a test shop with block pages, on any page that shows the mini-cart (measured 25 December 2026) | Slower pages for shoppers with goods in the cart | Keep what was read for the length of one request. Prove first that a pause and a changed price are still noticed at checkout |
 | Large admin pages (setup, bulk tools, health check) | Nearly 80 KB each | Slow to change safely | Split when next changed |
 | Lines over 400 characters | 396 lines in 135 files | Unreadable changes | Reformat a file when it is next changed |
 | 33 feature switches | | Many combinations are never tested together | Remove each switch once its feature is accepted |

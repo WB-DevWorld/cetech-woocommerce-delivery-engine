@@ -206,6 +206,17 @@ final class CartDeliveryReselectionRenderer {
 			return true;
 		}
 
+		// The mini-cart shows the same form on any page while a line waits for a new choice.
+		$cart = function_exists( 'WC' ) && is_object( WC() ) ? ( WC()->cart ?? null ) : null;
+		if ( ! is_object( $cart ) || ! method_exists( $cart, 'get_cart' ) ) {
+			return false;
+		}
+		foreach ( $cart->get_cart() as $line ) {
+			if ( is_array( $line ) && ! empty( $line[ CartDeliverySelectionCapture::CART_NEEDS_RESELECTION_KEY ] ) ) {
+				return true;
+			}
+		}
+
 		return false;
 	}
 }
