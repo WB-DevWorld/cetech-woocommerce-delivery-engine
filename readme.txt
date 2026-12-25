@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.22
+Stable tag: 1.0.0-m3.0-dev.26
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -63,6 +63,10 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.26 =
+* Added: a Delivery Charge can have higher prices from a weight or from the length of the longest side. Blank by default, so prices stay as they are.
+* Fixed: the configuration export left out the price rules of Delivery Charges, such as free delivery from an amount. Make a new export with this version.
 
 = 1.0.0-m3.0-dev.22 =
 * Added: a Delivery Charge can be for the same day only. The option is then hidden on days without delivery, such as Sundays and holidays. Off by default.

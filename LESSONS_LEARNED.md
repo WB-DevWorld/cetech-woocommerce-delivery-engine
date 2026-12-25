@@ -836,3 +836,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Product pages, cart, both checkouts, the order page and emails were searched for the sentence. It is left only with the bus station.
 - **What we learned:** The fault showed only on the second product page, once a place was remembered. One page visit per test had missed it.
 - **Recommendation:** After changing a text, search all pages of a whole visit for it, also with the place already known.
+
+### 72. Test the way out of the data, not only the way in
+
+**Certainty:** Verified on a throwaway shop, 25 December 2026.
+
+- **Context:** Price rules such as free delivery from an amount came in `dev.13`. Importing them was tested, and so was reading them back in four ways.
+- **Challenge:** The configuration export wrote every Delivery Charge without its rules, and without a warning. A new shop set up from the file would have charged the plain prices.
+- **Root cause:** The rules were added to each method that reads charges, except the one that reads them page by page. That method sits in a shared parent class, and only the export and System Status use it.
+- **Action:** The method now adds the rules too. The database test reads pages as well, and export, clearing and import were tried in one go.
+- **Outcome:** Found only because a new System Status warning stayed silent. No shop is known to have been set up from such a file.
+- **What we learned:** The import test used a file written by hand, so nobody saw that the export never makes one like it.
+- **Recommendation:** For stored settings, test the full circle: save, export, clear, import, compare. And when a warning that should show does not, find out why before moving on.

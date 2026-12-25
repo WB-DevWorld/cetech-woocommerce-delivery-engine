@@ -55,7 +55,7 @@ final class PriceRuleStoreRealDatabaseTest extends TestCase {
 	}
 
 	public function test_rules_are_saved_and_come_back_on_every_read(): void {
-		$rules = PriceRules::from_array( [ 'free_from_amount' => '10000', 'order_by_time' => '15:00' ] )->to_array();
+		$rules = PriceRules::from_array( [ 'free_from_amount' => '10000', 'order_by_time' => '15:00', 'weight_steps' => [ [ 'from' => '20', 'amount' => '150' ] ], 'weight_unit' => 'kg' ] )->to_array();
 		$id    = $this->cards->save( [ PriceRules::KEY => $rules ] + $this->card( 'same-day' ) );
 		$plain = $this->cards->save( $this->card( 'next-day' ) );
 
@@ -63,6 +63,7 @@ final class PriceRuleStoreRealDatabaseTest extends TestCase {
 			self::assertSame( $rules, $reader->findById( $id )[ PriceRules::KEY ] );
 			self::assertSame( $rules, $reader->findByCode( 'same-day' )[ PriceRules::KEY ] );
 			self::assertSame( [ $rules, [] ], array_column( $reader->list(), PriceRules::KEY ) );
+			self::assertSame( [ $rules, [] ], array_column( $reader->page_after( 0 ), PriceRules::KEY ), 'the configuration export reads pages' );
 			self::assertSame( [ $rules, [] ], array_column( $reader->listActiveForQuoteMatch( 2, 3, 'GHS' ), PriceRules::KEY ) );
 			self::assertSame( [], $reader->findById( $plain )[ PriceRules::KEY ] );
 		}

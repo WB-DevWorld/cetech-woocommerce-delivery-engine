@@ -351,6 +351,26 @@ Each charge can have its own rules. Leave a box blank to switch that rule off.
 | Only the same day | Hides the option when it cannot arrive on the day of the order, such as on Sundays and holidays. It follows the working days, closures and cut-off under **Delivery promises**, and needs promised dates to be on |
 | Minimum order | Smaller orders cannot use the option. The customer is told how much is missing |
 
+**Price by weight or size (optional)**  
+For goods that cost more to deliver. Each row says from which weight or length a price applies. The delivery fee of the charge is the price below the first row. The amounts here are examples, not CETECH's prices.
+
+| Row | A delivery of 12 kg | Of 20 kg | Of 80 kg |
+|---|---|---|---|
+| Fee 50; from 20 kg: 150; from 50 kg: 300 | 50 | 150 | 300 |
+
+- **Weight** is that of everything in one delivery together: two boxes of 10 kg weigh 20 kg. **Size** is the longest side of the longest product, and does not add up.
+- If a weight price and a size price both fit, the customer pays the higher one. They are never added together.
+- On a charge **per item**, each piece is priced by its own weight and size, and then the prices are added.
+- The last row applies to everything heavier or longer. There is no upper limit.
+- **Order before** with another fee: the higher of that fee and the weight or size price is charged.
+- **Free delivery from** makes heavy goods free too. Tick **Free orders** if a free order must still pay its weight or size price.
+- **Minimum order** and the times work as before. They decide first whether the option can be used.
+- The weight and size come from the **Shipping** tab of the WooCommerce product. A choice such as a size or colour without its own uses those of the product. The unit is the shop's, set under WooCommerce, Settings, Products. A new WooCommerce shop may weigh in pounds, so look at the unit beside the box.
+- **A product without a weight or size pays the normal fee**, and one that says 1 kg is treated as 1 kg. Check the weights before you fill in the first row. **System Status** counts the products without one and names the first ten. It cannot see a wrong weight.
+- The product page shows the price for the quantity chosen there. Other things in the cart are weighed with it only from the cart on.
+
+**What to know about these rules**
+
 - The **order amount** is the price of all goods in the order after discounts, without delivery and fees. It includes tax if the shop shows cart prices with tax.
 - **Times** are shop time and the same every day. With 15:00, an order at 14:59 is in time and an order at 15:00 is not. What counts is when the order is placed, not when a payment is confirmed.
 - If every option for an area is hidden after its time, nobody there can order delivery until midnight. Leave **Order before** blank on at least one option, or give it a later fee. To move only the promised date, use the cut-off time under **Delivery promises**.

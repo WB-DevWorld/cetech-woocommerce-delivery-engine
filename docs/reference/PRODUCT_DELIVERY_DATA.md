@@ -21,8 +21,8 @@ This is the delivery part only. What a product page shows is in [Complicated-Sto
 | Goods, service or download | **Yes** | PIM mark, to build (P4 in issue 157) | It is treated as goods | WooCommerce's *Virtual* box. Respected everywhere from `dev.10`: see [gaps](#gaps-in-order) | Not asked: the shop leaves the line out |
 | Can be collected | No | PIM or HQ rules | Collection stays possible | Staff choose delivery, collection or both | `pickup_allowed` |
 | Battery, flammable, fragile | Only for a class that asks | PIM Reviewer | Treated as unmarked, or `missing_product_facts` if the class asks | Not read | `flags`, with rules in pull request 302. No rule is set |
-| Packed weight | Only for a class that asks | Staff who receive the goods, in the PIM | Delivery answers `missing_product_facts`. Collection works | Not read | Checked for presence. **No price uses it** |
-| Packed length, width, height | No | The same | Nothing changes | Not read | Kept, not used |
+| Packed weight | Only for a class that asks | Staff who receive the goods, in the PIM | Delivery answers `missing_product_facts`. Collection works | Price steps on a Delivery Charge from `dev.26`, from the WooCommerce weight. Missing: the normal fee | Checked for presence. **No price uses it** |
+| Packed length, width, height | No | The same | Nothing changes | The longest side, for price steps, from `dev.26` | Kept, not used |
 | Where it leaves from | No | ERPNext, default warehouse | One charge for goods from two places | Staff set an origin | `origin_id` |
 | Lead time | No | ERPNext | The promise is the offer's own text | The offer's own text | Kept, not used |
 | Other danger (acid, poison, pressure, explosive) | Good to have | PIM, detail `hazards` | Nobody at delivery knows | Not read | **No mark for it** |
@@ -41,7 +41,7 @@ Every kind belongs to one of these rows for its main need, and can have more. **
 | Small and breakable | Bulbs, perfume, cameras | And *fragile* | Packed as normal goods | Plugin: no. HQ: when a rule is set |
 | With a battery | Phones, power banks, cordless tools, smart watches | And *battery*. For abroad: which battery, its energy, and whether it travels alone, beside or inside the product | Treated as unmarked | The same. Abroad is not offered |
 | Flammable or dangerous | Paint, thinner, gas, bleach, pesticide, car battery | And *flammable*, other danger | A rider could be offered | Flammable: when a rule is set. Other danger: no |
-| Heavy for its size | Cement, tiles, screws by the box, drinks, feed | And packed weight, number of pieces | Priced like one piece | **No limit by number or weight** |
+| Heavy for its size | Cement, tiles, screws by the box, drinks, feed | And packed weight, number of pieces | Priced like one piece | Plugin: price steps by weight from `dev.26`, if the weight is known. **No limit by number or weight** |
 | Long or awkward | Pipes, iron rods, doors, ladders | And the longest side | The driver finds out | No |
 | Large machines and furniture | Fridges, beds, generators, pool tables | Car or truck. Fitting, if offered | A motorbike could be offered | Works, if the way of carrying is right |
 | One by one | Vehicles, boats, factory machines, pools | A price by staff | No quote | HQ: `staff_quote`. Plugin: collection only |
@@ -88,7 +88,7 @@ Nothing here is needed for the opening on 28 December 2026.
 | 6 | One more mark, *dangerous*, taken from `hazards`. HQ accepts it; the Bridge still has to send it | Bridge | The present shop sells pesticides and drain chemicals |
 | 7 | *Pickup Only* sent as a class of its own | Bridge | HQ needs no code for it |
 | 8 | Return policy | Delivery Engine | Asked for before version 1.0 ([DE-RETURN](../product/CAPABILITY-REGISTRY.md)) |
-| 9 | Prices by weight and size | Delivery Engine | Needs real weights first |
+| 9 | Prices by weight and size. Built in the plugin (`dev.26`); no price is set | Delivery Engine | Needs real weights first |
 | 10 | Cold goods, fitting, a check at the door | All | Only when the owner wants to sell them |
 
 ## Waiting for the owner

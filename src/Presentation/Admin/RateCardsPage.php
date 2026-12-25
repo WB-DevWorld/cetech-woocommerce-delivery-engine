@@ -1071,7 +1071,7 @@ final class RateCardsPage {
 			$label = sprintf( __( 'Row %1$d: from how many %2$s', 'cetech-woocommerce-delivery-engine' ), $index + 1, $unit );
 			/* translators: %d: row number */
 			$price = sprintf( __( 'Row %d: price', 'cetech-woocommerce-delivery-engine' ), $index + 1 );
-			$rows .= '<p>' . esc_html__( 'From', 'cetech-woocommerce-delivery-engine' )
+			$rows .= '<p>' . esc_html_x( 'From', 'this weight or length', 'cetech-woocommerce-delivery-engine' )
 				. ' <input type="text" inputmode="decimal" size="8" name="' . esc_attr( $name . '[from]' ) . '" aria-label="' . esc_attr( $label ) . '" value="' . esc_attr( $from ) . '" /> ' . esc_html( $unit ) . ': '
 				. '<span class="cetech-de-currency-prefix">' . esc_html( $currency ) . '</span> <input type="text" inputmode="decimal" size="10" name="' . esc_attr( $name . '[amount]' ) . '" aria-label="' . esc_attr( $price ) . '" value="' . esc_attr( AdminMoneyFormatter::input_amount( (string) ( $steps[ $index ]['amount'] ?? '' ) ) ) . '" /></p>';
 		}

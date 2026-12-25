@@ -16,6 +16,16 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 
+## 1.0.0-m3.0-dev.26, 25 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** prices by weight or size on a Delivery Charge: "from 20 kg, 150". Blank by default, so no price changes until staff fill in a row. The customer sees the price on the product page, in the cart and on both checkouts. How it adds up is in the [admin guide](docs/training/02-COMPLETE-ADMIN-GUIDE.md).
+- **Added:** System Status and `wp cetech-de doctor` report products without a weight or size once a charge uses one. They pay the normal fee.
+- **Added:** `wp cetech-de simulate price --product=<id>` weighs the product.
+- **Fixed:** the configuration export left out the price rules of every Delivery Charge, such as free delivery from an amount. A new shop set up from such a file had the plain prices. Export again with this version; older files stay incomplete.
+- **Database:** no change. The rows are stored with the other price rules.
+
 ## 1.0.0-m3.0-dev.22, 25 December 2026 (development, database 16)
 
 Not on staging yet.
