@@ -13,6 +13,8 @@ use CetechDeliveryEngine\Application\Configuration\SetupWizardProgress;
 use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultsService;
 use CetechDeliveryEngine\Bootstrap\Plugin;
 use CetechDeliveryEngine\Domain\Configuration\ConfigurationFieldKey;
+use CetechDeliveryEngine\Domain\RateCard\PriceRules;
+use CetechDeliveryEngine\Domain\RateCard\RateCardRepositoryInterface;
 use CetechDeliveryEngine\Infrastructure\WooCommerce\Shipping\SelectedOfferShippingMethod;
 
 $created = static function ( array $result ): int {
@@ -27,6 +29,7 @@ $created = static function ( array $result ): int {
 $options = [
 	'woocommerce_default_country'         => 'GH',
 	'woocommerce_currency'                => 'GHS',
+	'woocommerce_weight_unit'             => 'kg',
 	'woocommerce_enable_guest_checkout'   => 'yes',
 	'woocommerce_calc_taxes'              => 'no',
 	'woocommerce_coming_soon'             => 'no',
@@ -66,11 +69,15 @@ $defaults  = $container->get( SiteWideDefaultsService::class );
 $option = $created( $entities->create_delivery_option( [ 'name' => 'Standard Delivery', 'estimated_delivery' => '1-3 days', 'route' => 'local_delivery' ] ) );
 $area   = $created( $entities->create_delivery_area( [ 'name' => 'Ghana', 'country' => 'GH' ] ) );
 $pickup = $created( $entities->create_pickup_location( [ 'name' => 'Test Pickup Point', 'address' => '1 Sample Street', 'city' => 'Accra', 'ready_time' => 'Ready in 2 hours' ] ) );
-$created(
+$charge = $created(
 	$entities->create_delivery_charge(
 		[ 'name' => 'Standard Delivery', 'charge_style' => 'flat', 'amount' => '50', 'delivery_option_id' => $option, 'delivery_area_id' => $area ]
 	)
 );
+
+// A higher price from 20 kg. Only the generator and the toolbox below have a weight.
+$charges = $container->get( RateCardRepositoryInterface::class );
+$charges->save( [ PriceRules::KEY => PriceRules::from_array( [ 'weight_steps' => [ [ 'from' => '20', 'amount' => '150' ] ], 'weight_unit' => 'kg' ] )->to_array() ] + (array) $charges->findById( $charge ) );
 
 // Step 3 of the setup guide for "In Store": delivery and pickup, delivery first.
 $selection = new InStoreMethodSelection( true, true, 'delivery', [ $option ], $pickup );
@@ -91,6 +98,15 @@ $simple->set_name( 'Test Blanket' );
 $simple->set_slug( 'test-blanket' );
 $simple->set_regular_price( '100' );
 $simple->save();
+
+foreach ( [ 'Test Generator' => '45.5', 'Test Toolbox' => '10' ] as $name => $weight ) {
+	$heavy = new WC_Product_Simple();
+	$heavy->set_name( $name );
+	$heavy->set_slug( sanitize_title( $name ) );
+	$heavy->set_regular_price( '100' );
+	$heavy->set_weight( $weight );
+	$heavy->save();
+}
 
 $size = new WC_Product_Attribute();
 $size->set_name( 'Size' );

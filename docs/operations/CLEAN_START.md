@@ -29,6 +29,7 @@ The list is in [CleanStartPolicy.php](../../src/Domain/CleanStart/CleanStartPoli
 | Riders, their links, their deliveries and cash not handed in yet | Goes | They belong to shipments that go. Settle the cash with the riders first |
 | Returns and what came back | Goes | They belong to shipments that go. Finish open returns first |
 | The returns policy and its earlier versions | Stays | Customers were promised it, and it names no delivery setting |
+| The reasons for returns and the ways goods come back | Stays | They are words the shop chose, and they name no delivery setting |
 | Shipments and their history | Goes | See [orders](#orders-that-already-have-shipments) |
 | Delivery details on orders, delivery fees agreed after the order, saved destinations of customers | Goes | They name records that go. An order without them is treated like one from before the plugin |
 | Product messages, the choice of messages on products, and what orders kept of them | Goes | They tell customers about delivery settings that go |
@@ -38,6 +39,8 @@ The list is in [CleanStartPolicy.php](../../src/Domain/CleanStart/CleanStartPoli
 | Carts and visits that hold a delivery choice | Goes | An old choice would bring back an option that no longer exists. Other carts stay |
 | Which promises were adopted, setup progress, contact number, pay-on-delivery choices, sitewide defaults | Goes | Setup |
 | The list of refused checkouts in Needs Attention | Goes | It counts refusals under the old setup. The WooCommerce log keeps the details |
+| When staff were last emailed about them, and that email | Goes | The same |
+| The addresses for those emails | **Stays** | Losing them would silence the emails without a word |
 | Location packs, places, spellings, links to the source, their files and revision | **Stays** | The point of this tool |
 | Webhook addresses and their secrets | **Stays** | They describe another system. A secret is never shown again, so losing it breaks that system |
 | Feature switches (also **Delivered completes the order**), staff rights, database version, finished one-time updates | **Stays** | Without them an update would run again, or rights would change by surprise |

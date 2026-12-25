@@ -9,7 +9,7 @@ What could go wrong from here. Likelihood and impact are our judgement on 24 Dec
 | 3 | One person approves everything and holds most access | H | H | Rules and records in Git | A deputy for approvals and access |
 | 4 | Old copies in a cache after an install | H | M | Install steps say to clear caches | Automatic clearing on staging and live |
 | 5 | Going back loses new orders | M | H | Backup and rehearsal on sample data | A rehearsal with real data, and a decision on acceptable loss |
-| 6 | Refused checkouts are noticed late | M | H | Needs Attention lists them and its badge counts them. Log entries with a reference | A message to a person who is not in the admin |
+| 6 | Refused checkouts are noticed late | M | H | Needs Attention lists them and its badge counts them. Log entries with a reference. From `dev.27`, an email to staff, off until an address is entered | Enter an address on the live shop, and turn it on |
 | 7 | Private information reaches the public repository | M | H | Secret scan, documentation check, rules | Review of what the package and old commits show |
 | 8 | A stolen login changes code or a site | L | H | Protected branch and tags | Two-factor login, a separate account for automation |
 | 9 | An outside archive changes and stops CI | H | L | Pins and clear messages | Our own copy |

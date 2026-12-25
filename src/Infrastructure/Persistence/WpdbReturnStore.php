@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Infrastructure\Persistence;
 
+use CetechDeliveryEngine\Application\Returns\ReturnChoices;
 use CetechDeliveryEngine\Domain\Returns\GoodsReturn;
 use CetechDeliveryEngine\Domain\Returns\ItemCondition;
 use CetechDeliveryEngine\Domain\Returns\ReturnItem;
-use CetechDeliveryEngine\Domain\Returns\ReturnMethod;
 use CetechDeliveryEngine\Domain\Returns\ReturnOutcome;
 use CetechDeliveryEngine\Domain\Returns\ReturnPayer;
-use CetechDeliveryEngine\Domain\Returns\ReturnReason;
 use CetechDeliveryEngine\Domain\Returns\ReturnStatus;
 use CetechDeliveryEngine\Domain\Returns\ReturnStore;
 
 final class WpdbReturnStore implements ReturnStore {
+
+	public function __construct( private readonly ReturnChoices $choices = new ReturnChoices() ) {
+	}
 
 	public function add( GoodsReturn $draft, array $available ): ?int {
 		return self::in_transaction(
@@ -31,8 +33,8 @@ final class WpdbReturnStore implements ReturnStore {
 						'order_id'    => $draft->order_id,
 						'shipment_id' => $draft->shipment_id,
 						'revision'    => 1,
-						'reason'      => $draft->reason->value,
-						'method'      => $draft->method->value,
+						'reason'      => '' === $draft->reason_key ? $draft->reason->value : $draft->reason_key,
+						'method'      => '' === $draft->method_key ? $draft->method->value : $draft->method_key,
 						'created_by'  => $draft->created_by,
 						'created_at'  => $draft->created_at,
 					]
@@ -162,14 +164,14 @@ final class WpdbReturnStore implements ReturnStore {
 		}
 
 		return array_map(
-			static fn ( array $row ): GoodsReturn => new GoodsReturn(
+			fn ( array $row ): GoodsReturn => new GoodsReturn(
 				(int) $row['id'],
 				(int) $row['order_id'],
 				(int) $row['shipment_id'],
 				(int) $row['revision'],
 				ReturnStatus::from( (string) $row['status'] ),
-				ReturnReason::from( (string) $row['reason'] ),
-				ReturnMethod::from( (string) $row['method'] ),
+				$this->choices->reason_kind( (string) $row['reason'] ),
+				$this->choices->method_kind( (string) $row['method'] ),
 				ReturnPayer::from( (string) $row['payer'] ),
 				null === $row['outcome'] ? null : ReturnOutcome::from( (string) $row['outcome'] ),
 				null === $row['refund_id'] ? null : (int) $row['refund_id'],
@@ -179,7 +181,9 @@ final class WpdbReturnStore implements ReturnStore {
 				(string) $row['created_at'],
 				null === $row['received_at'] ? null : (string) $row['received_at'],
 				null === $row['closed_at'] ? null : (string) $row['closed_at'],
-				$items[ (int) $row['id'] ] ?? []
+				$items[ (int) $row['id'] ] ?? [],
+				(string) $row['reason'],
+				(string) $row['method']
 			),
 			$rows
 		);

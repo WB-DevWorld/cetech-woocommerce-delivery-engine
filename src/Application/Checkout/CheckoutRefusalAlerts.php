@@ -33,6 +33,9 @@ final class CheckoutRefusalAlerts {
 		'checkout_suspended',
 	];
 
+	/** Runs after a refusal was listed, with its reason. The shopper is waiting: do no slow work here. */
+	public const RECORDED_ACTION = 'cetech_de_checkout_refusal_recorded';
+
 	/** A shopper waits for this, and whoever holds the lock is mostly recording the same thing. */
 	private const LOCK_ATTEMPTS = 4;
 
@@ -56,6 +59,8 @@ final class CheckoutRefusalAlerts {
 					return $alerts;
 				}
 			);
+
+			do_action( self::RECORDED_ACTION, $reason );
 		} catch ( \Throwable ) {
 			return;
 		}

@@ -32,6 +32,7 @@ final class Deactivator {
 
 		// A message that waits is not sent weeks later, when its news is old.
 		\CetechDeliveryEngine\Application\WhatsApp\WhatsAppSender::clear();
+		\CetechDeliveryEngine\Application\Checkout\RefusedCheckoutEmails::clear();
 
 		flush_rewrite_rules();
 	}

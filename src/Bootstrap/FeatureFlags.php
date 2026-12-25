@@ -47,6 +47,7 @@ final class FeatureFlags {
 		'enable_delivery_labels'           => false,
 		'enable_returns'                   => false,
 		'enable_product_messages'          => false,
+		'enable_refused_checkout_emails'   => false,
 	];
 
 	/** @var array<string, bool>|null */

@@ -9,6 +9,7 @@ use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolverInterface;
 use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
 use CetechDeliveryEngine\Application\RateQuote\OrderGoodsAmount;
+use CetechDeliveryEngine\Application\RateQuote\ParcelContents;
 use CetechDeliveryEngine\Application\RateQuote\PriceRuleCartState;
 use CetechDeliveryEngine\Application\RateQuote\PriceRuleContext;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
@@ -212,7 +213,8 @@ final class SelectedOfferShippingRateCalculator {
 			$currency_code,
 			'Selected-offer shipping quote blocked for delivery group.',
 			$price_rules,
-			$destination
+			$destination,
+			ParcelContents::of_cart_items( array_column( $quotable, 'cart_item' ) )
 		);
 	}
 
@@ -287,6 +289,7 @@ final class SelectedOfferShippingRateCalculator {
 	 * @param array<string, mixed> $intent
 	 * @param list<int>            $zone_ids
 	 * @param array<string, mixed> $destination Given only where the fee may be agreed after the order.
+	 * @param ParcelContents|null  $contents    The whole delivery group. Null: the cart item alone.
 	 */
 	private function quote_selected_offer_against_matched_zones(
 		array $cart_item,
@@ -295,13 +298,14 @@ final class SelectedOfferShippingRateCalculator {
 		string $currency_code,
 		string $log_message,
 		?PriceRuleContext $price_rules,
-		array $destination = []
+		array $destination = [],
+		?ParcelContents $contents = null
 	): SelectedOfferShippingRateResult {
 		$last_error = RateQuoteEngine::ERROR_NO_MATCHING_RATE_CARD;
 		$attempted  = false;
 
 		foreach ( $zone_ids as $zone_id ) {
-			$request = $this->build_quote_request( $cart_item, $intent, $zone_id, $currency_code, $price_rules );
+			$request = $this->build_quote_request( $cart_item, $intent, $zone_id, $currency_code, $price_rules, $contents );
 
 			if ( null === $request ) {
 				continue;
@@ -417,7 +421,8 @@ final class SelectedOfferShippingRateCalculator {
 		array $intent,
 		int $destination_zone_id,
 		string $currency_code,
-		?PriceRuleContext $price_rules = null
+		?PriceRuleContext $price_rules = null,
+		?ParcelContents $contents = null
 	): ?RateQuoteRequest {
 		$delivery_offer_id = isset( $intent['delivery_offer_id'] ) ? (int) $intent['delivery_offer_id'] : 0;
 
@@ -451,6 +456,7 @@ final class SelectedOfferShippingRateCalculator {
 					'fulfilment_availability' => $intent['fulfilment_availability'] ?? null,
 					'fulfilment_choice'       => $intent['fulfilment_choice'] ?? null,
 					'price_rules'             => $price_rules,
+					'contents'                => $contents,
 				]
 			);
 		} catch ( \InvalidArgumentException ) {

@@ -24,7 +24,7 @@ final class PriceRuleCartState {
 		return [] !== $this->source->all();
 	}
 
-	/** @return array{order_amount: ?string, times_passed: int, day?: string}|null Null when no charge has rules. */
+	/** @return array{order_amount: ?string, times_passed: int, day?: string, parcel?: string}|null Null when no charge has rules. */
 	public function package_state(): ?array {
 		if ( ! $this->has_rules() ) {
 			return null;
@@ -34,10 +34,12 @@ final class PriceRuleCartState {
 		$now   = $at->format( 'H:i' );
 		$times = [];
 		$days  = false;
+		$steps = false;
 
 		foreach ( $this->source->all() as $rules ) {
 			$rules = is_array( $rules ) ? PriceRules::from_array( $rules ) : PriceRules::none();
 			$days  = $days || null !== $rules->same_day_only;
+			$steps = $steps || $rules->has_steps();
 
 			foreach ( $rules->times() as $time ) {
 				$times[ $time ] = $now >= $time;
@@ -47,6 +49,14 @@ final class PriceRuleCartState {
 		return [
 			'order_amount' => OrderGoodsAmount::in_cart(),
 			'times_passed' => count( array_filter( $times ) ),
-		] + ( $days ? [ 'day' => $at->format( 'Y-m-d' ) ] : [] );
+		] + ( $days ? [ 'day' => $at->format( 'Y-m-d' ) ] : [] ) + ( $steps ? [ 'parcel' => self::cart_measures() ] : [] );
+	}
+
+	/** Moves when staff change the weight or size of a product that is in the cart. */
+	private static function cart_measures(): string {
+		$cart  = function_exists( 'WC' ) && is_object( WC() ) ? ( WC()->cart ?? null ) : null;
+		$items = is_object( $cart ) && method_exists( $cart, 'get_cart' ) ? $cart->get_cart() : [];
+
+		return implode( ' ', array_map( static fn ( array $piece ): string => $piece[0]->key(), ParcelContents::of_cart_items( $items )->pieces() ) );
 	}
 }

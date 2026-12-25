@@ -198,6 +198,7 @@ use CetechDeliveryEngine\Infrastructure\Persistence\WpdbLogisticsProfileReposito
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbOriginRepository;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbPickupLocationRepository;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbProductDeliveryRuleRepository;
+use CetechDeliveryEngine\Infrastructure\Persistence\UnmeasuredProducts;
 use CetechDeliveryEngine\Infrastructure\Persistence\RateCardPriceRuleStore;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbRateCardRepository;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbShipmentRepository;
@@ -989,7 +990,8 @@ final class Plugin {
 				$container->get( ProductDeliveryRuleRepositoryInterface::class ),
 				$container->get( ProductTargetResolver::class ),
 				$container->get( FeatureFlags::class ),
-				$container->get( CoverageGroupRepositoryInterface::class )
+				$container->get( CoverageGroupRepositoryInterface::class ),
+				new UnmeasuredProducts()
 			)
 		);
 

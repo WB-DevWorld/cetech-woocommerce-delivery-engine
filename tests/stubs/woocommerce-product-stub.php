@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 if ( ! class_exists( 'WC_Product', false ) ) {
 	class WC_Product {
-		/** @param array{id?:int,type?:string,name?:string,parent_id?:int,category_ids?:list<int>,virtual?:bool} $data */
+		/** @param array{id?:int,type?:string,name?:string,parent_id?:int,category_ids?:list<int>,virtual?:bool,weight?:string,length?:string,width?:string,height?:string} $data */
 		public function __construct( private array $data = [] ) {
 		}
 
@@ -35,6 +35,22 @@ if ( ! class_exists( 'WC_Product', false ) ) {
 
 		public function is_type( string $type ): bool {
 			return ( $this->data['type'] ?? '' ) === $type;
+		}
+
+		public function get_weight(): string {
+			return (string) ( $this->data['weight'] ?? '' );
+		}
+
+		public function get_length(): string {
+			return (string) ( $this->data['length'] ?? '' );
+		}
+
+		public function get_width(): string {
+			return (string) ( $this->data['width'] ?? '' );
+		}
+
+		public function get_height(): string {
+			return (string) ( $this->data['height'] ?? '' );
 		}
 
 		public function needs_shipping(): bool {

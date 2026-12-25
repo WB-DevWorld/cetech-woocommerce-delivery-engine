@@ -31,7 +31,7 @@ From talks on 4 and 5 December 2026. The build order made then was withdrawn on 
 | Order data names the delivery area and town | Yes | | Yes |
 | Admin controls towns: own spellings, served towns, requests from shoppers | Yes | | No |
 | Admin chooses the countries served | Yes | | No |
-| Price by weight and size before 1.0 | Yes | The list of methods | No |
+| Price by weight and size before 1.0 | Yes | CETECH's own prices, and real product weights | Built in `dev.26`: steps by weight and by longest side. Blank until staff fill them in |
 | "Delivery arranged after the order", for places that cannot be priced ahead. If the customer refuses the fee, the order becomes a pickup, or is cancelled and refunded | Yes. On 25 December: a customer who refuses can collect, or the shop contacts them. No refund is promised | | Built, behind a switch: [how it works](../operations/DELIVERY_FEE_AFTER_ORDER.md). To do: try it on staging with the real payment provider. Refunds stay a step for staff |
 | Deposits and later delivery fees, through linked orders | The need | The way to build it | No |
 | Staff confirm manual payments in WordPress | Yes | Transaction number, second person | No |
@@ -51,11 +51,11 @@ From talks on 4 and 5 December 2026. The build order made then was withdrawn on 
 | --- | --- | --- |
 | Business-day previews, phone workflow for staff. The date calculation itself was repaired in `dev.15` | Replan | [#226](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/226) |
 | Promotions | Start with one discount in one shop | [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227) |
-| Returns: more than the first version | One shop-wide policy and the records are built (`dev.20`, behind a switch). Not built: emails about a return, a customer asking for one online, rules for single products, returns in the API and webhooks. First see how staff use it | [#228](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/228) |
+| Returns: more than the first version | One shop-wide policy and the records are built (`dev.20`, behind a switch), with lists of reasons and ways back that an administrator edits (`dev.24`). Not built: emails about a return, a customer asking for one online, rules for single products, returns in the API and webhooks. First see how staff use it | [#228](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/228) |
 | Tester guide for the new scope | The [first guide](../testing/README.md) covers delivery and pickup orders. Promised dates, checkout pause, imports and setting up pickup hours still need one | [#225](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/225) |
 | Clean start for an administrator that keeps location packs | Built, behind a switch: [CLEAN_START.md](../operations/CLEAN_START.md). To do: try it on staging, with the owner's yes | [#50](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/50) |
 | Ease-of-use lessons from a sister project | Use at acceptance | [#273](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/273) |
-| Pricing methods | Weight bands, first plus additional, volume weight, per vehicle, distance, surcharges, size limits. Save the inputs of each price on the order | no issue |
+| Pricing methods | First plus additional, volume weight, per vehicle, distance, surcharges, size limits. Save the inputs of each price on the order | no issue |
 | Geography | One list of served countries, staff spellings that survive a new import, demand from towns not served, postcode ranges, one minimum order for a whole area (each Delivery Charge can have its own) | no issue |
 | Languages | A French speaker reads the machine-made French, first what customers see. Later: other languages and right-to-left layout. See [translations](../engineering/DEVELOPMENT_GUIDE.md#translations) | no issue |
 | Marketplaces | One shared joint, then WCFM, Dokan and others. Sellers never get the plugin's own rights | no issue |

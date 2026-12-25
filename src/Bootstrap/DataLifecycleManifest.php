@@ -105,7 +105,7 @@ final class DataLifecycleManifest {
 		'cetech_de_enable_delivery_fee_after_order',
 		'cetech_de_enable_delivery_status_page', 'cetech_de_enable_whatsapp_updates',
 		'cetech_de_enable_rider_page', 'cetech_de_enable_delivery_labels', 'cetech_de_enable_returns',
-		'cetech_de_enable_product_messages',
+		'cetech_de_enable_product_messages', 'cetech_de_enable_refused_checkout_emails',
 	];
 
 	/** Original value/autoload disposition survives ordinary and explicit maintenance. */
@@ -122,6 +122,8 @@ final class DataLifecycleManifest {
 		'cetech_de_service_promise_adoption',
 		'cetech_de_event_cursors',
 		'cetech_de_checkout_refusal_alerts',
+		// Who gets an email about refused checkouts, and what was sent last (RefusedCheckoutEmails).
+		'cetech_de_refused_checkout_email_receivers', 'cetech_de_refused_checkout_email_state',
 		// The delivery status page, and the encrypted WhatsApp connection.
 		'cetech_de_delivery_status_page_id', 'cetech_de_whatsapp_connection',
 		// How long delivery details of finished orders are kept (DeliveryDetailsRetention::OPTION_NAME).
@@ -132,6 +134,8 @@ final class DataLifecycleManifest {
 		'cetech_de_fee_after_order',
 		// What the shop promised about returns, and since when (ReturnPolicyHistory::OPTION).
 		'cetech_de_returns_policy',
+		// The shop's reasons for returns and ways back (ReturnChoices::OPTION).
+		'cetech_de_return_choices',
 		self::FULL_DELETE_REQUEST,
 		// Whether WPML lists the current texts (WpmlTextRegistration::OPTION).
 		'cetech_de_wpml_texts',
@@ -322,12 +326,13 @@ final class DataLifecycleManifest {
 			'data_lifecycle_tick' => [ self::CLEANUP_HOOK, self::CLEANUP_GROUP ],
 			'events_run' => [ 'cetech_de_events_run', 'cetech-delivery-engine-events' ],
 			'whatsapp_send' => [ 'cetech_de_whatsapp_send', 'cetech-delivery-engine-whatsapp' ],
+			'refused_checkout_email' => [ 'cetech_de_refused_checkout_email', 'cetech-delivery-engine-refused-checkouts' ],
 		] as $id => [ $hook, $group ] ) {
 			$protections = [ 'scheduler_storage_is_shared', 'no_global_drain_or_table_delete', 'only_owned_pending_dispatch_api' ];
 			if ( in_array( $id, [ 'geography_tick', 'geography_download' ], true ) ) { $protections[] = 'pack_group_suffix_is_bounded_owner_pack_id'; }
 			$entries[] = self::entry( 'queue.' . $id, 'owned_dispatch', 'action_scheduler_api', $hook, 'observe_owned_hook_group_v1', 'owned_action_arguments',
 				protections: $protections, hook: $hook, group: $group,
-				sources: [ 'src/Application/Bulk/Queue/ActionSchedulerQueue.php', 'src/Application/Geography/GeographyPackService.php', 'src/Application/Geography/Schema6CoverageUpgradeService.php', 'src/Infrastructure/Events/EventWorkerSchedule.php', 'src/Application/WhatsApp/WhatsAppSender.php' ],
+				sources: [ 'src/Application/Bulk/Queue/ActionSchedulerQueue.php', 'src/Application/Geography/GeographyPackService.php', 'src/Application/Geography/Schema6CoverageUpgradeService.php', 'src/Infrastructure/Events/EventWorkerSchedule.php', 'src/Application/WhatsApp/WhatsAppSender.php', 'src/Application/Checkout/RefusedCheckoutEmails.php' ],
 				proofs: [ 'C06-01', 'C06-21', 'C06-24' ] );
 		}
 		foreach ( [
@@ -480,9 +485,12 @@ final class DataLifecycleManifest {
 			'cetech_de_country_identity_repair' => 'src/Bootstrap/Uninstaller.php',
 			'cetech_de_coverage_migration_report' => 'src/Application/Geography/LegacyDestinationCoverageMigrator.php',
 			'cetech_de_checkout_refusal_alerts' => 'src/Application/Checkout/CheckoutRefusalAlerts.php',
+			'cetech_de_refused_checkout_email_receivers' => 'src/Application/Checkout/RefusedCheckoutReceivers.php',
+			'cetech_de_refused_checkout_email_state' => 'src/Application/Checkout/RefusedCheckoutEmails.php',
 			'cetech_de_delivery_details_retention_months' => 'src/Application/Privacy/DeliveryDetailsRetention.php',
 			'cetech_de_clean_start_receipts' => 'src/Domain/CleanStart/CleanStartPolicy.php',
 			'cetech_de_returns_policy' => 'src/Application/Returns/ReturnPolicyHistory.php',
+			'cetech_de_return_choices' => 'src/Application/Returns/ReturnChoices.php',
 			'cetech_de_fee_after_order' => 'src/Application/FeeAfterOrder/FeeAfterOrderSettings.php',
 			'cetech_de_event_cursors' => 'src/Infrastructure/Events/OptionEventCursorStore.php',
 			'cetech_de_geography_revision' => 'src/Application/Geography/GeographyPackService.php',

@@ -255,6 +255,10 @@ final class WpdbRateCardRepository extends AbstractWpdbRepository implements Rat
 		return is_array( $rows ) ? array_map( [ $this, 'with_price_rules' ], $rows ) : [];
 	}
 
+	public function page_after( int $after_id, int $limit = 100, array $criteria = [] ): array {
+		return array_values( array_filter( array_map( [ $this, 'with_price_rules' ], parent::page_after( $after_id, $limit, $criteria ) ) ) );
+	}
+
 	/**
 	 * @param array<string, mixed>|null $row
 	 *

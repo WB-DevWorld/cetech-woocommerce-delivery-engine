@@ -34,6 +34,8 @@ final class PluginModules {
 			new HolidaysModule(),
 			new DeliveryLabelsModule(),
 			new ReturnsModule(),
+			new RefusedCheckoutEmailsModule(),
+			new DeliveryReportModule(),
 			new TranslationModule(),
 			new CliModule(),
 		];

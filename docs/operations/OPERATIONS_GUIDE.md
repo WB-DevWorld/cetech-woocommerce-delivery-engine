@@ -40,7 +40,7 @@ Then:
 7. Before customers order: set the keep time for delivery details to 5 years and 3 months, the owner's choice, and tick WooCommerce's setting for erase requests ([personal data](SECURITY_AND_PRIVACY.md#erase-export-and-keep-times)).
 8. If the site has French pages: have a French speaker read the texts customers see first. The French that comes with the plugin is machine-made.
 
-On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-33).
+On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-34).
 
 **Delivery details for search engines** is one of these switches. The Activate button leaves it off. Before ticking it:
 
@@ -92,13 +92,14 @@ What to know:
 | --- | --- | --- |
 | Needs Attention | Daily | Refused checkouts, products without a usable option, orders without a shipment, late pickups |
 | Today's Deliveries, when shipment records are on | Daily | What goes out today, what is late, and what has no fixed day |
+| Delivery Report, when shipment records are on | Monthly | Orders, late and failed deliveries, delivery income. [How it counts](DELIVERY_REPORT.md) |
 | Riders, when the rider page is on | Daily | Deliveries without a rider, and the cash each rider still has to hand in |
 | WooCommerce, Status, Logs, `cetech-delivery-engine` | After an install, and when something is reported | Refused checkouts with their reference, failed background work |
 | WooCommerce, Status, Scheduled Actions, search `cetech` | Weekly | Failed or stuck background jobs |
 | `wp cetech-de doctor` | Weekly and after changes | The same checks as the diagnostics page. It exits with 1 on an error, so a monitor can call it |
 | Webhook deliveries, when webhooks are on | Daily | Receivers that do not answer |
 
-**What does not exist (gap):** no message is sent when checkouts are refused (they show in Needs Attention and its badge), no dashboard, no uptime check that places an order. The log is only read when somebody looks. **RECOMMENDED** before going live: run `doctor` from the server's scheduler and have it write to a person.
+**What does not exist (gap):** no dashboard, no uptime check that places an order. The log is only read when somebody looks. **RECOMMENDED** before going live: run `doctor` from the server's scheduler and have it write to a person.
 
 Logs leave out suppliers, origins, costs and customer details. How long they are kept is WooCommerce's setting.
 
@@ -126,9 +127,12 @@ The switch `enable_returns` ("Returns", under Advanced settings) is off, and the
 1. Turn the switch on and save.
 2. Open **Delivery Engine → Returns** and fill in **Your returns policy** with what the owner decided. "Customers read now" shows the exact words. Leave it empty to promise nothing.
 3. Fill in the contact phone number in Settings. Customers are told to call it to ask for a return.
+4. If you like, open **Edit the lists** under **Reasons and ways back**, on the same page. It needs the right to change delivery settings. Rename an entry, untick **In use** to stop offering it, or add your own. For your own entry, choose what it **works like**: that decides who pays under the policy, what the customer reads and which rules apply. It can't be changed later.
 
+- A new name also shows on earlier returns. If the meaning changes, take the old entry out of use and add a new one.
+- Entries can't be deleted, because earlier returns name them.
 - A new policy applies to orders placed after it was saved. Older orders keep the one they were placed under, or none.
-- Texts typed in the policy are shown as typed, in every language. The other sentences are translated.
+- Texts typed in the policy, and your own sentences for the ways back, are translated in [WPML](#translate-what-staff-typed-wpml). Without a translation they are shown as typed.
 - Switching it off hides the pages and the customer's view. Returns and the policy stay.
 - To go back to a version before database 16, use the backup from before the update, as for every database change.
 
@@ -145,6 +149,23 @@ A date is promised when the order is placed. For the options ticked under **Deli
 ## Holidays
 
 The shop's list of holidays, with a choice about deliveries for each, is in [Holidays](HOLIDAYS.md). Look through it every December, and when the government announces or moves a holiday.
+
+## Emails about refused checkouts
+
+The switch `enable_refused_checkout_emails` ("Email staff when checkout refuses customers", under Advanced settings) is off, and the Activate button leaves it off. New in `dev.27`. No database change.
+
+1. Under **Settings**, **Advanced settings**, **Refused checkouts**, enter up to five addresses and save.
+2. Press **Send a test email**, and check that it arrives. This works with the switch off too.
+3. Tick the box and save.
+
+- **What is reported:** the same refusals that Needs Attention lists. Refusals that only ask the customer to choose or confirm something are not. Orders that WooCommerce or a payment plugin refuses are not either.
+- **How often:** at most one email an hour for each reason, and one a day for "checkout is paused". Refusals in between are counted and come with the next email. A row that staff marked as checked is not sent.
+- **When:** the customer's request only plans a task, and Action Scheduler sends the email (`cetech_de_refused_checkout_email`, under WooCommerce, Status, Scheduled Actions). A slow or broken mail server can't hold up a checkout. WordPress's scheduled tasks must run, or the email waits.
+- **If sending fails:** three tries, ten minutes apart, then again after the next refusal. The WooCommerce log says so.
+- **Where email is blocked**, as on a test shop: Settings shows the last email in full, and how many addresses it was handed over for. Whether it arrived, the plugin can't know.
+- **Not covered:** a shop that is down, or a checkout page that doesn't load. No refusal is recorded then.
+
+**VERIFIED** on 25 December 2026 on a throwaway shop (WordPress 7.2, WooCommerce 11.4.1): a forced fault on both checkouts reached a test mailbox, and refusals took as long with a mail server that never answered.
 
 ## Product messages
 
@@ -167,7 +188,7 @@ What it shows, who can open it and for how long: [security and privacy](SECURITY
 The plugin brings its own words in each language it ships. What staff type, such as the name of a Delivery Option, is translated in WPML. You need WPML with its String Translation add-on, and WooCommerce Multilingual (WCML) for translated products.
 
 1. Save the delivery options, pickup locations and products in the shop's default language, then open any page of the WordPress admin.
-2. Open WPML → String Translation and choose the group "CETECH Delivery Engine". It lists the names and descriptions of Delivery Options, the name, instructions and ready time of pickup locations, and each different "Estimated delivery" text.
+2. Open WPML → String Translation and choose the group "CETECH Delivery Engine". It lists the names and descriptions of Delivery Options, the name, instructions and ready time of pickup locations, each different "Estimated delivery" text, and what the shop wrote for customers about returns.
 3. Translate them. A text without a translation is shown as staff typed it. After you change a text, translate it again.
 
 - **Set delivery on the original product only.** A translated product uses the same settings. Its Delivery panel says so and links to the original.

@@ -33,7 +33,7 @@ function useCheckout( slug ) {
 	wp( 'eval', `update_option( 'woocommerce_checkout_page_id', get_page_by_path( '${ slug }' )->ID );` );
 }
 
-async function addToCart( page, { product = 'test-blanket', size, choice } ) {
+async function addToCart( page, { product = 'test-blanket', size, choice, price = '50.00' } ) {
 	await page.goto( `/product/${ product }/` );
 	if ( size ) {
 		await page.getByLabel( 'Size', { exact: true } ).selectOption( size );
@@ -41,7 +41,7 @@ async function addToCart( page, { product = 'test-blanket', size, choice } ) {
 	await page.getByRole( 'radio', { name: choice } ).check();
 	// The shop delivers to one country at one price, so the page asks for no place.
 	// The panel closes into one line once the choice is saved.
-	const line = choice === 'Delivery' ? /Standard Delivery.*50\.00/ : /Store Pickup.*Test Pickup Point/;
+	const line = choice === 'Delivery' ? new RegExp( `Standard Delivery.*${ price.replace( '.', '\\.' ) }` ) : /Store Pickup.*Test Pickup Point/;
 	await expect( page.locator( 'form.cart' ).getByText( line ).first() ).toBeVisible();
 	// WooCommerce keeps the button off for a moment after a size is chosen.
 	const button = page.getByRole( 'button', { name: 'Add to cart', exact: true } );
@@ -124,6 +124,22 @@ for ( const [ name, slug ] of [ [ 'Blocks', BLOCKS ], [ 'Classic', CLASSIC ] ] )
 			} );
 		} );
 
+		test( 'a heavy product has its own delivery price', async ( { page } ) => {
+			await addToCart( page, { product: 'test-generator', choice: 'Delivery', price: '150.00' } );
+			await openCheckout( page, slug );
+			await typeAddress( page, slug );
+			expect( await placeOrder( page ) ).toMatchObject( { products: [ 'Test Generator' ], total: 250, delivery: 150, shipping: STREET } );
+		} );
+
+		test( 'light products that are heavy together', async ( { page } ) => {
+			await addToCart( page, { product: 'test-toolbox', choice: 'Delivery' } );
+			await addToCart( page, { product: 'test-toolbox', choice: 'Delivery' } );
+			await addToCart( page, { choice: 'Delivery' } );
+			await openCheckout( page, slug );
+			await typeAddress( page, slug );
+			expect( await placeOrder( page ) ).toMatchObject( { total: 450, delivery: 150, shipping: STREET } );
+		} );
+
 		test( 'opening the checkout shows no delivery error', async ( { page } ) => {
 			await addToCart( page, { choice: 'Delivery' } );
 			await openCheckout( page, slug );
@@ -191,5 +207,43 @@ test.describe( 'Add to Cart + Options block', () => {
 		await openCheckout( page, BLOCKS );
 		await typeAddress( page, BLOCKS );
 		expect( await placeOrder( page ) ).toMatchObject( { products: [ 'Test Shirt - Large' ], total: 140, delivery: 50, shipping: STREET } );
+	} );
+} );
+
+/** The one place where a refusal is right: the plugin's own check is broken on purpose. */
+test.describe( 'a checkout that refuses', () => {
+	const CONTROL = 'cetech_de_checkout_control_v1';
+
+	test.beforeAll( () => {
+		useCheckout( CLASSIC );
+		wp( 'eval', `
+			delete_option( 'cetech_de_checkout_refusal_alerts' );
+			delete_option( 'cetech_de_refused_checkout_email_state' );
+			update_option( 'cetech_de_refused_checkout_email_receivers', [ 'staff@example.com' ], false );
+			update_option( 'cetech_de_enable_refused_checkout_emails', 1, false );
+			update_option( 'qa_control', get_option( '${ CONTROL }', null ), false );` );
+	} );
+
+	test.afterAll( () => {
+		wp( 'eval', `
+			$before = get_option( 'qa_control', null );
+			null === $before || '' === $before ? delete_option( '${ CONTROL }' ) : update_option( '${ CONTROL }', $before, false );
+			update_option( 'cetech_de_enable_refused_checkout_emails', 0, false );` );
+	} );
+
+	test( 'staff get one email, without customer details', async ( { page } ) => {
+		await addToCart( page, { choice: 'Delivery' } );
+		await openCheckout( page, CLASSIC );
+		await typeAddress( page, CLASSIC );
+		await page.waitForLoadState( 'networkidle' );
+		wp( 'eval', `update_option( '${ CONTROL }', 'broken', false );` );
+		await page.getByRole( 'button', { name: 'Place order' } ).click();
+		await expect( page.locator( RED_MESSAGES ).getByText( /Reference: [0-9a-f-]{36}/ ).first() ).toBeVisible();
+
+		wp( 'action-scheduler', 'run', '--hooks=cetech_de_refused_checkout_email' );
+		await expect.poll( () => wp( 'eval', `echo (int) ( get_option( 'cetech_de_refused_checkout_email_state' )['last']['sent'] ?? 0 );` ) ).toBe( '1' );
+		const email = wp( 'eval', `echo get_option( 'cetech_de_refused_checkout_email_state' )['last']['body'];` );
+		expect( email ).toContain( 'This is a technical fault' );
+		expect( email ).not.toMatch( /Shopper|shopper@example\.com|0200000000|Example Road/ );
 	} );
 } );

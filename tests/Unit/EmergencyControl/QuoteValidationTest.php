@@ -142,6 +142,13 @@ final class QuoteValidationTest extends TestCase {
 			self::assertTrue( $this->validator()->validate_order( $order, 'order_pay' ), $type );
 		}
 	}
+	/** Two lines of 10 each may cost 30 together, because only together they reach a price by weight. */
+	public function test_lines_that_are_heavy_together_can_still_be_paid_later(): void {
+		$base = $this->order( [], '30' ); $items = $base->get_items(); $items[] = new \WC_Order_Item_Product( [ 'id' => 2, 'product_id' => 10, 'quantity' => 1, 'meta' => [ OrderDeliverySnapshot::META_LINE_SNAPSHOT => json_encode( $this->line_snapshot(), JSON_THROW_ON_ERROR ), OrderDeliverySnapshot::META_LINE_SNAPSHOT_VERSION => '1' ] ] );
+		$order = new CheckoutOrderFixture( [ 'id' => 19, 'items' => $items, 'shipping_items' => $base->get_items( 'shipping' ), 'meta' => [ OrderDeliverySnapshot::META_ORDER_QUOTE_SNAPSHOT => $base->get_meta( OrderDeliverySnapshot::META_ORDER_QUOTE_SNAPSHOT, true ), OrderDeliverySnapshot::META_ORDER_SNAPSHOT_VERSION => '1' ] ] ); $order->facts['shipping'] = '30';
+		self::assertTrue( $this->validator()->validate_order( $order, 'order_pay' ) );
+		self::assertFalse( $this->validator()->validate_order( $order, 'classic' ), 'a new order needs the current price' );
+	}
 	public function test_pickup_zero_is_real_eligible_selection_not_paused_delivery_fallback(): void {
 		$this->source->pickup = true; $context = CustomerCartContext::pickup( 55 );
 		$changes = [ 'snapshot_version' => '2', 'fulfilment_choice' => 'store_pickup', 'delivery_offer_id' => null, 'quoted_amount' => null, 'quote_status' => 'selection_only', 'delivery_group_id' => DeliveryGroupIdentity::fromIntentAndContext( [ 'fulfilment_availability' => 'in_store', 'fulfilment_choice' => 'store_pickup' ], $context, true ), 'customer_context_version' => 1, 'pickup_location_id' => 55, 'matching_location' => null, 'delivery_address' => null, 'matching_identity' => null, 'delivery_location_identity' => null ];

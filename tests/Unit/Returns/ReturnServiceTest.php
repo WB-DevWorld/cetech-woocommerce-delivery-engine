@@ -41,7 +41,7 @@ final class ReturnServiceTest extends ReturnTestCase {
 			$shipment = $this->shipment( $status, delivered_at: null );
 			$this->assert_refused( ReturnRefused::NOT_SENT_YET, fn () => $this->record( $shipment ) );
 		}
-		$this->assert_refused( ReturnRefused::NOT_FOUND, fn () => $this->service->record( 999, ReturnReason::Other, \CetechDeliveryEngine\Domain\Returns\ReturnMethod::CustomerBrings, ReturnPayer::Undecided, [ 1 => 1 ], '', '', 9 ) );
+		$this->assert_refused( ReturnRefused::NOT_FOUND, fn () => $this->service->record( 999, ReturnReason::Other->value, \CetechDeliveryEngine\Domain\Returns\ReturnMethod::CustomerBrings->value, ReturnPayer::Undecided, [ 1 => 1 ], '', '', 9 ) );
 	}
 
 	public function test_never_more_comes_back_than_was_sent(): void {

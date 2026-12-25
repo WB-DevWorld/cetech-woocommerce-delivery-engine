@@ -37,12 +37,14 @@ use CetechDeliveryEngine\Domain\Enum\RecordStatus;
 use CetechDeliveryEngine\Domain\LogisticsProfile\LogisticsProfileRepositoryInterface;
 use CetechDeliveryEngine\Domain\ProductRule\ProductDeliveryRuleRepositoryInterface;
 use CetechDeliveryEngine\Domain\Pickup\PickupLocationRepositoryInterface;
+use CetechDeliveryEngine\Domain\RateCard\PriceRules;
 use CetechDeliveryEngine\Domain\RateCard\RateCardRepositoryInterface;
 use CetechDeliveryEngine\Domain\Supplier\OriginRepositoryInterface;
 use CetechDeliveryEngine\Domain\Supplier\SupplierRepositoryInterface;
 use CetechDeliveryEngine\Domain\Zone\DestinationRuleRepositoryInterface;
 use CetechDeliveryEngine\Domain\Zone\DestinationZoneRepositoryInterface;
 use CetechDeliveryEngine\Infrastructure\Persistence\ConfigurationTables;
+use CetechDeliveryEngine\Infrastructure\Persistence\UnmeasuredProducts;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbProductDeliveryRuleRepository;
 use CetechDeliveryEngine\Presentation\Admin\FeatureFlagLabels;
 use CetechDeliveryEngine\Presentation\Admin\ProductTargetResolver;
@@ -68,7 +70,8 @@ final class ConfigurationHealthChecker {
 		private ProductDeliveryRuleRepositoryInterface $product_rule_repository,
 		private ProductTargetResolver $target_resolver,
 		private FeatureFlags $feature_flags,
-		private ?\CetechDeliveryEngine\Domain\Coverage\CoverageGroupRepositoryInterface $coverage_groups = null
+		private ?\CetechDeliveryEngine\Domain\Coverage\CoverageGroupRepositoryInterface $coverage_groups = null,
+		private ?UnmeasuredProducts $unmeasured_products = null
 	) {
 	}
 
@@ -486,6 +489,8 @@ final class ConfigurationHealthChecker {
 		$origins   = $this->index_by_id( $this->origin_repository->list( [ 'limit' => self::LIST_LIMIT ] ) );
 		$now       = gmdate( 'Y-m-d H:i:s' );
 		$signatures = [];
+		$by_weight  = false;
+		$by_size    = false;
 
 		$card_after = 0;
 		do {
@@ -530,12 +535,36 @@ final class ConfigurationHealthChecker {
 			if ( RecordStatus::Active->value === $status ) {
 				$this->check_active_rate_card_values( $diagnostics, $card, $now );
 
+				$rules     = is_array( $card[ PriceRules::KEY ] ?? null ) ? $card[ PriceRules::KEY ] : [];
+				$by_weight = $by_weight || ! empty( $rules['weight_steps'] );
+				$by_size   = $by_size || ! empty( $rules['size_steps'] );
+
 				$signature = $this->rate_card_match_signature( $card );
 				$signatures[ $signature ]   = $signatures[ $signature ] ?? [];
 				$signatures[ $signature ][] = $card_id;
 			}
 		}
 		} while ( [] !== $cards && method_exists( $this->rate_card_repository, 'page_after' ) );
+
+		if ( $by_weight ) {
+			$this->add_unmeasured_products(
+				$diagnostics,
+				'products_without_weight',
+				__( 'Products without a weight', 'cetech-woocommerce-delivery-engine' ),
+				__( 'A Delivery Charge has prices by weight. Products without a weight pay the normal delivery fee. Fill in the weight on the Shipping tab of these products.', 'cetech-woocommerce-delivery-engine' ),
+				$this->unmeasured_products?->without_weight()
+			);
+		}
+
+		if ( $by_size ) {
+			$this->add_unmeasured_products(
+				$diagnostics,
+				'products_without_size',
+				__( 'Products without a size', 'cetech-woocommerce-delivery-engine' ),
+				__( 'A Delivery Charge has prices by size. Products without a length, width or height pay the normal delivery fee. Fill in the size on the Shipping tab of these products.', 'cetech-woocommerce-delivery-engine' ),
+				$this->unmeasured_products?->without_size()
+			);
+		}
 
 		foreach ( $signatures as $signature => $card_ids ) {
 			if ( count( $card_ids ) < 2 ) {
@@ -552,6 +581,16 @@ final class ConfigurationHealthChecker {
 				(int) $card_ids[0],
 				sprintf( 'signature=%s ids=%s', $signature, implode( ',', array_map( 'strval', $card_ids ) ) )
 			);
+		}
+	}
+
+	/**
+	 * @param list<ConfigurationDiagnostic>               $diagnostics
+	 * @param array{count: int, names: list<string>}|null $products
+	 */
+	private function add_unmeasured_products( array &$diagnostics, string $code, string $title, string $message, ?array $products ): void {
+		if ( null !== $products && $products['count'] > 0 ) {
+			$this->add( $diagnostics, DiagnosticSeverity::Warning, $code, $title, $message, 'product', null, sprintf( 'count=%d: %s', $products['count'], implode( ', ', $products['names'] ) . ( $products['count'] > count( $products['names'] ) ? ', …' : '' ) ) );
 		}
 	}
 
