@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T03:53:23+00:00\n"
+"POT-Creation-Date: 2026-12-25T04:21:38+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -717,14 +717,26 @@ msgstr ""
 msgid "The price of “%1$s” has changed from %2$s to %3$s."
 msgstr ""
 
+#: src/Application/Checkout/DeliveryPriceConfirmation.php
+msgid "Your order has not been placed. Check the new total, then place your order again to confirm."
+msgstr ""
+
 #. translators: 1: old price, 2: new price
 #: src/Application/Checkout/DeliveryPriceConfirmation.php
 #, php-format
 msgid "The delivery price has changed from %1$s to %2$s."
 msgstr ""
 
+#. translators: %s: delivery name, such as "Delivery to Tamale"
 #: src/Application/Checkout/DeliveryPriceConfirmation.php
-msgid "Your order has not been placed. Check the new total, then place your order again to confirm."
+#, php-format
+msgid "There is no delivery price yet for “%s”."
+msgstr ""
+
+#. translators: 1: delivery name, such as "Delivery to Accra", 2: price
+#: src/Application/Checkout/DeliveryPriceConfirmation.php
+#, php-format
+msgid "“%1$s” now has a price: %2$s."
 msgstr ""
 
 #. translators: 1: delivery option, 2: time of day
@@ -7902,6 +7914,7 @@ msgstr ""
 
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 #: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
+#: src/Presentation/Privacy/PersonalDataHooks.php
 msgid "Collected at"
 msgstr ""
 
@@ -15394,6 +15407,14 @@ msgstr ""
 
 #: src/Presentation/Privacy/PersonalDataHooks.php
 msgid "Shipment note"
+msgstr ""
+
+#: src/Presentation/Privacy/PersonalDataHooks.php
+msgid "Delivery fee agreed after the order"
+msgstr ""
+
+#: src/Presentation/Privacy/PersonalDataHooks.php
+msgid "Note about the delivery fee"
 msgstr ""
 
 #: src/Presentation/Privacy/PersonalDataHooks.php
