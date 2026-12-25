@@ -728,3 +728,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** The three failing cases ask once, or not at all when the price on screen is the one charged. A price that moved with the typed address is still asked about once.
 - **What we learned:** Every step was right by itself. Only a price that returned to its old value showed the gap.
 - **Recommendation:** When a check remembers a value, test it with a value that changes and changes back.
+
+### 60. A new hook can close a check that counts hooks
+
+**Certainty:** Verified in CI and on a throwaway shop, 25 December 2026.
+
+- **Context:** The saved-quote code, which is switched off, trusts its data only when nothing unknown is attached to WordPress's database and product hooks.
+- **Challenge:** With the lighter pages joined, a page view no longer showed a saved quote. One case of the 30-minute WordPress job failed.
+- **Root cause:** The lighter pages watch for writes through WordPress's `query` hook. The saved-quote code did not know that callback and refused.
+- **Action:** It now knows that one callback in its exact form. A test covers it, and any other callback is still refused.
+- **Outcome:** The refusal is gone on the throwaway shop, and the hook was the only difference.
+- **What we learned:** Both parts passed their own tests. The clash appeared only when they ran together.
+- **Recommendation:** Before you attach to a hook, search the source for checks that list hooks. `LegacyQuoteSourceLocalBinding` is one.
