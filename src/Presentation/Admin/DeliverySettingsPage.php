@@ -59,6 +59,7 @@ final class DeliverySettingsPage {
 		'enable_shipment_status_emails',
 		'enable_complete_order_on_delivery',
 		'enable_clean_start',
+		'enable_search_delivery_details',
 	];
 
 	public function __construct(
@@ -733,6 +734,11 @@ final class DeliverySettingsPage {
 				'flag'        => 'enable_tracking_links',
 				'label'       => __( 'Show tracking links to customers', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Shows a “Track shipment” button when staff have added a tracking link to the shipment. Needs shipment records. It does not contact the carrier or update by itself.', 'cetech-woocommerce-delivery-engine' ),
+			],
+			[
+				'flag'        => 'enable_search_delivery_details',
+				'label'       => __( 'Delivery details for search engines', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Adds the delivery price and the number of days to the product data that WooCommerce prints for search engines, which may show them in results. A country is included only when every address in it can get the product delivered. Where areas have different prices it says “at most”. Delivery Options with an estimate typed as text are left out, so fill in their days. Nothing changes for shoppers on the page.', 'cetech-woocommerce-delivery-engine' ),
 			],
 		];
 	}

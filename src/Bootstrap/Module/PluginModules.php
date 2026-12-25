@@ -26,6 +26,7 @@ final class PluginModules {
 			new PickupScheduleModule(),
 			new CleanStartModule(),
 			new PrivacyModule(),
+			new SearchDataModule(),
 			new CliModule(),
 		];
 	}

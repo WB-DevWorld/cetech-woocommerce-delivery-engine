@@ -95,12 +95,12 @@ final class CleanStartPolicy {
 		'cetech_de_shopping_destination', 'cetech_de_delivery_prices_shown', 'cetech_de_follows_checkout_address',
 	];
 
-	/** Half-filled forms and remembered API answers would bring old data back. The rest expires within minutes. */
+	/** Half-filled forms and remembered API answers would bring old data back. The rest expires within minutes, or is only used while the settings are unchanged. */
 	public const CLEARED_OTHER = [ 'transient.admin_draft', 'transient.scoped_draft', 'option_rows.rest_api_request', 'queue.bulk_tick' ];
 
 	public const KEPT_OTHER = [
 		'transient.activation_notice', 'transient.admin_notice', 'transient.geography_rate_bucket', 'transient.embed_rate_bucket',
-		'transient.storefront_options_rate_bucket', 'transient.api_rate_bucket', 'transient.legacy_geography_response', DataLifecycleManifest::CACHE_CLASS,
+		'transient.storefront_options_rate_bucket', 'transient.api_rate_bucket', 'transient.search_terms', 'transient.legacy_geography_response', DataLifecycleManifest::CACHE_CLASS,
 		'file.geography_generation_source', 'file.geography_incoming', 'file.geography_archive', 'file.external_source', 'file.clean_start_backup',
 		'queue.geography_tick', 'queue.geography_download', 'queue.geography_liveness', 'queue.schema6_tick', 'queue.data_lifecycle_tick', 'queue.events_run',
 		'permissions.role_capabilities',
