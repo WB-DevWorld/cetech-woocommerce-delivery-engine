@@ -465,8 +465,8 @@ final class ScopedConfigurationPage {
 		$legacy_product = ! empty( $model->legacy_rule_id ) || ! empty( $model->category_warning['has_legacy_category_rules'] );
 		if ( $engine_active && $legacy_product ) {
 			AdminPageLayout::render_warning(
-				ScopedConfigurationNotices::PRODUCT_LEGACY_TITLE,
-				ScopedConfigurationNotices::PRODUCT_LEGACY_MESSAGE
+				ScopedConfigurationNotices::product_legacy_title(),
+				ScopedConfigurationNotices::product_legacy_message()
 			);
 			return;
 		}
@@ -564,7 +564,7 @@ final class ScopedConfigurationPage {
 		}
 
 		foreach ( $model->fields as $field ) {
-			if ( 'inherit' !== $field->current_mode && 'not_configured' !== $field->current_mode && 'Not configured' !== $field->configured_state_label ) {
+			if ( 'inherit' !== $field->current_mode && 'not_configured' !== $field->current_mode && __( 'Not configured', 'cetech-woocommerce-delivery-engine' ) !== $field->configured_state_label ) {
 				if ( 'fulfilment_availability' === $field->field_key ) {
 					continue;
 				}
@@ -720,7 +720,7 @@ final class ScopedConfigurationPage {
 		} elseif ( 'global' === $model->scope_type ) {
 			$all_unconfigured = true;
 			foreach ( $model->fields as $field ) {
-				if ( 'Not configured' !== $field->configured_state_label ) {
+				if ( __( 'Not configured', 'cetech-woocommerce-delivery-engine' ) !== $field->configured_state_label ) {
 					$all_unconfigured = false;
 					break;
 				}
@@ -1122,7 +1122,7 @@ final class ScopedConfigurationPage {
 	 */
 	private function is_known_stale( array $errors ): bool {
 		foreach ( $errors as $error ) {
-			if ( str_contains( $error, 'out of date' ) ) {
+			if ( str_contains( $error, ScopedConfigurationNotices::stale_message() ) ) {
 				return true;
 			}
 		}

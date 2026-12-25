@@ -58,7 +58,7 @@ final class ContextualEntityService {
 		$active      = ! isset( $input['active'] ) || '0' !== (string) $input['active'];
 
 		if ( '' === $name ) {
-			return [ 'id' => 0, 'errors' => [ 'Name is required.' ] ];
+			return [ 'id' => 0, 'errors' => [ __( 'Name is required.', 'cetech-woocommerce-delivery-engine' ) ] ];
 		}
 
 		if ( ! $this->is_valid_route( $route ) ) {
@@ -114,7 +114,7 @@ final class ContextualEntityService {
 		);
 
 		if ( $id <= 0 ) {
-			return [ 'id' => 0, 'errors' => [ 'Unable to create the delivery option.' ] ];
+			return [ 'id' => 0, 'errors' => [ __( 'Unable to create the delivery option.', 'cetech-woocommerce-delivery-engine' ) ] ];
 		}
 
 		return [ 'id' => $id, 'errors' => [] ];
@@ -131,7 +131,7 @@ final class ContextualEntityService {
 		$city    = trim( (string) ( $input['city'] ?? '' ) );
 
 		if ( '' === $name ) {
-			return [ 'id' => 0, 'errors' => [ 'Area name is required.' ] ];
+			return [ 'id' => 0, 'errors' => [ __( 'Area name is required.', 'cetech-woocommerce-delivery-engine' ) ] ];
 		}
 
 		if ( '' === $country || ! preg_match( '/^[A-Z]{2}$/', $country ) ) {
@@ -186,11 +186,11 @@ final class ContextualEntityService {
 		);
 
 		if ( $id <= 0 ) {
-			return [ 'id' => 0, 'errors' => [ 'Unable to create the delivery area.' ] ];
+			return [ 'id' => 0, 'errors' => [ __( 'Unable to create the delivery area.', 'cetech-woocommerce-delivery-engine' ) ] ];
 		}
 
 		if ( ! $this->rules->replaceForZone( $id, $rule_result['rules'] ) ) {
-			return [ 'id' => $id, 'errors' => [ 'Delivery area saved, but location matching could not be stored.' ] ];
+			return [ 'id' => $id, 'errors' => [ __( 'Delivery area saved, but location matching could not be stored.', 'cetech-woocommerce-delivery-engine' ) ] ];
 		}
 
 		return [ 'id' => $id, 'errors' => [] ];
@@ -209,11 +209,11 @@ final class ContextualEntityService {
 		$zone_id  = absint( $input['delivery_area_id'] ?? $input['destination_zone_id'] ?? 0 );
 
 		if ( '' === $name ) {
-			return [ 'id' => 0, 'errors' => [ 'Charge name is required.' ] ];
+			return [ 'id' => 0, 'errors' => [ __( 'Charge name is required.', 'cetech-woocommerce-delivery-engine' ) ] ];
 		}
 
 		if ( $offer_id <= 0 ) {
-			return [ 'id' => 0, 'errors' => [ 'Choose a delivery option for this charge.' ] ];
+			return [ 'id' => 0, 'errors' => [ __( 'Choose a delivery option for this charge.', 'cetech-woocommerce-delivery-engine' ) ] ];
 		}
 
 		$charge_type = match ( $style ) {
@@ -234,7 +234,7 @@ final class ContextualEntityService {
 				AdminPageAccess::require_capability( 'manage_delivery_zones' );
 				$created = $this->create_delivery_area(
 					[
-						'name'    => 'Default delivery area',
+						'name'    => __( 'Default delivery area', 'cetech-woocommerce-delivery-engine' ),
 						'country' => $this->store_country(),
 					]
 				);
@@ -242,7 +242,7 @@ final class ContextualEntityService {
 					return [
 						'id'     => 0,
 						'errors' => array_merge(
-							[ 'Create a delivery area before adding a charge.' ],
+							[ __( 'Create a delivery area before adding a charge.', 'cetech-woocommerce-delivery-engine' ) ],
 							$created['errors']
 						),
 					];
@@ -253,7 +253,7 @@ final class ContextualEntityService {
 
 
 		if ( '' === $amount || ! is_numeric( $amount ) ) {
-			return [ 'id' => 0, 'errors' => [ 'Enter a delivery amount.' ] ];
+			return [ 'id' => 0, 'errors' => [ __( 'Enter a delivery amount.', 'cetech-woocommerce-delivery-engine' ) ] ];
 		}
 
 		$code = $this->unique_code( $name, fn ( string $code ) => null !== $this->rates->findByCode( $code ) );
@@ -294,7 +294,7 @@ final class ContextualEntityService {
 		);
 
 		if ( $id <= 0 ) {
-			return [ 'id' => 0, 'errors' => [ 'Unable to create the delivery charge.' ] ];
+			return [ 'id' => 0, 'errors' => [ __( 'Unable to create the delivery charge.', 'cetech-woocommerce-delivery-engine' ) ] ];
 		}
 
 		return [ 'id' => $id, 'errors' => [] ];
@@ -312,7 +312,7 @@ final class ContextualEntityService {
 		$ready   = trim( (string) ( $input['ready_time'] ?? '' ) );
 
 		if ( '' === $name ) {
-			return [ 'id' => 0, 'errors' => [ 'Location name is required.' ] ];
+			return [ 'id' => 0, 'errors' => [ __( 'Location name is required.', 'cetech-woocommerce-delivery-engine' ) ] ];
 		}
 
 		$code = $this->unique_code( $name, fn ( string $code ) => null !== $this->pickups->findByCode( $code ) );
@@ -348,7 +348,7 @@ final class ContextualEntityService {
 		);
 
 		if ( $id <= 0 ) {
-			return [ 'id' => 0, 'errors' => [ 'Unable to create the pickup location.' ] ];
+			return [ 'id' => 0, 'errors' => [ __( 'Unable to create the pickup location.', 'cetech-woocommerce-delivery-engine' ) ] ];
 		}
 
 		return [ 'id' => $id, 'errors' => [] ];

@@ -111,8 +111,8 @@ final class EffectiveConfigurationPreviewPage {
 			? ! $op->customers_use_sitewide_runtime()
 			: ! $engine_active;
 		if ( $show_transitional ) {
-			$title = $op?->overview_title ?? ScopedConfigurationNotices::TRANSITIONAL_TITLE;
-			$text  = $op?->settings_status_detail ?? ScopedConfigurationNotices::TRANSITIONAL_MESSAGE;
+			$title = $op?->overview_title ?? ScopedConfigurationNotices::transitional_title();
+			$text  = $op?->settings_status_detail ?? ScopedConfigurationNotices::transitional_message();
 			echo '<div class="notice notice-info cetech-de-scoped-transitional" role="status">';
 			echo '<p><strong>' . esc_html( $title ) . '</strong></p>';
 			echo '<p>' . esc_html( $text ) . '</p>';
@@ -120,8 +120,8 @@ final class EffectiveConfigurationPreviewPage {
 		}
 
 		echo '<div class="notice notice-info cetech-de-preview-limitation" role="status">';
-		echo '<p><strong>' . esc_html( ScopedConfigurationNotices::PREVIEW_LIMITATION_TITLE ) . '</strong></p>';
-		echo '<p>' . esc_html( ScopedConfigurationNotices::PREVIEW_LIMITATION_MESSAGE ) . '</p>';
+		echo '<p><strong>' . esc_html( ScopedConfigurationNotices::preview_limitation_title() ) . '</strong></p>';
+		echo '<p>' . esc_html( ScopedConfigurationNotices::preview_limitation_message() ) . '</p>';
 		echo '</div>';
 
 		$this->render_preview_form();
@@ -258,7 +258,7 @@ final class EffectiveConfigurationPreviewPage {
 			[
 				[
 					'label' => __( 'Status', 'cetech-woocommerce-delivery-engine' ),
-					'value' => $assessment->status_label,
+					'value' => OperationalReadiness::display_label( $assessment->status_label ),
 				],
 				[
 					'label' => __( 'Settings source', 'cetech-woocommerce-delivery-engine' ),

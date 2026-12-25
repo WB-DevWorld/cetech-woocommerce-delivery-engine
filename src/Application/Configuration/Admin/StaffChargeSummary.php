@@ -41,8 +41,8 @@ final class StaffChargeSummary {
 	 */
 	public static function method_label( string $charge_type ): string {
 		return match ( $charge_type ) {
-			RateCardChargeType::FixedPerItem->value, 'fixed_per_item' => 'Amount per item',
-			default => 'Flat amount per delivery',
+			RateCardChargeType::FixedPerItem->value, 'fixed_per_item' => __( 'Amount per item', 'cetech-woocommerce-delivery-engine' ),
+			default => __( 'Flat amount per delivery', 'cetech-woocommerce-delivery-engine' ),
 		};
 	}
 
@@ -73,7 +73,7 @@ final class StaffChargeSummary {
 	}
 
 	public static function pickup_none(): string {
-		return 'Store Pickup — No delivery charge';
+		return __( 'Store Pickup — No delivery charge', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	/**
@@ -90,10 +90,10 @@ final class StaffChargeSummary {
 		}
 
 		return match ( (string) ( $offer['route'] ?? '' ) ) {
-			DeliveryRoute::StorePickup->value => 'Store Pickup',
-			DeliveryRoute::Air->value => 'Air Shipping',
-			DeliveryRoute::Sea->value => 'Sea Shipping',
-			DeliveryRoute::LocalDelivery->value => 'Standard Delivery',
+			DeliveryRoute::StorePickup->value => __( 'Store Pickup', 'cetech-woocommerce-delivery-engine' ),
+			DeliveryRoute::Air->value => __( 'Air Shipping', 'cetech-woocommerce-delivery-engine' ),
+			DeliveryRoute::Sea->value => __( 'Sea Shipping', 'cetech-woocommerce-delivery-engine' ),
+			DeliveryRoute::LocalDelivery->value => __( 'Standard Delivery', 'cetech-woocommerce-delivery-engine' ),
 			default => '',
 		};
 	}

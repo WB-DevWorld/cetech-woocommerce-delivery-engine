@@ -9,6 +9,7 @@ use CetechDeliveryEngine\Application\Configuration\Admin\ProductVariationScopeGu
 use CetechDeliveryEngine\Application\Configuration\Admin\ScopedConfigurationAdminService;
 use CetechDeliveryEngine\Application\Configuration\Admin\ScopedConfigurationAuthorization;
 use CetechDeliveryEngine\Application\Configuration\Admin\ScopedConfigurationTargetGuard;
+use CetechDeliveryEngine\Application\Configuration\OperationalReadiness;
 use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultsService;
 use CetechDeliveryEngine\Domain\Configuration\ConfigurationScope;
 use CetechDeliveryEngine\Domain\Enum\ConfigurationScopeType;
@@ -213,7 +214,7 @@ final class ProductExceptionsPage {
 				esc_html( (string) ( $item['fulfilment'] ?? '' ) ),
 				esc_html( (string) ( $item['type_label'] ?? '' ) ),
 				esc_html( $customized_label ),
-				'<span class="cetech-de-badge ' . esc_attr( $status_class ) . '">' . esc_html( $status ) . '</span>',
+				'<span class="cetech-de-badge ' . esc_attr( $status_class ) . '">' . esc_html( OperationalReadiness::display_label( $status ) ) . '</span>',
 				'<a href="' . esc_url( $edit_url ) . '">' . esc_html__( 'View / Edit', 'cetech-woocommerce-delivery-engine' ) . '</a> · ' . $reset,
 			];
 		}

@@ -255,7 +255,7 @@ final class ProductDeliveryPanel {
 			if ( ! in_array( $field->field_key, $business, true ) ) {
 				continue;
 			}
-			if ( 'inherit' !== $field->current_mode && 'not_configured' !== $field->current_mode && 'Not configured' !== $field->configured_state_label ) {
+			if ( 'inherit' !== $field->current_mode && 'not_configured' !== $field->current_mode && __( 'Not configured', 'cetech-woocommerce-delivery-engine' ) !== $field->configured_state_label ) {
 				$out[] = (string) $field->label;
 			}
 		}

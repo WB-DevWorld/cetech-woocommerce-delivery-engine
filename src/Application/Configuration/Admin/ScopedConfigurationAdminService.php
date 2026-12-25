@@ -93,8 +93,8 @@ final class ScopedConfigurationAdminService {
 			$available_slices,
 			$fields,
 			[
-				'legacy_runtime_label' => ScopedConfigurationNotices::LEGACY_RUNTIME_LABEL,
-				'scoped_runtime_label' => ScopedConfigurationNotices::SCOPED_RUNTIME_LABEL,
+				'legacy_runtime_label' => ScopedConfigurationNotices::legacy_runtime_label(),
+				'scoped_runtime_label' => ScopedConfigurationNotices::scoped_runtime_label(),
 			],
 			$category_warning,
 			[
@@ -104,8 +104,8 @@ final class ScopedConfigurationAdminService {
 				'slice_key_raw'  => $slice_key,
 				'status'         => $configuration?->scope->status->value,
 			],
-			ScopedConfigurationNotices::TRANSITIONAL_TITLE,
-			ScopedConfigurationNotices::TRANSITIONAL_MESSAGE
+			ScopedConfigurationNotices::transitional_title(),
+			ScopedConfigurationNotices::transitional_message()
 		);
 	}
 
@@ -140,7 +140,7 @@ final class ScopedConfigurationAdminService {
 		}
 
 		if ( ! $this->is_valid_slice_key( $slice_key ) ) {
-			return ScopedConfigurationWriteResult::failure( [ 'This delivery setup is not known.' ] );
+			return ScopedConfigurationWriteResult::failure( [ __( 'This delivery setup is not known.', 'cetech-woocommerce-delivery-engine' ) ] );
 		}
 
 		$raw_fields = $this->canonical_submitted_fields( $command->raw_fields );
@@ -161,7 +161,7 @@ final class ScopedConfigurationAdminService {
 			$existing_slices = $this->repository->findByScope( $command->scope_type, $command->scope_id );
 			if ( [] !== $existing_slices && ! $this->slice_exists( $existing_slices, $slice_key ) ) {
 				return ScopedConfigurationWriteResult::failure(
-					[ 'This delivery setup does not exist here yet. Create it before you edit it.' ]
+					[ __( 'This delivery setup does not exist here yet. Create it before you edit it.', 'cetech-woocommerce-delivery-engine' ) ]
 				);
 			}
 		}
@@ -174,12 +174,12 @@ final class ScopedConfigurationAdminService {
 			$recorded = $this->audit_logger->recorded_completion( $request_token );
 			if ( null !== $recorded ) {
 				if ( ( $recorded['intent_hash'] ?? '' ) !== $intent_hash || ( $recorded['action'] ?? '' ) !== 'scoped_configuration_updated' ) {
-					return ScopedConfigurationWriteResult::failure( [ 'This form was already used for another change. Reload the page and try again.' ] );
+					return ScopedConfigurationWriteResult::failure( [ __( 'This form was already used for another change. Reload the page and try again.', 'cetech-woocommerce-delivery-engine' ) ] );
 				}
 				$same_row = null !== $existing && $existing->scope->config_version === $recorded['version_after'];
 				$this->resolver->clearMemoization();
 				if ( $same_row && ConfigurationScopeType::Global === $command->scope_type && ! $this->repository->publishAcceptedRevision( $existing ) ) {
-					return ScopedConfigurationWriteResult::failure( [ 'Save outcome could not be confirmed.' ] );
+					return ScopedConfigurationWriteResult::failure( [ __( 'Save outcome could not be confirmed.', 'cetech-woocommerce-delivery-engine' ) ] );
 				}
 
 				return ScopedConfigurationWriteResult::success(
@@ -195,7 +195,7 @@ final class ScopedConfigurationAdminService {
 		}
 
 		if ( null === $command->expected_revision ) {
-			return ScopedConfigurationWriteResult::failure( [ 'These settings are out of date. Reload the current settings and submit the draft again.' ] );
+			return ScopedConfigurationWriteResult::failure( [ ScopedConfigurationNotices::stale_message() ] );
 		}
 
 		$scope = new ConfigurationScope(
@@ -263,17 +263,17 @@ final class ScopedConfigurationAdminService {
 			);
 		} catch ( \CetechDeliveryEngine\Domain\Configuration\InvalidConfigurationException $exception ) {
 			if ( str_contains( $exception->getMessage(), 'Duplicate' ) ) {
-				return ScopedConfigurationWriteResult::failure( [ 'These settings are out of date. Reload the current settings and submit the draft again.' ] );
+				return ScopedConfigurationWriteResult::failure( [ ScopedConfigurationNotices::stale_message() ] );
 			}
 
-			return ScopedConfigurationWriteResult::failure( [ 'Settings were not saved. ' . $exception->getMessage() ] );
+			return ScopedConfigurationWriteResult::failure( [ __( 'Settings were not saved.', 'cetech-woocommerce-delivery-engine' ) . ' ' . $exception->getMessage() ] );
 		} catch ( \RuntimeException $exception ) {
 			return $this->completion_failure( $exception );
 		}
 
 		$this->resolver->clearMemoization();
 		if ( ConfigurationScopeType::Global === $command->scope_type && ! $this->repository->publishAcceptedRevision( $saved ) ) {
-			return ScopedConfigurationWriteResult::failure( [ 'Save outcome could not be confirmed.' ] );
+			return ScopedConfigurationWriteResult::failure( [ __( 'Save outcome could not be confirmed.', 'cetech-woocommerce-delivery-engine' ) ] );
 		}
 		$version_after   = $saved->scope->config_version;
 		$version_changed = null === $existing || $saved->fingerprint() !== $existing->fingerprint();
@@ -329,7 +329,8 @@ final class ScopedConfigurationAdminService {
 
 			$reasons  = ReasonCodeLabelMapper::explain_codes( $field?->reason_codes ?? [ \CetechDeliveryEngine\Domain\Configuration\ConfigurationReasonCode::UNRESOLVED_GLOBAL_VALUE ] );
 			$errors[] = sprintf(
-				'%s: the level above has no complete list, so "Add options" and "Remove options" cannot be saved. Choose "Use only these options" and tick every option you want. %s',
+				/* translators: %1$s: name of the setting, %2$s: what is wrong */
+				__( '%1$s: the level above has no complete list, so "Add options" and "Remove options" cannot be saved. Choose "Use only these options" and tick every option you want. %2$s', 'cetech-woocommerce-delivery-engine' ),
 				ConfigurationFieldCatalog::label( $field_key ),
 				implode( ' ', $reasons )
 			);
@@ -362,7 +363,7 @@ final class ScopedConfigurationAdminService {
 			$recorded = $this->audit_logger->recorded_completion( $token );
 			if ( null !== $recorded ) {
 				if ( ( $recorded['intent_hash'] ?? '' ) !== $intent_hash || ( $recorded['action'] ?? '' ) !== 'scoped_configuration_reset' ) {
-					throw new \RuntimeException( 'This form was already used for another change. Reload the page and try again.' );
+					throw new \RuntimeException( __( 'This form was already used for another change. Reload the page and try again.', 'cetech-woocommerce-delivery-engine' ) );
 				}
 				$this->reset_replayed = true;
 				$this->resolver->clearMemoization();
@@ -374,17 +375,17 @@ final class ScopedConfigurationAdminService {
 			return false;
 		}
 		if ( null === $expected_revision ) {
-			throw new \RuntimeException( 'These settings are out of date. Reload the current settings and submit the draft again.' );
+			throw new \RuntimeException( ScopedConfigurationNotices::stale_message() );
 		}
 		try {
 			$deleted = $this->repository->completeLocalUnit(
 				function () use ( $scope_type, $scope_id, $slice_key, $parent_product_id, $previous, $expected_revision, $expected_scope_row_id, $token, $intent_hash ): bool {
 					$locked = $this->repository->lockScopeIdentity( $scope_type, $scope_id, $slice_key );
 					if ( null !== $expected_scope_row_id && $expected_scope_row_id > 0 && ( null === $locked || $locked['id'] !== $expected_scope_row_id ) ) {
-						throw new \RuntimeException( 'These settings are out of date. Reload the current settings and submit the draft again.' );
+						throw new \RuntimeException( ScopedConfigurationNotices::stale_message() );
 					}
 					if ( null !== $expected_revision && ( null === $locked || $expected_revision !== $locked['version'] ) ) {
-						throw new \RuntimeException( 'These settings are out of date. Reload the current settings and submit the draft again.' );
+						throw new \RuntimeException( ScopedConfigurationNotices::stale_message() );
 					}
 					if ( ! $this->repository->deleteScope( $scope_type, $scope_id, $slice_key ) ) {
 						throw new \RuntimeException( 'Settings were not saved. The selected settings could not be removed.' );
@@ -441,7 +442,7 @@ final class ScopedConfigurationAdminService {
 	 * @param array{id: int, version: int}|null $locked
 	 */
 	private function assert_locked_editor( ScopedConfigurationWriteCommand $command, ?array $locked ): void {
-		$message = 'These settings are out of date. Reload the current settings and submit the draft again.';
+		$message = ScopedConfigurationNotices::stale_message();
 		if ( null !== $command->expected_scope_row_id && $command->expected_scope_row_id > 0 && ( null === $locked || $locked['id'] !== $command->expected_scope_row_id ) ) {
 			throw new \RuntimeException( $message );
 		}
@@ -506,11 +507,11 @@ final class ScopedConfigurationAdminService {
 
 	private function completion_exception( \RuntimeException $exception ): \RuntimeException {
 		$message = $exception->getMessage();
-		if ( str_starts_with( $message, 'Save outcome could not be confirmed.' ) || str_starts_with( $message, 'Settings were not saved.' ) ) {
+		if ( str_starts_with( $message, 'Save outcome could not be confirmed.' ) || str_starts_with( $message, 'Settings were not saved.' ) || str_starts_with( $message, __( 'Settings were not saved.', 'cetech-woocommerce-delivery-engine' ) ) ) {
 			return $exception;
 		}
 
-		return new \RuntimeException( 'Settings were not saved. ' . $message, 0, $exception );
+		return new \RuntimeException( __( 'Settings were not saved.', 'cetech-woocommerce-delivery-engine' ) . ' ' . $message, 0, $exception );
 	}
 
 	/**
@@ -525,12 +526,12 @@ final class ScopedConfigurationAdminService {
 	): EffectiveConfigurationPreviewViewModel {
 		$errors = [];
 		if ( $product_id <= 0 ) {
-			$errors[] = 'Product ID must be a positive integer.';
+			$errors[] = __( 'Product ID must be a positive integer.', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		if ( null !== $variation_id ) {
 			if ( $variation_id <= 0 ) {
-				$errors[] = 'Variation ID must be a positive integer when provided.';
+				$errors[] = __( 'Variation ID must be a positive integer when provided.', 'cetech-woocommerce-delivery-engine' );
 			} else {
 				$parent = $parent_product_id ?? $product_id;
 				$relationship_error = $this->scope_guard->assert_variation_belongs_to_parent(
@@ -635,18 +636,18 @@ final class ScopedConfigurationAdminService {
 			$mode_labels = $is_collection
 				? [
 					'inherit' => ConfigurationScopeType::Variation === $scope_type
-						? 'Use Product Setting'
-						: 'Use Site-wide Default',
-					'add'     => 'Add options',
-					'remove'  => 'Remove options',
-					'replace' => 'Use only these options',
+						? __( 'Use Product Setting', 'cetech-woocommerce-delivery-engine' )
+						: __( 'Use Site-wide Default', 'cetech-woocommerce-delivery-engine' ),
+					'add'     => __( 'Add options', 'cetech-woocommerce-delivery-engine' ),
+					'remove'  => __( 'Remove options', 'cetech-woocommerce-delivery-engine' ),
+					'replace' => __( 'Use only these options', 'cetech-woocommerce-delivery-engine' ),
 				]
 				: [
 					'inherit'  => $profile_default_label,
 					'override' => ConfigurationScopeType::Variation === $scope_type
-						? 'Use a different value'
-						: 'Set a different value here',
-					'disable'  => 'Turn off',
+						? __( 'Use a different value', 'cetech-woocommerce-delivery-engine' )
+						: __( 'Set a different value here', 'cetech-woocommerce-delivery-engine' ),
+					'disable'  => __( 'Turn off', 'cetech-woocommerce-delivery-engine' ),
 				];
 
 			if ( ConfigurationScopeType::Global === $scope_type ) {
@@ -667,7 +668,7 @@ final class ScopedConfigurationAdminService {
 			$current_mode = 'inherit';
 			$configured_value = null;
 			$configured_members = [];
-			$configured_state_label = 'Not configured';
+			$configured_state_label = __( 'Not configured', 'cetech-woocommerce-delivery-engine' );
 
 			if ( $is_collection ) {
 				if ( $collection_instruction instanceof CollectionFieldInstruction ) {
@@ -675,15 +676,15 @@ final class ScopedConfigurationAdminService {
 					$configured_members = $collection_instruction->members;
 					$configured_state_label = match ( $collection_instruction->mode ) {
 						CollectionConfigurationMode::Replace => [] === $collection_instruction->members
-							? 'Configured (no delivery options for this setup)'
-							: 'Configured (use only these options)',
-						CollectionConfigurationMode::Add => 'Set here (adds to the level above)',
-						CollectionConfigurationMode::Remove => 'Set here (removes from the level above)',
-						CollectionConfigurationMode::Inherit => 'Use inherited setting',
+							? __( 'Configured (no delivery options for this setup)', 'cetech-woocommerce-delivery-engine' )
+							: __( 'Configured (use only these options)', 'cetech-woocommerce-delivery-engine' ),
+						CollectionConfigurationMode::Add => __( 'Set here (adds to the level above)', 'cetech-woocommerce-delivery-engine' ),
+						CollectionConfigurationMode::Remove => __( 'Set here (removes from the level above)', 'cetech-woocommerce-delivery-engine' ),
+						CollectionConfigurationMode::Inherit => __( 'Use inherited setting', 'cetech-woocommerce-delivery-engine' ),
 					};
 				} elseif ( ConfigurationScopeType::Global === $scope_type ) {
 					$current_mode = 'replace';
-					$configured_state_label = 'Not configured';
+					$configured_state_label = __( 'Not configured', 'cetech-woocommerce-delivery-engine' );
 					// Global UI default mode when unset: show as needing configuration; mode select starts empty-ish.
 					// Use a sentinel display mode "not_configured" via configured_state_label; keep current_mode as replace for form default when saving new.
 					$current_mode = '';
@@ -693,13 +694,13 @@ final class ScopedConfigurationAdminService {
 					$current_mode = $scalar_instruction->mode->value;
 					$configured_value = $scalar_instruction->value;
 					$configured_state_label = match ( $scalar_instruction->mode ) {
-						ScalarConfigurationMode::Override => 'Configured',
-						ScalarConfigurationMode::Disable => 'Turned off',
-						ScalarConfigurationMode::Inherit => 'Use inherited setting',
+						ScalarConfigurationMode::Override => __( 'Configured', 'cetech-woocommerce-delivery-engine' ),
+						ScalarConfigurationMode::Disable => __( 'Turned off', 'cetech-woocommerce-delivery-engine' ),
+						ScalarConfigurationMode::Inherit => __( 'Use inherited setting', 'cetech-woocommerce-delivery-engine' ),
 					};
 				} elseif ( ConfigurationScopeType::Global === $scope_type ) {
 					$current_mode = '';
-					$configured_state_label = 'Not configured';
+					$configured_state_label = __( 'Not configured', 'cetech-woocommerce-delivery-engine' );
 				}
 			}
 
@@ -844,11 +845,11 @@ final class ScopedConfigurationAdminService {
 			$errors,
 			[],
 			[],
-			ScopedConfigurationNotices::PREVIEW_LIMITATION_TITLE,
-			ScopedConfigurationNotices::PREVIEW_LIMITATION_MESSAGE,
-			ScopedConfigurationNotices::HARD_CONSTRAINT_NOTE,
-			ScopedConfigurationNotices::TRANSITIONAL_TITLE,
-			ScopedConfigurationNotices::TRANSITIONAL_MESSAGE,
+			ScopedConfigurationNotices::preview_limitation_title(),
+			ScopedConfigurationNotices::preview_limitation_message(),
+			ScopedConfigurationNotices::hard_constraint_note(),
+			ScopedConfigurationNotices::transitional_title(),
+			ScopedConfigurationNotices::transitional_message(),
 			$this->category_inspector->inspect( $product_id, $category_ids ),
 			true
 		);
@@ -909,7 +910,7 @@ final class ScopedConfigurationAdminService {
 					'effective_state_label' => ReasonCodeLabelMapper::state_label( $state ),
 					'effective_state_tone'  => ReasonCodeLabelMapper::state_tone( $state ),
 					'effective_value'       => $value,
-					'effective_value_label' => EffectiveFieldState::Disabled === $state ? 'Turned off' : $value_label,
+					'effective_value_label' => EffectiveFieldState::Disabled === $state ? __( 'Turned off', 'cetech-woocommerce-delivery-engine' ) : $value_label,
 					'effective_members'     => [],
 					'provenance_label'      => ProvenanceLabelMapper::map( $field?->provenance->source_label ?? 'global' ),
 					'provenance_lines'      => [],
@@ -934,11 +935,11 @@ final class ScopedConfigurationAdminService {
 				'variation_version'  => $resolved->version->variation_version,
 				'fingerprint'        => $resolved->version->fingerprint,
 			],
-			ScopedConfigurationNotices::PREVIEW_LIMITATION_TITLE,
-			ScopedConfigurationNotices::PREVIEW_LIMITATION_MESSAGE,
-			ScopedConfigurationNotices::HARD_CONSTRAINT_NOTE,
-			ScopedConfigurationNotices::TRANSITIONAL_TITLE,
-			ScopedConfigurationNotices::TRANSITIONAL_MESSAGE,
+			ScopedConfigurationNotices::preview_limitation_title(),
+			ScopedConfigurationNotices::preview_limitation_message(),
+			ScopedConfigurationNotices::hard_constraint_note(),
+			ScopedConfigurationNotices::transitional_title(),
+			ScopedConfigurationNotices::transitional_message(),
 			$this->category_inspector->inspect( $resolved->product_id, $category_ids ),
 			true
 		);
@@ -1025,17 +1026,18 @@ final class ScopedConfigurationAdminService {
 
 	private function profile_default_mode_label( ConfigurationScopeType $scope_type, ?EffectiveConfiguration $effective ): string {
 		if ( ConfigurationScopeType::Variation === $scope_type ) {
-			return 'Use Product Setting';
+			return __( 'Use Product Setting', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		$availability = $effective?->scalar( ConfigurationFieldKey::FULFILMENT_AVAILABILITY )?->value;
 		if ( is_string( $availability ) && '' !== $availability ) {
 			$profile = FulfilmentProfileRegistry::get( $availability );
 			if ( null !== $profile ) {
-				return sprintf( 'Use Site-wide Default: %s', $profile->label );
+				/* translators: %s: fulfilment type */
+				return sprintf( __( 'Use Site-wide Default: %s', 'cetech-woocommerce-delivery-engine' ), $profile->label );
 			}
 		}
 
-		return 'Use Site-wide Default';
+		return __( 'Use Site-wide Default', 'cetech-woocommerce-delivery-engine' );
 	}
 }

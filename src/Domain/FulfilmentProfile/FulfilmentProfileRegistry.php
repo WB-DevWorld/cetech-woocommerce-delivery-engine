@@ -29,42 +29,42 @@ final class FulfilmentProfileRegistry {
 		self::register(
 			new FulfilmentProfile(
 				FulfilmentAvailability::InWarehouse->value,
-				'In Warehouse',
-				'Warehouse',
+				__( 'In Warehouse', 'cetech-woocommerce-delivery-engine' ),
+				__( 'Warehouse', 'cetech-woocommerce-delivery-engine' ),
 				FulfilmentAvailability::InWarehouse->value,
 				true,
 				false,
 				false,
-				'In Warehouse',
-				'Local warehouse stock. Delivery only. No store pickup and no air or sea shipping.',
+				__( 'In Warehouse', 'cetech-woocommerce-delivery-engine' ),
+				__( 'Local warehouse stock. Delivery only. No store pickup and no air or sea shipping.', 'cetech-woocommerce-delivery-engine' ),
 				[ DeliveryRoute::LocalDelivery->value ]
 			)
 		);
 		self::register(
 			new FulfilmentProfile(
 				FulfilmentAvailability::InStore->value,
-				'In Store',
-				'Store',
+				__( 'In Store', 'cetech-woocommerce-delivery-engine' ),
+				__( 'Store', 'cetech-woocommerce-delivery-engine' ),
 				FulfilmentAvailability::InStore->value,
 				true,
 				true,
 				false,
-				'In Store',
-				'Local store stock. Delivery and/or store pickup. No air or sea shipping.',
+				__( 'In Store', 'cetech-woocommerce-delivery-engine' ),
+				__( 'Local store stock. Delivery and/or store pickup. No air or sea shipping.', 'cetech-woocommerce-delivery-engine' ),
 				[ DeliveryRoute::LocalDelivery->value, DeliveryRoute::StorePickup->value ]
 			)
 		);
 		self::register(
 			new FulfilmentProfile(
 				FulfilmentAvailability::InternationalFulfilment->value,
-				'International',
-				'International',
+				__( 'International', 'cetech-woocommerce-delivery-engine' ),
+				__( 'International', 'cetech-woocommerce-delivery-engine' ),
 				FulfilmentAvailability::InternationalFulfilment->value,
 				true,
 				false,
 				true,
-				'Delivery Only',
-				'International fulfilment. Delivery only, using air and/or sea. Store pickup is not available.',
+				__( 'Delivery Only', 'cetech-woocommerce-delivery-engine' ),
+				__( 'International fulfilment. Delivery only, using air and/or sea. Store pickup is not available.', 'cetech-woocommerce-delivery-engine' ),
 				[ DeliveryRoute::Air->value, DeliveryRoute::Sea->value ]
 			)
 		);

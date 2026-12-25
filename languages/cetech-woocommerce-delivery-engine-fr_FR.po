@@ -582,6 +582,8 @@ msgstr "La livraison n’est pas disponible à cet endroit. Veuillez choisir un 
 
 #: src/Application/Cart/CartDeliverySelectionCapture.php
 #: src/Application/Checkout/PriceRuleNotices.php
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+#: src/Application/Configuration/SiteWideDefaultSummary.php
 #: src/Application/Order/CustomerOrderDeliverySummaryBuilder.php
 #: src/Application/Selector/ProductDeliveryOptionsBuilder.php
 #: src/Application/Shipment/ManualShipmentCreationPreviewFactory.php
@@ -739,6 +741,561 @@ msgstr "« %1$s » est réservé aux commandes passées avant %2$s. Veuillez c
 msgid "“%1$s” needs an order of at least %2$s. Add %3$s more, or choose another delivery option in your cart."
 msgstr "« %1$s » demande une commande d’au moins %2$s. Ajoutez %3$s, ou choisissez un autre mode de livraison dans votre panier."
 
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+#: src/Presentation/Admin/DeliverySettingsHomePage.php
+#: src/Presentation/Admin/ProductExceptionsPage.php
+#: src/Presentation/Admin/SetupWizardPage.php
+#: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
+#: src/Presentation/Frontend/VariableDeliverySelectorAssets.php
+#: src/Presentation/Shared/DeliveryPresentationLabels.php
+msgid "Fulfilment"
+msgstr "Mode de réception"
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+#: src/Presentation/Admin/DeliverySettingsHomePage.php
+#: src/Presentation/Admin/SetupWizardPage.php
+#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
+msgid "Default customer choice"
+msgstr "Choix par défaut du client"
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+#: src/Presentation/Admin/ProductDeliveryRulesPage.php
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Logistics profile"
+msgstr "Profil logistique"
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+#: src/Presentation/Admin/BulkJobAdminCopy.php
+#: src/Presentation/Admin/BulkToolsPage.php
+#: src/Presentation/Admin/ProductDeliveryRulesPage.php
+#: src/Presentation/Admin/RateCardsPage.php
+#: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Admin/SuppliersOriginsPage.php
+msgid "Supplier"
+msgstr "Fournisseur"
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+#: src/Presentation/Admin/BulkJobAdminCopy.php
+#: src/Presentation/Admin/BulkToolsPage.php
+#: src/Presentation/Admin/ProductDeliveryRulesPage.php
+#: src/Presentation/Admin/RateCardsPage.php
+#: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Admin/SuppliersOriginsPage.php
+msgid "Origin"
+msgstr "Origine"
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+#: src/Presentation/Admin/BulkJobAdminCopy.php
+#: src/Presentation/Admin/BulkToolsPage.php
+#: src/Presentation/Admin/DeliverySettingsHomePage.php
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/PickupLocationsPage.php
+#: src/Presentation/Admin/SetupWizardPage.php
+#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
+msgid "Pickup Location"
+msgstr "Point de retrait"
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+#: src/Presentation/Admin/DestinationZonesPage.php
+#: src/Presentation/Admin/ProductDeliveryRulesPage.php
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Priority"
+msgstr "Priorité"
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+#: src/Application/Shipment/ShipmentStatusEmailContent.php
+#: src/Presentation/Admin/BulkJobAdminCopy.php
+#: src/Presentation/Admin/DeliveryOffersPage.php
+#: src/Presentation/Admin/DeliverySettingsHomePage.php
+#: src/Presentation/Admin/SetupWizardPage.php
+#: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
+#: src/Presentation/Embeds/DeliveryComponentService.php
+#: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
+#: src/Presentation/Frontend/VariableDeliverySelectorAssets.php
+#: src/Presentation/Shared/DeliveryPresentationLabels.php
+msgid "Estimated delivery"
+msgstr "Livraison estimée"
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+msgid "Delivery options"
+msgstr "Modes de livraison"
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+msgid "Technical delivery details"
+msgstr "Informations techniques de livraison"
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+msgid "Choose where this item is fulfilled from, such as In Store, In Warehouse, or International. This affects which delivery methods can be offered."
+msgstr "Choisissez d’où part cet article, par exemple En magasin, En entrepôt ou International. Cela détermine les modes de livraison qui peuvent être proposés."
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+msgid "What is selected first for the customer. They can still choose the other one."
+msgstr "Ce qui est sélectionné d’abord pour le client. Il peut toujours choisir l’autre."
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+msgid "A logistics profile groups the delivery handling rules used to fulfil an item, such as how it is dispatched or which delivery services can be used. Choose “Turn off” if this item should not use a profile."
+msgstr "Un profil logistique regroupe les règles de traitement d’un article, comme la façon de l’expédier ou les services de livraison possibles. Choisissez « Désactiver » si cet article ne doit pas utiliser de profil."
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+msgid "Private supplier reference. Choose “Turn off” if this item should not use a supplier."
+msgstr "Référence privée du fournisseur. Choisissez « Désactiver » si cet article ne doit pas utiliser de fournisseur."
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+msgid "Private origin reference. Choose “Turn off” if this item should not use an origin."
+msgstr "Référence privée de l’origine. Choisissez « Désactiver » si cet article ne doit pas utiliser d’origine."
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+msgid "Where customers collect the item when Store Pickup is on. Use the site-wide default, choose another location, or turn Store Pickup off for this product."
+msgstr "Où les clients retirent l’article lorsque le retrait en magasin est activé. Utilisez le réglage par défaut du site, choisissez un autre point, ou désactivez le retrait en magasin pour ce produit."
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+msgid "If more than one delivery setup fits, the one with the lowest number is used. Most products can leave this unchanged. Zero is allowed."
+msgstr "Si plusieurs configurations de livraison conviennent, celle qui a le plus petit numéro est utilisée. La plupart des produits peuvent garder cette valeur. Zéro est accepté."
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+msgid "The delivery time customers see, such as 3–5 days, for every delivery option of this product. Leave it unchanged to use the site-wide default. A different time here does not change the delivery option or its price."
+msgstr "Le délai de livraison que voient les clients, par exemple 3 à 5 jours, pour tous les modes de livraison de ce produit. Ne le modifiez pas pour utiliser le réglage par défaut du site. Un autre délai ici ne change ni le mode de livraison ni son prix."
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+msgid "Choose whether this product uses the delivery options of the level above, adds more, removes some, or uses only the ones you tick. If you tick nothing, this setup has no delivery options."
+msgstr "Choisissez si ce produit utilise les modes de livraison du niveau supérieur, en ajoute, en retire, ou utilise seulement ceux que vous cochez. Si vous ne cochez rien, cette configuration n’a aucun mode de livraison."
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+#: src/Domain/FulfilmentProfile/FulfilmentProfileRegistry.php
+#: src/Presentation/Admin/DestinationZonesPage.php
+msgid "International"
+msgstr "International"
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+#: src/Domain/FulfilmentProfile/FulfilmentProfileRegistry.php
+msgid "In Store"
+msgstr "En magasin"
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+#: src/Domain/FulfilmentProfile/FulfilmentProfileRegistry.php
+msgid "In Warehouse"
+msgstr "En entrepôt"
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+#: src/Application/Configuration/Admin/StaffChargeSummary.php
+#: src/Application/Shipping/ShippingPackageBuilder.php
+#: src/Presentation/Admin/DeliverySettingsHomePage.php
+#: src/Presentation/Admin/SetupWizardPage.php
+#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
+#: src/Presentation/Frontend/VariableDeliverySelectorAssets.php
+#: src/Presentation/Shared/CustomerStorefrontCopy.php
+msgid "Store Pickup"
+msgstr "Retrait en magasin"
+
+#: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
+msgid "Default delivery setup"
+msgstr "Configuration de livraison par défaut"
+
+#: src/Application/Configuration/Admin/ProvenanceLabelMapper.php
+#: src/Application/Configuration/Catalog/ProductExceptionsQuery.php
+msgid "Site-wide default"
+msgstr "Réglage par défaut du site"
+
+#: src/Application/Configuration/Admin/ProvenanceLabelMapper.php
+#: src/Application/Configuration/Catalog/ProductExceptionsQuery.php
+#: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
+msgid "Product-specific"
+msgstr "Propre au produit"
+
+#: src/Application/Configuration/Admin/ProvenanceLabelMapper.php
+#: src/Application/Configuration/Catalog/ProductExceptionsQuery.php
+#: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
+msgid "Variation-specific"
+msgstr "Propre à la variation"
+
+#: src/Application/Configuration/Admin/ProvenanceLabelMapper.php
+msgid "Turned off for this item"
+msgstr "Désactivé pour cet article"
+
+#: src/Application/Configuration/Admin/ProvenanceLabelMapper.php
+msgid "Built-in default"
+msgstr "Valeur par défaut intégrée"
+
+#: src/Application/Configuration/Admin/ProvenanceLabelMapper.php
+msgid "Required fulfilment rule"
+msgstr "Règle de disponibilité obligatoire"
+
+#. translators: %s: where the setting comes from
+#: src/Application/Configuration/Admin/ProvenanceLabelMapper.php
+#, php-format
+msgid "%s (variation setting is inactive and ignored)"
+msgstr "%s (le réglage de la variation est inactif et ignoré)"
+
+#. translators: %s: where the setting comes from
+#: src/Application/Configuration/Admin/ProvenanceLabelMapper.php
+#, php-format
+msgid "%s (product setting is inactive and ignored)"
+msgstr "%s (le réglage du produit est inactif et ignoré)"
+
+#. translators: %s: where the setting comes from
+#. translators: %s: the source label that applies instead
+#: src/Application/Configuration/Admin/ProvenanceLabelMapper.php
+#: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
+#, php-format
+msgid "%s (inactive setting ignored)"
+msgstr "%s (réglage inactif ignoré)"
+
+#. translators: %s: where the setting comes from
+#: src/Application/Configuration/Admin/ProvenanceLabelMapper.php
+#: src/Presentation/Admin/AdminLanguage.php
+#, php-format
+msgid "Currently using: %s"
+msgstr "Utilise actuellement : %s"
+
+#. translators: %1$s: where the setting comes from, %2$s: list of delivery options
+#: src/Application/Configuration/Admin/ProvenanceLabelMapper.php
+#, php-format
+msgid "%1$s: Use only %2$s"
+msgstr "%1$s : utiliser seulement %2$s"
+
+#: src/Application/Configuration/Admin/ProvenanceLabelMapper.php
+msgid "no delivery options for this setup"
+msgstr "aucun mode de livraison pour cette configuration"
+
+#. translators: %1$s: where the setting comes from, %2$s: list of delivery options
+#: src/Application/Configuration/Admin/ProvenanceLabelMapper.php
+#, php-format
+msgid "%1$s: Add %2$s"
+msgstr "%1$s : ajouter %2$s"
+
+#. translators: %1$s: where the setting comes from, %2$s: list of delivery options
+#: src/Application/Configuration/Admin/ProvenanceLabelMapper.php
+#, php-format
+msgid "%1$s: Remove %2$s"
+msgstr "%1$s : retirer %2$s"
+
+#: src/Application/Configuration/Admin/ReasonCodeLabelMapper.php
+#: src/Application/Configuration/OperationalReadiness.php
+#: src/Application/Shipping/WooCommerceShippingReadiness.php
+#: src/Presentation/Admin/AdminOperationsDashboard.php
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
+#: src/Presentation/Admin/LocationPacksPage.php
+#: src/Presentation/Admin/ProductExceptionsPage.php
+#: src/Presentation/Admin/SetupWizardPage.php
+msgid "Ready"
+msgstr "Prêt"
+
+#: src/Application/Configuration/Admin/ReasonCodeLabelMapper.php
+#: src/Presentation/Admin/ScopedConfigurationPage.php
+#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
+msgid "Needs configuration"
+msgstr "À configurer"
+
+#: src/Application/Configuration/Admin/ReasonCodeLabelMapper.php
+#: src/Presentation/Admin/QuotePlacementSettings.php
+#: src/Presentation/Admin/SystemStatusPage.php
+msgid "Disabled"
+msgstr "Désactivé"
+
+#: src/Application/Configuration/Admin/ReasonCodeLabelMapper.php
+msgid "Configuration problem"
+msgstr "Problème de configuration"
+
+#: src/Application/Configuration/Admin/ReasonCodeLabelMapper.php
+msgid "No default value has been set, and this product does not provide its own value."
+msgstr "Aucune valeur par défaut n’est définie, et ce produit n’en fournit pas."
+
+#: src/Application/Configuration/Admin/ReasonCodeLabelMapper.php
+msgid "The level above has no delivery options to add to or remove from yet. Set the Site-wide Defaults first, or choose “Use only these options”."
+msgstr "Le niveau supérieur n’a pas encore de mode de livraison à compléter ou à retirer. Définissez d’abord les réglages par défaut du site, ou choisissez « Utiliser seulement ces modes »."
+
+#: src/Application/Configuration/Admin/ReasonCodeLabelMapper.php
+msgid "The variation does not belong to the selected parent product."
+msgstr "La variation n’appartient pas au produit parent sélectionné."
+
+#: src/Application/Configuration/Admin/ReasonCodeLabelMapper.php
+msgid "A required setting is missing."
+msgstr "Un réglage obligatoire manque."
+
+#: src/Application/Configuration/Admin/ReasonCodeLabelMapper.php
+msgid "This setting cannot be turned off."
+msgstr "Ce réglage ne peut pas être désactivé."
+
+#: src/Application/Configuration/Admin/ReasonCodeLabelMapper.php
+msgid "A selected supplier, origin, profile, or offer is not valid."
+msgstr "Un fournisseur, une origine, un profil ou un mode sélectionné n’est pas valide."
+
+#: src/Application/Configuration/Admin/ReasonCodeLabelMapper.php
+msgid "This delivery settings request is not valid."
+msgstr "Cette demande de réglages de livraison n’est pas valide."
+
+#: src/Application/Configuration/Admin/ReasonCodeLabelMapper.php
+msgid "Store Pickup is enabled but no valid active Pickup Location is configured."
+msgstr "Le retrait en magasin est activé, mais aucun point de retrait actif et valide n’est configuré."
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+msgid "This delivery setup is not known."
+msgstr "Cette configuration de livraison n’est pas connue."
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+msgid "This delivery setup does not exist here yet. Create it before you edit it."
+msgstr "Cette configuration de livraison n’existe pas encore ici. Créez-la avant de la modifier."
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+msgid "This form was already used for another change. Reload the page and try again."
+msgstr "Ce formulaire a déjà servi pour une autre modification. Rechargez la page et réessayez."
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+msgid "Save outcome could not be confirmed."
+msgstr "L’enregistrement n’a pas pu être confirmé."
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+msgid "Settings were not saved."
+msgstr "Les réglages n’ont pas été enregistrés."
+
+#. translators: %1$s: name of the setting, %2$s: what is wrong
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+#, php-format
+msgid "%1$s: the level above has no complete list, so \"Add options\" and \"Remove options\" cannot be saved. Choose \"Use only these options\" and tick every option you want. %2$s"
+msgstr "%1$s : le niveau supérieur n’a pas de liste complète, donc « Ajouter des modes » et « Retirer des modes » ne peuvent pas être enregistrés. Choisissez « Utiliser seulement ces modes » et cochez tous les modes voulus. %2$s"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+#: src/Application/Selector/ProductDeliverySelectionValidator.php
+msgid "Product ID must be a positive integer."
+msgstr "L’ID du produit doit être un entier positif."
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+msgid "Variation ID must be a positive integer when provided."
+msgstr "L’identifiant de la variation, s’il est fourni, doit être un nombre entier positif."
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+#: src/Presentation/Admin/AdminLanguage.php
+#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
+msgid "Use Product Setting"
+msgstr "Utiliser le réglage du produit"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
+msgid "Use Site-wide Default"
+msgstr "Utiliser le réglage par défaut du site"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
+msgid "Add options"
+msgstr "Ajouter des modes"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
+msgid "Remove options"
+msgstr "Retirer des modes"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
+msgid "Use only these options"
+msgstr "Utiliser seulement ces modes"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+msgid "Use a different value"
+msgstr "Utiliser une autre valeur"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+#: src/Presentation/Admin/AdminLanguage.php
+msgid "Set a different value here"
+msgstr "Définir une autre valeur ici"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+msgid "Turn off"
+msgstr "Désactiver"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+#: src/Presentation/Admin/ScopedConfigurationPage.php
+msgid "Not configured"
+msgstr "Non configuré"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+msgid "Configured (no delivery options for this setup)"
+msgstr "Configuré (aucun mode de livraison pour cette configuration)"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+msgid "Configured (use only these options)"
+msgstr "Configuré (utiliser seulement ces modes)"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+msgid "Set here (adds to the level above)"
+msgstr "Défini ici (ajoute au niveau supérieur)"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+msgid "Set here (removes from the level above)"
+msgstr "Défini ici (retire du niveau supérieur)"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+msgid "Use inherited setting"
+msgstr "Utiliser le réglage hérité"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+#: src/Presentation/Admin/DeliverySettingsHomePage.php
+#: src/Presentation/Admin/OverviewPage.php
+msgid "Configured"
+msgstr "Configuré"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+#: src/Presentation/Admin/ScopedConfigurationPage.php
+#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
+msgid "Turned off"
+msgstr "Désactivé"
+
+#. translators: %s: fulfilment type
+#: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+#, php-format
+msgid "Use Site-wide Default: %s"
+msgstr "Utiliser le réglage par défaut du site : %s"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAuthorization.php
+msgid "Configuration writes are not allowed via GET."
+msgstr "La configuration ne peut pas être modifiée par une requête GET."
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAuthorization.php
+msgid "You don’t have permission to change these delivery settings."
+msgstr "Vous n’avez pas l’autorisation de modifier ces réglages de livraison."
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAuthorization.php
+msgid "Security check failed (invalid nonce)."
+msgstr "Le contrôle de sécurité a échoué (nonce non valide)."
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAuthorization.php
+msgid "You don’t have permission to preview delivery settings."
+msgstr "Vous n’avez pas l’autorisation d’afficher l’aperçu des réglages de livraison."
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAuthorization.php
+msgid "You don’t have permission to open these delivery settings."
+msgstr "Vous n’avez pas l’autorisation d’ouvrir ces réglages de livraison."
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAuthorization.php
+msgid "You do not have permission to edit this item."
+msgstr "Vous n’avez pas l’autorisation de modifier cet article."
+
+#: src/Application/Configuration/Admin/ScopedConfigurationAuthorization.php
+msgid "You do not have permission to edit the parent product."
+msgstr "Vous n’avez pas l’autorisation de modifier le produit parent."
+
+#: src/Application/Configuration/Admin/ScopedConfigurationNotices.php
+#: src/Application/Configuration/OperationalStateService.php
+msgid "Existing delivery configuration is still serving customers"
+msgstr "L’ancienne configuration de livraison sert encore les clients"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationNotices.php
+msgid "You can edit these delivery settings here. Existing delivery configuration is still serving customers while you finish Delivery Engine setup."
+msgstr "Vous pouvez modifier ces réglages de livraison ici. La configuration de livraison existante continue de servir les clients pendant que vous terminez la configuration de Delivery Engine."
+
+#: src/Application/Configuration/Admin/ScopedConfigurationNotices.php
+msgid "This preview shows delivery settings, not a shipping price"
+msgstr "Cet aperçu montre les réglages de livraison, pas un prix de livraison"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationNotices.php
+msgid "This page shows which delivery settings would apply for the selected product, variation, and delivery setup. It does not check the customer’s address, calculate a fee, or complete checkout."
+msgstr "Cette page montre quels réglages de livraison s’appliqueraient au produit, à la variation et à la configuration de livraison sélectionnés. Elle ne vérifie pas l’adresse du client, ne calcule pas de frais et ne valide pas de commande."
+
+#: src/Application/Configuration/Admin/ScopedConfigurationNotices.php
+msgid "Some fulfilment limits are applied later, when a shopper actually chooses a delivery option."
+msgstr "Certaines limites de disponibilité s’appliquent plus tard, quand le client choisit vraiment un mode de livraison."
+
+#: src/Application/Configuration/Admin/ScopedConfigurationNotices.php
+msgid "This product still uses a category delivery rule"
+msgstr "Ce produit utilise encore une règle de livraison par catégorie"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationNotices.php
+msgid "This product still gets its delivery settings from a category rule. Review it before relying on Site-wide Defaults for this product."
+msgstr "Ce produit reçoit encore ses réglages de livraison d’une règle de catégorie. Vérifiez-la avant de compter sur les réglages par défaut du site pour ce produit."
+
+#: src/Application/Configuration/Admin/ScopedConfigurationNotices.php
+msgid "Currently used for shoppers: existing delivery configuration"
+msgstr "Utilisé actuellement pour les clients : configuration de livraison existante"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationNotices.php
+msgid "Stored here: Site-wide Defaults and Product Exceptions"
+msgstr "Enregistré ici : réglages par défaut du site et exceptions produit"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationNotices.php
+msgid "This product still uses older delivery settings"
+msgstr "Ce produit utilise encore d’anciens réglages de livraison"
+
+#: src/Application/Configuration/Admin/ScopedConfigurationNotices.php
+msgid "This product still uses older delivery settings that need review. Customize it from the product Delivery panel if it should follow Site-wide Defaults or a Product Exception."
+msgstr "Ce produit utilise encore d’anciens réglages de livraison à vérifier. Personnalisez-le depuis le panneau Livraison du produit s’il doit suivre les réglages par défaut du site ou une exception produit."
+
+#: src/Application/Configuration/Admin/ScopedConfigurationNotices.php
+msgid "These settings are out of date. Reload the current settings and submit the draft again."
+msgstr "Ces réglages ne sont plus à jour. Rechargez les réglages actuels et envoyez à nouveau vos modifications."
+
+#. translators: %s: name of the setting, such as Estimated delivery
+#: src/Application/Configuration/Admin/ScopedConfigurationSubmissionParser.php
+#, php-format
+msgid "Choose what to do with “%s”."
+msgstr "Choisissez quoi faire pour « %s »."
+
+#. translators: %s: name of the setting, such as Estimated delivery
+#: src/Application/Configuration/Admin/ScopedConfigurationSubmissionParser.php
+#, php-format
+msgid "The choices for “%s” could not be read. Reload the page and try again."
+msgstr "Les choix pour « %s » n’ont pas pu être lus. Rechargez la page et réessayez."
+
+#. translators: %s: name of the setting, such as Estimated delivery
+#: src/Application/Configuration/Admin/ScopedConfigurationSubmissionParser.php
+#, php-format
+msgid "One of the choices for “%s” is not valid. Reload the page and choose again."
+msgstr "Un des choix pour « %s » n’est pas valide. Rechargez la page et choisissez à nouveau."
+
+#. translators: %s: name of the setting, such as Estimated delivery
+#: src/Application/Configuration/Admin/ScopedConfigurationSubmissionParser.php
+#: src/Application/Configuration/SiteWideDefaultsService.php
+#, php-format
+msgid "“%s” is empty. Enter a value."
+msgstr "« %s » est vide. Saisissez une valeur."
+
+#. translators: %s: name of the setting, such as Estimated delivery
+#: src/Application/Configuration/Admin/ScopedConfigurationSubmissionParser.php
+#, php-format
+msgid "“%s” is empty. Enter a value, or choose “Use inherited setting”."
+msgstr "« %s » est vide. Saisissez une valeur, ou choisissez « Utiliser le réglage hérité »."
+
+#. translators: %s: name of the setting, such as Estimated delivery
+#: src/Application/Configuration/Admin/ScopedConfigurationSubmissionParser.php
+#, php-format
+msgid "“%s” must be a whole number."
+msgstr "« %s » doit être un nombre entier."
+
+#: src/Application/Configuration/Admin/StaffChargeSummary.php
+#: src/Presentation/Admin/RateCardsPage.php
+#: src/Presentation/Admin/SetupWizardPage.php
+msgid "Amount per item"
+msgstr "Montant par article"
+
+#: src/Application/Configuration/Admin/StaffChargeSummary.php
+#: src/Presentation/Admin/RateCardsPage.php
+#: src/Presentation/Admin/SetupWizardPage.php
+msgid "Flat amount per delivery"
+msgstr "Montant fixe par livraison"
+
+#: src/Application/Configuration/Admin/StaffChargeSummary.php
+msgid "Store Pickup — No delivery charge"
+msgstr "Retrait en magasin — Sans frais de livraison"
+
+#: src/Application/Configuration/Admin/StaffChargeSummary.php
+#: src/Presentation/Admin/DeliveryOffersPage.php
+#: src/Presentation/Admin/SetupWizardPage.php
+#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
+msgid "Air Shipping"
+msgstr "Transport aérien"
+
+#: src/Application/Configuration/Admin/StaffChargeSummary.php
+#: src/Presentation/Admin/DeliveryOffersPage.php
+#: src/Presentation/Admin/SetupWizardPage.php
+#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
+msgid "Sea Shipping"
+msgstr "Transport maritime"
+
+#: src/Application/Configuration/Admin/StaffChargeSummary.php
+msgid "Standard Delivery"
+msgstr "Livraison standard"
+
 #. translators: %s: formatted money amount with currency
 #: src/Application/Configuration/Admin/StoreAwareExamples.php
 #, php-format
@@ -780,8 +1337,63 @@ msgid "Product-specific delivery settings"
 msgstr "Réglages de livraison propres au produit"
 
 #: src/Application/Configuration/ContextualEntityService.php
+#: src/Presentation/Admin/Validation/DestinationZoneValidator.php
+#: src/Presentation/Admin/Validation/LogisticsProfileValidator.php
+msgid "Name is required."
+msgstr "Le nom est obligatoire."
+
+#: src/Application/Configuration/ContextualEntityService.php
+msgid "Unable to create the delivery option."
+msgstr "Impossible de créer le mode de livraison."
+
+#: src/Application/Configuration/ContextualEntityService.php
+msgid "Area name is required."
+msgstr "Le nom de la zone est obligatoire."
+
+#: src/Application/Configuration/ContextualEntityService.php
+msgid "Unable to create the delivery area."
+msgstr "Impossible de créer la zone de livraison."
+
+#: src/Application/Configuration/ContextualEntityService.php
+msgid "Delivery area saved, but location matching could not be stored."
+msgstr "Zone de livraison enregistrée, mais ses lieux n’ont pas pu être enregistrés."
+
+#: src/Application/Configuration/ContextualEntityService.php
+msgid "Charge name is required."
+msgstr "Le nom du tarif est obligatoire."
+
+#: src/Application/Configuration/ContextualEntityService.php
+msgid "Choose a delivery option for this charge."
+msgstr "Choisissez un mode de livraison pour ce tarif."
+
+#: src/Application/Configuration/ContextualEntityService.php
 msgid "Choose how this delivery charge works."
 msgstr "Choisissez le fonctionnement de ce tarif de livraison."
+
+#: src/Application/Configuration/ContextualEntityService.php
+msgid "Default delivery area"
+msgstr "Zone de livraison par défaut"
+
+#: src/Application/Configuration/ContextualEntityService.php
+msgid "Create a delivery area before adding a charge."
+msgstr "Créez une zone de livraison avant d’ajouter un tarif."
+
+#: src/Application/Configuration/ContextualEntityService.php
+msgid "Enter a delivery amount."
+msgstr "Saisissez un montant de livraison."
+
+#: src/Application/Configuration/ContextualEntityService.php
+msgid "Unable to create the delivery charge."
+msgstr "Impossible de créer le tarif de livraison."
+
+#: src/Application/Configuration/ContextualEntityService.php
+#: src/Presentation/Admin/Validation/PickupLocationValidator.php
+msgid "Location name is required."
+msgstr "Le nom du point de retrait est obligatoire."
+
+#: src/Application/Configuration/ContextualEntityService.php
+msgid "Unable to create the pickup location."
+msgstr "Impossible de créer le point de retrait."
 
 #: src/Application/Configuration/InStoreMethodSelection.php
 msgid "Enable Delivery, Store Pickup, or both."
@@ -800,13 +1412,47 @@ msgstr "Le retrait en magasin est activé. Sélectionnez un point de retrait act
 msgid "Default customer choice must be one of the enabled methods."
 msgstr "Le choix par défaut du client doit être l’une des méthodes activées."
 
+#: src/Application/Configuration/OperationalReadiness.php
+#: src/Presentation/Admin/AdminLanguage.php
+#: src/Presentation/Admin/AdminMenu.php
+#: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
+#: src/Presentation/Admin/NeedsAttentionPage.php
+#: src/Presentation/Admin/ProductExceptionsPage.php
+msgid "Needs Attention"
+msgstr "À traiter"
+
+#: src/Application/Configuration/OperationalReadinessAssessor.php
+msgid "Fulfilment type is incomplete."
+msgstr "Le type de disponibilité est incomplet."
+
+#: src/Application/Configuration/OperationalReadinessAssessor.php
+msgid "Required delivery settings are still missing."
+msgstr "Des réglages de livraison obligatoires manquent encore."
+
+#: src/Application/Configuration/OperationalReadinessAssessor.php
+msgid "Store Pickup is enabled but no valid Pickup Location is configured."
+msgstr "Le retrait en magasin est activé, mais aucun point de retrait valide n’est configuré."
+
+#: src/Application/Configuration/OperationalReadinessAssessor.php
+msgid "This product has a fulfilment combination that is not allowed."
+msgstr "Ce produit a une combinaison de disponibilité qui n’est pas autorisée."
+
+#: src/Application/Configuration/OperationalReadinessAssessor.php
+msgid "Delivery options are still missing."
+msgstr "Les modes de livraison manquent encore."
+
+#: src/Application/Configuration/OperationalReadinessAssessor.php
+msgid "Delivery options could not be applied with the current fulfilment settings."
+msgstr "Les modes de livraison n’ont pas pu être appliqués avec les réglages de disponibilité actuels."
+
+#: src/Application/Configuration/OperationalReadinessAssessor.php
+#: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
+msgid "No usable delivery option is configured."
+msgstr "Aucun mode de livraison utilisable n’est configuré."
+
 #: src/Application/Configuration/OperationalStateService.php
 msgid "Delivery system active"
 msgstr "Système de livraison actif"
-
-#: src/Application/Configuration/OperationalStateService.php
-msgid "Existing delivery configuration is still serving customers"
-msgstr "L’ancienne configuration de livraison sert encore les clients"
 
 #: src/Application/Configuration/OperationalStateService.php
 msgid "Setup is not finished"
@@ -869,15 +1515,66 @@ msgstr "Produits utilisant les réglages par défaut du site"
 msgid "Products eligible for Site-wide Defaults"
 msgstr "Produits pouvant utiliser les réglages par défaut du site"
 
-#. translators: %s: name of the setting, such as Estimated delivery
-#: src/Application/Configuration/SiteWideDefaultsService.php
-#, php-format
-msgid "“%s” is empty. Enter a value."
-msgstr "« %s » est vide. Saisissez une valeur."
+#: src/Application/Configuration/SetupWizardProgress.php
+#: src/Presentation/Admin/BulkJobAdminCopy.php
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "In progress"
+msgstr "En cours"
+
+#: src/Application/Configuration/SetupWizardProgress.php
+#: src/Presentation/Admin/BulkJobAdminCopy.php
+msgid "Ready to apply"
+msgstr "Prêt à appliquer"
+
+#: src/Application/Configuration/SetupWizardProgress.php
+msgid "Setup complete"
+msgstr "Configuration terminée"
+
+#: src/Application/Configuration/SetupWizardProgress.php
+msgid "Not started"
+msgstr "Pas commencé"
 
 #: src/Application/Configuration/SiteWideDefaultsService.php
 msgid "Select at least one Delivery Option. Without one, products that use these defaults could not be delivered."
 msgstr "Sélectionnez au moins un mode de livraison. Sans cela, les produits qui utilisent ces réglages par défaut ne pourraient pas être livrés."
+
+#. translators: %s: Delivery or Store Pickup
+#: src/Application/Configuration/SiteWideDefaultSummary.php
+#, php-format
+msgid "Delivery + Store Pickup (default: %s)"
+msgstr "Livraison + retrait en magasin (par défaut : %s)"
+
+#: src/Application/Configuration/SiteWideDefaultSummary.php
+msgid "Delivery + Store Pickup"
+msgstr "Livraison + retrait en magasin"
+
+#: src/Application/Configuration/SiteWideDefaultSummary.php
+msgid "Store Pickup only"
+msgstr "Retrait en magasin seulement"
+
+#: src/Application/Configuration/SiteWideDefaultSummary.php
+#: src/Presentation/Admin/DeliverySettingsHomePage.php
+#: src/Presentation/Admin/SetupWizardPage.php
+msgid "Delivery only"
+msgstr "Livraison seulement"
+
+#: src/Application/Configuration/SiteWideDefaultSummary.php
+#: src/Presentation/Admin/Pickup/PickupScheduleSection.php
+msgid "Not set"
+msgstr "Non défini"
+
+#: src/Application/Configuration/SiteWideDefaultSummary.php
+#: src/Application/Selector/ProductDeliveryOptionsBuilder.php
+#: src/Integrations/Blocks/BlocksPublicPayload.php
+#: src/Presentation/Admin/DeliverySettingsHomePage.php
+#: src/Presentation/Admin/RateCardsPage.php
+#: src/Presentation/Admin/SetupWizardPage.php
+#: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Frontend/CartDeliveryReselectionRenderer.php
+#: src/Presentation/Frontend/CustomerShipmentRenderer.php
+#: src/Presentation/Shared/DeliveryPresentationLabels.php
+msgid "Delivery option"
+msgstr "Mode de livraison"
 
 #: src/Application/CustomerContext/ApplyCustomerContextToEligibleLinesService.php
 msgid "Only a Delivery address can be applied to other delivery items."
@@ -1573,6 +2270,26 @@ msgstr "« %s » est activé, mais un composant indispensable de Delivery Engi
 msgid "Delivery checkout is temporarily paused; please try again shortly."
 msgstr "Les commandes avec livraison sont momentanément suspendues ; veuillez réessayer dans quelques instants."
 
+#: src/Application/EmergencyControl/EmergencyControlProjection.php
+msgid "Your delivery choices need to be checked again. Return to checkout and review them."
+msgstr "Vos choix de livraison doivent être vérifiés à nouveau. Retournez à la validation de la commande pour les revoir."
+
+#: src/Application/EmergencyControl/EmergencyControlProjection.php
+msgid "Checkout could not be confirmed. Please try again later."
+msgstr "La commande n’a pas pu être confirmée. Veuillez réessayer plus tard."
+
+#: src/Application/EmergencyControl/EmergencyControlProjection.php
+msgid "Checkouts are enabled. Delivery choices will be checked again."
+msgstr "Les commandes sont ouvertes. Les choix de livraison seront vérifiés à nouveau."
+
+#: src/Application/EmergencyControl/EmergencyControlProjection.php
+msgid "New delivery and pickup checkouts are paused. Payments on unpaid delivery orders are also paused. Existing paid orders and shipments continue."
+msgstr "Les nouvelles commandes avec livraison ou retrait sont suspendues. Les paiements des commandes avec livraison non payées sont aussi suspendus. Les commandes payées et les expéditions existantes continuent."
+
+#: src/Application/EmergencyControl/EmergencyControlProjection.php
+msgid "The current checkout control is unavailable. Check the current state before submitting a change."
+msgstr "L’état actuel du contrôle des commandes n’est pas disponible. Vérifiez-le avant d’envoyer une modification."
+
 #: src/Application/FeeAfterOrder/FeeAfterOrder.php
 msgid "delivery fee agreed after your order"
 msgstr "frais de livraison convenus après votre commande"
@@ -2103,18 +2820,6 @@ msgstr[0] "jour"
 msgstr[1] "jours"
 
 #: src/Application/Selector/ProductDeliveryOptionsBuilder.php
-#: src/Integrations/Blocks/BlocksPublicPayload.php
-#: src/Presentation/Admin/DeliverySettingsHomePage.php
-#: src/Presentation/Admin/RateCardsPage.php
-#: src/Presentation/Admin/SetupWizardPage.php
-#: src/Presentation/Admin/ShipmentsPage.php
-#: src/Presentation/Frontend/CartDeliveryReselectionRenderer.php
-#: src/Presentation/Frontend/CustomerShipmentRenderer.php
-#: src/Presentation/Shared/DeliveryPresentationLabels.php
-msgid "Delivery option"
-msgstr "Mode de livraison"
-
-#: src/Application/Selector/ProductDeliveryOptionsBuilder.php
 msgid "Delivery unavailable"
 msgstr "Livraison indisponible"
 
@@ -2129,10 +2834,6 @@ msgstr "Aucun mode de livraison actif n’est configuré pour ce produit."
 #: src/Application/Selector/ProductDeliverySelectionValidator.php
 msgid "A delivery choice code is needed."
 msgstr "Il faut un code de choix de livraison."
-
-#: src/Application/Selector/ProductDeliverySelectionValidator.php
-msgid "Product ID must be a positive integer."
-msgstr "L’ID du produit doit être un entier positif."
 
 #: src/Application/Selector/ProductDeliverySelectionValidator.php
 msgid "WooCommerce is not available."
@@ -2405,20 +3106,6 @@ msgid "Items"
 msgstr "Articles"
 
 #: src/Application/Shipment/ShipmentStatusEmailContent.php
-#: src/Presentation/Admin/BulkJobAdminCopy.php
-#: src/Presentation/Admin/DeliveryOffersPage.php
-#: src/Presentation/Admin/DeliverySettingsHomePage.php
-#: src/Presentation/Admin/SetupWizardPage.php
-#: src/Presentation/Admin/ShipmentsPage.php
-#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
-#: src/Presentation/Embeds/DeliveryComponentService.php
-#: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
-#: src/Presentation/Frontend/VariableDeliverySelectorAssets.php
-#: src/Presentation/Shared/DeliveryPresentationLabels.php
-msgid "Estimated delivery"
-msgstr "Livraison estimée"
-
-#: src/Application/Shipment/ShipmentStatusEmailContent.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Frontend/CustomerShipmentRenderer.php
 msgid "Carrier"
@@ -2563,15 +3250,6 @@ msgstr "Client indisponible"
 msgid "Guest"
 msgstr "Invité"
 
-#: src/Application/Shipping/ShippingPackageBuilder.php
-#: src/Presentation/Admin/DeliverySettingsHomePage.php
-#: src/Presentation/Admin/SetupWizardPage.php
-#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
-#: src/Presentation/Frontend/VariableDeliverySelectorAssets.php
-#: src/Presentation/Shared/CustomerStorefrontCopy.php
-msgid "Store Pickup"
-msgstr "Retrait en magasin"
-
 #. translators: %s: city or locality
 #: src/Application/Shipping/ShippingPackageBuilder.php
 #: src/Presentation/Shared/CustomerStorefrontCopy.php
@@ -2584,6 +3262,24 @@ msgstr "Livraison à %s"
 #, php-format
 msgid "%1$s (%2$d)"
 msgstr "%1$s (%2$d)"
+
+#: src/Application/Shipping/WooCommerceShippingReadiness.php
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/SetupWizardPage.php
+msgid "Action needed"
+msgstr "Action nécessaire"
+
+#: src/Application/Shipping/WooCommerceShippingReadiness.php
+msgid "The CETECH Delivery shipping method is assigned to a WooCommerce shipping zone."
+msgstr "Le mode d’expédition CETECH Delivery est ajouté à une zone d’expédition WooCommerce."
+
+#: src/Application/Shipping/WooCommerceShippingReadiness.php
+msgid "WooCommerce must be active before delivery fees can appear at checkout."
+msgstr "WooCommerce doit être actif avant que les frais de livraison puissent s’afficher à la validation de la commande."
+
+#: src/Application/Shipping/WooCommerceShippingReadiness.php
+msgid "Add the CETECH Delivery shipping method to a WooCommerce shipping zone so customers can see delivery fees at checkout. In Add shipping method, choose Delivery. It is listed there while WooCommerce and this plugin are active, including before checkout is activated."
+msgstr "Ajoutez le mode d’expédition CETECH Delivery à une zone d’expédition WooCommerce pour que les clients voient les frais de livraison à la validation de la commande. Dans « Ajouter un mode d’expédition », choisissez Livraison. Il y figure tant que WooCommerce et cette extension sont actifs, même avant l’activation des commandes."
 
 #: src/Application/WhatsApp/WhatsAppSender.php
 #, php-format
@@ -2734,6 +3430,30 @@ msgstr "Si aucune des deux solutions ne vous convient, nous annulons la commande
 #: src/Domain/FeeAfterOrder/DeclineRule.php
 msgid "If you do not accept the fee, you collect the order."
 msgstr "Si vous n’acceptez pas les frais, vous venez retirer la commande."
+
+#: src/Domain/FulfilmentProfile/FulfilmentProfileRegistry.php
+msgid "Warehouse"
+msgstr "Entrepôt"
+
+#: src/Domain/FulfilmentProfile/FulfilmentProfileRegistry.php
+msgid "Local warehouse stock. Delivery only. No store pickup and no air or sea shipping."
+msgstr "Stock local en entrepôt. Livraison seulement. Pas de retrait en magasin, ni d’expédition par avion ou bateau."
+
+#: src/Domain/FulfilmentProfile/FulfilmentProfileRegistry.php
+msgid "Store"
+msgstr "Magasin"
+
+#: src/Domain/FulfilmentProfile/FulfilmentProfileRegistry.php
+msgid "Local store stock. Delivery and/or store pickup. No air or sea shipping."
+msgstr "Stock local en magasin. Livraison, retrait en magasin, ou les deux. Pas d’expédition par avion ou bateau."
+
+#: src/Domain/FulfilmentProfile/FulfilmentProfileRegistry.php
+msgid "Delivery Only"
+msgstr "Livraison seulement"
+
+#: src/Domain/FulfilmentProfile/FulfilmentProfileRegistry.php
+msgid "International fulfilment. Delivery only, using air and/or sea. Store pickup is not available."
+msgstr "Expédition internationale. Livraison seulement, par avion, par bateau ou les deux. Le retrait en magasin n’est pas disponible."
 
 #: src/Domain/RateCard/PriceRules.php
 #: src/Presentation/Admin/RateCardsPage.php
@@ -3181,15 +3901,7 @@ msgstr "Il manque des autorisations Delivery Engine au rôle Administrateur de W
 msgid "Restore Administrator Access"
 msgstr "Rétablir l’accès administrateur"
 
-#: src/Presentation/Admin/AdminMenu.php
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Setup Guide"
-msgstr "Guide de configuration"
-
-#: src/Presentation/Admin/AdminMenu.php
-msgid "Overview"
-msgstr "Vue d’ensemble"
-
+#: src/Presentation/Admin/AdminLanguage.php
 #: src/Presentation/Admin/AdminMenu.php
 #: src/Presentation/Admin/BulkToolsPage.php
 #: src/Presentation/Admin/CleanStart/CleanStartPage.php
@@ -3213,11 +3925,19 @@ msgstr "Vue d’ensemble"
 msgid "Delivery Engine"
 msgstr "Delivery Engine"
 
+#: src/Presentation/Admin/AdminLanguage.php
 #: src/Presentation/Admin/AdminMenu.php
-#: src/Presentation/Admin/PromiseConfigurationPage.php
-msgid "Delivery promises"
-msgstr "Promesses de livraison"
+msgid "Overview"
+msgstr "Vue d’ensemble"
 
+#: src/Presentation/Admin/AdminLanguage.php
+#: src/Presentation/Admin/AdminMenu.php
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Settings"
+msgstr "Réglages"
+
+#: src/Presentation/Admin/AdminLanguage.php
 #: src/Presentation/Admin/AdminMenu.php
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
 #: src/Presentation/Admin/ScopedConfigurationPage.php
@@ -3225,6 +3945,17 @@ msgstr "Promesses de livraison"
 msgid "Site-wide Defaults"
 msgstr "Réglages par défaut du site"
 
+#: src/Presentation/Admin/AdminLanguage.php
+#: src/Presentation/Admin/AdminMenu.php
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Setup Guide"
+msgstr "Guide de configuration"
+
+#: src/Presentation/Admin/AdminLanguage.php
+msgid "Set up Delivery"
+msgstr "Configurer la livraison"
+
+#: src/Presentation/Admin/AdminLanguage.php
 #: src/Presentation/Admin/AdminMenu.php
 #: src/Presentation/Admin/AdminOperationsDashboard.php
 #: src/Presentation/Admin/BulkJobAdminCopy.php
@@ -3237,6 +3968,7 @@ msgstr "Réglages par défaut du site"
 msgid "Delivery Options"
 msgstr "Modes de livraison"
 
+#: src/Presentation/Admin/AdminLanguage.php
 #: src/Presentation/Admin/AdminMenu.php
 #: src/Presentation/Admin/AdminOperationsDashboard.php
 #: src/Presentation/Admin/CleanStart/CleanStartPage.php
@@ -3244,11 +3976,7 @@ msgstr "Modes de livraison"
 msgid "Delivery Areas"
 msgstr "Zones de livraison"
 
-#: src/Presentation/Admin/AdminMenu.php
-#: src/Presentation/Admin/LocationPacksPage.php
-msgid "Location Packs"
-msgstr "Packs de lieux"
-
+#: src/Presentation/Admin/AdminLanguage.php
 #: src/Presentation/Admin/AdminMenu.php
 #: src/Presentation/Admin/AdminOperationsDashboard.php
 #: src/Presentation/Admin/CleanStart/CleanStartPage.php
@@ -3256,16 +3984,135 @@ msgstr "Packs de lieux"
 msgid "Delivery Charges"
 msgstr "Tarifs de livraison"
 
+#: src/Presentation/Admin/AdminLanguage.php
 #: src/Presentation/Admin/AdminMenu.php
 #: src/Presentation/Admin/CleanStart/CleanStartPage.php
 #: src/Presentation/Admin/PickupLocationsPage.php
 msgid "Pickup Locations"
 msgstr "Points de retrait"
 
+#: src/Presentation/Admin/AdminLanguage.php
 #: src/Presentation/Admin/AdminMenu.php
 #: src/Presentation/Admin/ProductExceptionsPage.php
 msgid "Product Exceptions"
 msgstr "Exceptions produit"
+
+#: src/Presentation/Admin/AdminLanguage.php
+#: src/Presentation/Admin/AdminMenu.php
+#: src/Presentation/Admin/CleanStart/CleanStartPage.php
+#: src/Presentation/Admin/ShipmentsPage.php
+msgid "Shipments"
+msgstr "Expéditions"
+
+#: src/Presentation/Admin/AdminLanguage.php
+msgid "Run Setup Guide Again"
+msgstr "Relancer le guide de configuration"
+
+#: src/Presentation/Admin/AdminLanguage.php
+#: src/Presentation/Admin/AdminMenu.php
+#: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
+#: src/Presentation/Admin/ScopedConfigurationPage.php
+msgid "Delivery Settings Preview"
+msgstr "Aperçu des réglages de livraison"
+
+#: src/Presentation/Admin/AdminLanguage.php
+#: src/Presentation/Admin/ProductDeliveryRulesPage.php
+msgid "Legacy Delivery Rules"
+msgstr "Anciennes règles de livraison"
+
+#: src/Presentation/Admin/AdminLanguage.php
+#: src/Presentation/Admin/DeliverySettingsHomePage.php
+#: src/Presentation/Admin/ScopedConfigurationPage.php
+msgid "Delivery Settings"
+msgstr "Réglages de livraison"
+
+#: src/Presentation/Admin/AdminLanguage.php
+#: src/Presentation/Admin/ScopedConfigurationPage.php
+msgid "Product-Specific Settings"
+msgstr "Réglages propres au produit"
+
+#: src/Presentation/Admin/AdminLanguage.php
+#: src/Presentation/Admin/ScopedConfigurationPage.php
+msgid "Variation-Specific Settings"
+msgstr "Réglages propres à la variation"
+
+#: src/Presentation/Admin/AdminLanguage.php
+#: src/Presentation/Admin/ScopedConfigurationPage.php
+msgid "Delivery setup"
+msgstr "Configuration de livraison"
+
+#: src/Presentation/Admin/AdminLanguage.php
+msgid "This product has no special delivery settings. It uses Site-wide Defaults until you customize it."
+msgstr "Ce produit n’a pas de réglages de livraison particuliers. Il utilise les réglages par défaut du site tant que vous ne le personnalisez pas."
+
+#: src/Presentation/Admin/AdminLanguage.php
+msgid "Customize This Product"
+msgstr "Personnaliser ce produit"
+
+#: src/Presentation/Admin/AdminLanguage.php
+msgid "Customize This Variation"
+msgstr "Personnaliser cette variation"
+
+#. translators: %s: fulfilment type
+#: src/Presentation/Admin/AdminLanguage.php
+#, php-format
+msgid "Use %s Site-wide Default"
+msgstr "Utiliser le réglage par défaut du site (%s)"
+
+#: src/Presentation/Admin/AdminLanguage.php
+msgid "This variation has no special delivery settings. It currently uses its product settings."
+msgstr "Cette variation n’a pas de réglages de livraison particuliers. Elle utilise actuellement ceux de son produit."
+
+#: src/Presentation/Admin/AdminLanguage.php
+msgid "No site-wide delivery defaults have been saved yet. Set them once and every product uses them automatically."
+msgstr "Aucun réglage de livraison par défaut du site n’est encore enregistré. Définissez-les une fois et tous les produits les utilisent automatiquement."
+
+#: src/Presentation/Admin/AdminLanguage.php
+#: src/Presentation/Admin/BulkToolsPage.php
+#: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
+#: src/Presentation/Admin/ProductDeliveryRulesPage.php
+#: src/Presentation/Admin/ScopedConfigurationPage.php
+msgid "Technical details"
+msgstr "Détails techniques"
+
+#: src/Presentation/Admin/AdminLanguage.php
+msgid "Developer information"
+msgstr "Informations pour les développeurs"
+
+#: src/Presentation/Admin/AdminLanguage.php
+#: src/Presentation/Admin/AdminMenu.php
+msgid "Technical diagnostic tools"
+msgstr "Outils de diagnostic technique"
+
+#: src/Presentation/Admin/AdminLanguage.php
+msgid "These tools are intended for technical support and troubleshooting. You do not need them for normal delivery setup or daily operations."
+msgstr "Ces outils sont destinés à l’assistance technique et au dépannage. Vous n’en avez pas besoin pour configurer la livraison ni pour le travail quotidien."
+
+#: src/Presentation/Admin/AdminLanguage.php
+msgid "Check which legacy delivery rule applies"
+msgstr "Vérifier quelle ancienne règle de livraison s’applique"
+
+#: src/Presentation/Admin/AdminLanguage.php
+msgid "Check applicable rule"
+msgstr "Vérifier la règle applicable"
+
+#: src/Presentation/Admin/AdminLanguage.php
+msgid "Check a delivery choice"
+msgstr "Vérifier un choix de livraison"
+
+#: src/Presentation/Admin/AdminLanguage.php
+msgid "Delivery choice identifier"
+msgstr "Identifiant du choix de livraison"
+
+#: src/Presentation/Admin/AdminMenu.php
+#: src/Presentation/Admin/PromiseConfigurationPage.php
+msgid "Delivery promises"
+msgstr "Promesses de livraison"
+
+#: src/Presentation/Admin/AdminMenu.php
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Location Packs"
+msgstr "Packs de lieux"
 
 #: src/Presentation/Admin/AdminMenu.php
 #: src/Presentation/Admin/BulkToolsPage.php
@@ -3281,35 +4128,6 @@ msgstr "Livraisons du jour"
 #: src/Presentation/Admin/AdminMenu.php
 msgid "Today's Deliveries"
 msgstr "Livraisons du jour"
-
-#: src/Presentation/Admin/AdminMenu.php
-#: src/Presentation/Admin/CleanStart/CleanStartPage.php
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Shipments"
-msgstr "Expéditions"
-
-#: src/Presentation/Admin/AdminMenu.php
-#: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
-#: src/Presentation/Admin/NeedsAttentionPage.php
-#: src/Presentation/Admin/ProductExceptionsPage.php
-msgid "Needs Attention"
-msgstr "À traiter"
-
-#: src/Presentation/Admin/AdminMenu.php
-#: src/Presentation/Admin/DeliverySettingsPage.php
-#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
-msgid "Settings"
-msgstr "Réglages"
-
-#: src/Presentation/Admin/AdminMenu.php
-msgid "Technical diagnostic tools"
-msgstr "Outils de diagnostic technique"
-
-#: src/Presentation/Admin/AdminMenu.php
-#: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
-#: src/Presentation/Admin/ScopedConfigurationPage.php
-msgid "Delivery Settings Preview"
-msgstr "Aperçu des réglages de livraison"
 
 #: src/Presentation/Admin/AdminMenu.php
 msgid "Product Delivery Settings"
@@ -3679,15 +4497,6 @@ msgid "Needs attention"
 msgstr "À traiter"
 
 #: src/Presentation/Admin/AdminOperationsDashboard.php
-#: src/Presentation/Admin/DeliverySettingsPage.php
-#: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
-#: src/Presentation/Admin/LocationPacksPage.php
-#: src/Presentation/Admin/ProductExceptionsPage.php
-#: src/Presentation/Admin/SetupWizardPage.php
-msgid "Ready"
-msgstr "Prêt"
-
-#: src/Presentation/Admin/AdminOperationsDashboard.php
 msgid "Attention needed"
 msgstr "Attention requise"
 
@@ -3961,10 +4770,6 @@ msgid "Preparing preview"
 msgstr "Préparation de l’aperçu"
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "Ready to apply"
-msgstr "Prêt à appliquer"
-
-#: src/Presentation/Admin/BulkJobAdminCopy.php
 msgid "Queued"
 msgstr "En file d’attente"
 
@@ -4031,11 +4836,6 @@ msgstr "Ignoré / conflit"
 #: src/Presentation/Admin/BulkJobAdminCopy.php
 msgid "Waiting"
 msgstr "En attente"
-
-#: src/Presentation/Admin/BulkJobAdminCopy.php
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "In progress"
-msgstr "En cours"
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
 msgid "Would change"
@@ -4147,36 +4947,8 @@ msgid "Logistics Profile"
 msgstr "Profil logistique"
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-#: src/Presentation/Admin/BulkToolsPage.php
-#: src/Presentation/Admin/DeliverySettingsHomePage.php
-#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
-#: src/Presentation/Admin/PickupLocationsPage.php
-#: src/Presentation/Admin/SetupWizardPage.php
-#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
-msgid "Pickup Location"
-msgstr "Point de retrait"
-
-#: src/Presentation/Admin/BulkJobAdminCopy.php
 msgid "Pickup hours and capacity"
 msgstr "Horaires et capacité de retrait"
-
-#: src/Presentation/Admin/BulkJobAdminCopy.php
-#: src/Presentation/Admin/BulkToolsPage.php
-#: src/Presentation/Admin/ProductDeliveryRulesPage.php
-#: src/Presentation/Admin/RateCardsPage.php
-#: src/Presentation/Admin/ShipmentsPage.php
-#: src/Presentation/Admin/SuppliersOriginsPage.php
-msgid "Supplier"
-msgstr "Fournisseur"
-
-#: src/Presentation/Admin/BulkJobAdminCopy.php
-#: src/Presentation/Admin/BulkToolsPage.php
-#: src/Presentation/Admin/ProductDeliveryRulesPage.php
-#: src/Presentation/Admin/RateCardsPage.php
-#: src/Presentation/Admin/ShipmentsPage.php
-#: src/Presentation/Admin/SuppliersOriginsPage.php
-msgid "Origin"
-msgstr "Origine"
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
 #: src/Presentation/Admin/BulkJobTargetLabelResolver.php
@@ -4600,13 +5372,6 @@ msgstr "Rechercher un mode de livraison"
 #: src/Presentation/Admin/BulkToolsPage.php
 msgid "Shown by name, such as Air Shipping."
 msgstr "Affichés par nom, comme « Transport aérien »."
-
-#: src/Presentation/Admin/BulkToolsPage.php
-#: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
-#: src/Presentation/Admin/ProductDeliveryRulesPage.php
-#: src/Presentation/Admin/ScopedConfigurationPage.php
-msgid "Technical details"
-msgstr "Détails techniques"
 
 #: src/Presentation/Admin/BulkToolsPage.php
 msgid "Delivery Option IDs or codes"
@@ -5896,18 +6661,6 @@ msgstr "Désactiver"
 msgid "Local delivery"
 msgstr "Livraison locale"
 
-#: src/Presentation/Admin/DeliveryOffersPage.php
-#: src/Presentation/Admin/SetupWizardPage.php
-#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
-msgid "Air Shipping"
-msgstr "Transport aérien"
-
-#: src/Presentation/Admin/DeliveryOffersPage.php
-#: src/Presentation/Admin/SetupWizardPage.php
-#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
-msgid "Sea Shipping"
-msgstr "Transport maritime"
-
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
 msgid "Products use these settings automatically unless you create an exception."
 msgstr "Les produits utilisent ces réglages automatiquement, sauf si vous créez une exception."
@@ -5966,11 +6719,6 @@ msgid "These are the store-wide rules for each fulfilment type. Every product us
 msgstr "Ce sont les règles de toute la boutique pour chaque type de disponibilité. Tous les produits les utilisent, sauf si vous personnalisez un produit ou une variation."
 
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
-#: src/Presentation/Admin/OverviewPage.php
-msgid "Configured"
-msgstr "Configuré"
-
-#: src/Presentation/Admin/DeliverySettingsHomePage.php
 msgid "Not configured yet"
 msgstr "Pas encore configuré"
 
@@ -6007,11 +6755,6 @@ msgstr "Vérifier les exceptions produit"
 #: src/Presentation/Admin/SetupWizardPage.php
 msgid "Review Items Needing Attention"
 msgstr "Vérifier les éléments à traiter"
-
-#: src/Presentation/Admin/DeliverySettingsHomePage.php
-#: src/Presentation/Admin/ScopedConfigurationPage.php
-msgid "Delivery Settings"
-msgstr "Réglages de livraison"
 
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
 msgid "Set up site-wide delivery defaults"
@@ -6153,16 +6896,6 @@ msgid "Your unsaved changes are shown below. Correct the highlighted problem and
 msgstr "Vos modifications non enregistrées sont affichées ci-dessous. Corrigez le problème signalé et enregistrez à nouveau."
 
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
-#: src/Presentation/Admin/ProductExceptionsPage.php
-#: src/Presentation/Admin/SetupWizardPage.php
-#: src/Presentation/Admin/ShipmentsPage.php
-#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
-#: src/Presentation/Frontend/VariableDeliverySelectorAssets.php
-#: src/Presentation/Shared/DeliveryPresentationLabels.php
-msgid "Fulfilment"
-msgstr "Mode de réception"
-
-#: src/Presentation/Admin/DeliverySettingsHomePage.php
 #: src/Presentation/Admin/SetupWizardPage.php
 msgid "Available fulfilment methods"
 msgstr "Modes de réception disponibles"
@@ -6172,19 +6905,8 @@ msgid "One or both methods may be enabled. These are availability settings, not 
 msgstr "Vous pouvez en activer un ou les deux. Il s’agit de ce qui est disponible, pas d’un choix exclusif."
 
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
-#: src/Presentation/Admin/SetupWizardPage.php
-#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
-msgid "Default customer choice"
-msgstr "Choix par défaut du client"
-
-#: src/Presentation/Admin/DeliverySettingsHomePage.php
 msgid "Must be one of the enabled methods. Delivery may be the default when both are enabled."
 msgstr "Doit être l’une des méthodes activées. La livraison peut être le choix par défaut si les deux sont activées."
-
-#: src/Presentation/Admin/DeliverySettingsHomePage.php
-#: src/Presentation/Admin/SetupWizardPage.php
-msgid "Delivery only"
-msgstr "Livraison seulement"
 
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
 msgid "Local doorstep delivery services, such as Standard Delivery. Store Pickup is configured separately."
@@ -6294,11 +7016,6 @@ msgstr "Terminée"
 #: src/Presentation/Admin/SetupWizardPage.php
 msgid "WooCommerce shipping"
 msgstr "Expédition WooCommerce"
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-#: src/Presentation/Admin/SetupWizardPage.php
-msgid "Action needed"
-msgstr "Action nécessaire"
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "WooCommerce shipping needs configuration"
@@ -6592,6 +7309,7 @@ msgid "Open WooCommerce Shipping"
 msgstr "Ouvrir l’expédition WooCommerce"
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Show delivery details on the customer’s order page"
 msgstr "Afficher les informations de livraison sur la page de commande du client"
 
@@ -6600,6 +7318,7 @@ msgid "Customers see the delivery they chose, the place and the estimated day."
 msgstr "Les clients voient la livraison choisie, le lieu et le jour estimé."
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Show delivery details in order emails"
 msgstr "Afficher les informations de livraison dans les e-mails de commande"
 
@@ -6608,6 +7327,7 @@ msgid "Adds the same details to the emails WooCommerce sends about an order."
 msgstr "Ajoute les mêmes informations aux e-mails que WooCommerce envoie au sujet d’une commande."
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Email customers about their delivery"
 msgstr "Envoyer aux clients des e-mails sur leur livraison"
 
@@ -6616,6 +7336,7 @@ msgid "Sends an email when staff mark an order as dispatched, out for delivery, 
 msgstr "Envoie un e-mail lorsque l’équipe marque une commande comme expédiée, en cours de livraison, livrée, non livrée, retardée ou prête à être retirée. Demande les fiches d’expédition. Modifiez les textes dans WooCommerce → Réglages → E-mails."
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Show tracking links to customers"
 msgstr "Afficher les liens de suivi aux clients"
 
@@ -6624,14 +7345,17 @@ msgid "Shows a “Track shipment” button when staff have added a tracking link
 msgstr "Affiche un bouton « Suivre l’expédition » lorsque l’équipe a ajouté un lien de suivi. Demande les fiches d’expédition. Il ne contacte pas le transporteur et ne se met pas à jour tout seul."
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Keep shipment records"
 msgstr "Tenir des fiches d’expédition"
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Creates a shipment for each paid delivery order and shows the Shipments page to staff."
 msgstr "Crée une expédition pour chaque commande payée avec livraison et affiche la page Expéditions à l’équipe."
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Record store pickups"
 msgstr "Enregistrer les retraits en magasin"
 
@@ -6640,6 +7364,7 @@ msgid "Lets staff mark store pickups as ready for collection and collected. Need
 msgstr "Permet à l’équipe de marquer les retraits en magasin comme prêts puis retirés. Demande les fiches d’expédition."
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Use pickup hours, closed days and daily limits"
 msgstr "Utiliser les horaires de retrait, les jours fermés et les limites quotidiennes"
 
@@ -6648,6 +7373,7 @@ msgid "Customers see their planned collection day, and can’t choose a Pickup L
 msgstr "Les clients voient leur jour de retrait prévu, et ne peuvent pas choisir un point de retrait fermé ou complet. Les points sans réglage fonctionnent comme avant. Demande « Enregistrer les informations de livraison dans les commandes », dans les réglages avancés."
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Save delivery details on orders"
 msgstr "Enregistrer les informations de livraison dans les commandes"
 
@@ -6656,18 +7382,22 @@ msgid "Keeps a copy of what the customer chose with each order, so later changes
 msgstr "Garde avec chaque commande une copie de ce que le client a choisi, pour que vos changements de réglages ne modifient pas les anciennes commandes. Les expéditions et les horaires de retrait en ont besoin, laissez donc ce réglage activé."
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Delivered completes the order"
 msgstr "La livraison termine la commande"
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Sets a paid order from Processing to Completed when staff record that everything in it was delivered or collected. WooCommerce then sends its own “order completed” email. An order whose payment is not confirmed, such as cash on delivery, stays open for staff. Needs shipment records."
 msgstr "Fait passer une commande payée de « En cours » à « Terminée » lorsque l’équipe enregistre que tout a été livré ou retiré. WooCommerce envoie alors son propre e-mail « commande terminée ». Une commande dont le paiement n’est pas confirmé, comme un paiement à la livraison, reste ouverte pour l’équipe. Demande les fiches d’expédition."
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Riders and their phone page"
 msgstr "Les livreurs et leur page sur téléphone"
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Adds Delivery Engine → Riders. Staff give deliveries to a rider and send them a private link. The rider sees addresses and phone numbers on their phone, and records what was delivered and the cash collected. Turning this off closes every rider link. Needs shipment records."
 msgstr "Ajoute Delivery Engine → Livreurs. L’équipe confie des livraisons à un livreur et lui envoie un lien privé. Le livreur voit les adresses et les numéros de téléphone sur son téléphone, et enregistre ce qui est livré et les espèces encaissées. Désactiver ce réglage ferme tous les liens des livreurs. Demande les fiches d’expédition."
 
@@ -6680,6 +7410,7 @@ msgid "Adds a page where a customer sees each delivery or pickup step without si
 msgstr "Ajoute une page où le client voit chaque étape de la livraison ou du retrait sans se connecter, avec le numéro de commande et l’adresse e-mail ou le numéro de téléphone de la commande. Les e-mails de commande, les e-mails d’état de l’expédition et la page affichée après la commande y renvoient. Elle n’affiche ni nom, ni adresse, ni prix. Demande les fiches d’expédition."
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "WhatsApp messages about shipment status"
 msgstr "Messages WhatsApp sur l’état de l’expédition"
 
@@ -6688,14 +7419,17 @@ msgid "Lets a customer ask for WhatsApp messages on the delivery status page, an
 msgstr "Permet au client de demander des messages WhatsApp sur la page de suivi, et de les arrêter au même endroit. Chaque message coûte de l’argent, payé à WhatsApp. Sans effet tant que la page ci-dessus n’est pas activée et que la connexion ci-dessous n’est pas complète."
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Delivery details for search engines"
 msgstr "Informations de livraison pour les moteurs de recherche"
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Adds the delivery price and the number of days to the product data that WooCommerce prints for search engines, which may show them in results. A country is included only when every address in it can get the product delivered. Where areas have different prices it says “at most”. Delivery Options with an estimate typed as text are left out, so fill in their days. Nothing changes for shoppers on the page."
 msgstr "Ajoute le prix de livraison et le nombre de jours aux données de produit que WooCommerce fournit aux moteurs de recherche, qui peuvent les afficher dans leurs résultats. Un pays n’est inclus que si le produit peut être livré à toutes ses adresses. Si les prix diffèrent selon les zones, le texte indique « au maximum ». Les modes de livraison dont l’estimation est un texte libre sont omis, indiquez donc leurs jours. Rien ne change sur la page pour les acheteurs."
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Agree the delivery fee after the order"
 msgstr "Convenir des frais de livraison après la commande"
 
@@ -6748,10 +7482,12 @@ msgid "Tick every payment method where the customer pays when the order arrives.
 msgstr "Cochez chaque moyen de paiement avec lequel le client paie à l’arrivée de la commande. Ces commandes attendent dans « À traiter » que l’équipe crée l’expédition. Ne cochez pas les paiements en ligne."
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Clean start tool"
 msgstr "Outil de nouveau départ"
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Shows Delivery Engine → Clean Start to administrators. That page removes all delivery settings, shipments and history, and keeps the installed locations. Turning this on removes nothing."
 msgstr "Affiche Delivery Engine → Nouveau départ aux administrateurs. Cette page supprime tous les réglages de livraison, les expéditions et l’historique, et garde les lieux installés. Activer ce réglage ne supprime rien."
 
@@ -6760,6 +7496,7 @@ msgid "Meant for test and training shops. Turn it off again when you are done."
 msgstr "Prévu pour les boutiques de test et de formation. Désactivez-le quand vous avez terminé."
 
 #: src/Presentation/Admin/DeliveryStatusSettings.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Delivery status page"
 msgstr "Page de suivi de la livraison"
 
@@ -7017,12 +7754,6 @@ msgstr "Lieux et modes de livraison"
 #: src/Presentation/Admin/DestinationZonesPage.php
 msgid "Tell the system which addresses belong in this delivery area."
 msgstr "Indiquez au système quelles adresses appartiennent à cette zone de livraison."
-
-#: src/Presentation/Admin/DestinationZonesPage.php
-#: src/Presentation/Admin/ProductDeliveryRulesPage.php
-#: src/Presentation/Admin/RateCardsPage.php
-msgid "Priority"
-msgstr "Priorité"
 
 #: src/Presentation/Admin/DestinationZonesPage.php
 msgid "Lower numbers are checked first when more than one delivery area could match."
@@ -7298,10 +8029,6 @@ msgstr "La couverture n’a pas pu être enregistrée, car un groupe de couvertu
 msgid "Everywhere else"
 msgstr "Partout ailleurs"
 
-#: src/Presentation/Admin/DestinationZonesPage.php
-msgid "International"
-msgstr "International"
-
 #. translators: %s: country, region, or city summary
 #: src/Presentation/Admin/DestinationZonesPage.php
 #, php-format
@@ -7357,10 +8084,6 @@ msgid "This product can use the delivery settings shown below."
 msgstr "Ce produit peut utiliser les réglages de livraison ci-dessous."
 
 #: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
-msgid "No usable delivery option is configured."
-msgstr "Aucun mode de livraison utilisable n’est configuré."
-
-#: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
 msgid "Fix Product Delivery Settings"
 msgstr "Corriger les réglages de livraison du produit"
 
@@ -7411,20 +8134,6 @@ msgstr "Réglage par défaut du site"
 #: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
 msgid "Mixed"
 msgstr "Mixte"
-
-#. translators: %s: the source label that applies instead
-#: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
-#, php-format
-msgid "%s (inactive setting ignored)"
-msgstr "%s (réglage inactif ignoré)"
-
-#: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
-msgid "Variation-specific"
-msgstr "Propre à la variation"
-
-#: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
-msgid "Product-specific"
-msgstr "Propre au produit"
 
 #: src/Presentation/Admin/EmergencyControlSettings.php
 msgid "This checkout control form has been replaced by the emergency checkout pause. Nothing changed. Use the pause form below."
@@ -7824,6 +8533,166 @@ msgstr "Rouvert automatiquement à l’heure de fin"
 #, php-format
 msgid "%1$s to %2$s"
 msgstr "%1$s à %2$s"
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Show delivery choices on product pages"
+msgstr "Afficher les choix de livraison sur les pages produit"
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Lets shoppers pick a delivery option before adding a product to the cart."
+msgstr "Permet aux clients de choisir un mode de livraison avant d’ajouter un produit au panier."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Remember the shopper’s delivery choice in the cart"
+msgstr "Garder le choix de livraison du client dans le panier"
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Stores the selected delivery option with the cart item so it can be checked later."
+msgstr "Enregistre le mode de livraison choisi avec l’article du panier pour pouvoir le vérifier plus tard."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Check delivery choices at checkout"
+msgstr "Vérifier les choix de livraison à la validation de la commande"
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Confirms the shopper’s delivery choice is still valid before the order is placed."
+msgstr "Confirme que le choix de livraison du client est toujours valable avant que la commande soit passée."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Calculate delivery fees in WooCommerce shipping"
+msgstr "Calculer les frais de livraison dans l’expédition WooCommerce"
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Adds the selected delivery option’s fee as a WooCommerce shipping rate."
+msgstr "Ajoute les frais du mode de livraison choisi comme tarif d’expédition WooCommerce."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Stores a locked copy of the chosen delivery option on the order after checkout."
+msgstr "Enregistre une copie figée du mode de livraison choisi dans la commande, après sa validation."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Displays the saved delivery summary on the customer’s order screen."
+msgstr "Affiche le résumé de livraison enregistré sur la page de commande du client."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Adds the saved delivery summary to WooCommerce customer emails."
+msgstr "Ajoute le résumé de livraison enregistré aux e-mails WooCommerce envoyés aux clients."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Shows customers a “Track shipment” button when staff have added a tracking link. It does not contact the carrier or update by itself."
+msgstr "Affiche aux clients un bouton « Suivre l’expédition » lorsque l’équipe a ajouté un lien de suivi. Il ne contacte pas le transporteur et ne se met pas à jour tout seul."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Classic checkout support"
+msgstr "Prise en charge de la validation de commande classique"
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Classic WooCommerce checkout remains automatically available."
+msgstr "La validation de commande WooCommerce classique reste automatiquement disponible."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "WooCommerce Cart and Checkout Blocks"
+msgstr "Blocs Panier et Validation de la commande de WooCommerce"
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Nothing to turn on. It works automatically when your shop uses the Cart or Checkout blocks."
+msgstr "Rien à activer. Cela fonctionne automatiquement lorsque votre boutique utilise les blocs Panier ou Validation de la commande."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Category-based product rules"
+msgstr "Règles de produit par catégorie"
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Lets older delivery rules apply to a whole product category."
+msgstr "Permet aux anciennes règles de livraison de s’appliquer à toute une catégorie de produits."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Older rule for all other products"
+msgstr "Ancienne règle pour tous les autres produits"
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Uses one older rule for every product that has no rule of its own."
+msgstr "Utilise une seule ancienne règle pour tous les produits qui n’ont pas leur propre règle."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Use Site-wide Defaults at checkout"
+msgstr "Utiliser les réglages par défaut du site à la validation de la commande"
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Checkout uses your Site-wide Defaults and Product Exceptions. The “Activate Delivery Engine” button turns this on."
+msgstr "La validation de la commande utilise vos réglages par défaut du site et vos exceptions produit. Le bouton « Activer Delivery Engine » active cette option."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Use Site-wide Defaults for product variations"
+msgstr "Utiliser les réglages par défaut du site pour les variations de produit"
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Product variations use your Site-wide Defaults too, unless a variation has its own settings."
+msgstr "Les variations de produit utilisent aussi vos réglages par défaut du site, sauf si une variation a ses propres réglages."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Show promised delivery dates"
+msgstr "Afficher les dates de livraison promises"
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Shows a delivery date range from the published delivery promise rules instead of a duration. Where no rule applies, customers keep seeing the duration."
+msgstr "Affiche une période de livraison en dates, selon les règles de promesse de livraison publiées, au lieu d’une durée. Si aucune règle ne s’applique, les clients continuent de voir la durée."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Emergency pause control"
+msgstr "Contrôle de suspension d’urgence"
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Lets administrators pause and resume delivery checkout, with a reason and an optional end time."
+msgstr "Permet aux administrateurs de suspendre et de reprendre les commandes avec livraison, avec un motif et une heure de fin facultative."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Delivery shortcodes and blocks"
+msgstr "Codes courts et blocs de livraison"
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Lets you put the delivery choice and delivery information on any page, with a shortcode or a block."
+msgstr "Vous permet de placer le choix de livraison et les informations de livraison sur n’importe quelle page, avec un code court ou un bloc."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Delivery Engine REST API"
+msgstr "API REST de Delivery Engine"
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Lets authorised users and systems read delivery records, change shipment statuses and tracking, and create shipments for pay-on-delivery orders."
+msgstr "Permet aux utilisateurs et systèmes autorisés de lire les données de livraison, de modifier l’état et le suivi des expéditions, et de créer des expéditions pour les commandes payées à la livraison."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Delivery events and webhooks"
+msgstr "Événements de livraison et webhooks"
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Records delivery events and sends them, signed, to the webhook addresses that have been added. Nothing is sent until an address is added."
+msgstr "Enregistre les événements de livraison et les envoie, signés, aux adresses de webhook ajoutées. Rien n’est envoyé tant qu’aucune adresse n’est ajoutée."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Uses the opening hours, closed days and daily capacity set on each Pickup Location: customers see their planned collection day, and cannot choose a location that is closed or fully booked. Locations with nothing set work as before. Needs “Save delivery details on orders”."
+msgstr "Utilise les horaires, les jours de fermeture et la capacité par jour définis pour chaque point de retrait : les clients voient leur jour de retrait prévu et ne peuvent pas choisir un point fermé ou complet. Les points sans réglage fonctionnent comme avant. Demande « Enregistrer les informations de livraison dans les commandes »."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Lets staff mark store pickups as ready for collection and collected. Needs shipment records. Orders made while this is off get no pickup record automatically."
+msgstr "Permet à l’équipe de marquer les retraits en magasin comme prêts, puis comme retirés. Demande les fiches d’expédition. Les commandes passées pendant que cette option est désactivée ne reçoivent pas de fiche de retrait automatiquement."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Emails the customer when staff record that an order is dispatched, out for delivery, delivered, not delivered, delayed or ready for collection. Needs shipment records. Each email can be switched off or reworded in WooCommerce → Settings → Emails."
+msgstr "Envoie un e-mail au client lorsque l’équipe indique qu’une commande est expédiée, en cours de livraison, livrée, non livrée, retardée ou prête à être retirée. Demande les fiches d’expédition. Chaque e-mail peut être désactivé ou reformulé dans WooCommerce → Réglages → E-mails."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Adds a page where a customer sees each delivery or pickup step without signing in, with the order number and the email address or phone number on the order. Shows no name, address or price. Needs shipment records."
+msgstr "Ajoute une page où le client voit chaque étape de sa livraison ou de son retrait sans se connecter, avec le numéro de commande et l’adresse e-mail ou le numéro de téléphone de la commande. N’affiche ni nom, ni adresse, ni prix. Demande les fiches d’expédition."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Sends WhatsApp messages to customers who asked for them on the delivery status page. Each message costs money, paid to WhatsApp. Needs the delivery status page and a WhatsApp Business connection."
+msgstr "Envoie des messages WhatsApp aux clients qui les ont demandés sur la page de suivi de la livraison. Chaque message coûte de l’argent, payé à WhatsApp. Demande la page de suivi de la livraison et une connexion WhatsApp Business."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "For places without a delivery price: the customer orders and pays for the products, staff send a delivery fee, and the customer accepts it or collects the goods. Choose which Delivery Options under Delivery Engine → Delivery Fees. Needs “Save delivery details on the order”."
+msgstr "Pour les lieux sans prix de livraison : le client commande et paie les produits, l’équipe envoie des frais de livraison, et le client les accepte ou vient retirer les marchandises. Choisissez les modes de livraison concernés dans Delivery Engine → Frais de livraison. Demande « Enregistrer les informations de livraison dans les commandes »."
 
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 msgid "Delivery Fees"
@@ -9256,10 +10125,6 @@ msgid "Weekly opening hours"
 msgstr "Horaires d’ouverture de la semaine"
 
 #: src/Presentation/Admin/Pickup/PickupScheduleSection.php
-msgid "Not set"
-msgstr "Non défini"
-
-#: src/Presentation/Admin/Pickup/PickupScheduleSection.php
 msgid "from"
 msgstr "de"
 
@@ -9704,10 +10569,6 @@ msgid "Site-wide"
 msgstr "Tout le site"
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
-msgid "Legacy Delivery Rules"
-msgstr "Anciennes règles de livraison"
-
-#: src/Presentation/Admin/ProductDeliveryRulesPage.php
 msgid "Older settings, kept so that older products go on working. For normal delivery setup, use Site-wide Defaults."
 msgstr "Anciens réglages, gardés pour que les anciens produits continuent de fonctionner. Pour une configuration normale, utilisez les réglages par défaut du site."
 
@@ -9869,11 +10730,6 @@ msgstr "Choix"
 #: src/Presentation/Admin/SystemStatusPage.php
 msgid "Delivery offers"
 msgstr "Modes de livraison"
-
-#: src/Presentation/Admin/ProductDeliveryRulesPage.php
-#: src/Presentation/Admin/RateCardsPage.php
-msgid "Logistics profile"
-msgstr "Profil logistique"
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
 msgid "No rules were chosen for any fulfilment location."
@@ -11624,11 +12480,6 @@ msgid "Enabled"
 msgstr "Activé"
 
 #: src/Presentation/Admin/QuotePlacementSettings.php
-#: src/Presentation/Admin/SystemStatusPage.php
-msgid "Disabled"
-msgstr "Désactivé"
-
-#: src/Presentation/Admin/QuotePlacementSettings.php
 msgid "This applies to every kind of checkout page. Turning it off does not change orders that were already placed."
 msgstr "Cela s’applique à tous les types de page de validation de commande. Le désactiver ne modifie pas les commandes déjà passées."
 
@@ -11975,16 +12826,6 @@ msgid "Minimum order %s"
 msgstr "Commande minimale %s"
 
 #: src/Presentation/Admin/RateCardsPage.php
-#: src/Presentation/Admin/SetupWizardPage.php
-msgid "Flat amount per delivery"
-msgstr "Montant fixe par livraison"
-
-#: src/Presentation/Admin/RateCardsPage.php
-#: src/Presentation/Admin/SetupWizardPage.php
-msgid "Amount per item"
-msgstr "Montant par article"
-
-#: src/Presentation/Admin/RateCardsPage.php
 msgid "Another way of charging"
 msgstr "Autre mode de calcul"
 
@@ -12326,14 +13167,6 @@ msgid "Default Settings"
 msgstr "Réglages par défaut"
 
 #: src/Presentation/Admin/ScopedConfigurationPage.php
-msgid "Product-Specific Settings"
-msgstr "Réglages propres au produit"
-
-#: src/Presentation/Admin/ScopedConfigurationPage.php
-msgid "Variation-Specific Settings"
-msgstr "Réglages propres à la variation"
-
-#: src/Presentation/Admin/ScopedConfigurationPage.php
 msgid "Delivery settings levels"
 msgstr "Niveaux des réglages de livraison"
 
@@ -12390,10 +13223,6 @@ msgstr "Remettre cette variation sur les réglages du produit"
 #: src/Presentation/Admin/ScopedConfigurationPage.php
 msgid "Settings level"
 msgstr "Niveau des réglages"
-
-#: src/Presentation/Admin/ScopedConfigurationPage.php
-msgid "Delivery setup"
-msgstr "Configuration de livraison"
 
 #: src/Presentation/Admin/ScopedConfigurationPage.php
 msgid "Migration"
@@ -12456,10 +13285,6 @@ msgid "How this setting is applied"
 msgstr "Comment ce réglage est appliqué"
 
 #: src/Presentation/Admin/ScopedConfigurationPage.php
-msgid "Not configured"
-msgstr "Non configuré"
-
-#: src/Presentation/Admin/ScopedConfigurationPage.php
 #: src/Presentation/Admin/StaffDeliveryCustomizeView.php
 msgid "Choose \"Use only these options\" and select the complete list to fix this. \"Add options\" and \"Remove options\" are unavailable until then."
 msgstr "Choisissez « Utiliser seulement ces modes » et sélectionnez la liste complète pour corriger ceci. « Ajouter des modes » et « Retirer des modes » ne sont pas disponibles d’ici là."
@@ -12475,16 +13300,6 @@ msgstr "Modes de livraison qui s’appliqueront :"
 #: src/Presentation/Admin/ScopedConfigurationPage.php
 msgid "Value that will apply:"
 msgstr "Valeur qui s’appliquera :"
-
-#: src/Presentation/Admin/ScopedConfigurationPage.php
-#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
-msgid "Turned off"
-msgstr "Désactivé"
-
-#: src/Presentation/Admin/ScopedConfigurationPage.php
-#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
-msgid "Needs configuration"
-msgstr "À configurer"
 
 #: src/Presentation/Admin/ScopedConfigurationPage.php
 msgid "Value to use here"
@@ -13613,18 +14428,6 @@ msgid "This item is fulfilled as %s. Assigning a Pickup Location offers Store Pi
 msgstr "Disponibilité de cet article : %s. Lui affecter un point de retrait permet aussi le retrait en magasin ; sans cela, les clients voient seulement la livraison."
 
 #: src/Presentation/Admin/StaffDeliveryCustomizeView.php
-msgid "Use only these options"
-msgstr "Utiliser seulement ces modes"
-
-#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
-msgid "Add options"
-msgstr "Ajouter des modes"
-
-#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
-msgid "Remove options"
-msgstr "Retirer des modes"
-
-#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
 msgid "“Add” keeps the options of the level above and adds the ones you tick. “Remove” leaves out the ones you tick. “Use only these options” ignores the level above. If you tick nothing there, there are no delivery options."
 msgstr "« Ajouter » garde les modes du niveau supérieur et ajoute ceux que vous cochez. « Retirer » enlève ceux que vous cochez. « Utiliser seulement ces modes » ignore le niveau supérieur. Si vous ne cochez rien dans ce cas, il n’y a aucun mode de livraison."
 
@@ -13671,14 +14474,6 @@ msgstr "Réglage enregistré :"
 #: src/Presentation/Admin/StaffDeliveryCustomizeView.php
 msgid "Values from the level above are shown after you save."
 msgstr "Les valeurs du niveau supérieur s’affichent après l’enregistrement."
-
-#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
-msgid "Use Product Setting"
-msgstr "Utiliser le réglage du produit"
-
-#: src/Presentation/Admin/StaffDeliveryCustomizeView.php
-msgid "Use Site-wide Default"
-msgstr "Utiliser le réglage par défaut du site"
 
 #. translators: 1: fulfilment type, 2: delivery method
 #: src/Presentation/Admin/StaffDeliveryCustomizeView.php
@@ -14943,11 +15738,6 @@ msgstr "Le code pays doit être un code ISO à 2 lettres."
 msgid "Priority must be an integer."
 msgstr "La priorité doit être un nombre entier."
 
-#: src/Presentation/Admin/Validation/DestinationZoneValidator.php
-#: src/Presentation/Admin/Validation/LogisticsProfileValidator.php
-msgid "Name is required."
-msgstr "Le nom est obligatoire."
-
 #: src/Presentation/Admin/Validation/LogisticsProfileValidator.php
 msgid "Consolidation policy must be 64 characters or fewer."
 msgstr "La règle de regroupement doit contenir au maximum 64 caractères."
@@ -14970,10 +15760,6 @@ msgstr "Le fournisseur sélectionné n’existe pas."
 #: src/Presentation/Admin/Validation/OriginValidator.php
 msgid "Minimum dispatch lead days cannot exceed maximum."
 msgstr "Le délai d’expédition minimal ne peut pas dépasser le maximal."
-
-#: src/Presentation/Admin/Validation/PickupLocationValidator.php
-msgid "Location name is required."
-msgstr "Le nom du point de retrait est obligatoire."
 
 #: src/Presentation/Admin/Validation/PickupLocationValidator.php
 msgid "Country must be selected from the country list."
