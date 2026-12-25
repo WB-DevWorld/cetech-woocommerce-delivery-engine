@@ -716,3 +716,27 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** The real upgrade from GeoNames to CETECH's list keeps every identity and makes no duplicate region.
 - **What we learned:** The fault only shows on the second run with real names. The same check corrected a wrong belief: the old region Brong-Ahafo comes from WooCommerce, not from GeoNames.
 - **Recommendation:** Test every import twice in a row, with the real file. Compare identities before and after, not only counts.
+
+### 59. Compare a price with what is on screen, not only with what was seen first
+
+**Certainty:** Verified in a browser on a throwaway shop, Classic and Blocks checkout, 25 December 2026.
+
+- **Context:** A changed delivery price is confirmed before the order. The session kept the first price of a selection, so that a price that moved in the background is still asked about.
+- **Challenge:** Delivery cost 80, became free at checkout, and cost 80 again at the click. The customer saw "free" and the Classic checkout charged 80 without asking.
+- **Root cause:** The final price was compared only with the first one, and those were equal. With one fixed price per place this hardly happened. Prices that depend on the time, the order amount or a coupon move back and forth.
+- **Action:** The session also keeps the prices on screen. The customer is asked when the final price differs from either.
+- **Outcome:** The three failing cases ask once, or not at all when the price on screen is the one charged. A price that moved with the typed address is still asked about once.
+- **What we learned:** Every step was right by itself. Only a price that returned to its old value showed the gap.
+- **Recommendation:** When a check remembers a value, test it with a value that changes and changes back.
+
+### 60. A new hook can close a check that counts hooks
+
+**Certainty:** Verified in CI and on a throwaway shop, 25 December 2026.
+
+- **Context:** The saved-quote code, which is switched off, trusts its data only when nothing unknown is attached to WordPress's database and product hooks.
+- **Challenge:** With the lighter pages joined, a page view no longer showed a saved quote. One case of the 30-minute WordPress job failed.
+- **Root cause:** The lighter pages watch for writes through WordPress's `query` hook. The saved-quote code did not know that callback and refused.
+- **Action:** It now knows that one callback in its exact form. A test covers it, and any other callback is still refused.
+- **Outcome:** The refusal is gone on the throwaway shop, and the hook was the only difference.
+- **What we learned:** Both parts passed their own tests. The clash appeared only when they ran together.
+- **Recommendation:** Before you attach to a hook, search the source for checks that list hooks. `LegacyQuoteSourceLocalBinding` is one.

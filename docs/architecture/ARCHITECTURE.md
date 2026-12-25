@@ -63,7 +63,7 @@ Dotted lines are off by default. The integrations are described in [INTEGRATIONS
 
 1. `cetech-woocommerce-delivery-engine.php` sets constants, loads classes and registers activation and deactivation.
 2. `Plugin::boot` checks requirements. Without WooCommerce it shows a notice and stops.
-3. `BootOptions` loads the switches and version options in one database read. Each stays its own row, because the quote fences, the uninstaller and WP-CLI read them by name. Add an option there when every page needs it.
+3. `BootOptions` loads the switches and version options in one database read. Each stays its own row, because the quote fences, the uninstaller and WP-CLI read them by name. Add an option there when every page needs it. `PageReadReuseWindow` then decides whether this request is only a page view, in which case each delivery-setting query is asked once (`PageReadReuse`). Code that reads settings in a new way should use `PageReadReuse::results()` only for plain reads, never for a locked read or a final check.
 4. Pending migrations run, one request at a time, under a database lock. See [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
 5. Services are registered in the container, and the action `cetech_de_services_registered` fires.
 6. `src/Bootstrap/Module/PluginModules.php` starts the optional modules in a fixed order: promise rules, promised dates, emergency pause, embeds, REST API, events, pickup schedule, delivery status page with WhatsApp messages, clean start, rider page, commands. A module that throws is recorded by `ModuleFailures` and does not stop the others.

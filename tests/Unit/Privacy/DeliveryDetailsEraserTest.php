@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Tests\Unit\Privacy;
 
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeArrangementStore;
+use CetechDeliveryEngine\Domain\FeeAfterOrder\FeeArrangement;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshot;
 use CetechDeliveryEngine\Application\Order\QuoteNativeOrderFacts;
 use CetechDeliveryEngine\Application\Privacy\DeliveryDetailsEraser;
@@ -41,6 +43,20 @@ final class DeliveryDetailsEraserTest extends TestCase {
 		self::assertFalse( $order->meta_exists( QuoteNativeOrderFacts::META_DRAFT ) );
 		self::assertFalse( $order->meta_exists( '_cetech_de_whatsapp_consent' ) );
 		self::assertSame( gmdate( 'Y-m-d\TH:i:s\Z', self::NOW ), $order->get_meta( DeliveryDetailsEraser::ERASED_META ) );
+	}
+
+	public function test_a_note_about_the_delivery_fee_goes_and_the_agreed_fee_stays(): void {
+		$fee     = FeeArrangement::start( 1 )->offer( '45.00', 'For Zzton, call first', null, 2, 'user:1' )->accept( 1, 3, 'customer' );
+		$order   = new \WC_Order( [ 'id' => 7, 'meta' => [ FeeArrangementStore::META => json_encode( $fee->to_array() ) ] ] );
+		$damaged = new \WC_Order( [ 'id' => 8, 'meta' => [ FeeArrangementStore::META => '{"note":"Zzton"' ] ] );
+
+		$this->eraser( $this->store() )->erase( $order );
+		$this->eraser( $this->store() )->erase( $damaged );
+
+		self::assertStringNotContainsString( 'Zzton', (string) $order->get_meta( FeeArrangementStore::META ) );
+		self::assertSame( '45.00', FeeArrangementStore::read( $order )?->amount );
+		self::assertSame( $fee->status, FeeArrangementStore::read( $order )?->status );
+		self::assertFalse( $damaged->meta_exists( FeeArrangementStore::META ) );
 	}
 
 	public function test_a_failure_is_not_hidden_from_the_person_erasing(): void {

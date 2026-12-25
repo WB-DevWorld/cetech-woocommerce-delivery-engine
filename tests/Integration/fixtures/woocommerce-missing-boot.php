@@ -12,6 +12,13 @@ putenv( 'CETECH_DE_DISABLE_WC_STUB=1' );
 $root = dirname( __DIR__, 3 );
 require_once $root . '/tests/bootstrap.php';
 
+// WordPress always has it; the shared stubs leave it out because one unit test defines its own.
+if ( ! function_exists( 'wp_doing_ajax' ) ) {
+	function wp_doing_ajax(): bool {
+		return false;
+	}
+}
+
 if ( class_exists( 'WooCommerce', false ) ) {
 	fwrite( STDERR, "WooCommerce stub was loaded; aborting.\n" );
 	exit( 2 );

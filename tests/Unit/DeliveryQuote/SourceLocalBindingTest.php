@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Tests\Unit\DeliveryQuote;
 
 use CetechDeliveryEngine\Application\DeliveryQuote\LegacyQuoteSourceLocalBinding;
+use CetechDeliveryEngine\Infrastructure\WordPress\PageReadReuseWindow;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
@@ -46,6 +47,13 @@ final class SourceLocalBindingTest extends TestCase {
 	}
 	public function test_query_callback_from_another_database_object_is_refused(): void {
 		$this->hook( 'query', 0, [ new \wpdb(), 'remove_placeholder_escape' ], 1 ); $this->expectException( \RuntimeException::class ); LegacyQuoteSourceLocalBinding::capture();
+	}
+	public function test_our_own_watch_for_writes_is_accepted_and_only_in_its_exact_form(): void {
+		$this->native_defaults(); $watch = new PageReadReuseWindow();
+		$GLOBALS['wp_filter']['query']->callbacks[10] = [ [ 'function' => [ $watch, 'forget_on_write' ], 'accepted_args' => 1 ] ];
+		$binding = LegacyQuoteSourceLocalBinding::capture(); self::assertTrue( $binding->unchanged() );
+		$GLOBALS['wp_filter']['query']->callbacks[10][0]['function'] = [ $watch, 'close' ]; self::assertFalse( $binding->unchanged() );
+		$this->expectException( \RuntimeException::class ); LegacyQuoteSourceLocalBinding::capture();
 	}
 	public function test_deprecated_mapping_mutation_is_fenced_without_calling_native_methods(): void {
 		$bridge = $this->native_defaults(); $binding = LegacyQuoteSourceLocalBinding::capture(); $bridge->replace_mapping( 'woocommerce_product_get_price', 'unknown_price' ); self::assertFalse( $binding->unchanged() ); self::assertSame( 0, $bridge->calls );

@@ -39,13 +39,14 @@ async function addToCart( page, { product = 'test-blanket', size, choice } ) {
 		await page.getByLabel( 'Size', { exact: true } ).selectOption( size );
 	}
 	await page.getByRole( 'radio', { name: choice } ).check();
-	if ( choice === 'Delivery' ) {
-		await page.getByLabel( 'Country', { exact: true } ).selectOption( 'GH' );
-	}
+	// The shop delivers to one country at one price, so the page asks for no place.
 	// The panel closes into one line once the choice is saved.
 	const line = choice === 'Delivery' ? /Standard Delivery.*50\.00/ : /Store Pickup.*Test Pickup Point/;
 	await expect( page.locator( 'form.cart' ).getByText( line ).first() ).toBeVisible();
-	await page.getByRole( 'button', { name: 'Add to cart', exact: true } ).click();
+	// WooCommerce keeps the button off for a moment after a size is chosen.
+	const button = page.getByRole( 'button', { name: 'Add to cart', exact: true } );
+	await expect( button ).not.toHaveClass( /\bdisabled\b/ );
+	await button.click();
 	await expect( page.getByText( 'has been added to your cart' ).first() ).toBeVisible();
 }
 

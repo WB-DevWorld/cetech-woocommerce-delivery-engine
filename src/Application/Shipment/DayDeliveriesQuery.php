@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Shipment;
 
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeArrangementStore;
 use CetechDeliveryEngine\Application\PromiseDates\FrozenOrderPromiseReader;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Shipment\Shipment;
@@ -185,12 +186,10 @@ final class DayDeliveriesQuery {
 		);
 	}
 
+	/** A delivery fee agreed after the order is in an order of its own and is collected with the goods. */
 	private static function unpaid_amount( WC_Order $order ): ?float {
-		if ( null !== $order->get_date_paid() ) {
-			return null;
-		}
-
-		$amount = (float) $order->get_total() - (float) $order->get_total_refunded();
+		$goods  = null === $order->get_date_paid() ? (float) $order->get_total() - (float) $order->get_total_refunded() : 0.0;
+		$amount = $goods + FeeArrangementStore::fee_to_collect( $order );
 
 		return $amount > 0 ? $amount : null;
 	}

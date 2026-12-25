@@ -3,6 +3,8 @@
 declare(strict_types=1);
 namespace CetechDeliveryEngine\Application\DeliveryQuote;
 
+use CetechDeliveryEngine\Infrastructure\WordPress\PageReadReuseWindow;
+
 /** Fixed pure registration fence; no native callback is invoked by this value. */
 final readonly class LegacyQuoteSourceLocalBinding implements \JsonSerializable {
 	private const HOOKS = [ 'query', 'get_post_metadata', 'pre_get_posts', 'posts_pre_query', 'get_object_terms', 'get_the_terms', 'wp_get_object_terms', 'get_terms', 'woocommerce_product_class', 'woocommerce_product_type_query', 'woocommerce_product_get_parent_id', 'woocommerce_product_get_status', 'woocommerce_product_get_stock_status', 'woocommerce_product_get_manage_stock', 'woocommerce_product_get_stock_quantity', 'woocommerce_product_get_backorders', 'woocommerce_product_get_price', 'woocommerce_product_get_category_ids', 'woocommerce_product_variation_get_parent_id', 'woocommerce_variation_is_visible', 'woocommerce_product_variation_get_status', 'woocommerce_product_variation_get_stock_status', 'woocommerce_product_variation_get_manage_stock', 'woocommerce_product_variation_get_stock_quantity', 'woocommerce_product_variation_get_backorders', 'woocommerce_product_variation_get_price', 'woocommerce_is_purchasable', 'woocommerce_variation_is_purchasable', 'woocommerce_product_is_in_stock', 'woocommerce_product_backorders_allowed', 'woocommerce_stock_amount', 'woocommerce_states', 'pre_option', 'default_option', 'woocommerce_get_price', 'woocommerce_get_stock_quantity' ];
@@ -38,6 +40,8 @@ final readonly class LegacyQuoteSourceLocalBinding implements \JsonSerializable 
 						|| ( 'wp_get_object_terms' === $hook && '_post_format_wp_get_object_terms' === $fn && 10 === $priority && 1 === $args );
 					if ( is_array( $fn ) && array_is_list( $fn ) && 2 === count( $fn ) && is_object( $fn[0] ) && is_string( $fn[1] ) ) {
 						$known = 'query' === $hook && $fn[0] === $db && 'wpdb' === get_class( $db ) && 'remove_placeholder_escape' === $fn[1] && 0 === $priority && 1 === $args;
+						// The plugin's own watch for writes hands every statement on unchanged.
+						if ( 'query' === $hook && PageReadReuseWindow::class === get_class( $fn[0] ) && 'forget_on_write' === $fn[1] && 10 === $priority && 1 === $args ) { $known = true; }
 						if ( isset( self::LEGACY_HOOKS[$hook] ) && 'WC_Deprecated_Filter_Hooks' === get_class( $fn[0] ) && 'maybe_handle_deprecated_hook' === $fn[1] && -1000 === $priority && 8 === $args ) {
 							$raw = self::raw_property( $fn[0], 'deprecated_hooks' );
 							$mapping = is_array( $raw ) ? ( $raw[$hook] ?? null ) : null;

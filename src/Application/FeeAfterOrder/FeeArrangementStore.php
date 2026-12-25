@@ -37,6 +37,17 @@ final class FeeArrangementStore {
 		$order->save_meta_data();
 	}
 
+	/** Removes what may name the customer. Something unreadable goes whole. */
+	public static function erase_customer_details( WC_Order $order ): void {
+		$arrangement = self::read( $order );
+
+		if ( null !== $arrangement ) {
+			self::write( $order, $arrangement->without_note() );
+		} elseif ( '' !== (string) $order->get_meta( self::META, true ) ) {
+			self::forget( $order );
+		}
+	}
+
 	public static function forget( WC_Order $order ): void {
 		$order->delete_meta_data( self::META );
 		$order->delete_meta_data( self::META_STATUS );

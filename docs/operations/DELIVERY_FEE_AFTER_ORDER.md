@@ -20,13 +20,17 @@ It works only where **no** Delivery Charge fits the address. Where there is a pr
 | Order | Reads "delivery fee agreed after your order" on the product page, in the cart and at checkout, with the rule for refusing. Pays for the products only | The order is listed under Delivery Fees, "Waiting for a fee from you". No delivery can be created yet |
 | Fee | Gets an email with the fee, the note and the last day to answer | Type the fee, tax included, and a note. A new fee takes the place of the one before |
 | Accepts, paid online | Goes straight to the payment page | The delivery is created when the fee is paid |
-| Accepts, paid on delivery | Pays the fee together with the goods | Create the shipment by hand, as for every pay-on-delivery order. The amount to collect holds the fee |
+| Accepts, paid on delivery | Pays the fee together with the goods | Create the shipment by hand, as for every pay-on-delivery order. The amount to collect holds the fee, in the email and on Today's deliveries |
 | Collects | Chooses a Pickup Location. There is no fee | The order becomes a pickup |
 | Wants neither | Reads that the shop will be in touch, or the refund promise | Get an email and decide |
 
 Staff can write down an answer that came by phone or message. The history shows who did it.
 
-The fee is a separate WooCommerce order with one shipping line. The first order, its total and its payment never change. An unpaid fee can still be exchanged for collecting; a paid one cannot.
+The fee is a separate WooCommerce order with one shipping line. The first order, its total and its payment never change. When a price appears or goes away while somebody is at the checkout, the order is refused once, the customer reads what changed, and placing it again confirms.
+
+While the feature is on, the product page lists every region and town of the chosen countries, not only those with a Delivery Area.
+
+An unpaid fee can still be exchanged for collecting; a paid one cannot.
 
 ## When the customer refuses
 
@@ -58,4 +62,7 @@ The setting **If the customer does not accept the fee** decides what customers r
 - Actions: `cetech_de_delivery_fee_offered` (order id, offer number) and `cetech_de_delivery_fee_answered` (order id, status, who).
 - The [API](../api/README.md) answers `cetech_de_rest_delivery_fee_not_agreed` when a shipment is asked for too early.
 - One fee covers all deliveries of an order that were sold without a price.
+- `FeeAfterOrder::countries()` tells `ServedPlaces` where not to shorten the lists of places.
+- Anything that works out the cash to collect must add `FeeArrangementStore::fee_to_collect()`: the fee is in an order of its own.
+- Erasing personal data removes the note and keeps the fee. The export holds both.
 - Not covered by automatic tests: the lock, the fee order and the pages. They were tried by hand on the throwaway shop, in both ways WooCommerce stores orders, with tax on and off, and with four answers sent at the same moment.

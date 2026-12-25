@@ -20,6 +20,8 @@ use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
+require_once dirname( __DIR__ ) . '/Support/Embeds/embed-wordpress-stubs.php';
+
 /**
  * Boots the real plugin container against the disposable WP/wpdb harness.
  * Proves Action Scheduler absence fails safe, the tick/progress hooks exist,

@@ -170,6 +170,7 @@ use CetechDeliveryEngine\Core\Capabilities\Capabilities;
 use CetechDeliveryEngine\Core\Capabilities\RoleAccessService;
 use CetechDeliveryEngine\Presentation\Admin\AdministratorAccessRecovery;
 use CetechDeliveryEngine\Core\FeaturesCompatibility;
+use CetechDeliveryEngine\Infrastructure\WordPress\PageReadReuseWindow;
 use CetechDeliveryEngine\Infrastructure\WordPress\QuoteAdoptionHint;
 use CetechDeliveryEngine\Core\Health\HealthCheckRegistry;
 use CetechDeliveryEngine\Core\Requirements;
@@ -369,6 +370,7 @@ final class Plugin {
 		}
 
 		BootOptions::prime();
+		( new PageReadReuseWindow() )->register();
 		$this->register_services();
 		// Trusted server composition only, before any service or owned unit opens.
 		if ( function_exists( 'do_action' ) ) { do_action( 'cetech_de_services_registered', $this->container ); }

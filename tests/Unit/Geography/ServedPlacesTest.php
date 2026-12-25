@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Tests\Unit\Geography;
 
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
 use CetechDeliveryEngine\Application\Destination\ServedPlaces;
 use CetechDeliveryEngine\Application\Geography\CanonicalLocationResolver;
 use CetechDeliveryEngine\Application\Geography\StorefrontGeographyEndpoint;
@@ -37,6 +38,7 @@ final class ServedPlacesTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
+		FeeAfterOrder::install( null );
 		unset( $GLOBALS['cetech_de_test_wc'] );
 		parent::tearDown();
 	}
@@ -126,6 +128,18 @@ final class ServedPlacesTest extends TestCase {
 		self::assertSame( [ 'Ejisu', 'Kumasi', 'Mampong' ], self::names( $endpoint->search_result( 'GH', 'loc-ah', '' ) ) );
 		self::assertSame( [ 'Kumasi' ], self::names( $endpoint->search_result( 'GH', 'loc-ah', '', 1, '', true ) ) );
 		self::assertSame( [], self::names( $endpoint->search_result( 'GH', '', 'Ejisu', 1, '', true ) ) );
+	}
+
+	public function test_every_place_stays_listed_where_the_fee_can_be_agreed_after_the_order(): void {
+		$this->cover( $this->area(), $this->geo->greater_accra );
+		FeeAfterOrder::install( static fn (): bool => true, static fn (): array => [ 'GH', 'TG' ] );
+
+		self::assertSame( [ 'GH', 'TG' ], $this->served()->countries() );
+		self::assertNull( $this->served()->scope( 'gh' ) );
+		self::assertSame( [ 'Ejisu', 'Kumasi', 'Mampong' ], self::names( $this->endpoint()->search_result( 'GH', 'loc-ah', '', 1, '', true ) ) );
+
+		FeeAfterOrder::install( static fn (): bool => true, static fn (): array => [ 'TG' ] );
+		self::assertNotNull( $this->served()->scope( 'GH' ), 'Only the chosen countries.' );
 	}
 
 	public function test_a_town_found_without_a_region_names_its_region(): void {
