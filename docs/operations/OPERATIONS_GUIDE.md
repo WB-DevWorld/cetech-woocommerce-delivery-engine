@@ -51,6 +51,8 @@ If an SEO plugin prints its own product data in place of WooCommerce's, the deta
 
 To copy a setup to another site, use `wp cetech-de config export` and `config import`. Try it with `config validate` first.
 
+To let customers order for places that have no delivery price yet, see [Delivery fee after the order](DELIVERY_FEE_AFTER_ORDER.md).
+
 To empty a test shop and set it up again without installing its locations again, use [Clean start](CLEAN_START.md). It deletes data, so never use it on staging or a live shop without the owner's yes.
 
 ## Everyday watching

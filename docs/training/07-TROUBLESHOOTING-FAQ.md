@@ -314,6 +314,18 @@ If the name is not in this table, stay on the everyday menu in [00-START-HERE](0
 
 ---
 
+## An order says "fee agreed after your order"
+
+**What it means:** There was no delivery price for that place, so the customer ordered first. The delivery waits until a fee is agreed.
+
+**Check first:** **Delivery Engine → Delivery Fees**. The order is under "Waiting for a fee from you" or "Waiting for the customer".
+
+**Safe fixes:** Work out the delivery cost, tax included, and send it with a short note. If the customer answers by phone, write the answer down on the same page. If they collect, choose the Pickup Location there. Do **not** change the shipping line of the order.
+
+**Escalate when:** The customer wants neither, or wants money back. The plugin never refunds: a person who may refund does it in WooCommerce. See [the guide](../operations/DELIVERY_FEE_AFTER_ORDER.md).
+
+---
+
 ## Customer has no Track shipment button
 
 **What it means:** The button appears only when shipment records are on, customer tracking links are on, and a safe `http` or `https` tracking address is saved.

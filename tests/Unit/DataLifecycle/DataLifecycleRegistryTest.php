@@ -91,8 +91,8 @@ final class DataLifecycleRegistryTest extends TestCase {
 		self::assertSame( Capabilities::ALL, DataLifecycleManifest::CAPABILITIES );
 		self::assertCount( 18, DataLifecycleManifest::CAPABILITIES );
 		self::assertSame( $this->sorted( $expected_flags ), $this->sorted( DataLifecycleManifest::FEATURE_FLAG_OPTIONS ) );
-		self::assertCount( 61, DataLifecycleManifest::OPTIONS );
-		self::assertCount( 59, DataLifecycleManifest::PRESERVED_OPTIONS );
+		self::assertCount( 63, DataLifecycleManifest::OPTIONS );
+		self::assertCount( 61, DataLifecycleManifest::PRESERVED_OPTIONS );
 		self::assertContains( 'cetech_de_quote_placement_adoption', DataLifecycleManifest::PRESERVED_OPTIONS );
 		self::assertContains( 'cetech_de_service_promise_adoption', DataLifecycleManifest::PRESERVED_OPTIONS );
 		$registry = DataLifecycleRegistry::standard();

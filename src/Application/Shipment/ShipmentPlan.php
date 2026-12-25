@@ -35,6 +35,11 @@ final class ShipmentPlan {
 	) {
 	}
 
+	/** @param array<string, mixed> $changes By property name. */
+	public function with( array $changes ): self {
+		return new self( ...array_merge( get_object_vars( $this ), $changes ) );
+	}
+
 	public function is_pickup(): bool {
 		return FulfilmentChoice::StorePickup->value === $this->fulfilment_choice;
 	}

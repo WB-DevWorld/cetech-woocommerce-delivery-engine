@@ -27,6 +27,7 @@ final class PluginModules {
 			new CleanStartModule(),
 			new PrivacyModule(),
 			new SearchDataModule(),
+			new FeeAfterOrderModule(),
 			new CliModule(),
 		];
 	}

@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Tests\Unit\EmergencyControl;
 
 require_once __DIR__ . '/CheckoutTestFixtures.php';
 
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolverInterface;
 use CetechDeliveryEngine\Application\Destination\DestinationZoneMatcher;
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolver;
@@ -39,7 +40,7 @@ final class QuoteValidationTest extends TestCase {
 		$offers = $this->createMock( DeliveryOfferRepositoryInterface::class ); $offers->method( 'findById' )->willReturn( [ 'id' => 21, 'status' => 'active', 'route' => 'local_delivery', 'public_label' => 'Delivery' ] );
 		$pickups = $this->createMock( PickupLocationRepositoryInterface::class ); $pickups->method( 'findById' )->willReturn( [ 'id' => 55, 'status' => 'active', 'location_name' => 'Pickup' ] );
 		$cards = $this->createMock( RateCardRepositoryInterface::class ); $state = $this->rate;
-		$cards->method( 'listActiveForQuoteMatch' )->willReturnCallback( static function ( int $offer, int $zone, string $currency ) use ( $state ): array { $state->zone_calls[] = $zone; return [ [ 'id' => 9, 'internal_code' => 'PRIVATE_RATE', 'base_amount' => $state->amount, 'charge_type' => $state->type, 'priority' => 100, 'price_rules' => $state->rules ?? [] ] ]; } );
+		$cards->method( 'listActiveForQuoteMatch' )->willReturnCallback( static function ( int $offer, int $zone, string $currency ) use ( $state ): array { $state->zone_calls[] = $zone; if ( $state->none ?? false ) { return []; } return [ [ 'id' => 9, 'internal_code' => 'PRIVATE_RATE', 'base_amount' => $state->amount, 'charge_type' => $state->type, 'priority' => 100, 'price_rules' => $state->rules ?? [] ] ]; } );
 		return new EmergencyCheckoutQuoteValidator( $this->source, new ProductDeliveryOptionsBuilder( $offers, $pickups ), $this->destination, new RateQuoteEngine( $cards ), null, $refresh );
 	}
 	private function line_snapshot( array $changes = [] ): array {
@@ -165,7 +166,27 @@ final class QuoteValidationTest extends TestCase {
 		$shipping->taxes = [ 'total' => [] ]; self::assertTrue( $this->validator()->validate_order( $order, 'classic' ) );
 		$shipping->taxes = [ 'total' => [ 5 => '0' ] ]; self::assertTrue( $this->validator()->validate_order( $order, 'classic' ) );
 		$shipping->taxes = [ 'total' => [ 5 => '1' ] ]; self::assertFalse( $this->validator()->validate_order( $order, 'classic' ) );
-	}	public function test_refresh_happens_before_current_eligibility_and_price_read(): void { $this->source->managed = false; self::assertTrue( $this->validator( function (): void { $this->source->managed = true; } )->validate_order( $this->order(), 'classic' ) ); }
+	}
+	public function test_a_line_without_a_price_passes_only_where_the_fee_may_be_agreed_after_the_order(): void {
+		$make = function ( bool $marked ): CheckoutOrderFixture {
+			$order = $this->order( [ 'quoted_amount' => null, 'quote_status' => 'selection_only', 'rate_card_id' => null, 'rate_card_code' => null ], '0' );
+			if ( $marked ) { $order->get_items( 'shipping' )[0]->fee = FeeAfterOrder::RATE_META_VALUE; }
+			return $order;
+		};
+		try {
+			$this->rate->type = 'fixed_per_shipment'; $this->rate->none = true;
+			self::assertFalse( $this->validator()->validate_order( $make( true ), 'classic' ), 'switched off' );
+			self::assertTrue( $this->validator()->validate_order( $make( true ), 'order_pay' ), 'an older order can still be paid' );
+			FeeAfterOrder::install( static fn (): bool => true );
+			self::assertTrue( $this->validator()->validate_order( $make( true ), 'classic' ) );
+			self::assertFalse( $this->validator()->validate_order( $make( false ), 'classic' ), 'the customer was not told' );
+			$this->rate->none = false;
+			self::assertFalse( $this->validator()->validate_order( $make( true ), 'classic' ), 'there is a price now' );
+		} finally {
+			FeeAfterOrder::install( null );
+		}
+	}
+	public function test_refresh_happens_before_current_eligibility_and_price_read(): void { $this->source->managed = false; self::assertTrue( $this->validator( function (): void { $this->source->managed = true; } )->validate_order( $this->order(), 'classic' ) ); }
 	public function test_warmed_zone_match_cannot_admit_after_the_zone_is_deactivated(): void {
 		$zones = new InMemoryDestinationZoneRepository();
 		$zone = [ 'id' => 3, 'internal_name' => 'Fixture area', 'internal_code' => 'FIXTURE_AREA', 'status' => 'active', 'priority' => 100, 'is_fallback' => false ];

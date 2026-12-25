@@ -9,6 +9,7 @@ use CetechDeliveryEngine\Application\PromiseRules\FrozenShipmentEstimate;
 use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 use CetechDeliveryEngine\Domain\Enum\ShipmentCreationErrorCode;
+use CetechDeliveryEngine\Domain\FeeAfterOrder\FeeStatus;
 
 /**
  * Builds shipment plans from historical order snapshots only.
@@ -49,9 +50,20 @@ final class HistoricalShipmentPlanner {
 		$pickup_number  = 0;
 		$plans          = [];
 		$pickup_plans   = [];
+		$waiting_for_fee = 0;
+		$fee_counted     = false;
 
 		foreach ( $groups as $group_id => $group ) {
-			if ( $group['is_pickup'] && ! $context->record_pickups ) {
+			$fee_after_order = ! $group['is_pickup'] && $context->is_fee_after_order( $group_id );
+			$fee_status      = $fee_after_order ? ( $context->fee?->status ?? FeeStatus::WaitingForOffer ) : null;
+			$collected       = FeeStatus::Collecting === $fee_status;
+
+			if ( null !== $fee_status && ! $collected && $fee_status->holds_delivery() ) {
+				++$waiting_for_fee;
+				continue;
+			}
+
+			if ( ( $collected || $group['is_pickup'] ) && ! $context->record_pickups ) {
 				++$pickup_skipped;
 				continue;
 			}
@@ -67,6 +79,17 @@ final class HistoricalShipmentPlanner {
 				return $plan;
 			}
 
+			if ( $collected ) {
+				$pickup_plans[] = $this->collected_instead( $context, $plan, ++$pickup_number );
+				continue;
+			}
+
+			// One fee covers the whole order, so it counts once.
+			if ( $fee_after_order && ! $fee_counted ) {
+				$plan        = $plan->with( [ 'customer_paid_shipping_amount' => $this->normalize_amount( $context->fee?->amount ) ?? '0.0000' ] );
+				$fee_counted = true;
+			}
+
 			if ( $group['is_pickup'] ) {
 				$pickup_plans[] = $plan;
 			} else {
@@ -74,7 +97,25 @@ final class HistoricalShipmentPlanner {
 			}
 		}
 
-		return ShipmentPlanResult::success( array_merge( $plans, $pickup_plans ), $pickup_skipped );
+		return ShipmentPlanResult::success( array_merge( $plans, $pickup_plans ), $pickup_skipped, $waiting_for_fee );
+	}
+
+	/** The customer collects the goods of this delivery, so the record is a pickup at the place they chose. */
+	private function collected_instead( HistoricalOrderShipmentContext $context, ShipmentPlan $plan, int $number ): ShipmentPlan {
+		$pickup = $context->fee?->pickup ?? [ 'id' => 0, 'name' => '', 'address' => '' ];
+		$place  = implode( ', ', array_filter( [ trim( $pickup['name'] ), trim( $pickup['address'] ) ] ) );
+
+		return $plan->with(
+			[
+				'delivery_group_id'             => DeliveryGroupIdentity::collected_instead( $plan->delivery_group_id, $plan->fulfilment_availability, $pickup['id'] ),
+				'shipment_number'               => sprintf( '%s-P%d', '' !== $context->order_number ? $context->order_number : (string) $context->order_id, $number ),
+				'fulfilment_choice'             => FulfilmentChoice::StorePickup->value,
+				'delivery_offer_id'             => null,
+				'delivery_offer_public_label'   => '' === $place ? null : mb_substr( $place, 0, 190 ),
+				'customer_paid_shipping_amount' => '0.0000',
+				'eta_original'                  => null,
+			]
+		);
 	}
 
 	/**

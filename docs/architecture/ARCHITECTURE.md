@@ -103,11 +103,11 @@ sequenceDiagram
 | Places the page lists | `ServedPlaces`, `StorefrontGeographyEndpoint` | Only countries, regions and towns in the active Delivery Areas. It shortens lists only; the matcher still decides. Not limited when an area can match anywhere or the areas can't be read |
 | Capture in the cart | `CartDeliverySelectionCapture` | The choice is checked on the server and given a fingerprint |
 | Grouping | `DeliveryGroupIdentity`, `ShippingPackageBuilder` | Lines with a different offer, place, supplier or origin travel and are priced apart |
-| Price | `RateQuoteEngine`, `SelectedOfferShippingRateCalculator` | A WooCommerce shipping rate named `delivery_engine_selected_offer`. No matching rate is refused, never free. `PriceRules` on the matched charge can make it free, change it or refuse it; it never moves on to a wider area |
+| Price | `RateQuoteEngine`, `SelectedOfferShippingRateCalculator` | A WooCommerce shipping rate named `delivery_engine_selected_offer`. No matching rate is refused, never free. `PriceRules` on the matched charge can make it free, change it or refuse it; it never moves on to a wider area. With the switch for it on, a place without a rate can be sold with a [fee agreed after the order](../operations/DELIVERY_FEE_AFTER_ORDER.md) |
 | Opening the checkout | `ChosenPlacePrefill` | The one place chosen on the product fills the empty address form. An address with a street is never changed |
 | Checks at checkout | `CheckoutDeliverySelectionValidator`, `DeliveryPriceConfirmation`, `EmergencyCheckoutHooks` | Choice still valid, price confirmed, checkout not paused |
 | Copy on the order | `OrderDeliverySnapshotPersister`, `PromiseOrderFreeze` | Never rewritten by later settings |
-| Shipments | `PaidOrderShipmentSubscriber`, the cash-on-delivery subscriber, `ShipmentService` | One shipment per delivery group, created once. `DeliveredOrderCompletionSubscriber` can complete the order after the last delivery, when its switch is on |
+| Shipments | `PaidOrderShipmentSubscriber`, the cash-on-delivery subscriber, `ShipmentService` | One shipment per delivery group, created once. A group whose fee is still to be agreed waits. `DeliveredOrderCompletionSubscriber` can complete the order after the last delivery, when its switch is on |
 | Status changes | `src/Application/Shipment` | Allowed moves only, recorded with who and when. The WooCommerce order status is not changed |
 | Telling search engines | `ProductDeliveryTerms`, `ProductOfferShippingData` | Only when its switch is on. Price and days per country, taken from the same options and charges as the cart. Not certain means not said |
 | Telling others | Emails, REST, event outbox | An event is stored in the same transaction as the change |

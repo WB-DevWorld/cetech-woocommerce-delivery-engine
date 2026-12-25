@@ -48,6 +48,7 @@ final class FeatureFlags {
 		'enable_complete_order_on_delivery' => false,
 		'enable_clean_start'               => false,
 		'enable_search_delivery_details'   => false,
+		'enable_delivery_fee_after_order'  => false,
 	];
 
 	/** @var array<string, bool>|null */

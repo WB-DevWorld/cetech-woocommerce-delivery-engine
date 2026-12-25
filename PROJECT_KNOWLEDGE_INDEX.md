@@ -73,6 +73,7 @@ These pages change often. Everything below explains and does not report status.
 | [Operations guide](docs/operations/OPERATIONS_GUIDE.md) | Install, set up, watch, pause |
 | [Backup and recovery](docs/operations/BACKUP_AND_RECOVERY.md) | Going back, disaster recovery, what was tried |
 | [Clean start](docs/operations/CLEAN_START.md) | Emptying a test shop and keeping its locations: what goes, what stays, why |
+| [Delivery fee after the order](docs/operations/DELIVERY_FEE_AFTER_ORDER.md) | Ordering for a place without a price: settings, staff steps, refusal rule, how it is built |
 | [Incident response](docs/operations/INCIDENT_RESPONSE.md) | First fifteen minutes, leaks, afterwards |
 | [Security and privacy](docs/operations/SECURITY_AND_PRIVACY.md) | Protections, gaps, personal data |
 | [SECURITY.md](SECURITY.md) | How to report a weakness |

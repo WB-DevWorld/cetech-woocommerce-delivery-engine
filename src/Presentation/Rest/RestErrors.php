@@ -56,6 +56,7 @@ final class RestErrors {
 		ApiWriteRefusal::ORDER_NOT_ELIGIBLE,
 		ApiWriteRefusal::NO_DELIVERY_RECORD,
 		ApiWriteRefusal::STAFF_CREATION_REQUIRED,
+		ApiWriteRefusal::DELIVERY_FEE_NOT_AGREED,
 	];
 
 	private function __construct() {
@@ -99,6 +100,7 @@ final class RestErrors {
 			ApiWriteRefusal::ORDER_NOT_ELIGIBLE        => [ 409, __( 'Shipments cannot be created for an order in this status.', 'cetech-woocommerce-delivery-engine' ) ],
 			ApiWriteRefusal::NO_DELIVERY_RECORD        => [ 409, __( 'This order has no usable delivery record to create shipments from.', 'cetech-woocommerce-delivery-engine' ) ],
 			ApiWriteRefusal::STAFF_CREATION_REQUIRED   => [ 409, __( 'The shipments of this order must be created by staff in WordPress.', 'cetech-woocommerce-delivery-engine' ) ],
+			ApiWriteRefusal::DELIVERY_FEE_NOT_AGREED   => [ 409, __( 'The customer has not agreed to the delivery fee yet.', 'cetech-woocommerce-delivery-engine' ) ],
 		};
 
 		return self::error( $refusal->error_code, $message, $status, $refusal->facts );

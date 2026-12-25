@@ -122,6 +122,26 @@ final class MatchedAreaPricingFallbackTest extends TestCase {
 		self::assertSame( SelectedOfferShippingRateCalculator::BLOCK_QUOTE_FAILED, $result->block_reason );
 	}
 
+	public function test_an_option_without_a_price_can_be_agreed_after_the_order_but_a_broken_price_cannot(): void {
+		\CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder::install( static fn ( int $offer_id ): bool => self::AIR_OFFER_ID === $offer_id );
+
+		try {
+			$package  = $this->managed_package( self::AIR_OFFER_ID, FulfilmentAvailability::InternationalFulfilment->value );
+			$no_price = $this->calculator( [ $this->card( 1, self::STANDARD_OFFER_ID, self::ACCRA_ID, '50.00' ) ] )->calculate_for_package( $package );
+			$priced   = $this->calculator( [ $this->card( 1, self::AIR_OFFER_ID, self::ACCRA_ID, '120.00' ) ] )->calculate_for_package( $package );
+			$broken   = $this->calculator( [ $this->card( 1, self::AIR_OFFER_ID, self::ACCRA_ID, 'banana' ) ] )->calculate_for_package( $package );
+		} finally {
+			\CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder::install( null );
+		}
+
+		self::assertTrue( $no_price->success );
+		self::assertTrue( $no_price->fee_after_order );
+		self::assertSame( 0.0, (float) $no_price->total_amount );
+		self::assertSame( '120.0000', $priced->total_amount );
+		self::assertFalse( $priced->fee_after_order );
+		self::assertFalse( $broken->success );
+	}
+
 	public function test_invalid_accra_air_rate_does_not_fall_through_to_greater_accra(): void {
 		$result = $this->calculator(
 			[

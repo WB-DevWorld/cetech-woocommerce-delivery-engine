@@ -42,6 +42,8 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Added:** `wp cetech-de simulate price` takes `--order-amount` and `--at`, to see the price at an exact amount and time.
 - **Changed:** the saved price quote, which is switched off, refuses to work while any price rule exists. It does not know them.
 - **Added:** a setting "Delivery details for search engines", off by default and not part of the Activate button. The product data that WooCommerce prints then holds the delivery price and days, taken from the shop's own Delivery Options and Charges. A country is named only when every address in it can get the product. Where areas differ, it gives the highest price. A product that can only be collected no longer claims to be delivered. No database change ([limits](docs/knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#known-limits)).
+- **Added:** delivery fee agreed after the order. For a place without a delivery price the customer can order first; staff send a fee under Delivery Engine, Delivery Fees, and the customer accepts it or collects the goods. The fee is a separate WooCommerce order. The plugin never refunds. Behind the switch "Agree the delivery fee after the order", which is off. No database change. See [the guide](docs/operations/DELIVERY_FEE_AFTER_ORDER.md).
+- **Fixed:** checkout refused every free delivery in a shop that charges tax.
 
 ## 1.0.0-m3.0-dev.12, 25 December 2026 (development, database 14)
 

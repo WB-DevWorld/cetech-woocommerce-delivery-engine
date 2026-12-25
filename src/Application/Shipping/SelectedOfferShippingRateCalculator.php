@@ -7,6 +7,7 @@ namespace CetechDeliveryEngine\Application\Shipping;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
 
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolverInterface;
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
 use CetechDeliveryEngine\Application\RateQuote\OrderGoodsAmount;
 use CetechDeliveryEngine\Application\RateQuote\PriceRuleCartState;
 use CetechDeliveryEngine\Application\RateQuote\PriceRuleContext;
@@ -106,7 +107,7 @@ final class SelectedOfferShippingRateCalculator {
 		$destination = is_array( $package['destination'] ?? null ) ? $package['destination'] : [];
 		$zone_ids    = $this->destination_resolver->resolve_zone_ids( $destination );
 
-		if ( [] === $zone_ids ) {
+		if ( [] === $zone_ids && ! ( FeeAfterOrder::active() && is_array( $meta ) && ! empty( $meta['managed'] ) ) ) {
 			return SelectedOfferShippingRateResult::blocked( self::BLOCK_DESTINATION_UNRESOLVED );
 		}
 
@@ -126,7 +127,7 @@ final class SelectedOfferShippingRateCalculator {
 		$rules = PriceRuleContext::for_order( is_array( $state ) ? $state['order_amount'] : OrderGoodsAmount::in_cart() );
 
 		if ( is_array( $meta ) && ! empty( $meta['managed'] ) ) {
-			return $this->calculate_managed_group( $contents, $meta, $zone_ids, $currency_code, $rules );
+			return $this->calculate_managed_group( $contents, $meta, $zone_ids, $currency_code, $rules, $destination );
 		}
 
 		return $this->calculate_legacy_sum( $contents, $zone_ids, $currency_code, $rules );
@@ -136,13 +137,15 @@ final class SelectedOfferShippingRateCalculator {
 	 * @param array<string, mixed> $contents
 	 * @param array<string, mixed> $meta
 	 * @param list<int>            $zone_ids
+	 * @param array<string, mixed> $destination
 	 */
 	private function calculate_managed_group(
 		array $contents,
 		array $meta,
 		array $zone_ids,
 		string $currency_code,
-		PriceRuleContext $price_rules
+		PriceRuleContext $price_rules,
+		array $destination
 	): SelectedOfferShippingRateResult {
 		$expected_group = isset( $meta['group_id'] ) ? (string) $meta['group_id'] : '';
 		$quotable       = [];
@@ -206,7 +209,8 @@ final class SelectedOfferShippingRateCalculator {
 			$zone_ids,
 			$currency_code,
 			'Selected-offer shipping quote blocked for delivery group.',
-			$price_rules
+			$price_rules,
+			$destination
 		);
 	}
 
@@ -280,6 +284,7 @@ final class SelectedOfferShippingRateCalculator {
 	 * @param array<string, mixed> $cart_item
 	 * @param array<string, mixed> $intent
 	 * @param list<int>            $zone_ids
+	 * @param array<string, mixed> $destination Given only where the fee may be agreed after the order.
 	 */
 	private function quote_selected_offer_against_matched_zones(
 		array $cart_item,
@@ -287,7 +292,8 @@ final class SelectedOfferShippingRateCalculator {
 		array $zone_ids,
 		string $currency_code,
 		string $log_message,
-		?PriceRuleContext $price_rules
+		?PriceRuleContext $price_rules,
+		array $destination = []
 	): SelectedOfferShippingRateResult {
 		$last_error = RateQuoteEngine::ERROR_NO_MATCHING_RATE_CARD;
 		$attempted  = false;
@@ -336,8 +342,16 @@ final class SelectedOfferShippingRateCalculator {
 			}
 		}
 
-		if ( ! $attempted ) {
+		if ( ! $attempted && [] !== $zone_ids ) {
 			return SelectedOfferShippingRateResult::blocked( self::BLOCK_NO_QUOTABLE_LINES );
+		}
+
+		if ( FeeAfterOrder::covers( (int) ( $intent['delivery_offer_id'] ?? 0 ), $destination ) ) {
+			return SelectedOfferShippingRateResult::fee_after_order( $currency_code );
+		}
+
+		if ( [] === $zone_ids ) {
+			return SelectedOfferShippingRateResult::blocked( self::BLOCK_DESTINATION_UNRESOLVED );
 		}
 
 		$this->logger->info(
@@ -373,7 +387,7 @@ final class SelectedOfferShippingRateCalculator {
 
 		$zone_ids = $this->destination_resolver->resolve_zone_ids( $destination );
 
-		if ( [] === $zone_ids ) {
+		if ( [] === $zone_ids && ! FeeAfterOrder::active() ) {
 			return SelectedOfferShippingRateResult::blocked( self::BLOCK_DESTINATION_UNRESOLVED );
 		}
 
@@ -383,7 +397,8 @@ final class SelectedOfferShippingRateCalculator {
 			$zone_ids,
 			$currency_code,
 			'Selected-offer shipping quote blocked for PDP selection.',
-			$price_rules
+			$price_rules,
+			$destination
 		);
 	}
 

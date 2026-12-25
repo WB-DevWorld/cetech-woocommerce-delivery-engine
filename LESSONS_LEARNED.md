@@ -21,7 +21,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | [Planning and scope](#planning-and-scope) | 14 to 19 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
-| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45, 52, 53, 54, 55 |
+| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45, 52, 53, 54, 55, 57 |
 
 ## Testing
 
@@ -693,3 +693,14 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Every choice survives a refused save and each "Create" button.
 - **What we learned:** A cleaner that drops unknown fields in silence hides the fault from the code that saves them.
 - **Recommendation:** Test a draft through the page: save it, open the page again, and look at what is ticked.
+
+### 57. A charge of nothing is a case of its own
+
+**Certainty:** Verified on a throwaway shop (WordPress 7.2, WooCommerce 11.4.1), 25 December 2026.
+
+- **Context:** An order for a place without a price has a delivery charge of 0. The orders went through until tax was turned on in the test shop.
+- **Challenge:** Every such order was then refused, and so was every free delivery, in any shop that charges tax.
+- **Root cause:** WooCommerce writes no tax rows for a shipping charge of 0. The last check before payment expected a row of 0 for each rate. The unit test used a price above 0, with tax rows that we had written ourselves.
+- **Action:** A charge of 0 passes when no tax is stored for it. The test holds both forms.
+- **What we learned:** Free delivery, tax and the two order storages were each fine alone. Only the combination failed.
+- **Recommendation:** Try a new checkout step with a charge of 0, with tax on, and in both order storages.

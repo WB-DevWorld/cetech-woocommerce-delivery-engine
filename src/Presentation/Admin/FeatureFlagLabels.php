@@ -146,6 +146,10 @@ final class FeatureFlagLabels {
 				'label'       => 'Delivery details for search engines',
 				'description' => 'Adds the delivery price and the number of days to the product data that WooCommerce prints for search engines, which may show them in results. A country is included only when every address in it can get the product delivered. Where areas have different prices it says “at most”. Delivery Options with an estimate typed as text are left out, so fill in their days. Nothing changes for shoppers on the page.',
 			],
+			'enable_delivery_fee_after_order' => [
+				'label'       => 'Agree the delivery fee after the order',
+				'description' => 'For places without a delivery price: the customer orders and pays for the products, staff send a delivery fee, and the customer accepts it or collects the goods. Choose which Delivery Options under Delivery Engine → Delivery Fees. Needs “Save delivery details on the order”.',
+			],
 			'demo_data_on_activation' => [
 				'label'       => 'Demo data on activation',
 				'description' => 'Not used. The plugin never adds example Delivery Areas, Delivery Options or Delivery Charges.',

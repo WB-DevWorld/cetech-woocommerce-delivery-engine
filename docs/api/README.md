@@ -50,6 +50,7 @@ The same order delivery block is also added to WooCommerce's own order response 
 - **Creating shipments** is for pay-on-delivery orders only. Prepaid orders get theirs when payment completes.
   - One shipment is created per delivery group, from the delivery record frozen on the order. Existing shipments are returned, never duplicated.
   - An order with a Service Promise is refused with `cetech_de_rest_staff_creation_required`: staff create its shipments in WordPress.
+  - An order whose delivery fee is still to be agreed is refused with `cetech_de_rest_delivery_fee_not_agreed`. Try again after the customer has accepted the fee or chosen to collect.
 - **What a write never does:** it does not change the WooCommerce order's payment, prices or totals.
   - The order's status changes in one case only: the setting "Delivered completes the order" is on (it ships off). A paid order in Processing then becomes Completed when its last shipment is delivered or collected, whether staff or the API recorded it.
 - **Give the integration its own user** with only the capabilities it needs, and a WooCommerce key with read/write permission.

@@ -17,6 +17,7 @@ final class ManualShipmentCreationMessages {
 			ManualShipmentCreationPreview::CODE_ORDER_NOT_FOUND => __( 'Order not found.', 'cetech-woocommerce-delivery-engine' ),
 			ManualShipmentCreationPreview::CODE_NO_SNAPSHOT => __( 'This order does not contain saved Delivery Engine details.', 'cetech-woocommerce-delivery-engine' ),
 			ManualShipmentCreationPreview::CODE_PICKUP_ONLY => __( 'No delivery shipment is required for this order.', 'cetech-woocommerce-delivery-engine' ),
+			ManualShipmentCreationPreview::CODE_WAITING_FOR_FEE => __( 'The customer still has to agree to the delivery fee. The shipment can be created after that.', 'cetech-woocommerce-delivery-engine' ),
 			ManualShipmentCreationPreview::CODE_ALREADY_EXISTS => __( 'Shipment already exists.', 'cetech-woocommerce-delivery-engine' ),
 			ManualShipmentCreationPreview::CODE_INELIGIBLE => __( 'This order is not in a state where a delivery shipment can be started.', 'cetech-woocommerce-delivery-engine' ),
 			ManualShipmentCreationPreview::CODE_FEATURE_DISABLED => __( 'Shipment records are not enabled, so a delivery shipment cannot be created.', 'cetech-woocommerce-delivery-engine' ),
