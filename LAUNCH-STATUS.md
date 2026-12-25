@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 25 Dec 2026, 21:21 Ghana time (UTC)
+**Last updated:** 25 Dec 2026, 21:37 Ghana time (UTC)
 **Last checked other teams:** 25 Dec 2026, 21:21
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 
 ## Update log
 
+- 25 Dec 21:37: no change on our side; no check has failed. 353, 355, 356, 357 and 361 passed every check; 359, 360, 362 and 363 each have one check left.
 - 25 Dec 21:21: no change on our side; no check has failed. 353, 355, 356 and 357 passed every check; 359 to 363 have checks running. Matlao's second build of tonight is on its staging; Medusa restarted its staging for a changed sign-in setting, same version. Signing in to the shared staging server still waits for the owner's look at its access settings.
 - 25 Dec 21:05: PR 363 (the Monday rule, the holiday list and dates counted from payment, dev.31) is open and waits for the owner, like 353, 359 and 360. No check has failed; 359, 360, 361, 362 and 363 have checks running. dev.22 still waits for the owner's OK to install, so WooCommerce staging runs dev.17.
 - 25 Dec 20:49: two repairs are in PRs 359 and 360 and wait for the owner's approval, as does the WhatsApp button (PR 353). PR 361 (editable return reasons) and PR 362 (the second joined package, dev.28, holding 355, 356, 357 and 361) are open, checks running. dev.22 is uploaded to WooCommerce staging with a fresh backup; its install waits for the owner's OK, so staging still runs dev.17. The storefront's Monday-to-Saturday and 1 January notice is on its staging.
