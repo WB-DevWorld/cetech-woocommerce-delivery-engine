@@ -8,7 +8,7 @@ Built from the source by `php scripts/verify-docs.php --write`. CI fails when th
 
 | Item | Value |
 | --- | --- |
-| Plugin version | `1.0.0-m3.0-dev.18` |
+| Plugin version | `1.0.0-m3.0-dev.19` |
 | Database (schema) version | `15` |
 | WordPress, at least | 6.5 |
 | PHP, at least | 8.3 |

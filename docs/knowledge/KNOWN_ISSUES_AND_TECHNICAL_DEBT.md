@@ -42,7 +42,7 @@ dev.6 still has the add-to-cart error page fixed in [#272](https://github.com/WB
 Written and passing automated tests, but not confirmed where it counts:
 
 - Staff acceptance of the batch.
-- WoodMart, WP Rocket, Redis, WOOCS, B2BKing and Paystack together with the batch. Throwaway shops do not have them.
+- WoodMart, WP Rocket, WOOCS and B2BKing together with the batch. Throwaway shops do not have them. The Paystack plugin and Redis were tried on a throwaway shop, Paystack with simulated answers only.
 - A real iPhone. Mobile work was checked in a browser at phone width.
 - Delivery emails in a real inbox.
 - Delivery details for search engines in Google's Rich Results Test, which needs a public page, and next to an SEO plugin.

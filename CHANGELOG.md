@@ -16,6 +16,14 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 
+## 1.0.0-m3.0-dev.19, 25 December 2026 (development, database 15)
+
+Not on staging yet.
+
+- **Fixed:** with a payment plugin such as Paystack active, the block checkout refused every order with "Your delivery choices need to be checked again", also when the customer paid in cash. The Classic checkout was not affected. The plugin now accepts other plugins on WooCommerce's payment hook, as long as its own check runs first and WooCommerce's handler is there.
+- **Tests:** the browser orders place one order while a stand-in payment plugin is active.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.18, 25 December 2026 (development, database 15)
 
 Not on staging yet.
