@@ -16,6 +16,12 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
+## Next development version
+
+- **Added:** the plugin's own texts in French, for customers and staff. They show when the site, or the reader's own language, is French. The translation is machine-made: a French speaker should read what customers see before a shop uses it.
+- **Fixed:** some texts could not be translated at all, because they were fixed in English. They are parts of the product page's delivery choice, and on staff pages the names of the settings, their explanations and several notices. In English, a few labels read slightly differently.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.15, 25 December 2026 (development, database 15)
 
 Not on staging yet.

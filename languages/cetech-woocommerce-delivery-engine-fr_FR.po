@@ -1106,6 +1106,7 @@ msgid "Turn off"
 msgstr "Désactiver"
 
 #: src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+#: src/Presentation/Admin/ProductDeliveryPanel.php
 #: src/Presentation/Admin/ScopedConfigurationPage.php
 msgid "Not configured"
 msgstr "Non configuré"

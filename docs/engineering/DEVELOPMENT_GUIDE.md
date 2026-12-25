@@ -81,14 +81,21 @@ These describe the code as it is. The full rules are in [PROJECT-RULES.md](../PR
 
 ### Translations
 
-The plugin is written in English. `languages/cetech-woocommerce-delivery-engine.pot` lists every text that can be translated. No translation is shipped yet.
+The plugin is written in English. `languages/cetech-woocommerce-delivery-engine.pot` lists every text that can be translated. French (`fr_FR`) is the only translation shipped.
+
+**The French is machine-made. No French speaker has checked it.** Before a shop uses it, a French speaker should read what customers see: product page, cart, checkout, order pages, emails and the delivery status page.
 
 - **Rebuild the template before a release package**, not in every pull request: `php scripts/make-translation-template.php`. Add `--check` to only see whether it is out of date. No CI job runs this, so a new text never fails a pull request. It needs [WP-CLI](https://wp-cli.org/) as `wp`, or `WP_CLI_PHAR=/path/to/wp-cli.phar`.
 - **Write the text and the text domain as plain strings in the call.** The template is made by reading the code, so a text in a variable is missed. The script follows small wrappers such as `$this->tr( 'Text' )`. Anything else goes in its `POT_VARIABLE_TEXTS` list.
-- **To add a language**, translate a copy named `cetech-woocommerce-delivery-engine-fr_FR.po`, then run `wp i18n make-mo languages` and, for the block editor, `wp i18n make-json languages`. A file in `wp-content/languages/plugins` wins over the one in the plugin.
+- **To bring a language up to date** after a new template: `wp i18n update-po languages/cetech-woocommerce-delivery-engine.pot languages`, translate what is empty in the `.po` file, then `wp i18n make-mo languages` and, for the block editor, `wp i18n make-json languages`. Commit all four files. A text without a translation shows in English and fails no check. `TranslationFilesTest` checks that placeholders match and that the `.mo` file was made from the `.po` file.
+- **To add a language**, start with a copy of the template named after it, such as `cetech-woocommerce-delivery-engine-de_DE.po`, and do the same.
+- **To correct a text in one shop**, put your own files in `wp-content/languages/plugins`. They win over the ones in the plugin.
+- **Never compare a translated text in code.** Compare a code, or the same translated text from one method, such as `ScopedConfigurationNotices::stale_message()`.
 - WordPress finds the folder by itself [from 6.8](https://make.wordpress.org/core/2025/03/12/i18n-improvements-6-8/). The plugin supports 6.5, so the main file loads it on `init`.
 
-**VERIFIED** on WordPress 6.5.5 with a small French file, without WooCommerce: one text, one plural and one block editor text. **Not tested:** a full translation, right-to-left layout, WordPress 6.8 or later, and texts translated before `init`.
+**These stay in English on purpose:** the messages saved with bulk jobs and imports, the System Status report and its checks, command-line output, API descriptions and error details, and role and product names. What staff type themselves, such as the name of a Delivery Option, is not part of the plugin's texts.
+
+**VERIFIED** on 25 December 2026, WordPress 7.2 with WooCommerce 11.4.1 and Storefront, in French: guest orders for delivery and for pickup on both checkouts, the order emails, the delivery status page, the dispatch, delivery, delay and pickup emails, and the staff pages. Emails follow the language WooCommerce switches to. On WordPress 6.5.5: one text, one plural and one block editor text. **Not tested:** right-to-left layout, WoodMart, and WooCommerce's own French next to the plugin's.
 
 ### Commits and versions
 

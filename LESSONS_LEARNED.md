@@ -764,3 +764,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** The uninstall was tried in a real WordPress with each choice, before and after.
 - **What we learned:** That trial also showed that the old checkbox often does nothing. Its unit tests describe this as intended, so they stayed green.
 - **Recommendation:** Before removing a feature, search for its page name, its texts and its pull requests. Write down what users lose and who takes it over.
+
+### 64. A translation shows which texts were never translatable
+
+**Certainty:** Verified on a throwaway shop in French, 25 December 2026.
+
+- **Context:** The list of texts to translate is made by reading the code. All 3,698 texts on it had their French.
+- **Challenge:** Staff pages still showed English, about 165 texts. They were written as plain text, so the list could not know about them. A few parts of the program also recognised a situation by its English wording, such as "out of date", and would have stopped working in French.
+- **Root cause:** A complete list says nothing about what is missing from it, and all our tests run in English.
+- **Action:** We opened every page in French and looked for English lines, then made those texts translatable. The comparisons now use a code or one shared text.
+- **Outcome:** The pages we opened are French, apart from names and the texts we keep in English on purpose.
+- **What we learned:** Joining half sentences, such as "Currently using" and a name, also breaks in another language. Whole sentences with a placeholder do not.
+- **Recommendation:** After making a program translatable, run it once in another language and read the screens. Never decide anything by the wording of a message.
