@@ -32,7 +32,8 @@ What the plugin connects to, how, and how well each connection is proven. State 
 | Delivery block in WooCommerce's order response | Same page | `enable_rest_api` | No |
 | Events and signed webhooks | [EVENTS.md](../api/EVENTS.md), [AsyncAPI file](../api/cetech-de-events-v1.asyncapi.json) | `enable_webhooks` | No. Never fired by a real checkout on a real site |
 | Commands | [cli/README.md](../cli/README.md) | none | Used on throwaway shops |
-| Shortcodes and blocks | `src/Presentation/Embeds` | `enable_delivery_embeds` | Throwaway shops |
+| Shortcodes and blocks: Delivery selector, Delivery information, Shopping destination | `src/Presentation/Embeds`, `assets/blocks` | `enable_delivery_embeds` | Throwaway shops, with Storefront and Twenty Twenty-Five |
+| Shortcode and block: Delivery status | `src/Presentation/Frontend/DeliveryStatusPage.php`, `assets/blocks/delivery-status` | `enable_delivery_status_page` | Throwaway shop |
 | PHP hooks | [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#extension-points-for-php-code-8) | none | |
 
 The two contract files are tested against the code, so they cannot drift without a red check. The API is marked experimental. GraphQL is not offered.

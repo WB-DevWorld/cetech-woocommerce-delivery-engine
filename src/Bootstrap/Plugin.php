@@ -274,6 +274,7 @@ use CetechDeliveryEngine\Presentation\Frontend\CartDeliveryReselectionRenderer;
 use CetechDeliveryEngine\Presentation\Frontend\CartCustomerContextEditorRenderer;
 use CetechDeliveryEngine\Presentation\Frontend\CheckoutDeliveryPlanRenderer;
 use CetechDeliveryEngine\Presentation\Frontend\ProductDeliverySelectorRenderer;
+use CetechDeliveryEngine\Presentation\Frontend\ProductListButton;
 use CetechDeliveryEngine\Presentation\Frontend\ShopperPageCacheGuard;
 use CetechDeliveryEngine\Presentation\Frontend\VariableDeliverySelectorAssets;
 use CetechDeliveryEngine\Application\Selector\VariationDeliveryOptionsEndpoint;
@@ -478,6 +479,7 @@ final class Plugin {
 		$this->container->get( VariableDeliverySelectorAssets::class )->register();
 		$this->container->get( VariationDeliveryOptionsEndpoint::class )->register();
 		$this->container->get( CartDeliverySelectionCapture::class )->register();
+		( new ProductListButton( $this->container->get( CartDeliverySelectionCapture::class ), $this->container->get( SiteWideDefaultsPolicyInterface::class ), $this->container->get( FeatureFlags::class ) ) )->register();
 		$this->container->get( CartDeliverySelectionReconciler::class )->register();
 		$this->container->get( CartDeliverySelectionRevalidator::class )->register();
 		$this->container->get( CartDeliveryReselectionService::class )->register();

@@ -43,6 +43,7 @@ The CI job **Real browser orders** builds an empty shop with fixed versions of W
 | Store pickup | Yes | Yes |
 | Delivery of a product with sizes | Yes | No |
 | Opening the checkout shows no red delivery error | Yes | Yes |
+| Block theme with the "Add to Cart + Options" block: a product with sizes, and the button in the shop list | Yes | No |
 
 Each order is pressed through once, with no extra link. The test then reads the saved order: total, delivery charge (50, or 0 for pickup) and the typed street.
 

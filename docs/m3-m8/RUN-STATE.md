@@ -6,14 +6,14 @@ Last updated: 2026-12-24, from live GitHub and the batch source, together with t
 
 ## What the batch contains
 
-Source identity `1.0.0-m3.0-dev.15`, schema target 15. `master` has all of this except #292, #293, #295, #303, #309, working API writes (`dev.9`) and everything new from `dev.11` to `dev.15`, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events, 14 for pickup hours and capacity, and 15 (`dev.14`) for riders. It holds `1.0.0-m2.6` and these additions:
+Source identity `1.0.0-m3.0-dev.16`, schema target 15. `master` has all of this except #292, #293, #295, #303, #309, working API writes (`dev.9`) and everything new from `dev.11` to `dev.16`, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events, 14 for pickup hours and capacity, and 15 (`dev.14`) for riders. It holds `1.0.0-m2.6` and these additions:
 
 | Area | Built | Switch (default off) | Pull requests |
 |---|---|---|---|
 | Promised delivery dates | Dates on the product page, cart, checkout, order pages and emails, falling back to the M2 duration when no rule applies. The date is frozen on the order at placement. Product pages stay page-cacheable | `enable_promised_dates` | #206, #207, #208, #214, #220, #221, #223 |
 | Promise rules | Guided staff screen; saved rules are the ones the engine uses. A version takes effect when published; future start dates are refused | `enable_promised_dates` | #215, #219 |
 | Emergency pause | Administrators only, with reason, optional end time, banner and audit trail | `enable_emergency_pause_control` | #211, #218 |
-| Shortcodes and blocks | Delivery selector, delivery information, advisory shopping destination | `enable_delivery_embeds` | #210, #223 |
+| Shortcodes and blocks | Delivery selector, delivery information, advisory shopping destination. The delivery status page has its own block (`dev.16`) | `enable_delivery_embeds` | #210, #223 |
 | REST API | `cetech-de/v1`: reads, three shipment writes with idempotency keys (change a status, with the real time of a late delivery report, not in `dev.7`; set the carrier, tracking number and link, not in `dev.7`; create the shipments of a pay-on-delivery order), and a delivery block on WooCommerce's order response | `enable_rest_api` | #209, #239, #247, #292, #295 |
 | Delivery events and webhooks | Events recorded in three new tables and sent as signed webhooks | `enable_webhooks` | #242 |
 | Bulk imports | Undo of a configuration import restores the earlier records; replace mode keeps every Delivery Area rule; every product CSV row is imported; an area rule that can never match is refused; pickup hours, closures and capacity travel in the configuration export | none | #243, #255, #267 |

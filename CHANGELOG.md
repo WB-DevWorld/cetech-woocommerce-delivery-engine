@@ -16,6 +16,14 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
+## 1.0.0-m3.0-dev.16, 25 December 2026 (development, database 15)
+
+Not on staging yet.
+
+- **Added:** a block, "Delivery status", for the page where customers follow a delivery. It does the same as the shortcode `[cetech_de_delivery_status]` and is offered in the editor while that page is switched on.
+- **Fixed:** a product with sizes could not be bought with WooCommerce's "Add to Cart + Options" block, because no delivery choice appeared. With the Delivery selector block placed outside that form, no product could be bought. Both work now.
+- **Changed:** in product lists, a product that needs a delivery choice has the button "Select options", which opens the product. Before, "Add to cart" there was always refused. This applies once shop-wide delivery settings are saved. A shop that sets up products one by one keeps the old button. This holds for classic themes too.
+
 ## 1.0.0-m3.0-dev.15, 25 December 2026 (development, database 15)
 
 Not on staging yet.

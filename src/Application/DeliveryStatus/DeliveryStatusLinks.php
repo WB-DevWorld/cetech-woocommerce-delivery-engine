@@ -18,6 +18,7 @@ final class DeliveryStatusLinks {
 	public const FLAG         = 'enable_delivery_status_page';
 	public const PAGE_OPTION  = 'cetech_de_delivery_status_page_id';
 	public const SHORTCODE    = 'cetech_de_delivery_status';
+	public const BLOCK        = 'cetech-de/delivery-status';
 	public const ORDER_PARAM  = 'delivery_order';
 	public const SECRET_PARAM = 'delivery_key';
 

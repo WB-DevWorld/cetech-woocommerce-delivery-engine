@@ -20,6 +20,9 @@ use WC_Product;
  */
 final class DeliveryComponentServiceTest extends TestCase {
 
+	/** Left in the form when the selector is elsewhere. It has no name, so it is never sent. */
+	private const ELSEWHERE = '<input type="hidden" data-cetech-de-selector-elsewhere="1" />';
+
 	private EmbedTestKit $kit;
 
 	protected function setUp(): void {
@@ -95,7 +98,7 @@ final class DeliveryComponentServiceTest extends TestCase {
 		$service->register();
 
 		self::assertStringContainsString( 'data-cetech-de-selector="1"', self::visible( $service, EmbedNames::COMPONENT_SELECTOR ) );
-		self::assertSame( '', $this->hook_output( $renderer ) );
+		self::assertSame( self::ELSEWHERE, $this->hook_output( $renderer ) );
 	}
 
 	public function test_an_embed_after_the_hook_shows_the_information_instead_of_a_second_selector(): void {
@@ -136,7 +139,7 @@ final class DeliveryComponentServiceTest extends TestCase {
 			$GLOBALS['product'] = EmbedTestKit::product( [ 'id' => 101, 'type' => 'simple' ], 'publish', $description, $short );
 			$renderer           = $this->kit->renderer();
 			$this->kit->service( $renderer )->register();
-			self::assertSame( '', $this->hook_output( $renderer ), $case );
+			self::assertSame( self::ELSEWHERE, $this->hook_output( $renderer ), $case );
 		}
 
 		$GLOBALS['product'] = EmbedTestKit::product( [ 'id' => 101, 'type' => 'simple' ], 'publish', '[cetech_de_delivery_selector product_id="202"]' );
@@ -148,7 +151,7 @@ final class DeliveryComponentServiceTest extends TestCase {
 		$GLOBALS['_wp_current_template_content'] = '<!-- wp:group --><div><!-- wp:cetech-de/delivery-selector {"layout":"compact","style":{"spacing":{"margin":{"top":"1em"}}}} /--></div><!-- /wp:group -->';
 		$renderer = $this->kit->renderer();
 		$this->kit->service( $renderer )->register();
-		self::assertSame( '', $this->hook_output( $renderer ), 'block template places the selector' );
+		self::assertSame( self::ELSEWHERE, $this->hook_output( $renderer ), 'block template places the selector' );
 	}
 
 	public function test_without_the_embeds_registration_the_hook_renders_exactly_as_before(): void {
@@ -378,7 +381,7 @@ final class DeliveryComponentServiceTest extends TestCase {
 
 		$page = $this->render_classic_product_page( $product );
 
-		self::assertSame( '', $page['form'], 'the add-to-cart hook yields to the placement' );
+		self::assertSame( self::ELSEWHERE, $page['form'], 'the add-to-cart hook yields to the placement' );
 		self::assertStringContainsString( 'data-cetech-de-embed-mode="selector"', $page['description_tab'] );
 		self::assertStringContainsString( 'name="cetech_de_delivery_option_key"', $page['description_tab'] );
 		self::assertStringContainsString( 'data-cetech-de-form-bridge="101"', $page['description_tab'] );
@@ -393,7 +396,7 @@ final class DeliveryComponentServiceTest extends TestCase {
 
 		self::assertStringContainsString( 'data-cetech-de-embed-mode="selector"', $page['short_description'] );
 		self::assertStringContainsString( 'name="cetech_de_delivery_option_key"', $page['short_description'] );
-		self::assertSame( '', $page['form'] );
+		self::assertSame( self::ELSEWHERE, $page['form'] );
 		self::assertSame( 'Ready to ship.', $page['json_ld_description'] );
 		self::assertNoDeliveryText( $page['json_ld_description'] );
 	}

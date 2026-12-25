@@ -147,3 +147,35 @@ for ( const [ name, slug ] of [ [ 'Blocks', BLOCKS ], [ 'Classic', CLASSIC ] ] )
 		}
 	} );
 }
+
+/**
+ * A theme made only of blocks, whose product page uses WooCommerce's "Add to Cart + Options" block.
+ * That block sends none of the browser events of the classic form.
+ */
+test.describe( 'Add to Cart + Options block', () => {
+	const template = ( action ) => wp( 'eval-file', join( import.meta.dirname, 'block-product-page.php' ), action );
+
+	test.beforeAll( () => {
+		useCheckout( BLOCKS );
+		template( 'on' );
+	} );
+	test.afterAll( () => template( 'off' ) );
+
+	test( 'a product with sizes, opened from the shop list', async ( { page } ) => {
+		await page.goto( '/shop/' );
+		// Products that need a delivery choice open from the list, they are not refused there.
+		await page.getByRole( 'link', { name: 'Select options for “Test Blanket”' } ).click();
+		await expect( page ).toHaveURL( /\/product\/test-blanket\// );
+
+		await page.goto( '/product/test-shirt/' );
+		await page.getByText( 'Large', { exact: true } ).first().click();
+		await page.getByRole( 'radio', { name: 'Delivery' } ).check();
+		await expect( page.locator( 'form.cart' ).getByText( /Standard Delivery.*50\.00/ ).first() ).toBeVisible();
+		await page.locator( 'form.cart button[type="submit"]' ).click();
+		await expect( page.getByText( 'has been added to your cart' ).first() ).toBeVisible();
+
+		await openCheckout( page, BLOCKS );
+		await typeAddress( page, BLOCKS );
+		expect( await placeOrder( page ) ).toMatchObject( { products: [ 'Test Shirt - Large' ], total: 140, delivery: 50, shipping: STREET } );
+	} );
+} );

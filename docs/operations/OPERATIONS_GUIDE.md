@@ -84,7 +84,7 @@ The switch `enable_rider_page` is off, and the Activate button leaves it off. It
 A page where a customer follows an order without signing in.
 
 1. Turn on shipment records first (and pickup records, if the shop has store pickup). Without them the page only says that nothing is recorded yet.
-2. In Settings, turn on the delivery status page and save. The plugin creates a page called "Follow your delivery", or you choose an existing page. It needs the shortcode `[cetech_de_delivery_status]`.
+2. In Settings, turn on the delivery status page and save. The plugin creates a page called "Follow your delivery", or you choose an existing page. It needs the "Delivery status" block or the shortcode `[cetech_de_delivery_status]`.
 3. Add the page to the shop's menu, so customers without their email can find the form.
 
 The link then appears on the order-received page, in WooCommerce's order emails for new orders, and in the shipment status emails. Orders with nothing to deliver get no link. The Activate button does not turn this on, because the page has to be chosen.
