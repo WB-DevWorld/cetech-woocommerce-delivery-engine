@@ -37,7 +37,7 @@ final class FeeOfferedEmail extends FeeEmail {
 		$this->setup_locale();
 
 		try {
-			if ( $this->prepare( (int) $order_id ) && FeeStatus::Offered === $this->arrangement?->status && (int) $offer_number === $this->arrangement->offer_number ) {
+			if ( $this->prepare( (int) $order_id ) && $this->object instanceof WC_Order && FeeStatus::Offered === $this->arrangement?->status && (int) $offer_number === $this->arrangement->offer_number ) {
 				$this->recipient = $this->object->get_billing_email();
 				$this->deliver();
 			}
@@ -60,7 +60,7 @@ final class FeeOfferedEmail extends FeeEmail {
 		$rows = [
 			[
 				'key'   => __( 'Order', 'cetech-woocommerce-delivery-engine' ),
-				'value' => (string) $this->object->get_order_number(),
+				'value' => $this->object instanceof WC_Order ? (string) $this->object->get_order_number() : '',
 			],
 			[
 				'key'   => __( 'Delivery fee', 'cetech-woocommerce-delivery-engine' ),

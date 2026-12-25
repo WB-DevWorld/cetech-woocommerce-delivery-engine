@@ -141,50 +141,8 @@ parameters:
 		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
-			count: 4
-			path: ../../src/Application/DeliveryPromotion/FixedPromotionBudgetCurrentAuthority.php
-
-		-
-			message: '#^Right side of \|\| is always false\.$#'
-			identifier: booleanOr.rightAlwaysFalse
-			count: 1
-			path: ../../src/Application/DeliveryPromotion/FixedPromotionBudgetCurrentAuthority.php
-
-		-
-			message: '#^Ternary operator condition is always true\.$#'
-			identifier: ternary.alwaysTrue
-			count: 1
-			path: ../../src/Application/DeliveryPromotion/FixedPromotionBudgetCurrentAuthority.php
-
-		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
 			count: 2
 			path: ../../src/Application/DeliveryQuote/CartQuoteService.php
-
-		-
-			message: '#^Method CetechDeliveryEngine\\Application\\DeliveryQuote\\FixedPromotionQuoteCurrentEvidenceGuard\:\:tax_source\(\) never returns null so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: ../../src/Application/DeliveryQuote/FixedPromotionQuoteCurrentEvidenceGuard.php
-
-		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 7
-			path: ../../src/Application/DeliveryQuote/FixedPromotionQuoteCurrentEvidenceGuard.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<non\-empty\-string\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: ../../src/Application/DeliveryQuote/FixedPromotionQuoteCurrentEvidenceGuard.php
-
-		-
-			message: '#^Right side of && is always true\.$#'
-			identifier: booleanAnd.rightAlwaysTrue
-			count: 1
-			path: ../../src/Application/DeliveryQuote/FixedPromotionQuoteCurrentEvidenceGuard.php
 
 		-
 			message: '#^Negated boolean expression is always false\.$#'
@@ -1051,18 +1009,6 @@ parameters:
 			path: ../../src/Infrastructure/Persistence/FixedPromotionBudgetInstallationReadiness.php
 
 		-
-			message: '#^Left side of \|\| is always false\.$#'
-			identifier: booleanOr.leftAlwaysFalse
-			count: 1
-			path: ../../src/Infrastructure/Persistence/FixedPromotionBudgetOperationReadiness.php
-
-		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: ../../src/Infrastructure/Persistence/FixedPromotionBudgetOperationReadiness.php
-
-		-
 			message: '#^Method CetechDeliveryEngine\\Infrastructure\\Persistence\\InMemoryBulkJobRepository\:\:save_item\(\) never assigns null to &\$applied so it can be removed from the by\-ref type\.$#'
 			identifier: parameterByRef.unusedType
 			count: 1
@@ -1079,18 +1025,6 @@ parameters:
 			identifier: match.unhandled
 			count: 1
 			path: ../../src/Infrastructure/Persistence/PromiseStorageReadiness.php
-
-		-
-			message: '#^Method CetechDeliveryEngine\\Infrastructure\\Persistence\\SqlFixedPromotionBudgetStore\:\:lock_reservation\(\) never returns null so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: ../../src/Infrastructure/Persistence/SqlFixedPromotionBudgetStore.php
-
-		-
-			message: '#^Left side of \|\| is always false\.$#'
-			identifier: booleanOr.leftAlwaysFalse
-			count: 1
-			path: ../../src/Infrastructure/Persistence/SqlFixedPromotionRuleEligibilityGuard.php
 
 		-
 			message: '#^Negated boolean expression is always false\.$#'
@@ -1279,6 +1213,12 @@ parameters:
 			path: ../../src/Integrations/PromiseRules/EnginePromiseRulesGateway.php
 
 		-
+			message: '#^Call to an undefined method WC_Data_Store\:\:find_matching_product_variation\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../src/Integrations/SearchData/ProductOfferShippingData.php
+
+		-
 			message: '#^PHPDoc tag  has invalid value \(Unexpected token "", expected ''\*/'' at offset 3 on line 1\)\: Unexpected token "", expected ''\*/'' at offset 3 on line 1$#'
 			identifier: phpDoc.parseError
 			count: 1
@@ -1321,24 +1261,6 @@ parameters:
 			path: ../../src/Presentation/Admin/BulkToolsPage.php
 
 		-
-			message: '#^Parameter \#2 \$rows of static method CetechDeliveryEngine\\Presentation\\Admin\\AdminPageRenderer\:\:render_table\(\) expects list\<array\<string, string\>\>, non\-empty\-list\<array\{non\-falsy\-string, string, string\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../../src/Presentation/Admin/CheckoutRefusalSection.php
-
-		-
-			message: '#^Parameter \#2 \$rows of static method CetechDeliveryEngine\\Presentation\\Admin\\AdminPageRenderer\:\:render_table\(\) expects list\<array\<string, string\>\>, list\<array\{string, string, string, string\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../../src/Presentation/Admin/CleanStart/CleanStartPage.php
-
-		-
-			message: '#^Parameter \#2 \$rows of static method CetechDeliveryEngine\\Presentation\\Admin\\AdminPageRenderer\:\:render_table\(\) expects list\<array\<string, string\>\>, list\<array\{string, string\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../../src/Presentation/Admin/CleanStart/CleanStartPage.php
-
-		-
 			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\DeliveryOffersPage\:\:route_options\(\) is unused\.$#'
 			identifier: method.unused
 			count: 1
@@ -1347,12 +1269,6 @@ parameters:
 		-
 			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\DeliveryOffersPage\:\:status_options\(\) is unused\.$#'
 			identifier: method.unused
-			count: 1
-			path: ../../src/Presentation/Admin/DeliveryOffersPage.php
-
-		-
-			message: '#^Parameter \#2 \$rows of static method CetechDeliveryEngine\\Presentation\\Admin\\AdminPageRenderer\:\:render_table\(\) expects list\<array\<string, string\>\>, non\-empty\-list\<array\{non\-falsy\-string, string, string, string, string\}\> given\.$#'
-			identifier: argument.type
 			count: 1
 			path: ../../src/Presentation/Admin/DeliveryOffersPage.php
 
@@ -1367,12 +1283,6 @@ parameters:
 			identifier: deadCode.unreachable
 			count: 4
 			path: ../../src/Presentation/Admin/DeliverySettingsHomePage.php
-
-		-
-			message: '#^Call to function in_array\(\) with arguments ''enable_clean_start''\|''enable_complete…''\|''enable_customer…''\|''enable_order…''\|''enable_pickup…''\|''enable_shipment…''\|''enable_tracking…'', array\{''enable_customer…''\} and true will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: ../../src/Presentation/Admin/DeliverySettingsPage.php
 
 		-
 			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\DeliverySettingsPage\:\:runtime_settings\(\) is unused\.$#'
@@ -1423,12 +1333,6 @@ parameters:
 			path: ../../src/Presentation/Admin/DestinationZonesPage.php
 
 		-
-			message: '#^Parameter \#2 \$rows of static method CetechDeliveryEngine\\Presentation\\Admin\\AdminPageRenderer\:\:render_table\(\) expects list\<array\<string, string\>\>, non\-empty\-list\<array\{non\-falsy\-string, string, string, string, string, string\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../../src/Presentation/Admin/DestinationZonesPage.php
-
-		-
 			message: '#^Property CetechDeliveryEngine\\Presentation\\Admin\\DestinationZonesPage\:\:\$resolver is never read, only written\.$#'
 			identifier: property.onlyWritten
 			count: 1
@@ -1465,39 +1369,9 @@ parameters:
 			path: ../../src/Presentation/Admin/LogisticsProfilesPage.php
 
 		-
-			message: '#^Parameter \#2 \$rows of static method CetechDeliveryEngine\\Presentation\\Admin\\AdminPageRenderer\:\:render_table\(\) expects list\<array\<string, string\>\>, non\-empty\-list\<array\{string, string, string, string, string, string\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../../src/Presentation/Admin/LogisticsProfilesPage.php
-
-		-
 			message: '#^PHPDoc tag @return with type list\<array\<string, int\|string\>\> is incompatible with native type bool\.$#'
 			identifier: return.phpDocType
 			count: 1
-			path: ../../src/Presentation/Admin/NeedsAttentionPage.php
-
-		-
-			message: '#^Parameter \#2 \$rows of static method CetechDeliveryEngine\\Presentation\\Admin\\AdminPageRenderer\:\:render_table\(\) expects list\<array\<string, string\>\>, non\-empty\-list\<array\{non\-falsy\-string, non\-falsy\-string, ''''\|non\-falsy\-string\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../../src/Presentation/Admin/NeedsAttentionPage.php
-
-		-
-			message: '#^Parameter \#2 \$rows of static method CetechDeliveryEngine\\Presentation\\Admin\\AdminPageRenderer\:\:render_table\(\) expects list\<array\<string, string\>\>, non\-empty\-list\<array\{non\-falsy\-string, string, ''''\|non\-falsy\-string\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../../src/Presentation/Admin/NeedsAttentionPage.php
-
-		-
-			message: '#^Parameter \#2 \$rows of static method CetechDeliveryEngine\\Presentation\\Admin\\AdminPageRenderer\:\:render_table\(\) expects list\<array\<string, string\>\>, non\-empty\-list\<array\{non\-falsy\-string, string, non\-falsy\-string\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../../src/Presentation/Admin/NeedsAttentionPage.php
-
-		-
-			message: '#^Parameter \#2 \$rows of static method CetechDeliveryEngine\\Presentation\\Admin\\AdminPageRenderer\:\:render_table\(\) expects list\<array\<string, string\>\>, non\-empty\-list\<array\{non\-falsy\-string, string, string, non\-falsy\-string\}\> given\.$#'
-			identifier: argument.type
-			count: 2
 			path: ../../src/Presentation/Admin/NeedsAttentionPage.php
 
 		-
@@ -1515,12 +1389,6 @@ parameters:
 		-
 			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\PickupLocationsPage\:\:status_options\(\) is unused\.$#'
 			identifier: method.unused
-			count: 1
-			path: ../../src/Presentation/Admin/PickupLocationsPage.php
-
-		-
-			message: '#^Parameter \#2 \$rows of static method CetechDeliveryEngine\\Presentation\\Admin\\AdminPageRenderer\:\:render_table\(\) expects list\<array\<string, string\>\>, non\-empty\-list\<array\{non\-falsy\-string, string, string, string, string, string\}\> given\.$#'
-			identifier: argument.type
 			count: 1
 			path: ../../src/Presentation/Admin/PickupLocationsPage.php
 
@@ -1609,18 +1477,6 @@ parameters:
 			path: ../../src/Presentation/Admin/ProductDeliveryRulesPage.php
 
 		-
-			message: '#^Parameter \#2 \$rows of static method CetechDeliveryEngine\\Presentation\\Admin\\AdminPageRenderer\:\:render_table\(\) expects list\<array\<string, string\>\>, non\-empty\-list\<array\{string, string, string, string, string\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../../src/Presentation/Admin/ProductDeliveryRulesPage.php
-
-		-
-			message: '#^Parameter \#2 \$rows of static method CetechDeliveryEngine\\Presentation\\Admin\\AdminPageRenderer\:\:render_table\(\) expects list\<array\<string, string\>\>, non\-empty\-list\<array\{non\-falsy\-string, string, string, string, non\-falsy\-string, non\-falsy\-string\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../../src/Presentation/Admin/ProductExceptionsPage.php
-
-		-
 			message: '#^Property CetechDeliveryEngine\\Presentation\\Admin\\ProductExceptionsPage\:\:\$defaults is never read, only written\.$#'
 			identifier: property.onlyWritten
 			count: 1
@@ -1705,12 +1561,6 @@ parameters:
 			path: ../../src/Presentation/Admin/RateCardsPage.php
 
 		-
-			message: '#^Parameter \#2 \$rows of static method CetechDeliveryEngine\\Presentation\\Admin\\AdminPageRenderer\:\:render_table\(\) expects list\<array\<string, string\>\>, non\-empty\-list\<array\{non\-falsy\-string, string, string, string, string, string\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../../src/Presentation/Admin/RateCardsPage.php
-
-		-
 			message: '#^PHPDoc tag @param references unknown parameter\: \$model$#'
 			identifier: parameter.notFound
 			count: 1
@@ -1741,12 +1591,6 @@ parameters:
 			path: ../../src/Presentation/Admin/SetupWizardPage.php
 
 		-
-			message: '#^Parameter \#2 \$rows of static method CetechDeliveryEngine\\Presentation\\Admin\\AdminPageRenderer\:\:render_table\(\) expects list\<array\<string, string\>\>, non\-empty\-list\<array\{non\-falsy\-string, string, string, string, non\-falsy\-string\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../../src/Presentation/Admin/SetupWizardPage.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
 			count: 4
@@ -1765,30 +1609,6 @@ parameters:
 			path: ../../src/Presentation/Admin/ShipmentPresentation.php
 
 		-
-			message: '#^Parameter \#2 \$rows of static method CetechDeliveryEngine\\Presentation\\Admin\\AdminPageRenderer\:\:render_table\(\) expects list\<array\<string, string\>\>, non\-empty\-list\<array\{string, non\-falsy\-string, non\-empty\-string\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../../src/Presentation/Admin/ShipmentsPage.php
-
-		-
-			message: '#^Parameter \#2 \$rows of static method CetechDeliveryEngine\\Presentation\\Admin\\AdminPageRenderer\:\:render_table\(\) expects list\<array\<string, string\>\>, non\-empty\-list\<array\{string, string, string, string\}\> given\.$#'
-			identifier: argument.type
-			count: 2
-			path: ../../src/Presentation/Admin/ShipmentsPage.php
-
-		-
-			message: '#^Parameter \#2 \$rows of static method CetechDeliveryEngine\\Presentation\\Admin\\AdminPageRenderer\:\:render_table\(\) expects list\<array\<string, string\>\>, non\-empty\-list\<array\{string, string, string\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../../src/Presentation/Admin/ShipmentsPage.php
-
-		-
-			message: '#^Parameter \#2 \$rows of static method CetechDeliveryEngine\\Presentation\\Admin\\AdminPageRenderer\:\:render_table\(\) expects list\<array\<string, string\>\>, non\-empty\-list\<list\<string\>\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../../src/Presentation/Admin/ShipmentsPage.php
-
-		-
 			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\StaffDeliveryCustomizeView\:\:product_context_line\(\) is unused\.$#'
 			identifier: method.unused
 			count: 1
@@ -1797,18 +1617,6 @@ parameters:
 		-
 			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\SuppliersOriginsPage\:\:status_options\(\) is unused\.$#'
 			identifier: method.unused
-			count: 1
-			path: ../../src/Presentation/Admin/SuppliersOriginsPage.php
-
-		-
-			message: '#^Parameter \#2 \$rows of static method CetechDeliveryEngine\\Presentation\\Admin\\AdminPageRenderer\:\:render_table\(\) expects list\<array\<string, string\>\>, non\-empty\-list\<array\{string, string, string, string, string, string\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../../src/Presentation/Admin/SuppliersOriginsPage.php
-
-		-
-			message: '#^Parameter \#2 \$rows of static method CetechDeliveryEngine\\Presentation\\Admin\\AdminPageRenderer\:\:render_table\(\) expects list\<array\<string, string\>\>, non\-empty\-list\<array\{string, string, string, string, string\}\> given\.$#'
-			identifier: argument.type
 			count: 1
 			path: ../../src/Presentation/Admin/SuppliersOriginsPage.php
 

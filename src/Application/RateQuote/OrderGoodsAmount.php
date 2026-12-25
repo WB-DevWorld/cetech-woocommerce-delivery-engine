@@ -45,6 +45,9 @@ final class OrderGoodsAmount {
 		$total = 0.0;
 
 		foreach ( $order->get_items( 'line_item' ) as $item ) {
+			if ( ! $item instanceof \WC_Order_Item_Product ) {
+				continue;
+			}
 			$total += self::line( $item->get_total( 'edit' ), self::with_tax() ? $item->get_total_tax( 'edit' ) : 0 );
 		}
 

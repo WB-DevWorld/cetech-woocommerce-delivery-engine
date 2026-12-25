@@ -89,7 +89,7 @@ final class FeeAnsweredEmail extends FeeEmail {
 
 	protected function link(): array {
 		return [
-			'url'  => DeliveryFeesPage::order_url( $this->object->get_id() ),
+			'url'  => DeliveryFeesPage::order_url( $this->object instanceof WC_Order ? $this->object->get_id() : 0 ),
 			'text' => __( 'Open the delivery fee of this order', 'cetech-woocommerce-delivery-engine' ),
 		];
 	}
