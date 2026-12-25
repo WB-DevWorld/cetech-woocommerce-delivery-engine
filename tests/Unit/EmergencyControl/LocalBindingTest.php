@@ -26,4 +26,20 @@ final class LocalBindingTest extends TestCase {
 		$shadow = new class( [ 'id' => 19 ] ) extends \WC_Order { private array $data = [ 'arbitrary_private_payload' => 'private' ]; };
 		self::assertNull( EmergencyCheckoutLocalBinding::capture( $shadow ) );
 	}
+	/** Orders with a coupon or a fee were refused at the last check, because only goods, delivery and tax were known. */
+	public function test_an_order_with_a_coupon_and_a_fee_is_bound_and_every_later_change_is_still_seen(): void {
+		$coupon   = new \WC_Order_Item_Coupon( [ 'code' => 'one', 'discount' => '1' ] );
+		$fee      = new \WC_Order_Item_Fee( [ 'name' => 'Gift wrap', 'total' => '5' ] );
+		$order    = new \WC_Order( [ 'id' => 19, 'shipping_total' => '80', 'items' => [ new \WC_Order_Item_Product( [ 'product_id' => 10 ] ), $coupon, $fee ] ] );
+		$capture  = static fn (): ?EmergencyCheckoutLocalBinding => EmergencyCheckoutLocalBinding::capture( $order );
+		$delivery = static function ( string $total ) use ( $order ): void { ( function () use ( $total ): void { $this->data['shipping_total'] = $total; } )->call( $order ); };
+
+		foreach ( [ static fn () => $delivery( '0' ), static fn () => $coupon->set_discount( '2' ), static fn () => $fee->set_total( '6' ) ] as $change ) {
+			$binding = $capture();
+			self::assertNotNull( $binding );
+			self::assertTrue( $binding->unchanged() );
+			$change();
+			self::assertFalse( $binding->unchanged() );
+		}
+	}
 }
