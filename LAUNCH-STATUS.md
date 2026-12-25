@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 25 Dec 2026, 20:49 Ghana time (UTC)
+**Last updated:** 25 Dec 2026, 21:05 Ghana time (UTC)
 **Last checked other teams:** 25 Dec 2026, 20:49
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 
 ## Update log
 
+- 25 Dec 21:05: PR 363 (the Monday rule, the holiday list and dates counted from payment, dev.31) is open and waits for the owner, like 353, 359 and 360. No check has failed; 359, 360, 361, 362 and 363 have checks running. dev.22 still waits for the owner's OK to install, so WooCommerce staging runs dev.17.
 - 25 Dec 20:49: two repairs are in PRs 359 and 360 and wait for the owner's approval, as does the WhatsApp button (PR 353). PR 361 (editable return reasons) and PR 362 (the second joined package, dev.28, holding 355, 356, 357 and 361) are open, checks running. dev.22 is uploaded to WooCommerce staging with a fresh backup; its install waits for the owner's OK, so staging still runs dev.17. The storefront's Monday-to-Saturday and 1 January notice is on its staging.
 - 25 Dec 20:33: PR 354 (parcel labels, the checkout fix, returns, product page labels and delivery date changes, joined) merged into the batch at 20:29, every check passed. Open, none failed: 353 (WhatsApp button, waits for the owner) and 356 with every check passed, 355 and 357 with one check left. Two more repairs wait for the owner's approval. WooCommerce staging still runs dev.17.
 - 25 Dec 20:17: plugin PRs 353 to 357 open, each with one check left and none failed; the holiday list for WooCommerce waits for the owner's approval. Every shop team agreed that Medusa holds the holiday list. The Medusa team renamed its delivery values on staging so that they can carry the holidays; the Bridge released 0.28.1 and has its reading of the list in its PR 136, open. The storefront merged its week-ahead notice of days without delivery (its PR 199). Matlao's staging shows Medusa's sentence when Mobile Money is refused, ready for Medusa's PR 85. The shared staging server is still not reachable by sign-in; the teams take turns for their releases there.
