@@ -2463,6 +2463,7 @@ msgstr "Préfecture"
 
 #: src/Application/Geography/GeographyAdminLabels.php
 #: src/Presentation/Admin/DestinationZonesPage.php
+#: src/Presentation/Admin/LocationPacksPage.php
 #: src/Presentation/Admin/PickupLocationsPage.php
 #: src/Presentation/Admin/SuppliersOriginsPage.php
 #: src/Presentation/Embeds/ShoppingDestinationPrivacy.php
@@ -19117,3 +19118,69 @@ msgstr "Définie à la création de ce tarif"
 #: src/Presentation/Admin/RateCardsPage.php
 msgid "All amounts of this charge are in this currency. Shoppers who pay in another one see the price converted. The currency can’t be changed after saving."
 msgstr "Tous les montants de ce tarif sont dans cette devise. Les clients qui paient dans une autre devise voient le prix converti. La devise ne peut plus être modifiée après l’enregistrement."
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "The matching of cities to regions is saved. The checkout uses it from now on."
+msgstr "L’association des villes aux régions est enregistrée. La commande l’utilise désormais."
+
+#. translators: %s: country name
+#: src/Presentation/Admin/LocationPacksPage.php
+#, php-format
+msgid "Cities at the checkout: %s"
+msgstr "Villes dans la commande : %s"
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Another plugin replaced the regions at the checkout with its own list of cities. Delivery Areas and prices work with regions and towns, so each city needs its region here. Check the suggestions and correct them where needed."
+msgstr "Une autre extension a remplacé les régions de la commande par sa propre liste de villes. Les zones de livraison et les prix fonctionnent avec des régions et des villes : chaque ville a donc besoin de sa région ici. Vérifiez les suggestions et corrigez-les si nécessaire."
+
+#. translators: %d: number of cities
+#: src/Presentation/Admin/LocationPacksPage.php
+#, php-format
+msgid "%d city still needs a region. Customers who choose it can only order when they chose the same town on the product."
+msgid_plural "%d cities still need a region. Customers who choose one of them can only order when they chose the same town on the product."
+msgstr[0] "%d ville n’a pas encore de région. Les clients qui la choisissent ne peuvent commander que s’ils ont choisi la même ville sur le produit."
+msgstr[1] "%d villes n’ont pas encore de région. Les clients qui en choisissent une ne peuvent commander que s’ils ont choisi la même ville sur le produit."
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "City at the checkout"
+msgstr "Ville dans la commande"
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Town"
+msgstr "Ville"
+
+#. translators: %s: city name
+#: src/Presentation/Admin/LocationPacksPage.php
+#, php-format
+msgid "Region of %s"
+msgstr "Région de %s"
+
+#. translators: %s: city name
+#: src/Presentation/Admin/LocationPacksPage.php
+#, php-format
+msgid "Town of %s"
+msgstr "Ville de %s"
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Choose a region"
+msgstr "Choisir une région"
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Set by staff"
+msgstr "Défini par le personnel"
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Suggested"
+msgstr "Suggéré"
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Needs a region"
+msgstr "Région à choisir"
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Leave the town empty when an entry stands for a whole region. Choose no region to go back to our suggestion."
+msgstr "Laissez la ville vide quand une entrée représente toute une région. Ne choisissez aucune région pour revenir à notre suggestion."
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Save the cities"
+msgstr "Enregistrer les villes"

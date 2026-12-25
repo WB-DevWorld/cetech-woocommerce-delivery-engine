@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Geography;
 
+use CetechDeliveryEngine\Domain\CustomerContext\WooCommerceRegions;
+
 /**
  * Country-appropriate administrative-area labels. Internal type remains administrative.
  */
@@ -29,6 +31,10 @@ final class GeographyAdminLabels {
 	}
 
 	private static function woocommerce_state_label( string $country_code ): string {
+		// A plugin that offers cities as regions also names the field "City". Ours holds real regions.
+		if ( [] !== WooCommerceRegions::substitutes( $country_code ) ) {
+			return '';
+		}
 		if ( ! function_exists( 'WC' ) || ! is_object( WC() ) || ! isset( WC()->countries ) ) {
 			return '';
 		}

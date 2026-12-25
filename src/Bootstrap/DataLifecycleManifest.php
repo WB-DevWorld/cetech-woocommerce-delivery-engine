@@ -141,6 +141,8 @@ final class DataLifecycleManifest {
 		'cetech_de_wpml_texts',
 		// Short messages with products (ProductMessageStore::OPTION).
 		'cetech_de_product_messages',
+		// Cities that another plugin offers as regions, and what staff matched them to (CheckoutRegionMap::OPTION).
+		'cetech_de_checkout_region_map',
 	];
 	/** The counted Needs Attention list (NeedsAttentionSnapshotStore::option_names()). It is made again from the saved settings. */
 	public const ATTENTION_OPTIONS = [

@@ -894,3 +894,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Orders in two currencies pass on both checkouts, also when the currency changes half way, with limits, tax, coupons, emails and refunds.
 - **What we learned:** The last check at checkout kept shoppers from being overcharged. Limits hid a second fault: a converted limit rounded to the nearest cent let an order through just below it. Test shoppers shared one address, and the switcher remembered the currency per address, so parallel tests disturbed each other. Real shoppers can do the same.
 - **Recommendation:** Give an amount and its currency together, and convert in one place. Try each plugin the shop really uses on a throwaway shop before staging. Give each test shopper an address of its own.
+
+### 75. Other plugins can change what WooCommerce's own lists mean
+
+**Certainty:** Verified. Reproduced and repaired on a throwaway shop with such a plugin, 25 December 2026.
+
+- **Context:** A trial beside other plugins, after thousands of tests and many browser orders on clean shops.
+- **Challenge:** Every delivery order was refused with "your checkout address is somewhere else", although the customer had typed the right town.
+- **Root cause:** A cities plugin had replaced Ghana's 16 regions with 81 cities in the list behind `WC()->countries->get_states()`. We took that list for the regions of the country, at the checkout and in several other places. The clash was only written down in our documents, as "do not run it".
+- **Action:** One class now answers two different questions: what the checkout shows, and what the regions really are. A map that staff can correct joins the two.
+- **Outcome:** Twenty cases passed on both checkouts, half with the wrong address on purpose or with a town that is not on the list.
+- **What we learned:** A list that passes through a filter says what a form shows, not what is true. And a warning in a document protects no shop.
+- **Recommendation:** Before go-live, compare the shop's active plugins with [INTEGRATIONS.md](docs/architecture/INTEGRATIONS.md), and place one order of every kind on a copy with all of them on.

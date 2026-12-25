@@ -65,6 +65,8 @@ final class CleanStartPolicy {
 		'cetech_de_db_version', 'cetech_de_last_migration_status', 'cetech_de_schema6_coverage_upgrade',
 		'cetech_de_country_identity_repair_revision', 'cetech_de_country_identity_repair_lock', 'cetech_de_country_identity_repair',
 		'cetech_de_geography_revision', 'cetech_de_capabilities_version',
+		// Cities at the checkout and their regions: knowledge about places, like the location packs.
+		'cetech_de_checkout_region_map',
 		// A paused checkout must not open by itself.
 		'cetech_de_checkout_control_v1',
 		// Ids go on counting, so a reader's place in the event log stays right.

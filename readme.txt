@@ -85,6 +85,10 @@ Restore the database backup and the older plugin folder together. An older versi
 * Returns: customers can read the shop's own sentence for a way back, and WPML can translate it and the texts of the returns policy.
 * No database change. Returns stay off until an administrator turns them on.
 
+= 1.0.0-m3.0-dev.29 =
+* Fixed: with a plugin that offers cities instead of regions at the checkout, every delivery order was refused. The checkout now reads such a city as its region and town. Staff can see and correct the list under Location Packs.
+* Fixed: a space in the town field of the product page chose the first suggestion, so a name such as "Cape Coast" could not be typed.
+
 = 1.0.0-m3.0-dev.22 =
 * Added: a Delivery Charge can be for the same day only. The option is then hidden on days without delivery, such as Sundays and holidays. Off by default.
 * Added: when the promised date moves during checkout, the customer sees the new date and confirms it before the order is placed.

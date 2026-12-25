@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\CustomerContext;
 
+use CetechDeliveryEngine\Application\Destination\CheckoutRegionMap;
 use CetechDeliveryEngine\Application\Cart\CartCustomerContextMutationService;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
@@ -29,7 +30,8 @@ final class ApplyCustomerContextToEligibleLinesService {
 	public function __construct(
 		private CartCustomerContextMutationService $mutation,
 		private ProductDeliverySelectionValidatorInterface $selection_validator,
-		private LocationOfferQuoteProbe $quote_probe
+		private LocationOfferQuoteProbe $quote_probe,
+		private ?CheckoutRegionMap $regions = null
 	) {
 	}
 
@@ -241,7 +243,7 @@ final class ApplyCustomerContextToEligibleLinesService {
 			$chosen   = null !== $follows ? MatchingLocation::fromArray( $follows ) : ( $context->matching_location ?? MatchingLocation::fromInput( [] ) );
 			$offer_id = $context->delivery_offer_id ?? (int) ( $intent['delivery_offer_id'] ?? 0 );
 			$is_abroad_service = FulfilmentAvailability::InternationalFulfilment->value === sanitize_key( (string) ( $intent['fulfilment_availability'] ?? '' ) );
-			$place    = $address->isComplete() ? $chosen->narrowedTo( $address->matching ) : null;
+			$place    = $address->isComplete() ? $chosen->narrowedTo( $this->regions?->settle( $chosen, $address->matching ) ?? $address->matching ) : null;
 			$reason   = match ( true ) {
 				! $address->isComplete() => self::REFUSED_INCOMPLETE,
 				! $place instanceof MatchingLocation => self::REFUSED_OTHER_PLACE,

@@ -41,6 +41,7 @@ The list is in [CleanStartPolicy.php](../../src/Domain/CleanStart/CleanStartPoli
 | When staff were last emailed about them, and that email | Goes | The same |
 | The addresses for those emails | **Stays** | Losing them would silence the emails without a word |
 | Location packs, places, spellings, links to the source, their files and revision | **Stays** | The point of this tool |
+| Which region and town each city at the checkout stands for (Location Packs) | **Stays** | It describes places, not deliveries |
 | Webhook addresses and their secrets | **Stays** | They describe another system. A secret is never shown again, so losing it breaks that system |
 | Feature switches (also **Delivered completes the order**), staff rights, database version, finished one-time updates | **Stays** | Without them an update would run again, or rights would change by surprise |
 | A checkout pause | **Stays** | A paused checkout must not open by itself |

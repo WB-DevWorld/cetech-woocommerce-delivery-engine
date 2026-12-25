@@ -143,6 +143,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | wp_option | `cetech_de_full_delete_request` | data_lifecycle |  |
 | wp_option | `cetech_de_wpml_texts` | configuration |  |
 | wp_option | `cetech_de_product_messages` | configuration |  |
+| wp_option | `cetech_de_checkout_region_map` | configuration |  |
 | wp_option | `cetech_de_capabilities_version` | bootstrap |  |
 | wp_option | `cetech_de_delete_data_on_uninstall` | data_lifecycle |  |
 | wp_option | `cetech_de_attention_catalog_snapshot` | configuration |  |

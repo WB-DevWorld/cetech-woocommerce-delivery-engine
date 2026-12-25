@@ -1484,7 +1484,7 @@
 						option.setAttribute('aria-selected', idx === current ? 'true' : 'false');
 					});
 					options[current].focus();
-				} else if (event.key === 'Enter' || event.key === ' ') {
+				} else if (event.key === 'Enter') { // Not the space bar: "Cape Coast" has a space of its own.
 					var active = options[current] || options[0];
 					if (active) {
 						event.preventDefault();
