@@ -114,6 +114,42 @@ final class DeliveryPriceConfirmationTest extends TestCase {
 		self::assertNull( $this->place_blocks() );
 	}
 
+	public function test_a_price_that_goes_away_is_not_called_a_price_of_nothing(): void {
+		$this->price( [ self::NEXT_DAY => 50 ] );
+		$this->prices->remember_shown();
+		$this->price( [ self::NEXT_DAY => 0 ], 1, true );
+		$message = (string) $this->place_classic();
+
+		self::assertStringStartsWith( 'There is no delivery price yet for “Delivery to Accra (Next day)”. This order is for your products only.', $message );
+		self::assertStringNotContainsString( '0.00', $message );
+		self::assertNull( $this->place_classic() );
+
+		$this->price( [ self::NEXT_DAY => 30 ] );
+		self::assertStringContainsString( '“Delivery to Accra (Next day)” now has a price: 30.00.', (string) $this->place_blocks() );
+	}
+
+	public function test_free_delivery_and_a_fee_agreed_later_are_not_the_same(): void {
+		$this->price( [ self::NEXT_DAY => 0 ] );
+		$this->prices->remember_shown();
+		$this->price( [ self::NEXT_DAY => 0 ], 1, true );
+
+		self::assertStringContainsString( 'no delivery price yet', (string) $this->place_classic() );
+	}
+
+	public function test_a_typed_address_without_a_price_tells_the_customer_before_the_order(): void {
+		$this->price( [ self::NEXT_DAY => 0 ] );
+		$this->prices->remember_shown();
+		$this->cart->lines = [ 'a2' => [ 'cetech_de_follows_checkout_address' => [ 'country' => 'GH' ] ] ];
+		$this->price( [ 'in_warehouse|delivery|1|typed' => 0 ], 1, true );
+		$this->prices->remember_shown();
+
+		self::assertStringContainsString( 'no delivery price yet', (string) $this->place_classic() );
+		self::assertNull( $this->place_classic() );
+
+		$this->price( [ 'in_warehouse|delivery|1|typed-again' => 30 ] );
+		self::assertStringContainsString( 'now has a price: 30.00.', (string) $this->place_classic() );
+	}
+
 	public function test_a_price_that_changed_during_a_page_refresh_still_needs_confirming(): void {
 		$this->price( [ self::NEXT_DAY => 50 ] );
 		$this->prices->remember_shown();
@@ -286,13 +322,13 @@ final class DeliveryPriceConfirmationTest extends TestCase {
 	}
 
 	/** @param array<string, int> $groups Price by delivery group. */
-	private function price( array $groups, int $quantity = 1 ): void {
+	private function price( array $groups, int $quantity = 1, bool $fee_later = false ): void {
 		$this->shipping->packages = [];
 		foreach ( $groups as $group => $cost ) {
 			$this->shipping->packages[] = [
 				'contents'                              => [ $group => [ 'quantity' => $quantity ] ],
 				'destination'                           => [ 'country' => 'GH' ],
-				'rates'                                 => [ 'rate' => $this->rate( $cost ) ],
+				'rates'                                 => [ 'rate' => $this->rate( $cost, SelectedOfferShippingMethod::METHOD_ID, $fee_later ) ],
 				DeliveryGroupIdentity::PACKAGE_META_KEY => [
 					'managed'            => true,
 					'group_id'           => $group,
@@ -302,9 +338,14 @@ final class DeliveryPriceConfirmationTest extends TestCase {
 		}
 	}
 
-	private function rate( int $cost, string $method = SelectedOfferShippingMethod::METHOD_ID ): object {
-		return new class( $cost, $method ) {
-			public function __construct( private int $cost, private string $method ) {
+	private function rate( int $cost, string $method = SelectedOfferShippingMethod::METHOD_ID, bool $fee_later = false ): object {
+		return new class( $cost, $method, $fee_later ) {
+			public function __construct( private int $cost, private string $method, private bool $fee_later ) {
+			}
+
+			/** @return array<string, string> */
+			public function get_meta_data(): array {
+				return $this->fee_later ? [ 'cetech_de_fee_after_order' => 'yes' ] : [];
 			}
 
 			public function get_method_id(): string {

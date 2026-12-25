@@ -118,6 +118,11 @@ final class FeeArrangement {
 		return FeeStatus::Closed === $this->status ? $this : $this->with( [ 'status' => FeeStatus::Closed ], $now, 'closed', $by );
 	}
 
+	/** The note may name the customer. What was agreed stays, as the price in the order does. */
+	public function without_note(): self {
+		return $this->with( [ 'note' => '' ] );
+	}
+
 	public function has_ended( int $now ): bool {
 		return FeeStatus::Offered === $this->status && null !== $this->valid_until && $now > $this->valid_until;
 	}

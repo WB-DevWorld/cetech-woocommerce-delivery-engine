@@ -39,9 +39,7 @@ final class FeeAfterOrderHooks {
 
 	/** The Classic cart and checkout never show a rate's description, so say here what the customer agrees to. */
 	public function explain_rate( mixed $rate ): void {
-		$meta = is_object( $rate ) && method_exists( $rate, 'get_meta_data' ) ? (array) $rate->get_meta_data() : [];
-
-		if ( FeeAfterOrder::RATE_META_VALUE === ( $meta[ FeeAfterOrder::RATE_META_KEY ] ?? null ) ) {
+		if ( is_object( $rate ) && FeeAfterOrder::is_marked_rate( $rate ) ) {
 			echo '<p class="cetech-de-fee-explanation"><small>' . esc_html( FeeAfterOrder::explanation() ) . '</small></p>';
 		}
 	}

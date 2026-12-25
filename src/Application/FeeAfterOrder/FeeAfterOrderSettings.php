@@ -60,6 +60,11 @@ final class FeeAfterOrderSettings {
 		);
 	}
 
+	/** @return list<string> The countries where an option may be ordered without a price. */
+	public function active_countries( string $shop_country ): array {
+		return [] === $this->offer_ids ? [] : ( [] === $this->countries ? [ strtoupper( $shop_country ) ] : $this->countries );
+	}
+
 	/**
 	 * Whether this option may be ordered for this place without a price. The place needs at least a
 	 * region or a town, because staff cannot name a fee for a whole country.
@@ -71,7 +76,7 @@ final class FeeAfterOrderSettings {
 
 		return in_array( $offer_id, $this->offer_ids, true )
 			&& '' !== $country
-			&& in_array( $country, [] === $this->countries ? [ strtoupper( $shop_country ) ] : $this->countries, true )
+			&& in_array( $country, $this->active_countries( $shop_country ), true )
 			&& '' !== trim( (string) ( $destination['state'] ?? '' ) . (string) ( $destination['city'] ?? '' ) );
 	}
 }

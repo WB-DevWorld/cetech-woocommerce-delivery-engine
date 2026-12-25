@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Destination;
 
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
 use CetechDeliveryEngine\Domain\Coverage\CoverageGroup;
 use CetechDeliveryEngine\Domain\Coverage\CoverageGroupRepositoryInterface;
 use CetechDeliveryEngine\Domain\Coverage\CoverageMember;
@@ -19,6 +20,8 @@ use CetechDeliveryEngine\Domain\Zone\DestinationZoneRepositoryInterface;
 
 /**
  * Which places the product page should offer: those an active Delivery Area can match.
+ *
+ * Where a delivery fee can be agreed after the order, a place needs no area, so nothing is left out.
  *
  * It only shortens lists. DestinationZoneMatcher decides every price and order, so whenever the areas
  * can't be turned into a list (an "everywhere else" area, an area without a country, an area with
@@ -41,7 +44,9 @@ final class ServedPlaces {
 	 * @return list<string>|null ISO-2 codes, or null when the list is not limited.
 	 */
 	public function countries(): ?array {
-		return $this->resolve()['countries'];
+		$served = $this->resolve()['countries'];
+
+		return null === $served ? null : array_values( array_unique( [ ...$served, ...FeeAfterOrder::countries() ] ) );
 	}
 
 	/**
@@ -94,7 +99,9 @@ final class ServedPlaces {
 
 	/** The served regions and towns of a country, or null when its lists are not limited. */
 	public function scope( string $country_code ): ?ServedPlaceScope {
-		return $this->resolve()['scopes'][ strtoupper( trim( $country_code ) ) ] ?? null;
+		$country = strtoupper( trim( $country_code ) );
+
+		return in_array( $country, FeeAfterOrder::countries(), true ) ? null : ( $this->resolve()['scopes'][ $country ] ?? null );
 	}
 
 	/**
