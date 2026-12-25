@@ -522,6 +522,18 @@ if ( ! function_exists( 'wp_safe_redirect' ) ) {
 	}
 }
 
+if ( ! function_exists( 'get_bloginfo' ) ) {
+	function get_bloginfo( string $show = '' ): string {
+		return 'name' === $show ? 'Example Store' : '';
+	}
+}
+
+if ( ! function_exists( 'wp_specialchars_decode' ) ) {
+	function wp_specialchars_decode( string $text, int|string $quote_style = ENT_NOQUOTES ): string {
+		return htmlspecialchars_decode( $text, (int) $quote_style );
+	}
+}
+
 if ( ! function_exists( 'is_user_logged_in' ) ) {
 	function is_user_logged_in(): bool {
 		return (bool) ( $GLOBALS['cetech_de_test_logged_in'] ?? false );

@@ -1266,6 +1266,42 @@
 		coverageBuilder();
 	}
 
+	/* Today's deliveries: tick a whole group, and print the ticked rows or all of them. */
+	document.addEventListener('change', function (event) {
+		var all = event.target.closest('[data-cetech-de-tick-group]');
+		var one = event.target.closest('[data-cetech-de-tick]');
+		var table = (all || one) ? event.target.closest('table') : null;
+		if (!table) {
+			return;
+		}
+		var boxes = Array.prototype.slice.call(table.querySelectorAll('[data-cetech-de-tick]'));
+		if (all) {
+			boxes.forEach(function (box) {
+				box.checked = all.checked;
+			});
+			return;
+		}
+		var head = table.querySelector('[data-cetech-de-tick-group]');
+		if (head) {
+			head.checked = boxes.every(function (box) {
+				return box.checked;
+			});
+		}
+	});
+
+	document.addEventListener('click', function (event) {
+		if (!event.target.closest('[data-cetech-de-print-day]')) {
+			return;
+		}
+		var page = document.querySelector('.cetech-de-day');
+		var boxes = Array.prototype.slice.call(page.querySelectorAll('[data-cetech-de-tick]'));
+		boxes.forEach(function (box) {
+			box.closest('tr').classList.toggle('is-ticked', box.checked);
+		});
+		page.classList.toggle('is-printing-ticked', boxes.some(function (box) {
+			return box.checked;
+		}));
+		window.print();
+	});
+
 })();
-
-

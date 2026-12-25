@@ -25,7 +25,8 @@ final class ShipmentWorkspaceDetail {
 		public readonly string $order_number,
 		public readonly ?string $order_edit_url,
 		public readonly string $customer_label,
-		public readonly array $order_item_facts
+		public readonly array $order_item_facts,
+		public readonly ?DeliveryContact $contact = null
 	) {
 	}
 }

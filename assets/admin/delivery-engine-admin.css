@@ -1612,3 +1612,136 @@
 .cetech-de-pickup-day legend.screen-reader-text {
 	min-width: 0;
 }
+
+/* Today's deliveries. */
+.cetech-de-day .cetech-de-day-screen-only {
+	margin-bottom: 16px;
+}
+
+.cetech-de-day-bulk {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 0 24px;
+	padding: 4px 16px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+}
+
+.cetech-de-day-bulk p {
+	max-width: 100%;
+}
+
+.cetech-de-day-bulk input[type="text"] {
+	box-sizing: border-box;
+	max-width: 100%;
+}
+
+/* The same column widths in every group, so the groups read as one list. */
+.cetech-de-day-table {
+	table-layout: fixed;
+}
+
+.cetech-de-day-table :is(td, th) {
+	width: 16%;
+	overflow-wrap: break-word;
+}
+
+.cetech-de-day-table :is(td, th):nth-child(3) {
+	width: 10%;
+}
+
+.cetech-de-day-table .cetech-de-day-tick {
+	width: 28px;
+	padding-inline: 10px;
+}
+
+.cetech-de-day-table .cetech-de-badge {
+	overflow-wrap: normal;
+}
+
+.cetech-de-phone {
+	display: block;
+	margin-bottom: 4px;
+}
+
+.cetech-de-day-unpaid {
+	color: #8a2424;
+}
+
+@media screen and (max-width: 960px) {
+	.cetech-de-day-table thead {
+		display: none;
+	}
+
+	.cetech-de-day-table tr {
+		display: block;
+		padding: 8px 12px;
+		border-bottom: 1px solid #dcdcde;
+	}
+
+	.cetech-de-day-table :is(td, td:nth-child(3)) {
+		display: grid;
+		width: auto;
+		grid-template-columns: 6em 1fr;
+		gap: 8px;
+		padding: 4px 0;
+	}
+
+	.cetech-de-day-table td[data-label]::before {
+		content: attr(data-label);
+		font-weight: 600;
+	}
+
+	.cetech-de-day-table .cetech-de-day-tick {
+		width: auto;
+		padding-inline: 0;
+	}
+}
+
+@media print {
+	body:has(.cetech-de-day) :is(#adminmenumain, #wpadminbar, #wpfooter, #screen-meta, #screen-meta-links, .notice, .cetech-de-dashboard-header-actions),
+	.cetech-de-day .cetech-de-day-screen-only,
+	.cetech-de-day .button,
+	.cetech-de-day-table thead input,
+	.cetech-de-day.is-printing-ticked .cetech-de-day-table tbody tr:not(.is-ticked),
+	.cetech-de-day.is-printing-ticked .cetech-de-day-group:not(:has(tr.is-ticked)),
+	.cetech-de-day.is-printing-ticked .cetech-de-day-count {
+		display: none !important;
+	}
+
+	html.wp-toolbar:has(.cetech-de-day) {
+		padding-top: 0;
+	}
+
+	body:has(.cetech-de-day) #wpcontent {
+		margin: 0;
+		padding: 0;
+	}
+
+	.cetech-de-day-table {
+		font-size: 11px;
+	}
+
+	.cetech-de-day-table tr {
+		break-inside: avoid;
+	}
+
+	.cetech-de-day-group h2,
+	.cetech-de-day-table thead {
+		break-after: avoid;
+	}
+
+	/* An empty box to tick off by hand, whatever is ticked on the screen. */
+	.cetech-de-day-table tbody .cetech-de-day-tick input {
+		appearance: none;
+		width: 14px;
+		height: 14px;
+		border: 1px solid #000;
+		background: none;
+	}
+
+	.cetech-de-day-table tbody .cetech-de-day-tick input::before {
+		content: none;
+	}
+}

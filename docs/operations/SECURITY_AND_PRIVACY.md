@@ -38,6 +38,7 @@ Customer addresses and phone numbers, prices at checkout, supplier and cost info
 | Data | Where | Kept |
 | --- | --- | --- |
 | Name, address, phone | WooCommerce order. A copy of the delivery address in the order's delivery record | With the order |
+| The same name, address and phone on the staff pages Today's Deliveries and Shipment | Read from the order each time and not stored again. Seen by staff with **Manage shipments** | A printed list lasts until the shop destroys it. **WhatsApp** gives the number to WhatsApp when staff press it |
 | Town and area | Session, order, delivery record | Session: until it ends. Order: with it |
 | Saved shopping destination of a signed-in customer | User profile | Until removed. WordPress's export and erase tools cover it |
 | Staff name on changes | Shipment history, audit log | No limit |

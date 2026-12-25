@@ -19,6 +19,7 @@ Source identity `1.0.0-m3.0-dev.12`, schema target 14. `master` has all of this 
 | Bulk imports | Undo of a configuration import restores the earlier records; replace mode keeps every Delivery Area rule; every product CSV row is imported; an area rule that can never match is refused; pickup hours, closures and capacity travel in the configuration export | none | #243, #255, #267 |
 | Cash on Delivery | Staff can name other pay-on-delivery methods, not only WooCommerce's own | none | #253 |
 | Shipments | Every write moves `updated_at`, stamped from the database clock | none | #213, #248 |
+| Today's Deliveries | Staff page for a day: address, call and WhatsApp buttons, area, one status change for many, printed list. After `dev.11` | `enable_shipment_records` | see [CHANGELOG](../../CHANGELOG.md) |
 | MySQL 8 | Guarded checkout writes read the isolation level on MySQL 8 as well as MariaDB | none | #234 |
 | M2 line fixes | Rate-card delete guard, transactions that join an open one, one migration run at a time (#233 on the M2 line) | none | #248 |
 | Checkout connection | Works on sites with a `db.php` drop-in; an emergency-pause read no longer takes a lock | none | #238 |

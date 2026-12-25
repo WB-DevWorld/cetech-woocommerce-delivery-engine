@@ -52,6 +52,16 @@ interface ShipmentRepositoryInterface {
 	 */
 	public function countItemsByShipmentIds( array $shipment_ids ): array;
 
+	/**
+	 * Deliveries (never pickups) in one of the given statuses, newest first. Bounded by $limit.
+	 *
+	 * @param list<\CetechDeliveryEngine\Domain\Enum\ShipmentStatus> $statuses
+	 * @param string $delivered_from Only shipments delivered at or after this time (UTC, Y-m-d H:i:s); empty for no limit.
+	 *
+	 * @return list<Shipment>
+	 */
+	public function findDeliveries( array $statuses, int $limit, string $delivered_from = '' ): array;
+
 	public function update( Shipment $shipment ): Shipment;
 
 	/**
@@ -63,6 +73,15 @@ interface ShipmentRepositoryInterface {
 	 * @return list<ShipmentItem>
 	 */
 	public function findItems( int $shipment_id ): array;
+
+	/**
+	 * The items of several shipments in as few queries as possible. Shipments without items are absent.
+	 *
+	 * @param list<int> $shipment_ids
+	 *
+	 * @return array<int, list<ShipmentItem>> Keyed by shipment id.
+	 */
+	public function findItemsByShipmentIds( array $shipment_ids ): array;
 
 	public function appendEvent( ShipmentEvent $event ): ShipmentEvent;
 

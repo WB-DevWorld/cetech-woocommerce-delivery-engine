@@ -49,6 +49,7 @@ To empty a test shop and set it up again without installing its locations again,
 | Look at | How often | What it tells you |
 | --- | --- | --- |
 | Needs Attention | Daily | Refused checkouts, products without a usable option, orders without a shipment, late pickups |
+| Today's Deliveries, when shipment records are on | Daily | What goes out today, what is late, and what has no fixed day |
 | WooCommerce, Status, Logs, `cetech-delivery-engine` | After an install, and when something is reported | Refused checkouts with their reference, failed background work |
 | WooCommerce, Status, Scheduled Actions, search `cetech` | Weekly | Failed or stuck background jobs |
 | `wp cetech-de doctor` | Weekly and after changes | The same checks as the diagnostics page. It exits with 1 on an error, so a monitor can call it |
