@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Integrations\FeeAfterOrder;
 
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
 use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrderService;
 use CetechDeliveryEngine\Application\FeeAfterOrder\FeeArrangementStore;
+use CetechDeliveryEngine\Application\Shipment\CashOnDeliveryGateways;
 use CetechDeliveryEngine\Presentation\Email\FeeAfterOrder\FeeAnsweredEmail;
 use CetechDeliveryEngine\Presentation\Email\FeeAfterOrder\FeeOfferedEmail;
 use CetechDeliveryEngine\Support\Logger;
@@ -27,9 +29,53 @@ final class FeeAfterOrderHooks {
 		add_action( 'woocommerce_payment_complete', [ $this, 'changed' ], 5, 1 );
 		add_filter( 'woocommerce_email_actions', [ $this, 'email_actions' ] );
 		add_filter( 'woocommerce_email_classes', [ $this, 'email_classes' ] );
+		add_action( 'woocommerce_after_shipping_rate', [ $this, 'explain_rate' ], 10, 1 );
+		add_filter( 'woocommerce_order_shipping_to_display', [ $this, 'shipping_text' ], 10, 2 );
+		add_filter( 'woocommerce_available_payment_gateways', [ $this, 'pay_page_gateways' ], 10, 1 );
 		// The customer has just agreed on our own page, and staff get our own email about it.
 		add_filter( 'woocommerce_email_enabled_customer_on_hold_order', [ $this, 'is_not_fee_order' ], 10, 2 );
 		add_filter( 'woocommerce_email_enabled_new_order', [ $this, 'is_not_fee_order' ], 10, 2 );
+	}
+
+	/** The Classic cart and checkout never show a rate's description, so say here what the customer agrees to. */
+	public function explain_rate( mixed $rate ): void {
+		$meta = is_object( $rate ) && method_exists( $rate, 'get_meta_data' ) ? (array) $rate->get_meta_data() : [];
+
+		if ( FeeAfterOrder::RATE_META_VALUE === ( $meta[ FeeAfterOrder::RATE_META_KEY ] ?? null ) ) {
+			echo '<p class="cetech-de-fee-explanation"><small>' . esc_html( FeeAfterOrder::explanation() ) . '</small></p>';
+		}
+	}
+
+	/** The order keeps the words it was placed with. Show what was agreed since. */
+	public function shipping_text( mixed $text, mixed $order = null ): mixed {
+		$arrangement = is_string( $text ) && $order instanceof WC_Order ? FeeArrangementStore::read( $order ) : null;
+		$agreed      = null === $arrangement ? '' : FeeAfterOrderService::agreed_text( $order, $arrangement );
+
+		if ( '' === $agreed ) {
+			return $text;
+		}
+
+		foreach ( $order->get_shipping_methods() as $line ) {
+			if ( FeeAfterOrder::is_marked( $line ) && '' !== (string) $line->get_name() ) {
+				$text = str_replace( (string) $line->get_name(), esc_html( $agreed ), $text );
+			}
+		}
+
+		return $text;
+	}
+
+	/** This fee has to be paid before the delivery goes out, so paying at the door is no answer to it. */
+	public function pay_page_gateways( mixed $gateways ): mixed {
+		$order_id = is_array( $gateways ) && did_action( 'wp' ) ? absint( get_query_var( 'order-pay' ) ) : 0;
+		$order    = $order_id > 0 ? wc_get_order( $order_id ) : null;
+
+		if ( ! $order instanceof WC_Order || FeeArrangementStore::main_order_id( $order ) < 1 ) {
+			return $gateways;
+		}
+
+		$at_the_door = new CashOnDeliveryGateways();
+
+		return array_filter( $gateways, static fn ( mixed $id ): bool => ! $at_the_door->includes( (string) $id ), ARRAY_FILTER_USE_KEY );
 	}
 
 	public function placed( mixed $order ): void {

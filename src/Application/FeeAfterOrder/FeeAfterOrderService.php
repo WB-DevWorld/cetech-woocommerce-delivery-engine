@@ -77,6 +77,11 @@ final class FeeAfterOrderService {
 					throw new Refused( Refused::NOT_ALLOWED );
 				}
 
+				// A fee the shop cannot charge exactly would be shown and paid as another amount.
+				if ( is_numeric( $amount ) && 0.0 !== round( (float) $amount - round( (float) $amount, wc_get_price_decimals() ), 6 ) ) {
+					throw new Refused( Refused::BAD_AMOUNT );
+				}
+
 				$until = $valid_days > 0 ? time() + $valid_days * DAY_IN_SECONDS : null;
 				$next  = $now->offer( $amount, $note, $until, time(), $by );
 				FeeArrangementStore::write( $order, $next );
@@ -164,6 +169,26 @@ final class FeeAfterOrderService {
 		} elseif ( null !== FeeArrangementStore::read( $order ) ) {
 			$this->main_order_changed( $order );
 		}
+	}
+
+	/** The arrangement of an order, after repairing a payment that could not be followed when it arrived. */
+	public function current( WC_Order $order ): ?FeeArrangement {
+		$arrangement = FeeArrangementStore::read( $order );
+		$fee_order   = FeeStatus::Accepted === $arrangement?->status && $arrangement->fee_order_id > 0 ? wc_get_order( $arrangement->fee_order_id ) : null;
+
+		if ( ! $fee_order instanceof WC_Order || ! $fee_order->is_paid() ) {
+			return $arrangement;
+		}
+
+		try {
+			$this->order_changed( $fee_order );
+		} catch ( Refused ) {
+			return $arrangement;
+		}
+
+		$fresh = wc_get_order( $order->get_id() );
+
+		return $fresh instanceof WC_Order ? FeeArrangementStore::read( $fresh ) : $arrangement;
 	}
 
 	private function fee_order_changed( int $main_order_id, WC_Order $fee_order ): void {
@@ -336,6 +361,22 @@ final class FeeAfterOrderService {
 				],
 			]
 		);
+	}
+
+	/** What stands where the order would name its delivery price. Empty while nothing is agreed. */
+	public static function agreed_text( WC_Order $order, FeeArrangement $arrangement ): string {
+		switch ( $arrangement->status ) {
+			case FeeStatus::Collecting:
+				/* translators: %s: pickup location */
+				return sprintf( __( 'Collect at %s', 'cetech-woocommerce-delivery-engine' ), (string) ( $arrangement->pickup['name'] ?? '' ) );
+			case FeeStatus::Settled:
+				return $arrangement->is_free()
+					? __( 'Free delivery', 'cetech-woocommerce-delivery-engine' )
+					/* translators: 1: amount, 2: order number */
+					: sprintf( __( 'Delivery fee of %1$s, in order %2$s', 'cetech-woocommerce-delivery-engine' ), self::price( $order, (string) $arrangement->amount ), (string) $arrangement->fee_order_id );
+			default:
+				return '';
+		}
 	}
 
 	public static function price( WC_Order $order, string $amount ): string {

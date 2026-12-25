@@ -278,7 +278,7 @@ final class DeliveryFeesPage {
 	}
 
 	private function render_order( WC_Order $order ): void {
-		$arrangement = FeeArrangementStore::read( $order );
+		$arrangement = ( $this->service )()->current( $order );
 
 		if ( null === $arrangement ) {
 			AdminPageLayout::render_info_notice( FeeStatusText::refusal( Refused::NOT_FOUND ) );
@@ -390,7 +390,7 @@ final class DeliveryFeesPage {
 		$options  = [];
 		foreach ( ( $this->offers )()->list( [ 'status' => RecordStatus::Active->value, 'limit' => 200 ] ) as $offer ) {
 			if ( RecordStatus::Active->value === (string) ( $offer['status'] ?? '' ) && DeliveryRoute::StorePickup->value !== (string) ( $offer['route'] ?? '' ) ) {
-				$options[ (string) $offer['id'] ] = (string) ( $offer['public_label'] ?: $offer['internal_name'] ?? $offer['code'] ?? '' );
+				$options[ (int) $offer['id'] ] = (string) ( $offer['public_label'] ?: $offer['internal_name'] ?? $offer['code'] ?? '' );
 			}
 		}
 		$countries = array_intersect_key( WooCommerceCountryCatalog::options(), array_flip( array_unique( [ WC()->countries->get_base_country(), ...array_keys( WC()->countries->get_shipping_countries() ), ...$settings->countries ] ) ) );
@@ -399,7 +399,7 @@ final class DeliveryFeesPage {
 		AdminPageLayout::open_section( __( 'Settings', 'cetech-woocommerce-delivery-engine' ) );
 		$this->open_form( self::ACTION_SETTINGS );
 		echo '<table class="form-table" role="presentation">';
-		AdminFormHelper::checkbox_group_field( 'offer_ids', __( 'Delivery Options that may be ordered without a price', 'cetech-woocommerce-delivery-engine' ), $options, array_map( 'strval', $settings->offer_ids ), __( 'Only where no Delivery Charge fits the address. Where there is a price, customers see and pay it as usual. With none ticked, nothing changes in your shop.', 'cetech-woocommerce-delivery-engine' ) );
+		AdminFormHelper::checkbox_group_field( 'offer_ids', __( 'Delivery Options that may be ordered without a price', 'cetech-woocommerce-delivery-engine' ), $options, $settings->offer_ids, __( 'Only where no Delivery Charge fits the address. Where there is a price, customers see and pay it as usual. With none ticked, nothing changes in your shop.', 'cetech-woocommerce-delivery-engine' ) );
 		echo '<tr><th scope="row"><label for="countries">' . esc_html__( 'Countries', 'cetech-woocommerce-delivery-engine' ) . '</label></th><td><select id="countries" name="countries[]" multiple size="' . esc_attr( (string) min( 8, max( 2, count( $countries ) ) ) ) . '" style="min-width:16em">';
 		foreach ( $countries as $code => $name ) {
 			echo '<option value="' . esc_attr( $code ) . '"' . selected( in_array( $code, $chosen, true ), true, false ) . '>' . esc_html( $name ) . '</option>';

@@ -48,14 +48,14 @@ final class FeeAfterOrder {
 		return method_exists( $shipping_line, 'get_meta' ) && self::RATE_META_VALUE === $shipping_line->get_meta( self::RATE_META_KEY, true );
 	}
 
-	/** Reads after "Delivery fee:". */
+	/** Stands where the price of a delivery option stands. */
 	public static function price_text(): string {
-		return __( 'agreed after your order', 'cetech-woocommerce-delivery-engine' );
+		return __( 'delivery fee agreed after your order', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	/** What the customer reads before ordering. It has to say everything they agree to. */
 	public static function explanation(): string {
-		$text = __( 'You pay for your products now. We then tell you the delivery fee, and you accept it or collect your order instead.', 'cetech-woocommerce-delivery-engine' );
+		$text = __( 'This order is for your products only. We then tell you the delivery fee, and you accept it or collect your order instead.', 'cetech-woocommerce-delivery-engine' );
 		$rule = FeeAfterOrderSettings::load()->decline_rule->customer_text();
 
 		return '' === $rule ? $text : $text . ' ' . $rule;

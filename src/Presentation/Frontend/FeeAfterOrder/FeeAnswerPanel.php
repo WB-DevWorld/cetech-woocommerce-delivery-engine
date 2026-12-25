@@ -121,7 +121,7 @@ final class FeeAnswerPanel {
 			return;
 		}
 
-		$arrangement = FeeArrangementStore::read( $order );
+		$arrangement = null === FeeArrangementStore::read( $order ) ? null : ( $this->service )()->current( $order );
 
 		if ( null === $arrangement || $order->has_status( [ 'cancelled', 'refunded', 'failed' ] ) ) {
 			return;
@@ -168,7 +168,7 @@ final class FeeAnswerPanel {
 				echo '<p>' . esc_html__( 'You accepted the delivery fee of', 'cetech-woocommerce-delivery-engine' ) . ' ' . $amount . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- as above.
 				if ( $fee_order instanceof WC_Order && $fee_order->needs_payment() ) {
 					self::text( __( 'We send your order as soon as this fee is paid.', 'cetech-woocommerce-delivery-engine' ) );
-					echo '<p><a class="button alt" href="' . esc_url( $fee_order->get_checkout_payment_url() ) . '">' . esc_html__( 'Pay the delivery fee', 'cetech-woocommerce-delivery-engine' ) . '</a></p>';
+					echo '<p><a class="' . esc_attr( self::button( 'alt' ) ) . '" href="' . esc_url( $fee_order->get_checkout_payment_url() ) . '">' . esc_html__( 'Pay the delivery fee', 'cetech-woocommerce-delivery-engine' ) . '</a></p>';
 					$this->form( $order, $arrangement, false );
 				} else {
 					self::text( __( 'We are waiting for your payment to arrive.', 'cetech-woocommerce-delivery-engine' ) );
@@ -210,7 +210,7 @@ final class FeeAnswerPanel {
 
 		if ( $can_accept ) {
 			$this->open_form( $order, $arrangement );
-			echo '<button type="submit" class="button alt" name="' . esc_attr( self::FIELD ) . '" value="' . esc_attr( self::ACCEPT ) . '">' . esc_html( $this->accept_label( $order, $arrangement ) ) . '</button></form>';
+			echo '<button type="submit" class="' . esc_attr( self::button( 'alt' ) ) . '" name="' . esc_attr( self::FIELD ) . '" value="' . esc_attr( self::ACCEPT ) . '">' . esc_html( $this->accept_label( $order, $arrangement ) ) . '</button></form>';
 		}
 
 		if ( [] !== $places ) {
@@ -224,12 +224,12 @@ final class FeeAnswerPanel {
 					echo '<label class="cetech-de-fee__choice"><input type="radio" name="pickup_location_id" value="' . esc_attr( (string) $place['id'] ) . '" required /> <span>' . esc_html( $text ) . '</span></label>';
 				}
 			}
-			echo '<button type="submit" class="button" name="' . esc_attr( self::FIELD ) . '" value="' . esc_attr( self::COLLECT ) . '">' . esc_html__( 'I will collect it', 'cetech-woocommerce-delivery-engine' ) . '</button></fieldset></form>';
+			echo '<button type="submit" class="' . esc_attr( self::button() ) . '" name="' . esc_attr( self::FIELD ) . '" value="' . esc_attr( self::COLLECT ) . '">' . esc_html__( 'I will collect it', 'cetech-woocommerce-delivery-engine' ) . '</button></fieldset></form>';
 		}
 
 		if ( $can_decline ) {
 			$this->open_form( $order, $arrangement );
-			echo '<button type="submit" class="button cetech-de-fee__neither" name="' . esc_attr( self::FIELD ) . '" value="' . esc_attr( self::DECLINE ) . '">' . esc_html__( 'Neither suits me', 'cetech-woocommerce-delivery-engine' ) . '</button></form>';
+			echo '<button type="submit" class="' . esc_attr( self::button( 'cetech-de-fee__neither' ) ) . '" name="' . esc_attr( self::FIELD ) . '" value="' . esc_attr( self::DECLINE ) . '">' . esc_html__( 'Neither suits me', 'cetech-woocommerce-delivery-engine' ) . '</button></form>';
 		}
 	}
 
@@ -249,6 +249,13 @@ final class FeeAnswerPanel {
 
 	public static function moment( int $timestamp ): string {
 		return wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $timestamp );
+	}
+
+	/** Block themes only style buttons that carry their own class. */
+	private static function button( string $extra = '' ): string {
+		$theme = function_exists( 'wc_wp_theme_get_element_class_name' ) ? (string) wc_wp_theme_get_element_class_name( 'button' ) : '';
+
+		return implode( ' ', array_filter( [ 'button', $extra, $theme ] ) );
 	}
 
 	private static function text( string $text, string $class = '' ): void {
