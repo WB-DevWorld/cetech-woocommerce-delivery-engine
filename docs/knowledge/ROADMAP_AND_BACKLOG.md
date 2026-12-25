@@ -56,7 +56,7 @@ From talks on 4 and 5 December 2026. The build order made then was withdrawn on 
 | Clean start for an administrator that keeps location packs | Built, behind a switch: [CLEAN_START.md](../operations/CLEAN_START.md). To do: try it on staging, with the owner's yes | [#50](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/50) |
 | Ease-of-use lessons from a sister project | Use at acceptance | [#273](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/273) |
 | Pricing methods | Weight bands, first plus additional, volume weight, per vehicle, distance, surcharges, size limits. Save the inputs of each price on the order | no issue |
-| Geography | One list of served countries, staff spellings that survive a new import, demand from towns not served, postcode ranges, minimum order per area | no issue |
+| Geography | One list of served countries, staff spellings that survive a new import, demand from towns not served, postcode ranges, one minimum order for a whole area (each Delivery Charge can have its own) | no issue |
 | Languages | The first translation, and right-to-left layout. The template exists: [translations](../engineering/DEVELOPMENT_GUIDE.md#translations) | no issue |
 | Marketplaces | One shared joint, then WCFM, Dokan and others. Sellers never get the plugin's own rights | no issue |
 | Central delivery service | A test server, answers from the other teams | [hq/README.md](../../hq/README.md) |

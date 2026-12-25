@@ -14,7 +14,7 @@ Every command starts with `wp cetech-de`. `wp help cetech-de <command>` lists it
 | `config export [--file]` | The configuration package |
 | `simulate product <product> --country [--state] [--city] [--postcode] [--quantity]` | The delivery choices a shopper would see |
 | `simulate area --country [--state] [--city] [--postcode]` | The Delivery Areas for an address, in the order they are used |
-| `simulate price --option --area [--quantity] [--currency]` | The Rate Card price |
+| `simulate price --option --area [--quantity] [--currency] [--order-amount] [--at]` | The Rate Card price. `--order-amount` applies free delivery and the minimum order, `--at` is a shop time such as `2026-12-28 15:00` |
 | `simulate date --option [--area] [--availability] [--at]` | The promised dates |
 | `shipment list`, `shipment get <id>`, `shipment history <id>` | Shipments and what happened to them |
 | `bulk status <job>` | How far a Bulk Tools job is |

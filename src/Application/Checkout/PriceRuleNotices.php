@@ -15,8 +15,8 @@ use CetechDeliveryEngine\Application\Shipping\SelectedOfferShippingRateResult;
  * Tells the customer why a chosen delivery option has no price: its order-by time has passed or
  * the order is below its minimum.
  *
- * WooCommerce runs this one hook on the cart page, on the checkout page, when a Classic order is
- * placed and on every Store API cart and checkout request, and an error notice stops the order.
+ * An error notice from the first hook stops the order on the cart page and Classic checkout. The
+ * Store API reports its own cart errors before it runs that hook, so Blocks gets the message there.
  */
 final class PriceRuleNotices {
 
@@ -29,6 +29,8 @@ final class PriceRuleNotices {
 	public function register(): void {
 		if ( $this->calculator->is_runtime_active() ) {
 			add_action( 'woocommerce_check_cart_items', [ $this, 'add_notices' ], 20, 0 );
+			// After BlocksCheckoutValidation, whose "no delivery price" message says less.
+			add_action( 'woocommerce_store_api_cart_errors', [ $this, 'add_store_api_errors' ], 20, 1 );
 		}
 	}
 
@@ -37,6 +39,20 @@ final class PriceRuleNotices {
 			if ( ! wc_has_notice( $message, 'error' ) ) {
 				wc_add_notice( $message, 'error' );
 			}
+		}
+	}
+
+	public function add_store_api_errors( mixed $errors ): void {
+		if ( ! $errors instanceof \WP_Error ) {
+			return;
+		}
+
+		$messages = $this->messages();
+
+		if ( [] !== $messages ) {
+			// Replaced, not added: the cart shows the last message of a code, placing the order the first.
+			$errors->remove( 'cetech_de_delivery_selection' );
+			$errors->add( 'cetech_de_delivery_selection', implode( ' ', $messages ) );
 		}
 	}
 

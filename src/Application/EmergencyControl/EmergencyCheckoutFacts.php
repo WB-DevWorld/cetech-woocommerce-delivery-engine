@@ -88,7 +88,7 @@ final class EmergencyCheckoutFacts {
 				return null;
 			}
 			// Every native group is prewarmed before the subsequent pure raw capture.
-			foreach ( [ ...$items, ...$shipping, ...$taxes ] as $item ) { if ( is_object( $item ) && method_exists( $item, 'get_meta_data' ) ) { $item->get_meta_data(); } }
+			foreach ( [ ...$items, ...$shipping, ...$taxes, ...$order->get_items( 'fee' ), ...$order->get_items( 'coupon' ) ] as $item ) { if ( is_object( $item ) && method_exists( $item, 'get_meta_data' ) ) { $item->get_meta_data(); } }
 			$facts = [ 'site' => get_current_blog_id(), 'order' => $order->get_id(), 'paid' => $order->is_paid(), 'status' => $order->get_status(), 'lines' => [], 'shipping' => [], 'tax' => [] ];
 			foreach ( [ 'get_currency', 'get_customer_id', 'get_total', 'get_total_tax', 'get_shipping_total', 'get_shipping_tax', 'get_shipping_country', 'get_shipping_state', 'get_shipping_city', 'get_shipping_postcode', 'get_shipping_address_1', 'get_shipping_address_2' ] as $method ) {
 				if ( ! method_exists( $order, $method ) ) {

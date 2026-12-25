@@ -15,8 +15,12 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
-## Next version (development, database 14)
+## Next version (database 14)
 
+- **Added:** everyday price rules on each Delivery Charge: free delivery from an order amount, if wanted only before a time of day; an order-by time, after which the option is hidden or costs another fee; and a minimum order. All are blank, so nothing changes until staff fill them in ([guide](docs/training/02-COMPLETE-ADMIN-GUIDE.md#page-delivery-charges)).
+- **Added:** `wp cetech-de simulate price` takes `--order-amount` and `--at`, to see the price at an exact amount and time.
+- **Changed:** the saved price quote, which is switched off, refuses to work while any price rule exists. It does not know them.
+- **Fixed:** an order with a coupon or an extra fee was refused at the last check of the checkout, on both checkout types, with "Your delivery choices need to be checked again". Trying again did not help.
 - **Added:** delivery fee agreed after the order. For a place without a delivery price the customer can order first; staff send a fee under Delivery Engine, Delivery Fees, and the customer accepts it or collects the goods. The fee is a separate WooCommerce order. The plugin never refunds. Behind the switch "Agree the delivery fee after the order", which is off. No database change. See [the guide](docs/operations/DELIVERY_FEE_AFTER_ORDER.md).
 - **Fixed:** checkout refused every free delivery in a shop that charges tax.
 
