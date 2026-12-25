@@ -27,6 +27,8 @@ Nothing installs itself on a site. That is on purpose: Git can undo code, but no
 | [Training operations](../../.github/workflows/training-ops.yml) | By hand, with a reviewer's approval | Inspect, back up, install or roll back the training site |
 | [Sync training docs](../../.github/workflows/sync-training-docs.yml) | `docs/training` changes on `master` | Copies the guides to the training repository |
 
+Delivery Engine CI keeps its test result files for 14 days and the browser screenshots for 7. Download a result you need as lasting proof and record it in the repository before then. Installable packages are kept longer: see the package workflows.
+
 ### The checks
 
 | Check | Time | Notes |
