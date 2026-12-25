@@ -76,6 +76,7 @@ wp config set WP_HTTP_BLOCK_EXTERNAL true --raw
 wp config set DISABLE_WP_CRON true --raw
 mkdir -p "$SITE/wp-content/mu-plugins"
 echo "<?php add_filter( 'pre_wp_mail', '__return_true' ); // This shop sends no email." >"$SITE/wp-content/mu-plugins/no-mail.php"
+cp "$HERE/payment-plugin.php" "$SITE/wp-content/mu-plugins/payment-plugin.php"
 
 wp core install --url="http://127.0.0.1:${SITE_PORT}" --title="Browser orders" --admin_user=admin \
 	--admin_password="$(php -r 'echo bin2hex( random_bytes( 12 ) );')" --admin_email=qa@example.com --skip-email

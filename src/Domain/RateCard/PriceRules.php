@@ -6,7 +6,7 @@ namespace CetechDeliveryEngine\Domain\RateCard;
 
 /**
  * Everyday rules on one Delivery Charge: free delivery from an order amount, an order-by time and
- * a minimum order.
+ * a minimum order, and whether the option closes on days on which it cannot arrive the same day.
  *
  * Amounts are in the currency of the Delivery Charge. Times are shop local times. An amount counts
  * from exactly that amount; a time counts until just before that time, so with 15:00 an order at
@@ -22,7 +22,8 @@ final class PriceRules {
 		public readonly ?string $free_until_time,
 		public readonly ?string $order_by_time,
 		public readonly ?string $late_amount,
-		public readonly ?string $minimum_amount
+		public readonly ?string $minimum_amount,
+		public readonly ?string $same_day_only = null
 	) {
 	}
 
@@ -41,7 +42,8 @@ final class PriceRules {
 			self::time( $data['free_until_time'] ?? null, __( 'Free delivery only for orders before', 'cetech-woocommerce-delivery-engine' ) ),
 			self::time( $data['order_by_time'] ?? null, __( 'Order before', 'cetech-woocommerce-delivery-engine' ) ),
 			self::amount( $data['late_amount'] ?? null, __( 'Fee after that time', 'cetech-woocommerce-delivery-engine' ), true ),
-			self::amount( $data['minimum_amount'] ?? null, __( 'Minimum order', 'cetech-woocommerce-delivery-engine' ), false )
+			self::amount( $data['minimum_amount'] ?? null, __( 'Minimum order', 'cetech-woocommerce-delivery-engine' ), false ),
+			self::tick( $data['same_day_only'] ?? null )
 		);
 
 		if ( null !== $rules->free_until_time && null === $rules->free_from_amount ) {
@@ -135,6 +137,18 @@ final class PriceRules {
 		}
 
 		return number_format( (float) $value, 4, '.', '' );
+	}
+
+	private static function tick( mixed $value ): ?string {
+		if ( in_array( $value, [ null, '', '0', 0, false ], true ) ) {
+			return null;
+		}
+
+		if ( ! in_array( $value, [ '1', 1, true ], true ) ) {
+			throw new \InvalidArgumentException( __( '“Only when it arrives the same day” is either on (1) or off (blank).', 'cetech-woocommerce-delivery-engine' ) );
+		}
+
+		return '1';
 	}
 
 	private static function time( mixed $value, string $label ): ?string {

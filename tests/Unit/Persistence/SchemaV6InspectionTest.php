@@ -12,17 +12,17 @@ use PHPUnit\Framework\TestCase;
 
 final class SchemaV6InspectionTest extends TestCase {
 
-	public function test_current_schema_target_is_fifteen(): void {
-		self::assertSame( '15', SchemaVersion::TARGET );
-		self::assertSame( '15', SchemaVersion::target() );
+	public function test_current_schema_target_is_sixteen(): void {
+		self::assertSame( '16', SchemaVersion::TARGET );
+		self::assertSame( '16', SchemaVersion::target() );
 	}
 
 	public function test_plugin_version_is_reunified_m3_dev_identity(): void {
 		$plugin_root = dirname( __DIR__, 3 );
 		$header      = (string) file_get_contents( $plugin_root . '/cetech-woocommerce-delivery-engine.php' );
 
-		self::assertMatchesRegularExpression( "/define\(\s*'CETECH_DE_VERSION',\s*'1\\.0\\.0-m3\\.0-dev\\.18'\s*\)/", $header );
-		self::assertMatchesRegularExpression( '/Version:\s+1\\.0\\.0-m3\\.0-dev\\.18\s*$/m', $header );
+		self::assertMatchesRegularExpression( "/define\(\s*'CETECH_DE_VERSION',\s*'1\\.0\\.0-m3\\.0-dev\\.22'\s*\)/", $header );
+		self::assertMatchesRegularExpression( '/Version:\s+1\\.0\\.0-m3\\.0-dev\\.22\s*$/m', $header );
 		self::assertStringNotContainsString( "define( 'CETECH_DE_VERSION', '1.0.0-dev.shipment-order-read.1' )", $header );
 		self::assertStringNotContainsString( "define( 'CETECH_DE_VERSION', '1.0.0-dev.address-ux.3' )", $header );
 		self::assertStringNotContainsString( "define( 'CETECH_DE_VERSION', '1.0.0-dev.address-ux.2' )", $header );

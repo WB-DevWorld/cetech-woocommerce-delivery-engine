@@ -152,7 +152,7 @@ final class ProductDeliveryTerms {
 		$terms = [];
 
 		foreach ( $area_ids as $area_id ) {
-			$quote = fn ( string $time ): RateQuoteResult => $this->quotes->quote( self::request_for( $request, $area_id, PriceRuleContext::for_order( $item_price, new \DateTimeImmutable( 'today ' . $time, $zone ) ) ) );
+			$quote = fn ( string $time ): RateQuoteResult => $this->quotes->quote( self::request_for( $request, $area_id, PriceRuleContext::on_any_day( $item_price, new \DateTimeImmutable( 'today ' . $time, $zone ) ) ) );
 			$early = $quote( '00:00' );
 
 			if ( RateQuoteEngine::ERROR_NO_MATCHING_RATE_CARD === $early->error_code ) {
@@ -179,6 +179,11 @@ final class ProductDeliveryTerms {
 				} else {
 					return [];
 				}
+			}
+
+			// The page may also be read on a day without delivery, when this option is closed.
+			if ( null !== $early->price_rules?->same_day_only ) {
+				$area_days = $days->or_a_day_later();
 			}
 
 			$terms[ $area_id ] = [ 'amount' => $amount, 'days' => $area_days ];

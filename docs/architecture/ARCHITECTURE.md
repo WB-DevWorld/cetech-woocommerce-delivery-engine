@@ -66,7 +66,7 @@ Dotted lines are off by default. The integrations are described in [INTEGRATIONS
 3. `BootOptions` loads the switches and version options in one database read. Each stays its own row, because the quote fences, the uninstaller and WP-CLI read them by name. Add an option there when every page needs it. `PageReadReuseWindow` then decides whether this request is only a page view, in which case each delivery-setting query is asked once (`PageReadReuse`). Code that reads settings in a new way should use `PageReadReuse::results()` only for plain reads, never for a locked read or a final check.
 4. Pending migrations run, one request at a time, under a database lock. See [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
 5. Services are registered in the container, and the action `cetech_de_services_registered` fires.
-6. `src/Bootstrap/Module/PluginModules.php` starts the optional modules in a fixed order: promise rules, promised dates, emergency pause, embeds, REST API, events, pickup schedule, delivery status page with WhatsApp messages, clean start, rider page, commands. A module that throws is recorded by `ModuleFailures` and does not stop the others.
+6. `src/Bootstrap/Module/PluginModules.php` starts the optional modules in a fixed order: promise rules, promised dates, emergency pause, embeds, REST API, events, pickup schedule, delivery status page with WhatsApp messages, clean start, privacy, search data, delivery fee after the order, rider page, parcel labels, returns, translation, commands. A module that throws is recorded by `ModuleFailures` and does not stop the others.
 
 **To add a feature**, add a module to that list. Do not add more to `Plugin.php`.
 
@@ -88,7 +88,7 @@ sequenceDiagram
   C->>C: choice checked and stored with the line
   C->>K: lines grouped into delivery packages
   K->>K: price and choice calculated again
-  alt price changed since last shown
+  alt price or date changed since last shown
     K-->>S: shows old and new price, asks again
   end
   K->>O: order placed, delivery details and date copied
@@ -105,7 +105,7 @@ sequenceDiagram
 | Grouping | `DeliveryGroupIdentity`, `ShippingPackageBuilder` | Lines with a different offer, place, supplier or origin travel and are priced apart |
 | Price | `RateQuoteEngine`, `SelectedOfferShippingRateCalculator` | A WooCommerce shipping rate named `delivery_engine_selected_offer`. No matching rate is refused, never free. `PriceRules` on the matched charge can make it free, change it or refuse it; it never moves on to a wider area. With the switch for it on, a place without a rate can be sold with a [fee agreed after the order](../operations/DELIVERY_FEE_AFTER_ORDER.md) |
 | Opening the checkout | `ChosenPlacePrefill` | The one place chosen on the product fills the empty address form. An address with a street is never changed |
-| Checks at checkout | `CheckoutDeliverySelectionValidator`, `DeliveryPriceConfirmation`, `EmergencyCheckoutHooks` | Choice still valid, price confirmed, checkout not paused |
+| Checks at checkout | `CheckoutDeliverySelectionValidator`, `DeliveryPriceConfirmation`, `EmergencyCheckoutHooks` | Choice still valid, price and promised date confirmed, checkout not paused |
 | Copy on the order | `OrderDeliverySnapshotPersister`, `PromiseOrderFreeze` | Never rewritten by later settings |
 | Shipments | `PaidOrderShipmentSubscriber`, the cash-on-delivery subscriber, `ShipmentService` | One shipment per delivery group, created once. A group whose fee is still to be agreed waits. `DeliveredOrderCompletionSubscriber` can complete the order after the last delivery, when its switch is on |
 | Status changes | `src/Application/Shipment` | Allowed moves only, recorded with who and when. The WooCommerce order status is not changed |
@@ -131,8 +131,8 @@ These come from the constitution and the [governing rules](../DELIVERY-ENGINE-GO
 | --- | --- | --- |
 | Saved delivery quote (`DeliveryQuote` folders, tables of versions 9) | Complete, switched off. Superseded by "show the new price". Its economics records, currency conversion and first lifecycle class were removed, because nothing called them. The rest is wired into the order path, so it can't be removed on its own | [decision 7](../knowledge/TECHNICAL_DECISIONS.md) |
 | Promotion: the part that reads an old order snapshot and installs two empty tables | The rest of the engine (budgets, eligibility, calculation) was removed. Nothing called it. It is in the Git history up to `1.0.0-m3.0-dev.11` | [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227) |
-| Return and refund policies | Not in the code. Branches only | [#228](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/228) |
-| Rows of eight removed switches (WPML, WCML, WoodMart, WCFM, VitePOS, timeline, bulk import, demo data) | Nothing reads them. The saved rows stay, and `RETIRED_FEATURE_FLAG_OPTIONS` in the data inventory lists them | [switch table](../reference/CODE_REFERENCE.md#feature-switches-31) |
+| The October engine for return and refund policies | Not in the code. Branches only. Returns themselves are, since `1.0.0-m3.0-dev.20`: `src/{Domain,Application}/Returns`, [decision 41](../knowledge/TECHNICAL_DECISIONS.md) | [#228](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/228) |
+| Rows of eight removed switches (WPML, WCML, WoodMart, WCFM, VitePOS, timeline, bulk import, demo data) | Nothing reads them. The saved rows stay, and `RETIRED_FEATURE_FLAG_OPTIONS` in the data inventory lists them | [switch table](../reference/CODE_REFERENCE.md#feature-switches-33) |
 
 ## Known weak points
 

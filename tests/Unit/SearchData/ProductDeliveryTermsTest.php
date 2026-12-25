@@ -144,6 +144,9 @@ final class ProductDeliveryTermsTest extends TestCase {
 		$card( [ 'order_by_time' => '17:00', 'late_amount' => '70' ] );
 		self::assertSame( [ 'GH 70.0000, ready 0-1, travel 1-3' ], $this->terms(), 'the evening price' );
 
+		$card( [ 'same_day_only' => '1' ] );
+		self::assertSame( [ 'GH 50.0000, ready 0-2, travel 1-3' ], $this->terms(), 'closed on days without delivery' );
+
 		$card( [ 'free_from_amount' => '100' ] );
 		self::assertSame( [ 'GH 0.0000, ready 0-1, travel 1-3' ], $this->terms( '100.00' ) );
 		self::assertSame( [ 'GH 50.0000, ready 0-1, travel 1-3' ], $this->terms( '99.99' ) );
@@ -225,7 +228,7 @@ final class ProductDeliveryTermsTest extends TestCase {
 				return new ProductDeliverySelectionValidationResult( true, null, null, [], $intent, [] );
 			}
 		};
-		$quotes    = new RateQuoteEngine( new InMemoryQuoteRateCardRepository( $this->cards ) );
+		$quotes    = new RateQuoteEngine( new InMemoryQuoteRateCardRepository( $this->cards ), static fn (): bool => false );
 		$found     = ( new ProductDeliveryTerms(
 			fn (): array => $this->options,
 			$validator,

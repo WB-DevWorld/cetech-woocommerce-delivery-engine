@@ -87,7 +87,7 @@ final class FullDeleteRealDatabaseTest extends TestCase {
 		$after = $this->database();
 
 		$ours = array_map( static fn ( string $suffix ): string => self::PREFIX . 'delivery_engine_' . $suffix, DataLifecycleManifest::DOMAIN_TABLE_SUFFIXES );
-		self::assertCount( 48, array_intersect( $ours, array_keys( $before ) ) );
+		self::assertCount( 50, array_intersect( $ours, array_keys( $before ) ) );
 		self::assertSame( [], array_values( array_intersect( $ours, array_keys( $after ) ) ) );
 		foreach ( [ 'posts', 'postmeta', 'wc_orders', 'wc_orders_meta', 'woocommerce_order_itemmeta', 'delivery_engine_of_another_plugin' ] as $table ) {
 			self::assertNotSame( [], $after[ self::PREFIX . $table ] );

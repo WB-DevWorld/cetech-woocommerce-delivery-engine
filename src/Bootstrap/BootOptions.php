@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Bootstrap;
 
 use CetechDeliveryEngine\Application\Geography\CountryIdentityReconciler;
 use CetechDeliveryEngine\Application\Geography\Schema6CoverageUpgradeService;
+use CetechDeliveryEngine\Application\ProductMessage\ProductMessageStore;
 use CetechDeliveryEngine\Core\Capabilities\Capabilities;
 use CetechDeliveryEngine\Core\Versioning\MigrationStatus;
 use CetechDeliveryEngine\Core\Versioning\SchemaVersion;
@@ -31,6 +32,7 @@ final class BootOptions {
 			Capabilities::VERSION_OPTION,
 			Schema6CoverageUpgradeService::OPTION_KEY,
 			CountryIdentityReconciler::OPTION_KEY,
+			ProductMessageStore::OPTION,
 			...array_map( [ $flags, 'option_name' ], array_keys( $flags->defaults() ) ),
 		];
 	}

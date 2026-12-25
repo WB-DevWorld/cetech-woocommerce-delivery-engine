@@ -123,7 +123,7 @@ def verify(reports, priors, hashes, expected):
         require(report["limits"] == LIMITS and report["package_inputs"] == expected.packages, "P06 scope or original package authority differs")
         environment = report["environment"]
         closed(environment, {"php", "wordpress", "woocommerce", "database_version", "hpos", "schema_before", "context", "background_requests"}, "Unknown P06 runtime")
-        for key, value in {"php": "8.5.13", "wordpress": "7.1.2", "woocommerce": "11.1.2", "hpos": mode, "schema_before": "15", "context": CONTEXT, "background_requests": BACKGROUND}.items():
+        for key, value in {"php": "8.5.13", "wordpress": "7.1.2", "woocommerce": "11.1.2", "hpos": mode, "schema_before": "16", "context": CONTEXT, "background_requests": BACKGROUND}.items():
             require(environment[key] == value, "Pinned P06 native runtime differs")
         require(isinstance(environment["database_version"], str) and re.fullmatch(r"11\.4\.13-MariaDB(?:-[A-Za-z0-9_.]+)*", environment["database_version"]), "Pinned P06 database differs")
         closed(report["preceding_receipts"], KINDS, "Unknown P06 preceding receipts")

@@ -15,7 +15,7 @@ use CetechDeliveryEngine\Bootstrap\DataLifecycleManifest;
  */
 final class CleanStartPolicy {
 
-	public const VERSION = 2;
+	public const VERSION = 4;
 
 	/** The only mode so far: everything the plugin holds goes, installed locations stay. */
 	public const MODE = 'keep_location_packs';
@@ -35,7 +35,7 @@ final class CleanStartPolicy {
 		'promotion_budget_accounts', 'promotion_budget_reservations',
 		// Deliveries, collection days and saved prices.
 		'shipments', 'shipment_items', 'shipment_events', 'shipment_promises', 'pickup_reservations',
-		'riders', 'rider_deliveries',
+		'riders', 'rider_deliveries', 'returns', 'return_items',
 		'delivery_quotes', 'delivery_quote_bindings', 'delivery_quote_budget_windows',
 		// Bulk work, history, and messages about any of the above.
 		'bulk_jobs', 'bulk_job_items', 'bulk_recipes', 'audit_log', 'operation_records', 'operation_changes',
@@ -55,6 +55,7 @@ final class CleanStartPolicy {
 		'cetech_de_fee_after_order', // Lists Delivery Options by id.
 		'cetech_de_service_promise_adoption', // Lists Delivery Options by id.
 		'cetech_de_wpml_texts', // Made again from the new settings.
+		'cetech_de_product_messages', // They tell customers about delivery settings that go.
 	];
 
 	/** Feature switches are kept as well, see dispositions(). */
@@ -73,6 +74,8 @@ final class CleanStartPolicy {
 		'cetech_de_delivery_status_page_id', 'cetech_de_whatsapp_connection',
 		// A decision about customers' data, not delivery setup.
 		'cetech_de_delivery_details_retention_months',
+		// What the shop promised customers about returns, and since when.
+		'cetech_de_returns_policy',
 		// A confirmed wish to delete everything runs out by itself; a clean start neither grants nor cancels it.
 		'cetech_de_full_delete_request',
 		// The number of the counted Needs Attention list, and its lock. The list itself goes, see CLEARED_OTHER.
@@ -81,7 +84,7 @@ final class CleanStartPolicy {
 
 	public const RECEIPTS_OPTION = 'cetech_de_clean_start_receipts';
 
-	/** Removed from orders. The orders, their products, addresses, totals and shipping lines are WooCommerce's and stay. */
+	/** Removed from orders, and the choice of messages from products. The orders, their products, addresses, totals and shipping lines are WooCommerce's and stay. */
 	public const CLEARED_ORDER_META = [
 		'_cetech_de_delivery_quote_format', '_cetech_de_quote_native_draft', '_cetech_de_quote_reference', '_cetech_de_quote_line_key',
 		'_cetech_de_quote_native_tax_source', '_cetech_de_quote_id', '_cetech_de_quote_component_handle', '_cetech_de_quote_generation',
@@ -91,6 +94,7 @@ final class CleanStartPolicy {
 		'_cetech_de_cod_awaiting_shipment', '_cetech_de_promise_snapshot', '_cetech_de_pickup_collection', '_cetech_de_whatsapp_consent',
 		'_cetech_de_delivery_details_erased',
 		'_cetech_de_fee_arrangement', '_cetech_de_fee_status', '_cetech_de_fee_for_order', 'cetech_de_fee_after_order',
+		'_cetech_de_product_message_choice', '_cetech_de_product_messages',
 	];
 
 	public const CLEARED_USER_META = [
@@ -112,7 +116,7 @@ final class CleanStartPolicy {
 	public const KEPT_OTHER = [
 		'transient.activation_notice', 'transient.admin_notice', 'transient.geography_rate_bucket', 'transient.embed_rate_bucket',
 		'transient.delivery_status_client_bucket', 'transient.delivery_status_order_bucket',
-		'transient.storefront_options_rate_bucket', 'transient.api_rate_bucket', 'transient.search_terms', 'transient.legacy_geography_response', DataLifecycleManifest::CACHE_CLASS,
+		'transient.storefront_options_rate_bucket', 'transient.api_rate_bucket', 'transient.search_terms', 'transient.product_message_types', 'transient.legacy_geography_response', DataLifecycleManifest::CACHE_CLASS,
 		'file.geography_generation_source', 'file.geography_incoming', 'file.geography_archive', 'file.external_source', 'file.clean_start_backup',
 		'queue.geography_tick', 'queue.geography_download', 'queue.geography_liveness', 'queue.schema6_tick', 'queue.data_lifecycle_tick', 'queue.events_run', 'queue.whatsapp_send',
 		'permissions.role_capabilities',

@@ -25,7 +25,7 @@ final class CetechPromiseOperationalLifecycle {
  }
  /** Positive preservation stimuli belong only to this marked, already installed fixture. */
  public static function seed_budget_preservation(array &$owned):void {
-  self::guard();global$wpdb;if('15'!==(string)get_option('cetech_de_db_version'))throw new RuntimeException('P06 budget preservation requires installed12.');
+  self::guard();global$wpdb;if('16'!==(string)get_option('cetech_de_db_version'))throw new RuntimeException('P06 budget preservation requires installed12.');
   $nonce=bin2hex(random_bytes(16));$key=hash('sha256','p06-budget-preservation-known:'.$nonce);$future=hash('sha256','p06-budget-preservation-future:'.$nonce);
   $account=\CetechDeliveryEngine\Domain\DeliveryPromotion\FixedPromotionBudgetState::create(get_current_blog_id(),$key,['code'=>'p06_fixture_funding','version'=>1],\CetechDeliveryEngine\Domain\DeliveryQuote\QuoteMoney::from_array(['amount'=>'0.00','currency'=>'GHS','precision'=>2]));
   $unknown='{"format_version":99,"fixture":"p06-preserve-opaque"}';

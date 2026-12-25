@@ -48,6 +48,7 @@ Customer addresses and phone numbers, prices at checkout, supplier and cost info
 | The same name, address, phone and note on a rider's phone page, when `enable_rider_page` is on | Read from the order each time. Only the rider's own deliveries, and only from Dispatched until delivered | Not stored by the page, and browsers are told not to keep it |
 | The same name, address and phone on a printed parcel label, when `enable_delivery_labels` is on. What is inside and the customer's note only when staff tick them | Read from the order each time and not stored. Needs **Manage shipments**. Browsers are told not to keep the page. The QR code holds no customer data, only the address of the staff page | On paper, until the parcel's owner or the shop destroys it |
 | Riders: name, phone, their deliveries and the cash they report | Two tables of the plugin. The rider's name and message are also in the shipment history, which only staff see | No limit, and no WordPress tool covers it. When a rider leaves, untick them, replace the name and clear the number on the Riders page. The history keeps the name |
+| Returns: which items came back, why and in what state, a message to the customer and a note for staff, when `enable_returns` is on | Two tables of the plugin. Seen by staff with **Manage shipments**. The customer sees their own return without the staff note and the state of the goods. The order's private notes name each step, without either text | Both texts until [erased](#erase-export-and-keep-times). The rest, without personal details, stays |
 | Town and area | Session, order, delivery record | Session: until it ends. Order: with it |
 | Saved shopping destination of a signed-in customer | User profile | Until removed. WordPress's export and erase tools cover it |
 | Staff name on changes | Shipment history, audit log | No limit |
@@ -76,11 +77,11 @@ It is public, so it is built as if the link may be passed on:
 
 | When | What happens to delivery details |
 | --- | --- |
-| Tools > Erase Personal Data | The address, recipient, tracking details and notes go, and the saved cart and destination. The option, price, dates and status stay. **Orders are included only when WooCommerce > Settings > Accounts & Privacy > "Remove personal data from orders on request" is ticked.** It is off in a new WooCommerce |
+| Tools > Erase Personal Data | The address, recipient, tracking details and notes go, the two texts of a return, and the saved cart and destination. The option, price, dates and status stay. **Orders are included only when WooCommerce > Settings > Accounts & Privacy > "Remove personal data from orders on request" is ticked.** It is off in a new WooCommerce |
 | WooCommerce removes or anonymizes old orders (its own keep times, same page) | The same |
-| An order is deleted for good | Tracking details and notes of its shipments go. The shipment row stays, without them |
-| The keep time in Delivery Engine > Settings > Advanced > Data tools is over | The same details go, and the order keeps its own address. It counts from the last change to the order and its shipments, and skips an order with an unfinished shipment. **It starts at "Keep them", which removes nothing.** The owner chose 5 years and 3 months for the CETECH shop. Only administrators can change it. It runs with WooCommerce's daily clean-up |
-| Tools > Export Personal Data | WooCommerce's order export also has the delivery address and recipient, tracking and the customer note. Staff notes are left out |
+| An order is deleted for good | Tracking details and notes of its shipments and returns go. Their rows stay, without them |
+| The keep time in Delivery Engine > Settings > Advanced > Data tools is over | The same details go, and the order keeps its own address. It counts from the last change to the order, its shipments and its returns, and skips an order with an unfinished shipment or return. **It starts at "Keep them", which removes nothing.** The owner chose 5 years and 3 months for the CETECH shop. Only administrators can change it. It runs with WooCommerce's daily clean-up |
+| Tools > Export Personal Data | WooCommerce's order export also has the delivery address and recipient, tracking, the customer note, and returns with the message to the customer. Staff notes are left out |
 
 What stays, on purpose:
 

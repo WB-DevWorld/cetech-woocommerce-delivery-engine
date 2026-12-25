@@ -15,13 +15,19 @@ final class PriceRuleContext {
 		public readonly bool $applies,
 		public readonly ?string $order_amount,
 		public readonly bool $enforce_minimum,
-		public readonly ?\DateTimeImmutable $at
+		public readonly ?\DateTimeImmutable $at,
+		public readonly bool $any_day = false
 	) {
 	}
 
 	/** @param \DateTimeImmutable|null $at Shop local time. Default: when this request started. */
 	public static function for_order( ?string $order_amount, ?\DateTimeImmutable $at = null ): self {
 		return new self( true, $order_amount, true, $at );
+	}
+
+	/** At this time of an ordinary day: whether delivery can arrive on the very day of $at is not asked. */
+	public static function on_any_day( ?string $order_amount, \DateTimeImmutable $at ): self {
+		return new self( true, $order_amount, true, $at, true );
 	}
 
 	/** While still shopping, an order below the minimum keeps its price, so the customer can add more. */
