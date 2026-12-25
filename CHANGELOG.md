@@ -22,6 +22,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Changed:** a page view no longer writes "Optional integration detection completed" to the log. What was detected is on the System Status page.
 - **Changed:** the background queue is checked and repaired from the admin, WP-Cron and WP-CLI, where it also runs, and no longer from shoppers' pages.
 - **Removed:** eight switches that never did anything: WPML, WCML, WoodMart, WCFM and Vitepos adapters, customer timeline, bulk import and demo data. Bulk Tools, WCFM isolation and the detection of those plugins work as before. Saved rows stay in the database. Settings → Advanced no longer shows the two panels that only said "not available".
+- **Removed:** the unused promotion engine: 23 files that nothing called. Prices, checkout and orders are not affected. The two promotion tables, and any rows in them, stay.
 - **Fixed:** the form for choosing a delivery option again has its style in the classic mini-cart on every page.
 - **Tests:** CI fails when the plugin makes 10 or more database reads, or opens a connection of its own, on the home, account or shop page with an empty cart.
 

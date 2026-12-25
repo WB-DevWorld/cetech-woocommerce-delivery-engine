@@ -241,14 +241,8 @@ jobs:
             export "CETECH_DE_COR${n}_DB_HOST=${CETECH_DE_REAL_DB_HOST}" "CETECH_DE_COR${n}_DB_PORT=${CETECH_DE_REAL_DB_PORT}"
             export "CETECH_DE_COR${n}_DB_USER=${CETECH_DE_REAL_DB_USER}" "CETECH_DE_COR${n}_DB_PASSWORD=${CETECH_DE_REAL_DB_PASSWORD}"
           done
-          # Exercise the repaired exact-lock-wait proof before the longer retained SQL suite.
-          vendor/bin/phpunit -c phpunit.real-db.xml \
-            tests/Integration/DeliveryPromotion/PromotionBudgetRealDatabaseTest.php \
-            --filter test_two_actual_processes_compete_for_last_funds_without_overspend
           vendor/bin/phpunit -c phpunit.real-db.xml \
             tests/Integration/DeliveryPromotion/PromotionBudgetInstallationRealDatabaseTest.php
-          vendor/bin/phpunit -c phpunit.real-db.xml \
-            tests/Integration/DeliveryPromotion/PromotionBudgetAllocationRealDatabaseTest.php
           vendor/bin/phpunit \
             -c phpunit.real-db.xml \
             --log-junit "${RUNNER_TEMP}/cetech-de-real-db.junit.xml"
@@ -285,13 +279,7 @@ jobs:
             'CetechDeliveryEngine\Tests\Integration\ServicePromise\PromiseQualificationBoundsRealDatabaseTest' 3
 
           php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
-            'CetechDeliveryEngine\Tests\Integration\DeliveryPromotion\PromotionBudgetRealDatabaseTest' 9
-          php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
-            'CetechDeliveryEngine\Tests\Integration\DeliveryPromotion\PromotionRuleEligibilityRealDatabaseTest' 6
-          php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
             'CetechDeliveryEngine\Tests\Integration\DeliveryPromotion\PromotionBudgetInstallationRealDatabaseTest' 12
-          php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
-            'CetechDeliveryEngine\Tests\Integration\DeliveryPromotion\PromotionBudgetAllocationRealDatabaseTest' 10
           php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
             'CetechDeliveryEngine\Tests\Integration\ServicePromise\PromiseRulesGatewayRealDatabaseTest' 3
           php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
@@ -406,10 +394,7 @@ jobs:
           ServicePromise\PromiseHandoffSourcesRealDatabaseTest 16
           ServicePromise\PromisePrimedSourceLifetimeRealDatabaseTest 4
           ServicePromise\PromiseQualificationBoundsRealDatabaseTest 3
-          DeliveryPromotion\PromotionBudgetRealDatabaseTest 9
-          DeliveryPromotion\PromotionRuleEligibilityRealDatabaseTest 6
           DeliveryPromotion\PromotionBudgetInstallationRealDatabaseTest 12
-          DeliveryPromotion\PromotionBudgetAllocationRealDatabaseTest 10
           ServicePromise\PromiseRulesGatewayRealDatabaseTest 3
           Events\EventOutboxRealDatabaseTest 9
           Pickup\PickupScheduleRealDatabaseTest 7
