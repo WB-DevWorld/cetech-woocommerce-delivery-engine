@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 25 Dec 2026, 21:53 Ghana time (UTC)
+**Last updated:** 25 Dec 2026, 22:09 Ghana time (UTC)
 **Last checked other teams:** 25 Dec 2026, 21:53
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 
 ## Update log
 
+- 25 Dec 22:09: 353, 359 and 360 passed every check; 363 has a newer commit with checks running. PR 364 joins the delivery areas and currencies repairs, the WhatsApp order confirmation and the holidays into one package; it waits for the owner, like the four it joins. No check has failed.
 - 25 Dec 21:53: PR 362 (the second joined package) merged into the batch at 21:42 with every check passed, and with it 355 (prices by weight or size), 356 (delivery report), 357 (emails to staff about refused checkouts) and 361 (editable return reasons). The dev.28 package is built and replaces dev.22 for staging; its install waits for the owner's OK, so WooCommerce staging still runs dev.17. Open and waiting for the owner: 353 and 359 (every check passed), 360 and 363 (one check left), none failed.
 - 25 Dec 21:37: no change on our side; no check has failed. 353, 355, 356, 357 and 361 passed every check; 359, 360, 362 and 363 each have one check left.
 - 25 Dec 21:21: no change on our side; no check has failed. 353, 355, 356 and 357 passed every check; 359 to 363 have checks running. Matlao's second build of tonight is on its staging; Medusa restarted its staging for a changed sign-in setting, same version. Signing in to the shared staging server still waits for the owner's look at its access settings.
