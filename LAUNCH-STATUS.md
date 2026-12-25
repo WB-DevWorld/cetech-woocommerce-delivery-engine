@@ -1,7 +1,7 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 25 Dec 2026, 02:36 Ghana time (UTC)
-**Last checked other teams:** 25 Dec 2026, 02:08
+**Last updated:** 25 Dec 2026, 02:40 Ghana time (UTC)
+**Last checked other teams:** 25 Dec 2026, 02:40
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
 **Shared staging outage, 24 Dec 20:01 to about 20:37 (resolved):** most apps on the shared staging server stopped when a read-only command crashed Docker there (cause named by Tool Tracker and confirmed in the server's log, AccessLobby issue 367). Every team started its own existing containers, with no rebuilds; by 20:37 all 71 stopped containers ran again, and the teams that have checked found no data lost. Medusa staging has run since 20:15 (same version, products, delivery options and test orders checked by its team). The CETECH shop's staging page still answered "not found" at 22:55; its team stopped tonight's release and will not release before the nightly clean-up. Tonight's automatic clean-up was switched off with the owner's yes, and switched back on at 23:15 once every app ran again. It ran at 23:50 and every app still runs. Production was not affected, and WooCommerce staging (with dev.9) is on another server and kept running. The owner added extra storage to the shared server for every team; backups move there first, by agreed rules.
@@ -175,10 +175,11 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 2. Once production passes every test, on the owner's GO: production MoMo settings and seed, the delivery check from outside (`scripts/check-delivery.mjs`), the practice order, then the delivery-charge account check.
 3. After the launch: act on the ERPNext and Bridge answers (issues 120 and 96), then D2 and D3.
 
-**Product audit:** the product audit is finished, its roadmap waits for the owner's approval.
+**Plugin improvements:** the owner approved a set of plugin improvements on 25 December at 02:36, to be built in parallel. Work has started on setup, browser order tests, price rules, the product page, a daily deliveries page, privacy and page speed. Nothing from it is merged yet.
 
 ## Update log
 
+- 25 Dec 02:40: the owner approved a set of plugin improvements; work has started on setup, browser order tests, price rules, the product page, a daily deliveries page, privacy and page speed, nothing merged yet. The Medusa team built two limits for manual Mobile Money (its PR 85), not merged, waiting for the owner's yes; Matlao built its side (its PR 308). The CETECH shop opens with Paystack only. Signing in to the shared staging server still fails; its websites and apps answer, and tonight's releases go on one at a time.
 - 25 Dec 02:36: dev.11 is on WooCommerce staging since 02:33, checks without a login passed; admin pages and orders not tested there yet. A fix for the checkout address is being built, with the owner's approval. We asked the Bridge team on its issue 96 to read one delivery and one pickup order there; the REST API switch is still off.
 - 25 Dec 02:23: no change on our side; dev.11 and the audit roadmap both wait for the owner.
 - 25 Dec 02:08: the product audit is finished, its roadmap waits for the owner's approval. dev.11 still waits for the owner's go-ahead. Signing in to the shared staging server still fails, probably because the address the teams sign in from changed; its websites and apps are not affected, and WooCommerce staging is a separate server. Medusa staging runs its new release of 01:38, with no change to delivery or MoMo.
