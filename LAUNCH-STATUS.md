@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 25 Dec 2026, 18:41 Ghana time (UTC)
+**Last updated:** 25 Dec 2026, 18:56 Ghana time (UTC)
 **Last checked other teams:** 25 Dec 2026, 18:41
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 
 ## Update log
 
+- 25 Dec 18:56: PR 344 (records dev.17, staff test guide) merged. Parcel labels are built in PR 345, checks running; tried in a test shop, not yet on a real printer or on staging. Product page labels are being built. Returns are being tested; the owner chose the policy at 18:50: 7 days, and the buyer pays the way back if they changed their mind. At 18:49 the owner approved the Monday-to-Saturday delivery wording for the live shops once staging passes; the Medusa team makes that change. The Ghana delivery prices for WooCommerce staging are still being prepared, not applied.
 - 25 Dec 18:41: the owner settled that an order placed after 5:00 pm for next-day delivery moves to the following delivery day, and that delivery days are Monday to Saturday. The Ghana delivery prices are being prepared for WooCommerce staging, not applied yet. Delivery labels and returns are being built, both off by default. PR 344 (records dev.17, staff test guide) open. Signing in to the shared staging server still waits for the owner's look at its access settings.
 - 25 Dec 18:37: the owner answered the storefront's D1 at 18:36: the CETECH shop gets the same Ghana delivery prices as Matlao, now. D2 is still open. WooCommerce staging runs dev.17 since about 18:30 (database version 15); the checks without a staff login passed, and staff pages and a full checkout are still untested.
 - 25 Dec 18:24: PRs 341 (page editor blocks), 340 (French) and 342 (delivery texts in the shopper's language, with a WPML connection) merged into the batch at 18:10 and 18:18; 342 carries 340 and passed every check. Version dev.17 is built with the repairs, the block fixes, French and the WPML connection; it is not installed and waits for the owner's permission. Staging stays on dev.14. A French speaker still has to read the customer texts. PR 343 (records what the teams agreed for DonLoft's product files) open, checks running.
