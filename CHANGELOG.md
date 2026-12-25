@@ -16,6 +16,13 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 
+## 1.0.0-m3.0-dev.18, 25 December 2026 (development, database 15)
+
+Not on staging yet.
+
+- **Added:** staff print a label to stick on a parcel, for deliveries, bus station parcels and store pickups. It shows the shop, the delivery option, the customer's name, address and phone number, what is still to be paid, the order number and a QR code that opens the shipment for signed-in staff. Four labels on an A4 sheet, or one on a 100 × 150 mm label printer. Buttons are on Today's Deliveries, on a rider's page and on each shipment. Behind the switch "Printed parcel labels", which is off ([how to use it](docs/training/11-STAGE-14-SHIPMENTS.md#parcel-labels)). Asked for by the owner on 25 December.
+- **Database:** no change. Nothing is stored about labels.
+
 ## 1.0.0-m3.0-dev.17, 25 December 2026 (development, database 15)
 
 On staging since 25 December 2026, about 18:30 UTC.

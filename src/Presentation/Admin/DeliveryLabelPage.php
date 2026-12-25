@@ -37,7 +37,8 @@ final class DeliveryLabelPage {
 	private const LISTED_ITEMS      = 5;
 	private const LISTED_ITEMS_LONG = 2;
 
-	private const NOTE_LENGTH = 160;
+	private const NOTE_LENGTH      = 160;
+	private const NOTE_LENGTH_LONG = 60;
 
 	public function __construct(
 		private readonly DeliveryLabelQuery $query,
@@ -144,6 +145,9 @@ final class DeliveryLabelPage {
 			) . '</p>';
 		}
 
+		// Shown by the script when a label had to leave something out.
+		echo '<p class="warning" data-cut hidden>' . esc_html__( 'Not everything fits on every label. Leave out the customer’s note or what is inside.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+
 		if ( 0 === $count ) {
 			echo '<p>' . esc_html__( 'There is nothing to print.', 'cetech-woocommerce-delivery-engine' ) . '</p></header>';
 			return;
@@ -208,11 +212,12 @@ final class DeliveryLabelPage {
 			/* translators: %s: phone number */
 			: esc_html( sprintf( __( 'Phone: %s', 'cetech-woocommerce-delivery-engine' ), $label->contact->phone ) ) ) . '</span></div>';
 
-		$html .= '<div class="more">';
 		if ( null !== $label->unpaid_amount ) {
 			/* translators: %s: amount of money */
-			$html .= '<p class="unpaid">' . esc_html( sprintf( __( 'Not paid yet: %s for the whole order', 'cetech-woocommerce-delivery-engine' ), ShipmentPresentation::amount( $label->unpaid_amount, $shipment->currency_code ) ) ) . '</p>';
+			$html .= '<div class="unpaid">' . esc_html( sprintf( __( 'Not paid yet: %s for the whole order', 'cetech-woocommerce-delivery-engine' ), ShipmentPresentation::amount( $label->unpaid_amount, $shipment->currency_code ) ) ) . '</div>';
 		}
+
+		$html   .= '<div class="more">';
 		$carrier = trim( $shipment->tracking_carrier_display . ' ' . $shipment->tracking_number );
 		if ( ! $shipment->isPickup() && '' !== $carrier ) {
 			/* translators: %s: carrier name and tracking number */
@@ -220,7 +225,7 @@ final class DeliveryLabelPage {
 		}
 		if ( $note && '' !== $label->contact->customer_note ) {
 			/* translators: %s: what the customer wrote at checkout */
-			$html .= '<p>' . esc_html( sprintf( __( 'Customer: %s', 'cetech-woocommerce-delivery-engine' ), self::shorten( $label->contact->customer_note, self::NOTE_LENGTH ) ) ) . '</p>';
+			$html .= '<p>' . esc_html( sprintf( __( 'Customer: %s', 'cetech-woocommerce-delivery-engine' ), self::shorten( $label->contact->customer_note, '' === $class ? self::NOTE_LENGTH : self::NOTE_LENGTH_LONG ) ) ) . '</p>';
 		}
 		if ( $inside ) {
 			$html .= $this->items_html( $label, '' === $class ? self::LISTED_ITEMS : self::LISTED_ITEMS_LONG );

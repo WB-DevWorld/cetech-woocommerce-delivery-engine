@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.17
+Stable tag: 1.0.0-m3.0-dev.18
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -62,6 +62,9 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.18 =
+* Added: staff can print parcel labels from Today's Deliveries, from a rider's page and from a shipment, on A4 paper or on a label printer. Off by default: Settings, Advanced settings, "Printed parcel labels".
 
 = 1.0.0-m3.0-dev.17 =
 * Added: the plugin's own texts in French. It is a machine-made translation: a French speaker should read what customers see before a shop uses it.
