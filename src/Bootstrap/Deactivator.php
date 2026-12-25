@@ -30,6 +30,9 @@ final class Deactivator {
 		// Recorded events and unsent deliveries stay; sending continues after reactivation.
 		\CetechDeliveryEngine\Infrastructure\Events\EventWorkerSchedule::clear();
 
+		// A message that waits is not sent weeks later, when its news is old.
+		\CetechDeliveryEngine\Application\WhatsApp\WhatsAppSender::clear();
+
 		flush_rewrite_rules();
 	}
 }

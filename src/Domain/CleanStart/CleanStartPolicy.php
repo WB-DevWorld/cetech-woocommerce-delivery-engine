@@ -66,6 +66,8 @@ final class CleanStartPolicy {
 		'cetech_de_event_cursors',
 		'cetech_de_quote_placement_adoption', 'cetech_de_delete_data_on_uninstall', 'cetech_de_gc_state_geo_v1',
 		'cetech_de_data_lifecycle_uninstall_status', self::RECEIPTS_OPTION,
+		// The page stays in WordPress, and an access token is never shown again.
+		'cetech_de_delivery_status_page_id', 'cetech_de_whatsapp_connection',
 	];
 
 	public const RECEIPTS_OPTION = 'cetech_de_clean_start_receipts';
@@ -77,7 +79,7 @@ final class CleanStartPolicy {
 		'_cetech_de_delivery_snapshot', '_cetech_de_delivery_snapshot_version', '_cetech_de_delivery_quote_snapshot',
 		'_cetech_de_order_delivery_snapshot_version', '_cetech_de_cart_item_key', 'cetech_de_group_id',
 		'_cetech_de_shipment_creation_state', '_cetech_de_shipment_creation_error_code', '_cetech_de_shipment_creation_attempted_at',
-		'_cetech_de_cod_awaiting_shipment', '_cetech_de_promise_snapshot', '_cetech_de_pickup_collection',
+		'_cetech_de_cod_awaiting_shipment', '_cetech_de_promise_snapshot', '_cetech_de_pickup_collection', '_cetech_de_whatsapp_consent',
 	];
 
 	public const CLEARED_USER_META = [
@@ -97,9 +99,10 @@ final class CleanStartPolicy {
 
 	public const KEPT_OTHER = [
 		'transient.activation_notice', 'transient.admin_notice', 'transient.geography_rate_bucket', 'transient.embed_rate_bucket',
+		'transient.delivery_status_client_bucket', 'transient.delivery_status_order_bucket',
 		'transient.api_rate_bucket', 'transient.legacy_geography_response', DataLifecycleManifest::CACHE_CLASS,
 		'file.geography_generation_source', 'file.geography_incoming', 'file.geography_archive', 'file.external_source', 'file.clean_start_backup',
-		'queue.geography_tick', 'queue.geography_download', 'queue.geography_liveness', 'queue.schema6_tick', 'queue.data_lifecycle_tick', 'queue.events_run',
+		'queue.geography_tick', 'queue.geography_download', 'queue.geography_liveness', 'queue.schema6_tick', 'queue.data_lifecycle_tick', 'queue.events_run', 'queue.whatsapp_send',
 		'permissions.role_capabilities',
 	];
 

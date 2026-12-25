@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Shipment;
 
+use CetechDeliveryEngine\Application\DeliveryStatus\DeliveryStatusLinks;
 use CetechDeliveryEngine\Application\Order\CustomerOrderDeliveryLineSummary;
 use CetechDeliveryEngine\Application\Order\CustomerOrderDeliverySummaryBuilder;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
@@ -24,8 +25,14 @@ final class ShipmentStatusEmailContent {
 		private readonly ShipmentRepositoryInterface $shipments,
 		private readonly CustomerOrderDeliverySummaryBuilder $summaries,
 		private readonly CashOnDeliveryGateways $cash_on_delivery,
-		private readonly ContactNumber $contact = new ContactNumber()
+		private readonly ContactNumber $contact = new ContactNumber(),
+		private readonly DeliveryStatusLinks $links = new DeliveryStatusLinks()
 	) {
+	}
+
+	/** The customer's link to the delivery status page, or empty while that page is off. */
+	public function status_link( WC_Order $order ): string {
+		return $this->links->url_for( $order );
 	}
 
 	/** The store's phone number, or empty. */

@@ -86,6 +86,7 @@ final class DataLifecycleManifest {
 		'cetech_de_enable_promised_dates', 'cetech_de_enable_emergency_pause_control', 'cetech_de_enable_delivery_embeds',
 		'cetech_de_enable_rest_api', 'cetech_de_enable_webhooks', 'cetech_de_enable_pickup_schedule', 'cetech_de_enable_pickup_collection',
 		'cetech_de_enable_shipment_status_emails', 'cetech_de_enable_complete_order_on_delivery', 'cetech_de_enable_clean_start',
+		'cetech_de_enable_delivery_status_page', 'cetech_de_enable_whatsapp_updates',
 	];
 
 	/** Original value/autoload disposition survives ordinary and explicit maintenance. */
@@ -102,6 +103,8 @@ final class DataLifecycleManifest {
 		'cetech_de_service_promise_adoption',
 		'cetech_de_event_cursors',
 		'cetech_de_checkout_refusal_alerts',
+		// The delivery status page, and the encrypted WhatsApp connection.
+		'cetech_de_delivery_status_page_id', 'cetech_de_whatsapp_connection',
 		// Receipts of clean starts (CleanStartPolicy::RECEIPTS_OPTION).
 		'cetech_de_clean_start_receipts',
 	];
@@ -122,6 +125,8 @@ final class DataLifecycleManifest {
 		'_cetech_de_promise_snapshot',
 		// Collection days the order holds (OrderCollectionDays::META_KEY).
 		'_cetech_de_pickup_collection',
+		// Whether the customer asked for WhatsApp messages (WhatsAppConsent::META_KEY).
+		'_cetech_de_whatsapp_consent',
 	];
 	public const USER_KEYS = [
 		'cetech_de_dismissed_notices', '_cetech_de_shipments_reviewed_event_id', 'cetech_de_bulk_list_per_page',
@@ -220,13 +225,15 @@ final class DataLifecycleManifest {
 			'scoped_draft' => [ 'cetech_de_scoped_draft_', 900, 'preserve' ],
 			'geography_rate_bucket' => [ 'cetech_de_geo_rl_', 60, 'preserve' ],
 			'embed_rate_bucket' => [ 'cetech_de_embed_rl_', 60, 'preserve' ],
+			'delivery_status_client_bucket' => [ 'cetech_de_status_rl_', 60, 'preserve' ],
+			'delivery_status_order_bucket' => [ 'cetech_de_status_or_', 60, 'preserve' ],
 			'api_rate_bucket' => [ 'cetech_de_api_rl_', 60, 'preserve' ],
 			'legacy_geography_response' => [ 'cetech_de_geo_', 120, 'preserve' ],
 		] as $id => [ $key, $ttl, $explicit ] ) {
 			$entries[] = self::entry( 'transient.' . $id, 'legacy_ephemeral', 'wp_transient', $key, 'observe_legacy_transient_v1', 'wordpress_transient_pair',
 				normal: 'owner_expiry_only', explicit: $explicit, ttl: $ttl,
 				protections: [ 'unfenced_pair_not_worker_eligible', 'existing_owner_expiry_and_consumption' ],
-				sources: [ 'src/Presentation/Admin/AdminNoticeService.php', 'src/Presentation/Admin/ScopedConfigurationPage.php', 'src/Application/Geography/StorefrontGeographyEndpoint.php', 'src/Presentation/Embeds/DeliveryEmbedOptionsEndpoint.php', 'src/Presentation/Rest/RateLimit/PublicRateLimiter.php' ],
+				sources: [ 'src/Presentation/Admin/AdminNoticeService.php', 'src/Presentation/Admin/ScopedConfigurationPage.php', 'src/Application/Geography/StorefrontGeographyEndpoint.php', 'src/Presentation/Embeds/DeliveryEmbedOptionsEndpoint.php', 'src/Presentation/Rest/RateLimit/PublicRateLimiter.php', 'src/Application/DeliveryStatus/DeliveryStatusLookup.php' ],
 				proofs: [ 'C06-01', 'C06-06', 'C06-23', 'C06-24' ] );
 		}
 		$entries[] = self::entry( self::CACHE_CLASS, 'geography_cache', 'native_options_envelope_v1', self::CACHE_PREFIX,
@@ -258,12 +265,13 @@ final class DataLifecycleManifest {
 			'schema6_tick' => [ 'cetech_de_schema6_coverage_upgrade_tick', 'cetech-delivery-engine-schema6' ],
 			'data_lifecycle_tick' => [ self::CLEANUP_HOOK, self::CLEANUP_GROUP ],
 			'events_run' => [ 'cetech_de_events_run', 'cetech-delivery-engine-events' ],
+			'whatsapp_send' => [ 'cetech_de_whatsapp_send', 'cetech-delivery-engine-whatsapp' ],
 		] as $id => [ $hook, $group ] ) {
 			$protections = [ 'scheduler_storage_is_shared', 'no_global_drain_or_table_delete', 'only_owned_pending_dispatch_api' ];
 			if ( in_array( $id, [ 'geography_tick', 'geography_download' ], true ) ) { $protections[] = 'pack_group_suffix_is_bounded_owner_pack_id'; }
 			$entries[] = self::entry( 'queue.' . $id, 'owned_dispatch', 'action_scheduler_api', $hook, 'observe_owned_hook_group_v1', 'owned_action_arguments',
 				protections: $protections, hook: $hook, group: $group,
-				sources: [ 'src/Application/Bulk/Queue/ActionSchedulerQueue.php', 'src/Application/Geography/GeographyPackService.php', 'src/Application/Geography/Schema6CoverageUpgradeService.php', 'src/Infrastructure/Events/EventWorkerSchedule.php' ],
+				sources: [ 'src/Application/Bulk/Queue/ActionSchedulerQueue.php', 'src/Application/Geography/GeographyPackService.php', 'src/Application/Geography/Schema6CoverageUpgradeService.php', 'src/Infrastructure/Events/EventWorkerSchedule.php', 'src/Application/WhatsApp/WhatsAppSender.php' ],
 				proofs: [ 'C06-01', 'C06-21', 'C06-24' ] );
 		}
 		foreach ( [
@@ -363,6 +371,7 @@ final class DataLifecycleManifest {
 		if ( str_contains( $name, 'shipment_creation' ) ) { return 'src/Application/Shipment/ShipmentCreationFailureStore.php'; }
 		if ( 'cetech_de_group_id' === $name ) { return 'src/Presentation/Admin/OrderShippingItemPresentationGuard.php'; }
 		if ( '_cetech_de_pickup_collection' === $name ) { return 'src/Application/Pickup/OrderCollectionDays.php'; }
+		if ( '_cetech_de_whatsapp_consent' === $name ) { return 'src/Application/WhatsApp/WhatsAppConsent.php'; }
 		if ( '_cetech_de_promise_snapshot' === $name ) { return 'src/Application/PromiseDates/FrozenOrderPromiseReader.php'; }
 		return 'src/Application/Order/OrderDeliverySnapshot.php';
 	}
@@ -394,6 +403,8 @@ final class DataLifecycleManifest {
 			'cetech_de_cod_awaiting_shipment_order_ids' => 'src/Application/Shipment/CodAwaitingShipmentStore.php',
 			'cetech_de_cash_on_delivery_gateways' => 'src/Application/Shipment/CashOnDeliveryGateways.php',
 			'cetech_de_contact_number' => 'src/Application/Shipment/ContactNumber.php',
+			'cetech_de_delivery_status_page_id' => 'src/Application/DeliveryStatus/DeliveryStatusLinks.php',
+			'cetech_de_whatsapp_connection' => 'src/Application/WhatsApp/WhatsAppSettings.php',
 			'cetech_de_shipment_ops_issues' => 'src/Application/Shipment/ShipmentOperationsIssueStore.php',
 			'cetech_de_schema6_coverage_upgrade' => 'src/Application/Geography/Schema6CoverageUpgradeService.php',
 			'cetech_de_country_identity_repair_revision', 'cetech_de_country_identity_repair_lock' => 'src/Application/Geography/CountryIdentityReconciler.php',
