@@ -892,6 +892,6 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Challenge:** Hours later we read the other teams' lessons. DonLoft had written the day before that a restore also undoes decisions, such as a withdrawn link. Matlao had a whole page about it. Our recovery page said nothing of the kind, although we had just rehearsed a restore and reported it as passed.
 - **Root cause:** Our review rules told us to read our own commits and conversations. Reading the other teams was nobody's task.
 - **Action:** The recovery page got the missing step. Reading the others is now part of the daily review, with a [table of what we took over](docs/knowledge/SHARED_LEARNING.md#what-we-took-over).
-- **Outcome:** One gap closed and three proposals written down, from one evening of reading.
+- **Outcome:** One gap closed and several proposals written down, from one evening of reading.
 - **What we learned:** The drill compared tables, and every table was equal. It could not show that being equal to yesterday can be wrong.
 - **Recommendation:** Before you write up a lesson, search the other teams' files for the same subject. For every restore, ask what must not come back.
