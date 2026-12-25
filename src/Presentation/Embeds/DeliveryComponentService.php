@@ -12,6 +12,7 @@ use CetechDeliveryEngine\Presentation\Frontend\CartCustomerContextEditorRenderer
 use CetechDeliveryEngine\Presentation\Frontend\MatchingLocationFieldRenderer;
 use CetechDeliveryEngine\Presentation\Frontend\ProductDeliverySelectorRenderer;
 use CetechDeliveryEngine\Presentation\Shared\CustomerStorefrontCopy;
+use CetechDeliveryEngine\Support\ProductVisibility;
 use WC_Product;
 
 /**
@@ -281,31 +282,7 @@ final class DeliveryComponentService {
 			return null;
 		}
 
-		return $this->is_visible( $product ) ? $product : null;
-	}
-
-	/** Never render another shopper's view of an unpublished product. */
-	private function is_visible( WC_Product $product ): bool {
-		$chain = [ $product ];
-		if ( $product->is_type( 'variation' ) && $product->get_parent_id() > 0 ) {
-			$parent = wc_get_product( $product->get_parent_id() );
-			if ( ! $parent instanceof WC_Product ) {
-				return false;
-			}
-			$chain[] = $parent;
-		}
-
-		foreach ( $chain as $item ) {
-			if ( ! method_exists( $item, 'get_status' ) ) {
-				continue;
-			}
-			$status = (string) $item->get_status();
-			if ( 'publish' !== $status && ! ( function_exists( 'current_user_can' ) && current_user_can( 'read_post', (int) $item->get_id() ) ) ) {
-				return false;
-			}
-		}
-
-		return true;
+		return ProductVisibility::allows( $product ) ? $product : null;
 	}
 
 	private function is_page_product( WC_Product $product ): bool {
