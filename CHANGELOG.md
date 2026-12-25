@@ -16,6 +16,10 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
+## Next development version
+
+- **Added:** the keep time for delivery details can be 5 years and 3 months. The setting still starts at "Keep them".
+
 ## 1.0.0-m3.0-dev.13, 25 December 2026 (development, database 14)
 
 Not installed anywhere yet.

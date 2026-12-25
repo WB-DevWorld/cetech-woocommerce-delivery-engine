@@ -37,7 +37,7 @@ Then:
 4. Fix what Needs Attention lists.
 5. Press **Activate Delivery Engine**. This switches on the shopper-facing features together.
 6. Turn on the rest one at a time in Settings, and write down when and with what result.
-7. Before customers order: decide the keep time and tick WooCommerce's setting for erase requests ([personal data](SECURITY_AND_PRIVACY.md#erase-export-and-keep-times)).
+7. Before customers order: set the keep time for delivery details to 5 years and 3 months, the owner's choice, and tick WooCommerce's setting for erase requests ([personal data](SECURITY_AND_PRIVACY.md#erase-export-and-keep-times)).
 
 On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-29).
 

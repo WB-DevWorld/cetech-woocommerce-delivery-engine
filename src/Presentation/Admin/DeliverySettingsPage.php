@@ -758,10 +758,12 @@ final class DeliverySettingsPage {
 		}
 		$options = [];
 		foreach ( DeliveryDetailsRetention::CHOICES as $months ) {
-			$options[ (string) $months ] = DeliveryDetailsRetention::KEEP === $months
-				? __( 'Keep them (nothing is removed by age)', 'cetech-woocommerce-delivery-engine' )
+			$options[ (string) $months ] = match ( $months ) {
+				DeliveryDetailsRetention::KEEP                    => __( 'Keep them (nothing is removed by age)', 'cetech-woocommerce-delivery-engine' ),
+				DeliveryDetailsRetention::FIVE_YEARS_THREE_MONTHS => __( 'Remove after 5 years and 3 months', 'cetech-woocommerce-delivery-engine' ),
 				/* translators: %d: number of months. */
-				: sprintf( __( 'Remove after %d months', 'cetech-woocommerce-delivery-engine' ), $months );
+				default                                           => sprintf( __( 'Remove after %d months', 'cetech-woocommerce-delivery-engine' ), $months ),
+			};
 		}
 		AdminFormHelper::select_field(
 			DeliveryDetailsRetention::OPTION_NAME,
