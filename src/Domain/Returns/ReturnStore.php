@@ -32,7 +32,8 @@ interface ReturnStore {
 	 * Saves status, payer, notes, outcome, refund, times and what arrived, when the stored record is still the
 	 * one $changed was made from (same revision). The items themselves stay as they were agreed.
 	 *
-	 * @return bool False when someone else changed it first. Nothing is saved then.
+	 * @param array<int, int>|null $available As for add(). Needed when the return will count more goods than it does now.
+	 * @return bool False when someone else changed it first, or when more would come back than was sent. Nothing is saved then.
 	 */
-	public function save( GoodsReturn $changed ): bool;
+	public function save( GoodsReturn $changed, ?array $available = null ): bool;
 }

@@ -16,7 +16,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 | Theme | Lessons |
 | --- | --- |
-| [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65 |
+| [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66 |
 | [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56 |
 | [Planning and scope](#planning-and-scope) | 14 to 19, 62 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
@@ -793,10 +793,10 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 **Certainty:** Verified, 25 December 2026.
 
-- **Context:** One check in CI starts a whole shop and compares the number of switches with a number written in the check itself.
-- **Challenge:** Every new switch makes that number wrong, and the check says so only after about 40 minutes. It was forgotten again with the parcel labels, and noticed only because the next piece of work added a switch too.
-- **Root cause:** The unit tests hold the same number in five places and fail at once. Nothing pointed to the sixth place.
-- **Action:** A unit test now reads the number from the slow check and compares it with the list of switches.
+- **Context:** Two slow checks in CI compare the number of switches with a number written in the check itself. One starts a whole shop, the other a real database.
+- **Challenge:** Every new switch makes both numbers wrong, and the checks say so only after up to 40 minutes. Both were forgotten with the parcel labels.
+- **Root cause:** The unit tests hold the same number in five places and fail at once. Nothing pointed to the two slow ones.
+- **Action:** A unit test now reads the numbers from both slow checks and compares them with the lists of switches.
 - **Outcome:** A forgotten number fails in the first minute, on the author's own computer.
 - **What we learned:** A second copy of a fact is safe only when something cheap compares the copies.
 - **Recommendation:** When a slow check fails for a reason that reading a file would show, add that reading as a unit test in the same pull request.

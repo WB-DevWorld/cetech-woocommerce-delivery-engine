@@ -15,15 +15,8 @@ final class InMemoryReturnStore implements ReturnStore {
 	private array $rows = [];
 
 	public function add( GoodsReturn $draft, array $available ): ?int {
-		foreach ( $this->for_shipment( $draft->shipment_id ) as $other ) {
-			foreach ( ReturnStatus::Cancelled === $other->status ? [] : $other->items as $item ) {
-				$available[ $item->order_item_id ] = ( $available[ $item->order_item_id ] ?? 0 ) - $item->counted();
-			}
-		}
-		foreach ( $draft->items as $item ) {
-			if ( $item->quantity > ( $available[ $item->order_item_id ] ?? 0 ) ) {
-				return null;
-			}
+		if ( ! $this->has_room( $draft, $available ) ) {
+			return null;
 		}
 		$id                = count( $this->rows ) + 1;
 		$this->rows[ $id ] = new GoodsReturn( ...array_merge( get_object_vars( $draft ), [ 'id' => $id ] ) );
@@ -49,11 +42,27 @@ final class InMemoryReturnStore implements ReturnStore {
 		return array_slice( $newest_first ? array_reverse( $rows ) : $rows, 0, $limit );
 	}
 
-	public function save( GoodsReturn $changed ): bool {
-		if ( $changed->revision !== ( $this->rows[ $changed->id ]->revision ?? null ) ) {
+	public function save( GoodsReturn $changed, ?array $available = null ): bool {
+		if ( $changed->revision !== ( $this->rows[ $changed->id ]->revision ?? null ) || ( null !== $available && ! $this->has_room( $changed, $available ) ) ) {
 			return false;
 		}
 		$this->rows[ $changed->id ] = new GoodsReturn( ...array_merge( get_object_vars( $changed ), [ 'revision' => $changed->revision + 1 ] ) );
+
+		return true;
+	}
+
+	/** @param array<int, int> $available */
+	private function has_room( GoodsReturn $return, array $available ): bool {
+		foreach ( $this->for_shipment( $return->shipment_id ) as $other ) {
+			foreach ( ReturnStatus::Cancelled === $other->status || $other->id === $return->id ? [] : $other->items as $item ) {
+				$available[ $item->order_item_id ] = ( $available[ $item->order_item_id ] ?? 0 ) - $item->counted();
+			}
+		}
+		foreach ( $return->items as $item ) {
+			if ( $item->counted() > ( $available[ $item->order_item_id ] ?? 0 ) ) {
+				return false;
+			}
+		}
 
 		return true;
 	}

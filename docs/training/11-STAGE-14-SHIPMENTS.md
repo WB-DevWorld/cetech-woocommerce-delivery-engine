@@ -164,6 +164,7 @@ Good to know:
 - When a customer refuses the onward price at a station, choose that reason. If the shop has the rule, the return tells you to give back everything they paid, the delivery included.
 - You can record a return after the last day, or for goods that the policy leaves out. The page warns you, and the decision is yours.
 - A finished or cancelled return can't be opened again. Its notes can still be corrected. A cancelled one frees its items for a new return.
+- Marked as arrived by mistake? Press **Marked by mistake: the goods are not here**. It is refused when the goods that had not arrived are in another return by now. Cancel that one first.
 - The policy that customers read is on the same page. Only people with the right to change delivery settings can change it.
 
 ---

@@ -87,6 +87,18 @@ final class ReturnServiceTest extends ReturnTestCase {
 		$this->assert_refused( ReturnRefused::NOT_POSSIBLE, fn () => $this->service->move( $return->id, $return->revision, ReturnStatus::OnTheWay ) );
 	}
 
+	public function test_an_arrival_is_not_taken_back_when_the_missing_goods_are_in_another_return(): void {
+		$shipment = $this->shipment();
+		$first    = $this->record( $shipment, [ self::DRILL => 2 ] );
+		$first    = $this->service->arrived( $first->id, $first->revision, [ self::DRILL => 1 ], [ self::DRILL => ItemCondition::Good ] );
+		$second   = $this->record( $shipment, [ self::DRILL => 1 ] );
+		$this->assert_refused( ReturnRefused::TOO_MANY, fn () => $this->service->move( $first->id, $first->revision, ReturnStatus::Expected ) );
+		self::assertEquals( $first, $this->returns->find( $first->id ) );
+
+		$this->service->move( $second->id, $second->revision, ReturnStatus::Cancelled );
+		self::assertSame( ReturnStatus::Expected, $this->service->move( $first->id, $first->revision, ReturnStatus::Expected )->status );
+	}
+
 	public function test_a_page_that_is_out_of_date_changes_nothing(): void {
 		$return = $this->record( $this->shipment() );
 		$this->service->write_notes( $return->id, $return->revision, ReturnPayer::Customer, ' Bring the box too ', str_repeat( 'é', 1200 ) );

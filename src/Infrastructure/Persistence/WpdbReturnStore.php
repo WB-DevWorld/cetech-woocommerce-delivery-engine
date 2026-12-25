@@ -21,16 +21,8 @@ final class WpdbReturnStore implements ReturnStore {
 			function () use ( $draft, $available ): ?int {
 				global $wpdb;
 
-				// Whoever adds a return for this shipment at the same time waits here.
-				$this->rows( 'SELECT id FROM `' . TableNames::for( ShipmentSchema::SHIPMENTS_SUFFIX ) . '` WHERE id = %d FOR UPDATE', $draft->shipment_id );
-				$taken = [];
-				foreach ( $this->rows( 'SELECT i.order_item_id, SUM(COALESCE(i.received_quantity, i.quantity)) AS total FROM `' . self::items_table() . '` i JOIN `' . self::returns_table() . '` r ON r.id = i.return_id WHERE r.shipment_id = %d AND r.status <> %s GROUP BY i.order_item_id', $draft->shipment_id, ReturnStatus::Cancelled->value ) as $row ) {
-					$taken[ (int) $row['order_item_id'] ] = (int) $row['total'];
-				}
-				foreach ( $draft->items as $item ) {
-					if ( $item->quantity > ( $available[ $item->order_item_id ] ?? 0 ) - ( $taken[ $item->order_item_id ] ?? 0 ) ) {
-						return null;
-					}
+				if ( ! $this->has_room( $draft, $available ) ) {
+					return null;
 				}
 
 				$this->insert(
@@ -86,9 +78,12 @@ final class WpdbReturnStore implements ReturnStore {
 		return $this->load( 'WHERE status IN (' . implode( ', ', array_fill( 0, count( $values ), '%s' ) ) . ') ORDER BY id ' . ( $newest_first ? 'DESC' : 'ASC' ) . ' LIMIT %d', ...[ ...$values, $limit ] );
 	}
 
-	public function save( GoodsReturn $changed ): bool {
+	public function save( GoodsReturn $changed, ?array $available = null ): bool {
 		return self::in_transaction(
-			function () use ( $changed ): bool {
+			function () use ( $changed, $available ): bool {
+				if ( null !== $available && ! $this->has_room( $changed, $available ) ) {
+					return false;
+				}
 				$fields = self::changing_fields( $changed );
 				$set    = [];
 				$values = [];
@@ -111,6 +106,27 @@ final class WpdbReturnStore implements ReturnStore {
 				return true;
 			}
 		);
+	}
+
+	/**
+	 * Whether the goods of this return, next to the shipment's other returns, are no more than was sent.
+	 * Call it first in a transaction: whoever asks about the same shipment at the same time waits until that ends.
+	 *
+	 * @param array<int, int> $available
+	 */
+	private function has_room( GoodsReturn $return, array $available ): bool {
+		$this->rows( 'SELECT id FROM `' . TableNames::for( ShipmentSchema::SHIPMENTS_SUFFIX ) . '` WHERE id = %d FOR UPDATE', $return->shipment_id );
+		$taken = [];
+		foreach ( $this->rows( 'SELECT i.order_item_id, SUM(COALESCE(i.received_quantity, i.quantity)) AS total FROM `' . self::items_table() . '` i JOIN `' . self::returns_table() . '` r ON r.id = i.return_id WHERE r.shipment_id = %d AND r.status <> %s AND r.id <> %d GROUP BY i.order_item_id', $return->shipment_id, ReturnStatus::Cancelled->value, $return->id ) as $row ) {
+			$taken[ (int) $row['order_item_id'] ] = (int) $row['total'];
+		}
+		foreach ( $return->items as $item ) {
+			if ( $item->counted() > ( $available[ $item->order_item_id ] ?? 0 ) - ( $taken[ $item->order_item_id ] ?? 0 ) ) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/** @return array<string, string|int|null> */

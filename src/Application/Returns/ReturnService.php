@@ -99,8 +99,16 @@ final class ReturnService {
 		}
 		$return = $this->may_become( $id, $revision, $next );
 		$items  = array_map( static fn ( ReturnItem $item ): ReturnItem => new ReturnItem( $item->order_item_id, $item->name, $item->quantity ), $return->items );
+		$sent   = null;
+		if ( ReturnStatus::Received === $return->status ) {
+			// It counts in full again, and what had not arrived may be in another return by now.
+			$sent = [];
+			foreach ( $this->shipments->findItems( $return->shipment_id ) as $line ) {
+				$sent[ $line->order_item_id ] = $line->quantity;
+			}
+		}
 
-		return $this->save( $return, [ 'status' => $next, 'items' => $items, 'received_at' => null, 'closed_at' => ReturnStatus::Cancelled === $next ? $this->now() : null ], $next->label() );
+		return $this->save( $return, [ 'status' => $next, 'items' => $items, 'received_at' => null, 'closed_at' => ReturnStatus::Cancelled === $next ? $this->now() : null ], $next->label(), $sent );
 	}
 
 	/**
@@ -192,10 +200,13 @@ final class ReturnService {
 		return $return->status->may_become( $next ) ? $return : throw new ReturnRefused( ReturnRefused::NOT_POSSIBLE );
 	}
 
-	/** @param array<string, mixed> $changes Property => new value. */
-	private function save( GoodsReturn $return, array $changes, string $step ): GoodsReturn {
-		if ( ! $this->returns->save( new GoodsReturn( ...array_merge( get_object_vars( $return ), $changes ) ) ) ) {
-			throw new ReturnRefused( ReturnRefused::CHANGED );
+	/**
+	 * @param array<string, mixed> $changes Property => new value.
+	 * @param array<int, int>|null $sent    See ReturnStore::save().
+	 */
+	private function save( GoodsReturn $return, array $changes, string $step, ?array $sent = null ): GoodsReturn {
+		if ( ! $this->returns->save( new GoodsReturn( ...array_merge( get_object_vars( $return ), $changes ) ), $sent ) ) {
+			throw new ReturnRefused( $return->revision === $this->get( $return->id )->revision ? ReturnRefused::TOO_MANY : ReturnRefused::CHANGED );
 		}
 		if ( '' !== $step ) {
 			/* translators: 1: return number, 2: what happened */

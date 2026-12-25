@@ -249,12 +249,16 @@ final class DataLifecycleRegistryTest extends TestCase {
 		self::assertSame( $expected, $class->definition() );
 	}
 
-	/** The database check in CI holds this number too, and only fails there after a long run. */
-	public function test_the_ci_database_check_counts_the_same_switches(): void {
+	/** Two database checks in CI hold these numbers too, and only fail there after a long run. */
+	public function test_the_ci_database_checks_count_the_same_switches(): void {
 		$script = (string) file_get_contents( dirname( __DIR__, 3 ) . '/scripts/qualification/opening-data-lifecycle.php' );
 
 		self::assertSame( 1, preg_match( '/(\d+) === count\( DataLifecycleManifest::FEATURE_FLAG_OPTIONS \)/', $script, $match ) );
 		self::assertCount( (int) $match[1], DataLifecycleManifest::FEATURE_FLAG_OPTIONS );
+
+		$test = (string) file_get_contents( dirname( __DIR__, 2 ) . '/Integration/EmergencyControl/EmergencyControlRealDatabaseTest.php' );
+		self::assertSame( 1, preg_match( '/assertCount\( (\d+), \$names \)/', $test, $match ) );
+		self::assertCount( (int) $match[1], ( new \CetechDeliveryEngine\Bootstrap\FeatureFlags() )->defaults() );
 	}
 
 	public function test_digest_is_stable_across_input_order_and_detached_class_lists(): void {

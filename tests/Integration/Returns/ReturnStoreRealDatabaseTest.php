@@ -124,6 +124,19 @@ final class ReturnStoreRealDatabaseTest extends TestCase {
 		self::assertNotNull( $this->store->add( $this->draft( new ReturnItem( 71, 'Drill', 1 ) ), [ 71 => 2 ] ) );
 	}
 
+	public function test_an_arrival_taken_back_needs_room_again(): void {
+		$first   = (int) $this->store->add( $this->draft( new ReturnItem( 71, 'Drill', 3 ) ), [ 71 => 3 ] );
+		$waiting = [ 'status' => ReturnStatus::Expected, 'items' => [ new ReturnItem( 71, 'Drill', 3 ) ] ];
+		$this->store->save( $this->changed( $first, [ 'status' => ReturnStatus::Received, 'items' => [ new ReturnItem( 71, 'Drill', 3, 1, ItemCondition::Good ) ] ] ) );
+		$second = (int) $this->store->add( $this->draft( new ReturnItem( 71, 'Drill', 2 ) ), [ 71 => 3 ] );
+		self::assertFalse( $this->store->save( $this->changed( $first, $waiting ), [ 71 => 3 ] ) );
+		self::assertSame( [ ReturnStatus::Received, 1, 2 ], [ $this->store->find( $first )?->status, $this->store->find( $first )?->items[0]->received, $this->store->find( $first )?->revision ] );
+
+		$this->store->save( $this->changed( $second, [ 'status' => ReturnStatus::Cancelled ] ) );
+		self::assertTrue( $this->store->save( $this->changed( $first, $waiting ), [ 71 => 3 ] ) );
+		self::assertNull( $this->store->find( $first )?->items[0]->received );
+	}
+
 	public function test_a_failed_write_is_reported_and_leaves_no_half_return(): void {
 		$this->wpdb->query( 'ALTER TABLE `' . self::TABLE . 'return_items` DROP COLUMN `product_name`' );
 		try {
