@@ -56,6 +56,34 @@ To let customers order for places that have no delivery price yet, see [Delivery
 
 To empty a test shop and set it up again without installing its locations again, use [Clean start](CLEAN_START.md). It deletes data, so never use it on staging or a live shop without the owner's yes.
 
+## Delivery terms for Ghana
+
+The owner's terms of 23 and 25 December 2026, as settings. No code is needed. Checked with orders on both checkouts, on a throwaway shop with `dev.17`. A live shop still needs the owner's yes.
+
+| Delivery Option | Delivery Area | Delivery Charge | Everyday rules on the charge |
+| --- | --- | --- | --- |
+| Same day delivery | Greater Accra, whole region, priority 10 | 80 | Free from `10000.01`, only before `13:00`. Order before `15:00`, then hidden |
+| Next day delivery | The same | 50 | Free from `10000.01`. Leave both times blank |
+| To a bus station (write which one in the order notes) | Ghana except Greater Accra, priority 20 | 30 | None |
+
+1. Check that the shop uses GHS and Ghana time, and that the Ghana places are installed.
+2. Create the areas, options and charges above. Offer the options on "In warehouse" and "In store" goods, in Site-wide Defaults.
+3. In **Settings**, turn on promised dates (`enable_promised_dates`). Without it customers see no dates, and the 5:00 pm limit does nothing. It is off by default.
+4. Under **Delivery promises**, apply the rules to same day and next day, and publish one rule for each. Both have Monday to Saturday as working days. Same day: cut-off `15:00`, 0 working days. Next day: cut-off `17:00`, 1 working day.
+5. Enter the public holidays as closures in both rules. The owner has not said yet which ones count.
+6. Set "Estimated delivery" to "Monday to Saturday. The station calls you with the price for the rest of the way." Customers see it only where an option has no date, here the bus station.
+7. Store pickup is free at CETECH Ghana. Only "In store" goods can be collected.
+
+What to know:
+
+- A free amount counts from exactly that amount, so "over 10,000" is `10000.01`.
+- The 5:00 pm limit belongs in the date rule. As "Order before" on the charge, it would leave Accra with no delivery from 5:00 pm to midnight.
+- "Payment confirmed before 1:00 pm" is not possible. The time that counts is when the order is placed.
+- Customers do not see an option's description. What they must know goes in its name or in "Estimated delivery".
+- Next day after 5:00 pm on Thursday arrives on Saturday, on Friday on Monday, and on Saturday on Tuesday. An order on Sunday arrives on Tuesday; the owner is being asked whether it should be Monday.
+- Same day is also offered on Sundays and holidays, with the date of the next delivery day ([open points](../knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#open-faults-and-doubts)).
+- Products that take longer need their own options. Otherwise they promise the same dates.
+
 ## Everyday watching
 
 | Look at | How often | What it tells you |

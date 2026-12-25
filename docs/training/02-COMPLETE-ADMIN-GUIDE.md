@@ -355,6 +355,7 @@ Each charge can have its own rules. Leave a box blank to switch that rule off.
 - If every option for an area is hidden after its time, nobody there can order delivery until midnight. Leave **Order before** blank on at least one option, or give it a later fee. To move only the promised date, use the cut-off time under **Delivery promises**.
 - A coupon, another quantity or the clock can change the price while a customer is paying. The new price is shown first, and the order is placed only when the customer confirms it.
 - An order that was placed earlier and is still unpaid keeps its price.
+- "Over 10,000" means more than 10,000, so enter 10000.01. The settings for the terms in Ghana are in the [operations guide](../operations/OPERATIONS_GUIDE.md#delivery-terms-for-ghana).
 
 **Steps**  
 Add/edit charge → Save → verify checkout with a QA product (stop before payment).
