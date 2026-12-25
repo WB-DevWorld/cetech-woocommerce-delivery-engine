@@ -1,7 +1,7 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 25 Dec 2026, 17:51 Ghana time (UTC)
-**Last checked other teams:** 25 Dec 2026, 17:36
+**Last updated:** 25 Dec 2026, 18:08 Ghana time (UTC)
+**Last checked other teams:** 25 Dec 2026, 18:08
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
 **Shared staging outage, 24 Dec 20:01 to about 20:37 (resolved):** most apps on the shared staging server stopped when a read-only command crashed Docker there (cause named by Tool Tracker and confirmed in the server's log, AccessLobby issue 367). Every team started its own existing containers, with no rebuilds; by 20:37 all 71 stopped containers ran again, and the teams that have checked found no data lost. Medusa staging has run since 20:15 (same version, products, delivery options and test orders checked by its team). The CETECH shop's staging page still answered "not found" at 22:55; its team stopped tonight's release and will not release before the nightly clean-up. Tonight's automatic clean-up was switched off with the owner's yes, and switched back on at 23:15 once every app ran again. It ran at 23:50 and every app still runs. Production was not affected, and WooCommerce staging (with dev.9) is on another server and kept running. The owner added extra storage to the shared server for every team; backups move there first, by agreed rules.
@@ -179,6 +179,7 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 
 ## Update log
 
+- 25 Dec 18:08: PRs 340 and 341 still open; 340's download check runs again shortly. The teams closed corrections to the shared list of product kinds at 18:00; it is an agreement between engineers, not approved by the owner. Signing in to the shared staging server still waits for the owner's look at its access settings.
 - 25 Dec 17:51: PRs 340 (French) and 341 (page editor blocks) open. On 340 one check failed because GitHub refused a download, not because of the change; it runs again around 18:10. 341 has one check left, none failed.
 - 25 Dec 17:36: PR 339 merged at 17:25; dev.15 was built and skipped on staging, which stays on dev.14. One later package will hold PR 340 (French) and PR 341 (page editor blocks) once both are merged; both open. Corrected three older lines in this file that still said the REST API is off on staging; it is on since 15:44.
 - 25 Dec 17:19: the French translation of the plugin's own texts is in PR 340, open, checks running. It is machine-made; a French speaker still has to read the customer texts. PR 339 has one check left, none failed.
