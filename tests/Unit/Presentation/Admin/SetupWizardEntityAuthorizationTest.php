@@ -214,6 +214,7 @@ final class SetupWizardEntityAuthorizationTest extends TestCase {
 				break;
 			case SetupWizardPage::ACTION_LOAD_TOWNS:
 				self::assertSame( [ [ 'GH', 'pending' ] ], $this->pack_states() );
+				self::assertSame( 'cetech_places', $this->packs->list_all()[0]->provider->value, 'Ghana gets the CETECH list.' );
 				break;
 		}
 	}
@@ -248,6 +249,14 @@ final class SetupWizardEntityAuthorizationTest extends TestCase {
 			'ready' => [ GeographyPackStatus::Ready, '16,250 places loaded', false ],
 			'failed' => [ GeographyPackStatus::Failed, 'was not loaded', true ],
 		];
+	}
+
+	public function test_a_failed_list_does_not_hide_the_one_that_works(): void {
+		$this->allow_setup();
+		foreach ( [ 'geonames' => 'failed', 'cetech_places' => 'ready' ] as $provider => $status ) {
+			$this->packs->save( [ 'country_code' => 'GH', 'provider' => $provider, 'dataset_name' => 'gazetteer', 'dataset_version' => '1', 'status' => $status, 'progress' => [ 'imported' => 21000 ] ] );
+		}
+		self::assertStringContainsString( '21,000 places loaded', $this->areas_html() );
 	}
 
 	public function test_town_list_button_needs_the_delivery_area_permission(): void {

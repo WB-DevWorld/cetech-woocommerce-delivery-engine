@@ -230,7 +230,7 @@ final class LocationPacksPage {
 		AdminFormHelper::nonce_field( self::ACTION_INSTALL );
 		echo '<input type="hidden" name="cetech_de_action" value="' . esc_attr( self::ACTION_INSTALL ) . '" />';
 		$country  = $this->default_country_code();
-		$selected = in_array( $country, GeographyPackSource::CETECH_COUNTRIES, true ) ? GeographyProvider::CetechPlaces->value : GeographyProvider::GeoNames->value;
+		$selected = GeographyPackSource::recommended( $country )->value;
 		echo '<table class="form-table"><tr><th><label for="cetech-de-pack-country">' . esc_html__( 'Country', 'cetech-woocommerce-delivery-engine' ) . '</label></th><td>';
 		$this->render_country_field( $countries, 'cetech-de-pack-country', 'country_code', $country );
 		echo '</td></tr><tr><th><label for="cetech-de-pack-source">' . esc_html__( 'Town list', 'cetech-woocommerce-delivery-engine' ) . '</label></th><td>';

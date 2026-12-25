@@ -17,6 +17,7 @@ use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultSummary;
 use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultsService;
 use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultsSettings;
 use CetechDeliveryEngine\Application\Geography\GeographyPackService;
+use CetechDeliveryEngine\Application\Geography\GeographyPackSource;
 use CetechDeliveryEngine\Application\Shipping\WooCommerceShippingReadiness;
 use CetechDeliveryEngine\Core\Capabilities\Capabilities;
 use CetechDeliveryEngine\Domain\Configuration\ConfigurationFieldKey;
@@ -560,7 +561,7 @@ final class SetupWizardPage {
 						$label
 					)
 				) . '</button></p></form>';
-				echo '<p class="description">' . esc_html__( 'Free download from GeoNames. It takes a few minutes in the background. Without it, customers can choose a region but no town.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+				echo '<p class="description">' . esc_html__( 'The download is free. It takes a few minutes in the background. Without it, customers can choose a region but no town.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 			} else {
 				echo '<p>' . esc_html__( 'Ask an administrator to load the town list. Without it, customers can choose a region but no town.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 			}
@@ -575,13 +576,17 @@ final class SetupWizardPage {
 	 * @return array<string, mixed> The country's pack row, or an empty array.
 	 */
 	private function town_list( string $country ): array {
+		$found = [];
 		foreach ( $this->packs?->list_public() ?? [] as $row ) {
-			if ( '' !== $country && $country === (string) $row['country_code'] ) {
-				return $row;
+			if ( '' === $country || $country !== (string) $row['country_code'] ) {
+				continue;
+			}
+			// A country can have two lists. One that failed must not hide the one that works.
+			if ( [] === $found || GeographyPackStatus::Failed->value === (string) $found['status'] ) {
+				$found = $row;
 			}
 		}
-
-		return [];
+		return $found;
 	}
 
 	/**
@@ -958,7 +963,7 @@ final class SetupWizardPage {
 		} elseif ( null !== $status && GeographyPackStatus::Failed !== $status ) {
 			// A second click, or an old page: the list is there or on its way.
 			$this->action_handler->notices()->flash_success( __( 'The town list is already loaded or loading.', 'cetech-woocommerce-delivery-engine' ) );
-		} elseif ( GeographyPackStatus::Failed === $this->packs->queue_official_download( $country )->status ) {
+		} elseif ( GeographyPackStatus::Failed === $this->packs->queue_official_download( $country, GeographyPackSource::recommended( $country ) )->status ) {
 			$this->action_handler->notices()->flash_error( __( 'The download could not start. Try again, or upload a file on the Location Packs page.', 'cetech-woocommerce-delivery-engine' ) );
 		} else {
 			$this->action_handler->notices()->flash_success( __( 'The town list is being downloaded in the background. You can continue with the setup.', 'cetech-woocommerce-delivery-engine' ) );

@@ -45,6 +45,11 @@ final class GeographyPackSource {
 		};
 	}
 
+	/** The list to offer first: CETECH's own where it has one. */
+	public static function recommended( string $country_code ): GeographyProvider {
+		return in_array( strtoupper( $country_code ), self::CETECH_COUNTRIES, true ) ? GeographyProvider::CetechPlaces : GeographyProvider::GeoNames;
+	}
+
 	public function covers( string $country_code ): bool {
 		return GeographyProvider::CetechPlaces !== $this->provider
 			|| in_array( strtoupper( $country_code ), self::CETECH_COUNTRIES, true );
