@@ -65,6 +65,7 @@ Restore the database backup and the older plugin folder together. An older versi
 = 1.0.0-m3.0-dev.12 =
 * Fixed: the address typed at checkout is used for every item without an address of its own, when it lies in the place chosen on the product.
 * Fixed: orders with a coupon or a fee are accepted.
+* Fixed: orders priced by a wider delivery area, and free delivery in a shop with tax, are accepted.
 
 = 1.0.0-m3.0-dev.11 =
 * Added: Needs Attention lists refused checkouts.

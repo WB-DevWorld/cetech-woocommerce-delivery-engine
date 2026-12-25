@@ -177,7 +177,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Challenge:** A shopper who did just that could not order, on either checkout. Our order tests had passed.
 - **Root cause:** Our test script knew the plugin. It saved the address on the cart item or pressed a small link before ordering, as no shopper would. Unit tests confirmed that a refusal was given, and nobody asked whether it should be.
 - **Action:** An audit placed orders like a stranger and found it at once. The checkout now uses the typed address, and the tests type an address and press *Place order*, nothing else.
-- **Outcome:** Testing this way then found a second fault in the first repair: signed-in customers with a saved address were refused once on the block checkout.
+- **Outcome:** Testing this way then found a second fault in the first repair: signed-in customers with a saved address were refused once on the block checkout. It found an older one too: an option priced only for a wider area was shown and then refused.
 - **What we learned:** A test written by someone who knows the workaround tests the workaround.
 - **Recommendation:** Keep order tests for each checkout that do only what the page asks for: a guest, a signed-in customer, the chosen place, another place, a changed price.
 

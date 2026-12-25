@@ -21,6 +21,8 @@ Not installed anywhere yet.
 
 - **Fixed:** a shopper who chose only a country, region or town on the product could not order: both checkouts refused the full address typed there. Now every delivery item without an address of its own takes the address typed at checkout, if it lies in the place chosen for that item. An address elsewhere, or one the chosen option does not serve, is explained by product name, and can be corrected on the same page.
 - **Changed:** the red "add an address" message no longer greets shoppers who have only just opened the checkout, and the button "Use my checkout address" is gone. If the typed address changes the delivery price, the shopper sees the new price and confirms it.
+- **Fixed:** an order was refused at the last check when the chosen option had no price for the shopper's own delivery area and checkout charged the price of a wider one, such as all of Ghana. The order now records that price.
+- **Fixed:** free delivery was refused at the last check in a shop that charges tax.
 - **Fixed:** the block checkout said an item "was removed from your cart" when only its delivery address had changed.
 - **Fixed:** an order with a coupon or an extra fee was refused at the last check of the checkout, on both checkout types, with "Your delivery choices need to be checked again". Trying again did not help.
 
