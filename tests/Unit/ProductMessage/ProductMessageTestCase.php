@@ -18,11 +18,6 @@ use CetechDeliveryEngine\Tests\Support\RestoresWordPressFixtureGlobals;
 use PHPUnit\Framework\TestCase;
 use WC_Product;
 
-require_once dirname( __DIR__, 2 ) . '/Support/Rider/wordpress-page-stubs.php';
-require_once dirname( __DIR__, 2 ) . '/Support/product-message-stubs.php';
-require_once dirname( __DIR__, 2 ) . '/Support/Embeds/embed-wordpress-stubs.php';
-require_once dirname( __DIR__, 2 ) . '/stubs/woocommerce-order-stub.php';
-
 abstract class ProductMessageTestCase extends TestCase {
 
 	use RestoresWordPressFixtureGlobals;
@@ -40,6 +35,11 @@ abstract class ProductMessageTestCase extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
+		// Not at the top of the file: PHPUnit would load them while it collects the tests, before the doubles of other tests.
+		require_once dirname( __DIR__, 2 ) . '/Support/Rider/wordpress-page-stubs.php';
+		require_once dirname( __DIR__, 2 ) . '/Support/product-message-stubs.php';
+		require_once dirname( __DIR__, 2 ) . '/Support/Embeds/embed-wordpress-stubs.php';
+		require_once dirname( __DIR__, 2 ) . '/stubs/woocommerce-order-stub.php';
 		$this->remember_fixture_globals();
 		foreach ( [ 'options', 'actions', 'filters', 'transients', 'cron', 'wc_products', 'ancestors', 'post_meta' ] as $kind ) {
 			$GLOBALS[ 'cetech_de_test_' . $kind ] = [];
