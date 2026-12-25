@@ -4,7 +4,7 @@ For shop staff. You place one delivery order and one pickup order on the staging
 
 | | |
 | --- | --- |
-| Version to test | `1.0.0-m3.0-dev.10`, database (schema) 14 |
+| Version to test | `1.0.0-m3.0-dev.12`, database (schema) 14 |
 | Where | The staging shop only, **never the live shop** |
 | Time | Plan about an hour for tests 1 to 4. The extra tests are for afterwards |
 | Report | Copy the [test report](TEST-REPORT.md) and fill it in as you go |
@@ -29,7 +29,7 @@ Three things are normal on staging:
 ## Test 1: before you start
 
 1. Log in to staging. If the WP Rocket menu is in the bar at the top, use it to clear the cache.
-2. Open **Delivery Engine → Settings**. The line near the top must read `Delivery Engine 1.0.0-m3.0-dev.10 · schema 14`. Can't open Settings? Ask an administrator to read the line to you. Another version? Stop, and tell the coordinator.
+2. Open **Delivery Engine → Settings**. The line near the top must read `Delivery Engine 1.0.0-m3.0-dev.12 · schema 14`. Can't open Settings? Ask an administrator to read the line to you. Another version? Stop, and tell the coordinator.
 3. On the same page, an administrator checks that these are ticked:
    - Show delivery summary on customer order pages
    - Enable shipment records
@@ -48,7 +48,7 @@ Three things are normal on staging:
 2. Choose the country, region and town if the page asks for them. Then choose a delivery option.
 3. Write down the option, the estimated time and the **delivery fee**. Add the product to the cart.
 4. In the cart, check that the option, place and fee are the same.
-5. Go to the checkout. Fill in the TEST name and address, with the same town. If the page shows **Add delivery address** or says to complete the delivery address, fill that in, or press **Use my checkout address**.
+5. Go to the checkout. Fill in the TEST name and address, with the same town. The page must not ask for the address a second time. If it says the address is somewhere else, copy the words into your report.
 6. Check that the fee is still the same and that the total is products plus delivery. Choose Cash on Delivery and place the order. Write down the order number.
 
 **Pass when** the order is placed, and option, place and fee were the same on every page.

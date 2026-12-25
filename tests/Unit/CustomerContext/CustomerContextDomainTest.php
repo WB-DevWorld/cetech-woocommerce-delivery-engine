@@ -122,4 +122,18 @@ final class CustomerContextDomainTest extends TestCase {
 		self::assertStringNotContainsString( 'Boundary', $context->cartLocationIdentitySegment() );
 		self::assertStringStartsWith( 'd', $context->cartLocationIdentitySegment() );
 	}
+
+	public function test_a_chosen_place_is_narrowed_only_by_an_address_inside_it(): void {
+		$place = static fn ( string $state = '', string $city = '', string $postcode = '', string $key = '', string $country = 'GH' ): MatchingLocation => MatchingLocation::fromInput( [ 'country' => $country, 'state' => $state, 'city' => $city, 'postcode' => $postcode, 'canonical_location_key' => $key ] );
+		$typed = $place( 'AA', 'Accra', 'GA-1' );
+
+		foreach ( [ $place(), $place( 'AA' ), $place( '', 'accra' ), $place( 'AA', 'Accra' ), $place( '', '', 'GA-1' ) ] as $chosen ) {
+			$narrowed = $chosen->narrowedTo( $typed );
+			self::assertSame( [ 'AA', 'GA-1' ], [ $narrowed?->state, $narrowed?->postcode ] );
+			self::assertSame( 'accra', $narrowed?->city_identity );
+		}
+		foreach ( [ $place( 'AH' ), $place( '', 'Kumasi' ), $place( 'AA', 'Tema' ), $place( '', '', 'GA-2' ), $place( country: 'TG' ) ] as $elsewhere ) {
+			self::assertNull( $elsewhere->narrowedTo( $typed ) );
+		}
+	}
 }

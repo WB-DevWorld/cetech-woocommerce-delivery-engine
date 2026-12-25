@@ -34,6 +34,20 @@ final class EmergencyControlRuntime {
 	public function forget_removed_line( string $key, mixed $cart ): void {
 		try { if ( is_object( $cart ) && method_exists( $cart, 'get_cart_item' ) && ! is_array( $cart->get_cart_item( $key ) ) ) { $this->latch->forget_line( $key ); } } catch ( \Throwable ) { $this->latch_failed = true; }
 	}
+	/**
+	 * The checkout address moved lines to a new cart key or a new context in this request.
+	 *
+	 * @param array<string, array<string, mixed>> $before
+	 * @param array<string, array<string, mixed>> $after
+	 */
+	public function follow_moved_lines( array $before, array $after ): void {
+		foreach ( $before as $key => $line ) {
+			if ( ( $after[ $key ] ?? null ) !== $line ) { $this->latch->forget_line( (string) $key ); }
+		}
+		foreach ( $after as $key => $line ) {
+			if ( ( $before[ $key ] ?? null ) !== $line ) { $this->latch_line( (string) $key, $line ); }
+		}
+	}
 	public function line_allowed( string $key, array $line ): bool { return $this->line_decision( $key, $line )->allowed; }
 	public function line_decision( string $key, array $line ): EmergencyAdmissionResult { return $this->early_cart_decision( [ $key => $line ] ); }
 	public function lines_allowed( array $lines, array $packages = [] ): bool {

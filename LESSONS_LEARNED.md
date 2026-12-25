@@ -1,6 +1,6 @@
 # Lessons learned
 
-The one list of lessons for this project. Each entry gives the context, the challenge, the root cause, what we did, the outcome, what we learned and what we recommend. Newest review: 24 December 2026.
+The one list of lessons for this project. Each entry gives the context, the challenge, the root cause, what we did, the outcome, what we learned and what we recommend. Newest review: 25 December 2026.
 
 If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2](#2-place-an-order-in-a-real-shop-before-calling-anything-done), [9](#9-hooks-pass-whatever-they-like), [14](#14-put-something-in-front-of-people-before-building-the-engine) and [21](#21-look-at-the-live-source-not-at-notes).
 
@@ -16,7 +16,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 | Theme | Lessons |
 | --- | --- |
-| [Testing](#testing) | 1 to 8, 33, 40 to 42 |
+| [Testing](#testing) | 1 to 8, 33, 40 to 42, 50 |
 | [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48 |
 | [Planning and scope](#planning-and-scope) | 14 to 19 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
@@ -168,6 +168,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Such a product is sold without a delivery choice, alone or with goods that are delivered. Virtual variations, left out at first, had one more fault: the location fields stayed on the page.
 - **What we learned:** A list of every kind of product finds faults that a list of features does not.
 - **Recommendation:** Test each rule for the whole shop with a product that it should leave alone, and follow the order to the last check.
+
+### 50. Test the shopper's plain path, with no help
+
+**Certainty:** Verified on a throwaway shop (WordPress 7.2, WooCommerce 11.4.1), 25 December 2026.
+
+- **Context:** The product page asks for a place. The checkout asks for the full address.
+- **Challenge:** A shopper who did just that could not order, on either checkout. Our order tests had passed.
+- **Root cause:** Our test script knew the plugin. It saved the address on the cart item or pressed a small link before ordering, as no shopper would. Unit tests confirmed that a refusal was given, and nobody asked whether it should be.
+- **Action:** An audit placed orders like a stranger and found it at once. The checkout now uses the typed address, and the tests type an address and press *Place order*, nothing else.
+- **Outcome:** Testing this way then found a second fault in the first repair: signed-in customers with a saved address were refused once on the block checkout.
+- **What we learned:** A test written by someone who knows the workaround tests the workaround.
+- **Recommendation:** Keep order tests for each checkout that do only what the page asks for: a guest, a signed-in customer, the chosen place, another place, a changed price.
 
 ## WordPress, WooCommerce and databases
 

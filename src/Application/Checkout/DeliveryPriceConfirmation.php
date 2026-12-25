@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Application\Checkout;
 
 use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
 use CetechDeliveryEngine\Application\Shipping\ShippingRateCalculationGate;
+use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
 use CetechDeliveryEngine\Infrastructure\WooCommerce\Shipping\SelectedOfferShippingMethod;
 use WP_Error;
 
@@ -72,7 +73,11 @@ final class DeliveryPriceConfirmation {
 		}
 	}
 
-	/** Keeps the earlier price of an unchanged selection, so a price that moved in the background is still confirmed. */
+	/**
+	 * Keeps the earlier price of an unchanged selection, so a price that moved in the background is
+	 * still confirmed. The same goes for a price that moved because the typed address is more exact
+	 * than the place chosen on the product.
+	 */
 	public function remember_shown(): void {
 		$session = $this->session();
 		$current = $this->current_prices();
@@ -82,6 +87,10 @@ final class DeliveryPriceConfirmation {
 		}
 
 		$shown = $this->shown();
+
+		if ( [] !== $shown && [] !== array_diff_key( $current, $shown ) && $this->follows_checkout_address() && $this->total( $shown, 'cost' ) !== $this->total( $current, 'cost' ) ) {
+			return;
+		}
 
 		foreach ( $current as $key => $line ) {
 			$current[ $key ] = $shown[ $key ] ?? $line;
@@ -113,12 +122,17 @@ final class DeliveryPriceConfirmation {
 	public function begin_store_order( mixed $customer, mixed $request ): void {
 		unset( $customer );
 
-		if ( ! $request instanceof \WP_REST_Request || 'POST' !== $request->get_method() || ! in_array( $request->get_route(), self::STORE_CHECKOUT_ROUTES, true ) ) {
+		if ( ! self::is_placing_store_order( $request ) ) {
 			return;
 		}
 
 		$this->placing_store_order = true;
 		$this->forget_saved_rates();
+	}
+
+	/** The checkout block also sends the form as it is filled in; only a POST places the order. */
+	public static function is_placing_store_order( mixed $request ): bool {
+		return $request instanceof \WP_REST_Request && 'POST' === $request->get_method() && in_array( $request->get_route(), self::STORE_CHECKOUT_ROUTES, true );
 	}
 
 	/** The 409 that WooCommerce sends for a cart error carries the new cart, so the block updates its totals. */
@@ -298,6 +312,12 @@ final class DeliveryPriceConfirmation {
 
 	private function price_text( string $amount ): string {
 		return trim( html_entity_decode( wp_strip_all_tags( wc_price( (float) $amount ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+	}
+
+	private function follows_checkout_address(): bool {
+		$cart = WC()->cart ?? null;
+
+		return is_object( $cart ) && [] !== array_filter( $cart->get_cart(), static fn ( mixed $item ): bool => is_array( $item ) && isset( $item[ CustomerCartContext::FOLLOWS_CHECKOUT_KEY ] ) );
 	}
 
 	/** The price hold, when a shop has adopted it, has its own confirmation. */

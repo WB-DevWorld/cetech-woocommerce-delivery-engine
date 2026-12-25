@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Application\Cart;
 
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOptionsBuilder;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
+use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 
 /**
@@ -72,7 +73,11 @@ final class CartLineCustomerIdentity {
 			? $context->cartLocationIdentitySegment()
 			: self::legacyLocationHash( $intent, $cart_item_data );
 
-		return $choice . '|' . $offer_segment . '|' . $location;
+		// A line that follows the checkout form must not merge with one that has the same address of its own.
+		$follows = $cart_item_data[ CustomerCartContext::FOLLOWS_CHECKOUT_KEY ] ?? null;
+		$suffix  = is_array( $follows ) ? '|c' . MatchingLocation::fromArray( $follows )->identity() : '';
+
+		return $choice . '|' . $offer_segment . '|' . $location . $suffix;
 	}
 
 	/**

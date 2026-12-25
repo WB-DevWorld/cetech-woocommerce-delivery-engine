@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Integrations\Blocks;
 
 use CetechDeliveryEngine\Application\Checkout\CheckoutDeliverySelectionValidator;
 use CetechDeliveryEngine\Application\Checkout\CheckoutDeliveryValidationResult;
+use CetechDeliveryEngine\Application\Checkout\DeliveryPriceConfirmation;
 use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
 use CetechDeliveryEngine\Application\Shipping\ShippingRateCalculationGate;
 use WP_Error;
@@ -15,6 +16,8 @@ use WP_Error;
  */
 final class BlocksCheckoutValidation {
 
+	private bool $placing_order = false;
+
 	public function __construct(
 		private CheckoutDeliverySelectionValidator $classic_validator,
 		private BlocksStoreApiExtension $store_api,
@@ -23,9 +26,19 @@ final class BlocksCheckoutValidation {
 	}
 
 	public function register(): void {
+		add_action( 'woocommerce_store_api_checkout_update_customer_from_request', [ $this, 'begin_order' ], 4, 2 );
 		add_action( 'woocommerce_store_api_checkout_update_order_from_request', [ $this, 'validate_checkout_request' ], 5, 2 );
 		add_action( 'woocommerce_store_api_cart_update_customer_from_request', [ $this, 'after_customer_update' ], 20, 2 );
 		add_action( 'woocommerce_store_api_cart_errors', [ $this, 'append_cart_errors' ], 10, 2 );
+	}
+
+	/**
+	 * @param mixed $customer
+	 * @param mixed $request
+	 */
+	public function begin_order( $customer, $request ): void {
+		unset( $customer );
+		$this->placing_order = DeliveryPriceConfirmation::is_placing_store_order( $request );
 	}
 
 	/**
@@ -33,19 +46,21 @@ final class BlocksCheckoutValidation {
 	 * @param mixed $request
 	 */
 	public function validate_checkout_request( $order, $request ): void {
-		unset( $order, $request );
+		unset( $order );
 
 		if ( ! $this->classic_validator->is_active() ) {
 			return;
 		}
 
-		$this->assert_cart_and_rates_valid();
+		// A PUT saves the half-filled form. Everything else that reaches this hook places an order.
+		$this->assert_cart_and_rates_valid( ! $request instanceof \WP_REST_Request || 'PUT' !== $request->get_method() );
 	}
 
 	/**
 	 * Address changes must re-resolve shipping. WooCommerce already recalculates
 	 * shipping. This must NOT mutate complete per-item CustomerCartContext.
-	 * The global Blocks shipping address is never cart-line authority.
+	 * Items without an address of their own took the new one just before
+	 * (CheckoutAddressFollower).
 	 *
 	 * @param mixed $customer
 	 * @param mixed $request
@@ -73,7 +88,7 @@ final class BlocksCheckoutValidation {
 			return;
 		}
 
-		$result = $this->classic_validator->validate_cart();
+		$result = $this->classic_validator->validate_cart( $this->placing_order );
 
 		if ( ! $result->valid ) {
 			foreach ( $result->messages as $message ) {
@@ -90,8 +105,8 @@ final class BlocksCheckoutValidation {
 		}
 	}
 
-	public function assert_cart_and_rates_valid(): void {
-		$this->enforce_selection_result( $this->classic_validator->validate_cart() );
+	public function assert_cart_and_rates_valid( bool $placing_order = true ): void {
+		$this->enforce_selection_result( $this->classic_validator->validate_cart( $placing_order ) );
 
 		if ( $this->shipping_gate->is_runtime_active() && ! $this->managed_packages_have_de_rates() ) {
 			$this->reject( $this->fail_closed_message() );

@@ -146,6 +146,7 @@ final class MixedCartNativeAddressTest extends TestCase {
 		$extension = ( new ReflectionClass( BlocksStoreApiExtension::class ) )->newInstanceWithoutConstructor();
 		$property  = ( new ReflectionClass( BlocksStoreApiExtension::class ) )->getProperty( 'address_policy' );
 		$property->setValue( $extension, $this->policy );
+		( new ReflectionClass( BlocksStoreApiExtension::class ) )->getProperty( 'address_follower' )->setValue( $extension, null );
 		$method = new ReflectionMethod( BlocksStoreApiExtension::class, 'checkout_notices' );
 		if ( \PHP_VERSION_ID < 80500 ) {
 			$method->setAccessible( true );

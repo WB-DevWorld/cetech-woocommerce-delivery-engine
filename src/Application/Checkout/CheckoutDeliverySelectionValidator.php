@@ -33,7 +33,8 @@ final class CheckoutDeliverySelectionValidator {
 		private CartDeliverySelectionCapture $cart_capture,
 		private CartDeliverySelectionRevalidator $cart_revalidator,
 		private ?LocationOfferQuoteProbe $quote_probe = null,
-		private ?EmergencyControlRuntime $emergency_control = null
+		private ?EmergencyControlRuntime $emergency_control = null,
+		private ?CheckoutAddressFollower $address_follower = null
 	) {
 	}
 
@@ -77,7 +78,11 @@ final class CheckoutDeliverySelectionValidator {
 		}
 	}
 
-	public function validate_cart(): CheckoutDeliveryValidationResult {
+	/**
+	 * @param bool $placing_order False while the customer is still shopping or typing: a delivery
+	 *                            address that is not there yet is then no error.
+	 */
+	public function validate_cart( bool $placing_order = true ): CheckoutDeliveryValidationResult {
 		$decision = $this->emergency_control?->cart_decision();
 		if ( null !== $decision && ! $decision->allowed ) { return CheckoutDeliveryValidationResult::invalid( [ EmergencyControlResponse::shopper_message( $decision ) ] ); }
 		if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
@@ -95,7 +100,7 @@ final class CheckoutDeliverySelectionValidator {
 			}
 
 			$key = (string) $cart_item_key;
-			$line_result = $this->validate_cart_line( $key, $cart_item );
+			$line_result = $this->validate_cart_line( $key, $cart_item, $placing_order );
 
 			if ( null === $line_result ) {
 				continue;
@@ -134,7 +139,7 @@ final class CheckoutDeliverySelectionValidator {
 	 *
 	 * @return array{status: string, message?: string}|null Null when line is out of checkout validation scope.
 	 */
-	private function validate_cart_line( string $cart_item_key, array $cart_item ): ?array {
+	private function validate_cart_line( string $cart_item_key, array $cart_item, bool $placing_order ): ?array {
 		$product_id   = (int) ( $cart_item['product_id'] ?? 0 );
 		$variation_id = (int) ( $cart_item['variation_id'] ?? 0 );
 
@@ -160,7 +165,7 @@ final class CheckoutDeliverySelectionValidator {
 				return $this->failed_choice( $revalidation->status, $cart_item );
 			}
 
-			$context_result = $this->validate_customer_context( $cart_item );
+			$context_result = $this->validate_customer_context( $cart_item, $cart_item_key, $placing_order );
 			if ( null !== $context_result ) {
 				return $context_result;
 			}
@@ -206,7 +211,7 @@ final class CheckoutDeliverySelectionValidator {
 	 *
 	 * @return array{status: string, message: string}|null
 	 */
-	private function validate_customer_context( array $cart_item ): ?array {
+	private function validate_customer_context( array $cart_item, string $cart_item_key = '', bool $placing_order = true ): ?array {
 		$context = CustomerCartContext::fromCartItem( $cart_item );
 		if ( ! $context instanceof CustomerCartContext ) {
 			return null;
@@ -233,6 +238,17 @@ final class CheckoutDeliverySelectionValidator {
 
 		if ( FulfilmentChoice::Delivery->value !== $context->fulfilment_choice ) {
 			return null;
+		}
+
+		if ( ! $context->hasCompleteDeliveryAddress() ) {
+			if ( ! $placing_order ) {
+				return null;
+			}
+
+			$explanation = $this->address_follower?->explain( $cart_item_key );
+			if ( null !== $explanation ) {
+				return [ 'status' => CartDeliverySelectionRevalidationResult::STATUS_INVALID, 'message' => $explanation ];
+			}
 		}
 
 		if ( ! $context->hasMatchingLocation() ) {

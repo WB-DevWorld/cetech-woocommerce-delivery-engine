@@ -123,6 +123,27 @@ final class DeliveryPriceConfirmationTest extends TestCase {
 		self::assertStringContainsString( 'from 50.00 to 60.00', (string) $this->place_classic() );
 	}
 
+	public function test_a_price_that_moved_with_the_typed_address_is_confirmed_before_the_order(): void {
+		$this->price( [ self::NEXT_DAY => 30 ] );
+		$this->prices->remember_shown();
+		$this->cart->lines = [ 'a2' => [ 'cetech_de_follows_checkout_address' => [ 'country' => 'GH' ] ] ];
+		$this->price( [ 'in_warehouse|delivery|1|typed' => 50 ] );
+		$this->prices->remember_shown();
+
+		self::assertStringContainsString( 'The delivery price has changed from 30.00 to 50.00.', (string) $this->place_classic() );
+		self::assertNull( $this->place_classic() );
+	}
+
+	public function test_a_typed_address_with_the_same_price_is_not_asked_about(): void {
+		$this->price( [ self::NEXT_DAY => 30 ] );
+		$this->prices->remember_shown();
+		$this->cart->lines = [ 'a2' => [ 'cetech_de_follows_checkout_address' => [ 'country' => 'GH' ] ] ];
+		$this->price( [ 'in_warehouse|delivery|1|typed' => 30 ] );
+		$this->prices->remember_shown();
+
+		self::assertNull( $this->place_blocks() );
+	}
+
 	public function test_only_the_delivery_that_changed_is_named(): void {
 		$this->price( [ self::NEXT_DAY => 50, self::SAME_DAY => 80 ] );
 		$this->prices->remember_shown();

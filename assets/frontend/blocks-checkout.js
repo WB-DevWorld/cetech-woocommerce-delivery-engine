@@ -886,7 +886,9 @@
 	}
 
 	function showRemovedNotice(show, item) {
-		return updatesInFlight > 0 && itemExtension(item).cart_item_key ? false : show;
+		// The checkout block has no way to remove a line, and typing the address changes the details too.
+		var changing = updatesInFlight > 0 || !!document.querySelector('.wp-block-woocommerce-checkout');
+		return changing && itemExtension(item).cart_item_key ? false : show;
 	}
 
 	function registerNoticeFilter() {

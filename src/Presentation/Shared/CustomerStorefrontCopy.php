@@ -182,6 +182,27 @@ final class CustomerStorefrontCopy {
 		);
 	}
 
+	public static function checkout_address_elsewhere( string $product, string $place ): string {
+		return sprintf(
+			/* translators: 1: product name, 2: the place chosen on the product page, such as "Accra" */
+			__( '“%1$s” was chosen for delivery to %2$s, but your checkout address is somewhere else. Use an address in %2$s, or change the delivery of this item in your cart.', 'cetech-woocommerce-delivery-engine' ),
+			$product,
+			$place
+		);
+	}
+
+	public static function checkout_address_not_served( string $product ): string {
+		return sprintf(
+			/* translators: %s: product name */
+			__( '“%s” cannot be delivered to your checkout address with the delivery option you chose. Use another address, or change the delivery of this item in your cart.', 'cetech-woocommerce-delivery-engine' ),
+			$product
+		);
+	}
+
+	public static function change_delivery_in_cart(): string {
+		return __( 'Change delivery in the cart', 'cetech-woocommerce-delivery-engine' );
+	}
+
 	public static function items_keep_own_address(): string {
 		return __( 'Items with their own delivery address will keep that address.', 'cetech-woocommerce-delivery-engine' );
 	}

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Integrations\Blocks;
 
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
-use CetechDeliveryEngine\Application\Cart\CartLineDeliveryPriceResolver;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidator;
+use CetechDeliveryEngine\Application\Cart\CartLineDeliveryPriceResolver;
+use CetechDeliveryEngine\Application\Checkout\CheckoutAddressFollower;
 use CetechDeliveryEngine\Application\Checkout\CheckoutAddressPolicy;
 use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
 use CetechDeliveryEngine\Application\Shipping\ShippingRateCalculationGate;
 use CetechDeliveryEngine\Infrastructure\WooCommerce\Shipping\SelectedOfferShippingMethod;
+use CetechDeliveryEngine\Presentation\Shared\CartDeliveryUiAnchor;
 use CetechDeliveryEngine\Presentation\Shared\CustomerStorefrontCopy;
 
 /**
@@ -29,7 +31,8 @@ final class BlocksStoreApiExtension {
 		private CartDeliverySelectionRevalidator $cart_revalidator,
 		private ShippingRateCalculationGate $shipping_gate,
 		private ?CheckoutAddressPolicy $address_policy = null,
-		private ?CartLineDeliveryPriceResolver $prices = null
+		private ?CartLineDeliveryPriceResolver $prices = null,
+		private ?CheckoutAddressFollower $address_follower = null
 	) {
 	}
 
@@ -282,17 +285,12 @@ final class BlocksStoreApiExtension {
 			];
 		}
 
-		if ( $summary['incomplete_delivery'] > 0 ) {
+		// An address that is not typed yet is nothing to report. One that does not fit an item is.
+		$explanations = $this->address_follower?->explanations() ?? [];
+		foreach ( $explanations as $explanation ) {
 			$messages[] = [
 				'code'    => 'incomplete_delivery',
-				'message' => CustomerStorefrontCopy::incomplete_address( $summary['incomplete_delivery'] ),
-			];
-		}
-
-		if ( ! empty( $summary['heterogeneous_incomplete_destinations'] ) ) {
-			$messages[] = [
-				'code'    => 'heterogeneous_destinations',
-				'message' => CustomerStorefrontCopy::heterogeneous_incomplete_destinations(),
+				'message' => $explanation,
 			];
 		}
 
@@ -306,10 +304,11 @@ final class BlocksStoreApiExtension {
 		return [
 			'multi_destination'          => $summary['multi_destination'],
 			'mixed_fulfilment'           => $summary['has_pickup'] && $summary['has_delivery'],
-			'incomplete_delivery'        => $summary['incomplete_delivery'],
-			'can_apply_checkout_address' => ! empty( $summary['can_apply_checkout_address'] ),
-			'first_incomplete_anchor'    => (string) ( $summary['first_incomplete_anchor'] ?? '' ),
-			'keep_address_note'          => $summary['has_delivery'] && [] !== $summary['complete_identities'],
+			'incomplete_delivery'        => count( $explanations ),
+			// The address is used by itself now. The field stays for scripts a browser still has in its cache.
+			'can_apply_checkout_address' => false,
+			'first_incomplete_anchor'    => [] === $explanations ? '' : CartDeliveryUiAnchor::for_cart_item_key( (string) array_key_first( $explanations ) ),
+			'keep_address_note'          => $summary['has_own_address'],
 			'mixed_ownership'            => ! empty( $summary['mixed_ownership'] ),
 			'messages'                   => $messages,
 		];
