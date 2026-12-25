@@ -1,0 +1,17 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "cetech-de/delivery-status",
+	"version": "1.0.0",
+	"title": "Delivery status",
+	"category": "widgets",
+	"icon": "location-alt",
+	"description": "Lets customers follow a delivery or pickup without signing in. It works on the delivery status page chosen in the Delivery Engine settings.",
+	"keywords": [ "delivery", "tracking", "order" ],
+	"textdomain": "cetech-woocommerce-delivery-engine",
+	"supports": {
+		"html": false,
+		"multiple": false
+	},
+	"editorScript": "file:./editor.js"
+}

@@ -32,7 +32,7 @@ final class DeliveryStatusSettings {
 		echo '<p class="description">' . esc_html(
 			sprintf(
 				/* translators: %s: shortcode */
-				__( 'Used only while the switch above is on. A page you choose yourself must contain %s.', 'cetech-woocommerce-delivery-engine' ),
+				__( 'Used only while the switch above is on. A page you choose yourself must contain the “Delivery status” block or %s.', 'cetech-woocommerce-delivery-engine' ),
 				'[' . DeliveryStatusLinks::SHORTCODE . ']'
 			)
 		);
@@ -91,11 +91,11 @@ final class DeliveryStatusSettings {
 
 			update_option( DeliveryStatusLinks::PAGE_OPTION, $page->ID, false );
 
-			return has_shortcode( $page->post_content, DeliveryStatusLinks::SHORTCODE )
+			return has_shortcode( $page->post_content, DeliveryStatusLinks::SHORTCODE ) || has_block( DeliveryStatusLinks::BLOCK, $page )
 				? ''
 				: sprintf(
 					/* translators: %s: shortcode */
-					__( 'The chosen delivery status page does not contain %s, so customers see no delivery there. Add it to the page.', 'cetech-woocommerce-delivery-engine' ),
+					__( 'The chosen delivery status page contains neither the “Delivery status” block nor %s, so customers see no delivery there. Add one of them to the page.', 'cetech-woocommerce-delivery-engine' ),
 					'[' . DeliveryStatusLinks::SHORTCODE . ']'
 				);
 		}

@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the CETECH WooCommerce Delivery Engine plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.15\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.16\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T16:52:33+00:00\n"
+"POT-Creation-Date: 2026-12-25T17:14:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -6783,7 +6783,7 @@ msgstr ""
 #. translators: %s: shortcode
 #: src/Presentation/Admin/DeliveryStatusSettings.php
 #, php-format
-msgid "Used only while the switch above is on. A page you choose yourself must contain %s."
+msgid "Used only while the switch above is on. A page you choose yourself must contain the “Delivery status” block or %s."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryStatusSettings.php
@@ -6837,7 +6837,7 @@ msgstr ""
 #. translators: %s: shortcode
 #: src/Presentation/Admin/DeliveryStatusSettings.php
 #, php-format
-msgid "The chosen delivery status page does not contain %s, so customers see no delivery there. Add it to the page."
+msgid "The chosen delivery status page contains neither the “Delivery status” block nor %s, so customers see no delivery there. Add one of them to the page."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryStatusSettings.php
@@ -16281,6 +16281,14 @@ msgstr ""
 msgid "Shipping method"
 msgstr ""
 
+#: assets/blocks/delivery-status/editor.js
+msgid "Delivery status"
+msgstr ""
+
+#: assets/blocks/delivery-status/editor.js
+msgid "Customers look up their delivery here with their order number and email address or phone number. Choose this page as the delivery status page in the Delivery Engine settings."
+msgstr ""
+
 #: assets/embeds/delivery-embeds-editor.js
 msgid "Default"
 msgstr ""
@@ -16317,6 +16325,7 @@ msgstr ""
 
 #: assets/blocks/delivery-info/block.json
 #: assets/blocks/delivery-selector/block.json
+#: assets/blocks/delivery-status/block.json
 #: assets/blocks/shopping-destination/block.json
 msgctxt "block keyword"
 msgid "delivery"
@@ -16346,6 +16355,26 @@ msgstr ""
 #: assets/blocks/delivery-selector/block.json
 msgctxt "block keyword"
 msgid "shipping"
+msgstr ""
+
+#: assets/blocks/delivery-status/block.json
+msgctxt "block title"
+msgid "Delivery status"
+msgstr ""
+
+#: assets/blocks/delivery-status/block.json
+msgctxt "block description"
+msgid "Lets customers follow a delivery or pickup without signing in. It works on the delivery status page chosen in the Delivery Engine settings."
+msgstr ""
+
+#: assets/blocks/delivery-status/block.json
+msgctxt "block keyword"
+msgid "tracking"
+msgstr ""
+
+#: assets/blocks/delivery-status/block.json
+msgctxt "block keyword"
+msgid "order"
 msgstr ""
 
 #: assets/blocks/shopping-destination/block.json

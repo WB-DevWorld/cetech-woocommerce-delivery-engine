@@ -21,8 +21,8 @@ use CetechDeliveryEngine\Presentation\Frontend\DeliveryStatusPage;
  * The page where customers follow a delivery, and the WhatsApp messages that link to it.
  *
  * Two switches, both off by default. WhatsApp also needs the page, because customers agree to the
- * messages there and stop them there. With the page's switch off, only its shortcode is known and
- * prints nothing.
+ * messages there and stop them there. With the page's switch off, only its shortcode and block are
+ * known, and they print nothing.
  */
 final class DeliveryStatusModule implements PluginModule {
 
@@ -56,8 +56,25 @@ final class DeliveryStatusModule implements PluginModule {
 		);
 	}
 
+	/** The same page as a block. While the switch is off it is known but not offered in the editor. */
+	private static function register_block( ServiceContainer $container ): void {
+		register_block_type(
+			CETECH_DE_PATH . 'assets/blocks/delivery-status',
+			[
+				'supports'        => [
+					'html'     => false,
+					'multiple' => false,
+					'inserter' => $container->get( FeatureFlags::class )->is_enabled( self::SWITCH ),
+				],
+				'render_callback' => static fn (): string => $container->get( DeliveryStatusPage::class )->render(),
+			]
+		);
+		wp_set_script_translations( 'cetech-de-delivery-status-editor-script', 'cetech-woocommerce-delivery-engine', CETECH_DE_PATH . 'languages' );
+	}
+
 	public function boot( ServiceContainer $container ): void {
 		add_shortcode( DeliveryStatusLinks::SHORTCODE, static fn (): string => $container->get( DeliveryStatusPage::class )->render() );
+		add_action( 'init', static fn () => self::register_block( $container ), 10, 0 );
 
 		$flags = $container->get( FeatureFlags::class );
 
