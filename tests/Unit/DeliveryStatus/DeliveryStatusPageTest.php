@@ -46,6 +46,17 @@ final class DeliveryStatusPageTest extends DeliveryStatusTestCase {
 		}
 	}
 
+	public function test_the_block_ships_with_the_release_and_saves_nothing_about_an_order(): void {
+		$dir  = dirname( __DIR__, 3 ) . '/assets/blocks/delivery-status';
+		$json = json_decode( (string) file_get_contents( $dir . '/block.json' ), true, 16, JSON_THROW_ON_ERROR );
+
+		self::assertSame( \CetechDeliveryEngine\Application\DeliveryStatus\DeliveryStatusLinks::BLOCK, $json['name'] );
+		self::assertArrayNotHasKey( 'attributes', $json );
+		self::assertSame( 'file:./editor.js', $json['editorScript'] );
+		self::assertStringContainsString( "'" . $json['name'] . "'", (string) file_get_contents( $dir . '/editor.js' ) );
+		self::assertContains( 'wp-block-editor', ( require $dir . '/editor.asset.php' )['dependencies'] );
+	}
+
 	public function test_a_pickup_shows_how_long_it_is_kept(): void {
 		$order    = $this->order( 41 );
 		$shipment = $this->shipment( $order, ShipmentStatus::Processing, 'store_pickup' );

@@ -29,10 +29,10 @@
 			this.optionsEl = this.root.querySelector('[data-cetech-de-options]');
 			this.variationInput = this.root.querySelector('[data-cetech-de-variation-id]');
 
+			this.showSelectOptions();
 			this.bindWooCommerceEvents();
 			this.bindMatchingLocation();
 			this.bindQuantity();
-			this.showSelectOptions();
 		},
 
 		bindWooCommerceEvents: function () {
@@ -53,6 +53,35 @@
 			$form.on('reset_data.cetechDe hide_variation.cetechDe', function () {
 				self.onReset();
 			});
+
+			this.watchBlockForm($form[0]);
+		},
+
+		/**
+		 * WooCommerce's "Add to Cart + Options" block sends no variation events. It writes the
+		 * chosen variation into a hidden field.
+		 */
+		watchBlockForm: function (form) {
+			var field = form && form.getAttribute('data-block-name') === 'woocommerce/add-to-cart-with-options'
+				? form.querySelector('input[name="variation_id"]')
+				: null;
+			if (!field || typeof window.MutationObserver !== 'function') {
+				return;
+			}
+			var self = this;
+			function follow() {
+				var id = parseInt(field.value, 10) || 0;
+				if (id === self.currentVariationId) {
+					return;
+				}
+				if (id > 0) {
+					self.onFoundVariation({ variation_id: id });
+				} else {
+					self.onReset();
+				}
+			}
+			new window.MutationObserver(follow).observe(field, { attributes: true, attributeFilter: ['value'] });
+			follow();
 		},
 
 		onFoundVariation: function (variation) {

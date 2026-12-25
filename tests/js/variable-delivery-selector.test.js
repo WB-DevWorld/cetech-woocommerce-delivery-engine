@@ -59,7 +59,8 @@ function loadController(options = {}) {
 					<input name="cetech_de_matching_postcode" value="GA-123" />
 		`;
 	document.body.innerHTML = `
-		<form class="variations_form cart">
+		<form class="variations_form cart"${options.blockForm ? ' data-block-name="woocommerce/add-to-cart-with-options"' : ''}>
+			${options.blockForm ? '<input type="hidden" name="variation_id" />' : ''}
 			<div class="cetech-de-product-delivery-selector cetech-de-product-delivery-selector--variable"
 				data-cetech-de-variable-selector="1" data-cetech-de-selector="1" data-product-id="100">
 				<div class="cetech-de-delivery-selector__location" data-cetech-de-location-panel="1">
@@ -102,6 +103,7 @@ function loadController(options = {}) {
 
 	const handlers = {};
 	const $form = {
+		0: document.querySelector('form'),
 		length: 1,
 		jquery: 'test',
 		on(events, handler) {
@@ -727,5 +729,22 @@ describe('Variable delivery selector controller', () => {
 		} finally {
 			style.remove();
 		}
+	});
+
+	it('follows the variation field of the Add to Cart + Options block, which sends no events', async () => {
+		const { controller, ajax } = loadController({ blockForm: true });
+		ajax.mockImplementation(() => createDeferred({ type: 'success', payload: okPayload(11) }));
+		const field = document.querySelector('input[name="variation_id"]');
+		expect(controller.currentVariationId).toBe(0);
+
+		field.value = '11';
+		await flush();
+		expect(controller.currentVariationId).toBe(11);
+		expect(ajax).toHaveBeenCalledTimes(1);
+
+		field.removeAttribute('value');
+		await flush();
+		expect(controller.currentVariationId).toBe(0);
+		expect(controller.statusEl.getAttribute('data-state')).toBe('select');
 	});
 });

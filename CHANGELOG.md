@@ -16,18 +16,29 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
-## Next development version
+## 1.0.0-m3.0-dev.17, 25 December 2026 (development, database 15)
+
+Not on staging yet.
 
 - **Added:** the plugin's own texts in French, for customers and staff. They show when the site, or the reader's own language, is French. The translation is machine-made: a French speaker should read what customers see before a shop uses it.
 - **Fixed:** some texts could not be translated at all, because they were fixed in English. They are parts of the product page's delivery choice, and on staff pages the names of the settings, their explanations and several notices. In English, a few labels read slightly differently.
 - **Fixed:** the notices "requires WooCommerce" and "is active" were translated before WordPress had loaded any translation. In a translated shop that filled the debug log.
 - **Database:** no change.
 
+## 1.0.0-m3.0-dev.16, 25 December 2026 (development, database 15)
+
+Not on staging yet.
+
+- **Added:** a block, "Delivery status", for the page where customers follow a delivery. It does the same as the shortcode `[cetech_de_delivery_status]` and is offered in the editor while that page is switched on.
+- **Fixed:** a product with sizes could not be bought with WooCommerce's "Add to Cart + Options" block, because no delivery choice appeared. With the Delivery selector block placed outside that form, no product could be bought. Both work now.
+- **Changed:** in product lists, a product that needs a delivery choice has the button "Select options", which opens the product. Before, "Add to cart" there was always refused. This applies once shop-wide delivery settings are saved. A shop that sets up products one by one keeps the old button. This holds for classic themes too.
+
 ## 1.0.0-m3.0-dev.15, 25 December 2026 (development, database 15)
 
 Not on staging yet.
 
 - **Added:** an administrator can have all Delivery Engine data deleted together with the plugin. It is confirmed at the bottom of Settings by typing `DELETE ALL DATA`, ends by itself after 24 hours, can be cancelled, and is off by default. WooCommerce orders and the delivery details saved on them always stay ([what goes and what stays](docs/operations/OPERATIONS_GUIDE.md#delete-the-plugin-and-its-data)). The older checkbox for temporary data and permissions keeps its meaning.
+- **Added:** beside that choice, before and after it is confirmed, a warning to update by uploading the new version over the old one. Deleting the old version first would delete the data.
 - **Added:** the Overview page links to Logistics Profiles and to Suppliers & Origins. Both pages worked, but nothing led to them.
 - **Fixed:** a promised date counted in business days was refused when the earliest and the latest start fell on different dates. It is now worked out, and still refused when the calendar can't prove the order of the dates ([#226](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/226)).
 - **Fixed:** "Manage product rules" on Logistics Profiles led to a page that no longer exists. It opens Product Exceptions.

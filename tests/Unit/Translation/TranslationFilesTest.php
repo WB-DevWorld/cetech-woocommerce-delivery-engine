@@ -57,7 +57,7 @@ final class TranslationFilesTest extends TestCase {
 		ksort( $compiled );
 
 		self::assertNotSame( [], $expected );
-		self::assertSame( $expected, $compiled, 'Run "wp i18n make-mo languages" and "wp i18n make-json languages".' );
+		self::assertSame( $expected, $compiled, 'Run "wp i18n make-mo languages" and "wp i18n make-json languages --no-purge".' );
 	}
 
 	/**

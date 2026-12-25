@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-25T17:08:04+00:00\n"
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.15\n"
+"POT-Creation-Date: 2026-12-25T17:28:19+00:00\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.17\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -7511,7 +7511,7 @@ msgstr ""
 #. translators: %s: shortcode
 #: src/Presentation/Admin/DeliveryStatusSettings.php
 #, php-format
-msgid "Used only while the switch above is on. A page you choose yourself must contain %s."
+msgid "Used only while the switch above is on. A page you choose yourself must contain the “Delivery status” block or %s."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryStatusSettings.php
@@ -7565,7 +7565,7 @@ msgstr ""
 #. translators: %s: shortcode
 #: src/Presentation/Admin/DeliveryStatusSettings.php
 #, php-format
-msgid "The chosen delivery status page does not contain %s, so customers see no delivery there. Add it to the page."
+msgid "The chosen delivery status page contains neither the “Delivery status” block nor %s, so customers see no delivery there. Add one of them to the page."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryStatusSettings.php
@@ -9124,6 +9124,10 @@ msgstr ""
 
 #: src/Presentation/Admin/FullDeleteSettings.php
 msgid "Delete all data when the plugin is deleted"
+msgstr ""
+
+#: src/Presentation/Admin/FullDeleteSettings.php
+msgid "To update the plugin, upload the new version and choose to replace the current one. Do not delete the old version first: while this is confirmed, that deletes all the data."
 msgstr ""
 
 #: src/Presentation/Admin/LocationPacksPage.php
@@ -17017,6 +17021,14 @@ msgstr ""
 msgid "Shipping method"
 msgstr ""
 
+#: assets/blocks/delivery-status/editor.js
+msgid "Delivery status"
+msgstr ""
+
+#: assets/blocks/delivery-status/editor.js
+msgid "Customers look up their delivery here with their order number and email address or phone number. Choose this page as the delivery status page in the Delivery Engine settings."
+msgstr ""
+
 #: assets/embeds/delivery-embeds-editor.js
 msgid "Default"
 msgstr ""
@@ -17053,6 +17065,7 @@ msgstr ""
 
 #: assets/blocks/delivery-info/block.json
 #: assets/blocks/delivery-selector/block.json
+#: assets/blocks/delivery-status/block.json
 #: assets/blocks/shopping-destination/block.json
 msgctxt "block keyword"
 msgid "delivery"
@@ -17082,6 +17095,26 @@ msgstr ""
 #: assets/blocks/delivery-selector/block.json
 msgctxt "block keyword"
 msgid "shipping"
+msgstr ""
+
+#: assets/blocks/delivery-status/block.json
+msgctxt "block title"
+msgid "Delivery status"
+msgstr ""
+
+#: assets/blocks/delivery-status/block.json
+msgctxt "block description"
+msgid "Lets customers follow a delivery or pickup without signing in. It works on the delivery status page chosen in the Delivery Engine settings."
+msgstr ""
+
+#: assets/blocks/delivery-status/block.json
+msgctxt "block keyword"
+msgid "tracking"
+msgstr ""
+
+#: assets/blocks/delivery-status/block.json
+msgctxt "block keyword"
+msgid "order"
 msgstr ""
 
 #: assets/blocks/shopping-destination/block.json

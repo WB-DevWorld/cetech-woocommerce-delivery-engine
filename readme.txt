@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.15
+Stable tag: 1.0.0-m3.0-dev.17
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -62,6 +62,16 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.17 =
+* Added: the plugin's own texts in French. It is a machine-made translation: a French speaker should read what customers see before a shop uses it.
+* Fixed: some texts on staff pages and in the delivery choice could not be translated.
+* Fixed: two staff notices asked for their translation too early.
+
+= 1.0.0-m3.0-dev.16 =
+* Added: a "Delivery status" block for the page where customers follow a delivery.
+* Fixed: products with sizes can be bought with WooCommerce's "Add to Cart + Options" block, also with the Delivery selector block outside that form.
+* Changed: in product lists, a product that needs a delivery choice has the button "Select options", which opens the product.
 
 = 1.0.0-m3.0-dev.15 =
 * Added: an administrator can choose to delete all Delivery Engine data when the plugin is deleted. It must be typed to confirm, ends after 24 hours and is off by default. WooCommerce orders always stay.

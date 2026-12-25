@@ -7508,8 +7508,8 @@ msgstr "Créer une nouvelle page lors de l’enregistrement"
 #. translators: %s: shortcode
 #: src/Presentation/Admin/DeliveryStatusSettings.php
 #, php-format
-msgid "Used only while the switch above is on. A page you choose yourself must contain %s."
-msgstr "Utilisée seulement si le réglage ci-dessus est activé. Une page que vous choisissez vous-même doit contenir %s."
+msgid "Used only while the switch above is on. A page you choose yourself must contain the “Delivery status” block or %s."
+msgstr "Utilisée seulement quand l’option ci-dessus est activée. Une page que vous choisissez vous-même doit contenir le bloc « Suivi de la livraison » ou %s."
 
 #: src/Presentation/Admin/DeliveryStatusSettings.php
 msgid "View the page"
@@ -7562,8 +7562,8 @@ msgstr "La page de suivi n’a pas été enregistrée, car cette page n’existe
 #. translators: %s: shortcode
 #: src/Presentation/Admin/DeliveryStatusSettings.php
 #, php-format
-msgid "The chosen delivery status page does not contain %s, so customers see no delivery there. Add it to the page."
-msgstr "La page de suivi choisie ne contient pas %s, les clients n’y voient donc aucune livraison. Ajoutez-le à la page."
+msgid "The chosen delivery status page contains neither the “Delivery status” block nor %s, so customers see no delivery there. Add one of them to the page."
+msgstr "La page de suivi de la livraison choisie ne contient ni le bloc « Suivi de la livraison » ni %s, les clients n’y voient donc aucune livraison. Ajoutez l’un des deux à la page."
 
 #: src/Presentation/Admin/DeliveryStatusSettings.php
 msgid "Follow your delivery"
@@ -9122,6 +9122,10 @@ msgstr "Rien n’est supprimé lorsque vous appuyez sur le bouton. Cela se produ
 #: src/Presentation/Admin/FullDeleteSettings.php
 msgid "Delete all data when the plugin is deleted"
 msgstr "Supprimer toutes les données avec l’extension"
+
+#: src/Presentation/Admin/FullDeleteSettings.php
+msgid "To update the plugin, upload the new version and choose to replace the current one. Do not delete the old version first: while this is confirmed, that deletes all the data."
+msgstr "Pour mettre l’extension à jour, envoyez la nouvelle version et choisissez de remplacer la version actuelle. Ne supprimez pas d’abord l’ancienne : tant que cette option est confirmée, cela supprime toutes les données."
 
 #: src/Presentation/Admin/LocationPacksPage.php
 #, php-format
@@ -17014,6 +17018,14 @@ msgstr "Retrait"
 msgid "Shipping method"
 msgstr "Mode d’expédition"
 
+#: assets/blocks/delivery-status/editor.js
+msgid "Delivery status"
+msgstr "Suivi de la livraison"
+
+#: assets/blocks/delivery-status/editor.js
+msgid "Customers look up their delivery here with their order number and email address or phone number. Choose this page as the delivery status page in the Delivery Engine settings."
+msgstr "Les clients retrouvent ici leur livraison avec leur numéro de commande et leur adresse e-mail ou leur numéro de téléphone. Choisissez cette page comme page de suivi de la livraison dans les réglages de Delivery Engine."
+
 #: assets/embeds/delivery-embeds-editor.js
 msgid "Default"
 msgstr "Par défaut"
@@ -17050,6 +17062,7 @@ msgstr "Estimation de livraison, frais lorsqu’ils sont connus pour le lieu du 
 
 #: assets/blocks/delivery-info/block.json
 #: assets/blocks/delivery-selector/block.json
+#: assets/blocks/delivery-status/block.json
 #: assets/blocks/shopping-destination/block.json
 msgctxt "block keyword"
 msgid "delivery"
@@ -17080,6 +17093,26 @@ msgstr "Choix de livraison et de retrait d’un produit, préparés par le serve
 msgctxt "block keyword"
 msgid "shipping"
 msgstr "expédition"
+
+#: assets/blocks/delivery-status/block.json
+msgctxt "block title"
+msgid "Delivery status"
+msgstr "Suivi de la livraison"
+
+#: assets/blocks/delivery-status/block.json
+msgctxt "block description"
+msgid "Lets customers follow a delivery or pickup without signing in. It works on the delivery status page chosen in the Delivery Engine settings."
+msgstr "Permet aux clients de suivre une livraison ou un retrait sans se connecter. Fonctionne sur la page de suivi de la livraison choisie dans les réglages de Delivery Engine."
+
+#: assets/blocks/delivery-status/block.json
+msgctxt "block keyword"
+msgid "tracking"
+msgstr "suivi"
+
+#: assets/blocks/delivery-status/block.json
+msgctxt "block keyword"
+msgid "order"
+msgstr "commande"
 
 #: assets/blocks/shopping-destination/block.json
 msgctxt "block title"

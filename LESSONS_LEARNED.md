@@ -765,6 +765,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **What we learned:** That trial also showed that the old checkbox often does nothing. Its unit tests describe this as intended, so they stayed green.
 - **Recommendation:** Before removing a feature, search for its page name, its texts and its pull requests. Write down what users lose and who takes it over.
 
+### 63. Try the shop with a theme made only of blocks
+
+**Certainty:** Verified on a throwaway shop with Twenty Twenty-Five, 25 December 2026.
+
+- **Context:** Cart and Checkout blocks were tested in every pull request, but always with a classic theme.
+- **Challenge:** With WooCommerce's "Add to Cart + Options" block, a product with sizes could not be bought. In block product lists, "Add to cart" was refused with no way on.
+- **Root cause:** That block sends none of the browser events our script waited for. It becomes a real form only when it finds a form field of a plugin inside it. In a list, the classic button sends a refused shopper to the product by itself, and the block's button does not.
+- **Action:** The script also follows the block's hidden variation field, a nameless field keeps the form real, and the button in lists opens the product.
+- **Outcome:** Both kinds of product can be bought in every arrangement tried. The change adds one database read to a product list.
+- **What we learned:** The first version asked for each product's settings and took the list from 73 to 230 reads.
+- **Recommendation:** Try new storefront work with one classic theme and one block theme, and count the reads of a list page.
+
 ### 64. A translation shows which texts were never translatable
 
 **Certainty:** Verified on a throwaway shop in French, 25 December 2026.

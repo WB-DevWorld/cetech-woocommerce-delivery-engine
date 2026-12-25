@@ -84,7 +84,7 @@ The switch `enable_rider_page` is off, and the Activate button leaves it off. It
 A page where a customer follows an order without signing in.
 
 1. Turn on shipment records first (and pickup records, if the shop has store pickup). Without them the page only says that nothing is recorded yet.
-2. In Settings, turn on the delivery status page and save. The plugin creates a page called "Follow your delivery", or you choose an existing page. It needs the shortcode `[cetech_de_delivery_status]`.
+2. In Settings, turn on the delivery status page and save. The plugin creates a page called "Follow your delivery", or you choose an existing page. It needs the "Delivery status" block or the shortcode `[cetech_de_delivery_status]`.
 3. Add the page to the shop's menu, so customers without their email can find the form.
 
 The link then appears on the order-received page, in WooCommerce's order emails for new orders, and in the shipment status emails. Orders with nothing to deliver get no link. The Activate button does not turn this on, because the page has to be chosen.
@@ -110,6 +110,8 @@ Deactivating the plugin or installing another version never deletes anything. De
 1. As an administrator, open **Delivery Engine → Settings** and open "Delete all Delivery Engine data" at the bottom.
 2. Type `DELETE ALL DATA` and press the button. Nothing is deleted yet. A warning now stands at the top of Settings, with the time it ends.
 3. Within 24 hours, deactivate and delete the plugin on the Plugins page. After 24 hours you must confirm again. **Cancel, keep my data** takes it back earlier.
+
+**Never delete the old version to update the plugin while this is confirmed.** WordPress then deletes all the data as well. Upload the new version and choose "Replace current with uploaded", which deletes nothing.
 
 | Goes | Stays |
 | --- | --- |

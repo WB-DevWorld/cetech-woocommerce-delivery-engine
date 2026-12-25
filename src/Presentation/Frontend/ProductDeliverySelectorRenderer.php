@@ -347,6 +347,12 @@ final class ProductDeliverySelectorRenderer {
 		}
 
 		if ( ! $this->hook_placement_allowed( $product ) ) {
+			if ( $interactive ) {
+				// WooCommerce's "Add to Cart + Options" block sends a real form, which the selector elsewhere on
+				// the page joins, only when it finds a form field here. Without a name it is never sent.
+				echo '<input type="hidden" data-cetech-de-selector-elsewhere="1" />';
+			}
+
 			return;
 		}
 
