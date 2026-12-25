@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 25 Dec 2026, 10:40 Ghana time (UTC)
+**Last updated:** 25 Dec 2026, 10:55 Ghana time (UTC)
 **Last checked other teams:** 25 Dec 2026, 10:40
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 
 ## Update log
 
+- 25 Dec 10:55: no change on our side.
 - 25 Dec 10:40: no change on our side. Signing in to the shared staging server still waits for the owner's look at its access settings; small releases go on one at a time.
 - 25 Dec 10:23: no change on our side; PR 329 waits for the owner.
 - 25 Dec 10:08: PR 335 (GitHub keeps test result files 14 days) merged at 09:59, every check passed; posted on AccessLobby issue 367. PR 329 is our only open pull request and waits for the owner. Signing in to the shared staging server still waits for the owner's look at its access settings.
