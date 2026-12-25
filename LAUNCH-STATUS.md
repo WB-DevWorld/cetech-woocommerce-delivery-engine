@@ -1,7 +1,7 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 25 Dec 2026, 01:52 Ghana time (UTC)
-**Last checked other teams:** 25 Dec 2026, 01:36
+**Last updated:** 25 Dec 2026, 02:08 Ghana time (UTC)
+**Last checked other teams:** 25 Dec 2026, 02:08
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
 **Shared staging outage, 24 Dec 20:01 to about 20:37 (resolved):** most apps on the shared staging server stopped when a read-only command crashed Docker there (cause named by Tool Tracker and confirmed in the server's log, AccessLobby issue 367). Every team started its own existing containers, with no rebuilds; by 20:37 all 71 stopped containers ran again, and the teams that have checked found no data lost. Medusa staging has run since 20:15 (same version, products, delivery options and test orders checked by its team). The CETECH shop's staging page still answered "not found" at 22:55; its team stopped tonight's release and will not release before the nightly clean-up. Tonight's automatic clean-up was switched off with the owner's yes, and switched back on at 23:15 once every app ran again. It ran at 23:50 and every app still runs. Production was not affected, and WooCommerce staging (with dev.9) is on another server and kept running. The owner added extra storage to the shared server for every team; backups move there first, by agreed rules.
@@ -175,10 +175,11 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 2. Once production passes every test, on the owner's GO: production MoMo settings and seed, the delivery check from outside (`scripts/check-delivery.mjs`), the practice order, then the delivery-charge account check.
 3. After the launch: act on the ERPNext and Bridge answers (issues 120 and 96), then D2 and D3.
 
-**Product audit:** a full product audit of the Delivery Engine has started (25 Dec, 01:31). No code changes from it yet.
+**Product audit:** the product audit is finished, its roadmap waits for the owner's approval.
 
 ## Update log
 
+- 25 Dec 02:08: the product audit is finished, its roadmap waits for the owner's approval. dev.11 still waits for the owner's go-ahead. Signing in to the shared staging server still fails, probably because the address the teams sign in from changed; its websites and apps are not affected, and WooCommerce staging is a separate server. Medusa staging runs its new release of 01:38, with no change to delivery or MoMo.
 - 25 Dec 01:52: WooCommerce staging is not affected by the sign-in problem on the shared server; it accepted a sign-in at 01:37 and still runs dev.10. dev.11 waits for the owner's go-ahead.
 - 25 Dec 01:36: a full product audit of the Delivery Engine has started; no code changes from it yet. The shared monitoring's new alerts are live and healthy. Tonight's builds on the shared staging server go on one at a time; signing in to the server itself fails for every team since about 00:59, while the websites and apps answer, and AccessLobby tries once more at 02:00. The Medusa team is merging its project record, storage report and restart setting; none touches delivery or MoMo. The Bridge team keeps its code as it is after our answer on keys, and writes when its 0.28.0 is on its staging.
 - 25 Dec 01:19: dev.11 for WooCommerce staging: package checked, fresh backup made at 01:00; the install waits for the owner's go-ahead, so staging still runs dev.10.
