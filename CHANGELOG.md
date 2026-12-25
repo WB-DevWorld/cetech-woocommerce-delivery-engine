@@ -16,6 +16,13 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 
+## 1.0.0-m3.0-dev.21, 25 December 2026 (development, database 15)
+
+Not on staging yet.
+
+- **Added:** short messages with products, such as "Pre-order – Ready in 2 to 3 weeks" or "Good news", on product pages, in lists, in the cart and checkout, and on orders and their emails. Staff write them under Delivery Engine → Product Messages, with a start and end, and choose the products by availability type, stock and category or one by one. An order keeps the words its customer was told. Behind the switch "Messages with products", which is off ([how to use it](docs/operations/PRODUCT_MESSAGES.md)). Asked for by the owner on 25 December. Not tried with WoodMart.
+- **Database:** no new table and no upgrade step.
+
 ## 1.0.0-m3.0-dev.18, 25 December 2026 (development, database 15)
 
 Not on staging yet.

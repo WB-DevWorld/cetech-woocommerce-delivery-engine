@@ -102,6 +102,7 @@ final class DataLifecycleManifest {
 		'cetech_de_enable_delivery_fee_after_order',
 		'cetech_de_enable_delivery_status_page', 'cetech_de_enable_whatsapp_updates',
 		'cetech_de_enable_rider_page', 'cetech_de_enable_delivery_labels',
+		'cetech_de_enable_product_messages',
 	];
 
 	/** Original value/autoload disposition survives ordinary and explicit maintenance. */
@@ -129,6 +130,8 @@ final class DataLifecycleManifest {
 		self::FULL_DELETE_REQUEST,
 		// Whether WPML lists the current texts (WpmlTextRegistration::OPTION).
 		'cetech_de_wpml_texts',
+		// Short messages with products (ProductMessageStore::OPTION).
+		'cetech_de_product_messages',
 	];
 	/** The counted Needs Attention list (NeedsAttentionSnapshotStore::option_names()). It is made again from the saved settings. */
 	public const ATTENTION_OPTIONS = [
@@ -158,6 +161,8 @@ final class DataLifecycleManifest {
 		'_cetech_de_delivery_details_erased',
 		// Delivery fee agreed after the order (FeeArrangementStore), and its mark on the shipping line (FeeAfterOrder).
 		'_cetech_de_fee_arrangement', '_cetech_de_fee_status', '_cetech_de_fee_for_order', 'cetech_de_fee_after_order',
+		// Product messages: what staff chose on a product (ProductMessages::CHOICE_META), and what an order line was placed with (OrderProductMessages::META).
+		'_cetech_de_product_message_choice', '_cetech_de_product_messages',
 	];
 	public const USER_KEYS = [
 		'cetech_de_dismissed_notices', '_cetech_de_shipments_reviewed_event_id', 'cetech_de_bulk_list_per_page',
@@ -267,6 +272,7 @@ final class DataLifecycleManifest {
 			'storefront_options_rate_bucket' => [ 'cetech_de_opt_rl_', 60, 'preserve' ],
 			'api_rate_bucket' => [ 'cetech_de_api_rl_', 60, 'preserve' ],
 			'search_terms' => [ 'cetech_de_search_terms_', 3600, 'preserve' ],
+			'product_message_types' => [ 'cetech_de_message_types', 3600, 'preserve' ],
 			'legacy_geography_response' => [ 'cetech_de_geo_', 120, 'preserve' ],
 		] as $id => [ $key, $ttl, $explicit ] ) {
 			$entries[] = self::entry( 'transient.' . $id, 'legacy_ephemeral', 'wp_transient', $key, 'observe_legacy_transient_v1', 'wordpress_transient_pair',
@@ -415,6 +421,8 @@ final class DataLifecycleManifest {
 		if ( '_cetech_de_delivery_details_erased' === $name ) { return 'src/Application/Privacy/DeliveryDetailsEraser.php'; }
 		if ( '_cetech_de_promise_snapshot' === $name ) { return 'src/Application/PromiseDates/FrozenOrderPromiseReader.php'; }
 		if ( 'cetech_de_fee_after_order' === $name ) { return 'src/Application/FeeAfterOrder/FeeAfterOrder.php'; }
+		if ( '_cetech_de_product_message_choice' === $name ) { return 'src/Application/ProductMessage/ProductMessages.php'; }
+		if ( '_cetech_de_product_messages' === $name ) { return 'src/Application/ProductMessage/OrderProductMessages.php'; }
 		if ( str_starts_with( $name, '_cetech_de_fee_' ) ) { return 'src/Application/FeeAfterOrder/FeeArrangementStore.php'; }
 		return 'src/Application/Order/OrderDeliverySnapshot.php';
 	}
@@ -440,6 +448,7 @@ final class DataLifecycleManifest {
 			self::CAPABILITIES_MARKER => 'src/Core/Capabilities/Capabilities.php',
 			self::UNINSTALL_INTENT => 'src/Presentation/Admin/DeliverySettingsPage.php',
 			self::FULL_DELETE_REQUEST => 'src/Bootstrap/FullDelete.php',
+			'cetech_de_product_messages' => 'src/Application/ProductMessage/ProductMessageStore.php',
 			'cetech_de_wpml_texts' => 'src/Integrations/WPML/WpmlTextRegistration.php',
 			self::COORDINATOR_OPTION, self::UNINSTALL_STATUS => 'src/Bootstrap/DataLifecycleManifest.php',
 			'cetech_de_global_configuration_version', 'cetech_de_v3_config_migration_report' => 'src/Infrastructure/Persistence/ScopedConfigurationSchema.php',

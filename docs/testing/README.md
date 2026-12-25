@@ -24,7 +24,7 @@ These things are normal on staging:
 
 - Visitors who aren't logged in see "Coming soon" or a shop with "No products", and guests can't check out. Log in before you look for a product, and stay logged in for every step.
 - In a list of products, the button says "Select options" and opens the product. You choose the delivery there.
-- The shop is also in French and Spanish. Do tests 1 to 14 in **English**.
+- The shop is also in French and Spanish. Do tests 1 to 15 in **English**.
 - No email leaves the site. An empty inbox is not a fault. Test 2 shows where to look instead.
 - A Cash on Delivery order does **not** get its shipment by itself. Staff create it.
 
@@ -138,7 +138,8 @@ Do these only after tests 1 to 4. Each needs a new Cash on Delivery order with a
 | 12. Today's Deliveries | Open **Delivery Engine → Today's Deliveries**. Find a test delivery with a shipment that is not delivered yet. Tick **only that one**, choose Processing under "Set the ticked deliveries to" and press **Change status** | The list shows the address, phone number, items and what is still to be paid. Only your delivery changes, and the customer's order page follows |
 | 13. Settings. Only for an administrator | Open **Delivery Engine → Settings** and take a screenshot, also of **Advanced settings**. Change nothing and press the save button. Reload the page | The same boxes are ticked as before |
 | 14. Parcel labels, new in dev.18. An administrator first turns on **Printed parcel labels** under Settings, Advanced settings | Open **Today's Deliveries**, tick **one** test delivery and press **Print labels**. Choose the paper your printer has, press **Print**, and print it on real paper. Scan the square code with a phone that is logged in to staging. Then open a pickup under Shipments and press **Print label** | One label with the right name, address, phone number and order number. Nothing is cut off and all four edges are on the paper. The code opens that shipment. The pickup label names the pickup place and shows no address of the customer |
-| 14. An order in French. Only for someone who reads French | Switch the shop to French and do test 2 up to placing the order. The French was written by machine | The order is placed, and the delivery option, place and fee are the same on every page. Write down each text that is wrong, odd or still in English, with the page |
+| 15. Product messages, new in dev.21. An administrator first turns on **Messages with products** under Settings, Advanced settings | Open **Delivery Engine → Product Messages** and add a **Pre-order** message, ready in 2 to 3 weeks, only for products where you choose it. Open one test product, **General** tab, and set **Product messages** to "Only the ones ticked below" with that message ticked. Look at the product page, the shop page and the **quick view**, on a computer and on a phone. Buy the product with Cash on Delivery. Then switch the message off | "Pre-order" and "Ready in 2 to 3 weeks" appear once in each place, and nowhere on other products. The cart, the checkout and the order show "Please note". After switching it off, the product page no longer shows it, and the order still does |
+| 16. An order in French. Only for someone who reads French | Switch the shop to French and do test 2 up to placing the order. The French was written by machine | The order is placed, and the delivery option, place and fee are the same on every page. Write down each text that is wrong, odd or still in English, with the page |
 
 ## Results and faults
 
