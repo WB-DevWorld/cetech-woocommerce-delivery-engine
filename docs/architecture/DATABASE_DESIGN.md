@@ -37,6 +37,8 @@ erDiagram
   pickup_locations ||--o{ pickup_reservations : "places taken"
   riders ||--o{ rider_deliveries : "delivers"
   shipments ||--o| rider_deliveries : "given to a rider"
+  shipments ||--o{ returns : "goods come back"
+  returns ||--o{ return_items : "holds"
   event_outbox ||--o{ webhook_deliveries : "sent as"
   webhook_subscriptions ||--o{ webhook_deliveries : "sent to"
   bulk_jobs ||--o{ bulk_job_items : "steps"
@@ -58,8 +60,9 @@ The lines show meaning, not constraints: **there are no foreign keys**. The code
 | Events and webhooks | 13 | When switched on |
 | Pickup hours and places | 14 | When switched on |
 | Riders, their deliveries and the cash they report | 15 | When switched on |
+| Returns and what came back. Adding one locks the row of its shipment, so two people can't return the same item twice | 16 | When switched on |
 
-Every release is on one of these versions: rc.2 and rc.4 on 3; rc.5 and rc.6 on 4; rc.9 to rc.11 on 5; rc.12 and the M2 line on 6; `master` on 14, the batch on 15.
+Every release is on one of these versions: rc.2 and rc.4 on 3; rc.5 and rc.6 on 4; rc.9 to rc.11 on 5; rc.12 and the M2 line on 6; `master` on 14, the batch on 16.
 
 ## How migrations work
 

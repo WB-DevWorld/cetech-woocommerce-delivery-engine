@@ -33,7 +33,7 @@ def packet_set():
     native_old = [
         case("LEGACY-NATIVE-NEGATIVE-OBSERVATION", {"role_exists": False, "cleanup_restored": True}),
         case("NATIVE-W2Q05-READER-CLEANUP", {key: True for key in VERIFIER.RETAINED_CLEANUP_KEYS["NATIVE-W2Q05-READER-CLEANUP"]}),
-        case("NATIVE-FIXTURE-SCHEMA-RESTORED", {"schema_after": "15"}),
+        case("NATIVE-FIXTURE-SCHEMA-RESTORED", {"schema_after": "16"}),
     ]
     http_old = [
         case("LEGACY-HTTP-NEGATIVE-OBSERVATION", {"user_exists": False, "cleanup_restored": True}),
@@ -80,7 +80,7 @@ def packet_set():
     def envelope(kind, cases):
         environment = {"php": "8.5.13", "wordpress": "7.1.2", "woocommerce": "11.1.2", "database_version": "11.4.13-MariaDB-ubu2404", "hpos": "no" if kind == "cpt" else "yes", **VERIFIER.ENVIRONMENT_SCOPE[kind]}
         if kind != "cpt":
-            environment["schema" if kind == "http" else "schema_before"] = "15"
+            environment["schema" if kind == "http" else "schema_before"] = "16"
         result = {"format": "cetech-opening-http-qualification-v1" if kind == "http" else "cetech-opening-native-qualification-v1", "source_head": expected.source_head, "candidate_head": expected.candidate_head, "source_tree": expected.source_tree, "installed_php_sources": sources.copy(), "installed_php_sources_hash": VERIFIER.canonical_hash(sources), "environment": environment, "status": "PASS", "cases": cases}
         if kind != "http":
             result["limits"] = (VERIFIER.CPT_LIMITS if kind == "cpt" else VERIFIER.NATIVE_LIMITS).copy()
@@ -107,7 +107,7 @@ def packet_set():
         "debugger_preflight": {"frames": [], "symbol_validation": symbols.copy(), "capture_status": "preflight_pass"},
         "synthetic_core_validation": {"frames": [{"depth": 0, "symbol": "execute_ex", "module": "php8.5", "mapping_known": True, "source_file": "zend_vm_execute.h", "source_line": 1}], "symbol_validation": symbols.copy(), "capture_status": "symbols_captured"},
     }
-    http["fixture_diagnostic"] = {"stage": "complete", "command_log_present": True, "command_log_sha256": "7" * 64, "allowlisted_error_codes": [], "allowlisted_error_classes": [], "raw_output_retained": False, "listener_exit_before_cleanup": "running", "listener_signal_before_cleanup": None, "owned_listener_wait_exit": "143", "owned_listener_wait_signal": "15", "listener_cleanup_requested_sigterm": True, "server_log_present": True, "server_log_sha256": "8" * 64, "database_connect_before_cleanup": "connected", "database_connect_wait_ms": 2}
+    http["fixture_diagnostic"] = {"stage": "complete", "command_log_present": True, "command_log_sha256": "7" * 64, "allowlisted_error_codes": [], "allowlisted_error_classes": [], "raw_output_retained": False, "listener_exit_before_cleanup": "running", "listener_signal_before_cleanup": None, "owned_listener_wait_exit": "143", "owned_listener_wait_signal": "16", "listener_cleanup_requested_sigterm": True, "server_log_present": True, "server_log_sha256": "8" * 64, "database_connect_before_cleanup": "connected", "database_connect_wait_ms": 2}
     http["fixture_lifecycle"] = dict.fromkeys(("listener_started", "owned_listener_attested", "listener_stopped", "fixture_mu_removed", "private_files_removed", "tracked_cleanup_command_success"), True)
     http["fixture_lifecycle"]["partial_init_failure_fallback"] = "entire dedicated CI database/site/service are disposable; no total-database rollback claim"
     observation = {"value_type": "string", "sha256": hashlib.sha256(b"http://127.0.0.1:8085").hexdigest(), "exact_expected": True, "scheme": "http", "host": "127.0.0.1", "port": 8085, "root_path": True, "query_present": False, "fragment_present": False, "userinfo_present": False}

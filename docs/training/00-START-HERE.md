@@ -160,6 +160,7 @@ When setup is complete, staff should see:
 - **Bulk Tools** (authorised administrators only — not everyday catalog work)
 - **Today's Deliveries** and **Shipments** (only after an Administrator turns on shipment records)
 - **Riders** (only after an Administrator also turns on the rider page)
+- **Returns** (only after an Administrator also turns on returns)
 - Needs Attention
 - Settings
 

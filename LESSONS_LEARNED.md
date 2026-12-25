@@ -16,7 +16,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 | Theme | Lessons |
 | --- | --- |
-| [Testing](#testing) | 1 to 8, 33, 40 to 42, 50 |
+| [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66 |
 | [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56 |
 | [Planning and scope](#planning-and-scope) | 14 to 19, 62 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
@@ -789,6 +789,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **What we learned:** Joining half sentences, such as "Currently using" and a name, also breaks in another language. Whole sentences with a placeholder do not.
 - **Recommendation:** After making a program translatable, run it once in another language and read the screens. Never decide anything by the wording of a message.
 
+### 65. A number copied into a slow check needs a quick test beside it
+
+**Certainty:** Verified, 25 December 2026.
+
+- **Context:** Two slow checks in CI compare the number of switches with a number written in the check itself. One starts a whole shop, the other a real database.
+- **Challenge:** Every new switch makes both numbers wrong, and the checks say so only after up to 40 minutes. Both were forgotten with the parcel labels.
+- **Root cause:** The unit tests hold the same number in five places and fail at once. Nothing pointed to the two slow ones.
+- **Action:** A unit test now reads the numbers from both slow checks and compares them with the lists of switches.
+- **Outcome:** A forgotten number fails in the first minute, on the author's own computer.
+- **What we learned:** A second copy of a fact is safe only when something cheap compares the copies.
+- **Recommendation:** When a slow check fails for a reason that reading a file would show, add that reading as a unit test in the same pull request.
+
 ### 66. Our own check must allow the plugins real shops have
 
 **Certainty:** Verified on a throwaway shop with the Paystack plugin 5.9.0 and simulated answers from Paystack, 25 December 2026.
@@ -800,6 +812,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Orders pass with and without the Paystack plugin. A browser order with a stand-in payment plugin is now in CI.
 - **What we learned:** "Nobody else may be here" looks safe, but on a real shop it means "nobody can buy". See also lesson 60.
 - **Recommendation:** Let a check say what must be true, not who may be present. Try each release on a shop with the live shop's payment plugin active.
+
+### 67. Count reads with a full page, not with two products
+
+**Certainty:** Verified on a throwaway shop, 25 December 2026.
+
+- **Context:** Product messages appear in product lists. The check that counts our database reads passed, with 8 reads against a limit of 10.
+- **Challenge:** The shop in that check had only two products. With 16 products there was one extra read for each.
+- **Root cause:** WordPress had already loaded the data of all listed products together. WooCommerce's `get_meta()` on a product object does not use that and asks the database again.
+- **Action:** The code reads with `get_post_meta()`, and the check now also opens a shop page with 12 products that each show a message.
+- **Outcome:** One extra read for the whole page, whatever the number of products.
+- **What we learned:** The number stayed under the limit, so only the growth from 4 to 8 gave it away.
+- **Recommendation:** Compare the count with the feature off and on, and again with many more products. A limit on a small shop hides a cost per product.
 
 ### 68. A text that several choices share must be true for each of them
 

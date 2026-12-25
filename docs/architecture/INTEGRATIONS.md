@@ -12,7 +12,7 @@ What the plugin connects to, how, and how well each connection is proven. State 
 | Action Scheduler | Background jobs, inside WooCommerce | **VERIFIED** in CI | |
 | CETECH open places | Ghana file from the public repository [cetech-open-places](https://github.com/WB-DevWorld/cetech-open-places), downloaded when staff ask, or uploaded | **VERIFIED** on a throwaway shop, 25 December 2026. Not on staging | Data under ODbL 1.0: credit on a public page |
 | GeoNames | Country files, downloaded when staff ask, or uploaded | **VERIFIED** for Ghana | Data under CC BY 4.0: name the source when showing it |
-| Page caches | Pages with personal values are kept out | **VERIFIED** with WP Super Cache. **UNKNOWN** with WP Rocket on this version | [#268](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/268) |
+| Page caches | Pages with personal values are kept out. Product messages are the same for everyone; WP Rocket, WP Super Cache, W3 Total Cache and LiteSpeed are emptied when one starts, ends or changes, which was not tried with a real cache | **VERIFIED** with WP Super Cache. **UNKNOWN** with WP Rocket on this version | [#268](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/268) |
 | Redis object cache | Through WordPress only | **VERIFIED** on a throwaway shop with Redis Object Cache 3.1.2: orders on both checkouts, 25 December 2026. **HISTORICAL** on test sites with older versions | |
 | WoodMart theme | WooCommerce's normal hooks, no special code | **HISTORICAL** for M2. **UNKNOWN** for the batch | acceptance list |
 | WCFM marketplace | Sellers are kept out of delivery administration, always on when WCFM is present | **HISTORICAL**, tested in September | [record](../POST-RC9-WCFM-ISOLATION-QA.md) |

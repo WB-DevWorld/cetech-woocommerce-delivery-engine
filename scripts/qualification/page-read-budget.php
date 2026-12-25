@@ -1,7 +1,8 @@
 <?php
 /**
  * What the plugin adds to ordinary pages. With an empty cart: fewer than 10 database reads, and no
- * database connection of its own. With one product in the cart: no question about the delivery settings twice. WordPress counts neither for you: the reads are found by their call trace,
+ * database connection of its own. The same for a shop page full of products with product messages. With one
+ * product in the cart: no question about the delivery settings twice. WordPress counts neither for you: the reads are found by their call trace,
  * the connections by asking the database server.
  *
  * Run with `wp eval-file … <base URL>` on a disposable site that is served at that address. It adds
@@ -10,7 +11,10 @@
 declare(strict_types=1);
 
 use CetechDeliveryEngine\Application\Configuration\ClassicCheckoutRuntimeActivation;
+use CetechDeliveryEngine\Application\ProductMessage\ProductMessageStore;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
+use CetechDeliveryEngine\Domain\ProductMessage\ProductMessage;
+use CetechDeliveryEngine\Domain\ProductMessage\ProductMessageKind;
 
 const CETECH_PAGE_READ_LIMIT = 10;
 
@@ -48,6 +52,7 @@ foreach ( ClassicCheckoutRuntimeActivation::CHAIN as $cetech_flag ) {
 	$cetech_switches[ $cetech_flag ] = $cetech_flags->get( $cetech_flag );
 	$cetech_flags->set( $cetech_flag, true );
 }
+$cetech_switches['enable_product_messages'] = $cetech_flags->get( 'enable_product_messages' );
 
 $cetech_connections = static function (): int {
 	global $wpdb;
@@ -122,7 +127,42 @@ try {
 			$cetech_failures[] = "{$cetech_name} with a product in the cart: asked {$cetech_times} times: " . substr( $cetech_sql, 0, 160 );
 		}
 	}
+
+	// A shop page full of products, with a message on each. The reads must not grow with the products.
+	for ( $cetech_number = 0; $cetech_number < 12; ++$cetech_number ) {
+		$cetech_listed = new WC_Product_Simple();
+		$cetech_listed->set_name( 'Page read check ' . $cetech_number );
+		$cetech_listed->set_regular_price( '10' );
+		$cetech_listed->save();
+		$cetech_list[] = $cetech_listed;
+	}
+	$cetech_messages = get_option( ProductMessageStore::OPTION, null );
+	delete_option( ProductMessageStore::OPTION );
+	$cetech_flags->set( 'enable_product_messages', true );
+	( new ProductMessageStore() )->save( new ProductMessage( 'pageread', 1, ProductMessageKind::Notice, 'Page read check message', null, true, null, null, ProductMessage::PLACES, true, [], [], [ ProductMessage::IN_STOCK ] ) );
+	for ( $cetech_try = 0; $cetech_try < 2; ++$cetech_try ) {
+		file_put_contents( $cetech_report, '' );
+		$cetech_response = wp_remote_get( $cetech_base . $cetech_pages['shop'], [ 'timeout' => 60, 'headers' => [ 'X-Cetech-Page-Reads' => '1' ] ] );
+		usleep( 200000 );
+	}
+	$cetech_own   = json_decode( (string) file_get_contents( $cetech_report ), true );
+	$cetech_shown = substr_count( wp_remote_retrieve_body( $cetech_response ), 'Page read check message' );
+	if ( ! is_array( $cetech_own ) || $cetech_shown < 10 ) {
+		throw new RuntimeException( "The shop page showed {$cetech_shown} product messages instead of at least 10." );
+	}
+	echo "product_messages=shop shown={$cetech_shown} own_reads=" . count( $cetech_own ) . PHP_EOL;
+	if ( count( $cetech_own ) >= CETECH_PAGE_READ_LIMIT ) {
+		$cetech_failures[] = 'shop with product messages: ' . count( $cetech_own ) . " reads of the plugin's own:\n  " . implode( "\n  ", array_map( static fn ( string $sql ): string => substr( $sql, 0, 160 ), $cetech_own ) );
+	}
 } finally {
+	foreach ( $cetech_list ?? [] as $cetech_listed ) {
+		$cetech_listed->delete( true );
+	}
+	if ( isset( $cetech_messages ) ) {
+		update_option( ProductMessageStore::OPTION, $cetech_messages, false );
+	} elseif ( isset( $cetech_list ) ) {
+		delete_option( ProductMessageStore::OPTION );
+	}
 	if ( isset( $cetech_product ) ) {
 		$cetech_product->delete( true );
 	}
