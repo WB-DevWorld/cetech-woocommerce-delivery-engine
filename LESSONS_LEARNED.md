@@ -598,3 +598,14 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Same details for the Bridge, nothing internal beside them.
 - **What we learned:** An undocumented field can already have a reader. A throwaway shop settled in minutes what had waited a month.
 - **Recommendation:** For each new order field, decide who may read it through the API. Look for readers before removing one.
+
+### 49. A charge of nothing is a case of its own
+
+**Certainty:** Verified on a throwaway shop (WordPress 7.2, WooCommerce 11.4.1), 25 December 2026.
+
+- **Context:** An order for a place without a price has a delivery charge of 0. The orders went through until tax was turned on in the test shop.
+- **Challenge:** Every such order was then refused, and so was every free delivery, in any shop that charges tax.
+- **Root cause:** WooCommerce writes no tax rows for a shipping charge of 0. The last check before payment expected a row of 0 for each rate. The unit test used a price above 0, with tax rows that we had written ourselves.
+- **Action:** A charge of 0 passes when no tax is stored for it. The test holds both forms.
+- **What we learned:** Free delivery, tax and the two order storages were each fine alone. Only the combination failed.
+- **Recommendation:** Try a new checkout step with a charge of 0, with tax on, and in both order storages.

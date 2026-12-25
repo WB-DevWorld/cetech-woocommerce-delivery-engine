@@ -42,6 +42,7 @@ Customer addresses and phone numbers, prices at checkout, supplier and cost info
 | Saved shopping destination of a signed-in customer | User profile | Until removed. WordPress's export and erase tools cover it |
 | Staff name on changes | Shipment history, audit log | No limit |
 | Refused checkouts: reason, number, times, last reference. No customer details | One site option | Until staff mark them as checked |
+| A delivery fee agreed after the order: fee, note to the customer, pickup place, who answered when | WooCommerce order, and a second WooCommerce order for the fee with the same name and address | With the order |
 | Network address | Counters that limit requests | 60 seconds |
 | Delivery details of orders removed by a [clean start](CLEAN_START.md) | A file in `uploads/cetech-delivery-engine/clean-start/` (encrypted) | 30 days, or until an administrator deletes it on the Clean Start page |
 

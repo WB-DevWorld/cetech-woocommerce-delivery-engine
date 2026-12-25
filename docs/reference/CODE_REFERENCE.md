@@ -15,7 +15,7 @@ Built from the source by `php scripts/verify-docs.php --write`. CI fails when th
 | WooCommerce, at least | 8.0 |
 | Text domain | `cetech-woocommerce-delivery-engine` |
 
-## Feature switches (33)
+## Feature switches (34)
 
 Each switch is a WordPress option named `cetech_de_` plus the name below. The texts are the ones staff see.
 
@@ -54,6 +54,7 @@ Each switch is a WordPress option named `cetech_de_` plus the name below. The te
 | `enable_shipment_status_emails` | off | Shipment status emails | Emails the customer when staff record that an order is dispatched, out for delivery, delivered, not delivered, delayed or ready for collection. Needs shipment records. Each email can be switched off or reworded in WooCommerce → Settings → Emails. |
 | `enable_complete_order_on_delivery` | off | Delivered completes the order | Sets a paid order from Processing to Completed when staff record that everything in it was delivered or collected. WooCommerce then sends its own “order completed” email. An order whose payment is not confirmed, such as cash on delivery, stays open for staff. Needs shipment records. |
 | `enable_clean_start` | off | Clean start tool | Shows Delivery Engine → Clean Start to administrators. That page removes all delivery settings, shipments and history, and keeps the installed locations. Turning this on removes nothing. |
+| `enable_delivery_fee_after_order` | off | Agree the delivery fee after the order | For places without a delivery price: the customer orders and pays for the products, staff send a delivery fee, and the customer accepts it or collects the goods. Choose which Delivery Options under Delivery Engine → Delivery Fees. Needs “Save delivery details on the order”. |
 
 ## Migrations (14)
 
@@ -127,6 +128,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | wp_option | `cetech_de_event_cursors` | events |  |
 | wp_option | `cetech_de_checkout_refusal_alerts` | configuration |  |
 | wp_option | `cetech_de_clean_start_receipts` | data_lifecycle |  |
+| wp_option | `cetech_de_fee_after_order` | configuration |  |
 | wp_option | `cetech_de_capabilities_version` | bootstrap |  |
 | wp_option | `cetech_de_delete_data_on_uninstall` | data_lifecycle |  |
 | woo_crud_meta | `_cetech_de_delivery_quote_format` | order_snapshot |  |
@@ -149,6 +151,10 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | woo_crud_meta | `_cetech_de_cod_awaiting_shipment` | shipment |  |
 | woo_crud_meta | `_cetech_de_promise_snapshot` | order_snapshot |  |
 | woo_crud_meta | `_cetech_de_pickup_collection` | order_snapshot |  |
+| woo_crud_meta | `_cetech_de_fee_arrangement` | order_snapshot |  |
+| woo_crud_meta | `_cetech_de_fee_status` | order_snapshot |  |
+| woo_crud_meta | `_cetech_de_fee_for_order` | order_snapshot |  |
+| woo_crud_meta | `cetech_de_fee_after_order` | order_snapshot |  |
 | wp_user_api | `cetech_de_dismissed_notices` | user_preferences |  |
 | wp_user_api | `_cetech_de_shipments_reviewed_event_id` | user_preferences |  |
 | wp_user_api | `cetech_de_bulk_list_per_page` | user_preferences |  |

@@ -38,9 +38,11 @@ Then:
 5. Press **Activate Delivery Engine**. This switches on the shopper-facing features together.
 6. Turn on the rest one at a time in Settings, and write down when and with what result.
 
-On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-33).
+On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-34).
 
 To copy a setup to another site, use `wp cetech-de config export` and `config import`. Try it with `config validate` first.
+
+To let customers order for places that have no delivery price yet, see [Delivery fee after the order](DELIVERY_FEE_AFTER_ORDER.md).
 
 To empty a test shop and set it up again without installing its locations again, use [Clean start](CLEAN_START.md). It deletes data, so never use it on staging or a live shop without the owner's yes.
 

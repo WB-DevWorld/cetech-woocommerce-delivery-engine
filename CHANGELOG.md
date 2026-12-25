@@ -15,6 +15,11 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
+## Next version (development, database 14)
+
+- **Added:** delivery fee agreed after the order. For a place without a delivery price the customer can order first; staff send a fee under Delivery Engine, Delivery Fees, and the customer accepts it or collects the goods. The fee is a separate WooCommerce order. The plugin never refunds. Behind the switch "Agree the delivery fee after the order", which is off. No database change. See [the guide](docs/operations/DELIVERY_FEE_AFTER_ORDER.md).
+- **Fixed:** checkout refused every free delivery in a shop that charges tax.
+
 ## 1.0.0-m3.0-dev.11, 25 December 2026 (development, database 14)
 
 Not installed anywhere yet.
