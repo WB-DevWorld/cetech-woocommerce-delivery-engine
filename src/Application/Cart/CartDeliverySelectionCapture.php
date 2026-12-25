@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Cart;
 
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\EmergencyControl\EmergencyOwnership;
 use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
@@ -196,7 +197,7 @@ final class CartDeliverySelectionCapture {
 		}
 
 		$offer_id = $option->delivery_offer_id ?? 0;
-		$currency = function_exists( 'get_woocommerce_currency' ) ? (string) get_woocommerce_currency() : 'GHS';
+		$currency = ShopCurrency::of_cart( 'GHS' );
 		if (
 			$this->quote_probe instanceof LocationOfferQuoteProbe
 			&& $offer_id > 0

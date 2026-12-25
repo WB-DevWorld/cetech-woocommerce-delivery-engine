@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Configuration\Admin;
 
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
+
 /**
  * Shared staff-facing money display. Preserves explicit-zero safety; does not invent free shipping.
  */
@@ -22,11 +24,7 @@ final class AdminMoneyFormatter {
 		}
 
 		if ( function_exists( 'wc_price' ) ) {
-			$args = [];
-			if ( '' !== $currency ) {
-				$args['currency'] = $currency;
-			}
-			$html = (string) wc_price( (float) $amount, $args );
+			$html = ShopCurrency::price_html( (float) $amount, $currency );
 			$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES, 'UTF-8' );
 			$text = preg_replace( '/\s+/u', ' ', trim( $text ) ) ?? trim( $text );
 

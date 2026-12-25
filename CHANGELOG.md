@@ -16,6 +16,21 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 
+## 1.0.0-m3.0-dev.30, 25 December 2026 (development, database 16)
+
+Not on staging yet. Versions dev.23 to dev.25 and dev.27 to dev.29 are other work in progress.
+
+- **Fixed:** with a currency switcher that converts shipping prices itself (WOOCS/FOX), the cart showed the delivery fee converted twice, and the order was then refused. The fee is now converted once, everywhere.
+- **Fixed:** shoppers who pay in a currency without a Delivery Charge of its own could not choose delivery. The charge is now converted at the shop's rate. A charge in the shopper's own currency still wins.
+- **Changed:** "Free delivery from", "Minimum order" and the other amounts of a charge are compared in the currency the shopper sees. A converted limit is rounded up, so nobody passes below it.
+- **Added:** when the currency changes during checkout, the order stops once and names both currencies.
+- **Fixed:** opening and saving a Delivery Charge could turn 50 of one currency into 50 of another. A charge keeps its currency. A new one can choose it when the shop has a known switcher.
+- **Fixed:** staff pages, the rider page, delivery emails and agreed fees print an amount in the currency of its order.
+- **Added:** System Status warns about a switcher that the plugin does not know. The filter `cetech_de_currency_switcher` connects another one.
+- **Added:** prices by weight or size (dev.26) are converted with the fee, once. The weights and lengths themselves do not change.
+- **Unchanged:** shops without a currency switcher.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.26, 25 December 2026 (development, database 16)
 
 Not on staging yet.

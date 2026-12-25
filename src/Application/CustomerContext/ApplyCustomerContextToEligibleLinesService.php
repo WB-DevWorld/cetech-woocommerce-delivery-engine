@@ -7,6 +7,7 @@ namespace CetechDeliveryEngine\Application\CustomerContext;
 use CetechDeliveryEngine\Application\Cart\CartCustomerContextMutationService;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionValidatorInterface;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
 use CetechDeliveryEngine\Domain\CustomerContext\DeliveryAddress;
@@ -140,7 +141,7 @@ final class ApplyCustomerContextToEligibleLinesService {
 
 			$offer_id = isset( $intent['delivery_offer_id'] ) ? (int) $intent['delivery_offer_id'] : 0;
 			$dest     = $location->toWcPackageDestination();
-			$currency = function_exists( 'get_woocommerce_currency' ) ? (string) get_woocommerce_currency() : 'USD';
+			$currency = ShopCurrency::of_cart( 'USD' );
 
 			if ( $offer_id <= 0 || ! $this->quote_probe->offer_quotes_for_destination( $offer_id, $dest, $currency ) ) {
 				$skipped[] = [
@@ -218,7 +219,7 @@ final class ApplyCustomerContextToEligibleLinesService {
 	public function followCheckoutAddress( array $contents, array $checkout_address ): array {
 		$address  = DeliveryAddress::fromInput( $checkout_address );
 		$abroad   = $this->destination_is_international( $address->matching->country_identity );
-		$currency = function_exists( 'get_woocommerce_currency' ) ? (string) get_woocommerce_currency() : 'GHS';
+		$currency = ShopCurrency::of_cart( 'GHS' );
 		$working  = $contents;
 		$changed  = false;
 		$refused  = [];
@@ -392,7 +393,7 @@ final class ApplyCustomerContextToEligibleLinesService {
 			}
 
 			$offer_id = isset( $intent['delivery_offer_id'] ) ? (int) $intent['delivery_offer_id'] : 0;
-			$currency = function_exists( 'get_woocommerce_currency' ) ? (string) get_woocommerce_currency() : 'GHS';
+			$currency = ShopCurrency::of_cart( 'GHS' );
 
 			if ( $offer_id <= 0 || ! $this->quote_probe->offer_quotes_for_destination( $offer_id, $line_address->toWcPackageDestination(), $currency ) ) {
 				$skipped[] = [

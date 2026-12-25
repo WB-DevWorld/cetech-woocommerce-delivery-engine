@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Frontend;
 
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\Translation\StorefrontLanguage;
 use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
@@ -522,7 +523,7 @@ final class ProductDeliverySelectorRenderer {
 			? $this->precision->evaluate( $browsing )
 			: null;
 		$needs_precision = $precision instanceof ShopperLocationPrecision && ! $precision->sufficient;
-		$currency  = function_exists( 'get_woocommerce_currency' ) ? (string) get_woocommerce_currency() : 'GHS';
+		$currency  = ShopCurrency::of_cart( 'GHS' );
 		$visible   = $available;
 		if ( $this->location_options instanceof LocationAwareDeliveryOptions && $requires ) {
 			$visible = $this->location_options->filter(
@@ -807,7 +808,7 @@ final class ProductDeliverySelectorRenderer {
 		$locality = '';
 		$status   = '';
 		if ( $this->location_options instanceof LocationAwareDeliveryOptions && $location instanceof MatchingLocation && $this->location_options->delivery_requires_matching_location( $available ) ) {
-			$currency  = function_exists( 'get_woocommerce_currency' ) ? (string) get_woocommerce_currency() : 'GHS';
+			$currency  = ShopCurrency::of_cart( 'GHS' );
 			$shown     = $this->location_options->filter( $available, $location, $currency, ProductPageQuoteContext::from_request( (int) $product->get_id(), 0, $this->current_quantity() ) );
 			$locality  = $location->publicLocalityLabel();
 			$precision = $this->precision instanceof ShopperDeliveryLocationPrecision ? $this->precision->evaluate( $location ) : null;

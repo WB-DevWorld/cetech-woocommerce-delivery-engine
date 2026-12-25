@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Checkout;
 
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
@@ -32,6 +33,9 @@ final class DeliveryPriceConfirmation {
 
 	/** The prices on screen now. SESSION_KEY can hold older ones that still need confirming. */
 	public const ON_SCREEN_SESSION_KEY = 'cetech_de_delivery_prices_on_screen';
+
+	/** The currency the remembered prices are in. */
+	public const CURRENCY_SESSION_KEY = 'cetech_de_delivery_prices_currency';
 
 	public const ERROR_CODE = 'cetech_de_delivery_price_changed';
 
@@ -102,6 +106,14 @@ final class DeliveryPriceConfirmation {
 			return;
 		}
 
+		// Prices in another currency can't be compared, and the customer now sees the new ones.
+		if ( null !== $this->earlier_currency() ) {
+			$this->forget_shown();
+		}
+		if ( ShopCurrency::of_cart() !== $session->get( self::CURRENCY_SESSION_KEY ) ) {
+			$session->set( self::CURRENCY_SESSION_KEY, ShopCurrency::of_cart() );
+		}
+
 		$shown     = $this->remembered( self::SESSION_KEY );
 		$shown     = ( $this->opens_checkout_page )() ? $this->with_dates_of( $current, $shown ) : $shown;
 		$on_screen = $this->remembered( self::ON_SCREEN_SESSION_KEY );
@@ -150,6 +162,7 @@ final class DeliveryPriceConfirmation {
 	public function forget_shown(): void {
 		$this->session()?->set( self::SESSION_KEY, null );
 		$this->session()?->set( self::ON_SCREEN_SESSION_KEY, null );
+		$this->session()?->set( self::CURRENCY_SESSION_KEY, null );
 	}
 
 	public function check_classic( mixed $data, mixed $errors ): void {
@@ -208,6 +221,18 @@ final class DeliveryPriceConfirmation {
 		// Without a current price the other checkout checks refuse the order. Without an earlier one nothing changed.
 		if ( null === $session || null === $current || [] === $current || [] === $shown ) {
 			return null;
+		}
+
+		$earlier_currency = $this->earlier_currency();
+
+		if ( null !== $earlier_currency ) {
+			$session->set( self::ON_SCREEN_SESSION_KEY, $current );
+			$session->set( self::SESSION_KEY, $current );
+			$session->set( self::CURRENCY_SESSION_KEY, ShopCurrency::of_cart() );
+
+			/* translators: 1: earlier currency, such as "GHS", 2: new currency */
+			return sprintf( __( 'The currency has changed from %1$s to %2$s.', 'cetech-woocommerce-delivery-engine' ), $earlier_currency, ShopCurrency::of_cart() )
+				. ' ' . __( 'Your order has not been placed. Check the new total, then place your order again to confirm.', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		// The price on screen comes first: a price that moved away and back equals the earlier one.
@@ -472,7 +497,7 @@ final class DeliveryPriceConfirmation {
 					DeliveryGroupIdentity::package_meta( $package )['group_id'] ?? '',
 					$destination,
 					$lines,
-					function_exists( 'get_woocommerce_currency' ) ? get_woocommerce_currency() : '',
+					ShopCurrency::of_cart(),
 				]
 			)
 		);
@@ -504,6 +529,13 @@ final class DeliveryPriceConfirmation {
 
 	private function price_text( string $amount ): string {
 		return trim( html_entity_decode( wp_strip_all_tags( wc_price( (float) $amount ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+	}
+
+	/** The currency of the remembered prices, when the shopper has changed it since. */
+	private function earlier_currency(): ?string {
+		$earlier = $this->session()?->get( self::CURRENCY_SESSION_KEY );
+
+		return is_string( $earlier ) && '' !== $earlier && ShopCurrency::of_cart() !== $earlier ? $earlier : null;
 	}
 
 	private function follows_checkout_address(): bool {

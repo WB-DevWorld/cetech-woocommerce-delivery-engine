@@ -42,7 +42,7 @@ From talks on 4 and 5 December 2026. The build order made then was withdrawn on 
 | Ready-made defaults and a guided setup that can be opened again | Yes | A tour | The Setup Guide: yes |
 | Cater for sellers who ship straight from a supplier | Yes | The features | Partly: suppliers and origins |
 | The test site acts like the live one but never contacts real customers | Yes | Removing personal data from it | Staging blocks email |
-| Separate charges per currency | Unclear | Four ways of working | Charges are read in the order's currency and never converted |
+| Separate charges per currency | Unclear | Four ways of working | A charge in the shopper's currency wins; otherwise it is converted at the shop's rate (`dev.30`) |
 | Location packs that do not depend on one server | Unclear | Signed, ready-made packs | No |
 
 ## Backlog

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Order;
 
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Application\Selector\DeliveryEstimatePrecedence;
@@ -207,7 +208,7 @@ final class CustomerOrderDeliverySummaryBuilder {
 
 	private function format_amount( string $amount, string $currency_code ): string {
 		if ( function_exists( 'wc_price' ) ) {
-			return wp_strip_all_tags( (string) wc_price( $amount, [ 'currency' => $currency_code ] ) );
+			return wp_strip_all_tags( ShopCurrency::price_html( $amount, $currency_code ) );
 		}
 
 		return trim( $amount . ' ' . $currency_code );
