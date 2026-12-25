@@ -76,9 +76,10 @@ final class EmergencyOwnershipLatch implements \JsonSerializable {
 				$this->reader->read_line( $item ); // Prewarm protected native metadata outside the control lock.
 			}
 			$shipping = $order->get_items( 'shipping' );
-			// Prewarm the native tax class and empty/populated group before raw freeze.
+			// Prewarm the native tax class and every empty/populated group before raw freeze. WooCommerce reads
+			// fees and coupons later in the same request, which would otherwise look like a change to the order.
 			$taxes = class_exists( 'WC_Order_Item_Tax' ) ? $order->get_items( 'tax' ) : [];
-			foreach ( [ ...$shipping, ...$taxes ] as $item ) { if ( method_exists( $item, 'get_meta_data' ) ) { $item->get_meta_data(); } }
+			foreach ( [ ...$shipping, ...$taxes, ...$order->get_items( 'fee' ), ...$order->get_items( 'coupon' ) ] as $item ) { if ( method_exists( $item, 'get_meta_data' ) ) { $item->get_meta_data(); } }
 			$order->get_meta( OrderDeliverySnapshot::META_ORDER_QUOTE_SNAPSHOT, true );
 			if ( null !== $this->saved_binding ) {
 				if ( ! $this->saved_binding->unchanged() ) { $this->overflow = true; }

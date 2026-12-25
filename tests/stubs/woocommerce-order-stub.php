@@ -319,6 +319,30 @@ if ( ! class_exists( 'WC_Order_Item_Shipping', false ) ) {
 	}
 }
 
+if ( ! class_exists( 'WC_Order_Item_Coupon', false ) ) {
+	class WC_Order_Item_Coupon {
+
+		/** @param array<string, mixed> $data */
+		public function __construct( private array $data = [] ) {}
+
+		public function set_discount( string $discount ): void {
+			$this->data['discount'] = $discount;
+		}
+	}
+}
+
+if ( ! class_exists( 'WC_Order_Item_Fee', false ) ) {
+	class WC_Order_Item_Fee {
+
+		/** @param array<string, mixed> $data */
+		public function __construct( private array $data = [] ) {}
+
+		public function set_total( string $total ): void {
+			$this->data['total'] = $total;
+		}
+	}
+}
+
 if ( ! function_exists( 'wc_get_orders' ) ) {
 	/**
 	 * @param array<string, mixed> $args

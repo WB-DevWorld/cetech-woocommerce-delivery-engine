@@ -15,6 +15,10 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
+## Next version (database 14)
+
+- **Fixed:** an order with a coupon or an extra fee was refused at the last check of the checkout, on both checkout types, with "Your delivery choices need to be checked again". Trying again did not help.
+
 ## 1.0.0-m3.0-dev.11, 25 December 2026 (development, database 14)
 
 Not installed anywhere yet.
