@@ -126,7 +126,7 @@ final class WpdbProductDeliveryRuleRepository extends AbstractWpdbRepository imp
 		$sql   = "SELECT * FROM `{$table}` WHERE {$where} ORDER BY priority ASC, id ASC";
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, ...$args ), ARRAY_A );
+		$rows = PageReadReuse::results( $wpdb->prepare( $sql, ...$args ) );
 
 		return is_array( $rows ) ? $rows : [];
 	}
