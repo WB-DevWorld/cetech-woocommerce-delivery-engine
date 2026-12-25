@@ -1,0 +1,44 @@
+# Delivery report
+
+**Delivery Engine → Delivery Report**, from `1.0.0-m3.0-dev.28`. It answers four questions about a period: how many orders, how many deliveries were late, how many failed, and what customers paid for delivery.
+
+It only reads. It has no switch: it is there when shipment records (`enable_shipment_records`) are on.
+
+## Who sees it
+
+| Right | Sees |
+| --- | --- |
+| **Manage shipments** | Orders, late and failed deliveries |
+| **Manage shipments** and WooCommerce's `view_woocommerce_reports` | Delivery income too |
+
+Administrators and shop managers have both. The downloaded files follow the same rights.
+
+## How it counts
+
+Everything is about the **orders placed in the period**, in the shop's time zone, with what happened to them later. A late refund therefore changes the figures of the month of the order, not of the month of the refund.
+
+| Figure | Counted | Not counted |
+| --- | --- | --- |
+| Orders | Every order that goes ahead, also a refunded one | Pending payment, failed and cancelled orders (shown apart), drafts, the bin, and the second order that carries a [fee agreed later](DELIVERY_FEE_AFTER_ORDER.md) |
+| Late | Delivered after the last day promised at checkout, or not delivered while that day is over. A date that staff moved later does not change it | Deliveries without a promised day, cancelled shipments, orders without a shipment. Each is shown apart when there are any |
+| Failed | "Delivery attempt failed" or "Returned to store" recorded at least once, also when a later attempt worked. One delivery counts once | A failure that staff took back with a correction. Goods that a customer sends back after delivery: those are [returns](OPERATIONS_GUIDE.md#returns) |
+| Delivery income | The shipping amount of paid orders and paid fees agreed later, without tax, minus delivery money given back | Tax (shown apart), orders without a recorded payment (shown as "Not paid yet"), what a delivery costs the shop, and what a customer pays to send goods back |
+
+- **Late** is counted out of the deliveries that can be judged by now, and **failed** out of those that left the shop.
+- **Refunds.** A refund with an amount on the shipping line lowers the income. A refund of the whole order gives all delivery money back. A refund of a part, entered as one amount, does not say what it is for: it is shown as not known and is not taken off.
+- **Cash on delivery** becomes income when WooCommerce records the payment, normally when the order is set to Completed. Until then it is under "Not paid yet".
+- **Currencies** are never added together. Each has its own figures.
+- **"No data yet"** means that nothing was recorded. A 0 is a real zero.
+
+## Checking it by hand
+
+**Download the orders behind them** gives one row for each order, without customer names. Adding up a column gives the figure on the page. The rows can be compared with WooCommerce and with Shipments.
+
+## Limits
+
+- A period has at most 366 days and 50,000 orders. Above that the page asks for a shorter one instead of showing a part.
+- Six database reads, whatever the number of orders. With 15,862 orders on a test machine: 0.7 seconds with WooCommerce's order tables, 3 seconds with orders kept as posts.
+- Order numbers changed by another plugin are not used: the files show WooCommerce's order ID.
+- **Checked** on a throwaway shop with invented orders and in `DeliveryReportRealDatabaseTest`, both against a hand count. **Not checked:** real orders, because the shop has hardly any deliveries yet.
+
+The reasons are in [decision 49](../knowledge/TECHNICAL_DECISIONS.md).

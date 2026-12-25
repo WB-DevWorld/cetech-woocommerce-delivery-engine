@@ -12,6 +12,7 @@ use CetechDeliveryEngine\Application\Order\OrderDeliveryPackageReadResult;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshot;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
 use CetechDeliveryEngine\Application\RateQuote\OrderGoodsAmount;
+use CetechDeliveryEngine\Application\RateQuote\ParcelContents;
 use CetechDeliveryEngine\Application\RateQuote\PriceRuleContext;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteRequest;
@@ -132,6 +133,9 @@ final class EmergencyCheckoutQuoteValidator implements EmergencyOrderQuoteValida
 					return false;
 				}
 				$groups[ $group_id ]['quantity'] += $line->quantity;
+				$groups[ $group_id ]['contents'] = isset( $groups[ $group_id ]['contents'] )
+					? $groups[ $group_id ]['contents']->and_product( $line->product_id, $line->variation_id, $line->quantity )
+					: ParcelContents::of_product( $line->product_id, $line->variation_id, $line->quantity );
 				$groups[ $group_id ]['line_amounts'][] = (int) self::money_units( $line->quoted_amount ?? '0' );
 			}
 			if ( ( [] === $groups && 0 === $not_shipped ) || count( $groups ) > EmergencyCheckoutFacts::MAX_PACKAGES ) {
@@ -191,7 +195,7 @@ final class EmergencyCheckoutQuoteValidator implements EmergencyOrderQuoteValida
 			$total = 0;
 			foreach ( $groups as $id => $group ) {
 				$line = $group['line'];
-				$amount = $this->quote_group( $line, $group['quantity'], $group['destination'], $currency, $group['quote_dimensions'], $price_rules, $keeps_price );
+				$amount = $this->quote_group( $line, $group['quantity'], $group['destination'], $currency, $group['quote_dimensions'], $price_rules, $keeps_price, $group['contents'] );
 				$shipping = $shipping_groups[ $id ];
 				$charged = $shipping->get_total( 'edit' );
 				if ( ! $this->price_accepted( $amount, $charged, $keeps_price ) || FeeAfterOrder::is_marked( $shipping ) !== self::has_no_price( $line ) ) {
@@ -199,7 +203,10 @@ final class EmergencyCheckoutQuoteValidator implements EmergencyOrderQuoteValida
 				}
 				$units = self::money_units( $charged );
 				// A kept price has no fresh quote to equal, so it must agree with the prices saved on the lines.
-				if ( null === $units || ( $keeps_price && ( $units < max( $group['line_amounts'] ) || $units > array_sum( $group['line_amounts'] ) ) ) || ! $this->tax_matches( $order, $shipping, $charged ) ) {
+				// Several lines may reach a weight price only together and then cost more than their sum. The saved
+				// group, which must equal the charge below, is what proves that price.
+				$proved_by_group = count( $group['line_amounts'] ) > 1 && isset( $stored_groups[ $id ] );
+				if ( null === $units || ( $keeps_price && ( $units < max( $group['line_amounts'] ) || ( ! $proved_by_group && $units > array_sum( $group['line_amounts'] ) ) ) ) || ! $this->tax_matches( $order, $shipping, $charged ) ) {
 					return false;
 				}
 				if ( isset( $stored_groups[ $id ] ) && ( $units !== self::money_units( $stored_groups[ $id ]->package_total_delivery_amount ) || $stored_groups[ $id ]->is_pickup !== ( FulfilmentChoice::StorePickup->value === $line->fulfilment_choice ) || $stored_groups[ $id ]->fulfilment_choice !== $line->fulfilment_choice ) ) {
@@ -255,7 +262,7 @@ final class EmergencyCheckoutQuoteValidator implements EmergencyOrderQuoteValida
 			&& FulfilmentChoice::StorePickup->value !== $line->fulfilment_choice;
 	}
 
-	private function quote_group( OrderDeliveryLineSnapshot $line, int $quantity, array $destination, string $currency, array $dimensions, PriceRuleContext $price_rules, bool $keeps_price ): ?string {
+	private function quote_group( OrderDeliveryLineSnapshot $line, int $quantity, array $destination, string $currency, array $dimensions, PriceRuleContext $price_rules, bool $keeps_price, ?ParcelContents $contents = null ): ?string {
 		if ( FulfilmentChoice::StorePickup->value === $line->fulfilment_choice ) {
 			return '0.0000';
 		}
@@ -274,7 +281,7 @@ final class EmergencyCheckoutQuoteValidator implements EmergencyOrderQuoteValida
 			if ( ! is_int( $zone ) || $zone < 1 ) {
 				return null;
 			}
-			$request = new RateQuoteRequest( $line->delivery_offer_id, $zone, $quantity, new CurrencyCode( $currency ), $line->product_id, $line->variation_id, $line->rule_id, $dimensions['logistics_profile_id'], $dimensions['supplier_id'], $dimensions['origin_id'], $line->fulfilment_availability, $line->fulfilment_choice, $price_rules );
+			$request = new RateQuoteRequest( $line->delivery_offer_id, $zone, $quantity, new CurrencyCode( $currency ), $line->product_id, $line->variation_id, $line->rule_id, $dimensions['logistics_profile_id'], $dimensions['supplier_id'], $dimensions['origin_id'], $line->fulfilment_availability, $line->fulfilment_choice, $price_rules, $contents );
 			$result = $this->quotes->quote( $request );
 			if ( $result->success && null !== $result->amount ) {
 				return $no_price ? null : $result->amount->amount();

@@ -15,7 +15,7 @@ use CetechDeliveryEngine\Bootstrap\DataLifecycleManifest;
  */
 final class CleanStartPolicy {
 
-	public const VERSION = 4;
+	public const VERSION = 5;
 
 	/** The only mode so far: everything the plugin holds goes, installed locations stay. */
 	public const MODE = 'keep_location_packs';
@@ -52,6 +52,7 @@ final class CleanStartPolicy {
 		'cetech_de_v3_config_migration_report', 'cetech_de_coverage_migration_report',
 		'cetech_de_sitewide_defaults', 'cetech_de_setup_wizard', 'cetech_de_cash_on_delivery_gateways', 'cetech_de_contact_number',
 		'cetech_de_shipment_creation_failure_order_ids', 'cetech_de_cod_awaiting_shipment_order_ids', 'cetech_de_shipment_ops_issues', 'cetech_de_checkout_refusal_alerts',
+		'cetech_de_refused_checkout_email_state', // About the alerts that go.
 		'cetech_de_fee_after_order', // Lists Delivery Options by id.
 		'cetech_de_service_promise_adoption', // Lists Delivery Options by id.
 		'cetech_de_wpml_texts', // Made again from the new settings.
@@ -74,8 +75,12 @@ final class CleanStartPolicy {
 		'cetech_de_delivery_status_page_id', 'cetech_de_whatsapp_connection',
 		// A decision about customers' data, not delivery setup.
 		'cetech_de_delivery_details_retention_months',
+		// Whom to tell when checkout refuses customers. Losing it would silence the emails without a word.
+		'cetech_de_refused_checkout_email_receivers',
 		// What the shop promised customers about returns, and since when.
 		'cetech_de_returns_policy',
+		// The words the shop chose for returns name no delivery setting.
+		'cetech_de_return_choices',
 		// A confirmed wish to delete everything runs out by itself; a clean start neither grants nor cancels it.
 		'cetech_de_full_delete_request',
 		// The number of the counted Needs Attention list, and its lock. The list itself goes, see CLEARED_OTHER.
@@ -118,7 +123,7 @@ final class CleanStartPolicy {
 		'transient.delivery_status_client_bucket', 'transient.delivery_status_order_bucket',
 		'transient.storefront_options_rate_bucket', 'transient.api_rate_bucket', 'transient.search_terms', 'transient.product_message_types', 'transient.legacy_geography_response', DataLifecycleManifest::CACHE_CLASS,
 		'file.geography_generation_source', 'file.geography_incoming', 'file.geography_archive', 'file.external_source', 'file.clean_start_backup',
-		'queue.geography_tick', 'queue.geography_download', 'queue.geography_liveness', 'queue.schema6_tick', 'queue.data_lifecycle_tick', 'queue.events_run', 'queue.whatsapp_send',
+		'queue.geography_tick', 'queue.geography_download', 'queue.geography_liveness', 'queue.schema6_tick', 'queue.data_lifecycle_tick', 'queue.events_run', 'queue.whatsapp_send', 'queue.refused_checkout_email',
 		'permissions.role_capabilities',
 	];
 

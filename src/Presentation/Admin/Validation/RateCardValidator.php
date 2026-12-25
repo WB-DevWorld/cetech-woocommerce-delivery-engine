@@ -135,7 +135,14 @@ final class RateCardValidator {
 		}
 
 		try {
-			PriceRules::from_array( is_array( $input[ PriceRules::KEY ] ?? null ) ? $input[ PriceRules::KEY ] : [] );
+			$rules = PriceRules::from_array( is_array( $input[ PriceRules::KEY ] ?? null ) ? $input[ PriceRules::KEY ] : [] );
+			$fee   = trim( (string) ( $input['base_amount'] ?? '' ) );
+
+			foreach ( [ ...( $rules->weight_steps ?? [] ), ...( $rules->size_steps ?? [] ) ] as $step ) {
+				if ( is_numeric( $fee ) && (float) $step['amount'] < (float) $fee ) {
+					$errors[ PriceRules::KEY ] = __( 'A weight or size price cannot be lower than the delivery fee, because the higher of the two is charged.', 'cetech-woocommerce-delivery-engine' );
+				}
+			}
 		} catch ( \InvalidArgumentException $exception ) {
 			$errors[ PriceRules::KEY ] = $exception->getMessage();
 		}

@@ -12,7 +12,7 @@ How to go back after a bad update, and how to rebuild after losing a site or a c
 | Plugin folder | It must match the database version | archive of `wp-content/plugins/cetech-woocommerce-delivery-engine` |
 | `uploads/cetech-delivery-engine/` | Location pack files | archive. They can also be downloaded again |
 | `wp-config.php` | Its keys and database login. With other keys, everybody is signed out and the public references of delivery groups change | copy, kept private: it holds passwords |
-| Settings alone | A readable copy, or a copy for another site | `wp cetech-de config export --file=...` This is **not** a backup: it holds no orders or shipments |
+| Settings alone | A readable copy, or a copy for another site | `wp cetech-de config export --file=...` This is **not** a backup: it holds no orders or shipments. Files made before `dev.26` lack the price rules of the Delivery Charges |
 
 The file that a [clean start](CLEAN_START.md) makes is not a backup of the shop: it holds only what that run removed.
 

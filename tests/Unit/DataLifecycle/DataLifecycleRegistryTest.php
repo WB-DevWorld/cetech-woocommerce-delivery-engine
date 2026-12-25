@@ -101,8 +101,8 @@ final class DataLifecycleRegistryTest extends TestCase {
 		self::assertSame( Capabilities::ALL, DataLifecycleManifest::CAPABILITIES );
 		self::assertCount( 18, DataLifecycleManifest::CAPABILITIES );
 		self::assertSame( $this->sorted( $expected_flags ), $this->sorted( DataLifecycleManifest::FEATURE_FLAG_OPTIONS ) );
-		self::assertCount( 80, DataLifecycleManifest::OPTIONS );
-		self::assertCount( 74, DataLifecycleManifest::PRESERVED_OPTIONS );
+		self::assertCount( 84, DataLifecycleManifest::OPTIONS );
+		self::assertCount( 78, DataLifecycleManifest::PRESERVED_OPTIONS );
 		self::assertContains( 'cetech_de_quote_placement_adoption', DataLifecycleManifest::PRESERVED_OPTIONS );
 		self::assertContains( 'cetech_de_service_promise_adoption', DataLifecycleManifest::PRESERVED_OPTIONS );
 		$registry = DataLifecycleRegistry::standard();
@@ -269,7 +269,7 @@ final class DataLifecycleRegistryTest extends TestCase {
 		$list = $standard->classes();
 		array_pop( $list );
 		self::assertSame( $standard->policy_digest(), DataLifecycleRegistry::standard()->policy_digest() );
-		self::assertCount( 216, $standard->classes() );
+		self::assertCount( 221, $standard->classes() );
 	}
 
 	public function test_diagnostics_do_not_emit_selectors_paths_storage_names_or_caller_content(): void {
@@ -334,7 +334,7 @@ final class DataLifecycleRegistryTest extends TestCase {
 		$error = stream_get_contents( $pipes[2] );
 		fclose( $pipes[1] ); fclose( $pipes[2] );
 		self::assertSame( 0, proc_close( $process ), $error );
-		self::assertSame( [ 50, 80, 18, 216, false, false, false, true, true, false, 39, 2, false ], json_decode( $output, true, 16, JSON_THROW_ON_ERROR ) );
+		self::assertSame( [ 50, 84, 18, 221, false, false, false, true, true, false, 39, 2, false ], json_decode( $output, true, 16, JSON_THROW_ON_ERROR ) );
 	}
 
 	private function sorted( array $values ): array {

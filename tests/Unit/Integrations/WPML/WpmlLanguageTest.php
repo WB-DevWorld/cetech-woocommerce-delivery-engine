@@ -198,16 +198,27 @@ final class WpmlLanguageTest extends TestCase {
 				'delivery_offer.3.public_label'                    => 'Next day',
 				'pickup_location.4.location_name'                  => 'Main showroom',
 				StorefrontLanguage::estimate_name( '1 to 2 days' ) => '1 to 2 days',
+				StorefrontLanguage::return_name( 'Unused goods only' ) => 'Unused goods only',
 			],
 			$this->listed
 		);
 		do_action( 'admin_init' );
-		self::assertSame( 3, $this->registrations );
+		self::assertSame( 4, $this->registrations );
 
 		do_action( CatalogReadinessSignal::ACTION );
-		self::assertSame( 3, $this->registrations );
+		self::assertSame( 4, $this->registrations );
 		do_action( 'admin_init' );
-		self::assertSame( 6, $this->registrations );
+		self::assertSame( 8, $this->registrations );
+
+		do_action( StorefrontLanguage::CHANGED_ACTION );
+		do_action( 'admin_init' );
+		self::assertSame( 12, $this->registrations );
+
+		// A shop that listed its texts with an earlier release lists them once more.
+		update_option( WpmlTextRegistration::OPTION, 'listed' );
+		do_action( 'admin_init' );
+		do_action( 'admin_init' );
+		self::assertSame( 16, $this->registrations );
 	}
 
 	private function registration(): WpmlTextRegistration {
@@ -216,6 +227,6 @@ final class WpmlLanguageTest extends TestCase {
 		$pickups = new InMemoryPickupLocationRepository();
 		$pickups->seed( 4, [ 'location_name' => 'Main showroom' ] );
 
-		return new WpmlTextRegistration( $offers, $pickups, static fn (): array => [ '1 to 2 days' ] );
+		return new WpmlTextRegistration( $offers, $pickups, static fn (): array => [ '1 to 2 days' ], static fn (): array => [ 'Unused goods only' ] );
 	}
 }

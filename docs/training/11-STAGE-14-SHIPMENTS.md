@@ -94,6 +94,18 @@ Good to know:
 
 ---
 
+## Delivery report
+
+**Delivery Engine → Delivery Report** shows how deliveries went: orders, late deliveries, failed deliveries and delivery income. It needs **Manage shipments**, and is not in versions before `1.0.0-m3.0-dev.28`. Delivery income is only shown to people who may see WooCommerce reports.
+
+1. Choose a period: a button such as **Last month**, or two dates and **Show**. The dates are the days on which the orders were placed.
+2. Read the last column. It says how each figure is counted.
+3. To check a figure, press **Download the orders behind them** and add up its column.
+
+The report is only as good as what staff record. Set shipments to **Delivered** on the same day, and use **Delivery attempt failed** when nobody was there. "No data yet" means that nothing was recorded, not that the figure is zero.
+
+---
+
 ## Riders
 
 **Delivery Engine → Riders** gives each rider their own list on their phone. The page is there only after an Administrator turns on **Riders and their phone page** in Settings. It needs **Manage shipments**, and is not in versions up to `1.0.0-m3.0-dev.13`.
@@ -165,7 +177,7 @@ Good to know:
 - You can record a return after the last day, or for goods that the policy leaves out. The page warns you, and the decision is yours.
 - A finished or cancelled return can't be opened again. Its notes can still be corrected. A cancelled one frees its items for a new return.
 - Marked as arrived by mistake? Press **Marked by mistake: the goods are not here**. It is refused when the goods that had not arrived are in another return by now. Cancel that one first.
-- The policy that customers read is on the same page. Only people with the right to change delivery settings can change it.
+- The policy that customers read is on the same page, and so are the lists of reasons and ways back, from `1.0.0-m3.0-dev.24` on. Only people with the right to change delivery settings can change them ([how](../operations/OPERATIONS_GUIDE.md#returns)).
 
 ---
 
@@ -448,7 +460,7 @@ Administrators keep full access.
 
 Other roles are granted in **Settings → Access**:
 
-- **Manage shipments** — open Shipments, Today's Deliveries, Riders and Returns, see customers' addresses and phone numbers, view detail, save tracking, create a shipment from an order
+- **Manage shipments** — open Shipments, Today's Deliveries, the Delivery Report, Riders and Returns, see customers' addresses and phone numbers, view detail, save tracking, create a shipment from an order
 - **Update shipment status** — change status, for one or many, corrections, current ETA
 
 A person who can view shipments must not change status unless update permission is granted. Hiding a menu item is not security; the server still checks permission.

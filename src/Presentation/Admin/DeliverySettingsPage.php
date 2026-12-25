@@ -17,6 +17,7 @@ use CetechDeliveryEngine\Application\Shipment\ContactNumber;
 use CetechDeliveryEngine\Application\Shipping\ShippingRateCalculationGate;
 use CetechDeliveryEngine\Application\Shipping\WooCommerceShippingReadiness;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
+use CetechDeliveryEngine\Bootstrap\Module\RefusedCheckoutEmailsModule;
 use CetechDeliveryEngine\Bootstrap\Uninstaller;
 use CetechDeliveryEngine\Core\Requirements;
 use CetechDeliveryEngine\Domain\Enum\RecordStatus;
@@ -62,6 +63,7 @@ final class DeliverySettingsPage {
 		'enable_delivery_labels',
 		'enable_returns',
 		'enable_product_messages',
+		'enable_refused_checkout_emails',
 	];
 
 	public function __construct(
@@ -83,7 +85,8 @@ final class DeliverySettingsPage {
 		private ContactNumber $contact_number = new ContactNumber(),
 		private DeliveryStatusSettings $delivery_status = new DeliveryStatusSettings(),
 		private DeliveryDetailsRetention $details_retention = new DeliveryDetailsRetention(),
-		private ?FullDeleteSettings $full_delete = null
+		private ?FullDeleteSettings $full_delete = null,
+		private RefusedCheckoutEmailSettings $refused_checkouts = new RefusedCheckoutEmailSettings()
 	) {
 	}
 
@@ -91,6 +94,7 @@ final class DeliverySettingsPage {
 		$this->emergency_control?->handle_actions();
 		$this->quote_placement?->handle_actions();
 		$this->full_delete?->handle_actions();
+		$this->refused_checkouts->handle_actions( $this->action_handler );
 		if ( $this->action_handler->verify_post( self::ACTION_SAVE, self::ACTION_SAVE, 'manage_delivery_settings', self::SLUG ) ) {
 			$this->handle_save();
 		}
@@ -241,6 +245,21 @@ final class DeliverySettingsPage {
 		$this->delivery_status->render_rows();
 		AdminPageLayout::close_form_panel();
 
+		AdminPageLayout::open_form_panel(
+			__( 'Refused checkouts', 'cetech-woocommerce-delivery-engine' ),
+			__( 'Who hears about it when customers can’t order. Needs Attention lists them as well.', 'cetech-woocommerce-delivery-engine' )
+		);
+		$this->render_setting_checkbox(
+			[
+				'flag'        => RefusedCheckoutEmailsModule::SWITCH,
+				'label'       => __( 'Email staff when checkout refuses customers', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Sends a short email to the addresses below when the delivery check stops customers from ordering, so that somebody hears of it who is not in WordPress. At most one email an hour about the same problem, and one a day while checkout is paused. It holds no customer details.', 'cetech-woocommerce-delivery-engine' ),
+			],
+			$flags
+		);
+		$this->refused_checkouts->render_rows( $flags[ RefusedCheckoutEmailsModule::SWITCH ] );
+		AdminPageLayout::close_form_panel();
+
 		$this->render_access_section();
 
 		AdminPageLayout::open_form_panel(
@@ -276,6 +295,7 @@ final class DeliverySettingsPage {
 		echo '<div class="cetech-de-form-actions">';
 		submit_button( __( 'Save Changes', 'cetech-woocommerce-delivery-engine' ) );
 		echo '</div></form>';
+		$this->refused_checkouts->render_test_form();
 
 		$this->quote_placement?->render();
 
@@ -310,6 +330,8 @@ final class DeliverySettingsPage {
 	}
 
 	private function handle_save(): void {
+		$errors = [];
+
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$raw_flags = isset( $_POST['flags'] ) && is_array( $_POST['flags'] ) ? wp_unslash( $_POST['flags'] ) : [];
 
@@ -331,21 +353,23 @@ final class DeliverySettingsPage {
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if ( isset( $_POST['contact_number'] ) && is_string( $_POST['contact_number'] ) && ! $this->contact_number->save( wp_unslash( $_POST['contact_number'] ) ) ) {
-			$this->action_handler->notices()->flash_error(
-				__( 'The contact phone number was not saved. Use digits, spaces and an optional + at the start.', 'cetech-woocommerce-delivery-engine' )
-			);
+			$errors[] = __( 'The contact phone number was not saved. Use digits, spaces and an optional + at the start.', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		foreach ( $this->delivery_status->save( wp_unslash( $_POST ), $this->feature_flags->is_enabled( 'enable_delivery_status_page' ) ) as $error ) {
-			$this->action_handler->notices()->flash_error( $error );
+			$errors[] = $error;
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if ( isset( $_POST[ DeliveryDetailsRetention::OPTION_NAME ] ) && current_user_can( 'manage_options' ) && ! $this->details_retention->save( wp_unslash( $_POST[ DeliveryDetailsRetention::OPTION_NAME ] ) ) ) {
-			$this->action_handler->notices()->flash_error(
-				__( 'The time to keep delivery details was not saved. Choose one of the listed times.', 'cetech-woocommerce-delivery-engine' )
-			);
+			$errors[] = __( 'The time to keep delivery details was not saved. Choose one of the listed times.', 'cetech-woocommerce-delivery-engine' );
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$error = $this->refused_checkouts->save( wp_unslash( $_POST ) );
+		if ( '' !== $error ) {
+			$errors[] = $error;
 		}
 
 		if ( null !== $this->role_access && $this->role_access->can_edit() && isset( $_POST['access'] ) && is_array( $_POST['access'] ) ) {
@@ -353,9 +377,13 @@ final class DeliverySettingsPage {
 			$this->role_access->apply( wp_unslash( $_POST['access'] ) );
 		}
 
-		$this->action_handler->notices()->flash_success(
-			__( 'Delivery settings saved.', 'cetech-woocommerce-delivery-engine' )
-		);
+		// One message at a time is shown, so what went wrong must not be followed by "saved".
+		if ( [] === $errors ) {
+			$this->action_handler->notices()->flash_success( __( 'Delivery settings saved.', 'cetech-woocommerce-delivery-engine' ) );
+		} else {
+			$errors[] = __( 'Your other changes were saved.', 'cetech-woocommerce-delivery-engine' );
+			$this->action_handler->notices()->flash_error( implode( ' ', $errors ) );
+		}
 		$this->action_handler->redirect( self::SLUG );
 	}
 

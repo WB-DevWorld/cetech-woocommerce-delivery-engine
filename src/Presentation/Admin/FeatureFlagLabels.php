@@ -126,6 +126,10 @@ final class FeatureFlagLabels {
 				'label'       => __( 'Messages with products', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Shows short messages with products, such as “Pre-order – Ready in 2 to 3 weeks”, on product pages, in lists, in the cart and on orders. Write them under Delivery Engine → Product Messages; until you do, nothing changes. They inform only: prices, stock and delivery stay as they are.', 'cetech-woocommerce-delivery-engine' ),
 			],
+			'enable_refused_checkout_emails' => [
+				'label'       => __( 'Email staff when checkout refuses customers', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Sends a short email to the addresses entered in Settings when the delivery check stops customers from ordering, so that somebody hears of it who is not in WordPress. At most one email an hour about the same problem, and one a day while checkout is paused. It holds no customer details.', 'cetech-woocommerce-delivery-engine' ),
+			],
 			'enable_delivery_status_page' => [
 				'label'       => __( 'Delivery status page', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Adds a page where a customer sees each delivery or pickup step without signing in, with the order number and the email address or phone number on the order. Shows no name, address or price. Needs shipment records.', 'cetech-woocommerce-delivery-engine' ),

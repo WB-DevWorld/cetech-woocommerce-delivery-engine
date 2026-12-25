@@ -139,4 +139,27 @@ final class ReturnsPageTest extends ReturnTestCase {
 		self::assertSame( 'success', $this->post( '', [ 'days' => '7', 'change_of_mind' => '1', 'payer' => 'by_fault', 'excluded' => 'cut cable', 'policy_text' => '' ], 'cetech_de_returns_policy' ) );
 		self::assertSame( [ 7, true, 'by_fault', 'cut cable', '', false ], array_values( $this->policies->current()->to_array() ) );
 	}
+
+	public function test_only_settings_staff_edit_the_lists_and_staff_choose_from_them(): void {
+		$lists = [
+			'reasons' => [ [ 'key' => 'other', 'words' => 'Other reason' ], [ 'key' => '', 'kind' => 'damaged', 'words' => 'Rusty "top"', 'offered' => '1' ] ],
+			'methods' => [ [ 'key' => 'shop_collects', 'words' => 'We fetch it', 'offered' => '1', 'customer_words' => 'Stay at home' ] ],
+		];
+		self::assertSame( 'error', $this->post( '', $lists, 'cetech_de_return_choices' ) );
+		self::assertStringNotContainsString( 'Save the lists', $this->render() );
+		$GLOBALS['cetech_de_test_caps'] = [ 'manage_shipments' => true, 'manage_delivery_settings' => true ];
+		self::assertSame( 'success', $this->post( '', $lists, 'cetech_de_return_choices' ) );
+		self::assertSame( 'error', $this->post( '', [ 'reasons' => [ [ 'key' => '', 'kind' => '', 'words' => 'X' ] ] ], 'cetech_de_return_choices' ) );
+		$html = $this->render();
+		self::assertStringContainsString( 'value="Rusty &quot;top&quot;"', $html );
+		self::assertStringContainsString( 'Stay at home</textarea>', $html );
+
+		$shipment = $this->shipment();
+		$new      = $this->render( [ 'shipment' => (string) $shipment->id ] );
+		self::assertStringContainsString( 'We fetch it</option>', $new );
+		self::assertStringNotContainsString( 'value="other"', $new );
+		self::assertSame( 'error', $this->post( 'record', [ 'reason' => 'other' ] + $this->form( $shipment->id ) ) );
+		self::assertSame( 'success', $this->post( 'record', [ 'reason' => 'own_1' ] + $this->form( $shipment->id ) ) );
+		self::assertStringContainsString( 'Rusty &quot;top&quot;', $this->render( [ 'return' => '1' ] ) );
+	}
 }

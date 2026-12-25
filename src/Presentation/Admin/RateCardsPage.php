@@ -7,6 +7,7 @@ namespace CetechDeliveryEngine\Presentation\Admin;
 use CetechDeliveryEngine\Application\Calculator\AdminRateCardTester;
 use CetechDeliveryEngine\Application\Configuration\Admin\AdminMoneyFormatter;
 use CetechDeliveryEngine\Application\Configuration\Admin\StoreAwareExamples;
+use CetechDeliveryEngine\Application\RateQuote\ParcelContents;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteRequest;
 use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
@@ -939,11 +940,11 @@ final class RateCardsPage {
 		];
 	}
 
-	/** @return array<string, string> */
+	/** @return array<string, mixed> */
 	private function read_price_rules(): array {
 		$rules = [];
 
-		foreach ( [ 'free_from_amount', 'free_until_time', 'order_by_time', 'late_amount', 'minimum_amount', 'same_day_only' ] as $field ) {
+		foreach ( [ 'free_from_amount', 'free_until_time', 'order_by_time', 'late_amount', 'minimum_amount', 'same_day_only', 'weight_unit', 'size_unit', 'steps_when_free' ] as $field ) {
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing
 			$rules[ $field ] = isset( $_POST[ $field ] ) && is_scalar( $_POST[ $field ] ) ? sanitize_text_field( wp_unslash( (string) $_POST[ $field ] ) ) : '';
 		}
@@ -958,10 +959,28 @@ final class RateCardsPage {
 			$rules['late_amount'] = '?';
 		}
 
+		foreach ( [ 'weight_steps', 'size_steps' ] as $field ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each value is sanitized below.
+			$rows            = isset( $_POST[ $field ] ) && is_array( $_POST[ $field ] ) ? wp_unslash( $_POST[ $field ] ) : [];
+			$rules[ $field ] = [];
+
+			foreach ( $rows as $row ) {
+				$row = is_array( $row ) ? $row : [];
+				$row = [
+					'from'   => is_scalar( $row['from'] ?? null ) ? sanitize_text_field( (string) $row['from'] ) : '',
+					'amount' => is_scalar( $row['amount'] ?? null ) ? sanitize_text_field( (string) $row['amount'] ) : '',
+				];
+
+				if ( '' !== $row['from'] . $row['amount'] ) {
+					$rules[ $field ][] = $row;
+				}
+			}
+		}
+
 		return $rules;
 	}
 
-	/** @param array<string, string> $rules */
+	/** @param array<string, mixed> $rules */
 	private function render_price_rules( array $rules, string $currency ): void {
 		$time_note = sprintf(
 			/* translators: 1: time zone name, 2: current time */
@@ -1008,6 +1027,56 @@ final class RateCardsPage {
 			__( 'Smaller orders cannot use this option. The customer is told how much is missing.', 'cetech-woocommerce-delivery-engine' )
 		);
 		AdminPageLayout::close_form_panel();
+
+		AdminPageLayout::open_form_panel(
+			__( 'Price by weight or size (optional)', 'cetech-woocommerce-delivery-engine' ),
+			__( 'For goods that cost more to deliver. The delivery fee above applies until the first row is reached. If several prices fit, the customer pays the highest one.', 'cetech-woocommerce-delivery-engine' )
+		);
+		$weight_unit = (string) ( $rules['weight_unit'] ?? '' );
+		$size_unit   = (string) ( $rules['size_unit'] ?? '' );
+		$this->price_rule_row(
+			__( 'Price by weight', 'cetech-woocommerce-delivery-engine' ),
+			$this->rule_steps_input( 'weight', $rules, '' !== $weight_unit ? $weight_unit : ParcelContents::weight_unit(), $currency ),
+			__( 'Everything in one delivery is weighed together. A charge per item looks at each piece by itself. The last row applies to everything heavier.', 'cetech-woocommerce-delivery-engine' )
+		);
+		$this->price_rule_row(
+			__( 'Price by size', 'cetech-woocommerce-delivery-engine' ),
+			$this->rule_steps_input( 'size', $rules, '' !== $size_unit ? $size_unit : ParcelContents::size_unit(), $currency ),
+			__( 'The longest side of the longest product in the delivery counts: its length, width or height.', 'cetech-woocommerce-delivery-engine' )
+		);
+		$this->price_rule_row(
+			__( 'Free orders', 'cetech-woocommerce-delivery-engine' ),
+			'<label><input type="checkbox" name="steps_when_free" id="steps_when_free" value="1" ' . checked( '1' === ( $rules['steps_when_free'] ?? '' ), true, false ) . ' /> '
+				. esc_html__( 'Charge these prices also when the order has free delivery', 'cetech-woocommerce-delivery-engine' ) . '</label>',
+			__( 'Without this tick, “Free delivery from” makes heavy and long goods free as well.', 'cetech-woocommerce-delivery-engine' )
+		);
+		echo '<tr><td colspan="2"><p class="description">' . esc_html__( 'Weights and sizes come from the Shipping tab of each product. A product without them pays the delivery fee above. System Status counts these products and names the first ones.', 'cetech-woocommerce-delivery-engine' ) . '</p></td></tr>';
+		AdminPageLayout::close_form_panel();
+	}
+
+	/**
+	 * Rows for "from this much, this price", with some left to fill in.
+	 *
+	 * @param array<string, mixed> $rules
+	 */
+	private function rule_steps_input( string $kind, array $rules, string $unit, string $currency ): string {
+		$steps = is_array( $rules[ $kind . '_steps' ] ?? null ) ? array_values( $rules[ $kind . '_steps' ] ) : [];
+		$rows  = '<input type="hidden" name="' . esc_attr( $kind . '_unit' ) . '" value="' . esc_attr( $unit ) . '" />';
+
+		for ( $index = 0, $count = max( 3, count( $steps ) + 1 ); $index < $count; ++$index ) {
+			$from  = trim( (string) ( $steps[ $index ]['from'] ?? '' ) );
+			$from  = 1 === preg_match( '/\A[0-9]+\.[0-9]+\z/D', $from ) ? rtrim( rtrim( $from, '0' ), '.' ) : $from;
+			$name  = $kind . '_steps[' . $index . ']';
+			/* translators: 1: row number, 2: unit such as kg or cm */
+			$label = sprintf( __( 'Row %1$d: from how many %2$s', 'cetech-woocommerce-delivery-engine' ), $index + 1, $unit );
+			/* translators: %d: row number */
+			$price = sprintf( __( 'Row %d: price', 'cetech-woocommerce-delivery-engine' ), $index + 1 );
+			$rows .= '<p>' . esc_html_x( 'From', 'this weight or length', 'cetech-woocommerce-delivery-engine' )
+				. ' <input type="text" inputmode="decimal" size="8" name="' . esc_attr( $name . '[from]' ) . '" aria-label="' . esc_attr( $label ) . '" value="' . esc_attr( $from ) . '" /> ' . esc_html( $unit ) . ': '
+				. '<span class="cetech-de-currency-prefix">' . esc_html( $currency ) . '</span> <input type="text" inputmode="decimal" size="10" name="' . esc_attr( $name . '[amount]' ) . '" aria-label="' . esc_attr( $price ) . '" value="' . esc_attr( AdminMoneyFormatter::input_amount( (string) ( $steps[ $index ]['amount'] ?? '' ) ) ) . '" /></p>';
+		}
+
+		return $rows . '<p>' . esc_html__( 'Save to get one more row.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 	}
 
 	private function price_rule_row( string $label, string $control, string $help ): void {
@@ -1016,14 +1085,14 @@ final class RateCardsPage {
 		echo '<tr><th scope="row">' . esc_html( $label ) . '</th><td>' . $control . '<p class="description">' . esc_html( $help ) . '</p></td></tr>';
 	}
 
-	/** @param array<string, string> $rules */
+	/** @param array<string, mixed> $rules */
 	private function rule_amount_input( string $field, array $rules, string $currency, string $label ): string {
 		$value = trim( (string) ( $rules[ $field ] ?? '' ), " ?" );
 
 		return '<span class="cetech-de-currency-prefix">' . esc_html( $currency ) . '</span> <input type="text" inputmode="decimal" name="' . esc_attr( $field ) . '" id="' . esc_attr( $field ) . '" aria-label="' . esc_attr( $label ) . '" value="' . esc_attr( AdminMoneyFormatter::input_amount( $value ) ) . '" />';
 	}
 
-	/** @param array<string, string> $rules */
+	/** @param array<string, mixed> $rules */
 	private function rule_time_input( string $field, array $rules, string $label ): string {
 		return '<input type="time" name="' . esc_attr( $field ) . '" id="' . esc_attr( $field ) . '" aria-label="' . esc_attr( $label ) . '" value="' . esc_attr( (string) ( $rules[ $field ] ?? '' ) ) . '" />';
 	}
@@ -1063,6 +1132,17 @@ final class RateCardsPage {
 		if ( null !== $rules->minimum_amount ) {
 			/* translators: %s: order amount */
 			$parts[] = sprintf( __( 'Minimum order %s', 'cetech-woocommerce-delivery-engine' ), AdminMoneyFormatter::display( $rules->minimum_amount, $currency ) );
+		}
+
+		foreach ( [ [ $rules->weight_steps, $rules->weight_unit ], [ $rules->size_steps, $rules->size_unit ] ] as [ $steps, $unit ] ) {
+			foreach ( $steps ?? [] as $step ) {
+				/* translators: 1: fee, 2: weight or length, 3: unit such as kg or cm */
+				$parts[] = sprintf( __( '%1$s from %2$s %3$s', 'cetech-woocommerce-delivery-engine' ), AdminMoneyFormatter::display( $step['amount'], $currency ), rtrim( rtrim( $step['from'], '0' ), '.' ), (string) $unit );
+			}
+		}
+
+		if ( null !== $rules->steps_when_free ) {
+			$parts[] = __( 'Weight and size prices also for free orders', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		return [] === $parts ? '' : '<br /><small>' . implode( '<br />', array_map( 'esc_html', $parts ) ) . '</small>';

@@ -16,6 +16,41 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 
+## 1.0.0-m3.0-dev.28, 25 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** Delivery Report, a staff page for a chosen period: orders, late deliveries, failed deliveries and delivery income. Each figure stands beside the words that say how it is counted, and what is not recorded is shown as not known, never as 0. Two spreadsheet files can be downloaded: the figures, and one row for each order to check them with. It comes with shipment records and has no switch of its own. Delivery income needs WooCommerce's right to see reports.
+- **Database:** no change.
+
+## 1.0.0-m3.0-dev.27, 25 December 2026 (development, database 16)
+
+Not on staging yet. The numbers `dev.23` to `dev.26` belong to other work.
+
+- **Added:** an email to staff when checkout refuses customers, so that somebody hears of it who is not in WordPress. An administrator enters up to five addresses under Settings, Advanced settings, Refused checkouts, and can send a test. At most one email an hour about the same problem, and one a day while checkout is paused. It names the problem, what to do and the last reference, and holds no customer details. The switch "Email staff when checkout refuses customers" is off, and the Activate button leaves it off ([how it works](docs/operations/OPERATIONS_GUIDE.md#emails-about-refused-checkouts)). Asked for by the owner on 25 December.
+- **Fixed:** when one setting on the Settings page could not be saved, such as a contact number with letters, the page still said only "Delivery settings saved". It now names what was not saved.
+- **Database:** no change.
+
+## 1.0.0-m3.0-dev.26, 25 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** prices by weight or size on a Delivery Charge: "from 20 kg, 150". Blank by default, so no price changes until staff fill in a row. The customer sees the price on the product page, in the cart and on both checkouts. How it adds up is in the [admin guide](docs/training/02-COMPLETE-ADMIN-GUIDE.md).
+- **Added:** System Status and `wp cetech-de doctor` report products without a weight or size once a charge uses one. They pay the normal fee.
+- **Added:** `wp cetech-de simulate price --product=<id>` weighs the product.
+- **Fixed:** the configuration export left out the price rules of every Delivery Charge, such as free delivery from an amount. A new shop set up from such a file had the plain prices. Export again with this version; older files stay incomplete.
+- **Database:** no change. The rows are stored with the other price rules.
+
+## 1.0.0-m3.0-dev.24, 25 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** an administrator edits the list of reasons for a return and the list of ways goods come back, on the Returns page. Entries can be renamed, taken out of use, or added. A new entry works like one of the plugin's own, which decides who pays and which rules apply. Asked for by the owner on 25 December.
+- **Added:** a way back can have the shop's own sentence for the customer, shown while the shop waits for the goods.
+- **Added:** WPML can translate that sentence and the texts typed in the returns policy. A shop with WPML lists its texts again once after the update.
+- **Fixed:** a return whose reason or way back is unknown can still be opened. Before, it stopped the page.
+- **Database:** no change. The lists are one new setting, and a clean start keeps it.
+
 ## 1.0.0-m3.0-dev.22, 25 December 2026 (development, database 16)
 
 Not on staging yet.

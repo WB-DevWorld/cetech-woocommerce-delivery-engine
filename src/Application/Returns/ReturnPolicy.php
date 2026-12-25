@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Returns;
 
+use CetechDeliveryEngine\Application\Translation\StorefrontLanguage;
 use CetechDeliveryEngine\Domain\Returns\ReturnPayer;
 use CetechDeliveryEngine\Domain\Returns\ReturnReason;
 
@@ -79,9 +80,9 @@ final class ReturnPolicy {
 		}
 		if ( '' !== $this->excluded ) {
 			/* translators: %s: the goods, in the shop's own words */
-			$out[] = sprintf( __( 'These goods can’t be returned: %s', 'cetech-woocommerce-delivery-engine' ), $this->excluded );
+			$out[] = sprintf( __( 'These goods can’t be returned: %s', 'cetech-woocommerce-delivery-engine' ), StorefrontLanguage::return_text( $this->excluded ) );
 		}
-		$out[] = $this->text;
+		$out[] = StorefrontLanguage::return_text( $this->text );
 
 		return array_values( array_filter( $out, static fn ( string $sentence ): bool => '' !== $sentence ) );
 	}

@@ -291,7 +291,9 @@ jobs:
           php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
             'CetechDeliveryEngine\Tests\Integration\Rider\RiderStoreRealDatabaseTest' 5
           php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
-            'CetechDeliveryEngine\Tests\Integration\Returns\ReturnStoreRealDatabaseTest' 6
+            'CetechDeliveryEngine\Tests\Integration\Report\DeliveryReportRealDatabaseTest' 4
+          php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
+            'CetechDeliveryEngine\Tests\Integration\Returns\ReturnStoreRealDatabaseTest' 7
           php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
             'CetechDeliveryEngine\Tests\Integration\CatalogTargetIdentitySqlTest' 5
           php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
@@ -412,7 +414,8 @@ jobs:
           Events\EventOutboxRealDatabaseTest 9
           Pickup\PickupScheduleRealDatabaseTest 7
           Rider\RiderStoreRealDatabaseTest 5
-          Returns\ReturnStoreRealDatabaseTest 6
+          Report\DeliveryReportRealDatabaseTest 4
+          Returns\ReturnStoreRealDatabaseTest 7
           CatalogTargetIdentitySqlTest 5
           CatalogApplyFenceSqlTest 2
           BulkClaimFenceSqlTest 12

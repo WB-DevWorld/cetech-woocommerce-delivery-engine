@@ -54,5 +54,6 @@ Reviewed about every three days, from 23 December 2026. Each review:
 | 25 December 2026 | Everyday price rules, and test orders with coupons and fees | Lesson 48, decision 30 and rows in [troubleshooting](../engineering/TROUBLESHOOTING.md) added |
 | 25 December 2026 | Personal data, browser order tests, agreed delivery fee, delivery status page | Lessons 52, 54, 55 and 57 and decisions 29 and 32 to 34 added |
 | 25 December 2026 | Delivery details for search engines | Lesson 56 and decision 31 added; a row in [integrations](../architecture/INTEGRATIONS.md) and [known limits](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#known-limits) |
+| 25 December 2026 | Joining five pull requests, and a wrong number in a check | Lesson 77 added |
 
 Lessons that also help the team building the shared storefront are sent to [Complicated-Storefront](https://github.com/WB-DevWorld/Complicated-Storefront), rewritten for that project.

@@ -205,6 +205,9 @@ final class SimulateCommand extends CliCommand {
 	 * default: 1
 	 * ---
 	 *
+	 * [--product=<id>]
+	 * : Product or variation ID, for prices by weight or size. Without it nothing is weighed.
+	 *
 	 * [--currency=<code>]
 	 * : Three-letter currency code. Default: the shop currency.
 	 *
@@ -258,7 +261,7 @@ final class SimulateCommand extends CliCommand {
 					throw new CliFailure( '--currency must be a three-letter code, for example GHS.' );
 				}
 				$result = $this->service( RateQuoteEngine::class )->quote(
-					new RateQuoteRequest( $option, $area, $quantity, $code, null, null, null, $input->id( 'logistics-profile' ), $input->id( 'supplier' ), $input->id( 'origin' ), null, null, $this->price_rule_context( $input ) )
+					new RateQuoteRequest( $option, $area, $quantity, $code, $input->id( 'product' ), null, null, $input->id( 'logistics-profile' ), $input->id( 'supplier' ), $input->id( 'origin' ), null, null, $this->price_rule_context( $input ) )
 				);
 				$facts  = $result->toArray();
 				$this->out->record(

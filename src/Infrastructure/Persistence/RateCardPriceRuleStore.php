@@ -14,7 +14,7 @@ use CetechDeliveryEngine\Domain\RateCard\PriceRuleSource;
  */
 final class RateCardPriceRuleStore implements PriceRuleSource {
 
-	/** @var array<int, array<string, string>|false>|null */
+	/** @var array<int, array<string, mixed>|false>|null */
 	private ?array $rules = null;
 
 	private bool $unreadable = false;
@@ -51,7 +51,7 @@ final class RateCardPriceRuleStore implements PriceRuleSource {
 	/**
 	 * False for a card whose rules cannot be read, so it is never sold at a price that ignores them.
 	 *
-	 * @return array<string, string>|false
+	 * @return array<string, mixed>|false
 	 */
 	public function for_card( int $rate_card_id ): array|false {
 		$rules = $this->all();

@@ -16,7 +16,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 | Theme | Lessons |
 | --- | --- |
-| [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66 |
+| [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77 |
 | [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56 |
 | [Planning and scope](#planning-and-scope) | 14 to 19, 62 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
@@ -180,6 +180,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Testing this way then found a second fault in the first repair: signed-in customers with a saved address were refused once on the block checkout. It found an older one too: an option priced only for a wider area was shown and then refused.
 - **What we learned:** A test written by someone who knows the workaround tests the workaround.
 - **Recommendation:** Keep order tests for each checkout that do only what the page asks for: a guest, a signed-in customer, the chosen place, another place, a changed price.
+
+### 77. A search and replace also changes the test that should catch it
+
+**Certainty:** Verified ([#354](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/354), `488564a7`).
+
+- **Context:** Returns raised the database version from 15 to 16, and the number stands in many checks.
+- **Challenge:** The longest CI job failed at its last step, after all its 634 cases had passed. Two later branches had copied the fault.
+- **Root cause:** One replacement changed every 15. One of them was the number of a stop signal (SIGTERM), not a database version. The test double held the same number and changed with it, so the quick test still passed.
+- **Action:** Both numbers were put back, and the branches were joined on the repaired one.
+- **Outcome:** The joined branch passed all checks in one run.
+- **What we learned:** A test that repeats the number of the code moves along with it.
+- **Recommendation:** When a version number changes, read each changed line instead of replacing all of them. Name a constant after its meaning, such as `signal.SIGTERM`.
 
 ## WordPress, WooCommerce and databases
 
@@ -836,3 +848,38 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Product pages, cart, both checkouts, the order page and emails were searched for the sentence. It is left only with the bus station.
 - **What we learned:** The fault showed only on the second product page, once a place was remembered. One page visit per test had missed it.
 - **Recommendation:** After changing a text, search all pages of a whole visit for it, also with the place already known.
+
+### 72. Test the way out of the data, not only the way in
+
+**Certainty:** Verified on a throwaway shop, 25 December 2026.
+
+- **Context:** Price rules such as free delivery from an amount came in `dev.13`. Importing them was tested, and so was reading them back in four ways.
+- **Challenge:** The configuration export wrote every Delivery Charge without its rules, and without a warning. A new shop set up from the file would have charged the plain prices.
+- **Root cause:** The rules were added to each method that reads charges, except the one that reads them page by page. That method sits in a shared parent class, and only the export and System Status use it.
+- **Action:** The method now adds the rules too. The database test reads pages as well, and export, clearing and import were tried in one go.
+- **Outcome:** Found only because a new System Status warning stayed silent. No shop is known to have been set up from such a file.
+- **What we learned:** The import test used a file written by hand, so nobody saw that the export never makes one like it.
+- **Recommendation:** For stored settings, test the full circle: save, export, clear, import, compare. And when a warning that should show does not, find out why before moving on.
+
+### 73. A page that shows one message shows the last one
+
+**Certainty:** Verified on a throwaway shop, 25 December 2026.
+
+- **Context:** The Settings page saves many settings at once. Each part that refuses a value reports an error, and the end reports "saved".
+- **Challenge:** A wrong email address was not saved, and the page said "Delivery settings saved". The same happened for the contact number, the WhatsApp connection and the time to keep delivery details.
+- **Root cause:** The notice service keeps one message for the next page. "Saved" was written last and replaced the error. The unit tests looked at each part alone.
+- **Action:** The page collects what went wrong and says that, or says "saved", never both in a row.
+- **Outcome:** A wrong address is now named, and the staff member knows that the rest was saved.
+- **What we learned:** Only typing something wrong in a real browser showed it.
+- **Recommendation:** For every form, try one wrong value in a browser and read what the page says.
+
+### 74. Copy a small hand count to test a large shop
+
+**Certainty:** Verified on a throwaway shop, 25 December 2026.
+
+- **Context:** The delivery report had to be right, and quick with about 15,000 orders. There was no real delivery history to compare with.
+- **Challenge:** Nobody can count 15,000 orders by hand, and a second program that counts them can hold the same mistake.
+- **Action:** 21 orders were written down with their figures first, one for each hard case: an order at 00:30, a delivery an hour after midnight, a refund without a reason, a corrected failure. They were then made with WooCommerce's and the plugin's own code, and copied 720 times in the database.
+- **Outcome:** Every figure was equal to the hand count, and exactly 721 times it in the large shop, for both ways WooCommerce stores orders. The only difference on the way was a fault in the test data.
+- **What we learned:** Orders at the edge of a day show time zone faults only when the test shop is not in UTC. Ghana is, so a shop set to Accra hides them.
+- **Recommendation:** Write the expected figures before running the code. Test days and periods with a shop time zone other than UTC.
