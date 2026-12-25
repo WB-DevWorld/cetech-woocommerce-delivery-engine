@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Infrastructure\Persistence;
 
+use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 use CetechDeliveryEngine\Domain\Enum\ShipmentEventSource;
 use CetechDeliveryEngine\Domain\Enum\ShipmentEventType;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
@@ -254,6 +255,32 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 		return new ShipmentListResult( $items, $total, $page, $per_page );
 	}
 
+	public function findDeliveries( array $statuses, int $limit, string $delivered_from = '' ): array {
+		if ( [] === $statuses || $limit < 1 ) {
+			return [];
+		}
+
+		global $wpdb;
+
+		$table = $this->table_name();
+		$args  = array_map( static fn ( ShipmentStatus $status ): string => $status->value, array_values( $statuses ) );
+		$where = '`status` IN (' . implode( ', ', array_fill( 0, count( $args ), '%s' ) ) . ') AND `fulfilment_choice` <> %s';
+		$args[] = FulfilmentChoice::StorePickup->value;
+
+		if ( '' !== $delivered_from ) {
+			$where .= ' AND `delivered_at` >= %s';
+			$args[] = $delivered_from;
+		}
+
+		$args[] = $limit;
+		$sql    = "SELECT * FROM `{$table}` WHERE {$where} ORDER BY `id` DESC LIMIT %d";
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows = $wpdb->get_results( $wpdb->prepare( $sql, ...$args ), ARRAY_A );
+
+		return array_map( $this->hydrate_shipment( ... ), array_values( array_filter( is_array( $rows ) ? $rows : [], 'is_array' ) ) );
+	}
+
 	public function update( Shipment $shipment ): Shipment {
 		if ( $shipment->id <= 0 ) {
 			throw new \InvalidArgumentException( 'Cannot update a shipment that has not been persisted.' );
@@ -340,6 +367,31 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 		foreach ( is_array( $rows ) ? $rows : [] as $row ) {
 			if ( is_array( $row ) ) {
 				$items[] = $this->hydrate_item( $row );
+			}
+		}
+
+		return $items;
+	}
+
+	public function findItemsByShipmentIds( array $shipment_ids ): array {
+		$ids = array_values( array_unique( array_filter( array_map( 'intval', $shipment_ids ), static fn ( int $id ): bool => $id > 0 ) ) );
+
+		global $wpdb;
+
+		$table = TableNames::for( ShipmentSchema::ITEMS_SUFFIX );
+		$items = [];
+
+		foreach ( array_chunk( $ids, self::PAGE_SIZE ) as $chunk ) {
+			$placeholders = implode( ', ', array_fill( 0, count( $chunk ), '%d' ) );
+			$sql          = "SELECT * FROM `{$table}` WHERE `shipment_id` IN ({$placeholders}) ORDER BY `id` ASC";
+
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$rows = $wpdb->get_results( $wpdb->prepare( $sql, ...$chunk ), ARRAY_A );
+
+			foreach ( is_array( $rows ) ? $rows : [] as $row ) {
+				if ( is_array( $row ) ) {
+					$items[ (int) $row['shipment_id'] ][] = $this->hydrate_item( $row );
+				}
 			}
 		}
 

@@ -232,6 +232,7 @@ use CetechDeliveryEngine\Presentation\Admin\DeliveryOffersPage;
 use CetechDeliveryEngine\Presentation\Admin\DeliverySettingsHomePage;
 use CetechDeliveryEngine\Presentation\Admin\NeedsAttentionPage;
 use CetechDeliveryEngine\Presentation\Admin\ProductExceptionsPage;
+use CetechDeliveryEngine\Presentation\Admin\TodaysDeliveriesPage;
 use CetechDeliveryEngine\Presentation\Admin\ShipmentsPage;
 use CetechDeliveryEngine\Presentation\Admin\DestinationZoneTestMatcher;
 use CetechDeliveryEngine\Presentation\Admin\DestinationZonesPage;
@@ -287,6 +288,9 @@ use CetechDeliveryEngine\Application\Shipment\ShipmentService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusEmailContent;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentTrackingService;
+use CetechDeliveryEngine\Application\PromiseDates\FrozenOrderPromiseReader;
+use CetechDeliveryEngine\Application\Shipment\DayDeliveriesQuery;
+use CetechDeliveryEngine\Application\Shipment\ShipmentBulkStatusService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentWorkspaceQuery;
 use CetechDeliveryEngine\Application\Runtime\VariationRelationshipInspectorInterface;
 use CetechDeliveryEngine\Application\Runtime\WooCommerceVariationRelationshipInspector;
@@ -1827,6 +1831,22 @@ final class Plugin {
 		);
 
 		$this->container->singleton(
+			TodaysDeliveriesPage::class,
+			static fn ( ServiceContainer $container ): TodaysDeliveriesPage => new TodaysDeliveriesPage(
+				$container->get( FeatureFlags::class ),
+				new DayDeliveriesQuery(
+					$container->get( ShipmentRepositoryInterface::class ),
+					$container->get( ShipmentWorkspaceQuery::class ),
+					$container->get( FrozenOrderPromiseReader::class ),
+					$container->get( DestinationZoneRepositoryInterface::class )
+				),
+				new ShipmentBulkStatusService( $container->get( ShipmentRepositoryInterface::class ), $container->get( ShipmentStatusService::class ) ),
+				$container->get( CodAwaitingShipmentQuery::class ),
+				$container->get( AdminActionHandler::class )
+			)
+		);
+
+		$this->container->singleton(
 			DeliverySettingsPage::class,
 			static fn ( ServiceContainer $container ): DeliverySettingsPage => new DeliverySettingsPage(
 				$container->get( FeatureFlags::class ),
@@ -2161,7 +2181,8 @@ final class Plugin {
 				$container->get( NeedsAttentionCountQuery::class ),
 				$container->get( ShipmentActivityCursor::class ),
 				$container->get( LocationPacksPage::class ),
-				$container->get( PromiseConfigurationPage::class )
+				$container->get( PromiseConfigurationPage::class ),
+				$container->get( TodaysDeliveriesPage::class )
 			)
 		);
 

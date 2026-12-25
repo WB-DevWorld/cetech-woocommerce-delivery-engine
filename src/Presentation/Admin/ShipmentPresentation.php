@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Admin;
 
+use CetechDeliveryEngine\Application\Shipment\DeliveryContact;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
 use CetechDeliveryEngine\Domain\Enum\ShipmentEventSource;
 use CetechDeliveryEngine\Domain\Enum\ShipmentEventType;
@@ -41,6 +42,41 @@ final class ShipmentPresentation {
 		}
 
 		return __( 'Delivery option unavailable', 'cetech-woocommerce-delivery-engine' );
+	}
+
+	/** Escaped address, one line per part. A dash when the order has none. */
+	public static function address_html( ?DeliveryContact $contact ): string {
+		return null === $contact || [] === $contact->address_lines
+			? '—'
+			: implode( '<br />', array_map( 'esc_html', $contact->address_lines ) );
+	}
+
+	/**
+	 * Escaped phone number with Call and WhatsApp buttons. A button without a certain number is left out.
+	 *
+	 * @param string $order_number Named in the WhatsApp message, which staff still have to send.
+	 */
+	public static function phone_html( ?DeliveryContact $contact, string $order_number ): string {
+		if ( null === $contact || '' === $contact->phone ) {
+			return esc_html__( 'No phone number on the order', 'cetech-woocommerce-delivery-engine' );
+		}
+
+		$html     = '<span class="cetech-de-phone">' . esc_html( $contact->phone ) . '</span>';
+		$call     = $contact->call_url();
+		$whatsapp = $contact->whatsapp_url(
+			/* translators: 1: store name, 2: order number */
+			sprintf( __( 'Hello, this is %1$s about the delivery of your order %2$s.', 'cetech-woocommerce-delivery-engine' ), wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ), $order_number )
+		);
+
+		if ( '' !== $call ) {
+			$html .= ' <a class="button button-small" href="' . esc_url( $call ) . '">' . esc_html__( 'Call', 'cetech-woocommerce-delivery-engine' ) . '</a>';
+		}
+
+		if ( '' !== $whatsapp ) {
+			$html .= ' <a class="button button-small" href="' . esc_url( $whatsapp ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'WhatsApp', 'cetech-woocommerce-delivery-engine' ) . '</a>';
+		}
+
+		return $html;
 	}
 
 	public static function item_count_label( int $count ): string {

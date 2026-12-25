@@ -75,7 +75,7 @@ The Delivery Engine helps the store:
 3. Show customers a clear **Delivery option**, estimate, and fee.
 4. Charge the correct **delivery fee** at checkout (server-authoritative; never silent GH₵0).
 5. Keep **Delivery information** on the WooCommerce order after payment.
-6. When shipment records are enabled, work **delivery shipments** from **Delivery Engine → Shipments**.
+6. When shipment records are enabled, run the day from **Delivery Engine → Today's Deliveries**, and look up any other shipment under **Shipments**.
 
 Most products should follow the store defaults. Only genuinely different products or variations get exceptions.
 
@@ -158,7 +158,7 @@ When setup is complete, staff should see:
 - Pickup Locations
 - Product Exceptions
 - **Bulk Tools** (authorised administrators only — not everyday catalog work)
-- **Shipments** (only after an Administrator turns on shipment records)
+- **Today's Deliveries** and **Shipments** (only after an Administrator turns on shipment records)
 - Needs Attention
 - Settings
 

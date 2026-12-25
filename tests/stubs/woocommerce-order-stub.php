@@ -75,6 +75,26 @@ if ( ! class_exists( 'WC_Order', false ) ) {
 			return (string) ( $this->data['billing_address'] ?? '' );
 		}
 
+		public function get_billing_phone(): string {
+			return (string) ( $this->data['billing_phone'] ?? '' );
+		}
+
+		public function get_shipping_phone(): string {
+			return (string) ( $this->data['shipping_phone'] ?? '' );
+		}
+
+		public function get_billing_country(): string {
+			return (string) ( $this->data['billing_country'] ?? '' );
+		}
+
+		public function get_shipping_country(): string {
+			return (string) ( $this->data['shipping_country'] ?? '' );
+		}
+
+		public function get_customer_note(): string {
+			return (string) ( $this->data['customer_note'] ?? '' );
+		}
+
 		/**
 		 * @return array<int|string, object>
 		 */

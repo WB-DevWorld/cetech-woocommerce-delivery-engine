@@ -50,7 +50,7 @@ Use the list to search and open a shipment. The detail screen shows:
 
 - shipment reference (for example `39737-D1`)
 - WooCommerce order
-- customer-safe destination summary
+- delivery address, and the phone number with **Call** and **WhatsApp**
 - delivery option
 - items and quantities
 - original estimated delivery
@@ -59,6 +59,38 @@ Use the list to search and open a shipment. The detail screen shows:
 - staff History
 
 Use **Create shipment from order** when a legitimate order needs a shipment and one was not created automatically (typical for Cash on Delivery). Enter the WooCommerce Order ID, review the read-only preview, then confirm. Do not type delivery prices or regroup items.
+
+---
+
+## Today's deliveries
+
+**Delivery Engine → Today's Deliveries** is the page to run a day from. It needs the same permission as **Shipments**. It is not in the version named at the top of this guide, but in versions after `1.0.0-m3.0-dev.11`.
+
+Each delivery shows the address, the phone number with **Call** and **WhatsApp**, the area, the items, the customer's note, when it was promised, its status, and what the order still has to pay.
+
+| Group | What is in it |
+|-------|---------------|
+| Late | The last promised day has passed. |
+| Today | Promised for today, or already out with the rider. |
+| No fixed day | The order has no promised date, or staff changed the estimate by hand. Decide yourself when it goes out. |
+
+**Later days** and **Delivered today** have their own tabs. Pickups are not here: they are under **Shipments**.
+
+A normal day:
+
+1. If the page says that cash on delivery orders are not in the list yet, open **Needs Attention** and create their shipments first.
+2. Choose an **Area** if one rider takes one area.
+3. Tick the rider's deliveries and press **Print list**. Only the ticked ones are printed. With nothing ticked, all are.
+4. When the goods leave, tick them, choose the status and press **Change status**.
+5. When they are handed over, tick them again and choose **Delivered**. For a failed attempt, choose **Delivery attempt failed** and write the reason.
+
+Good to know:
+
+- Up to 50 deliveries can be changed at a time. The allowed steps are the same as on the shipment's own page, so **Processing** goes to **Dispatched** before **Out for delivery**. A delivery that cannot take the step stays as it is, and the message names it.
+- Every change sends the same customer email as a single change does. Tick with care: an email cannot be taken back. Cancelling and corrections stay on the shipment's own page.
+- **WhatsApp** opens a chat with a first sentence typed in. Nothing is sent until you press send. The button is missing when the country code of the number is not certain. When a customer wrote two numbers, both buttons use the first.
+- "Not paid yet" is the amount for the **whole order**. If the order has several deliveries, it is shown on each: collect it once.
+- A printed list holds customers' names, addresses and phone numbers. Take it back from the rider and destroy it.
 
 ---
 
@@ -341,8 +373,8 @@ Administrators keep full access.
 
 Other roles are granted in **Settings → Access**:
 
-- **Manage shipments** — open Shipments, view detail, save tracking, create a shipment from an order
-- **Update shipment status** — change status, corrections, current ETA
+- **Manage shipments** — open Shipments and Today's Deliveries, see customers' addresses and phone numbers, view detail, save tracking, create a shipment from an order
+- **Update shipment status** — change status, for one or many, corrections, current ETA
 
 A person who can view shipments must not change status unless update permission is granted. Hiding a menu item is not security; the server still checks permission.
 

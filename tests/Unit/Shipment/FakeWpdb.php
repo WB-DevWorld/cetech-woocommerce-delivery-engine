@@ -787,6 +787,19 @@ final class FakeWpdb {
 			}
 		}
 
+		if ( preg_match_all( "/`([a-z0-9_]+)`\s+IN\s+\(((?:\s*'[a-z_]+'\s*,?)+)\)/i", $where_sql, $text_in, PREG_SET_ORDER ) ) {
+			foreach ( $text_in as $match ) {
+				$in[ $match[1] ] = array_map( static fn ( string $value ): string => trim( $value, " '" ), explode( ',', $match[2] ) );
+			}
+		}
+
+		$gte = [];
+		if ( preg_match_all( "/`([a-z0-9_]+)`\s*>=\s*'([^']+)'/i", $where_sql, $gte_matches, PREG_SET_ORDER ) ) {
+			foreach ( $gte_matches as $match ) {
+				$gte[ $match[1] ] = $match[2];
+			}
+		}
+
 		$gt = [];
 		if ( preg_match_all(
 			'/(?:`([a-z0-9_]+)`|([a-z0-9_]+))\s*>\s*(\d+)/i',
@@ -885,6 +898,7 @@ final class FakeWpdb {
 			'in'      => $in,
 			'or_any'  => $or_any,
 			'gt'      => $gt,
+			'gte'     => $gte,
 			'lt'      => $lt,
 			'neq'     => $neq,
 			'like'      => $like,
@@ -1540,6 +1554,12 @@ final class FakeWpdb {
 
 			foreach ( $parsed['in'] ?? [] as $column => $values ) {
 				if ( ! in_array( (string) ( $row[ $column ] ?? '' ), $values, true ) ) {
+					continue 2;
+				}
+			}
+
+			foreach ( $parsed['gte'] ?? [] as $column => $min ) {
+				if ( (string) ( $row[ $column ] ?? '' ) < $min ) {
 					continue 2;
 				}
 			}

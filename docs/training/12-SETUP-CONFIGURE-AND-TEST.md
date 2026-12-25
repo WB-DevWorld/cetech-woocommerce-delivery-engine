@@ -35,7 +35,7 @@ If a menu name is not in the list below, stop and ask an administrator.
 10. Product Exceptions  
 11. Needs Attention  
 12. **Bulk Tools** (administrators / authorised catalog staff)  
-13. Shipments (only after you turn that setting on)
+13. Today's Deliveries and Shipments (only after you turn that setting on)
 
 The product **Delivery** tab and **Preview Delivery** are plugin screens too. They live on the WooCommerce product editor, not in the left menu.
 
@@ -683,12 +683,16 @@ Shows only after **Settings → Enable shipment records**.
 **What it is for**  
 The work record for a delivery group already saved on the order. Not a new order. Not a carrier login.
 
+## How to run a day of deliveries
+
+Use **Delivery Engine → Today's Deliveries**. The steps are in [11 — Stage 14 shipments](11-STAGE-14-SHIPMENTS.md#todays-deliveries).
+
 ## How to open a shipment
 
 1. Click **Shipments**.  
 2. Search by order or reference (example `39737-D1`).  
 3. Click the shipment.  
-4. Read: order, destination, delivery option, items, original estimate, current estimate, tracking, History.
+4. Read: order, address and phone, delivery option, items, original estimate, current estimate, tracking, History.
 
 ## How to move status
 

@@ -47,7 +47,8 @@ final class AdminMenu {
 		private ?NeedsAttentionCountQuery $needs_attention_count = null,
 		private ?ShipmentActivityCursor $shipment_activity = null,
 		private ?LocationPacksPage $location_packs_page = null,
-		private ?PromiseConfigurationPage $promise_configuration_page = null
+		private ?PromiseConfigurationPage $promise_configuration_page = null,
+		private ?TodaysDeliveriesPage $todays_deliveries_page = null
 	) {
 	}
 
@@ -69,6 +70,9 @@ final class AdminMenu {
 		add_action( 'admin_init', [ $this->product_exceptions_page, 'handle_actions' ] );
 		add_action( 'admin_init', [ $this->needs_attention_page, 'handle_actions' ] );
 		add_action( 'admin_init', [ $this->shipments_page, 'handle_actions' ] );
+		if ( $this->todays_deliveries_page instanceof TodaysDeliveriesPage ) {
+			add_action( 'admin_init', [ $this->todays_deliveries_page, 'handle_actions' ] );
+		}
 		add_action( 'admin_init', [ $this->bulk_tools_page, 'handle_actions' ] );
 		if ( $this->location_packs_page instanceof LocationPacksPage ) {
 			add_action( 'admin_init', [ $this->location_packs_page, 'handle_actions' ] );
@@ -253,6 +257,17 @@ final class AdminMenu {
 		}
 
 		if ( $this->should_show_shipments_menu() ) {
+			if ( $this->todays_deliveries_page instanceof TodaysDeliveriesPage ) {
+				add_submenu_page(
+					$parent_slug,
+					__( "Today's deliveries", 'cetech-woocommerce-delivery-engine' ),
+					__( "Today's Deliveries", 'cetech-woocommerce-delivery-engine' ),
+					'manage_shipments',
+					TodaysDeliveriesPage::SLUG,
+					[ $this->todays_deliveries_page, 'render' ]
+				);
+			}
+
 			$shipments_title = __( 'Shipments', 'cetech-woocommerce-delivery-engine' );
 			$activity_count  = $this->shipments_activity_badge_count();
 
@@ -346,6 +361,7 @@ final class AdminMenu {
 			'Delivery Charges',
 			'Pickup Locations',
 			'Product Exceptions',
+			"Today's Deliveries",
 			'Shipments',
 			'Needs Attention',
 			'Settings',
