@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.25
+Stable tag: 1.0.0-m3.0-dev.31
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -64,7 +64,7 @@ Restore the database backup and the older plugin folder together. An older versi
 
 == Changelog ==
 
-= 1.0.0-m3.0-dev.25 =
+= 1.0.0-m3.0-dev.31 =
 * Added: one list of holidays for the shop. Staff say for each day whether deliveries are available, during the setup or later under Delivery Engine, Holidays.
 * Added: date rules can count every day and deliver on a working day, so a next-day order on Sunday can arrive on Monday.
 * Added: for chosen Delivery Options the date can count from the payment. The customer is told when a late payment moves it. Off by default.

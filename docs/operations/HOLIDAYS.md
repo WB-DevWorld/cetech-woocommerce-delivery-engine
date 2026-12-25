@@ -1,6 +1,6 @@
 # Holidays
 
-One list of holidays for the shop. For each one, staff say whether deliveries are available that day. New in `1.0.0-m3.0-dev.25`, asked for by the owner on 25 December 2026.
+One list of holidays for the shop. For each one, staff say whether deliveries are available that day. New in `1.0.0-m3.0-dev.31`, asked for by the owner on 25 December 2026.
 
 It has no switch. An empty list changes nothing. It needs no upgrade of the database.
 
