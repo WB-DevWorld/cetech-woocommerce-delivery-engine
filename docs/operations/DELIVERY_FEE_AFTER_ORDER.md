@@ -38,7 +38,7 @@ The setting **If the customer does not accept the fee** decides what customers r
 
 | Choice | What the customer reads |
 | --- | --- |
-| They can collect, or you contact them (default) | If neither suits you, tell us and we will contact you |
+| They can collect, or you contact them (default, chosen by the owner on 25 December 2026) | If neither suits you, tell us and we will contact you |
 | They can collect, or get everything back | If neither suits you, we cancel the order and give back everything you paid |
 | They can only collect | If you do not accept the fee, you collect the order |
 

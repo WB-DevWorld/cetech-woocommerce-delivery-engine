@@ -12,7 +12,7 @@ namespace CetechDeliveryEngine\Domain\FeeAfterOrder;
  */
 enum DeclineRule: string {
 
-	/** Nothing is promised: the shop contacts the customer. The safe start until the owner has decided. */
+	/** Nothing is promised: the shop contacts the customer. The owner chose this as the default. */
 	case Contact = 'contact';
 
 	/** The shop gives back everything the customer paid. */
