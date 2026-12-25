@@ -33,6 +33,7 @@ final class PluginModules {
 			new ProductMessagesModule(),
 			new DeliveryLabelsModule(),
 			new ReturnsModule(),
+			new DeliveryReportModule(),
 			new TranslationModule(),
 			new CliModule(),
 		];

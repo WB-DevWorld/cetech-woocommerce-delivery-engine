@@ -41,7 +41,8 @@ Use PASS, FAIL, BLOCKED or NOT TESTED.
 | 14. Parcel labels | | | |
 | 15. Returns | | | |
 | 16. Product messages | | | |
-| 17. An order in French | | | Wrong or English texts: |
+| 17. Delivery Report | | none | Your own count: |
+| 18. An order in French | | | Wrong or English texts: |
 
 ## Faults
 

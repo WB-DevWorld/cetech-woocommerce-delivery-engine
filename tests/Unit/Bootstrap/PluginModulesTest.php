@@ -29,7 +29,7 @@ final class PluginModulesTest extends TestCase {
 		$modules  = PluginModules::all();
 		$defaults = ( new FeatureFlags() )->defaults();
 
-		self::assertSame( [ 'promise_rules', 'promise_dates', 'emergency_pause', 'delivery_embeds', 'rest_api', 'events', 'pickup_schedule', 'delivery_status', 'clean_start', 'privacy', 'search_data', 'fee_after_order', 'rider_page', 'product_messages', 'delivery_labels', 'returns', 'translation', 'cli' ], array_map( static fn ( PluginModule $m ): string => $m->id(), $modules ) );
+		self::assertSame( [ 'promise_rules', 'promise_dates', 'emergency_pause', 'delivery_embeds', 'rest_api', 'events', 'pickup_schedule', 'delivery_status', 'clean_start', 'privacy', 'search_data', 'fee_after_order', 'rider_page', 'product_messages', 'delivery_labels', 'returns', 'delivery_report', 'translation', 'cli' ], array_map( static fn ( PluginModule $m ): string => $m->id(), $modules ) );
 		foreach ( $modules as $module ) {
 			if ( $module instanceof CliModule ) {
 				// No customer or browser can reach it: it registers nothing outside WP-CLI (CliModuleTest).

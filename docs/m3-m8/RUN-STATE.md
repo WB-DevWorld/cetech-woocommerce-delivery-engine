@@ -6,7 +6,7 @@ Last updated: 2026-12-24, from live GitHub and the batch source, together with t
 
 ## What the batch contains
 
-Source identity `1.0.0-m3.0-dev.22`, schema target 16. `master` has all of this except #292, #293, #295, #303, #309, working API writes (`dev.9`) and everything new from `dev.11` to `dev.22`, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events, 14 for pickup hours and capacity, 15 (`dev.14`) for riders, and 16 (`dev.20`) for returns. It holds `1.0.0-m2.6` and these additions:
+Source identity `1.0.0-m3.0-dev.28`, schema target 16. `master` has all of this except #292, #293, #295, #303, #309, working API writes (`dev.9`) and everything new from `dev.11` to `dev.28`, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events, 14 for pickup hours and capacity, 15 (`dev.14`) for riders, and 16 (`dev.20`) for returns. It holds `1.0.0-m2.6` and these additions:
 
 | Area | Built | Switch (default off) | Pull requests |
 |---|---|---|---|
@@ -20,6 +20,7 @@ Source identity `1.0.0-m3.0-dev.22`, schema target 16. `master` has all of this 
 | Cash on Delivery | Staff can name other pay-on-delivery methods, not only WooCommerce's own | none | #253 |
 | Shipments | Every write moves `updated_at`, stamped from the database clock | none | #213, #248 |
 | Today's Deliveries | Staff page for a day: address, call and WhatsApp buttons, area, one status change for many, printed list. After `dev.11` | `enable_shipment_records` | see [CHANGELOG](../../CHANGELOG.md) |
+| Delivery Report | Staff page and spreadsheet files: orders, late and failed deliveries and delivery income of a period, with how each is counted. Reads only. New in `dev.28` | `enable_shipment_records` | see [guide](../operations/DELIVERY_REPORT.md) |
 | Riders | A private, expiring link opens a phone page with one rider's own deliveries: address, call and WhatsApp, delivered or not, and the cash collected. Staff give out deliveries, stop links and mark cash as received. No payment or order is changed. Not in the Activate button. Adds two tables. New in `dev.14` | `enable_rider_page` (needs `enable_shipment_records`) | see [CHANGELOG](../../CHANGELOG.md) |
 | Parcel labels | Staff print a label for a delivery or pickup, on A4 or on a label printer, with a QR code that opens the shipment for signed-in staff. Nothing is stored. Not in the Activate button. New in `dev.18` | `enable_delivery_labels` (needs `enable_shipment_records`) | see [CHANGELOG](../../CHANGELOG.md) |
 | Returns | Staff record goods that come back, and the customer sees where the return stands. The shop's returns policy is a setting that starts empty. No refund, stock, order or shipment is changed. Not in the Activate button. Adds two tables. New in `dev.20` | `enable_returns` (needs `enable_shipment_records`) | see [CHANGELOG](../../CHANGELOG.md) |

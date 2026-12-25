@@ -16,6 +16,13 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 
+## 1.0.0-m3.0-dev.28, 25 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** Delivery Report, a staff page for a chosen period: orders, late deliveries, failed deliveries and delivery income. Each figure stands beside the words that say how it is counted, and what is not recorded is shown as not known, never as 0. Two spreadsheet files can be downloaded: the figures, and one row for each order to check them with. It comes with shipment records and has no switch of its own. Delivery income needs WooCommerce's right to see reports.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.22, 25 December 2026 (development, database 16)
 
 Not on staging yet.

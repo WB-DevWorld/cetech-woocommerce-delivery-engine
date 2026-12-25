@@ -1,16 +1,16 @@
 msgid ""
 msgstr ""
-"Content-Transfer-Encoding: 8bit\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Language: fr_FR\n"
-"Language-Team: \n"
-"Last-Translator: \n"
-"MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-25T19:27:36+00:00\n"
-"POT-Creation-Date: 2026-12-25T18:48:41+00:00\n"
-"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: CETECH WooCommerce Delivery Engine\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-25T18:48:41+00:00\n"
+"PO-Revision-Date: 2026-12-25T19:27:36+00:00\n"
+"Language: fr_FR\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
 
 #: src/Application/ServicePromise/Presentation/PublicPromiseFormatter.php
@@ -2386,11 +2386,13 @@ msgstr "Ces frais de livraison ne sont plus dus."
 msgid "The customer accepted the delivery. There is nothing to pay for it."
 msgstr "Le client a accepté la livraison. Il n’a rien à payer pour celle-ci."
 
+#. translators: 1: amount, 2: order number
 #: src/Application/FeeAfterOrder/FeeAfterOrderService.php
 #, php-format
 msgid "The customer accepted the delivery fee of %1$s and pays it together with the goods. It is in order %2$s."
 msgstr "Le client a accepté les frais de livraison de %1$s et les paie avec la marchandise. Ils figurent dans la commande %2$s."
 
+#. translators: 1: amount, 2: order number
 #: src/Application/FeeAfterOrder/FeeAfterOrderService.php
 #, php-format
 msgid "The customer accepted the delivery fee of %1$s. It has to be paid in order %2$s before the delivery goes out."
@@ -2406,6 +2408,7 @@ msgstr "Retrait : %s"
 msgid "Free delivery"
 msgstr "Livraison gratuite"
 
+#. translators: 1: amount, 2: order number
 #: src/Application/FeeAfterOrder/FeeAfterOrderService.php
 #, php-format
 msgid "Delivery fee of %1$s, in order %2$s"
@@ -2588,11 +2591,13 @@ msgstr "Prévu pour %s"
 msgid "%1$s, %2$s–%3$s"
 msgstr "%1$s, %2$s – %3$s"
 
+#. translators: %s: pickup location name.
 #: src/Application/Pickup/PickupScheduleTexts.php
 #, php-format
 msgid "Every collection day at %s is taken at the moment."
 msgstr "Tous les jours de retrait de « %s » sont pris pour le moment."
 
+#. translators: %s: pickup location name.
 #: src/Application/Pickup/PickupScheduleTexts.php
 #, php-format
 msgid "%s is closed for collection at the moment."
@@ -2628,6 +2633,7 @@ msgstr "À savoir"
 msgid "Available from %s"
 msgstr "Disponible à partir du %s"
 
+#. translators: %d: number of weeks
 #: src/Application/ProductMessage/ProductMessageTexts.php
 #, php-format
 msgid "Ready in %d week"
@@ -2635,6 +2641,7 @@ msgid_plural "Ready in %d weeks"
 msgstr[0] "Disponible sous %d semaine"
 msgstr[1] "Disponible sous %d semaines"
 
+#. translators: %d: number of days
 #: src/Application/ProductMessage/ProductMessageTexts.php
 #, php-format
 msgid "Ready in %d day"
@@ -2642,16 +2649,19 @@ msgid_plural "Ready in %d days"
 msgstr[0] "Disponible sous %d jour"
 msgstr[1] "Disponible sous %d jours"
 
+#. translators: 1: lowest number of weeks, 2: highest number of weeks
 #: src/Application/ProductMessage/ProductMessageTexts.php
 #, php-format
 msgid "Ready in %1$d to %2$d weeks"
 msgstr "Disponible sous %1$d à %2$d semaines"
 
+#. translators: 1: lowest number of days, 2: highest number of days
 #: src/Application/ProductMessage/ProductMessageTexts.php
 #, php-format
 msgid "Ready in %1$d to %2$d days"
 msgstr "Disponible sous %1$d à %2$d jours"
 
+#. translators: 1: message such as "Pre-order", 2: waiting time such as "Ready in 2 weeks"
 #: src/Application/ProductMessage/ProductMessageTexts.php
 #, php-format
 msgid "%1$s – %2$s"
@@ -2825,6 +2835,7 @@ msgstr "Gratuit en raison du montant de la commande."
 msgid "Selected from wildcard optional dimensions."
 msgstr "Retenue grâce à des critères facultatifs laissés ouverts."
 
+#. translators: %d: number of days
 #: src/Application/Returns/ReturnPolicy.php
 #, php-format
 msgid "You can return goods within %d day after you receive them."
@@ -2832,6 +2843,7 @@ msgid_plural "You can return goods within %d days after you receive them."
 msgstr[0] "Vous pouvez retourner les articles dans un délai de %d jour après leur réception."
 msgstr[1] "Vous pouvez retourner les articles dans un délai de %d jours après leur réception."
 
+#. translators: %d: number of days
 #: src/Application/Returns/ReturnPolicy.php
 #, php-format
 msgid "You can return goods that are wrong, damaged or faulty within %d day after you receive them."
@@ -3170,6 +3182,7 @@ msgstr "L’expédition n’a pas pu être enregistrée. La commande WooCommerce
 msgid "Customer"
 msgstr "Client"
 
+#. translators: 1: current shipment status, 2: chosen shipment status
 #: src/Application/Shipment/ShipmentBulkStatusService.php
 #, php-format
 msgid "it is \"%1$s\", and \"%2$s\" is not a next step from there."
@@ -3424,6 +3437,7 @@ msgstr "WooCommerce doit être actif avant que les frais de livraison puissent s
 msgid "Add the CETECH Delivery shipping method to a WooCommerce shipping zone so customers can see delivery fees at checkout. In Add shipping method, choose Delivery. It is listed there while WooCommerce and this plugin are active, including before checkout is activated."
 msgstr "Ajoutez le mode d’expédition CETECH Delivery à une zone d’expédition WooCommerce pour que les clients voient les frais de livraison à la validation de la commande. Dans « Ajouter un mode d’expédition », choisissez Livraison. Il y figure tant que WooCommerce et cette extension sont actifs, même avant l’activation des commandes."
 
+#. translators: %s: shipment status, for example "Out for delivery"
 #: src/Application/WhatsApp/WhatsAppSender.php
 #, php-format
 msgid "WhatsApp accepted the “%s” message to the customer."
@@ -3635,11 +3649,13 @@ msgstr "Indiquez l’heure limite de commande, ou effacez les frais après cette
 msgid "The price rules of this Delivery Charge cannot be read."
 msgstr "Les règles de prix de ce tarif de livraison ne peuvent pas être lues."
 
+#. translators: %s: field name
 #: src/Domain/RateCard/PriceRules.php
 #, php-format
 msgid "“%s” must be an amount of zero or more, such as 50 or 50.00."
 msgstr "« %s » doit être un montant égal ou supérieur à zéro, comme 50 ou 50.00."
 
+#. translators: %s: field name
 #: src/Domain/RateCard/PriceRules.php
 #, php-format
 msgid "“%s” must be an amount above zero, such as 500 or 500.00."
@@ -4194,6 +4210,7 @@ msgstr "Rétablir l’accès administrateur"
 #: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
 #: src/Presentation/Admin/PromiseConfigurationPage.php
 #: src/Presentation/Admin/RateCardsPage.php
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/Rider/RidersPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -5636,6 +5653,7 @@ msgstr "Valeur de réception"
 msgid "Add"
 msgstr "Ajouter"
 
+#. translators: %s: local place name
 #: src/Presentation/Admin/BulkToolsPage.php
 #: src/Presentation/Admin/LocationPacksPage.php
 msgid "Remove"
@@ -6503,6 +6521,7 @@ msgstr "Qui"
 msgid "Backup file"
 msgstr "Fichier de sauvegarde"
 
+#. translators: %s: number of records
 #: src/Presentation/Admin/CleanStart/CleanStartPage.php
 #, php-format
 msgid "Done, %s records removed"
@@ -6736,6 +6755,7 @@ msgstr "Livrer à"
 msgid "No phone number on the order"
 msgstr "Aucun numéro de téléphone dans la commande"
 
+#. translators: %s: phone number
 #: src/Presentation/Admin/DeliveryLabelPage.php
 #, php-format
 msgid "Phone: %s"
@@ -7489,6 +7509,8 @@ msgid "What customers see in their order and in emails."
 msgstr "Ce que les clients voient dans leur commande et dans les e-mails."
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
 msgid "Orders"
 msgstr "Commandes"
 
@@ -7618,6 +7640,8 @@ msgid "Which kinds of checkout page work with the Delivery Engine."
 msgstr "Les types de page de validation de commande qui fonctionnent avec Delivery Engine."
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
 msgid "What"
 msgstr "Élément"
 
@@ -8999,6 +9023,7 @@ msgid "Opened automatically at the end time"
 msgstr "Rouvert automatiquement à l’heure de fin"
 
 #. translators: 1: state before, 2: state after.
+#. translators: 1: first closed day, 2: last closed day.
 #: src/Presentation/Admin/EmergencyPause/EmergencyPauseStaffView.php
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
@@ -9165,6 +9190,7 @@ msgstr "Envoie des messages WhatsApp aux clients qui les ont demandés sur la pa
 msgid "For places without a delivery price: the customer orders and pays for the products, staff send a delivery fee, and the customer accepts it or collects the goods. Choose which Delivery Options under Delivery Engine → Delivery Fees. Needs “Save delivery details on the order”."
 msgstr "Pour les lieux sans prix de livraison : le client commande et paie les produits, l’équipe envoie des frais de livraison, et le client les accepte ou vient retirer les marchandises. Choisissez les modes de livraison concernés dans Delivery Engine → Frais de livraison. Demande « Enregistrer les informations de livraison dans les commandes »."
 
+#. translators: %s: order number
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 msgid "Delivery Fees"
 msgstr "Frais de livraison"
@@ -9314,6 +9340,7 @@ msgstr "Ils remplacent les précédents."
 msgid "Delivery fee in %s"
 msgstr "Frais de livraison en %s"
 
+#. translators: %s: currency
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 msgid "Everything the customer pays for the delivery, with any tax inside it. Use 0 when this delivery is free."
 msgstr "Tout ce que le client paie pour la livraison, taxes comprises. Indiquez 0 si cette livraison est gratuite."
@@ -9584,11 +9611,13 @@ msgstr "Supprimer toutes les données avec l’extension"
 msgid "To update the plugin, upload the new version and choose to replace the current one. Do not delete the old version first: while this is confirmed, that deletes all the data."
 msgstr "Pour mettre l’extension à jour, envoyez la nouvelle version et choisissez de remplacer la version actuelle. Ne supprimez pas d’abord l’ancienne : tant que cette option est confirmée, cela supprime toutes les données."
 
+#. translators: %s: local place name
 #: src/Presentation/Admin/LocationPacksPage.php
 #, php-format
 msgid "\"%s\" added. Shoppers can find the place by this name now."
 msgstr "« %s » ajouté. Les acheteurs peuvent maintenant trouver le lieu sous ce nom."
 
+#. translators: %s: local place name
 #: src/Presentation/Admin/LocationPacksPage.php
 #, php-format
 msgid "\"%s\" removed."
@@ -10486,6 +10515,7 @@ msgstr[1] "Ouvert %d jours par semaine"
 msgid "No daily limit"
 msgstr "Pas de limite quotidienne"
 
+#. translators: %d: number of orders.
 #: src/Presentation/Admin/Pickup/PickupScheduleSection.php
 #, php-format
 msgid "%d order a day"
@@ -10571,6 +10601,7 @@ msgstr "Avec les réglages enregistrés"
 msgid "Planned collections"
 msgstr "Retraits prévus"
 
+#. translators: 1: day, 2: number of orders.
 #: src/Presentation/Admin/Pickup/PickupScheduleSection.php
 #, php-format
 msgid "%1$s: %2$d order"
@@ -10578,6 +10609,7 @@ msgid_plural "%1$s: %2$d orders"
 msgstr[0] "%1$s : %2$d commande"
 msgstr[1] "%1$s : %2$d commandes"
 
+#. translators: 1: day, 2: number of orders, 3: the daily limit.
 #: src/Presentation/Admin/Pickup/PickupScheduleSection.php
 #, php-format
 msgid "%1$s: %2$d of %3$d"
@@ -11749,6 +11781,7 @@ msgstr "Le message a été supprimé. Les commandes gardent les messages avec le
 msgid "The message was not deleted. Please try again."
 msgstr "Le message n’a pas été supprimé. Veuillez réessayer."
 
+#. translators: %d: highest number of messages
 #: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
 #, php-format
 msgid "There can be at most %d messages. Delete one you no longer need."
@@ -11839,6 +11872,7 @@ msgstr "Désactivé"
 msgid "On"
 msgstr "Activé"
 
+#. translators: %s: date and time
 #: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
 #, php-format
 msgid "On until %s"
@@ -11848,6 +11882,7 @@ msgstr "Activé jusqu’au %s"
 msgid "Ended"
 msgstr "Terminé"
 
+#. translators: %s: date and time
 #: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
 #, php-format
 msgid "Starts %s"
@@ -12191,11 +12226,13 @@ msgstr "Vérifié au moment de la commande : aucune règle de promesse ne s’a
 msgid "Delivery group %s"
 msgstr "Groupe de livraison %s"
 
+#. translators: %s: the promise rule reference, for example promise:site:<id>.
 #: src/Presentation/Admin/PromiseRules/FrozenPromiseOrderMetaBox.php
 #, php-format
 msgid "Rule: %s"
 msgstr "Règle : %s"
 
+#. translators: %s: the time-zone data and calculation identity, for example tz-2025.2-c1.
 #: src/Presentation/Admin/PromiseRules/FrozenPromiseOrderMetaBox.php
 #, php-format
 msgid "Frozen when the order was placed (%s). Later rule changes do not move these dates."
@@ -12605,6 +12642,7 @@ msgstr "La liste des modes de livraison qui utilisent les règles de promesse n�
 msgid "Rules do not apply to any Delivery Option yet, so no rule can be used and customers keep each Delivery Option's own estimate. Tick the Delivery Options below and save to start."
 msgstr "Les règles ne s’appliquent encore à aucun mode de livraison : aucune ne peut donc être utilisée, et les clients gardent l’estimation propre à chaque mode de livraison. Cochez les modes de livraison ci-dessous et enregistrez pour commencer."
 
+#. translators: %s: comma-separated Delivery Option names.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 #, php-format
 msgid "Rules apply to: %s."
@@ -12752,6 +12790,7 @@ msgstr "Vérifier et publier la version %d"
 msgid "Reason for retiring version %d"
 msgstr "Raison du retrait de la version %d"
 
+#. translators: %d: version number.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 msgid "A retired version no longer applies to any order. Kept with the version history."
 msgstr "Une version retirée ne s’applique plus à aucune commande. Raison gardée avec l’historique des versions."
@@ -13107,6 +13146,7 @@ msgstr "Dates client activées"
 msgid "Customer dates off"
 msgstr "Dates client désactivées"
 
+#. translators: %s: the date and time the version starts, for example "Mon 1 Dec 2026, 09:00".
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "Scheduled for %s"
@@ -13118,11 +13158,13 @@ msgstr "Programmée pour le %s"
 msgid "Applies to: %s"
 msgstr "S’applique à : %s"
 
+#. translators: %s: start date and time.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "From %s, with no end date"
 msgstr "À partir du %s, sans date de fin"
 
+#. translators: 1: start date and time, 2: end date and time.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "From %1$s until %2$s"
@@ -13150,11 +13192,13 @@ msgstr "un utilisateur inconnu"
 msgid "user %d"
 msgstr "utilisateur %d"
 
+#. translators: 1: weekday name, 2: cut-off time such as 15:00.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "%1$s: cut-off %2$s"
 msgstr "%1$s : heure limite %2$s"
 
+#. translators: %s: weekday name.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "%s: no cut-off, every order that day counts"
@@ -13176,6 +13220,7 @@ msgstr "tous les profils logistiques"
 msgid "%1$s, %2$s: %3$s"
 msgstr "%1$s, %2$s : %3$s"
 
+#. translators: %d: number of working days.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "%d working day"
@@ -13183,6 +13228,7 @@ msgid_plural "%d working days"
 msgstr[0] "%d jour ouvré"
 msgstr[1] "%d jours ouvrés"
 
+#. translators: %d: number of calendar days.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "%d calendar day"
@@ -13190,11 +13236,13 @@ msgid_plural "%d calendar days"
 msgstr[0] "%d jour calendaire"
 msgstr[1] "%d jours calendaires"
 
+#. translators: 1: minimum days, 2: maximum days.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "%1$d to %2$d working days"
 msgstr "%1$d à %2$d jours ouvrés"
 
+#. translators: 1: minimum days, 2: maximum days.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "%1$d to %2$d calendar days"
@@ -13206,11 +13254,13 @@ msgstr "%1$d à %2$d jours calendaires"
 msgid "Delivery Area %d (not active)"
 msgstr "Zone de livraison %d (inactive)"
 
+#. translators: %s: UTC offset such as +00:00.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "Times are in the site time zone, UTC%s."
 msgstr "Les heures sont dans le fuseau horaire du site, UTC%s."
 
+#. translators: 1: time zone name such as Africa/Accra, 2: UTC offset such as +00:00.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "Times are in the site time zone, %1$s (UTC%2$s now)."
@@ -13612,21 +13662,25 @@ msgstr "Pour « le jour même » : les clients ne le voient pas le dimanche, les
 msgid "Smaller orders cannot use this option. The customer is told how much is missing."
 msgstr "Les commandes plus petites ne peuvent pas utiliser ce mode. Le client est informé du montant manquant."
 
+#. translators: %s: order amount
 #: src/Presentation/Admin/RateCardsPage.php
 #, php-format
 msgid "Free from %s"
 msgstr "Gratuit à partir de %s"
 
+#. translators: 1: order amount, 2: time of day
 #: src/Presentation/Admin/RateCardsPage.php
 #, php-format
 msgid "Free from %1$s before %2$s"
 msgstr "Gratuit à partir de %1$s avant %2$s"
 
+#. translators: %s: time of day
 #: src/Presentation/Admin/RateCardsPage.php
 #, php-format
 msgid "Hidden from %s"
 msgstr "Masqué à partir de %s"
 
+#. translators: 1: fee, 2: time of day
 #: src/Presentation/Admin/RateCardsPage.php
 #, php-format
 msgid "%1$s from %2$s"
@@ -13824,11 +13878,13 @@ msgstr "Selon votre politique de retour"
 msgid "Record the return"
 msgstr "Enregistrer le retour"
 
+#. translators: %s: date
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 #, php-format
 msgid "The days to return this order ended on %s. You can still accept it."
 msgstr "Le délai de retour de cette commande a pris fin le %s. Vous pouvez quand même accepter le retour."
 
+#. translators: %s: date
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 #, php-format
 msgid "The customer may return this order until %s."
@@ -14243,6 +14299,7 @@ msgstr "Pas encore remises."
 msgid "Received by the shop."
 msgstr "Reçues par la boutique."
 
+#. translators: %s: date and time
 #: src/Presentation/Admin/Rider/RidersPage.php
 #, php-format
 msgid "Works until %s"
@@ -14953,6 +15010,7 @@ msgstr "Les expéditions de cette commande payée n’ont pas pu être enregistr
 msgid "A delivery shipment was only partly saved for this paid order and needs to be completed."
 msgstr "Une expédition de cette commande payée n’a été enregistrée qu’en partie et doit être complétée."
 
+#. translators: %s: pickup location name
 #: src/Presentation/Admin/ShipmentPresentation.php
 #, php-format
 msgid "Store pickup: %s"
@@ -15222,6 +15280,7 @@ msgstr "Garder pour le client jusqu’au"
 msgid "Customer delivery charge"
 msgstr "Frais de livraison du client"
 
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Currency"
 msgstr "Devise"
@@ -16655,6 +16714,7 @@ msgstr "Zone choisie (rien ici)"
 msgid "All areas"
 msgstr "Toutes les zones"
 
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
 msgid "Show"
 msgstr "Afficher"
@@ -17091,6 +17151,7 @@ msgstr "Vos frais de livraison"
 msgid "Hi,"
 msgstr "Bonjour,"
 
+#. translators: %s: customer first name
 #: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
 #: src/Presentation/Email/Status/ShipmentStatusEmail.php
 #, php-format
@@ -17379,6 +17440,7 @@ msgstr "Livraison et retrait en magasin"
 msgid "Pickup %s"
 msgstr "Retrait %s"
 
+#. translators: %s: customer-facing shipment or pickup reference
 #: src/Presentation/Frontend/CustomerShipmentRenderer.php
 #, php-format
 msgid "Shipment %s"
@@ -17476,11 +17538,13 @@ msgstr "Cette commande a été remboursée."
 msgid "We have your order. Each step will show here once we start on it."
 msgstr "Nous avons bien reçu votre commande. Chaque étape s’affichera ici dès que nous la commencerons."
 
+#. translators: %s: last three digits of the customer's phone number
 #: src/Presentation/Frontend/DeliveryStatusPage.php
 #, php-format
 msgid "You get WhatsApp messages about this order on the number ending in %s."
 msgstr "Vous recevez des messages WhatsApp sur cette commande au numéro se terminant par %s."
 
+#. translators: %s: last three digits of the customer's phone number
 #: src/Presentation/Frontend/DeliveryStatusPage.php
 #, php-format
 msgid "Do you want WhatsApp messages about this order, on the number ending in %s? We send one when its delivery status changes, and nothing else. WhatsApp receives your phone number, order number and the link to this page. You can stop at any time."
@@ -17610,6 +17674,7 @@ msgstr "Aucune des deux solutions ne me convient"
 msgid "Accept the delivery"
 msgstr "Accepter la livraison"
 
+#. translators: %s: amount
 #: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
 #, php-format
 msgid "Accept the delivery fee of %s"
@@ -17781,11 +17846,13 @@ msgstr "Note sur les frais de livraison"
 msgid "WhatsApp messages about this order"
 msgstr "Messages WhatsApp sur cette commande"
 
+#. translators: %s: date and time (UTC)
 #: src/Presentation/Privacy/PersonalDataHooks.php
 #, php-format
 msgid "Asked for on %s (UTC)"
 msgstr "Demandés le %s (UTC)"
 
+#. translators: %s: date and time (UTC)
 #: src/Presentation/Privacy/PersonalDataHooks.php
 #, php-format
 msgid "Stopped on %s (UTC)"
@@ -17991,6 +18058,7 @@ msgstr "Oui, le client l’a reçue"
 msgid "How much cash did you get?"
 msgstr "Combien d’espèces avez-vous reçues ?"
 
+#. translators: %s: amount of money
 #: src/Presentation/Rider/RiderPage.php
 #, php-format
 msgid "All of it: %s"
@@ -18078,6 +18146,7 @@ msgstr "Non enregistré. Choisissez ce qui s’est passé. Pour « Autre raison
 msgid "Not saved. Please try again."
 msgstr "Non enregistré. Veuillez réessayer."
 
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
 #: src/Presentation/Rider/RiderPage.php
 msgid "Deliveries"
 msgstr "Livraisons"
@@ -18327,3 +18396,364 @@ msgstr "lieu"
 msgctxt "block keyword"
 msgid "deliver to"
 msgstr "livrer à"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "No data yet"
+msgstr "Pas encore de données"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Orders placed in this period. Orders that wait for payment, whose payment failed or that were cancelled are not in this number. A refunded order is. A separate order for a delivery fee is not counted as a second order."
+msgstr "Commandes passées pendant cette période. Les commandes en attente de paiement, dont le paiement a échoué ou qui ont été annulées ne sont pas dans ce nombre. Une commande remboursée l’est. Une commande séparée pour des frais de livraison n’est pas comptée comme une deuxième commande."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "With a delivery"
+msgstr "Avec une livraison"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "At least one product is delivered."
+msgstr "Au moins un produit est livré."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "With a pickup"
+msgstr "Avec un retrait"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "At least one product is collected by the customer. An order with both a delivery and a pickup is in both lines."
+msgstr "Au moins un produit est retiré par le client. Une commande avec une livraison et un retrait est dans les deux lignes."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Left out: waiting for payment"
+msgstr "Non comptées : en attente de paiement"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "WooCommerce status Pending payment. Cash on delivery orders are not here, because they are already being worked on."
+msgstr "État « En attente de paiement » dans WooCommerce. Les commandes payées à la livraison ne sont pas ici, car elles sont déjà en cours."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Left out: payment failed"
+msgstr "Non comptées : paiement échoué"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "WooCommerce status Failed."
+msgstr "État « Échouée » dans WooCommerce."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Left out: cancelled"
+msgstr "Non comptées : annulées"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "WooCommerce status Cancelled."
+msgstr "État « Annulée » dans WooCommerce."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
+msgid "Late deliveries"
+msgstr "Livraisons en retard"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Delivered after the last day promised to the customer when they ordered, or not delivered yet although that day is over. A new date that staff gave later does not change this. Counted out of all deliveries that can be called on time or late by now."
+msgstr "Livrées après le dernier jour promis au client au moment de la commande, ou pas encore livrées alors que ce jour est passé. Une nouvelle date donnée plus tard par l’équipe n’y change rien. Comptées parmi toutes les livraisons dont on peut déjà dire si elles sont à l’heure ou en retard."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Late, and delivered"
+msgstr "En retard, et livrées"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Delivered after the promised day."
+msgstr "Livrées après le jour promis."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Late, and not delivered yet"
+msgstr "En retard, et pas encore livrées"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "The promised day is over. If the goods did arrive, set the shipment to Delivered."
+msgstr "Le jour promis est passé. Si la marchandise est bien arrivée, passez l’expédition à « Livrée »."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "On time"
+msgstr "À l’heure"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Delivered on or before the last promised day."
+msgstr "Livrées au plus tard le dernier jour promis."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Not due yet"
+msgstr "Pas encore attendues"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Not delivered, and the promised day is today or later."
+msgstr "Pas livrées, et le jour promis est aujourd’hui ou plus tard."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Not known: no promised day"
+msgstr "Inconnu : aucun jour promis"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "The order holds no date that the customer was promised, so nobody can say whether it was late."
+msgstr "La commande ne contient aucune date promise au client : personne ne peut donc dire si elle était en retard."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Not known: no delivery day"
+msgstr "Inconnu : aucun jour de livraison"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Delivered, but the day was not recorded."
+msgstr "Livrées, mais le jour n’a pas été enregistré."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Not known: orders without a shipment"
+msgstr "Inconnu : commandes sans expédition"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Orders with a delivery for which no shipment was made. They are missing from the late and the failed deliveries."
+msgstr "Commandes avec une livraison pour lesquelles aucune expédition n’a été créée. Elles manquent dans les livraisons en retard et les livraisons échouées."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Left out: cancelled deliveries"
+msgstr "Non comptées : livraisons annulées"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Shipments set to Cancelled in an order that was not cancelled."
+msgstr "Expéditions passées à « Annulée » dans une commande qui n’a pas été annulée."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
+msgid "Failed deliveries"
+msgstr "Livraisons échouées"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Staff or a rider recorded \"Delivery attempt failed\" or \"Returned to store\" at least once, also when a later attempt worked. Two failed attempts of one delivery count once. A failure that staff took back with a correction is not counted. Counted out of all deliveries that left the shop. A failed delivery can be late too."
+msgstr "L’équipe ou un livreur a enregistré « Échec de la tentative de livraison » ou « Retournée au magasin » au moins une fois, même si une tentative suivante a réussi. Deux tentatives échouées d’une même livraison comptent une fois. Un échec annulé par une correction n’est pas compté. Comptées parmi toutes les livraisons qui ont quitté le magasin. Une livraison échouée peut aussi être en retard."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Failed, then delivered"
+msgstr "Échouées, puis livrées"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "A later attempt worked."
+msgstr "Une tentative suivante a réussi."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Failed, and not delivered"
+msgstr "Échouées, et non livrées"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Still open, back in the store or cancelled."
+msgstr "Encore en cours, de retour au magasin ou annulées."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
+msgid "Delivery income"
+msgstr "Revenu des livraisons"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "What customers paid for delivery, without tax: charged at checkout, plus fees agreed after the order, minus what was given back. Only orders whose payment is recorded. It is not profit: what a delivery costs you is not known here."
+msgstr "Ce que les clients ont payé pour la livraison, hors taxes : montant facturé à la commande, plus les frais convenus après la commande, moins ce qui a été rendu. Seulement les commandes dont le paiement est enregistré. Ce n’est pas un bénéfice : ce qu’une livraison vous coûte n’est pas connu ici."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
+msgid "Charged at checkout"
+msgstr "Facturé à la commande"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "The shipping amount of paid orders in WooCommerce, without tax. A price for pickup is in it too, if you ask one."
+msgstr "Le montant de livraison des commandes payées dans WooCommerce, hors taxes. Un prix demandé pour le retrait y est aussi, si vous en demandez un."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
+msgid "Fees agreed after the order"
+msgstr "Frais convenus après la commande"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Delivery fees that the customer accepted later and paid, without tax."
+msgstr "Frais de livraison que le client a acceptés plus tard et payés, hors taxes."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
+msgid "Given back"
+msgstr "Rendu"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Delivery money in WooCommerce refunds of these orders, whenever the refund was made, without tax. When a whole order was refunded, its delivery money counts as given back. Money given back for returned goods does not change delivery income."
+msgstr "Montants de livraison dans les remboursements WooCommerce de ces commandes, quelle que soit la date du remboursement, hors taxes. Quand une commande entière a été remboursée, sa livraison compte comme rendue. L’argent rendu pour des marchandises retournées ne change pas le revenu des livraisons."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
+msgid "Tax on delivery"
+msgstr "Taxes sur la livraison"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Tax on the delivery income, after refunds. Not in the income above."
+msgstr "Taxes sur le revenu des livraisons, après remboursements. Non comprises dans le revenu ci-dessus."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "No order of this period has a recorded payment yet."
+msgstr "Aucune commande de cette période n’a encore de paiement enregistré."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Not known: refunds that do not say what for"
+msgstr "Inconnu : remboursements sans précision"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Someone refunded part of an order as one amount. It may hold delivery money. It is not taken off the income."
+msgstr "Une partie d’une commande a été remboursée en un seul montant. Il peut contenir de l’argent de livraison. Il n’est pas déduit du revenu."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
+msgid "Not paid yet"
+msgstr "Pas encore payé"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Delivery charges with tax on orders without a recorded payment, such as cash on delivery before WooCommerce sets the order to Completed. Not in the income."
+msgstr "Frais de livraison, taxes comprises, des commandes sans paiement enregistré, par exemple le paiement à la livraison avant que WooCommerce passe la commande à « Terminée ». Non compris dans le revenu."
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Orders whose delivery fee is not agreed yet"
+msgstr "Commandes dont les frais de livraison ne sont pas encore convenus"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Their fee is not in any amount here."
+msgstr "Leurs frais ne sont dans aucun montant ici."
+
+#. translators: 1: number of deliveries, 2: number of all deliveries they are counted out of, 3: percentage
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+#, php-format
+msgid "%1$s of %2$s (%3$s%%)"
+msgstr "%1$s sur %2$s (%3$s %%)"
+
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+msgid "Delivery Report"
+msgstr "Rapport de livraison"
+
+#. translators: 1: first day, 2: last day
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+#, php-format
+msgid "Orders placed from %1$s to %2$s"
+msgstr "Commandes passées du %1$s au %2$s"
+
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+msgid "That period can't be shown"
+msgstr "Cette période ne peut pas être affichée"
+
+#. translators: %d: number of days
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+#, php-format
+msgid "Choose a first day, and a last day that is not before it and at most %d days in all. This month is shown instead."
+msgstr "Choisissez un premier jour, et un dernier jour qui ne le précède pas, pour %d jours au plus. Le mois en cours est affiché à la place."
+
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+msgid "The report could not be made"
+msgstr "Le rapport n’a pas pu être établi"
+
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+msgid "The shop's records could not be read. Try again. If it happens again, ask your administrator to look at the WooCommerce logs."
+msgstr "Les données de la boutique n’ont pas pu être lues. Réessayez. Si cela se reproduit, demandez à votre administrateur de regarder les journaux de WooCommerce."
+
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+msgid "Too many orders for one report"
+msgstr "Trop de commandes pour un seul rapport"
+
+#. translators: %s: number of orders
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+#, php-format
+msgid "This period has more than %s orders. Choose a shorter one."
+msgstr "Cette période compte plus de %s commandes. Choisissez-en une plus courte."
+
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+msgid "No order was placed in this period."
+msgstr "Aucune commande n’a été passée pendant cette période."
+
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+msgid "This report could not be made. Go back and choose another period."
+msgstr "Ce rapport n’a pas pu être établi. Revenez en arrière et choisissez une autre période."
+
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+msgid "Period"
+msgstr "Période"
+
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+msgid "Last 7 days"
+msgstr "7 derniers jours"
+
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+msgid "This month"
+msgstr "Ce mois-ci"
+
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+msgid "Last month"
+msgstr "Mois dernier"
+
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+msgid "This year"
+msgstr "Cette année"
+
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
+msgid "Orders placed from"
+msgstr "Commandes passées du"
+
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
+msgid "Orders placed until"
+msgstr "Commandes passées jusqu’au"
+
+#. translators: %s: currency code, such as GHS
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+#, php-format
+msgid "Delivery income in %s"
+msgstr "Revenu des livraisons en %s"
+
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+msgid "Everything here is about the orders placed in this period, also what happened to them later. So the figures of a past period can still change. Days are days in the shop's time zone."
+msgstr "Tout ici concerne les commandes passées pendant cette période, y compris ce qui leur est arrivé ensuite. Les chiffres d’une période passée peuvent donc encore changer. Les jours sont ceux du fuseau horaire de la boutique."
+
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+msgid "Download these figures"
+msgstr "Télécharger ces chiffres"
+
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+msgid "Download the orders behind them"
+msgstr "Télécharger les commandes correspondantes"
+
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+msgid "Spreadsheet files (CSV) for Excel or Google Sheets. The second has one row for each order, without customer names, to check the figures with."
+msgstr "Fichiers de tableur (CSV) pour Excel ou Google Sheets. Le second a une ligne par commande, sans nom de client, pour vérifier les chiffres."
+
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+msgid "Delivery income is only shown to people who may see WooCommerce reports."
+msgstr "Le revenu des livraisons n’est montré qu’aux personnes qui peuvent voir les rapports WooCommerce."
+
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
+msgid "Figure"
+msgstr "Chiffre"
+
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
+msgid "How it is counted"
+msgstr "Comment c’est compté"
+
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
+msgid "Counted out of"
+msgstr "Compté parmi"
+
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
+msgid "Order ID"
+msgstr "ID de commande"
+
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
+msgid "Placed on"
+msgstr "Passée le"
+
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
+msgid "Order status"
+msgstr "État de la commande"
+
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
+msgid "Refunds that do not say what for"
+msgstr "Remboursements sans précision"

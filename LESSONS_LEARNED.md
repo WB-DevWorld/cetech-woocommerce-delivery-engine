@@ -836,3 +836,14 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Product pages, cart, both checkouts, the order page and emails were searched for the sentence. It is left only with the bus station.
 - **What we learned:** The fault showed only on the second product page, once a place was remembered. One page visit per test had missed it.
 - **Recommendation:** After changing a text, search all pages of a whole visit for it, also with the place already known.
+
+### 74. Copy a small hand count to test a large shop
+
+**Certainty:** Verified on a throwaway shop, 25 December 2026.
+
+- **Context:** The delivery report had to be right, and quick with about 15,000 orders. There was no real delivery history to compare with.
+- **Challenge:** Nobody can count 15,000 orders by hand, and a second program that counts them can hold the same mistake.
+- **Action:** 21 orders were written down with their figures first, one for each hard case: an order at 00:30, a delivery an hour after midnight, a refund without a reason, a corrected failure. They were then made with WooCommerce's and the plugin's own code, and copied 720 times in the database.
+- **Outcome:** Every figure was equal to the hand count, and exactly 721 times it in the large shop, for both ways WooCommerce stores orders. The only difference on the way was a fault in the test data.
+- **What we learned:** Orders at the edge of a day show time zone faults only when the test shop is not in UTC. Ghana is, so a shop set to Accra hides them.
+- **Recommendation:** Write the expected figures before running the code. Test days and periods with a shop time zone other than UTC.
