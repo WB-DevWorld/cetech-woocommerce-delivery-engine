@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 25 Dec 2026, 17:36 Ghana time (UTC)
+**Last updated:** 25 Dec 2026, 17:51 Ghana time (UTC)
 **Last checked other teams:** 25 Dec 2026, 17:36
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 
 ## Update log
 
+- 25 Dec 17:51: PRs 340 (French) and 341 (page editor blocks) open. On 340 one check failed because GitHub refused a download, not because of the change; it runs again around 18:10. 341 has one check left, none failed.
 - 25 Dec 17:36: PR 339 merged at 17:25; dev.15 was built and skipped on staging, which stays on dev.14. One later package will hold PR 340 (French) and PR 341 (page editor blocks) once both are merged; both open. Corrected three older lines in this file that still said the REST API is off on staging; it is on since 15:44.
 - 25 Dec 17:19: the French translation of the plugin's own texts is in PR 340, open, checks running. It is machine-made; a French speaker still has to read the customer texts. PR 339 has one check left, none failed.
 - 25 Dec 17:04: PR 338 (smaller repairs) merged into the batch at 16:48, every check passed. dev.15 waits for one more small pull request (339, open); staging stays on dev.14. Work on French and on the plugin's page editor blocks is under way. The Bridge team will read its connection's access later, at the latest with its 0.28.0 work, and changes no key.
