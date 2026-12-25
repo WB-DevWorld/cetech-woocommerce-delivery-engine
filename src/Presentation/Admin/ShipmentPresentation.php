@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Admin;
 
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\Shipment\DeliveryContact;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
 use CetechDeliveryEngine\Domain\Enum\ShipmentEventSource;
@@ -137,13 +138,7 @@ final class ShipmentPresentation {
 		}
 
 		if ( function_exists( 'wc_price' ) ) {
-			$args = [];
-
-			if ( '' !== $shipment->currency_code ) {
-				$args['currency'] = $shipment->currency_code;
-			}
-
-			return (string) wc_price( $amount, $args );
+			return ShopCurrency::price_html( $amount, $shipment->currency_code );
 		}
 
 		if ( '' !== $shipment->currency_code ) {
@@ -156,7 +151,7 @@ final class ShipmentPresentation {
 	/** Money as plain text, not escaped. */
 	public static function amount( float $amount, string $currency ): string {
 		return function_exists( 'wc_price' )
-			? html_entity_decode( wp_strip_all_tags( (string) wc_price( $amount, '' !== $currency ? [ 'currency' => $currency ] : [] ) ), ENT_QUOTES, 'UTF-8' )
+			? html_entity_decode( wp_strip_all_tags( ShopCurrency::price_html( $amount, $currency ) ), ENT_QUOTES, 'UTF-8' )
 			: trim( $currency . ' ' . $amount );
 	}
 

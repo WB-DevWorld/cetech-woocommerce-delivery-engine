@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Selector;
 
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlResponse;
 
@@ -188,7 +189,7 @@ final class VariationDeliveryOptionsEndpoint {
 			: false;
 
 		if ( $requires_location && $this->location_options instanceof LocationAwareDeliveryOptions ) {
-			$currency = function_exists( 'get_woocommerce_currency' ) ? (string) get_woocommerce_currency() : 'USD';
+			$currency = ShopCurrency::of_cart( 'USD' );
 			$context  = ProductPageQuoteContext::from_request( $product_id, $variation_id, $quantity );
 			if ( ! $location instanceof MatchingLocation || ! $location->isPresent() ) {
 				$pickup_only = $this->location_options->filter( $options, null, $currency, $context );

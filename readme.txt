@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.28
+Stable tag: 1.0.0-m3.0-dev.30
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -63,6 +63,11 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.30 =
+* Fixed: beside the currency switcher WOOCS/FOX, a delivery fee was converted a second time in the cart and the order was refused. It is now converted once, and shoppers who pay in another currency can choose delivery.
+* Fixed: editing a Delivery Charge keeps the currency it was made in. Amounts of an order are shown in the currency of that order.
+* Added: System Status warns when a currency switcher is found that the plugin cannot work with.
 
 = 1.0.0-m3.0-dev.28 =
 * Added: Delivery Report, a staff page with the orders, late deliveries, failed deliveries and delivery income of a period, how each figure is counted, and two spreadsheet files to download. It comes with shipment records.

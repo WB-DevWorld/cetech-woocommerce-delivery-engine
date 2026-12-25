@@ -111,7 +111,7 @@ final class CleanStartPolicy {
 		'cetech_de_quote_payment_continuation', 'cetech_de_browsing_matching_location', 'cetech_de_pickup_days_shown',
 		'cetech_de_delivery_selection', 'cetech_de_delivery_selection_summary', 'cetech_de_delivery_selection_hash',
 		'cetech_de_needs_reselection', 'cetech_de_customer_context', 'cetech_de_customer_location',
-		'cetech_de_shopping_destination', 'cetech_de_delivery_prices_shown', 'cetech_de_delivery_prices_on_screen', 'cetech_de_follows_checkout_address',
+		'cetech_de_shopping_destination', 'cetech_de_delivery_prices_shown', 'cetech_de_delivery_prices_on_screen', 'cetech_de_delivery_prices_currency', 'cetech_de_follows_checkout_address',
 	];
 
 	/** Half-filled forms and remembered API answers would bring old data back. The rest expires within minutes, or is only used while the settings are unchanged. */

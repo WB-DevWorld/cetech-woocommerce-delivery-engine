@@ -25,7 +25,8 @@ Only the first of these is known to stop an order on the current version.
 
 ## Known limits
 
-- **More than one currency.** Delivery rates are read in the order's currency and never converted. A shop that switches currency needs rates in each one. This has not been tested with a currency-switching plugin.
+- **More than one currency.** From `dev.30` a delivery fee is converted at the shop's rate beside WOOCS/FOX, tried with version 1.5.9 on a throwaway shop. With any other switcher, only charges in the currency WooCommerce reports are offered, and System Status warns. Up to `dev.22`, WOOCS made the cart convert the fee twice and the order was refused. How it works: [Currencies](../architecture/ARCHITECTURE.md#currencies).
+- **WOOCS can mix up shoppers.** With its storage set to "transient" it remembers the currency per internet address, so people behind one address, such as a mobile network, can change each other's currency. Its session storage avoids that. The plugin asks the shopper to confirm when the currency changes during checkout.
 - **Delivery details for search engines.** One price and one range of days per country, because Google reads regions only for the United States, Australia and Japan. In Ghana that means "at most" the dearest area. Left out: a product with options until one is named in the page's address, estimates typed as text, shops that tax delivery, countries beyond ten, and countries reached only through "Everywhere else", except the shop's own. A new location pack or a pause of checkout counts after at most an hour, later where a page cache keeps the page.
 
 ## Versions not to use
@@ -42,7 +43,7 @@ dev.6 still has the add-to-cart error page fixed in [#272](https://github.com/WB
 Written and passing automated tests, but not confirmed where it counts:
 
 - Staff acceptance of the batch.
-- WoodMart, WP Rocket, WOOCS and B2BKing together with the batch. Throwaway shops do not have them. The Paystack plugin and Redis were tried on a throwaway shop, Paystack with simulated answers only.
+- WoodMart, WP Rocket and B2BKing together with the batch. Throwaway shops do not have them. The Paystack plugin and Redis were tried on a throwaway shop, Paystack with simulated answers only. WOOCS/FOX was tried there too, not yet on staging with `dev.30`.
 - A real iPhone. Mobile work was checked in a browser at phone width.
 - Delivery emails in a real inbox.
 - Delivery details for search engines in Google's Rich Results Test, which needs a public page, and next to an SEO plugin.

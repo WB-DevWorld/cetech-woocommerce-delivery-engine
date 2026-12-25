@@ -15378,6 +15378,7 @@ msgstr "Garder pour le client jusqu’au"
 msgid "Customer delivery charge"
 msgstr "Frais de livraison du client"
 
+#: src/Presentation/Admin/RateCardsPage.php
 #: src/Presentation/Admin/Report/DeliveryReportSheet.php
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Currency"
@@ -19094,3 +19095,25 @@ msgstr "État de la commande"
 #: src/Presentation/Admin/Report/DeliveryReportSheet.php
 msgid "Refunds that do not say what for"
 msgstr "Remboursements sans précision"
+
+#. translators: 1: earlier currency, such as "GHS", 2: new currency
+#: src/Application/Checkout/DeliveryPriceConfirmation.php
+#, php-format
+msgid "The currency has changed from %1$s to %2$s."
+msgstr "La devise est passée de %1$s à %2$s."
+
+#: src/Application/Diagnostics/ConfigurationHealthChecker.php
+msgid "Another plugin changes the shop’s currency"
+msgstr "Une autre extension change la devise de la boutique"
+
+#: src/Application/Diagnostics/ConfigurationHealthChecker.php
+msgid "Delivery Engine doesn’t know this currency switcher, so it can’t convert delivery prices or order amounts such as “free delivery from”. Place a test order in every currency you sell in, and compare the delivery price with the Delivery Charge."
+msgstr "Delivery Engine ne connaît pas ce sélecteur de devise et ne peut donc convertir ni les prix de livraison ni les montants de commande tels que « Livraison gratuite à partir de ». Passez une commande de test dans chaque devise de vente et comparez le prix de livraison avec le tarif de livraison."
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Set when this charge was made"
+msgstr "Définie à la création de ce tarif"
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "All amounts of this charge are in this currency. Shoppers who pay in another one see the price converted. The currency can’t be changed after saving."
+msgstr "Tous les montants de ce tarif sont dans cette devise. Les clients qui paient dans une autre devise voient le prix converti. La devise ne peut plus être modifiée après l’enregistrement."

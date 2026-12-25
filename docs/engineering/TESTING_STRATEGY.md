@@ -108,4 +108,4 @@ WordPress's own query count misses the plugin's separate connections, so the che
 | Nothing measures time, or the number of queries in the admin, on product pages, or with goods in the cart | Slow pages were found by staff | A large made-up catalogue with query limits |
 | No automated accessibility test | Keyboard and screen reader use rests on review | Add axe checks to the browser tests |
 | Coverage is not measured | Nobody knows what is never run | Measure once, then decide |
-| WoodMart, WP Rocket, WOOCS, B2BKing and Paystack are not in any test. One browser order has a small stand-in for a payment plugin | Only staging has them | Staging checks in [RUN-STATE.md](../m3-m8/RUN-STATE.md#checks-to-include-in-the-staging-test) |
+| WoodMart, WP Rocket, WOOCS, B2BKing and Paystack are not in any test. One browser order has a small stand-in for a payment plugin, and `DeliveryPriceCurrencyTest` one for a currency switcher | Only staging has them | Staging checks in [RUN-STATE.md](../m3-m8/RUN-STATE.md#checks-to-include-in-the-staging-test) |

@@ -66,11 +66,21 @@ Dotted lines are off by default. The integrations are described in [INTEGRATIONS
 3. `BootOptions` loads the switches and version options in one database read. Each stays its own row, because the quote fences, the uninstaller and WP-CLI read them by name. Add an option there when every page needs it. `PageReadReuseWindow` then decides whether this request is only a page view, in which case each delivery-setting query is asked once (`PageReadReuse`). Code that reads settings in a new way should use `PageReadReuse::results()` only for plain reads, never for a locked read or a final check.
 4. Pending migrations run, one request at a time, under a database lock. See [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
 5. Services are registered in the container, and the action `cetech_de_services_registered` fires.
-6. `src/Bootstrap/Module/PluginModules.php` starts the optional modules in a fixed order: promise rules, promised dates, emergency pause, embeds, REST API, events, pickup schedule, delivery status page with WhatsApp messages, clean start, privacy, search data, delivery fee after the order, rider page, parcel labels, returns, translation, commands. A module that throws is recorded by `ModuleFailures` and does not stop the others.
+6. `src/Bootstrap/Module/PluginModules.php` starts the optional modules in a fixed order: currency, promise rules, promised dates, emergency pause, embeds, REST API, events, pickup schedule, delivery status page with WhatsApp messages, clean start, privacy, search data, delivery fee after the order, rider page, parcel labels, returns, translation, commands. A module that throws is recorded by `ModuleFailures` and does not stop the others.
 
 **To add a feature**, add a module to that list. Do not add more to `Plugin.php`.
 
 **Start-up runs on every page a shopper opens.** Work that only the admin or the background queue needs belongs behind `is_admin()` or `ActionSchedulerReadiness::request_can_run_queue()`. CI holds the limit: [page reads](../engineering/TESTING_STRATEGY.md#page-reads).
+
+## Currencies
+
+One rule: **a delivery amount is converted once, from the currency it was typed in to the one the shopper pays in.** `ShopCurrency` is the only place that converts.
+
+- A Delivery Charge in the shopper's currency is used as it is. If there is none, `RateQuoteEngine` converts one from another currency. Fees are rounded to the shop's decimals. Limits, such as "Free delivery from", are rounded up.
+- Some switchers convert every WooCommerce shipping price themselves. `ConvertedShippingRates` hands them the amount in their base currency and puts the exact price back afterwards.
+- Orders, shipments and agreed fees keep the currency and amount they were made with. They are printed with `ShopCurrency::price_html()`, never with a bare `wc_price()`, which a switcher may convert again.
+- Ask `ShopCurrency::of_cart()` for the shopper's currency, not `get_woocommerce_currency()`.
+- A switcher is a class that implements `CurrencySwitcher`. The one for WOOCS/FOX is built in; the filter `cetech_de_currency_switcher` returns another. Without a switcher nothing is converted.
 
 ## From product page to delivery
 

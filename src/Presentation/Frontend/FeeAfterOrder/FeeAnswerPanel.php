@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Frontend\FeeAfterOrder;
 
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrderService;
 use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrderSettings;
 use CetechDeliveryEngine\Application\FeeAfterOrder\FeeArrangementStore;
@@ -139,7 +140,7 @@ final class FeeAnswerPanel {
 	}
 
 	private function render_state( WC_Order $order, FeeArrangement $arrangement ): void {
-		$amount = '<strong class="cetech-de-fee__amount">' . ( $arrangement->is_free() ? esc_html__( 'Free', 'cetech-woocommerce-delivery-engine' ) : wp_kses_post( wc_price( (float) $arrangement->amount, [ 'currency' => $order->get_currency() ] ) ) ) . '</strong>';
+		$amount = '<strong class="cetech-de-fee__amount">' . ( $arrangement->is_free() ? esc_html__( 'Free', 'cetech-woocommerce-delivery-engine' ) : wp_kses_post( ShopCurrency::price_html( (float) $arrangement->amount, $order->get_currency() ) ) ) . '</strong>';
 		$rule   = FeeAfterOrderSettings::load()->decline_rule;
 
 		switch ( $arrangement->status ) {

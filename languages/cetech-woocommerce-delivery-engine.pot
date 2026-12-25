@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the CETECH WooCommerce Delivery Engine plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.28\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.30\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T20:37:24+00:00\n"
+"POT-Creation-Date: 2026-12-25T20:43:31+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -735,6 +735,12 @@ msgstr ""
 
 #: src/Application/Checkout/CheckoutRefusalTexts.php
 msgid "This is a technical fault and can stop every delivery order. Pass it on to technical support now."
+msgstr ""
+
+#. translators: 1: earlier currency, such as "GHS", 2: new currency
+#: src/Application/Checkout/DeliveryPriceConfirmation.php
+#, php-format
+msgid "The currency has changed from %1$s to %2$s."
 msgstr ""
 
 #: src/Application/Checkout/DeliveryPriceConfirmation.php
@@ -2299,6 +2305,14 @@ msgstr ""
 
 #: src/Application/Diagnostics/ConfigurationHealthChecker.php
 msgid "Active product delivery rules exist but no active rate cards are configured. Delivery cannot be priced."
+msgstr ""
+
+#: src/Application/Diagnostics/ConfigurationHealthChecker.php
+msgid "Another plugin changes the shop’s currency"
+msgstr ""
+
+#: src/Application/Diagnostics/ConfigurationHealthChecker.php
+msgid "Delivery Engine doesn’t know this currency switcher, so it can’t convert delivery prices or order amounts such as “free delivery from”. Place a test order in every currency you sell in, and compare the delivery price with the Delivery Charge."
 msgstr ""
 
 #: src/Application/Diagnostics/ConfigurationHealthChecker.php
@@ -13611,14 +13625,6 @@ msgid "The amount customers pay when this area and option match at checkout."
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-msgid "Currency: "
-msgstr ""
-
-#: src/Presentation/Admin/RateCardsPage.php
-msgid "From WooCommerce"
-msgstr ""
-
-#: src/Presentation/Admin/RateCardsPage.php
 #: src/Presentation/Admin/ScopedConfigurationPage.php
 msgid "Advanced Details"
 msgstr ""
@@ -13885,6 +13891,28 @@ msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
 msgid "Another way of charging"
+msgstr ""
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "From WooCommerce"
+msgstr ""
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Set when this charge was made"
+msgstr ""
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Currency: "
+msgstr ""
+
+#: src/Presentation/Admin/RateCardsPage.php
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
+#: src/Presentation/Admin/ShipmentsPage.php
+msgid "Currency"
+msgstr ""
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "All amounts of this charge are in this currency. Shoppers who pay in another one see the price converted. The currency can’t be changed after saving."
 msgstr ""
 
 #: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
@@ -14287,11 +14315,6 @@ msgstr ""
 
 #: src/Presentation/Admin/Report/DeliveryReportSheet.php
 msgid "Counted out of"
-msgstr ""
-
-#: src/Presentation/Admin/Report/DeliveryReportSheet.php
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Currency"
 msgstr ""
 
 #: src/Presentation/Admin/Report/DeliveryReportSheet.php

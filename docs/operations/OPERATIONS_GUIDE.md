@@ -183,6 +183,17 @@ The plugin brings its own words in each language it ships. What staff type, such
 
 **Before a shop relies on it,** place one order for delivery and one for pickup in each language, and change the language once with an item in the cart. This was tested with a stand-in for WPML, not with WPML itself.
 
+## More than one currency
+
+From `dev.30`, with the switcher WOOCS/FOX:
+
+1. Type each Delivery Charge once, in the currency you decide prices in. A new charge lets you choose it. It can't be changed after saving.
+2. Shoppers who pay in another currency see it converted at the switcher's rate. For a round price in that currency, add a second charge in it: it wins over the converted one.
+3. "Free delivery from" and "Minimum order" are typed in the charge's currency and compared with the amount the shopper sees.
+4. If **System Status** says that the currency switcher is not supported, place one test order in each currency before you sell.
+
+WOOCS with its storage set to "transient" remembers the currency per internet address. Shoppers behind the same address can then change each other's currency. Consider its session storage.
+
 ## Pause checkout
 
 With `enable_emergency_pause_control` on, an administrator can stop all checkouts with a reason and an end time, from the admin or with `wp cetech-de pause start --reason="..." --user=<login>`. Resume with `pause resume`. Every change is recorded. See [INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md).
