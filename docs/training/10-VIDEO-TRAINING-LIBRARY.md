@@ -42,7 +42,7 @@ Content must match live **1.0.0-rc.12** screens. Do not narrate RC.2 condition t
 
 | Field | Detail |
 |-------|--------|
-| **What they will learn** | Menu, Country, upload vs official download, Operation, Install / update pack, statuses, Continue / retry, attribution. |
+| **What they will learn** | Menu, Country, upload vs official download, Operation, Load town list, statuses, Continue or try again, attribution. |
 | **Related written guide** | [14](14-LOCATION-PACKS-AND-GEOGRAPHY.md) |
 | **Status** | Deferred |
 
@@ -72,7 +72,7 @@ Content must match live **1.0.0-rc.12** screens. Do not narrate RC.2 condition t
 
 | Field | Detail |
 |-------|--------|
-| **What they will learn** | Data not destroyed; install pack; Run safe legacy reconciliation; I reviewed this migrated coverage; do not delete areas. |
+| **What they will learn** | Data not destroyed; install pack; Match older areas now; I checked these places and they are right; do not delete areas. |
 | **Status** | Deferred |
 
 ### G7 — Creating a Delivery Charge

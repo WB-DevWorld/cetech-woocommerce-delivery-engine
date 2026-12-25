@@ -248,6 +248,7 @@ final class AdminFormHelper {
 		string $description = ''
 	): void {
 		echo '<tr><th scope="row">' . esc_html( $label ) . '</th><td>';
+		echo '<fieldset><legend class="screen-reader-text">' . esc_html( $label ) . '</legend>';
 		foreach ( $options as $value => $option_label ) {
 			printf(
 				'<label style="display:block;margin-bottom:4px;"><input type="checkbox" name="%1$s[]" value="%2$s" %3$s /> %4$s</label>',
@@ -257,6 +258,7 @@ final class AdminFormHelper {
 				esc_html( $option_label )
 			);
 		}
+		echo '</fieldset>';
 		if ( '' !== $description ) {
 			echo '<p class="description">' . esc_html( $description ) . '</p>';
 		}
@@ -364,7 +366,8 @@ final class AdminFormHelper {
 		bool $checked = false,
 		string $description = ''
 	): void {
-		echo '<tr><th scope="row">' . esc_html( $label ) . '</th><td>';
+		// Both labels name the box, so a screen reader says the setting and not only "Yes".
+		echo '<tr><th scope="row"><label for="' . esc_attr( $name ) . '">' . esc_html( $label ) . '</label></th><td>';
 		printf(
 			'<label><input type="checkbox" id="%1$s" name="%1$s" value="1" %2$s /> %3$s</label>',
 			esc_attr( $name ),

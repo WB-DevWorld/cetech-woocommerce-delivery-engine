@@ -91,63 +91,50 @@ Installing Ghana geography does **nothing** to Delivery Charges until you create
 
 You need the same permission used for Delivery Areas. If you cannot see the menu, ask an administrator.
 
-The page heading is **Location Packs**. The intro on the live screen says packs are used by Delivery Areas and the product-page city selector, that shopper requests never call GeoNames, and that packs are stored in WordPress uploads.
+The page heading is **Location Packs**. The page explains that a location pack is the list of regions and towns of one country.
 
 Attribution on the page:
 
 > This product uses GeoNames gazetteer data (https://www.geonames.org/) licensed under CC BY 4.0.
 
-**Provider** on the installed-packs table is the data source (GeoNames). **License** is the published licence name (CC BY 4.0). That is credit and legal information for the place list. It is not a CETECH product licence and it is not a shipping contract.
+**Provider** under **Technical details** is the data source (GeoNames). **License** is the published licence name (CC BY 4.0). That is credit and legal information for the place list. It is not a CETECH product licence and it is not a shipping contract.
 
 ---
 
 ## What do I click?
 
-### Install or update a pack
+### Get a town list
 
 1. Open **Delivery Engine → Location Packs**.
-2. Under **Install or update a pack**, set **Country** to the two-letter code (Ghana = `GH`). The field often pre-fills from the WooCommerce store country.
-3. Choose **one** source:
-   - **Upload gazetteer file:** the official GeoNames country `.txt` or `.zip`.
-   - **Official download:** tick **Fetch the official GeoNames country ZIP in the background (download.geonames.org only).**
-4. Set **Operation**:
-   - **Install or continue** — first install, or continue a pack that is not finished.
-   - **Update with a new dataset** — replace with a newer gazetteer file.
-   - **Retry / resume current dataset** — resume the same dataset after a failure or interruption.
-5. Click **Install / update pack**.
+2. Under **Get a town list**, choose the **Country** by name. The WooCommerce store country is chosen for you.
+3. Leave **Download the country’s town list for me, free, from GeoNames** ticked. If the download does not work, choose the country’s `.zip` or `.txt` file under **Or upload a file**. A chosen file is used instead of the download.
+4. Leave **What to do** on **Load the list, or continue loading**. The other choices are **Replace with a newer list** and **Try the current list again**.
+5. Click **Load town list**.
 
-Expect a success notice such as “Location pack for GH queued. Import continues in the background.” Official download uses: “Official GeoNames pack for GH queued for background download.”
+A notice says that the list is being downloaded or loaded. It goes on in the background. Reload the page to see the progress.
 
-### Installed packs table
+### Your town lists
 
-Columns you will see: **Country**, **Provider**, **Version**, **Checksum**, **Status**, **Installed**, **License**, **Progress**, **Actions**.
+Columns: **Country**, **Status**, **Places loaded**, **Loaded on**, **Actions**.
 
-**Checksum** is a fingerprint of the file so staff can tell datasets apart. You do not type it.
+**Technical details** in the country’s row holds the provider, version, checksum, licence and progress. Only support staff need them. The checksum is a fingerprint of the file. You do not type it.
 
-**Progress** shows imported / processed counts and a phase name while work is running.
+If the table is empty: **No town lists yet. Without one, customers can’t choose their town.** That is a real empty state, not a broken plugin.
 
-If the list is empty: **No location packs installed yet.** That is a real empty state, not a broken plugin.
+### Continue or try again
 
-### Continue / retry
-
-For status **pending**, **importing**, or **failed**, the row offers **Continue / retry**.
-
-Use it to resume or recover. Do **not** click it repeatedly because the import is not instant.
+This button appears until a list is **Ready**. Use it when loading has stopped or failed. Press it once, not repeatedly.
 
 ---
 
 ## Status model
 
-The **Status** column uses these values:
-
 | Status | Meaning | What you should do |
 |--------|---------|--------------------|
-| **pending** | Queued, not finished importing | Wait. Use **Continue / retry** if it sits too long. |
-| **importing** | Batches are still processing | Wait. Refresh the page later. Do not mash buttons. |
-| **ready** | Usable live geography dataset | You may build Coverage Groups and locality search for that country. |
-| **failed** | Validation or import did not complete | Read the error under the row. Fix the file/source. Use **Retry / resume current dataset** or **Continue / retry**. |
-
-**Ready = usable live geography dataset.**
+| **Waiting to start** | Loading has not begun | Wait. Use **Continue or try again** if it stays like this too long. |
+| **Loading** | Places are being added | Wait. Reload the page later. |
+| **Ready** | The list is in use | Set up Delivery Areas and the town search for that country. |
+| **Needs attention** | Loading did not finish | Read the reason in the row. Fix the file, then use **Continue or try again**. |
 
 Do **not** edit pack status in the database. Do **not** invent a fifth status.
 
@@ -162,27 +149,27 @@ Large country files continue in batches / background jobs. RC.12 does not requir
 What staff should expect:
 
 - first click queues the work
-- refresh later to see **Progress** move
-- **Continue / retry** exists for recovery/resumption
-- repeatedly clicking **Install / update pack** does not make GeoNames faster
+- refresh later to see **Places loaded** go up
+- **Continue or try again** exists for recovery/resumption
+- repeatedly clicking **Load town list** does not make GeoNames faster
 
-If status stays **importing** for a long time, refresh once, wait for the next batch, then use **Continue / retry** once. If it still does not move, escalate with a screenshot of the row (status, progress, last error). Do not paste server passwords into that request.
+If status stays **Loading** for a long time, refresh once, wait for the next batch, then use **Continue or try again** once. If it still does not move, escalate with a screenshot of the row (status, progress, last error). Do not paste server passwords into that request.
 
 ---
 
-## Safe post-pack reconciliation
+## Match older Delivery Areas to the town list
 
 Below the table:
 
-**Safe post-pack reconciliation**
+**Match older Delivery Areas to the town list**
 
-Button: **Run safe legacy reconciliation**
+Button: **Match older areas now**
 
 ### What is it?
 
 After an upgrade from older text-based city/region rules, some Coverage Groups may say **Review required** because the plugin could not prove which canonical place the old text meant.
 
-When a Location Pack later becomes **ready**, this button revisits only:
+When a Location Pack later becomes **Ready**, this button revisits only:
 
 - Delivery Areas with no coverage yet
 - migration-generated review-required groups
@@ -191,11 +178,11 @@ When a Location Pack later becomes **ready**, this button revisits only:
 ### What it is not
 
 - It is **not** “reset all Delivery Areas.”
-- It does **not** overwrite valid manually created canonical coverage. The live screen says: “Active manually created canonical coverage is never replaced.”
+- It does **not** overwrite valid manually created canonical coverage. The screen says: “Areas that staff set up are never changed.”
 - It does **not** mean every review-required item will automatically become active.
 - Unresolved or ambiguous cases may still need a person.
 
-After it runs, the notice reports counts: scanned, skipped manual, reconciled, still review required, activated.
+After it runs, the notice counts the areas checked, left alone, matched, still needing your check, and now in use.
 
 Then open the affected Delivery Area and confirm the intended places. See [15 — Review required](15-DELIVERY-AREAS-AND-COVERAGE-GROUPS.md#review-required).
 
@@ -235,7 +222,7 @@ On the training site after RC.11 → RC.12:
 - locality search had **no pack-backed locality data**
 - a small geography location count existed from migration/bootstrap, not from a full Ghana pack
 
-That is expected architecture. Do **not** present “I see Country and Region but no city list” as a plugin crash. Install the Ghana pack, wait until **ready**, then test locality search again.
+That is expected architecture. Do **not** present “I see Country and Region but no city list” as a plugin crash. Install the Ghana pack, wait until **Ready**, then test locality search again.
 
 ---
 
@@ -243,12 +230,12 @@ That is expected architecture. Do **not** present “I see Country and Region bu
 
 | Symptom | Likely cause | What to do |
 |---------|--------------|------------|
-| Country + Region, no Locality results | No usable pack for that country | Install the pack; wait for **ready** |
-| Status stuck on **importing** | Background batch still running, or interrupted | Wait, then **Continue / retry** once |
-| Status **failed** | File invalid, upload failed, or import error | Read the displayed error. Re-upload or retry. Do not edit the database. |
-| “Enter a two-letter country code.” | Country field empty or not `GH`-style | Use `GH`, not `Ghana` |
-| “The uploaded pack could not be stored.” | Wrong file type | Use the country `.txt` or `.zip` |
-| Review required on a Delivery Area | Old city text could not be proven | Install pack, run **Run safe legacy reconciliation**, then review the area |
+| Country + Region, no Locality results | No usable pack for that country | Install the pack; wait for **Ready** |
+| Status stuck on **Loading** | Background batch still running, or interrupted | Wait, then **Continue or try again** once |
+| Status **Needs attention** | File invalid, upload failed, or import error | Read the displayed error. Re-upload or retry. Do not edit the database. |
+| “Choose a country first.” | No country was chosen | Choose the country by name |
+| “The file could not be saved.” | Wrong file type | Use the country `.txt` or `.zip` |
+| Review required on a Delivery Area | Old city text could not be proven | Install pack, run **Match older areas now**, then review the area |
 | Prices did not appear after install | Pack is not a price | Create/confirm Delivery Area, Coverage, Option, and Delivery Charge |
 
 ---
@@ -262,13 +249,13 @@ That is expected architecture. Do **not** present “I see Country and Region bu
 - Do not downgrade schema by hand.
 - Do not paste API keys, server IPs, or backup credentials into staff notes.
 - Do not install every country’s pack “just in case.”
-- Do not click **Install / update pack** and **Continue / retry** in a rapid loop.
+- Do not click **Load town list** and **Continue or try again** in a rapid loop.
 
 ---
 
 ## How do I test it?
 
-1. Confirm the Ghana (or other) row shows **ready**.
+1. Confirm the Ghana (or other) row shows **Ready**.
 2. Open **Delivery Engine → Delivery Areas** → add or edit **Greater Accra Selected Cities**.
 3. Add a Coverage Group: Ghana → Greater Accra → **Selected locations** → Accra, Tema, Madina, Adenta.
 4. Confirm a **Standard Delivery** option and a **GH₵30** Delivery Charge exist for that area.

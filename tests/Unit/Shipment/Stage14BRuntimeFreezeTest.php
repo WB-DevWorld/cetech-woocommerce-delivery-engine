@@ -79,7 +79,7 @@ final class Stage14BRuntimeFreezeTest extends TestCase {
 			'/UNAVAILABLE_EXPERIMENTAL_FLAGS\s*=\s*\[[^\]]*enable_customer_timeline/s',
 			$settings
 		);
-		self::assertStringContainsString( 'Enable shipment records', $settings );
-		self::assertStringContainsString( 'Enable customer tracking links', $settings );
+		self::assertStringContainsString( 'Keep shipment records', $settings );
+		self::assertStringContainsString( 'Show tracking links to customers', $settings );
 	}
 }

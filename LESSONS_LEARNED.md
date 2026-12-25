@@ -21,7 +21,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | [Planning and scope](#planning-and-scope) | 14 to 19 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
-| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45, 52 |
+| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45, 52, 53 |
 
 ## Testing
 
@@ -645,3 +645,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** It showed at once that orders kept in WooCommerce's own tables can have a second copy of the address in the old place, when code uses WooCommerce's old `set_address()`. Our own test did.
 - **What we learned:** Ask "is this person anywhere?", not "is this field empty?". Run it for both ways WooCommerce stores orders.
 - **Recommendation:** When a change stores something new about a person, add it to `scripts/qualification/personal-data-erase.php` in the same pull request.
+
+### 53. A sentence on the screen can be part of the code
+
+**Certainty:** Verified in the code, 25 December 2026.
+
+- **Context:** About 300 admin texts were rewritten in plain words.
+- **Challenge:** A rewrite of texts looks harmless, but the bulk tools compare one error sentence word for word to decide what to do next.
+- **Root cause:** The sentence was used as a signal, because the error had no code of its own.
+- **Action:** Each old sentence was searched for in the code, the tests and the staff guides before it was changed. The one that is compared was changed in both places.
+- **Outcome:** The unit tests pass, and the guides use the words that staff see.
+- **What we learned:** Search for a sentence before rewriting it, not only for the names around it.
+- **Recommendation:** Give a new error a code and compare that. Never compare the sentence.

@@ -209,7 +209,7 @@ final class Geo7TechnicalCorrectionTest extends TestCase {
 		self::assertSame( 'checksum_mismatch', $result['error'] ?? '' );
 		$fresh = $packs->find_by_id( $pack->id );
 		self::assertSame( GeographyPackStatus::Failed, $fresh?->status );
-		self::assertStringContainsString( 'checksum', (string) $fresh?->last_error );
+		self::assertStringContainsString( 'not the file that was being loaded before', (string) $fresh?->last_error );
 		self::assertSame( 'keep-me', (string) ( $fresh?->last_successful()['checksum'] ?? '' ) );
 		self::assertSame( 'live-token', (string) ( $fresh?->last_successful()['generation_token'] ?? '' ) );
 	}

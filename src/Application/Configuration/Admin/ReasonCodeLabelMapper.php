@@ -48,7 +48,7 @@ final class ReasonCodeLabelMapper {
 	public static function explain( string $code ): string {
 		return match ( $code ) {
 			ConfigurationReasonCode::UNRESOLVED_GLOBAL_VALUE => 'No default value has been set, and this product does not provide its own value.',
-			ConfigurationReasonCode::INVALID_COLLECTION_OPERATION => 'This list change needs a complete inherited list first. Set the Default Settings or choose “Use only these options”.',
+			ConfigurationReasonCode::INVALID_COLLECTION_OPERATION => 'The level above has no delivery options to add to or remove from yet. Set the Site-wide Defaults first, or choose “Use only these options”.',
 			ConfigurationReasonCode::INVALID_SCOPE_RELATIONSHIP => 'The variation does not belong to the selected parent product.',
 			ConfigurationReasonCode::MISSING_REQUIRED_FIELD => 'A required setting is missing.',
 			ConfigurationReasonCode::UNSUPPORTED_DISABLE => 'This setting cannot be turned off.',

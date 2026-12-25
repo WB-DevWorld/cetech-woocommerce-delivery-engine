@@ -36,7 +36,7 @@ final class ProductTargetResolver {
 
 		if ( ! $this->is_woocommerce_available() ) {
 			return __(
-				'WooCommerce is not available. Product targets cannot be validated.',
+				'WooCommerce is not available, so the product could not be checked.',
 				'cetech-woocommerce-delivery-engine'
 			);
 		}

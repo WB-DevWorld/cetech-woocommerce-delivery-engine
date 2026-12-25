@@ -395,8 +395,8 @@ final class PickupLocationsPage {
 		} else {
 			$this->action_handler->notices()->flash_warning(
 				$id > 0
-					? __( 'Pickup location updated, but audit logging failed.', 'cetech-woocommerce-delivery-engine' )
-					: __( 'Pickup location created, but audit logging failed.', 'cetech-woocommerce-delivery-engine' )
+					? __( 'Pickup location updated, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' )
+					: __( 'Pickup location created, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' )
 			);
 		}
 
@@ -442,7 +442,7 @@ final class PickupLocationsPage {
 		if ( $audit_logged ) {
 			$this->action_handler->notices()->flash_success( __( 'Pickup location deactivated.', 'cetech-woocommerce-delivery-engine' ) );
 		} else {
-			$this->action_handler->notices()->flash_warning( __( 'Pickup location deactivated, but audit logging failed.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_warning( __( 'Pickup location deactivated, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 
 		$this->action_handler->redirect( self::SLUG );
@@ -482,7 +482,7 @@ final class PickupLocationsPage {
 		if ( $audit_logged ) {
 			$this->action_handler->notices()->flash_success( __( 'Pickup location permanently deleted.', 'cetech-woocommerce-delivery-engine' ) );
 		} else {
-			$this->action_handler->notices()->flash_warning( __( 'Pickup location deleted, but audit logging failed.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_warning( __( 'Pickup location deleted, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 
 		$this->action_handler->redirect( self::SLUG );

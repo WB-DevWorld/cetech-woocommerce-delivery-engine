@@ -214,30 +214,30 @@ Not a delivery price, Delivery Area, Delivery Option, carrier, or customer addre
 **What you will see**  
 Heading **Location Packs**. Attribution: GeoNames gazetteer data licensed under CC BY 4.0.
 
-**Install or update a pack**
+**Get a town list**
 
-- **Country** — two-letter code (`GH`). Often pre-filled from the WooCommerce store country.
-- **Upload gazetteer file** — GeoNames country `.txt` or `.zip`.
-- **Official download** — tick **Fetch the official GeoNames country ZIP in the background (download.geonames.org only).**
-- **Operation** — **Install or continue** / **Update with a new dataset** / **Retry / resume current dataset**.
-- Button: **Install / update pack**.
+- **Country**: choose it by name. The WooCommerce store country is chosen for you.
+- **Download**: **Download the country’s town list for me, free, from GeoNames**. Ticked for you until you have a first list.
+- **Or upload a file**: only when the download does not work. Use the country’s `.zip` or `.txt` file from GeoNames. A chosen file is used instead of the download.
+- **What to do**: **Load the list, or continue loading** / **Replace with a newer list** / **Try the current list again**.
+- Button: **Load town list**.
 
-**Installed packs** columns: Country, Provider, Version, Checksum, Status, Installed, License, Progress, Actions.
+**Your town lists** columns: Country, Status, Places loaded, Loaded on, Actions. Provider, version, checksum, licence and progress are under **Technical details** in the country’s row.
 
-Statuses: **pending**, **importing**, **ready**, **failed**. **Ready** = usable live geography dataset.
+Statuses: **Waiting to start**, **Loading**, **Ready**, **Needs attention**. Only a **Ready** list is used.
 
-**Continue / retry** appears for pending, importing, or failed rows. Use it to resume. Do not click rapidly because import is batched in the background.
+**Continue or try again** appears until a list is **Ready**. Press it once and wait: loading goes on in the background.
 
-**Safe post-pack reconciliation**
+**Match older Delivery Areas to the town list**
 
-Button: **Run safe legacy reconciliation**.
+Button: **Match older areas now**.
 
 Revisits Delivery Areas with no coverage, migration-generated review-required groups, or unresolved migration records. Active manually created canonical coverage is never replaced. It is not “reset all Delivery Areas.” Ambiguous cases may still need a person.
 
-Notice after run: scanned, skipped manual, reconciled, still review required, activated.
+The notice afterwards counts the areas checked, left alone, matched, still needing your check, and now in use.
 
 **Recommended**  
-Install packs only where you need city/town directory data WooCommerce does not already provide. Ghana is the training/reference market, not a hard-coded limit. Wait for **ready** before relying on pack-backed locality search. Do not treat **Selected locations** or **Entire selected area except…** as automatic pack requirements.
+Install packs only where you need city/town directory data WooCommerce does not already provide. Ghana is the training/reference market, not a hard-coded limit. Wait for **Ready** before relying on pack-backed locality search. Do not treat **Selected locations** or **Entire selected area except…** as automatic pack requirements.
 
 **Customer experience**  
 Without a usable pack, WooCommerce can still show Country → Region, but locality search has no pack-backed results. That is expected, not a plugin failure. Changing a parent location clears child selections. Postcode appears only when relevant. Country-wide delivery does not force a locality.
@@ -252,7 +252,7 @@ Do not run migration classes by hand. Do not downgrade schema.
 [14](14-LOCATION-PACKS-AND-GEOGRAPHY.md); Delivery Areas; review-required workflow in [15](15-DELIVERY-AREAS-AND-COVERAGE-GROUPS.md#review-required).
 
 **Expected result**  
-The country row shows **ready**. Coverage builder locality search can find Accra, Tema, Madina, Adenta once those exist in the pack. Delivery Charges still have to be created separately.
+The country row shows **Ready**. Coverage builder locality search can find Accra, Tema, Madina, Adenta once those exist in the pack. Delivery Charges still have to be created separately.
 
 **Training-site observation**  
 After RC.11 → RC.12 the training site had **0** installed Location Packs, a small geography location count from migration/bootstrap, and WooCommerce still supplied Ghana’s regions. Locality search had no pack-backed data. Expected architecture.
@@ -268,13 +268,13 @@ Business groupings of destinations that share intended delivery treatment, plus 
 Administrators / authorised staff.
 
 **When**  
-After any Location Packs the business needs for city/town directory data are **ready**, and before Delivery Charges. Country/region Delivery Areas can be created using WooCommerce administrative geography without a locality pack.
+After any Location Packs the business needs for city/town directory data are **Ready**, and before Delivery Charges. Country/region Delivery Areas can be created using WooCommerce administrative geography without a locality pack.
 
 **Key fields**  
 - **Delivery area name**, **Reference code**, **Customer-facing label**, **Status**  
 - **Coverage groups** (live RC.12 geography)  
 - **Priority** — “Lower numbers are checked first when more than one delivery area could match.”  
-- **Use as fallback for unmatched addresses**  
+- **Use for addresses no other area covers**  
 - **Remote area**  
 - List tool: **Test an address** → **Primary match** / **Also matches**
 
@@ -292,9 +292,9 @@ Exclusions override inclusion **inside that group**. The excluded town may still
 Preferred business rule gets the lower number (example: Accra special service **8**, Greater Accra general **25**). The engine then uses geographic specificity when priority is equal. Do **not** invent “smallest area automatically wins.” Overlap on the list is normal. If overlap could not be fully proven, test specific addresses rather than treating areas as uncovered.
 
 **Review required**  
-Does **not** mean data was destroyed. The upgrade refused to guess which canonical locality old text (`"Accra"`) meant. Saving other fields will not clear the warning. Tick **I reviewed this migrated coverage** only after you confirm. If the screen warns that **Confirm replacement with entire selected area** would widen coverage, do not tick it unless that is intended. Do not delete/recreate the area. After a pack is **ready**, use **Run safe legacy reconciliation** on Location Packs.
+Does **not** mean data was destroyed. The upgrade refused to guess which canonical locality old text (`"Accra"`) meant. Saving other fields will not clear the warning. Tick **I checked these places and they are right** only after you confirm. If the screen warns that **Yes, cover the entire selected area** would widen coverage, do not tick it unless that is intended. Do not delete/recreate the area. After a pack is **Ready**, use **Match older areas now** on Location Packs.
 
-Legacy conditions, once coverage is active, appear under **Legacy location conditions (compatibility evidence only)**.
+Legacy conditions, once coverage is active, appear under **Older list of places (for reference only)**.
 
 Removing every coverage group requires the confirmation checkbox that you will **not** silently fall back to hidden legacy conditions.
 
@@ -517,7 +517,7 @@ Clear Ready or an actionable Needs Attention reason.
 ## PAGE: Delivery Engine → Settings
 
 **What this page is for**  
-Customer/order behaviour, Setup Guide, Access, and collapsed Advanced switches.
+The ten settings most shops need, and everything else in a closed **Advanced settings** section.
 
 **Who**  
 Administrators.
@@ -526,7 +526,13 @@ Administrators.
 Controlled change windows — not daily product edits.
 
 **Primary sections**  
-General / Customer experience / Orders / Setup Guide / Access / **Optional integrations** (status) / **WooCommerce Cart & Checkout Blocks** (status).
+1. **General**: status, setup and WooCommerce shipping.
+2. **Emergency checkout control**: stops checkout for delivery orders. Leave it alone in normal use.
+3. **Basic settings**: under *Customer experience*, delivery details on the order page and in order emails, delivery emails, tracking links and the contact number. Under *Orders*, shipment records, store pickups, pickup hours and the Cash on Delivery methods.
+4. **Advanced settings** (closed): saving delivery details on orders, completing delivered orders, **Access**, tools that change data, and uninstalling.
+5. **Save Changes**: one button for the basic and the advanced settings.
+6. **Delivery price review** and **Setup Guide**, each with its own button.
+7. **Status and support information** (closed): checkout pages, **Optional integrations** and Technical Diagnostics. Nothing there changes the shop.
 
 **Access**  
 - **Administrator** is a protected full-access role (lock icon). It is not an editable permission row.  
@@ -554,7 +560,7 @@ WooCommerce **Delivery** shipping method on the zones where this plugin should o
 ## PAGE: Delivery Engine → Bulk Tools
 
 **What this page is for**  
-Preview large catalog or Delivery Charge changes, then apply them in the background. Validation scan. Import / Export. Jobs / History and rollback.
+Preview large catalog or Delivery Charge changes, then apply them in the background. Validation scan. Import / Export. Jobs / History, where a finished job can be undone.
 
 **Who**  
 Administrators and authorised catalog staff only.
@@ -575,7 +581,7 @@ Production catalogue Apply, configuration import, or charge amount jobs without 
 Playbook 41–42; [12 — Bulk Tools](12-SETUP-CONFIGURE-AND-TEST.md#how-to-use-bulk-tools).
 
 **Expected result**  
-Preview counts are understandable. Jobs appear in Jobs / History. Rollback restores the previous QA state when used.
+Preview counts are understandable. Jobs appear in Jobs / History. **Undo** restores the previous QA state when used.
 
 ---
 
@@ -630,6 +636,6 @@ Staff can fulfil from the panel. Customers on thank-you still see only the compa
 
 Normal plugin upgrade creates canonical geography/coverage structures. Existing Delivery Areas, Delivery Charges, rules, and business references are retained.
 
-Some migrated city rules can become **Review required** when a Location Pack was not installed (training: Accra and Kumasi / unmapped city). Follow Location Packs → **Run safe legacy reconciliation** → inspect the area → confirm geography. Do not invoke migration classes. Do not downgrade schema by hand. Backup before major upgrades.
+Some migrated city rules can become **Review required** when a Location Pack was not installed (training: Accra and Kumasi / unmapped city). Follow Location Packs → **Match older areas now** → inspect the area → confirm geography. Do not invoke migration classes. Do not downgrade schema by hand. Backup before major upgrades.
 
 Details: [14](14-LOCATION-PACKS-AND-GEOGRAPHY.md), [15](15-DELIVERY-AREAS-AND-COVERAGE-GROUPS.md#review-required), [12](12-SETUP-CONFIGURE-AND-TEST.md).

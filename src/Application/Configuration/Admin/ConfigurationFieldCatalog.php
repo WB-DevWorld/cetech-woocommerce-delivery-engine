@@ -128,14 +128,14 @@ final class ConfigurationFieldCatalog {
 	public static function description( string $field_key ): string {
 		return match ( $field_key ) {
 			ConfigurationFieldKey::FULFILMENT_AVAILABILITY => 'Choose where this item is fulfilled from, such as In Store, In Warehouse, or International. This affects which delivery methods can be offered.',
-			ConfigurationFieldKey::FULFILMENT_CHOICE => 'Which enabled fulfilment method is initially selected for the customer. This is a default, not an exclusive lock.',
+			ConfigurationFieldKey::FULFILMENT_CHOICE => 'What is selected first for the customer. They can still choose the other one.',
 			ConfigurationFieldKey::LOGISTICS_PROFILE_ID => 'A logistics profile groups the delivery handling rules used to fulfil an item, such as how it is dispatched or which delivery services can be used. Choose “Turn off” if this item should not use a profile.',
 			ConfigurationFieldKey::SUPPLIER_ID => 'Private supplier reference. Choose “Turn off” if this item should not use a supplier.',
 			ConfigurationFieldKey::ORIGIN_ID => 'Private origin reference. Choose “Turn off” if this item should not use an origin.',
-			ConfigurationFieldKey::PICKUP_LOCATION_ID => 'The store or warehouse location customers collect from when Store Pickup is enabled. Inherit the site-wide default, choose a different location, or turn Store Pickup off for this product.',
-			ConfigurationFieldKey::PRIORITY => 'Priority decides which delivery setup takes precedence if more than one setup could apply. A lower number is considered first. Most products can leave this unchanged. Zero is a valid value.',
-			ConfigurationFieldKey::ESTIMATED_DELIVERY => 'Customer-facing estimated delivery, such as 3–5 days, shown for every delivery option of this product. Leave this inherited to follow the site-wide default. Setting a different value here does not freeze the delivery option or charge.',
-			ConfigurationFieldKey::DELIVERY_OFFER_IDS => 'Choose whether this product should use the delivery options it inherits, add more options, remove some, or use only these options. Choosing an empty list means no delivery options for this setup.',
+			ConfigurationFieldKey::PICKUP_LOCATION_ID => 'Where customers collect the item when Store Pickup is on. Use the site-wide default, choose another location, or turn Store Pickup off for this product.',
+			ConfigurationFieldKey::PRIORITY => 'If more than one delivery setup fits, the one with the lowest number is used. Most products can leave this unchanged. Zero is allowed.',
+			ConfigurationFieldKey::ESTIMATED_DELIVERY => 'The delivery time customers see, such as 3–5 days, for every delivery option of this product. Leave it unchanged to use the site-wide default. A different time here does not change the delivery option or its price.',
+			ConfigurationFieldKey::DELIVERY_OFFER_IDS => 'Choose whether this product uses the delivery options of the level above, adds more, removes some, or uses only the ones you tick. If you tick nothing, this setup has no delivery options.',
 			default => '',
 		};
 	}

@@ -116,11 +116,11 @@ final class BulkCatalogAdminUxTest extends TestCase {
 		self::assertStringContainsString( 'Configuration source', $source );
 		self::assertStringContainsString( 'Uses Site-wide Defaults', $source );
 		self::assertStringContainsString( 'Has Product Exception', $source );
-		self::assertStringContainsString( 'Inherits product', $source );
+		self::assertStringContainsString( 'Follows the product', $source );
 		self::assertStringContainsString( 'cetech-de-product-search', $source );
 		self::assertStringContainsString( 'data-reveal-fulfilment', $source );
 		self::assertStringContainsString( 'data-reveal-offers', $source );
-		self::assertStringContainsString( 'restore Site-wide inheritance', $source );
+		self::assertStringContainsString( 'use the Site-wide Defaults again', $source );
 	}
 
 	public function test_advanced_id_fallback_prefers_labelled_selector(): void {

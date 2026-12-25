@@ -22,24 +22,52 @@ A staff member with no software-development knowledge must be able to understand
 
 ---
 
+## Words to use
+
+Updated 25 December 2026. Where an older table on this page says something else, this table wins.
+
+| Do not write | Write |
+|--------------|-------|
+| inherit, inherited | use the setting from the level above, follow the level above |
+| override | own settings, set a different value here |
+| rollback, roll back | Undo |
+| rate card | Delivery Charge |
+| destination zone | Delivery Area |
+| delivery offer | Delivery Option |
+| gazetteer, geography pack, dataset | town list |
+| audit log | change history |
+| fulfilment snapshot | delivery details saved on the order |
+| a field key such as `estimated_delivery` | the field’s label, from `ConfigurationFieldCatalog::label()` |
+
+An error message names the field by its label and says what to do: “‘Estimated delivery’ is empty. Enter a value.”
+
+## Basic and advanced settings
+
+- **Basic settings** holds what most shops choose. Keep it at about ten. A new switch goes under **Advanced settings** unless most shops need it.
+- Advanced settings start closed. The one **Save Changes** button saves both parts.
+- Emergency checkout control stays visible, because staff look for it when something is wrong.
+- Each checkbox needs a label that a screen reader can read. In a table of checkboxes, use an `aria-label` that names the row and the column.
+
+---
+
 ## Menu Naming
 
 | Menu | Purpose |
 |------|---------|
 | Delivery Engine | Top-level plugin menu |
 | Dashboard | Operations overview and readiness |
-| Settings | Checkout features and advanced switches |
+| Settings | About ten basic settings, with the rest in a closed Advanced settings section |
 | Delivery Settings | Default, product, and variation delivery values |
 | Delivery Settings Preview | Read-only view of the values that will actually apply |
 | Legacy Delivery Rules | Older product-rule system still used by shoppers until the new system is turned on |
 | Logistics Profiles | Private fulfilment-planning profiles |
-| Delivery Offers | Customer-facing delivery services |
-| Destination Zones | Where the store delivers |
+| Delivery Options | Customer-facing delivery services |
+| Delivery Areas | Where the store delivers |
 | Pickup Locations | Store pickup points |
 | Suppliers & Origins | Private supply sources |
-| Rate Cards | Delivery fees for zone + offer combinations |
+| Delivery Charges | Delivery prices for each area and option |
 
-Do not rename legitimate business terms such as Supplier, Origin, Rate Card, or Delivery Offer.
+Do not rename legitimate business terms such as Supplier or Origin.
 
 ---
 
@@ -161,7 +189,7 @@ Normal operation must not depend on reading that section.
 
 **Technical diagnostic tools are not part of normal staff workflow.**
 
-They appear in a collapsed section on Legacy Delivery Rules (and Rate Cards). Ordinary staff do not need them for daily delivery setup.
+They appear in a collapsed section on Legacy Delivery Rules (and Delivery Charges). Ordinary staff do not need them for daily delivery setup.
 
 Heading: **Technical diagnostic tools**
 
@@ -191,7 +219,7 @@ Keep the business terms. Always explain what they control:
 | Fulfilment availability | Choose where this item is fulfilled from (In Store, In Warehouse, or International). This affects which delivery methods can be offered. |
 | Logistics profile | Groups the delivery handling rules used to fulfil an item, such as how it is dispatched or which delivery services can be used. |
 | Priority | Decides which delivery setup takes precedence if more than one setup could apply. A **lower number is considered first**. Most products can leave this unchanged (default 100). |
-| Rate Card | Contains the delivery prices used to calculate shipping. Each card connects a delivery zone and a delivery offer to a fee. |
+| Delivery Charge | The delivery price for one Delivery Option in one Delivery Area. |
 
 ---
 
@@ -215,13 +243,13 @@ No developer terminology on customer surfaces.
 
 These may remain when defined with concise help text:
 
-- Delivery Offer
+- Delivery Option
 - Supplier
 - Origin
 - Logistics Profile
 - Pickup Location
-- Rate Card
-- Destination Zone
+- Delivery Charge
+- Delivery Area
 - Fulfilment
 - Same-Day Express
 - In Warehouse

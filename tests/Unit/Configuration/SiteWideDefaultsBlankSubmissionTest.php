@@ -83,8 +83,8 @@ final class SiteWideDefaultsBlankSubmissionTest extends TestCase {
 			);
 			self::fail( 'A blank override must be refused.' );
 		} catch ( \InvalidArgumentException $exception ) {
-			self::assertStringContainsString( 'Override for estimated_delivery requires a value.', $exception->getMessage() );
-			self::assertStringContainsString( 'Blank does not mean inherit.', $exception->getMessage() );
+			self::assertStringContainsString( '“Estimated delivery” is empty. Enter a value.', $exception->getMessage() );
+			self::assertStringNotContainsString( 'estimated_delivery', $exception->getMessage(), 'Staff see the name of the setting, not its stored key.' );
 		}
 
 		$this->assert_scope_unchanged( $before );
@@ -94,7 +94,7 @@ final class SiteWideDefaultsBlankSubmissionTest extends TestCase {
 		$before = $this->warehouse_scope();
 
 		$this->expectException( \InvalidArgumentException::class );
-		$this->expectExceptionMessage( 'Override for estimated_delivery requires a value.' );
+		$this->expectExceptionMessage( '“Estimated delivery” is empty. Enter a value.' );
 
 		try {
 			$this->defaults->save_profile_defaults(

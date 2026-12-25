@@ -49,6 +49,7 @@ Reviewed about every three days, from 23 December 2026. Each review:
 | 24 December 2026, evening | Delivery facts for all 146 kinds of product | [Product delivery data](../reference/PRODUCT_DELIVERY_DATA.md) and lesson 42 added |
 | 24 December 2026, evening | The teams' discussion of files on product pages | Lesson 43 and a line in [integrations](../architecture/INTEGRATIONS.md#related-projects) added |
 | 24 December 2026, night | Failed database upgrades | Lesson 46 added; [database design](../architecture/DATABASE_DESIGN.md#how-migrations-work) says what a check may cover |
-| 25 December 2026 | Database reads on every page | Lesson 48, decision 25 and the [page reads](../engineering/TESTING_STRATEGY.md#page-reads) check added |
+| 25 December 2026 | Database reads on every page | Lesson 51, decision 28 and the [page reads](../engineering/TESTING_STRATEGY.md#page-reads) check added |
+| 25 December 2026 | Plain admin texts and shorter settings | Lesson 53 added; staff guides use the new words |
 
 Lessons that also help the team building the shared storefront are sent to [Complicated-Storefront](https://github.com/WB-DevWorld/Complicated-Storefront), rewritten for that project.

@@ -440,9 +440,8 @@ final class CheckoutMultiDestinationStabilizationTest extends TestCase {
 
 	public function test_delivery_areas_copy_names_priority_then_specificity_without_changing_matcher(): void {
 		$areas = (string) file_get_contents( dirname( __DIR__, 3 ) . '/src/Presentation/Admin/DestinationZonesPage.php' );
-		self::assertStringContainsString( 'configured priority first (lower number first)', $areas );
-		self::assertStringContainsString( 'then geographic specificity when priority is equal', $areas );
-		self::assertStringContainsString( 'then a stable tie-break', $areas );
+		self::assertStringContainsString( 'The area with the lowest priority number is used first.', $areas );
+		self::assertStringContainsString( 'If the numbers are the same, the smaller, more exact area is used.', $areas );
 		self::assertStringNotContainsString( 'A more-specific area such as a city is used first.', $areas );
 
 		$matcher = (string) file_get_contents( dirname( __DIR__, 3 ) . '/src/Application/Destination/DestinationZoneMatcher.php' );

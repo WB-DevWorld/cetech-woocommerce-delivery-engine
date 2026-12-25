@@ -56,7 +56,7 @@ final class StaffDeliveryCustomizeView {
 			echo '<p>' . esc_html__( 'Products follow Site-wide Defaults unless customised below. Change only the parts that should be different.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		}
 		if ( null === $profile ) {
-			echo '<p class="description">' . esc_html__( 'Inherited delivery and pickup details are confirmed after saving.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'Delivery and pickup details from the level above are shown after you save.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		}
 		echo '</div>';
 
@@ -296,9 +296,9 @@ final class StaffDeliveryCustomizeView {
 		// Keep the bounded page. Retain submitted selections without extra per-ID reads.
 		$loaded_ids = array_map( static fn ( array $offer ): int => (int) ( $offer['id'] ?? 0 ), $all_offers );
 		echo '<div class="cetech-de-customize-override cetech-de-compatible-options cetech-de-option-search" data-show-for="add,remove,replace">';
-		echo '<p class="description" id="' . esc_attr( $input_id . '_help' ) . '">' . esc_html__( 'Add keeps inherited options; Remove excludes the selected options; Use only these options replaces the inherited list. An empty replacement means no delivery options.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p class="description" id="' . esc_attr( $input_id . '_help' ) . '">' . esc_html__( '“Add” keeps the options of the level above and adds the ones you tick. “Remove” leaves out the ones you tick. “Use only these options” ignores the level above. If you tick nothing there, there are no delivery options.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		if ( null === $profile ) {
-			echo '<p class="description">' . esc_html__( 'Inherited fulfilment is confirmed after saving. The loaded options remain visible for review; the server validates your choices.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'The fulfilment type from the level above is shown after you save. Your choices are checked when you save.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		}
 		echo '<div class="cetech-de-option-search-controls" hidden><label for="' . esc_attr( $input_id . '_search' ) . '">' . esc_html__( 'Find a loaded delivery option', 'cetech-woocommerce-delivery-engine' ) . '</label> ';
 		echo '<input type="search" id="' . esc_attr( $input_id . '_search' ) . '" data-cetech-de-option-search autocomplete="off" aria-describedby="' . esc_attr( $input_id . '_search_help' ) . '" />';
@@ -327,7 +327,7 @@ final class StaffDeliveryCustomizeView {
 		}
 		$unloaded_ids = array_diff( $selected, $loaded_ids );
 		if ( [] !== $unloaded_ids ) {
-			echo '<p class="description">' . esc_html__( 'Review selections outside the loaded list. Their names and compatibility cannot be confirmed here; saving validates them.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'These choices are not in the list above, so we can’t show their names here. They are checked when you save.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		}
 		foreach ( $unloaded_ids as $id ) {
 			echo '<div class="cetech-de-option-search-row"><p><label><input type="checkbox" name="fields[' . esc_attr( ConfigurationFieldKey::DELIVERY_OFFER_IDS ) . '][members][]" value="' . esc_attr( (string) $id ) . '" checked="checked" aria-describedby="' . esc_attr( $input_id . '_help' ) . '" /> ';
@@ -415,7 +415,7 @@ final class StaffDeliveryCustomizeView {
 		}
 		echo '</p>';
 		if ( 'inherit' !== $field->current_mode ) {
-			echo '<p class="description">' . esc_html__( 'Inherited values are confirmed after saving.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'Values from the level above are shown after you save.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		}
 	}
 

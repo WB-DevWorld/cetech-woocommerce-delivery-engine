@@ -115,7 +115,7 @@ trait BulkJobWorkerDispatch {
 			if ( CatalogScopeMutator::TARGET_GLOBAL === $item->target_type && empty( $job->action_manifest['allow_global'] ) ) {
 				return $this->missing_processor(
 					'site_wide_not_allowed',
-					'Site-wide default rows need the site-wide defaults capability. The row was skipped.'
+					'You need permission to change Site-wide Defaults for this row. It was skipped.'
 				);
 			}
 			$row_actions   = is_array( $item->result['actions'] ?? null ) ? $item->result['actions'] : [];
@@ -390,12 +390,12 @@ trait BulkJobWorkerDispatch {
 		if ( 'rate_card' === $item->target_type ) {
 			return $this->rate_mutator instanceof RateCardBulkMutator
 				? $this->rate_mutator->rollback( $item->target_id, $item->before_snapshot, $item->after_fingerprint )
-				: self::rollback_failed( 'rate_processor_unavailable', 'Delivery Charge rollback is not available.' );
+				: self::rollback_failed( 'rate_processor_unavailable', 'Delivery Charge changes can’t be undone here.' );
 		}
 		if ( in_array( $item->target_type, ConfigurationImporter::SECTION_ORDER, true ) ) {
 			return $this->importer instanceof ConfigurationImporter
 				? $this->importer->rollback_item( $item->target_type, $item->before_snapshot, $item->after_fingerprint )
-				: self::rollback_failed( 'importer_unavailable', 'Configuration import rollback is not available.' );
+				: self::rollback_failed( 'importer_unavailable', 'This import can’t be undone.' );
 		}
 		if ( ! in_array( $item->target_type, [ CatalogTargetDefinition::TARGET_PRODUCT, CatalogTargetDefinition::TARGET_VARIATION, CatalogScopeMutator::TARGET_GLOBAL ], true ) ) {
 			return self::rollback_failed( 'unsupported_target', 'This kind of item cannot be rolled back.' );

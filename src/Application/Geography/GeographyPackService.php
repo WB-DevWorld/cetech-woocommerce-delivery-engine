@@ -100,7 +100,7 @@ final class GeographyPackService {
 				GeographyPackStatus::Failed,
 				'0',
 				$pack->progress,
-				'Gazetteer file is not readable.'
+				'The town list file could not be read.'
 			);
 
 			return $this->packs->find_by_id( $pack->id ) ?? $pack;
@@ -364,12 +364,12 @@ final class GeographyPackService {
 				return [ 'status' => 'noop', 'reason' => 'stale_generation' ];
 			}
 			if ( ! $fetched ) {
-				$this->packs->update_progress( $fresh->id, GeographyPackStatus::Failed, '0', $fresh->progress, 'Official GeoNames download failed.', null, $generation_token );
+				$this->packs->update_progress( $fresh->id, GeographyPackStatus::Failed, '0', $fresh->progress, 'The town list could not be downloaded from GeoNames. Try again later, or upload the file.', null, $generation_token );
 
 				return [ 'status' => GeographyPackStatus::Failed->value, 'error' => 'download_failed' ];
 			}
 			if ( '' === $txt || ! is_readable( $txt ) ) {
-				$this->packs->update_progress( $fresh->id, GeographyPackStatus::Failed, '0', $fresh->progress, 'The GeoNames archive did not contain a country gazetteer file.', null, $generation_token );
+				$this->packs->update_progress( $fresh->id, GeographyPackStatus::Failed, '0', $fresh->progress, 'The zip file has no country list in it.', null, $generation_token );
 
 				return [ 'status' => GeographyPackStatus::Failed->value, 'error' => 'extract_failed' ];
 			}
@@ -528,7 +528,7 @@ final class GeographyPackService {
 				GeographyPackStatus::Failed,
 				$pack->import_cursor,
 				$pack->progress,
-				'Gazetteer file is not readable. Upload a pack or fetch the official GeoNames country file.',
+				'The town list file could not be read. Tick the download box, or upload the file.',
 				null,
 				$generation_token
 			);
@@ -565,7 +565,7 @@ final class GeographyPackService {
 					GeographyPackStatus::Failed,
 					$pack->import_cursor,
 					$pack->progress,
-					'The gazetteer file checksum does not match the current target. Retry the import or upload the correct file.',
+					'This is not the file that was being loaded before. Try again, or upload the right file.',
 					null,
 					$generation_token
 				);
@@ -988,13 +988,13 @@ final class GeographyPackService {
 
 	private function preflight_error_message( string $code ): string {
 		return match ( $code ) {
-			'empty' => 'The geography pack file is empty.',
-			'corrupt' => 'The geography pack file is not valid GeoNames tabular data.',
-			'wrong_country' => 'The geography pack does not contain rows for the selected country.',
-			'zero_relevant_geography' => 'The geography pack has no usable geography rows.',
-			'minimum_hierarchy_missing' => 'The geography pack is missing a minimum viable administrative hierarchy.',
-			'unreadable' => 'The geography pack file is not readable.',
-			default => 'The geography pack failed preflight validation.',
+			'empty' => 'The town list file is empty.',
+			'corrupt' => 'This file is not a GeoNames country file.',
+			'wrong_country' => 'This file is for another country.',
+			'zero_relevant_geography' => 'No towns were found in this file.',
+			'minimum_hierarchy_missing' => 'This file has no regions, so towns can’t be placed in one.',
+			'unreadable' => 'The town list file could not be read.',
+			default => 'This town list file can’t be used.',
 		};
 	}
 

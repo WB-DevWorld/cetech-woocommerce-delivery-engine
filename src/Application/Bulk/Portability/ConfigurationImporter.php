@@ -191,7 +191,7 @@ final class ConfigurationImporter {
 				[
 					'outcome'       => 'skipped',
 					'error_code'    => 'non_portable_section',
-					'error_summary' => 'Transactional history and runtime flags are not imported.',
+					'error_summary' => 'Orders, shipments and the on/off switches are not imported.',
 				],
 				$section,
 				$row
@@ -264,7 +264,7 @@ final class ConfigurationImporter {
 		}
 
 		if ( ConfigImportConflictMode::SkipConflicts === $mode || ConfigImportConflictMode::AddMissing === $mode ) {
-			return $this->skipped( 'conflict_skipped', 'An entity with this code already exists.' );
+			return $this->skipped( 'conflict_skipped', 'A record with this code already exists.' );
 		}
 
 		$payload['id'] = (int) ( $existing['id'] ?? 0 );

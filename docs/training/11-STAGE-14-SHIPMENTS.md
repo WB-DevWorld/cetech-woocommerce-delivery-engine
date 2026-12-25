@@ -33,8 +33,8 @@ The shipment is built from the **historical delivery details already saved on th
 Shipment records stay **off** after upgrade until an Administrator turns them on.
 
 1. Open **Delivery Engine → Settings**.
-2. Turn on **Enable shipment records**. That creates eligible shipments and shows the **Shipments** menu.
-3. Optionally turn on **Enable customer tracking links**. Customers then see **Track shipment** only when a shipment has a safe `http` or `https` tracking URL.
+2. Turn on **Keep shipment records**. That creates eligible shipments and shows the **Shipments** menu.
+3. Optionally turn on **Show tracking links to customers**. Customers then see **Track shipment** only when a shipment has a safe `http` or `https` tracking URL.
 
 Customer timeline is **not** in this release.
 
@@ -163,7 +163,7 @@ Marking **Dispatched** does not invent a dispatch date. A shipment may be dispat
 
 ## Emails to the customer
 
-If an Administrator turns on **Email customers about shipment status** in Settings, the customer gets an email when staff record Dispatched, Out for delivery, Delivered, Delivery attempt failed, Delayed or Ready for collection. In transit, Collected, Cancelled and corrections send nothing.
+If an Administrator turns on **Email customers about their delivery** in Settings, the customer gets an email when staff record Dispatched, Out for delivery, Delivered, Delivery attempt failed, Delayed or Ready for collection. In transit, Collected, Cancelled and corrections send nothing.
 
 Record a status only when it has really happened: the email goes out straight away and cannot be taken back. The internal reason is never in the email. The public note is shown in the Delayed and Delivery attempt failed emails, so check it before you save the status.
 

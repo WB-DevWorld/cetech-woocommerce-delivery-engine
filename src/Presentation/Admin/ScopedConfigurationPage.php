@@ -76,7 +76,7 @@ final class ScopedConfigurationPage {
 		$scope_type_raw = $_POST['scope_type'] ?? 'global';
 		$scope_type = is_string( $scope_type_raw ) ? ConfigurationScopeType::tryFrom( wp_unslash( $scope_type_raw ) ) : null;
 		if ( null === $scope_type ) {
-			$this->action_handler->notices()->flash_error( __( 'Choose a valid configuration scope.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Choose what to set up: the whole shop, a product or a variation.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 		$capability = ConfigurationScopeType::Global === $scope_type
@@ -100,7 +100,7 @@ final class ScopedConfigurationPage {
 		$raw_type = $_GET['scope_type'] ?? 'global';
 		$scope_type = is_string( $raw_type ) ? ConfigurationScopeType::tryFrom( wp_unslash( $raw_type ) ) : null;
 		if ( null === $scope_type ) {
-			wp_die( esc_html__( 'Choose a valid configuration scope.', 'cetech-woocommerce-delivery-engine' ) );
+			wp_die( esc_html__( 'Choose what to set up: the whole shop, a product or a variation.', 'cetech-woocommerce-delivery-engine' ) );
 			return;
 		}
 		AdminPageAccess::require_capability( ConfigurationScopeType::Global === $scope_type ? ScopedConfigurationAuthorization::CAPABILITY_GLOBAL : ScopedConfigurationAuthorization::CAPABILITY_PRODUCT );
@@ -262,7 +262,7 @@ final class ScopedConfigurationPage {
 		} else {
 			$this->action_handler->notices()->flash_success(
 				$ok
-					? __( 'Custom delivery settings were removed. Inheritance has been restored.', 'cetech-woocommerce-delivery-engine' )
+					? __( 'The special delivery settings were removed. This item uses the settings of the level above again.', 'cetech-woocommerce-delivery-engine' )
 					: __( 'There were no custom delivery settings to remove.', 'cetech-woocommerce-delivery-engine' )
 			);
 		}
@@ -371,7 +371,7 @@ final class ScopedConfigurationPage {
 			$this->action_handler->notices()->flash_success(
 				sprintf(
 					/* translators: %d: configuration version */
-					__( 'Scoped configuration saved. Version is now %d.', 'cetech-woocommerce-delivery-engine' ),
+					__( 'Delivery settings saved (version %d).', 'cetech-woocommerce-delivery-engine' ),
 					$result->version_after
 				)
 			);
@@ -419,7 +419,7 @@ final class ScopedConfigurationPage {
 			return;
 		}
 		AdminPageLayout::render_info_notice(
-			__( 'These saved delivery settings are inactive and currently ignored: customers see the inherited values. Saving them again makes them active.', 'cetech-woocommerce-delivery-engine' ),
+			__( 'These saved delivery settings are switched off, so customers see the settings of the level above. Save them again to use them.', 'cetech-woocommerce-delivery-engine' ),
 			'warning'
 		);
 	}
@@ -687,7 +687,7 @@ final class ScopedConfigurationPage {
 				'label' => __( 'Migration', 'cetech-woocommerce-delivery-engine' ),
 				'value' => sprintf(
 					/* translators: %d: legacy rule id */
-					__( 'Migrated from legacy rule #%d', 'cetech-woocommerce-delivery-engine' ),
+					__( 'Made from older rule %d', 'cetech-woocommerce-delivery-engine' ),
 					$model->legacy_rule_id
 				),
 			];
@@ -816,7 +816,7 @@ final class ScopedConfigurationPage {
 			if ( ! empty( $slice['migrated'] ) && ! empty( $slice['legacy_rule_id'] ) ) {
 				$label .= ' (' . sprintf(
 					/* translators: %d: legacy rule id */
-					__( 'migrated from legacy rule #%d', 'cetech-woocommerce-delivery-engine' ),
+					__( 'made from older rule %d', 'cetech-woocommerce-delivery-engine' ),
 					(int) $slice['legacy_rule_id']
 				) . ')';
 			}
@@ -1002,7 +1002,7 @@ final class ScopedConfigurationPage {
 	 */
 	private function render_collection_inputs( $field, string $field_id ): void {
 		echo '<div class="cetech-de-mode-panel" data-show-for="add,remove,replace">';
-		echo '<p class="description">' . esc_html__( '“Add to inherited options” keeps the inherited list and adds more. “Remove from inherited options” keeps the inherited list minus the ones you select. “Use only these options” replaces the inherited list. An empty list means no delivery options for this setup.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'The level above is the product, or your Site-wide Defaults. “Add” keeps its options and adds the ones you tick. “Remove” keeps its options without the ones you tick. “Use only these options” ignores its options. If you tick nothing there, this setup has no delivery options.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 
 		$members_name = 'fields[' . $field->field_key . '][members][]';
 		$draft_field  = $this->draft_field( $field->field_key );
@@ -1114,7 +1114,7 @@ final class ScopedConfigurationPage {
 			return;
 		}
 
-		echo '<p class="cetech-de-current-authority">' . esc_html__( 'These unsaved values now apply to the current saved revision. Submit again to keep them.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p class="cetech-de-current-authority">' . esc_html__( 'Someone else saved this page while you were working. Your changes are still here but not saved. Save again to keep them.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 	}
 
 	/**

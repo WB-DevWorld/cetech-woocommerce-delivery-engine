@@ -251,7 +251,7 @@ Customers pay the fee shown at checkout. Missing charges must not become silent 
 Visual Walkthrough sections 4A, 5–6 and 16. Playbook 43–46.
 
 ## 4. Do it yourself
-Open Location Packs read-only (status **ready** or empty). Open Delivery Areas. Find a Coverage Group. Name the mode: **Entire selected area**, **Selected locations**, or **Entire selected area except…**. Open Delivery Charges. If a trainer asks, run **Test an address** and read **Primary match** / **Also matches**. Do not edit production rates without authorisation.
+Open Location Packs read-only (status **Ready** or empty). Open Delivery Areas. Find a Coverage Group. Name the mode: **Entire selected area**, **Selected locations**, or **Entire selected area except…**. Open Delivery Charges. If a trainer asks, run **Test an address** and read **Primary match** / **Also matches**. Do not edit production rates without authorisation.
 
 ## 5. Check your result
 You can describe: destination → canonical geography → Coverage Group match → Delivery Area (priority then specificity) → charge for the selected option → shipping line.
@@ -278,7 +278,7 @@ Explain the teaching example aloud: Ghana pack, Greater Accra Selected Cities, f
 Sales/customer-service: skip unless a trainer assigns it.
 
 ## 1. What you are learning
-Install country geography. Status **pending / importing / ready / failed**. **Continue / retry**. **Run safe legacy reconciliation**.
+Install country geography. Status **Waiting to start / Loading / Ready / Needs attention**. **Continue or try again**. **Match older areas now**.
 
 ## 2. Why it matters
 Without a usable pack, locality search has no pack-backed city/town results even when WooCommerce shows Country and Region. Country/region coverage can still work. A pack is not required merely because a Coverage Group uses **Selected locations** or **Entire selected area except…**.
@@ -290,15 +290,15 @@ Visual Walkthrough 4A. Guide [14](14-LOCATION-PACKS-AND-GEOGRAPHY.md).
 Open **Delivery Engine → Location Packs**. Name every form label. Do not start an unofficial download on production without authorisation.
 
 ## 5. Check your result
-You can say **ready** means usable live geography.
+You can say **Ready** means usable live geography.
 
 ## 6. Common mistakes
 Rapid clicking; editing DB status; installing every country.
 
 ## 7. Short quiz
-1. Where is the menu? 2. What does Ready mean? 3. What does Continue / retry do?
+1. Where is the menu? 2. What does Ready mean? 3. What does Continue or try again do?
 
-**Answers:** (1) Delivery Engine → Location Packs (2) usable dataset (3) resume/recover pending, importing, or failed work.
+**Answers:** (1) Delivery Engine → Location Packs (2) usable dataset (3) load the list again when it stopped or failed.
 
 ## 8. Practical test
 Point to Provider, Version, Checksum, License, Progress without changing them.
@@ -577,7 +577,7 @@ Explain overlapping-area pricing to a trainer using the live Test an address res
 # MODULE 15 — Bulk Tools (administrators)
 
 ## 1. What you are learning
-Preview large catalog or charge changes, then apply in the background. Validation Scan. Jobs / History and rollback.
+Preview large catalog or charge changes, then apply in the background. Validation Scan. Jobs / History and undoing a job.
 
 ## 2. Why it matters
 Apply without Preview can change many products. Training uses QA targets only.

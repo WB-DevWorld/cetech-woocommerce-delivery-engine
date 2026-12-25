@@ -305,9 +305,10 @@ final class AdminPageLayout {
 		echo '</tbody></table></div>';
 	}
 
-	public static function open_advanced( string $title ): void {
+	public static function open_advanced( string $title, string $id = '' ): void {
 		printf(
-			'<details class="cetech-de-advanced cetech-de-admin-advanced"><summary>%s</summary>',
+			'<details class="cetech-de-advanced cetech-de-admin-advanced"%1$s><summary>%2$s</summary>',
+			'' === $id ? '' : ' id="' . esc_attr( $id ) . '"',
 			esc_html( $title )
 		);
 	}

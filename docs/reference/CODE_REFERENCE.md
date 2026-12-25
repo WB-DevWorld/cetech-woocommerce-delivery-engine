@@ -25,33 +25,33 @@ Each switch is a WordPress option named `cetech_de_` plus the name below. The te
 | `enable_cart_delivery_selection_capture` | off | Remember the shopper’s delivery choice in the cart | Stores the selected delivery option with the cart item so it can be checked later. |
 | `enable_checkout_delivery_selection_validation` | off | Check delivery choices at checkout | Confirms the shopper’s delivery choice is still valid before the order is placed. |
 | `enable_woocommerce_shipping_rate_calculation` | off | Calculate delivery fees in WooCommerce shipping | Adds the selected delivery option’s fee as a WooCommerce shipping rate. |
-| `enable_order_delivery_snapshot_persistence` | off | Save delivery details on the order | Stores a locked copy of the chosen delivery option on the order after checkout. |
-| `enable_customer_order_delivery_summary` | off | Show delivery details on customer order pages | Displays the saved delivery summary on the customer’s order screen. |
-| `enable_customer_email_delivery_summary` | off | Include delivery details in order emails | Adds the saved delivery summary to WooCommerce customer emails. |
-| `enable_shipment_records` | off | Enable shipment records | Turns on shipment creation and the staff Shipments workspace for eligible paid Delivery Engine orders. |
+| `enable_order_delivery_snapshot_persistence` | off | Save delivery details on orders | Stores a locked copy of the chosen delivery option on the order after checkout. |
+| `enable_customer_order_delivery_summary` | off | Show delivery details on the customer’s order page | Displays the saved delivery summary on the customer’s order screen. |
+| `enable_customer_email_delivery_summary` | off | Show delivery details in order emails | Adds the saved delivery summary to WooCommerce customer emails. |
+| `enable_shipment_records` | off | Keep shipment records | Creates a shipment for each paid delivery order and shows the Shipments page to staff. |
 | `enable_customer_timeline` | off | Customer delivery timeline (future feature) | Reserved for a future customer-facing tracking timeline. Not part of this release. |
-| `enable_tracking_links` | off | Enable customer tracking links | Allows customers to use Track shipment when a shipment has a valid tracking URL. This does not contact carriers or update tracking automatically. |
-| `enable_wpml_adapter` | off | WPML language adapter | Optional WPML compatibility. No adapter is implemented in this release. |
-| `enable_wcml_adapter` | off | WooCommerce Multilingual adapter | Optional WCML compatibility. No adapter is implemented in this release. |
-| `enable_woodmart_adapter` | off | WoodMart theme adapter | No dedicated WoodMart adapter. Core delivery uses generic WooCommerce hooks. |
-| `enable_wcfm_adapter` | off | WCFM marketplace adapter | Reserved stored key. WCFM administrative isolation is automatic when WCFM is present and cannot be turned off. Vendor fulfilment screens are not provided. |
-| `enable_vitepos_adapter` | off | Vitepos adapter | Optional Vitepos compatibility. No adapter is implemented in this release. |
-| `enable_bulk_import` | off | Bulk import tools | Bulk Tools are available from the Delivery Engine menu when the user has the required capability. This stored key is unused. |
+| `enable_tracking_links` | off | Show tracking links to customers | Shows customers a “Track shipment” button when staff have added a tracking link. It does not contact the carrier or update by itself. |
+| `enable_wpml_adapter` | off | WPML translation support | Not available in this release. |
+| `enable_wcml_adapter` | off | WooCommerce Multilingual support | Not available in this release. |
+| `enable_woodmart_adapter` | off | WoodMart theme support | Nothing to turn on. Delivery choices work in WoodMart as in any WooCommerce theme. |
+| `enable_wcfm_adapter` | off | WCFM marketplace support | Nothing to turn on. When WCFM is installed, vendors are always kept out of the delivery settings. There are no delivery screens for vendors. |
+| `enable_vitepos_adapter` | off | Vitepos support | Not available in this release. |
+| `enable_bulk_import` | off | Bulk import tools | Nothing to turn on. Bulk Tools are in the Delivery Engine menu for everyone who has permission. |
 | `enable_classic_checkout_adapter` | **on** | Classic checkout support | Classic WooCommerce checkout remains automatically available. |
-| `enable_blocks_adapter` | off | WooCommerce Cart and Checkout Blocks | Blocks support is automatic when WooCommerce Cart or Checkout Blocks are present. This stored key is not an operator switch. |
-| `enable_category_rules` | off | Category-based product rules | Allows legacy delivery rules to target product categories. |
-| `enable_site_fallback_rule` | off | Site-wide fallback product rule | Uses a fallback legacy rule when no product-specific rule matches. |
-| `enable_effective_configuration_runtime` | off | Use Site-wide Defaults at checkout | When active, eligible products use Site-wide Defaults and Product Exceptions for live checkout. Activated with the Delivery Engine; not an ordinary Settings switch. |
-| `enable_variable_product_ecr_runtime` | off | Use Site-wide Defaults for product variations | Variation inheritance and overrides follow Site-wide Defaults when that runtime is active. |
-| `demo_data_on_activation` | off | Demo data on activation | Not used. This release does not seed demo Delivery Areas, Delivery Options, or Delivery Charges. |
+| `enable_blocks_adapter` | off | WooCommerce Cart and Checkout Blocks | Nothing to turn on. It works automatically when your shop uses the Cart or Checkout blocks. |
+| `enable_category_rules` | off | Category-based product rules | Lets older delivery rules apply to a whole product category. |
+| `enable_site_fallback_rule` | off | Older rule for all other products | Uses one older rule for every product that has no rule of its own. |
+| `enable_effective_configuration_runtime` | off | Use Site-wide Defaults at checkout | Checkout uses your Site-wide Defaults and Product Exceptions. The “Activate Delivery Engine” button turns this on. |
+| `enable_variable_product_ecr_runtime` | off | Use Site-wide Defaults for product variations | Product variations use your Site-wide Defaults too, unless a variation has its own settings. |
+| `demo_data_on_activation` | off | Demo data on activation | Not used. The plugin never adds example Delivery Areas, Delivery Options or Delivery Charges. |
 | `enable_promised_dates` | off | Show promised delivery dates | Shows a delivery date range from the published delivery promise rules instead of a duration. Where no rule applies, customers keep seeing the duration. |
 | `enable_emergency_pause_control` | off | Emergency pause control | Lets administrators pause and resume delivery checkout, with a reason and an optional end time. |
-| `enable_delivery_embeds` | off | Delivery shortcodes and blocks | Makes the delivery selector and delivery information available as shortcodes and blocks. |
+| `enable_delivery_embeds` | off | Delivery shortcodes and blocks | Lets you put the delivery choice and delivery information on any page, with a shortcode or a block. |
 | `enable_rest_api` | off | Delivery Engine REST API | Lets authorised users and systems read delivery records, change shipment statuses and tracking, and create shipments for pay-on-delivery orders. |
 | `enable_webhooks` | off | Delivery events and webhooks | Records delivery events and sends them, signed, to the webhook addresses that have been added. Nothing is sent until an address is added. |
-| `enable_pickup_schedule` | off | Pickup hours, closures and capacity | Uses the opening hours, closed days and daily capacity set on each Pickup Location: customers see their planned collection day, and cannot choose a location that is closed or fully booked. Locations with nothing set work as before. Needs “Save delivery details on the order”. |
+| `enable_pickup_schedule` | off | Use pickup hours, closed days and daily limits | Uses the opening hours, closed days and daily capacity set on each Pickup Location: customers see their planned collection day, and cannot choose a location that is closed or fully booked. Locations with nothing set work as before. Needs “Save delivery details on orders”. |
 | `enable_pickup_collection` | off | Record store pickups | Lets staff mark store pickups as ready for collection and collected. Needs shipment records. Orders made while this is off get no pickup record automatically. |
-| `enable_shipment_status_emails` | off | Shipment status emails | Emails the customer when staff record that an order is dispatched, out for delivery, delivered, not delivered, delayed or ready for collection. Needs shipment records. Each email can be switched off or reworded in WooCommerce → Settings → Emails. |
+| `enable_shipment_status_emails` | off | Email customers about their delivery | Emails the customer when staff record that an order is dispatched, out for delivery, delivered, not delivered, delayed or ready for collection. Needs shipment records. Each email can be switched off or reworded in WooCommerce → Settings → Emails. |
 | `enable_complete_order_on_delivery` | off | Delivered completes the order | Sets a paid order from Processing to Completed when staff record that everything in it was delivered or collected. WooCommerce then sends its own “order completed” email. An order whose payment is not confirmed, such as cash on delivery, stays open for staff. Needs shipment records. |
 | `enable_clean_start` | off | Clean start tool | Shows Delivery Engine → Clean Start to administrators. That page removes all delivery settings, shipments and history, and keeps the installed locations. Turning this on removes nothing. |
 

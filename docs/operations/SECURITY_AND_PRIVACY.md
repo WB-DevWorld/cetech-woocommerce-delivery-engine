@@ -37,8 +37,8 @@ Customer addresses and phone numbers, prices at checkout, supplier and cost info
 
 | Data | Where | Kept |
 | --- | --- | --- |
-| The same name, address and phone on the staff pages Today's Deliveries and Shipment | Read from the order each time and not stored again. Seen by staff with **Manage shipments** | A printed list lasts until the shop destroys it. **WhatsApp** gives the number to WhatsApp when staff press it |
 | Name, address, phone | WooCommerce order. A copy of the delivery address in the order's delivery record | With the order, or until [erased](#erase-export-and-keep-times) |
+| The same name, address and phone on the staff pages Today's Deliveries and Shipment | Read from the order each time and not stored again. Seen by staff with **Manage shipments** | A printed list lasts until the shop destroys it. **WhatsApp** gives the number to WhatsApp when staff press it |
 | Tracking number and link, carrier, notes on a shipment | Shipment tables. For a short time also the stored answer to an API write | The same |
 | Cart of a signed-in customer, with the address chosen for each product | User profile and session (WooCommerce) | Until ordered, emptied or erased |
 | Town and area | Session, order, delivery record | Session: until it ends. Order: with it |

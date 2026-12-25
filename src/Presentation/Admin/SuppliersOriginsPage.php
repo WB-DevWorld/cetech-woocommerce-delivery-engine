@@ -516,8 +516,8 @@ final class SuppliersOriginsPage {
 		} else {
 			$this->action_handler->notices()->flash_warning(
 				$id > 0
-					? __( 'Supplier updated, but audit logging failed.', 'cetech-woocommerce-delivery-engine' )
-					: __( 'Supplier created, but audit logging failed.', 'cetech-woocommerce-delivery-engine' )
+					? __( 'Supplier updated, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' )
+					: __( 'Supplier created, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' )
 			);
 		}
 
@@ -563,7 +563,7 @@ final class SuppliersOriginsPage {
 		if ( $audit_logged ) {
 			$this->action_handler->notices()->flash_success( __( 'Supplier deactivated.', 'cetech-woocommerce-delivery-engine' ) );
 		} else {
-			$this->action_handler->notices()->flash_warning( __( 'Supplier deactivated, but audit logging failed.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_warning( __( 'Supplier deactivated, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 
 		$this->action_handler->redirect( self::SLUG );
@@ -627,8 +627,8 @@ final class SuppliersOriginsPage {
 		} else {
 			$this->action_handler->notices()->flash_warning(
 				$id > 0
-					? __( 'Origin updated, but audit logging failed.', 'cetech-woocommerce-delivery-engine' )
-					: __( 'Origin created, but audit logging failed.', 'cetech-woocommerce-delivery-engine' )
+					? __( 'Origin updated, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' )
+					: __( 'Origin created, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' )
 			);
 		}
 
@@ -674,7 +674,7 @@ final class SuppliersOriginsPage {
 		if ( $audit_logged ) {
 			$this->action_handler->notices()->flash_success( __( 'Origin deactivated.', 'cetech-woocommerce-delivery-engine' ) );
 		} else {
-			$this->action_handler->notices()->flash_warning( __( 'Origin deactivated, but audit logging failed.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_warning( __( 'Origin deactivated, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 
 		$this->action_handler->redirect( self::SLUG );
@@ -713,7 +713,7 @@ final class SuppliersOriginsPage {
 		if ( $audit_logged ) {
 			$this->action_handler->notices()->flash_success( __( 'Supplier permanently deleted.', 'cetech-woocommerce-delivery-engine' ) );
 		} else {
-			$this->action_handler->notices()->flash_warning( __( 'Supplier deleted, but audit logging failed.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_warning( __( 'Supplier deleted, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 
 		$this->action_handler->redirect( self::SLUG );
@@ -752,7 +752,7 @@ final class SuppliersOriginsPage {
 		if ( $audit_logged ) {
 			$this->action_handler->notices()->flash_success( __( 'Origin permanently deleted.', 'cetech-woocommerce-delivery-engine' ) );
 		} else {
-			$this->action_handler->notices()->flash_warning( __( 'Origin deleted, but audit logging failed.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_warning( __( 'Origin deleted, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 
 		$this->action_handler->redirect( self::SLUG );

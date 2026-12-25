@@ -40,7 +40,7 @@ final class BulkToolsUiConsistencyTest extends TestCase {
 
 	public function test_empty_states_explain_the_next_action(): void {
 		self::assertSame( 'No bulk jobs yet.', BulkJobAdminCopy::empty_jobs_title() );
-		self::assertStringContainsString( 'Preview a Catalog change', BulkJobAdminCopy::empty_jobs_text() );
+		self::assertStringContainsString( 'Preview a product change', BulkJobAdminCopy::empty_jobs_text() );
 		self::assertStringContainsString( 'header row', BulkJobAdminCopy::empty_csv_text() );
 		self::assertStringContainsString( 'does not activate checkout', BulkJobAdminCopy::empty_package_text() );
 	}
@@ -51,7 +51,7 @@ final class BulkToolsUiConsistencyTest extends TestCase {
 		self::assertStringContainsString( "open_page( 'cetech-de-bulk-tools' )", $source );
 		self::assertStringContainsString( 'cetech-de-bulk-workspace', $source );
 		self::assertStringContainsString( 'cetech-de-bulk-tabs', $source );
-		self::assertStringContainsString( 'Catalog CSV', $source );
+		self::assertStringContainsString( 'Product CSV', $source );
 		self::assertStringContainsString( 'General configuration package', $source );
 		self::assertStringContainsString( 'Change Delivery Charges', $source );
 		self::assertStringContainsString( 'cetech-de-bulk-compare-pane', $source );

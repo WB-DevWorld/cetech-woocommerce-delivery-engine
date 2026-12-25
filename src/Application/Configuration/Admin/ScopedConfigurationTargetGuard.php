@@ -28,7 +28,7 @@ final class ScopedConfigurationTargetGuard {
 		$raw_type = $input['scope_type'] ?? 'global';
 		$scope_type = is_string( $raw_type ) ? ConfigurationScopeType::tryFrom( $raw_type ) : null;
 		if ( null === $scope_type ) {
-			throw new InvalidArgumentException( 'Choose a valid configuration scope.' );
+			throw new InvalidArgumentException( 'Choose what to set up: the whole shop, a product or a variation.' );
 		}
 
 		$scope_id = $this->id( $input['scope_id'] ?? 0 );
