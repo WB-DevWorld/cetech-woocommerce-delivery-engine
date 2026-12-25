@@ -12,6 +12,7 @@ final class ManualShipmentCreationPreview {
 	public const CODE_READY             = 'ready';
 	public const CODE_ALREADY_EXISTS    = 'already_exists';
 	public const CODE_PICKUP_ONLY       = 'pickup_only';
+	public const CODE_WAITING_FOR_FEE   = 'waiting_for_fee';
 	public const CODE_ORDER_NOT_FOUND   = 'order_not_found';
 	public const CODE_NO_SNAPSHOT       = 'no_snapshot';
 	public const CODE_INELIGIBLE        = 'ineligible';

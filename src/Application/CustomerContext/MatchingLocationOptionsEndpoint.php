@@ -18,6 +18,8 @@ use CetechDeliveryEngine\Domain\CustomerContext\ShopperLocationPrecision;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Presentation\Shared\DeliveryPresentationLabels;
+use CetechDeliveryEngine\Support\ProductVisibility;
+use CetechDeliveryEngine\Support\StorefrontOptionsBudget;
 use CetechDeliveryEngine\Support\StorefrontRequestCheck;
 
 /**
@@ -50,6 +52,7 @@ final class MatchingLocationOptionsEndpoint {
 		if ( ! StorefrontRequestCheck::passes( $nonce, self::ACTION ) ) {
 			wp_send_json_error( [ 'message' => __( 'Delivery options are temporarily unavailable. Please try again.', 'cetech-woocommerce-delivery-engine' ) ], 400 );
 		}
+		StorefrontOptionsBudget::enforce();
 
 		$product_id   = isset( $_REQUEST['product_id'] ) ? absint( wp_unslash( (string) $_REQUEST['product_id'] ) ) : 0;
 		$variation_id = isset( $_REQUEST['variation_id'] ) ? absint( wp_unslash( (string) $_REQUEST['variation_id'] ) ) : 0;
@@ -91,6 +94,18 @@ final class MatchingLocationOptionsEndpoint {
 				'options'           => [],
 				'requires_location' => false,
 			];
+		}
+
+		foreach ( array_filter( [ $product_id, $variation_id ] ) as $id ) {
+			$product = function_exists( 'wc_get_product' ) ? wc_get_product( $id ) : null;
+			if ( $product instanceof \WC_Product && ! ProductVisibility::allows( $product ) ) {
+				return [
+					'status'            => 'unavailable',
+					'message'           => __( 'Delivery is currently unavailable for this product.', 'cetech-woocommerce-delivery-engine' ),
+					'options'           => [],
+					'requires_location' => false,
+				];
+			}
 		}
 
 		$assessment = $this->cart_capture->assess_product_selection( $product_id, $variation_id );

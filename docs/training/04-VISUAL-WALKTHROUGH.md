@@ -8,7 +8,7 @@ Walk this path (read-only unless a trainer authorises a QA edit):
 
 WordPress admin → Overview → **Location Packs** → Site-wide Defaults → Delivery Options → Delivery Areas / Coverage Groups → Delivery Charges → Pickup Locations → Product Exceptions → Needs Attention → Settings → Bulk Tools (administrators only) → WooCommerce product Delivery tab → Preview Delivery → product page (Country → Region → Locality) → cart → Classic checkout **and** Cart/Checkout Blocks (whichever the store uses) → WooCommerce order Delivery information → Shipments (only if enabled).
 
-Teaching example: Ghana pack **ready** → Greater Accra Selected Cities → Selected locations Accra, Tema, Madina, Adenta → Standard Delivery → GH₵30.
+Teaching example: Ghana pack **Ready** → Greater Accra Selected Cities → Selected locations Accra, Tema, Madina, Adenta → Standard Delivery → GH₵30.
 
 For each screen: what you are looking at, what matters, what you can safely change, what to leave alone, what happens after Save.
 
@@ -93,26 +93,26 @@ Assigned products/defaults can show the new label.
 ## 4A. Location Packs
 
 **What you are looking at**  
-**Delivery Engine → Location Packs**. Heading **Location Packs**. Sections **Install or update a pack**, **Installed packs**, **Safe post-pack reconciliation**.
+**Delivery Engine → Location Packs**. Heading **Location Packs**. Sections **Get a town list**, **Your town lists**, **Local names**, **Match older Delivery Areas to the town list**.
 
 **What matters**  
-This is a directory of places, not a price. Status **ready** means usable live geography. **Continue / retry** resumes pending/importing/failed work. Button **Run safe legacy reconciliation** revisits migration leftovers only.
+This is a directory of places, not a price. Status **Ready** means usable live geography. **Continue or try again** resumes a list that is not **Ready** yet. Button **Match older areas now** revisits migration leftovers only.
 
 **Safely change**  
 Install/update packs for countries you serve. Wait for background import.
 
 **Leave alone**  
-Database status, rapid clicking, treating GeoNames license as a shipping contract.
+Database status, rapid clicking, treating the list's licence as a shipping contract.
 
 **After Save**  
-Import continues in the background. Locality search works after **ready**.
+Import continues in the background. Locality search works after **Ready**.
 
 **Screenshot TODO (capture on training or a demo site; redact PII; do not change live business config for prettier shots without owner permission):**
 
-- TODO-SCREENSHOT: Location Packs page (empty state “No location packs installed yet.” and/or install form). Capture: WP admin → Delivery Engine → Location Packs. Crop to the wrap. No emails, keys, or server IPs.
-- TODO-SCREENSHOT: pack **ready** row (Country GH, Status ready, Provider, Version, Checksum fragment, License, Progress).
-- TODO-SCREENSHOT: pack **importing** row with Progress and **Continue / retry** — only if a safe non-production import is already running; do not start a destructive import just for a picture.
-- TODO-SCREENSHOT: **Run safe legacy reconciliation** heading and button.
+- TODO-SCREENSHOT: Location Packs page (empty state “No town lists yet.” and/or install form). Capture: WP admin → Delivery Engine → Location Packs. Crop to the wrap. No emails, keys, or server IPs.
+- TODO-SCREENSHOT: pack **Ready** row (Country, Status, Places loaded, Loaded on, and the open Technical details).
+- TODO-SCREENSHOT: pack **Loading** row with Places loaded and **Continue or try again** — only if a safe non-production import is already running; do not start a destructive import just for a picture.
+- TODO-SCREENSHOT: **Match older areas now** heading and button.
 
 ---
 
@@ -122,7 +122,7 @@ Import continues in the background. Locality search works after **ready**.
 List of Delivery Areas, overlap/charge warnings, **Test an address**, then the editor with **Coverage groups**.
 
 **What matters**  
-Live configuration is Coverage Groups, not the old text condition table. Modes: **Entire selected area**, **Selected locations**, **Entire selected area except…**. Priority: lower numbers checked first. **Review required** warning if migration could not prove old city text. **I reviewed this migrated coverage**. **Confirm replacement with entire selected area** only if widening is intended.
+Live configuration is Coverage Groups, not the old text condition table. Modes: **Entire selected area**, **Selected locations**, **Entire selected area except…**. Priority: lower numbers checked first. **Review required** warning if migration could not prove old city text. **I checked these places and they are right**. **Yes, cover the entire selected area** only if widening is intended.
 
 **Safely change**  
 Authorised geography; **Test an address**; review-required confirmation after a pack is ready.
@@ -304,7 +304,7 @@ Not applicable; refresh after you save elsewhere.
 Cascading location + compact delivery selector.
 
 **What matters**  
-Country → Region/State → Locality (pack-backed) → Postcode when relevant. Changing a parent clears children. Delivery card: **service name → ETA/timeframe → prominent fee**. Radio + **bold public option name**. Variable products: choose the variation first. Without a pack, Country/Region can still appear while locality results are empty — expected.
+Country (filled in) → Region/State → Locality (pack-backed) → Postcode when relevant. With a pack the shopper can type the town first. Changing a parent clears children. Delivery card: **service name → ETA/timeframe → prominent fee**. Radio + **bold public option name**. Variable products: choose the variation first. Without a pack, Country/Region can still appear while locality results are empty — expected.
 
 **Safely change**  
 Nothing in admin from this screen; this is the shop.
@@ -317,9 +317,9 @@ Admin saves appear here after reload (and variation re-selection if variable).
 
 **Screenshot TODO:**
 
-- TODO-SCREENSHOT: PDP country selector (Ghana).
+- TODO-SCREENSHOT: PDP location fields (Ghana shown as text, region list, town search).
 - TODO-SCREENSHOT: PDP region (Greater Accra).
-- TODO-SCREENSHOT: PDP locality search (Accra) with pack **ready**.
+- TODO-SCREENSHOT: PDP locality search (Accra) with pack **Ready**.
 - TODO-SCREENSHOT: delivery card showing Standard Delivery, estimate, GH₵30 (or the demo fee). Use QA product **#39705**. Redact customer account email if visible.
 
 ---
@@ -428,7 +428,7 @@ Full how-to: [11 — Stage 14 shipments](11-STAGE-14-SHIPMENTS.md). Practice job
 Catalog, Import / Export, Validation & Cleanup, Jobs / History, Charges.
 
 **What matters**  
-Preview before Apply. Background jobs. Rollback from Jobs / History.
+Preview before Apply. Background jobs. Undo from Jobs / History.
 
 **Safely change**  
 QA preview only in training unless a change window is authorised.

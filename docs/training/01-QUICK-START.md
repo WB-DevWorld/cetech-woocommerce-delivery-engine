@@ -53,10 +53,10 @@ Ghana is the training/reference market, not a product limitation.
 
 **Delivery Engine → Location Packs**
 
-1. **Country:** `GH` for Ghana.
-2. Upload the GeoNames country `.txt`/`.zip`, **or** tick official download from download.geonames.org.
-3. **Operation:** **Install or continue** (first time).
-4. Click **Install / update pack**.
+1. **Country:** choose Ghana.
+2. **Town list:** **Download the CETECH town list (Ghana)** for Ghana, **Download from GeoNames** for another country. A file is only needed when the download does not work.
+3. **What to do:** **Load the list, or continue loading** (first time).
+4. Click **Load town list**.
 5. Wait. Import continues in the background.
 
 Details: [14 — Location Packs](14-LOCATION-PACKS-AND-GEOGRAPHY.md).
@@ -65,10 +65,10 @@ Details: [14 — Location Packs](14-LOCATION-PACKS-AND-GEOGRAPHY.md).
 
 ## What does Ready mean?
 
-On **Installed packs**, **ready** means the geography dataset is **usable live**.
+On **Your town lists**, **Ready** means the towns are **in use**.
 
-- **pending** / **importing** — still working. Do not mash buttons. Use **Continue / retry** only to resume.
-- **failed** — read the displayed error, then retry/fix the source.
+- **Waiting to start** / **Loading** — still working. Do not mash buttons. Use **Continue or try again** only to resume.
+- **Needs attention** — read the displayed error, then retry/fix the source.
 - Do not edit database status.
 
 Installing a pack does **not** create GH₵30. Prices live on **Delivery Charges**.
@@ -123,10 +123,10 @@ Pick the Delivery Area + Delivery Option, enter the amount (teaching example **G
 
 It does **not** mean data was destroyed. The upgrade refused to guess which canonical place an old text city (for example `"Accra"`) meant.
 
-1. Install/verify the Location Pack until **ready**.
-2. **Location Packs** → **Run safe legacy reconciliation**.
+1. Install/verify the Location Pack until **Ready**.
+2. **Location Packs** → **Match older areas now**.
 3. Open the Delivery Area, confirm the intended places.
-4. Tick **I reviewed this migrated coverage** when it is correct.
+4. Tick **I checked these places and they are right** when it is correct.
 5. Test the destination.
 
 Do not delete/recreate the area to “clean up.” Reconciliation does not reset all areas and does not overwrite valid manual canonical coverage.

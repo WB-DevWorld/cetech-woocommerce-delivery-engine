@@ -130,6 +130,16 @@ final class BlocksCheckoutAdapterTest extends TestCase {
 		);
 	}
 
+	public function test_block_assets_do_not_follow_the_shopper_to_every_page(): void {
+		$source = (string) file_get_contents( dirname( __DIR__, 4 ) . '/src/Integrations/Blocks/BlocksCheckoutAdapter.php' );
+		$method = substr( $source, (int) strpos( $source, 'function should_enqueue' ) );
+
+		self::assertStringNotContainsString( 'is_in_use', $method );
+		foreach ( [ 'is_cart()', 'is_checkout()', "has_block( 'woocommerce/cart' )", "has_block( 'woocommerce/checkout' )" ] as $place ) {
+			self::assertStringContainsString( $place, $method );
+		}
+	}
+
 	public function test_plugin_registers_blocks_adapter(): void {
 		$plugin = (string) file_get_contents( dirname( __DIR__, 4 ) . '/src/Bootstrap/Plugin.php' );
 		self::assertStringContainsString( 'BlocksCheckoutAdapter::class', $plugin );

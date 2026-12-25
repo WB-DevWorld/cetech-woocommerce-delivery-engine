@@ -70,9 +70,11 @@ final class ManualShipmentCreationPreviewFactory {
 		$facts  = $this->order_facts( $order );
 
 		if ( [] === $plan_result->plans ) {
+			$code = $plan_result->groups_waiting_for_fee > 0 ? ManualShipmentCreationPreview::CODE_WAITING_FOR_FEE : ManualShipmentCreationPreview::CODE_PICKUP_ONLY;
+
 			return new ManualShipmentCreationPreview(
-				ManualShipmentCreationPreview::CODE_PICKUP_ONLY,
-				ManualShipmentCreationMessages::for_preview_code( ManualShipmentCreationPreview::CODE_PICKUP_ONLY ),
+				$code,
+				ManualShipmentCreationMessages::for_preview_code( $code ),
 				$facts['order_id'],
 				$facts['order_number'],
 				$facts['customer_name'],

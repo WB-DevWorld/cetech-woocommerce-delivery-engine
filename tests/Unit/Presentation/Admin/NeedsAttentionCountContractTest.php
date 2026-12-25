@@ -498,7 +498,7 @@ final class NeedsAttentionCountContractTest extends TestCase {
 		$counter  = new NeedsAttentionCountQuery( $catalog, $this->creation(), $this->operations(), $this->flags, $this->cod, $this->bulk(), $snapshot );
 
 		$before = $this->render_page( $counter, $catalog, $snapshot );
-		self::assertStringContainsString( 'Showing the first 200 products. More may need attention', $before );
+		self::assertStringContainsString( 'Showing the first 200 products. There may be more', $before );
 		self::assertNull( $snapshot->current_snapshot(), 'A page that stopped at its row limit never writes the snapshot.' );
 
 		self::assertSame( NeedsAttentionSnapshotService::RUN_SAVED, $snapshot->run_refresh() );

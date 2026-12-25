@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Tests\Support\DeliveryCommercial;
 
-use CetechDeliveryEngine\Application\DeliveryPromotion\{FixedPromotionNativeCapture, FixedPromotionNativeRequests, FixedPromotionNativeResult};
-use CetechDeliveryEngine\Application\DeliveryQuote\{FixedPromotionQuoteProvider, NativeCartQuotePreparation, QuoteNativeCaptureSource, QuoteNativeState};
+use CetechDeliveryEngine\Application\DeliveryPromotion\{FixedPromotionNativeRequests, FixedPromotionNativeResult};
+use CetechDeliveryEngine\Application\DeliveryQuote\{FixedPromotionQuoteProvider, NativeCartQuotePreparation, QuoteNativeCaptureSource, QuoteNativeReceiptCapture, QuoteNativeState};
 use CetechDeliveryEngine\Domain\DeliveryPromotion\{DeliveryPromotionPlan, FixedDeliveryPromotion};
 use CetechDeliveryEngine\Domain\DeliveryQuote\{QuoteContext, QuoteHeader, QuoteId, QuoteJson, QuoteOwner, QuoteReference, QuoteTerms};
 use CetechDeliveryEngine\Tests\Support\DeliveryQuote\{LegacyQuoteProviderFixtures, QuoteFixtures};
@@ -43,7 +43,10 @@ final class FixedPromotionQuoteFixture {
 		$context = self::original_context(); $terms = self::original_terms();
 		$requests = FixedPromotionNativeRequests::from_captured( self::original_header( $context, $terms ), $context, $terms,
 			[ [ 'component_key' => self::key(), 'plan' => self::plan( $terms ) ] ], [ [ 'component_key' => self::key(), 'legacy_group_id' => 'in_store|delivery|20' ] ] );
-		return ( new FixedPromotionNativeCapture( $source ?? self::source() ) )->capture( self::owner(), $requests );
+		return self::capture( $source ?? self::source(), $requests );
+	}
+	private static function capture( QuoteNativeCaptureSource $source, FixedPromotionNativeRequests $requests ): FixedPromotionNativeResult {
+		return FixedPromotionNativeResult::from_captured( $requests, ( new QuoteNativeReceiptCapture( $source ) )->capture( self::owner(), $requests->native_requests() ) );
 	}
 	public static function provider( ?FixedPromotionNativeResult $result = null, ?array $rules = null ): FixedPromotionQuoteProvider {
 		return FixedPromotionQuoteProvider::from_native_result( $result ?? self::result(), $rules ?? self::rules() );
@@ -64,7 +67,7 @@ final class FixedPromotionQuoteFixture {
 		$package['taxes'][0]['amount'] = '2.50'; $package['fresh_taxes'][0]['amount'] = '2.50'; $package['rounded_tax'] = '2.50'; $package['display_total'] = '15.00';
 		$package['members'][0]['line_key'] = 'line_two'; $package['members'][0]['product_id'] = 11;
 		$facts['packages'][] = $package; $facts['cart_shipping_total'] = '22.00'; $facts['cart_shipping_tax'] = '4.40';
-		return ( new FixedPromotionNativeCapture( new FixedPromotionQuoteFixtureSource( $facts ) ) )->capture( self::owner(), $requests );
+		return self::capture( new FixedPromotionQuoteFixtureSource( $facts ), $requests );
 	}
 	public static function mixed_provider(): FixedPromotionQuoteProvider { return self::provider( self::mixed_result(), self::mixed_rules() ); }
 	public static function header( ?FixedPromotionQuoteProvider $provider = null, ?QuoteReference $reference = null ): QuoteHeader {

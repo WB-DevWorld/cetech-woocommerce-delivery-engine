@@ -60,7 +60,7 @@ final class WpdbScopedConfigurationRepository implements ScopedConfigurationRepo
 		$sql   = "SELECT * FROM `{$table}` WHERE scope_type = %s AND scope_id = %d ORDER BY slice_key ASC, id ASC";
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $scope_type->value, $scope_id ), ARRAY_A );
+		$rows = PageReadReuse::results( $wpdb->prepare( $sql, $scope_type->value, $scope_id ) );
 
 		if ( ! is_array( $rows ) ) {
 			return [];
@@ -360,7 +360,7 @@ final class WpdbScopedConfigurationRepository implements ScopedConfigurationRepo
 		$sql   = "SELECT * FROM `{$table}` WHERE scope_row_id = %d ORDER BY field_key ASC";
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $scope_row_id ), ARRAY_A );
+		$rows = PageReadReuse::results( $wpdb->prepare( $sql, $scope_row_id ) );
 
 		if ( ! is_array( $rows ) ) {
 			return [];
@@ -396,7 +396,7 @@ final class WpdbScopedConfigurationRepository implements ScopedConfigurationRepo
 		$sql   = "SELECT * FROM `{$table}` WHERE scope_row_id = %d ORDER BY field_key ASC";
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $scope_row_id ), ARRAY_A );
+		$rows = PageReadReuse::results( $wpdb->prepare( $sql, $scope_row_id ) );
 
 		if ( ! is_array( $rows ) ) {
 			return [];
@@ -431,9 +431,9 @@ final class WpdbScopedConfigurationRepository implements ScopedConfigurationRepo
 		$sql   = "SELECT * FROM `{$table}` WHERE scope_type = %s AND scope_id = %d AND slice_key = %s LIMIT 1";
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$row = $wpdb->get_row( $wpdb->prepare( $sql, $scope_type, $scope_id, $slice_key ), ARRAY_A );
+		$rows = PageReadReuse::results( $wpdb->prepare( $sql, $scope_type, $scope_id, $slice_key ) );
 
-		return is_array( $row ) ? $row : null;
+		return is_array( $rows ) && is_array( $rows[0] ?? null ) ? $rows[0] : null;
 	}
 
 	private function insert_scope( ConfigurationScope $scope ): int {

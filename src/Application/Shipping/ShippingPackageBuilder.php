@@ -9,6 +9,7 @@ use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
 use CetechDeliveryEngine\Application\Pickup\PickupLocationAddressFormatter;
+use CetechDeliveryEngine\Application\RateQuote\PriceRuleCartState;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 use CetechDeliveryEngine\Infrastructure\WooCommerce\Shipping\PickupZoneDestination;
@@ -24,7 +25,8 @@ final class ShippingPackageBuilder {
 	public function __construct(
 		private ShippingRateCalculationGate $gate,
 		private CartDeliverySelectionCapture $cart_capture,
-		private ?EmergencyControlRuntime $emergency_control = null
+		private ?EmergencyControlRuntime $emergency_control = null,
+		private ?PriceRuleCartState $price_rules = null
 	) {
 	}
 
@@ -66,8 +68,25 @@ final class ShippingPackageBuilder {
 			}
 		}
 
-		$built = $this->assign_customer_labels( $built );
+		$built = $this->with_price_rule_state( $this->assign_customer_labels( $built ) );
 		return null !== $this->emergency_control ? $this->emergency_control->decorate_packages( $built ) : $built;
+	}
+
+	/**
+	 * @param list<array<string, mixed>> $packages
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function with_price_rule_state( array $packages ): array {
+		$state = $this->price_rules?->package_state();
+
+		foreach ( null === $state ? [] : array_keys( $packages ) as $index ) {
+			if ( DeliveryGroupIdentity::is_managed_package( $packages[ $index ] ) ) {
+				$packages[ $index ][ PriceRuleCartState::PACKAGE_KEY ] = $state;
+			}
+		}
+
+		return $packages;
 	}
 
 	/**

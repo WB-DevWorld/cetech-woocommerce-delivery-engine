@@ -42,6 +42,29 @@
 
 
 
+	// Setup Guide: "Create ..." reloads the page. Send the choices already made in the step's
+	// own form with it, so none of them is lost.
+	document.addEventListener('submit', function (event) {
+		var main = document.getElementById('cetech-de-wizard-defaults');
+		var form = event.target;
+		if (!main || !form || form === main || !form.closest('.cetech-de-inline-create')) {
+			return;
+		}
+		Array.prototype.forEach.call(form.querySelectorAll('[data-cetech-de-carried]'), function (node) {
+			node.remove();
+		});
+		['defaults_form', 'default_customer_choice', 'available_methods[]', 'delivery_option_ids[]', 'estimated_delivery', 'pickup_location_id'].forEach(function (name) {
+			new window.FormData(main).getAll(name).forEach(function (value) {
+				var field = document.createElement('input');
+				field.type = 'hidden';
+				field.name = name;
+				field.value = String(value);
+				field.setAttribute('data-cetech-de-carried', '1');
+				form.appendChild(field);
+			});
+		});
+	});
+
 	function syncDeliveryTabLayout() {
 
 		var panel = document.getElementById('cetech_de_delivery_product_data');
@@ -956,7 +979,7 @@
 				}
 				var remaining = root.querySelectorAll('.cetech-de-coverage-group').length;
 				if (remaining <= 1) {
-					if (!window.confirm('This is the last canonical coverage group. Removing it stops canonical coverage. Hidden legacy conditions will not be used automatically.')) {
+					if (!window.confirm('This is the last coverage group. Without it, this Delivery Area covers no places. Its older list of places will not be used again.')) {
 						return;
 					}
 					var form = root.closest('form') || document;
@@ -1266,6 +1289,42 @@
 		coverageBuilder();
 	}
 
+	/* Today's deliveries: tick a whole group, and print the ticked rows or all of them. */
+	document.addEventListener('change', function (event) {
+		var all = event.target.closest('[data-cetech-de-tick-group]');
+		var one = event.target.closest('[data-cetech-de-tick]');
+		var table = (all || one) ? event.target.closest('table') : null;
+		if (!table) {
+			return;
+		}
+		var boxes = Array.prototype.slice.call(table.querySelectorAll('[data-cetech-de-tick]'));
+		if (all) {
+			boxes.forEach(function (box) {
+				box.checked = all.checked;
+			});
+			return;
+		}
+		var head = table.querySelector('[data-cetech-de-tick-group]');
+		if (head) {
+			head.checked = boxes.every(function (box) {
+				return box.checked;
+			});
+		}
+	});
+
+	document.addEventListener('click', function (event) {
+		if (!event.target.closest('[data-cetech-de-print-day]')) {
+			return;
+		}
+		var page = document.querySelector('.cetech-de-day');
+		var boxes = Array.prototype.slice.call(page.querySelectorAll('[data-cetech-de-tick]'));
+		boxes.forEach(function (box) {
+			box.closest('tr').classList.toggle('is-ticked', box.checked);
+		});
+		page.classList.toggle('is-printing-ticked', boxes.some(function (box) {
+			return box.checked;
+		}));
+		window.print();
+	});
+
 })();
-
-

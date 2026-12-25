@@ -225,7 +225,8 @@ final class SetupWizardProgress {
 	 * @return array{
 	 *     primary_profile: string,
 	 *     active_profiles: list<string>,
-	 *     pickup_location_ids: array<string, int>
+	 *     pickup_location_ids: array<string, int>,
+	 *     profile_forms: array<string, array<string, mixed>>
 	 * }
 	 */
 	private function normalize_draft( array $draft ): array {
@@ -257,6 +258,39 @@ final class SetupWizardProgress {
 			'primary_profile'     => $primary,
 			'active_profiles'     => $active,
 			'pickup_location_ids' => $pickup,
+			'profile_forms'       => $this->normalize_profile_forms( $draft['profile_forms'] ?? [] ),
 		];
+	}
+
+	/**
+	 * Choices of a "Site-wide Defaults" form that could not be saved yet.
+	 *
+	 * @return array<string, array{
+	 *     default_customer_choice: string,
+	 *     available_methods: list<string>,
+	 *     delivery_option_ids: list<int>,
+	 *     estimated_delivery: string,
+	 *     pickup_location_id: int
+	 * }>
+	 */
+	private function normalize_profile_forms( mixed $forms ): array {
+		$out = [];
+		foreach ( is_array( $forms ) ? $forms : [] as $profile_key => $form ) {
+			$profile_key = sanitize_key( (string) $profile_key );
+			if ( ! is_array( $form ) || ! FulfilmentProfileRegistry::has( $profile_key ) ) {
+				continue;
+			}
+			$ids = array_map( 'absint', (array) ( $form['delivery_option_ids'] ?? [] ) );
+			$methods = array_map( static fn ( mixed $method ): string => sanitize_key( (string) $method ), (array) ( $form['available_methods'] ?? [] ) );
+			$out[ $profile_key ] = [
+				'default_customer_choice' => sanitize_key( (string) ( $form['default_customer_choice'] ?? '' ) ),
+				'available_methods'       => array_values( array_unique( array_filter( $methods ) ) ),
+				'delivery_option_ids'     => array_values( array_unique( array_filter( $ids ) ) ),
+				'estimated_delivery'      => sanitize_text_field( (string) ( $form['estimated_delivery'] ?? '' ) ),
+				'pickup_location_id'      => absint( $form['pickup_location_id'] ?? 0 ),
+			];
+		}
+
+		return $out;
 	}
 }

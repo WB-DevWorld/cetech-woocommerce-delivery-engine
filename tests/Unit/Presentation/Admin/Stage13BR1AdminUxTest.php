@@ -132,7 +132,7 @@ final class Stage13BR1AdminUxTest extends TestCase {
 		self::assertStringContainsString( "__( 'Customer experience'", $source );
 		self::assertStringContainsString( "__( 'Orders'", $source );
 		self::assertStringContainsString( "__( 'Access'", $source );
-		self::assertStringContainsString( "__( 'Advanced'", $source );
+		self::assertStringContainsString( "__( 'Advanced settings'", $source );
 		self::assertStringContainsString( 'runtime_settings()', $source );
 		self::assertStringContainsString( "__( 'Activate Delivery Engine'", $source );
 		self::assertStringNotContainsString( 'enable_product_delivery_selector', $source );

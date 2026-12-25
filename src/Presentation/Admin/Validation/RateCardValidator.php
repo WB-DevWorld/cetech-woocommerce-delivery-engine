@@ -8,6 +8,7 @@ use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
 use CetechDeliveryEngine\Domain\Enum\RateCardChargeType;
 use CetechDeliveryEngine\Domain\Enum\RecordStatus;
 use CetechDeliveryEngine\Domain\LogisticsProfile\LogisticsProfileRepositoryInterface;
+use CetechDeliveryEngine\Domain\RateCard\PriceRules;
 use CetechDeliveryEngine\Domain\Supplier\OriginRepositoryInterface;
 use CetechDeliveryEngine\Domain\Supplier\SupplierRepositoryInterface;
 use CetechDeliveryEngine\Domain\Zone\DestinationZoneRepositoryInterface;
@@ -45,17 +46,17 @@ final class RateCardValidator {
 		$delivery_offer_id = isset( $input['delivery_offer_id'] ) ? (int) $input['delivery_offer_id'] : 0;
 
 		if ( $delivery_offer_id <= 0 ) {
-			$errors['delivery_offer_id'] = __( 'Delivery offer is required.', 'cetech-woocommerce-delivery-engine' );
+			$errors['delivery_offer_id'] = __( 'Delivery Option is required.', 'cetech-woocommerce-delivery-engine' );
 		} elseif ( null === $this->delivery_offer_repository->findById( $delivery_offer_id ) ) {
-			$errors['delivery_offer_id'] = __( 'Selected delivery offer does not exist.', 'cetech-woocommerce-delivery-engine' );
+			$errors['delivery_offer_id'] = __( 'Selected Delivery Option does not exist.', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		$destination_zone_id = isset( $input['destination_zone_id'] ) ? (int) $input['destination_zone_id'] : 0;
 
 		if ( $destination_zone_id <= 0 ) {
-			$errors['destination_zone_id'] = __( 'Destination zone is required.', 'cetech-woocommerce-delivery-engine' );
+			$errors['destination_zone_id'] = __( 'Delivery Area is required.', 'cetech-woocommerce-delivery-engine' );
 		} elseif ( null === $this->destination_zone_repository->findById( $destination_zone_id ) ) {
-			$errors['destination_zone_id'] = __( 'Selected destination zone does not exist.', 'cetech-woocommerce-delivery-engine' );
+			$errors['destination_zone_id'] = __( 'Selected Delivery Area does not exist.', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		$logistics_profile_id = $this->nullable_positive_int( $input['logistics_profile_id'] ?? null );
@@ -133,6 +134,12 @@ final class RateCardValidator {
 			$errors['effective_from'] = __( 'Effective from must not be after effective to.', 'cetech-woocommerce-delivery-engine' );
 		}
 
+		try {
+			PriceRules::from_array( is_array( $input[ PriceRules::KEY ] ?? null ) ? $input[ PriceRules::KEY ] : [] );
+		} catch ( \InvalidArgumentException $exception ) {
+			$errors[ PriceRules::KEY ] = $exception->getMessage();
+		}
+
 		return $errors;
 	}
 
@@ -147,17 +154,17 @@ final class RateCardValidator {
 		$delivery_offer_id = isset( $input['test_delivery_offer_id'] ) ? (int) $input['test_delivery_offer_id'] : 0;
 
 		if ( $delivery_offer_id <= 0 ) {
-			$errors['test_delivery_offer_id'] = __( 'Delivery offer is required.', 'cetech-woocommerce-delivery-engine' );
+			$errors['test_delivery_offer_id'] = __( 'Delivery Option is required.', 'cetech-woocommerce-delivery-engine' );
 		} elseif ( null === $this->delivery_offer_repository->findById( $delivery_offer_id ) ) {
-			$errors['test_delivery_offer_id'] = __( 'Selected delivery offer does not exist.', 'cetech-woocommerce-delivery-engine' );
+			$errors['test_delivery_offer_id'] = __( 'Selected Delivery Option does not exist.', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		$destination_zone_id = isset( $input['test_destination_zone_id'] ) ? (int) $input['test_destination_zone_id'] : 0;
 
 		if ( $destination_zone_id <= 0 ) {
-			$errors['test_destination_zone_id'] = __( 'Destination zone is required.', 'cetech-woocommerce-delivery-engine' );
+			$errors['test_destination_zone_id'] = __( 'Delivery Area is required.', 'cetech-woocommerce-delivery-engine' );
 		} elseif ( null === $this->destination_zone_repository->findById( $destination_zone_id ) ) {
-			$errors['test_destination_zone_id'] = __( 'Selected destination zone does not exist.', 'cetech-woocommerce-delivery-engine' );
+			$errors['test_destination_zone_id'] = __( 'Selected Delivery Area does not exist.', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		$logistics_profile_id = $this->nullable_positive_int( $input['test_logistics_profile_id'] ?? null );

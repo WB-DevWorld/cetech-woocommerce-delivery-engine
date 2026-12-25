@@ -86,7 +86,7 @@ final class AdminLanguagePresentationTest extends TestCase {
 		self::assertStringContainsString( 'fulfilled from', strtolower( $availability ) );
 		self::assertStringContainsString( 'delivery methods', strtolower( $availability ) );
 		self::assertStringContainsString( 'groups the delivery handling rules', strtolower( $logistics ) );
-		self::assertStringContainsString( 'lower number', strtolower( $priority ) );
+		self::assertStringContainsString( 'lowest number', strtolower( $priority ) );
 		self::assertStringContainsString( 'leave this unchanged', strtolower( $priority ) );
 	}
 

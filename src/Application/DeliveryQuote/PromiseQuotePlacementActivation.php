@@ -16,9 +16,12 @@ final class PromiseQuotePlacementActivation {
 	public const PROFILE = 'service_promise_v1';
 	public const MAX_BYTES = 65536;
 	private \Closure $prerequisites;
+	/** Says false when the stored row cannot be active; every other answer needs the full check. */
+	private ?\Closure $hint;
 	private \Closure $authorize;
 	private OperationReadiness $readiness;
-	public function __construct( private OperationConnectionFactory $factory, callable $prerequisites, ?OperationReadiness $readiness = null, ?callable $authorize = null ) {
+	public function __construct( private OperationConnectionFactory $factory, callable $prerequisites, ?OperationReadiness $readiness = null, ?callable $authorize = null, ?callable $hint = null ) {
+		$this->hint = null === $hint ? null : \Closure::fromCallable( $hint );
 		$this->prerequisites = \Closure::fromCallable( $prerequisites ); $this->readiness = $readiness ?? new DatabaseOperationReadiness(); $this->authorize = null === $authorize ? static fn(): bool => false : \Closure::fromCallable( $authorize );
 	}
 	public static function decode( ?string $bytes ): array {
@@ -50,9 +53,10 @@ final class PromiseQuotePlacementActivation {
 		try { $captured = $this->capture(); $state = self::decode( $captured['rows'][self::OPTION]['option_value'] ?? null ); $configured = null !== $state['binding'] && ! PromiseNativeServiceRegistry::from_array( $state['registry'] )->is_empty(); if ( $configured ) { if ( PromiseSiteBinding::from_array( $state['binding'] )->site_id() !== $captured['site'] ) { throw new \RuntimeException( 'Foreign promise configuration.' ); } } $ready = $ready && $configured && PromiseQuotePlacementPolicyFence::flags_ready( $captured['rows'] ); return [ ...$state, 'ready' => $ready, 'active' => $state['enabled'] && $ready, 'available' => true ]; }
 		catch ( \Throwable ) { return [ 'enabled' => false, 'revision' => 0, 'ready' => false, 'active' => false, 'available' => false ]; }
 	}
-	public function active(): bool { return $this->status()['active']; }
-	public function requested(): bool { try { return self::decode( $this->capture()['rows'][self::OPTION]['option_value'] ?? null )['enabled']; } catch ( \Throwable ) { return true; } }
+	public function active(): bool { return $this->may_be_active() && $this->status()['active']; }
+	public function requested(): bool { if ( ! $this->may_be_active() ) { return false; } try { return self::decode( $this->capture()['rows'][self::OPTION]['option_value'] ?? null )['enabled']; } catch ( \Throwable ) { return true; } }
 	public function configuration(): ?array {
+		if ( ! $this->may_be_active() ) { return null; }
 		$state = $this->status(); if ( ! $state['active'] ) { return null; }
 		return [ 'binding' => PromiseSiteBinding::from_array( $state['binding'] ), 'registry' => PromiseNativeServiceRegistry::from_array( $state['registry'] ), 'revision' => $state['revision'] ];
 	}
@@ -69,6 +73,7 @@ final class PromiseQuotePlacementActivation {
 	}
 	public function change( bool $enabled, int $expected_revision, OperationIdentity $actor ): bool { return $this->write( $enabled, $expected_revision, $actor ); }
 	private function write( bool $enabled, int $expected_revision, OperationIdentity $actor, ?PromiseSiteBinding $binding = null, ?PromiseNativeServiceRegistry $registry = null ): bool {
+		$this->hint = null;
 		try {
 			if ( $expected_revision < 0 || $expected_revision >= PHP_INT_MAX - 1 || $enabled && true !== ( $this->prerequisites )() ) { return false; }
 			if ( null === $binding ) { $captured = self::decode( $this->capture()['rows'][self::OPTION]['option_value'] ?? null ); if ( $captured['revision'] !== $expected_revision || null === $captured['binding'] ) { return false; } $binding = PromiseSiteBinding::from_array( $captured['binding'] ); $registry = PromiseNativeServiceRegistry::from_array( $captured['registry'] ); }
@@ -94,6 +99,7 @@ final class PromiseQuotePlacementActivation {
 		if ( $accepted && function_exists( 'wp_cache_delete' ) ) { wp_cache_delete( self::OPTION, 'options' ); wp_cache_delete( 'notoptions', 'options' ); }
 		return $accepted;
 	}
+	private function may_be_active(): bool { return null === $this->hint || false !== ( $this->hint )(); }
 	private function capture(): array {
 		$session = $this->factory->open(); $begun = false;
 		try { if ( $session->is_retired() || $session->in_transaction() || ! $session->begin() ) { throw new \RuntimeException( 'Promise adoption is unavailable.' ); } $begun = true; $this->readiness->assert_ready( $session ); if ( ! $session->validate_tables( [ $session->table_prefix() . 'options' ] ) ) { throw new \RuntimeException( 'Promise adoption is unavailable.' ); } $result = [ 'site' => $session->site_id(), 'prefix' => $session->table_prefix(), 'rows' => PromiseQuotePlacementPolicyFence::read( $session ) ]; if ( ! $session->rollback() ) { throw new \RuntimeException( 'Promise adoption is unavailable.' ); } $begun = false; if ( ! $session->retire() ) { throw new \RuntimeException( 'Promise adoption is unavailable.' ); } return $result; }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Bulk\Catalog;
 
+use CetechDeliveryEngine\Application\Configuration\Admin\ConfigurationFieldCatalog;
 use CetechDeliveryEngine\Application\Bulk\OverlayScopedConfigurationRepository;
 use CetechDeliveryEngine\Application\Bulk\Portability\EntityCodeResolver;
 use CetechDeliveryEngine\Application\Configuration\EffectiveConfigurationResolver;
@@ -437,7 +438,7 @@ final class CatalogScopeMutator {
 			return [
 				'outcome'       => 'rollback_skipped',
 				'error_code'    => 'edited_after_job',
-				'error_summary' => 'This item was edited after the bulk job, so rollback skipped it.',
+				'error_summary' => 'This item was edited after the bulk job, so it was not undone.',
 			];
 		}
 
@@ -505,7 +506,7 @@ final class CatalogScopeMutator {
 					'configuration'    => $existing,
 					'delete_scope'     => false,
 					'conflict_code'    => 'copy_source_missing',
-					'conflict_summary' => 'The source product has no Delivery Engine override to copy.',
+					'conflict_summary' => 'The product you copy from has no delivery settings of its own.',
 				];
 			}
 			$domains = [] === $manifest->copy_domains ? ConfigurationFieldKey::all() : $manifest->copy_domains;
@@ -609,7 +610,7 @@ final class CatalogScopeMutator {
 					'scalars'          => $scalars,
 					'collections'      => $collections,
 					'conflict_code'    => 'missing_override_value',
-					'conflict_summary' => sprintf( 'Override for %s requires a value. Blank does not mean inherit.', $action->field_key ),
+					'conflict_summary' => sprintf( '“%s” is empty. Enter a value.', ConfigurationFieldCatalog::label( $action->field_key ) ),
 				];
 			}
 			$value = $this->codes instanceof EntityCodeResolver

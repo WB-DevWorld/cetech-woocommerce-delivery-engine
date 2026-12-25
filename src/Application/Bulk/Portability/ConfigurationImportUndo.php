@@ -19,6 +19,7 @@ use CetechDeliveryEngine\Domain\Pickup\PickupLocationRepositoryInterface;
 use CetechDeliveryEngine\Domain\Pickup\PickupSchedule;
 use CetechDeliveryEngine\Domain\Pickup\PickupScheduleStore;
 use CetechDeliveryEngine\Domain\ProductRule\ProductDeliveryRuleRepositoryInterface;
+use CetechDeliveryEngine\Domain\RateCard\PriceRules;
 use CetechDeliveryEngine\Domain\RateCard\RateCardRepositoryInterface;
 use CetechDeliveryEngine\Domain\Supplier\OriginRepositoryInterface;
 use CetechDeliveryEngine\Domain\Supplier\SupplierRepositoryInterface;
@@ -467,6 +468,10 @@ final class ConfigurationImportUndo {
 	/** @param array<string, mixed> $row */
 	private static function row_fingerprint( array $row ): string {
 		unset( $row['created_at'], $row['updated_at'] );
+		// Imports made before price rules existed recorded no such key.
+		if ( [] === ( $row[ PriceRules::KEY ] ?? null ) ) {
+			unset( $row[ PriceRules::KEY ] );
+		}
 		ksort( $row );
 
 		return self::hash( array_map( static fn ( mixed $value ): mixed => is_scalar( $value ) ? (string) $value : $value, $row ) );

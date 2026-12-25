@@ -21,6 +21,7 @@ use CetechDeliveryEngine\Domain\LogisticsProfile\LogisticsProfileRepositoryInter
 use CetechDeliveryEngine\Domain\Pickup\PickupLocationRepositoryInterface;
 use CetechDeliveryEngine\Domain\Pickup\PickupScheduleStore;
 use CetechDeliveryEngine\Domain\ProductRule\ProductDeliveryRuleRepositoryInterface;
+use CetechDeliveryEngine\Domain\RateCard\PriceRules;
 use CetechDeliveryEngine\Domain\RateCard\RateCardRepositoryInterface;
 use CetechDeliveryEngine\Domain\Supplier\OriginRepositoryInterface;
 use CetechDeliveryEngine\Domain\Supplier\SupplierRepositoryInterface;
@@ -191,7 +192,7 @@ final class ConfigurationImporter {
 				[
 					'outcome'       => 'skipped',
 					'error_code'    => 'non_portable_section',
-					'error_summary' => 'Transactional history and runtime flags are not imported.',
+					'error_summary' => 'Orders, shipments and the on/off switches are not imported.',
 				],
 				$section,
 				$row
@@ -264,7 +265,7 @@ final class ConfigurationImporter {
 		}
 
 		if ( ConfigImportConflictMode::SkipConflicts === $mode || ConfigImportConflictMode::AddMissing === $mode ) {
-			return $this->skipped( 'conflict_skipped', 'An entity with this code already exists.' );
+			return $this->skipped( 'conflict_skipped', 'A record with this code already exists.' );
 		}
 
 		$payload['id'] = (int) ( $existing['id'] ?? 0 );
@@ -301,6 +302,10 @@ final class ConfigurationImporter {
 		if ( ! empty( $row['origin_code'] ) ) {
 			$origin = $this->origins->findByCode( (string) $row['origin_code'] );
 			$row['origin_id'] = is_array( $origin ) ? (int) ( $origin['id'] ?? 0 ) : null;
+		}
+		if ( array_key_exists( PriceRules::KEY, $row ) ) {
+			// Checked here so that the preview reports wrong rules as well.
+			$row[ PriceRules::KEY ] = PriceRules::from_row( $row )->to_array();
 		}
 		unset( $row['delivery_offer_code'], $row['destination_zone_code'], $row['logistics_profile_code'], $row['supplier_code'], $row['origin_code'] );
 

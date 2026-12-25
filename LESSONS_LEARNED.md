@@ -17,11 +17,11 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | Theme | Lessons |
 | --- | --- |
 | [Testing](#testing) | 1 to 8, 33, 40 to 42, 50 |
-| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48 |
+| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56 |
 | [Planning and scope](#planning-and-scope) | 14 to 19 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
-| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45 |
+| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45, 52, 53, 54, 55, 57, 58 |
 
 ## Testing
 
@@ -290,6 +290,30 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Orders with a coupon and with a fee go through on both checkouts. It was found by accident, while testing free delivery that is lost through a coupon.
 - **What we learned:** Hundreds of tests and several test shops had ordered goods only. "Unknown means refuse" is safe only when the list of known things is complete.
 - **Recommendation:** Test orders need a coupon, a fee, tax and two products, on both checkouts, before a package goes out.
+
+### 51. The usual counter does not see everything
+
+**Certainty:** Verified in a throwaway shop on 25 December 2026.
+
+- **Context:** WordPress can list the database queries of a page. That list showed about 47 more with the plugin than without it, most of them single switches.
+- **Challenge:** The server's own log showed about 80 further statements and 3 or 4 more connections per page that the list did not have.
+- **Root cause:** Parts of the plugin open a connection of their own, for good reasons at checkout. Start-up asked them "is this feature on?" on every page, for a feature that no shop uses, and repaired the background queue from pages that never run it.
+- **Action:** Start-up now loads its options in one read, asks a cheap question first, and leaves queue work to the admin and WP-Cron.
+- **Outcome:** 3 reads and no connection of its own on ordinary pages, before 56 to 63 reads and 3 or 4 connections.
+- **What we learned:** Measure at the database, not only in the program. A check that is right at checkout can be wrong on every other page.
+- **Recommendation:** Keep the limit in CI ([page reads](docs/engineering/TESTING_STRATEGY.md#page-reads)), and ask of every line in start-up whether a visitor who only reads a page needs it.
+
+### 56. Look at what the platform already prints
+
+**Certainty:** Verified on a throwaway shop (WordPress 7.2, WooCommerce 11.4.1), 25 December 2026.
+
+- **Context:** Product pages were to tell search engines what delivery costs and how long it takes.
+- **Challenge:** The first version added its own entry only where it had a price. The page of a product that can only be collected still said that it is delivered to Ghana.
+- **Root cause:** Since 11.4 WooCommerce prints a delivery entry itself, from its own shipping zones. It does not know the plugin's rules. We had planned from Google's rules, not from the page.
+- **Action:** The plugin now replaces that entry when it knows better, removes it for a product that is only collected, and otherwise leaves it alone.
+- **Outcome:** One entry per page, and none that contradicts the cart.
+- **What we learned:** Adding data can leave a contradiction beside it.
+- **Recommendation:** Before adding to a page, an email or an answer, print what is there now, on the newest WooCommerce. Check it again when WooCommerce is updated.
 
 ## Planning and scope
 
@@ -622,3 +646,97 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Same details for the Bridge, nothing internal beside them.
 - **What we learned:** An undocumented field can already have a reader. A throwaway shop settled in minutes what had waited a month.
 - **Recommendation:** For each new order field, decide who may read it through the API. Look for readers before removing one.
+
+### 52. Prove an erase by searching everything
+
+**Certainty:** Verified on a throwaway shop (WordPress 7.2, WooCommerce 11.4.1), 25 December 2026.
+
+- **Context:** A shop must be able to remove a customer. WooCommerce does it for its own order fields. A plugin has to add its part.
+- **Challenge:** A list of the places to clean is written from memory, and the place that is forgotten is also missing from the test.
+- **Action:** The check makes a customer with unmistakable names, erases them with WordPress's own tool, and searches every text column of every table, whoever owns it.
+- **Outcome:** It showed at once that orders kept in WooCommerce's own tables can have a second copy of the address in the old place, when code uses WooCommerce's old `set_address()`. Our own test did.
+- **What we learned:** Ask "is this person anywhere?", not "is this field empty?". Run it for both ways WooCommerce stores orders.
+- **Recommendation:** When a change stores something new about a person, add it to `scripts/qualification/personal-data-erase.php` in the same pull request.
+
+### 53. A sentence on the screen can be part of the code
+
+**Certainty:** Verified in the code, 25 December 2026.
+
+- **Context:** About 300 admin texts were rewritten in plain words.
+- **Challenge:** A rewrite of texts looks harmless, but the bulk tools compare one error sentence word for word to decide what to do next.
+- **Root cause:** The sentence was used as a signal, because the error had no code of its own.
+- **Action:** Each old sentence was searched for in the code, the tests and the staff guides before it was changed. The one that is compared was changed in both places.
+- **Outcome:** The unit tests pass, and the guides use the words that staff see.
+- **What we learned:** Search for a sentence before rewriting it, not only for the names around it.
+- **Recommendation:** Give a new error a code and compare that. Never compare the sentence.
+
+### 54. Importing a backup is not the same as going back
+
+**Certainty:** Verified on a throwaway shop (WordPress 7.2, WooCommerce 11.4.1), 25 December 2026.
+
+- **Context:** We timed a full restore, and the way back from the M3 line to M2 with the old files and the old database.
+- **Challenge:** The restored orders were right, but 19 tables of the newer version were still there. After the next upgrade, 12 new orders got no delivery event.
+- **Root cause:** An import replaces only the tables in the backup. The left-over rows named order numbers that new orders then used again.
+- **Action:** The [recovery steps](docs/operations/BACKUP_AND_RECOVERY.md) now empty the shop's tables first and raise the next order number.
+- **Outcome:** With the corrected steps every table had the same rows and checksum as before.
+- **What we learned:** Checking that the old rows are back does not show what should be gone.
+- **Recommendation:** After a restore, compare the whole list of tables, not only the ones you care about.
+
+### 55. A draft that is saved but never comes back
+
+**Certainty:** Verified in a real browser on a throwaway shop (WordPress 7.2, WooCommerce 11.4.1), 25 December 2026.
+
+- **Context:** The setup wizard was meant to remember a form that was refused, or left to create a pickup location.
+- **Challenge:** Choices disappeared, and a shop could switch its own delivery off without a warning.
+- **Root cause:** The page saved the unfinished form, but the class that stores the draft dropped every field it did not know. No error was raised.
+- **Action:** The draft now keeps the form, cleaned. The tests save a form and then read the page again.
+- **Outcome:** Every choice survives a refused save and each "Create" button.
+- **What we learned:** A cleaner that drops unknown fields in silence hides the fault from the code that saves them.
+- **Recommendation:** Test a draft through the page: save it, open the page again, and look at what is ticked.
+
+### 57. A charge of nothing is a case of its own
+
+**Certainty:** Verified on a throwaway shop (WordPress 7.2, WooCommerce 11.4.1), 25 December 2026.
+
+- **Context:** An order for a place without a price has a delivery charge of 0. The orders went through until tax was turned on in the test shop.
+- **Challenge:** Every such order was then refused, and so was every free delivery, in any shop that charges tax.
+- **Root cause:** WooCommerce writes no tax rows for a shipping charge of 0. The last check before payment expected a row of 0 for each rate. The unit test used a price above 0, with tax rows that we had written ourselves.
+- **Action:** A charge of 0 passes when no tax is stored for it. The test holds both forms.
+- **What we learned:** Free delivery, tax and the two order storages were each fine alone. Only the combination failed.
+- **Recommendation:** Try a new checkout step with a charge of 0, with tax on, and in both order storages.
+
+### 58. Find a record by its fixed code, not by a name that an import may change
+
+**Certainty:** Verified with the real Ghana files on a throwaway database, 25 December 2026.
+
+- **Context:** The plugin takes regions from WooCommerce first, then fills in towns from a place list.
+- **Challenge:** The first import renamed "Greater Accra" to "Greater Accra Region". The next install or update looked for the old name, found nothing, and made a second, empty region that took over the WooCommerce code.
+- **Root cause:** The region was looked up by name, although its WooCommerce code was already stored. Tests used one import, or files with matching names.
+- **Action:** The code is looked up first. Tests import twice, with a list that renames regions.
+- **Outcome:** The real upgrade from GeoNames to CETECH's list keeps every identity and makes no duplicate region.
+- **What we learned:** The fault only shows on the second run with real names. The same check corrected a wrong belief: the old region Brong-Ahafo comes from WooCommerce, not from GeoNames.
+- **Recommendation:** Test every import twice in a row, with the real file. Compare identities before and after, not only counts.
+
+### 59. Compare a price with what is on screen, not only with what was seen first
+
+**Certainty:** Verified in a browser on a throwaway shop, Classic and Blocks checkout, 25 December 2026.
+
+- **Context:** A changed delivery price is confirmed before the order. The session kept the first price of a selection, so that a price that moved in the background is still asked about.
+- **Challenge:** Delivery cost 80, became free at checkout, and cost 80 again at the click. The customer saw "free" and the Classic checkout charged 80 without asking.
+- **Root cause:** The final price was compared only with the first one, and those were equal. With one fixed price per place this hardly happened. Prices that depend on the time, the order amount or a coupon move back and forth.
+- **Action:** The session also keeps the prices on screen. The customer is asked when the final price differs from either.
+- **Outcome:** The three failing cases ask once, or not at all when the price on screen is the one charged. A price that moved with the typed address is still asked about once.
+- **What we learned:** Every step was right by itself. Only a price that returned to its old value showed the gap.
+- **Recommendation:** When a check remembers a value, test it with a value that changes and changes back.
+
+### 60. A new hook can close a check that counts hooks
+
+**Certainty:** Verified in CI and on a throwaway shop, 25 December 2026.
+
+- **Context:** The saved-quote code, which is switched off, trusts its data only when nothing unknown is attached to WordPress's database and product hooks.
+- **Challenge:** With the lighter pages joined, a page view no longer showed a saved quote. One case of the 30-minute WordPress job failed.
+- **Root cause:** The lighter pages watch for writes through WordPress's `query` hook. The saved-quote code did not know that callback and refused.
+- **Action:** It now knows that one callback in its exact form. A test covers it, and any other callback is still refused.
+- **Outcome:** The refusal is gone on the throwaway shop, and the hook was the only difference.
+- **What we learned:** Both parts passed their own tests. The clash appeared only when they ran together.
+- **Recommendation:** Before you attach to a hook, search the source for checks that list hooks. `LegacyQuoteSourceLocalBinding` is one.

@@ -150,6 +150,7 @@ final class ShipmentWriteModel {
 			ShipmentCreationOutcome::CompletedExistingIncomplete => $this->created( 200, 'already_exists', $order_id, $result->shipments ),
 			ShipmentCreationOutcome::ZeroShipmentsPickupOnly     => $this->created( 200, 'pickup_only', $order_id, [] ),
 			ShipmentCreationOutcome::Ineligible                  => throw new ApiWriteRefusal( ApiWriteRefusal::ORDER_NOT_ELIGIBLE, [ 'order_status' => (string) $order->get_status() ] ),
+			ShipmentCreationOutcome::WaitingForDeliveryFee       => throw new ApiWriteRefusal( ApiWriteRefusal::DELIVERY_FEE_NOT_AGREED ),
 			ShipmentCreationOutcome::NotDeliveryEngineOrder,
 			ShipmentCreationOutcome::InvalidSnapshot             => throw new ApiWriteRefusal( ApiWriteRefusal::NO_DELIVERY_RECORD ),
 			ShipmentCreationOutcome::FeatureDisabled             => throw new ApiWriteRefusal( ApiWriteRefusal::SHIPMENTS_DISABLED ),

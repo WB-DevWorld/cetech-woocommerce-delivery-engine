@@ -138,6 +138,21 @@ final class Geo15TechnicalCorrectionTest extends TestCase {
 		self::assertNotSame( Schema6CoverageUpgradeService::STATUS_DEFERRED_WOO, $status );
 	}
 
+	public function test_a_finished_upgrade_is_left_alone_on_later_pages(): void {
+		$upgrade = $this->schema6_upgrade_service();
+		$state   = [ 'status' => Schema6CoverageUpgradeService::STATUS_COMPLETED ];
+		$GLOBALS['cetech_de_test_options'][ Schema6CoverageUpgradeService::OPTION_KEY ] = $state;
+		$wpdb = $GLOBALS['wpdb'] ?? null;
+		// Without a database any table check would fail here.
+		$GLOBALS['wpdb'] = null;
+		try {
+			( new Schema6CoverageUpgradeKickoff( $upgrade ) )->run();
+		} finally {
+			$GLOBALS['wpdb'] = $wpdb;
+		}
+		self::assertSame( $state, $upgrade->current_state() );
+	}
+
 	public function test_interrupted_kickoff_resumes_on_later_ready_request(): void {
 		$this->install_coverage_table();
 		$upgrade = $this->schema6_upgrade_service();

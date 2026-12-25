@@ -90,7 +90,7 @@ final class ProductDeliveryRulesPage {
 		AdminPageLayout::render_page_header(
 			__( 'Delivery Engine', 'cetech-woocommerce-delivery-engine' ),
 			__( 'Legacy Delivery Rules', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Older compatibility settings kept so older product configurations continue working. For normal delivery setup, use Site-wide Defaults.', 'cetech-woocommerce-delivery-engine' ),
+			__( 'Older settings, kept so that older products go on working. For normal delivery setup, use Site-wide Defaults.', 'cetech-woocommerce-delivery-engine' ),
 			[
 				'label' => __( 'Review Legacy Products', 'cetech-woocommerce-delivery-engine' ),
 				'url'   => AdminPageRenderer::list_url( ProductExceptionsPage::SLUG ),
@@ -98,7 +98,7 @@ final class ProductDeliveryRulesPage {
 			]
 		);
 		AdminPageLayout::render_warning(
-			__( 'Older compatibility settings', 'cetech-woocommerce-delivery-engine' ),
+			__( 'Older settings', 'cetech-woocommerce-delivery-engine' ),
 			__( 'Use Site-wide Defaults for normal work. Legacy Delivery Rules are kept only so older products continue to work.', 'cetech-woocommerce-delivery-engine' )
 		);
 
@@ -160,8 +160,8 @@ final class ProductDeliveryRulesPage {
 
 		if ( $needing_review > 0 ) {
 			AdminPageLayout::render_warning(
-				__( 'Some legacy rules may need review', 'cetech-woocommerce-delivery-engine' ),
-				__( 'Inactive rules are ignored. Review remaining legacy products and move them to Site-wide Defaults or Product Exceptions.', 'cetech-woocommerce-delivery-engine' ),
+				__( 'Some older rules may need a check', 'cetech-woocommerce-delivery-engine' ),
+				__( 'Rules that are off are ignored. Look at the products that still use older rules and move them to Site-wide Defaults or Product Exceptions.', 'cetech-woocommerce-delivery-engine' ),
 				__( 'Review Legacy Products', 'cetech-woocommerce-delivery-engine' ),
 				AdminPageRenderer::list_url( ProductExceptionsPage::SLUG )
 			);
@@ -170,16 +170,16 @@ final class ProductDeliveryRulesPage {
 		if ( [] === $records ) {
 			AdminPageLayout::render_empty_state(
 				__( 'No products currently rely on Legacy Delivery Rules.', 'cetech-woocommerce-delivery-engine' ),
-				__( 'For normal delivery setup, use Site-wide Defaults and Product Exceptions. Do not create new legacy rules unless you are supporting an older configuration.', 'cetech-woocommerce-delivery-engine' ),
+				__( 'For normal delivery setup, use Site-wide Defaults and Product Exceptions. Do not add new rules here.', 'cetech-woocommerce-delivery-engine' ),
 				__( 'Open Site-wide Defaults', 'cetech-woocommerce-delivery-engine' ),
 				AdminPageRenderer::list_url( DeliverySettingsHomePage::SLUG )
 			);
 		} else {
 			$engine_active = $this->runtime?->is_active() ?? false;
 			AdminPageLayout::open_section(
-				__( 'All legacy delivery rules', 'cetech-woocommerce-delivery-engine' ),
+				__( 'All older delivery rules', 'cetech-woocommerce-delivery-engine' ),
 				$engine_active
-					? __( 'The Delivery Engine is active. These remaining products still rely on Legacy Delivery Rules and should be reviewed for migration.', 'cetech-woocommerce-delivery-engine' )
+					? __( 'The Delivery Engine is active. These products still use Legacy Delivery Rules and should be moved to the new settings.', 'cetech-woocommerce-delivery-engine' )
 					: __( 'These older product configurations continue working while they are reviewed. Do not create new delivery setups here.', 'cetech-woocommerce-delivery-engine' )
 			);
 
@@ -665,8 +665,8 @@ final class ProductDeliveryRulesPage {
 
 		if ( $logistics_profile_id <= 0 && FulfilmentChoice::Delivery->value === (string) ( $record['fulfilment_choice'] ?? '' ) ) {
 			AdminPageLayout::render_warning(
-				__( 'This legacy rule is incomplete', 'cetech-woocommerce-delivery-engine' ),
-				__( 'Review this product and move it to Site-wide Defaults or a Product Exception instead of completing a new legacy setup.', 'cetech-woocommerce-delivery-engine' )
+				__( 'This older rule is incomplete', 'cetech-woocommerce-delivery-engine' ),
+				__( 'Move this product to Site-wide Defaults or a Product Exception instead of finishing this older rule.', 'cetech-woocommerce-delivery-engine' )
 			);
 		}
 
@@ -787,7 +787,7 @@ final class ProductDeliveryRulesPage {
 			__( 'Priority', 'cetech-woocommerce-delivery-engine' ),
 			isset( $record['priority'] ) ? (int) $record['priority'] : 100,
 			0,
-			__( 'Priority decides which delivery setup takes precedence if more than one setup could apply. A lower number is considered first. Most products can leave this unchanged (default 100).', 'cetech-woocommerce-delivery-engine' )
+			__( 'If more than one delivery setup fits, the one with the lowest number is used. Most products can leave this at 100.', 'cetech-woocommerce-delivery-engine' )
 		);
 		echo '<tr><th scope="row"></th><td><p class="description cetech-de-setting-code">priority</p></td></tr>';
 		echo '</tbody></table>';
@@ -1388,7 +1388,7 @@ final class ProductDeliveryRulesPage {
 
 		AdminPageLayout::open_section(
 			__( 'Moving away from Legacy Delivery Rules', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Legacy Delivery Rules are retained only so older product configurations continue working while they are reviewed.', 'cetech-woocommerce-delivery-engine' )
+			__( 'Legacy Delivery Rules are kept only so that older products go on working until you have checked them.', 'cetech-woocommerce-delivery-engine' )
 		);
 		echo '<div class="cetech-de-help-card">';
 		echo '<p>' . esc_html__( 'Do not create new delivery setups here.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
@@ -1405,9 +1405,9 @@ final class ProductDeliveryRulesPage {
 			)
 		) . '</p>';
 		if ( $engine_active && $legacy_count > 0 ) {
-			echo '<p>' . esc_html__( 'The Delivery Engine is already active. Remaining products that still rely on Legacy Delivery Rules should be reviewed for migration.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			echo '<p>' . esc_html__( 'The Delivery Engine is already active. Products that still use Legacy Delivery Rules should be moved to the new settings.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		}
-		echo '<p>' . esc_html__( 'When all products have moved to Site-wide Defaults or Product/Variation Exceptions, Legacy compatibility can be retired.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p>' . esc_html__( 'Once every product uses Site-wide Defaults or a Product Exception, these older rules are no longer needed.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		printf(
 			'<p class="cetech-de-help-action"><a class="button button-secondary" href="%1$s">%2$s</a></p>',
 			esc_url( AdminPageRenderer::list_url( ProductExceptionsPage::SLUG ) ),

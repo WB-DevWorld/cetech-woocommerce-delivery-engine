@@ -5,6 +5,7 @@ namespace CetechDeliveryEngine\Tests\Unit\Order;
 
 use CetechDeliveryEngine\Application\DeliveryQuote\NativeCartQuotePreparation;
 use CetechDeliveryEngine\Application\Order\{CustomerOrderDeliverySummaryBuilder, DeliveryQuoteSnapshotEnvelope, DeliveryQuoteSnapshotProjection, DeliveryQuoteSnapshotReadiness, DeliveryQuoteSnapshotReader, OrderDeliverySnapshot, OrderDeliverySnapshotIntegrity, OrderDeliverySnapshotReader};
+use CetechDeliveryEngine\Application\Privacy\DeliverySnapshotScrubber;
 use CetechDeliveryEngine\Domain\DeliveryQuote\QuoteId;
 use CetechDeliveryEngine\Tests\Support\DeliveryCommercial\FixedPromotionQuoteFixture as F;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -57,6 +58,20 @@ final class FixedPromotionSnapshotReaderTest extends TestCase {
 		self::assertSame( '', $a->error ); self::assertSame( '', $b->error ); self::assertSame( '4', $a->snapshot->snapshot_version ); self::assertSame( $line['delivery_address'], $a->snapshot->toArray()['delivery_address'] );
 		self::assertSame( $line['estimate_text'], $a->snapshot->estimate_text ); self::assertSame( $before, [ $item->get_meta( OrderDeliverySnapshot::META_LINE_SNAPSHOT ), $order->get_meta( OrderDeliverySnapshot::META_ORDER_QUOTE_SNAPSHOT ) ] );
 		self::assertNotNull( ( new CustomerOrderDeliverySummaryBuilder( $r, new OrderDeliverySnapshotIntegrity() ) )->build( $order ) );
+	}
+	public function test_the_record_is_still_readable_after_the_customer_was_erased(): void {
+		[ $line, $package ] = self::snapshots();
+		$place = array_filter( [ $line['delivery_address']['address_1'] ?? '', $line['delivery_address']['city'] ?? '', $line['delivery_location_identity'] ?? '' ] );
+		self::assertNotSame( [], $place );
+		$clean = (string) DeliverySnapshotScrubber::scrub( json_encode( $line, JSON_THROW_ON_ERROR ) );
+		foreach ( $place as $detail ) {
+			self::assertStringNotContainsString( '"' . $detail . '"', $clean );
+			self::assertStringNotContainsString( '"' . $detail . '"', json_encode( $package, JSON_THROW_ON_ERROR ), 'The order record holds no address.' );
+		}
+		[ , $item ] = self::objects( json_decode( $clean, true ), $package );
+		$read = ( new OrderDeliverySnapshotReader() )->read_line( $item );
+		self::assertSame( '', $read->error );
+		self::assertSame( $line['quoted_amount'], $read->snapshot->quoted_amount );
 	}
 	#[DataProvider( 'invalid_outer' )]
 	public function test_invalid_outer_never_downgrades_or_changes_saved_bytes( string $case ): void {

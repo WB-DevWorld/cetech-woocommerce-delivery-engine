@@ -579,7 +579,7 @@
             "$ref": "#/components/responses/NotFound"
           },
           "409": {
-            "description": "`cetech_de_rest_not_pay_on_delivery`, `cetech_de_rest_order_not_eligible` (with `data.order_status`), `cetech_de_rest_no_delivery_record`, `cetech_de_rest_staff_creation_required`, `cetech_de_rest_shipments_disabled`, or `cetech_de_rest_request_in_progress` (with `Retry-After`).",
+            "description": "`cetech_de_rest_not_pay_on_delivery`, `cetech_de_rest_order_not_eligible` (with `data.order_status`), `cetech_de_rest_no_delivery_record`, `cetech_de_rest_staff_creation_required`, `cetech_de_rest_delivery_fee_not_agreed`, `cetech_de_rest_shipments_disabled`, or `cetech_de_rest_request_in_progress` (with `Retry-After`).",
             "headers": {
               "X-Request-ID": {
                 "$ref": "#/components/headers/X-Request-ID"
@@ -1533,7 +1533,8 @@
     "cetech_de_rest_not_pay_on_delivery",
     "cetech_de_rest_order_not_eligible",
     "cetech_de_rest_no_delivery_record",
-    "cetech_de_rest_staff_creation_required"
+    "cetech_de_rest_staff_creation_required",
+    "cetech_de_rest_delivery_fee_not_agreed"
   ],
   "x-woocommerce-order-extension": {
     "description": "While the switch is on, WooCommerce's order responses (`GET /wp-json/wc/v3/orders` and `/orders/{id}`) gain this field. `_fields` is honoured: when `_fields` leaves out `cetech_delivery`, the block is not built. Cost: each order in the response adds 2 indexed database queries (its shipments), so a page of 100 orders adds about 200, plus one query per different Delivery Area in the response. If the block cannot be built the field is null and the WooCommerce response is otherwise unchanged.",

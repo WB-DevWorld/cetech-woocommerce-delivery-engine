@@ -156,7 +156,7 @@ final class AdminFormHelper {
 	}
 
 	/**
-	 * @param array<string, string> $options
+	 * @param array<int|string, string> $options
 	 */
 	public static function select_field(
 		string $name,
@@ -182,8 +182,8 @@ final class AdminFormHelper {
 		foreach ( $options as $value => $option_label ) {
 			printf(
 				'<option value="%1$s" %2$s>%3$s</option>',
-				esc_attr( $value ),
-				selected( $selected, $value, false ),
+				esc_attr( (string) $value ),
+				selected( $selected, (string) $value, false ),
 				esc_html( $option_label )
 			);
 		}
@@ -237,8 +237,8 @@ final class AdminFormHelper {
 	}
 
 	/**
-	 * @param array<string, string> $options
-	 * @param list<string>          $selected
+	 * @param array<int|string, string> $options
+	 * @param array<int|string>         $selected
 	 */
 	public static function checkbox_group_field(
 		string $name,
@@ -248,15 +248,19 @@ final class AdminFormHelper {
 		string $description = ''
 	): void {
 		echo '<tr><th scope="row">' . esc_html( $label ) . '</th><td>';
+		echo '<fieldset><legend class="screen-reader-text">' . esc_html( $label ) . '</legend>';
+		// PHP turns the numeric keys of $options into numbers, so both sides are compared as text.
+		$selected = array_map( 'strval', $selected );
 		foreach ( $options as $value => $option_label ) {
 			printf(
 				'<label style="display:block;margin-bottom:4px;"><input type="checkbox" name="%1$s[]" value="%2$s" %3$s /> %4$s</label>',
 				esc_attr( $name ),
-				esc_attr( $value ),
-				checked( in_array( $value, $selected, true ), true, false ),
+				esc_attr( (string) $value ),
+				checked( in_array( (string) $value, $selected, true ), true, false ),
 				esc_html( $option_label )
 			);
 		}
+		echo '</fieldset>';
 		if ( '' !== $description ) {
 			echo '<p class="description">' . esc_html( $description ) . '</p>';
 		}
@@ -364,7 +368,8 @@ final class AdminFormHelper {
 		bool $checked = false,
 		string $description = ''
 	): void {
-		echo '<tr><th scope="row">' . esc_html( $label ) . '</th><td>';
+		// Both labels name the box, so a screen reader says the setting and not only "Yes".
+		echo '<tr><th scope="row"><label for="' . esc_attr( $name ) . '">' . esc_html( $label ) . '</label></th><td>';
 		printf(
 			'<label><input type="checkbox" id="%1$s" name="%1$s" value="1" %2$s /> %3$s</label>',
 			esc_attr( $name ),

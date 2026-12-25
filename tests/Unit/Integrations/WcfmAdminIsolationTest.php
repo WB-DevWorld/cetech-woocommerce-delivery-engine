@@ -14,7 +14,6 @@ use CetechDeliveryEngine\Integrations\WCFM\WcfmVendorIsolation;
 use CetechDeliveryEngine\Presentation\Admin\AdminActionHandler;
 use CetechDeliveryEngine\Presentation\Admin\AdminNoticeService;
 use CetechDeliveryEngine\Presentation\Admin\AdminPageAccess;
-use CetechDeliveryEngine\Support\Logger;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -277,7 +276,7 @@ final class WcfmAdminIsolationTest extends TestCase {
 
 	public function test_wcfm_status_copy_is_administrative_isolation_not_a_fulfilment_adapter(): void {
 		$catalog = new IntegrationStatusCatalog(
-			new IntegrationRegistry( new Logger() ),
+			new IntegrationRegistry(),
 			new \CetechDeliveryEngine\Integrations\Blocks\BlocksUsageDetector()
 		);
 		$status = $catalog->wcfm();

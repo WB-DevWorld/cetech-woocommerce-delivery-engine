@@ -26,7 +26,7 @@ erDiagram
   geography_locations ||--o{ geography_location_aliases : "other names"
   geography_locations ||--o{ destination_coverage_members : "chosen in"
   delivery_offers ||--o{ rate_cards : "priced by"
-  rate_cards ||--o{ rate_card_rules : "steps"
+  rate_cards ||--o{ rate_card_rules : "everyday rules"
   destination_zones ||--o{ rate_cards : "for area"
   configuration_scopes ||--o{ configuration_fields : "values"
   configuration_scopes ||--o{ configuration_collections : "lists"
@@ -86,7 +86,7 @@ Every release is on one of these versions: rc.2 and rc.4 on 3; rc.5 and rc.6 on 
 
 ## Uninstall and retention
 
-Deleting the plugin **keeps all delivery data**. If staff tick the uninstall option, only the plugin's capabilities, its place-search cache and a notice are removed. Nothing cleans old shipments, events or reservations by age, so these tables grow with orders. No retention period has been decided: see [SECURITY_AND_PRIVACY.md](../operations/SECURITY_AND_PRIVACY.md#personal-data).
+Deleting the plugin **keeps all delivery data**. If staff tick the uninstall option, only the plugin's capabilities, its place-search cache and a notice are removed. No row of shipments, events or reservations is removed by age, so these tables grow with orders. Customer details inside them can be removed, on request or after a keep time that starts as "keep": see [erase, export and keep times](../operations/SECURITY_AND_PRIVACY.md#erase-export-and-keep-times).
 
 An administrator can empty the plugin's tables with a [clean start](../operations/CLEAN_START.md), which keeps the locations. Rows are deleted one table at a time in one transaction, never truncated, so ids go on counting.
 
@@ -94,4 +94,4 @@ An administrator can empty the plugin's tables with a [clean start](../operation
 
 - **Packages up to `1.0.0-m3.0-dev.10` can lock themselves between version 3 and 4.** When migration 4 fails after its first table, every retry is refused with "unexpected shipment table created". Reproduced on 24 December 2026 and repaired after `dev.10`. A stuck shop needs no manual work: with the newer code, the next request finishes the upgrade. A shop at version 4 or later was never affected.
 - The upgrade to version 3 copies the first 500 old product rules only. Found by reading; it matters only to a shop that is still at version 2 with more rules than that.
-- Nothing measures table growth or slow queries.
+- Nothing measures table growth or slow queries. The number of reads on ordinary pages is [checked in CI](../engineering/TESTING_STRATEGY.md#page-reads).

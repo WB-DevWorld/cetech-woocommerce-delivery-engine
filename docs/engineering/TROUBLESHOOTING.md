@@ -12,7 +12,8 @@ Start with **Delivery Engine, Needs Attention**, then `wp cetech-de doctor`, the
 | "Cannot be added to the cart" | No active option, area or charge fits | Needs Attention names the product. The shop's own shipping rates are never used instead |
 | Choices are missing only for visitors | A stored page from before the update | Clear page, minified file and object caches. After an install this is required, not optional |
 | Order refused with a "Reference" | A check failed on purpose | Needs Attention shows the reason and how often. Search the reference in the WooCommerce log |
-| "The delivery price has changed" | The rate changed since the shopper last saw it | Normal. Placing the order again confirms it |
+| A delivery option disappears in the afternoon, or is refused for small orders | The Delivery Charge has an "Order before" time or a minimum order | Delivery Charges shows the rules under the amount. `wp cetech-de simulate price` with `--order-amount` and `--at` shows the result |
+| "The delivery price has changed" | The rate, the order amount or the time of day changed since the shopper last saw it | Normal. Placing the order again confirms it |
 | Orders with a coupon or an extra fee are refused with "Your delivery choices need to be checked again" | A fault up to `1.0.0-m3.0-dev.11`: the last check knew no coupon or fee lines | Install a newer package. Until then, no coupons on delivery orders |
 | Every checkout is refused | Checkout is paused, or the pause cannot be read | `wp cetech-de pause status` |
 | A new switch does nothing after an update | On a site that is already active, the Activate button changes nothing | Tick it in Settings |
@@ -31,6 +32,7 @@ Start with **Delivery Engine, Needs Attention**, then `wp cetech-de doctor`, the
 | Unit tests pass, the shop fails | A stand-in accepted what a database refuses | Add a real-database test |
 | "Migration" of yours never runs | Its number is at or below the stored version | Take the next free number |
 | `DataLifecycleRegistryTest` fails after a merge | It counts tables, options and switches | Rebase and set the new totals |
+| The static check in Control Plane fails | New code has a fault, or old code moved to another file | Correct it. [How it works](TESTING_STRATEGY.md#static-check-phpstan) |
 | Documentation check fails | A link, an index entry or the code reference is out of date | Each line says which file. [DOCUMENTATION_MAINTENANCE.md](../../DOCUMENTATION_MAINTENANCE.md#when-the-check-fails) |
 | The WordPress job stops at "Restore exact qualified PHP" | The outside archive changed | Compare the printed hashes, then pin again in a pull request of its own |
 | A check was cancelled | A newer push to the same branch | Wait for the new run |

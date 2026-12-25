@@ -338,6 +338,7 @@ final class ShipmentsPage {
 
 		$message = match ( $outcome ) {
 			\CetechDeliveryEngine\Domain\Enum\ShipmentCreationOutcome::ZeroShipmentsPickupOnly => ManualShipmentCreationMessages::for_preview_code( ManualShipmentCreationPreview::CODE_PICKUP_ONLY ),
+			\CetechDeliveryEngine\Domain\Enum\ShipmentCreationOutcome::WaitingForDeliveryFee => ManualShipmentCreationMessages::for_preview_code( ManualShipmentCreationPreview::CODE_WAITING_FOR_FEE ),
 			\CetechDeliveryEngine\Domain\Enum\ShipmentCreationOutcome::NotDeliveryEngineOrder => ManualShipmentCreationMessages::for_preview_code( ManualShipmentCreationPreview::CODE_NO_SNAPSHOT ),
 			\CetechDeliveryEngine\Domain\Enum\ShipmentCreationOutcome::Ineligible => ManualShipmentCreationMessages::for_preview_code( ManualShipmentCreationPreview::CODE_INELIGIBLE ),
 			\CetechDeliveryEngine\Domain\Enum\ShipmentCreationOutcome::FeatureDisabled => ManualShipmentCreationMessages::for_preview_code( ManualShipmentCreationPreview::CODE_FEATURE_DISABLED ),
@@ -406,7 +407,12 @@ final class ShipmentsPage {
 		AdminPageLayout::render_page_header(
 			__( 'Delivery Engine', 'cetech-woocommerce-delivery-engine' ),
 			__( 'Shipments', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Review delivery shipments created from paid WooCommerce orders, or create a shipment from a Cash on Delivery order using the historical order record.', 'cetech-woocommerce-delivery-engine' )
+			__( 'Review delivery shipments created from paid WooCommerce orders, or create a shipment from a Cash on Delivery order using the historical order record.', 'cetech-woocommerce-delivery-engine' ),
+			null,
+			[
+				'label' => __( "Today's deliveries", 'cetech-woocommerce-delivery-engine' ),
+				'url'   => TodaysDeliveriesPage::url(),
+			]
 		);
 
 		$this->render_create_from_order_lookup();
@@ -754,9 +760,19 @@ final class ShipmentsPage {
 	 */
 	private function delivery_rows( ShipmentWorkspaceDetail $detail ): array {
 		$shipment = $detail->shipment;
-		$rows     = [
-			[ __( 'Delivery Option', 'cetech-woocommerce-delivery-engine' ), esc_html( ShipmentPresentation::delivery_option_label( $shipment ) ) ],
-		];
+		$rows     = [];
+
+		if ( ! $shipment->isPickup() ) {
+			$rows[] = [ __( 'Delivery address', 'cetech-woocommerce-delivery-engine' ), ShipmentPresentation::address_html( $detail->contact ) ];
+		}
+
+		$rows[] = [ __( 'Phone', 'cetech-woocommerce-delivery-engine' ), ShipmentPresentation::phone_html( $detail->contact, $detail->order_number ) ];
+
+		if ( null !== $detail->contact && '' !== $detail->contact->customer_note ) {
+			$rows[] = [ __( 'Note from the customer', 'cetech-woocommerce-delivery-engine' ), esc_html( $detail->contact->customer_note ) ];
+		}
+
+		$rows[] = [ __( 'Delivery Option', 'cetech-woocommerce-delivery-engine' ), esc_html( ShipmentPresentation::delivery_option_label( $shipment ) ) ];
 
 		if ( ShipmentPresentation::eta_original_and_current_differ( $shipment ) ) {
 			$rows[] = [ __( 'Original estimate', 'cetech-woocommerce-delivery-engine' ), esc_html( (string) $shipment->eta_original ) ];
@@ -1278,7 +1294,7 @@ final class ShipmentsPage {
 			__( 'Tracking number', 'cetech-woocommerce-delivery-engine' ),
 			(string) $shipment->tracking_number,
 			false,
-			__( 'The identifier supplied by the carrier. This is not the shipment reference.', 'cetech-woocommerce-delivery-engine' )
+			__( 'The tracking number from the carrier. This is not the shipment reference.', 'cetech-woocommerce-delivery-engine' )
 		);
 		AdminFormHelper::url_field(
 			'tracking_url',
@@ -1337,9 +1353,10 @@ final class ShipmentsPage {
 	private function allowed_detail_html(): array {
 		return [
 			'a'      => [
-				'href'  => true,
-				'rel'   => true,
-				'class' => true,
+				'href'   => true,
+				'rel'    => true,
+				'class'  => true,
+				'target' => true,
 			],
 			'span'   => [
 				'class'        => true,

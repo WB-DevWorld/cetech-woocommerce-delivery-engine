@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Infrastructure\WooCommerce\Shipping;
 
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
 use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
 use CetechDeliveryEngine\Application\Shipping\SelectedOfferShippingMethodLabel;
 use CetechDeliveryEngine\Application\Shipping\SelectedOfferShippingRateCalculator;
@@ -101,13 +102,19 @@ final class SelectedOfferShippingMethod extends WC_Shipping_Method {
 		$this->add_rate(
 			[
 				'id'    => $this->get_rate_id( $suffix ),
-				'label' => $label,
+				'label' => $result->fee_after_order ? FeeAfterOrder::rate_label( $label ) : $label,
 				'cost'  => max( 0, (float) $result->total_amount ),
 				'meta_data' => [
 					'cetech_de_group_id' => is_array( $meta ) ? (string) ( $meta['group_id'] ?? '' ) : '',
-				],
+				] + ( $result->fee_after_order ? [ FeeAfterOrder::RATE_META_KEY => FeeAfterOrder::RATE_META_VALUE ] : [] ),
 			]
 		);
+
+		$rate = $result->fee_after_order ? ( $this->rates[ $this->get_rate_id( $suffix ) ] ?? null ) : null;
+
+		if ( is_object( $rate ) && method_exists( $rate, 'set_description' ) ) {
+			$rate->set_description( FeeAfterOrder::explanation() );
+		}
 	}
 
 	/**

@@ -158,7 +158,7 @@ final class CatalogInheritanceClassifier {
 			if ( $matching ) {
 				return [
 					'bucket' => 'inherit',
-					'reason' => 'Saved values match the site-wide default and can inherit it.',
+					'reason' => 'The saved values are the same as the site-wide default, so this product can use the default.',
 				];
 			}
 

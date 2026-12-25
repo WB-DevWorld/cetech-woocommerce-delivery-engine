@@ -10,6 +10,9 @@ namespace CetechDeliveryEngine\Application\Geography;
  * Columns: geonameid, name, asciiname, alternatenames, latitude, longitude,
  * feature class, feature code, country code, cc2, admin1, admin2, admin3,
  * admin4, population, elevation, dem, timezone, modification date.
+ *
+ * CETECH's open place list uses the same columns and adds two: the GeoNames IDs
+ * of the place, and its review status.
  */
 final class GeoNamesGazetteerParser {
 
@@ -125,6 +128,8 @@ final class GeoNamesGazetteerParser {
 			'admin3'         => (string) $parts[12],
 			'admin4'         => (string) $parts[13],
 			'modified'       => (string) $parts[18],
+			'geonames_ids'   => array_values( array_filter( explode( ',', (string) ( $parts[19] ?? '' ) ), 'ctype_digit' ) ),
+			'review_status'  => (string) ( $parts[20] ?? '' ),
 			'is_locality'    => 'P' === $feature_class,
 			'is_admin'       => 'A' === $feature_class && ! $this->is_country_feature( $feature_code ),
 			'is_country'     => 'A' === $feature_class && $this->is_country_feature( $feature_code ),

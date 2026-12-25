@@ -341,6 +341,25 @@
 	box-sizing: border-box;
 }
 
+/* The one country the shop serves is text, not a field, so it takes its own row. */
+.cetech-de-matching-location__field--fixed {
+	grid-column: 1 / -1;
+}
+
+.cetech-de-matching-location__fixed-label::after {
+	content: ":";
+}
+
+.cetech-de-locality-not-found {
+	display: block;
+	margin: 0.35rem 0 0;
+	font-size: 0.9em;
+}
+
+.cetech-de-locality-not-found[hidden] {
+	display: none;
+}
+
 .cetech-de-matching-location__intro {
 	margin: 0 0 0.5em;
 }

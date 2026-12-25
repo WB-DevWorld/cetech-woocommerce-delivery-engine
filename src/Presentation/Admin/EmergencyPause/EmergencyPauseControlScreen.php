@@ -124,7 +124,7 @@ final class EmergencyPauseControlScreen {
 		echo '<div id="' . esc_attr( self::ANCHOR ) . '">';
 		AdminPageLayout::open_section(
 			__( 'Emergency checkout pause', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Pause new delivery and pickup checkouts across Classic checkout, Blocks and the Store API. Products without Delivery Engine choices still sell. Paid orders and shipments continue.', 'cetech-woocommerce-delivery-engine' )
+			__( 'Stop new delivery and pickup orders on every kind of checkout page. Products without Delivery Engine choices still sell. Paid orders and shipments continue.', 'cetech-woocommerce-delivery-engine' )
 		);
 		try {
 			$snapshot = $this->service->current();

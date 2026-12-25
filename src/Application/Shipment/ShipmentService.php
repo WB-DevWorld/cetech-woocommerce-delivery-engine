@@ -88,9 +88,11 @@ final class ShipmentService {
 			: $plan_result->plans;
 
 		if ( [] === $plans ) {
-			$outcome = [] === array_filter( $plan_result->plans, static fn ( ShipmentPlan $plan ): bool => ! $plan->is_pickup() )
-				? ShipmentCreationOutcome::ZeroShipmentsPickupOnly
-				: ShipmentCreationOutcome::OrderAlreadyCompleted;
+			$outcome = match ( true ) {
+				[] !== array_filter( $plan_result->plans, static fn ( ShipmentPlan $plan ): bool => ! $plan->is_pickup() ) => ShipmentCreationOutcome::OrderAlreadyCompleted,
+				$plan_result->groups_waiting_for_fee > 0 => ShipmentCreationOutcome::WaitingForDeliveryFee,
+				default => ShipmentCreationOutcome::ZeroShipmentsPickupOnly,
+			};
 
 			$metadata_order = $this->metadata_order( $order );
 			if ( null !== $metadata_order ) { $this->failures->mark_succeeded( $metadata_order ); }
@@ -200,9 +202,10 @@ final class ShipmentService {
 			$metadata_order = $this->metadata_order( $order );
 			if ( null !== $metadata_order ) { $this->failures->mark_succeeded( $metadata_order ); }
 			$this->refresh_cod_awaiting( $order );
-			$this->audit_success( $order, ShipmentCreationOutcome::ZeroShipmentsPickupOnly, ShipmentEventSource::Staff, [] );
+			$outcome = $plan_result->groups_waiting_for_fee > 0 ? ShipmentCreationOutcome::WaitingForDeliveryFee : ShipmentCreationOutcome::ZeroShipmentsPickupOnly;
+			$this->audit_success( $order, $outcome, ShipmentEventSource::Staff, [] );
 
-			return ShipmentCreationResult::of( ShipmentCreationOutcome::ZeroShipmentsPickupOnly );
+			return ShipmentCreationResult::of( $outcome );
 		}
 
 		try {

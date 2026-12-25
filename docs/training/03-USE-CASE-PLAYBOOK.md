@@ -245,7 +245,7 @@ Teaching example: Ghana pack → Greater Accra Selected Cities → Selected loca
 **Goal:** Show the Shipments menu and start using shipment records for delivery jobs.  
 **When:** An Administrator decides the store is ready to work deliveries as shipments.  
 **Starting point:** **Delivery Engine → Settings**.  
-**Steps:** Open Settings → turn on **Enable shipment records** → optionally turn on **Enable customer tracking links** if customers should get a Track button when a safe tracking web address is saved → Save.  
+**Steps:** Open Settings → turn on **Keep shipment records** → optionally turn on **Show tracking links to customers** if customers should get a Track button when a safe tracking web address is saved → Save.  
 **What you should see:** **Delivery Engine → Shipments** appears for authorised staff. Eligible prepaid delivery orders get a shipment. Store pickup does not.  
 **Customer impact:** None until tracking links are on **and** a safe `http` or `https` tracking address is saved on the shipment.  
 **Order impact:** Does not change what the customer already paid. The shipment is built from the delivery details already saved on the order.  
@@ -521,18 +521,18 @@ Teaching example: Ghana pack → Greater Accra Selected Cities → Selected loca
 **Steps:** Choose targets → choose the action → **Preview**. Read Would fail vs ready. Apply **only** when the preview is safe. Watch **Jobs / History**.  
 **What you should see:** Preview counts. Background job, not an instant freeze of the whole catalogue.  
 **Common mistake:** Clicking Apply on a failed preview, or Apply repeatedly.  
-**Verify:** Jobs / History shows the job. Restore QA with rollback if you applied.
+**Verify:** Jobs / History shows the job. Press **Undo** to restore QA if you applied.
 
 ---
 
-## USE CASE 42 — Bulk Tools Validation Scan and charge rollback (Administrators)
+## USE CASE 42 — Bulk Tools Validation Scan and undoing a charge change (Administrators)
 
 **Goal:** Scan for unsafe catalog states; preview a charge change.  
 **Starting point:** **Bulk Tools → Validation & Cleanup** and **Charges**.  
-**Steps:** Run Validation Scan. It reports problems; it does not invent free shipping. On **Charges**, preview an amount change on QA only. Apply and rollback only with authorisation.  
+**Steps:** Run Validation Scan. It reports problems; it does not invent free shipping. On **Charges**, preview an amount change on QA only. Apply and undo only with authorisation.  
 **What you should see:** A report, then (if authorised) a reversible charge job.  
 **Common mistake:** Importing a configuration package onto production without a window.  
-**Verify:** After rollback, the QA charge is the previous amount.
+**Verify:** After **Undo**, the QA charge is the previous amount.
 
 ---
 
@@ -540,7 +540,7 @@ Teaching example: Ghana pack → Greater Accra Selected Cities → Selected loca
 
 **Goal:** Charge Standard Delivery **GH₵30** in Accra, Tema, Madina, and Adenta without four Delivery Areas.  
 **When:** Several cities share one treatment.  
-**Starting point:** Ghana Location Pack **ready**. **Delivery Areas**.  
+**Starting point:** Ghana Location Pack **Ready**. **Delivery Areas**.  
 **Steps:** One area **Greater Accra Selected Cities** → Coverage **Selected locations** → include those cities → one Delivery Charge GH₵30.  
 **What you should see:** **Test an address** for Accra, Tema, Madina, Adenta all Primary-match this area.  
 **Customer impact:** Same option and fee in those cities.  
@@ -603,11 +603,11 @@ Teaching example: Ghana pack → Greater Accra Selected Cities → Selected loca
 
 **Goal:** Understand Country/Region without locality search.  
 **When:** New store or training immediately after RC.12 upgrade.  
-**Starting point:** Location Packs list empty.  
+**Starting point:** **Your town lists** is empty.  
 **Steps:** Open a QA product. Select Ghana. Regions still appear from WooCommerce. Search a locality.  
 **What you should see:** No pack-backed locality results. Country-wide delivery can still work. This is **not** a plugin crash.  
 **Common mistake:** Deleting Delivery Areas or escalating as a fatal error.  
-**Verify:** After installing Ghana pack to **ready**, locality search returns places.
+**Verify:** After installing Ghana pack to **Ready**, locality search returns places.
 
 ---
 
@@ -615,7 +615,7 @@ Teaching example: Ghana pack → Greater Accra Selected Cities → Selected loca
 
 **Goal:** Finish Accra/Kumasi after schema 5 → 6.  
 **When:** Upgrade converted areas but could not prove `"Accra"` / `"Kumasi"`.  
-**Steps:** Install Ghana pack → **Run safe legacy reconciliation** → open the area → confirm canonical geography → tick **I reviewed this migrated coverage**. Do not tick **Confirm replacement with entire selected area** unless wider coverage is intended.  
+**Steps:** Install Ghana pack → **Match older areas now** → open the area → confirm canonical geography → tick **I checked these places and they are right**. Do not tick **Yes, cover the entire selected area** unless wider coverage is intended.  
 **What you should see:** Warning remains until review. Data is still there.  
 **Common mistake:** Deleting/recreating the area.  
 **Verify:** Test Accra after the group is usable (active, not review-required).
@@ -625,20 +625,20 @@ Teaching example: Ghana pack → Greater Accra Selected Cities → Selected loca
 ## USE CASE 51 — Adding a new country later
 
 **Goal:** Serve a second country with locality-level delivery.  
-**Steps:** Install that country’s Location Pack only → wait **ready** → new Delivery Area/Coverage → option/charge → test.  
-**What you should see:** Ghana pack stays. New country localities appear only after **ready**.  
+**Steps:** Install that country’s Location Pack only → wait **Ready** → new Delivery Area/Coverage → option/charge → test.  
+**What you should see:** Ghana pack stays. New country localities appear only after **Ready**.  
 **Common mistake:** Installing every GeoNames country “just in case.”  
-**Verify:** The new country row is **ready**; Ghana still works.
+**Verify:** The new country row is **Ready**; Ghana still works.
 
 ---
 
 ## USE CASE 52 — Failed or interrupted pack import
 
 **Goal:** Recover without database edits.  
-**Steps:** Read **failed** / stuck **importing** error and Progress. Wait. Click **Continue / retry** once. Or **Operation:** **Retry / resume current dataset**.  
-**What you should see:** Status moves toward **ready**, or a clear error.  
+**Steps:** Read **Needs attention** / stuck **Loading** error and **Places loaded**. Wait. Click **Continue or try again** once. Or **What to do:** **Try the current list again**.  
+**What you should see:** Status moves toward **Ready**, or a clear error.  
 **Common mistake:** Rapid repeated clicks; editing pack status in SQL.  
-**Verify:** Status **ready**; checksum/provider/license visible.
+**Verify:** Status **Ready**; **Places loaded** is not 0.
 
 ---
 

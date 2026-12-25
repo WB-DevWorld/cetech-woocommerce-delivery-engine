@@ -16,7 +16,7 @@ Customer addresses and phone numbers, prices at checkout, supplier and cost info
 | One shopper sees another's place through a page cache | Pages with personal values are not cached | **VERIFIED** with WP Super Cache. WP Rocket still to check |
 | Private supplier and cost data leaks | Left out of shopper pages, API, commands and logs. A guard checks API answers | **VERIFIED** in tests |
 | Repeated or racing requests | Unique keys, row locks, idempotency keys | **VERIFIED**, race tests |
-| Flooding public requests | 30 a minute for options over the API, 300 new place searches a minute per address | **VERIFIED** in code |
+| Flooding public requests | 30 a minute for options over the API, 300 new place searches and 300 price answers for product and cart pages a minute per address. A shop whose proxy hides the shoppers' addresses raises the last one with the filter `cetech_de_storefront_options_per_minute`, because all shoppers then share it | **VERIFIED** in code |
 | Forged webhooks | Signature and time on each message. Secrets are stored encrypted | **VERIFIED** in tests, not with a real receiver |
 | SQL injection | Prepared statements, and a guard on the checkout connection that refuses unknown functions | **VERIFIED** in code |
 | Secrets in the repository | GitGuardian on pull requests, `.gitignore`, and the documentation check | **VERIFIED**. A search of the current files on 24 December found no key or password |
@@ -37,17 +37,51 @@ Customer addresses and phone numbers, prices at checkout, supplier and cost info
 
 | Data | Where | Kept |
 | --- | --- | --- |
-| Name, address, phone | WooCommerce order. A copy of the delivery address in the order's delivery record | With the order |
+| Name, address, phone | WooCommerce order. A copy of the delivery address in the order's delivery record | With the order, or until [erased](#erase-export-and-keep-times) |
+| The same name, address and phone on the staff pages Today's Deliveries and Shipment | Read from the order each time and not stored again. Seen by staff with **Manage shipments** | A printed list lasts until the shop destroys it. **WhatsApp** gives the number to WhatsApp when staff press it |
+| Tracking number and link, carrier, notes on a shipment | Shipment tables. For a short time also the stored answer to an API write | The same |
+| Cart of a signed-in customer, with the address chosen for each product | User profile and session (WooCommerce) | Until ordered, emptied or erased |
+| Whether the customer asked for WhatsApp messages: yes or no, when, and a one-way fingerprint of the phone number | WooCommerce order | With the order, or until [erased](#erase-export-and-keep-times) |
 | Town and area | Session, order, delivery record | Session: until it ends. Order: with it |
 | Saved shopping destination of a signed-in customer | User profile | Until removed. WordPress's export and erase tools cover it |
 | Staff name on changes | Shipment history, audit log | No limit |
 | Refused checkouts: reason, number, times, last reference. No customer details | One site option | Until staff mark them as checked |
+| A delivery fee agreed after the order: fee, note to the customer, pickup place, who answered when | WooCommerce order, and a second WooCommerce order for the fee with the same name and address | With the order |
 | Network address | Counters that limit requests | 60 seconds |
 | Delivery details of orders removed by a [clean start](CLEAN_START.md) | A file in `uploads/cetech-delivery-engine/clean-start/` (encrypted) | 30 days, or until an administrator deletes it on the Clean Start page |
 
-The plugin sends nothing to CETECH or anyone else. GeoNames sees only the server that downloads a country file. Webhooks go only to addresses that staff add.
+The plugin sends nothing to CETECH. If the shop connects [WhatsApp](WHATSAPP_MESSAGES.md) and a customer asks for messages, WhatsApp receives the phone number, the order number and the link to the delivery status page. The shop's privacy notice must say so. GitHub (for the CETECH place list) or GeoNames sees only the server that downloads a country file. Webhooks go only to addresses that staff add.
 
-**Law (UNKNOWN, ask a lawyer):** in Ghana the [Data Protection Act, 2012 (Act 843)](https://ghalii.org/akn/gh/act/2012/843/eng@2012-05-18) applies to customer data, and a new bill was introduced in 2025. We could not confirm its state. Before going live, decide and write down: how long delivery records are kept, what the shop's privacy notice says about delivery, and who answers requests for access or removal. The plugin registers one eraser, for the saved destination only (**VERIFIED**). So erasing an order's personal data in WooCommerce probably leaves the address in the plugin's own order record (**INFERRED**, not tested).
+**Law (UNKNOWN, ask a lawyer):** in Ghana the [Data Protection Act, 2012 (Act 843)](https://ghalii.org/akn/gh/act/2012/843/eng@2012-05-18) applies to customer data, and a new bill was introduced in 2025. We could not confirm its state. Before going live, decide and write down: how long delivery records are kept, what the shop's privacy notice says about delivery, and who answers requests for access or removal.
+
+### The delivery status page
+
+It is public, so it is built as if the link may be passed on:
+
+- It shows item names, recorded steps with their times, the estimate, carrier, tracking and the note to the customer. Never a name, address, email address, full phone number, price, reason or staff note.
+- The link holds a secret made from the order and the site's own key. It opens no other order and no WooCommerce page. If the site's keys are changed, old links stop working and the form still works.
+- The form answers the same for an unknown order and for wrong details. It takes 5 tries a minute for one order number and 30 for one network address. The filter `cetech_de_delivery_status_tries_per_minute` changes the second, for a shop behind a proxy that hides its visitors' addresses.
+- It closes 90 days after the last change to the order and its shipments, and when the customer's details are erased.
+- Pages with an order are never cached, are hidden from search engines, and do not pass their address to other sites.
+
+### Erase, export and keep times
+
+**VERIFIED** on a throwaway shop, with orders in WooCommerce's own tables and as posts. `scripts/qualification/personal-data-erase.php` erases a test customer and then searches every table of the site for them. CI runs it.
+
+| When | What happens to delivery details |
+| --- | --- |
+| Tools > Erase Personal Data | The address, recipient, tracking details and notes go, and the saved cart and destination. The option, price, dates and status stay. **Orders are included only when WooCommerce > Settings > Accounts & Privacy > "Remove personal data from orders on request" is ticked.** It is off in a new WooCommerce |
+| WooCommerce removes or anonymizes old orders (its own keep times, same page) | The same |
+| An order is deleted for good | Tracking details and notes of its shipments go. The shipment row stays, without them |
+| The keep time in Delivery Engine > Settings > Advanced > Data tools is over | The same details go, and the order keeps its own address. It counts from the last change to the order and its shipments, and skips an order with an unfinished shipment. **It starts at "Keep them", which removes nothing.** Only administrators can change it. It runs with WooCommerce's daily clean-up |
+| Tools > Export Personal Data | WooCommerce's order export also has the delivery address and recipient, tracking and the customer note. Staff notes are left out |
+
+What stays, on purpose:
+
+- The name of the shipping line, as WooCommerce saved it. It can name a town.
+- The code that joins a shipment to its part of the order. It holds a shortened one-way hash of the address, no readable detail.
+- Backups, emails already sent, a clean start file, and what another system read through the API or a webhook. The shop must deal with those itself.
+- What other plugins keep. On a shop with order tables, old code that calls WooCommerce's `set_address()` on an order leaves a second copy that WooCommerce's own eraser misses. This plugin doesn't call it.
 
 ## Rules for this public repository
 

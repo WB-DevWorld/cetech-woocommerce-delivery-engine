@@ -362,7 +362,7 @@ final class DeliveryOffersPage {
 		$saved_id = $this->repository->save( $payload );
 
 		if ( $saved_id <= 0 ) {
-			$this->action_handler->notices()->flash_error( __( 'Unable to save delivery offer.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Unable to save Delivery Option.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
@@ -377,14 +377,14 @@ final class DeliveryOffersPage {
 		if ( $audit_logged ) {
 			$this->action_handler->notices()->flash_success(
 				$id > 0
-					? __( 'Delivery offer updated.', 'cetech-woocommerce-delivery-engine' )
-					: __( 'Delivery offer created.', 'cetech-woocommerce-delivery-engine' )
+					? __( 'Delivery Option updated.', 'cetech-woocommerce-delivery-engine' )
+					: __( 'Delivery Option created.', 'cetech-woocommerce-delivery-engine' )
 			);
 		} else {
 			$this->action_handler->notices()->flash_warning(
 				$id > 0
-					? __( 'Delivery offer updated, but audit logging failed.', 'cetech-woocommerce-delivery-engine' )
-					: __( 'Delivery offer created, but audit logging failed.', 'cetech-woocommerce-delivery-engine' )
+					? __( 'Delivery Option updated, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' )
+					: __( 'Delivery Option created, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' )
 			);
 		}
 		$this->action_handler->redirect( self::SLUG );
@@ -395,26 +395,26 @@ final class DeliveryOffersPage {
 		$id = isset( $_POST['id'] ) ? (int) $_POST['id'] : 0;
 
 		if ( $id <= 0 ) {
-			$this->action_handler->notices()->flash_error( __( 'Invalid delivery offer.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Invalid Delivery Option.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
 		$previous = $this->repository->findById( $id );
 
 		if ( null === $previous ) {
-			$this->action_handler->notices()->flash_error( __( 'Delivery offer not found.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Delivery Option not found.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
 		$was_already_inactive = RecordStatus::Inactive->value === (string) ( $previous['status'] ?? '' );
 
 		if ( ! $this->repository->softDelete( $id ) ) {
-			$this->action_handler->notices()->flash_error( __( 'Unable to deactivate delivery offer.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Unable to deactivate Delivery Option.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
 		if ( $was_already_inactive ) {
-			$this->action_handler->notices()->flash_success( __( 'Delivery offer is already inactive.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_success( __( 'Delivery Option is already inactive.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
@@ -427,9 +427,9 @@ final class DeliveryOffersPage {
 		);
 
 		if ( $audit_logged ) {
-			$this->action_handler->notices()->flash_success( __( 'Delivery offer deactivated.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_success( __( 'Delivery Option deactivated.', 'cetech-woocommerce-delivery-engine' ) );
 		} else {
-			$this->action_handler->notices()->flash_warning( __( 'Delivery offer deactivated, but audit logging failed.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_warning( __( 'Delivery Option deactivated, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 		$this->action_handler->redirect( self::SLUG );
 	}
@@ -439,14 +439,14 @@ final class DeliveryOffersPage {
 		$id = isset( $_POST['id'] ) ? (int) $_POST['id'] : 0;
 
 		if ( $id <= 0 ) {
-			$this->action_handler->notices()->flash_error( __( 'Invalid delivery offer.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Invalid Delivery Option.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
 		$previous = $this->repository->findById( $id );
 
 		if ( null === $previous ) {
-			$this->action_handler->notices()->flash_error( __( 'Delivery offer not found.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Delivery Option not found.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
@@ -458,16 +458,16 @@ final class DeliveryOffersPage {
 		}
 
 		if ( ! $this->repository->hardDelete( $id ) ) {
-			$this->action_handler->notices()->flash_error( __( 'Unable to delete delivery offer.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Unable to delete Delivery Option.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
 		$audit_logged = $this->audit_logger->log( 'deleted', 'delivery_offer', $id, $previous, null );
 
 		if ( $audit_logged ) {
-			$this->action_handler->notices()->flash_success( __( 'Delivery offer permanently deleted.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_success( __( 'Delivery Option permanently deleted.', 'cetech-woocommerce-delivery-engine' ) );
 		} else {
-			$this->action_handler->notices()->flash_warning( __( 'Delivery offer deleted, but audit logging failed.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_warning( __( 'Delivery Option deleted, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 
 		$this->action_handler->redirect( self::SLUG );
@@ -487,7 +487,7 @@ final class DeliveryOffersPage {
 		$record = $this->repository->findById( $id );
 
 		if ( null === $record ) {
-			wp_die( esc_html__( 'Delivery offer not found.', 'cetech-woocommerce-delivery-engine' ) );
+			wp_die( esc_html__( 'Delivery Option not found.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 
 		AdminPermanentDeleteFlow::render_confirmation_screen(

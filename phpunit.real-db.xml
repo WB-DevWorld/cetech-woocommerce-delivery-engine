@@ -38,6 +38,9 @@
             <group>cor007-real-db</group>
             <group>migration-recovery-real-db</group>
             <group>clean-start-real-db</group>
+            <group>price-rules-real-db</group>
+            <group>search-data-real-db</group>
+            <group>cetech-places-real-db</group>
         </include>
     </groups>
 </phpunit>

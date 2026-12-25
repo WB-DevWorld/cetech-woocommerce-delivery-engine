@@ -122,6 +122,26 @@ final class MatchedAreaPricingFallbackTest extends TestCase {
 		self::assertSame( SelectedOfferShippingRateCalculator::BLOCK_QUOTE_FAILED, $result->block_reason );
 	}
 
+	public function test_an_option_without_a_price_can_be_agreed_after_the_order_but_a_broken_price_cannot(): void {
+		\CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder::install( static fn ( int $offer_id ): bool => self::AIR_OFFER_ID === $offer_id );
+
+		try {
+			$package  = $this->managed_package( self::AIR_OFFER_ID, FulfilmentAvailability::InternationalFulfilment->value );
+			$no_price = $this->calculator( [ $this->card( 1, self::STANDARD_OFFER_ID, self::ACCRA_ID, '50.00' ) ] )->calculate_for_package( $package );
+			$priced   = $this->calculator( [ $this->card( 1, self::AIR_OFFER_ID, self::ACCRA_ID, '120.00' ) ] )->calculate_for_package( $package );
+			$broken   = $this->calculator( [ $this->card( 1, self::AIR_OFFER_ID, self::ACCRA_ID, 'banana' ) ] )->calculate_for_package( $package );
+		} finally {
+			\CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder::install( null );
+		}
+
+		self::assertTrue( $no_price->success );
+		self::assertTrue( $no_price->fee_after_order );
+		self::assertSame( 0.0, (float) $no_price->total_amount );
+		self::assertSame( '120.0000', $priced->total_amount );
+		self::assertFalse( $priced->fee_after_order );
+		self::assertFalse( $broken->success );
+	}
+
 	public function test_invalid_accra_air_rate_does_not_fall_through_to_greater_accra(): void {
 		$result = $this->calculator(
 			[
@@ -145,6 +165,34 @@ final class MatchedAreaPricingFallbackTest extends TestCase {
 
 		self::assertFalse( $result->success );
 		self::assertSame( SelectedOfferShippingRateCalculator::BLOCK_QUOTE_FAILED, $result->block_reason );
+	}
+
+	public function test_an_area_that_is_closed_or_needs_a_larger_order_does_not_fall_back_to_a_broader_area(): void {
+		foreach (
+			[
+				SelectedOfferShippingRateCalculator::BLOCK_ORDER_BY_PASSED     => [ 'order_by_time' => '00:01' ],
+				SelectedOfferShippingRateCalculator::BLOCK_BELOW_MINIMUM_ORDER => [ 'minimum_amount' => '500' ],
+			] as $reason => $rules
+		) {
+			$started                 = $_SERVER['REQUEST_TIME'];
+			$_SERVER['REQUEST_TIME'] = strtotime( '2027-01-15 12:00:00 UTC' );
+			try {
+				$result = $this->calculator(
+					[
+						[ 'price_rules' => $rules ] + $this->card( 1, self::AIR_OFFER_ID, self::ACCRA_ID, '120.00' ),
+						$this->card( 2, self::AIR_OFFER_ID, self::GREATER_ACCRA_ID, '150.00' ),
+					]
+				)->calculate_for_package(
+					[ 'cetech_de_price_rules' => [ 'order_amount' => '403.00', 'times_passed' => 1 ] ]
+					+ $this->managed_package( self::AIR_OFFER_ID, FulfilmentAvailability::InternationalFulfilment->value )
+				);
+			} finally {
+				$_SERVER['REQUEST_TIME'] = $started;
+			}
+
+			self::assertFalse( $result->success );
+			self::assertSame( $reason, $result->block_reason );
+		}
 	}
 
 	public function test_managed_package_never_exposes_native_woocommerce_fallback(): void {

@@ -131,7 +131,7 @@ final class RateCardBulkMutator {
 			return [
 				'outcome'       => 'rollback_skipped',
 				'error_code'    => 'edited_after_job',
-				'error_summary' => 'This item was edited after the bulk job, so rollback skipped it.',
+				'error_summary' => 'This item was edited after the bulk job, so it was not undone.',
 			];
 		}
 
@@ -140,7 +140,7 @@ final class RateCardBulkMutator {
 			return [
 				'outcome'       => 'rollback_skipped',
 				'error_code'    => 'edited_after_job',
-				'error_summary' => 'This item was edited after the bulk job, so rollback skipped it.',
+				'error_summary' => 'This item was edited after the bulk job, so it was not undone.',
 			];
 		}
 

@@ -87,8 +87,19 @@ final class ShipmentWorkspaceQuery {
 			$this->order_number( $shipment, $order ),
 			$this->order_edit_url( $order ),
 			$this->customer_label( $order ),
-			$this->order_item_facts( $order )
+			$this->order_item_facts( $order ),
+			$order instanceof WC_Order ? DeliveryContact::from_order( $order ) : null
 		);
+	}
+
+	/**
+	 * The orders behind these shipments, keyed by order id. Orders that no longer exist are absent.
+	 *
+	 * @param list<Shipment> $shipments
+	 * @return array<int, WC_Order>
+	 */
+	public function orders_for( array $shipments ): array {
+		return $this->load_orders( $this->order_ids( $shipments ) );
 	}
 
 	/**
@@ -163,7 +174,7 @@ final class ShipmentWorkspaceQuery {
 		return $orders;
 	}
 
-	private function order_number( Shipment $shipment, ?WC_Order $order ): string {
+	public function order_number( Shipment $shipment, ?WC_Order $order ): string {
 		if ( $order instanceof WC_Order && method_exists( $order, 'get_order_number' ) ) {
 			$number = trim( (string) $order->get_order_number() );
 
@@ -175,7 +186,7 @@ final class ShipmentWorkspaceQuery {
 		return (string) $shipment->order_id;
 	}
 
-	private function order_edit_url( ?WC_Order $order ): ?string {
+	public function order_edit_url( ?WC_Order $order ): ?string {
 		if ( ! $order instanceof WC_Order || ! method_exists( $order, 'get_edit_order_url' ) ) {
 			return null;
 		}
@@ -192,7 +203,7 @@ final class ShipmentWorkspaceQuery {
 		return '' !== $url ? $url : null;
 	}
 
-	private function customer_label( ?WC_Order $order ): string {
+	public function customer_label( ?WC_Order $order ): string {
 		if ( ! $order instanceof WC_Order ) {
 			return __( 'Customer unavailable', 'cetech-woocommerce-delivery-engine' );
 		}

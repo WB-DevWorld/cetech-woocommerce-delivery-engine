@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Application\CustomerContext;
 
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolverInterface;
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
+use CetechDeliveryEngine\Application\RateQuote\PriceRuleContext;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteRequest;
 use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
@@ -14,7 +16,8 @@ use CetechDeliveryEngine\Domain\ValueObject\CurrencyCode;
 /**
  * Probes whether a Delivery Option can be quoted for a matching location.
  *
- * Uses DestinationZoneMatcher geography only (country/state/city/postcode).
+ * Uses DestinationZoneMatcher geography only (country/state/city/postcode). Price rules are not
+ * part of the question: an option that is closed for today still delivers to the place.
  */
 final class LocationOfferQuoteProbe {
 
@@ -56,7 +59,7 @@ final class LocationOfferQuoteProbe {
 
 		$zone_ids = $this->zone_resolver->resolve_zone_ids( $destination );
 		if ( [] === $zone_ids ) {
-			return false;
+			return FeeAfterOrder::covers( $offer_id, $destination );
 		}
 
 		try {
@@ -65,14 +68,20 @@ final class LocationOfferQuoteProbe {
 			return false;
 		}
 
+		$no_rate_card = true;
+
 		foreach ( $zone_ids as $zone_id ) {
-			$request = new RateQuoteRequest( $offer_id, $zone_id, 1, $currency );
+			$request = new RateQuoteRequest( $offer_id, $zone_id, 1, $currency, price_rules: PriceRuleContext::ignored() );
 			$result  = $this->quote_engine->quote( $request );
 			if ( $result->success && null !== $result->amount ) {
 				return true;
 			}
+
+			if ( RateQuoteEngine::ERROR_NO_MATCHING_RATE_CARD !== $result->error_code ) {
+				$no_rate_card = false;
+			}
 		}
 
-		return false;
+		return $no_rate_card && FeeAfterOrder::covers( $offer_id, $destination );
 	}
 }

@@ -6,7 +6,7 @@ Last updated: 2026-12-24, from live GitHub and the batch source, together with t
 
 ## What the batch contains
 
-Source identity `1.0.0-m3.0-dev.12`, schema target 14. `master` has all of this except #292, #293, #295, #303, #309, working API writes (`dev.9`) and everything new in `dev.11` and `dev.12`, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events and 14 for pickup hours and capacity. It holds `1.0.0-m2.6` and these additions:
+Source identity `1.0.0-m3.0-dev.13`, schema target 14. `master` has all of this except #292, #293, #295, #303, #309, working API writes (`dev.9`) and everything new from `dev.11` to `dev.13`, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events and 14 for pickup hours and capacity. It holds `1.0.0-m2.6` and these additions:
 
 | Area | Built | Switch (default off) | Pull requests |
 |---|---|---|---|
@@ -19,6 +19,7 @@ Source identity `1.0.0-m3.0-dev.12`, schema target 14. `master` has all of this 
 | Bulk imports | Undo of a configuration import restores the earlier records; replace mode keeps every Delivery Area rule; every product CSV row is imported; an area rule that can never match is refused; pickup hours, closures and capacity travel in the configuration export | none | #243, #255, #267 |
 | Cash on Delivery | Staff can name other pay-on-delivery methods, not only WooCommerce's own | none | #253 |
 | Shipments | Every write moves `updated_at`, stamped from the database clock | none | #213, #248 |
+| Today's Deliveries | Staff page for a day: address, call and WhatsApp buttons, area, one status change for many, printed list. After `dev.11` | `enable_shipment_records` | see [CHANGELOG](../../CHANGELOG.md) |
 | MySQL 8 | Guarded checkout writes read the isolation level on MySQL 8 as well as MariaDB | none | #234 |
 | M2 line fixes | Rate-card delete guard, transactions that join an open one, one migration run at a time (#233 on the M2 line) | none | #248 |
 | Checkout connection | Works on sites with a `db.php` drop-in; an emergency-pause read no longer takes a lock | none | #238 |
@@ -36,13 +37,19 @@ Source identity `1.0.0-m3.0-dev.12`, schema target 14. `master` has all of this 
 | Status emails | Six customer emails sent on status changes. Staff can edit the main message of each, and enter a contact number for customers in Settings | `enable_shipment_status_emails` | #263, #265, #274 |
 | Pickup hours and capacity | Weekly hours, closures, preparation time and orders per day for each Pickup Location. The engine plans the first open day with room and reserves it at checkout. A location with nothing set works as before. The Activate Delivery Engine button turns it on. Rules: `docs/m3-m8/L6-PICKUP-SCHEDULE.md` | `enable_pickup_schedule` | #258, #269 |
 | Command-line tools | WP-CLI commands that read status, configuration, shipments and the pause, and commands for imports, shipments and the pause. The `bulk` commands need a named staff member with the right permission, and ask before they apply, cancel or undo | none | #240, #250, #254, #261, #276 |
-| Personal data | WordPress's export and erase tools cover the saved shopping destination | none | #252 |
+| Personal data | WordPress's export and erase tools cover the saved shopping destination, orders, shipments and saved carts. Keep time, off | none | #252, privacy pull request |
 | Older unpaid orders | An unpaid order is paid at the delivery price saved on it, also after the rate changed. Not in `dev.7` | none | #284 |
 | Delivered completes the order | A paid order in Processing becomes Completed once every item was delivered, collected or refunded. Not in `dev.10`, and not in the Activate button | `enable_complete_order_on_delivery` | #314 |
 | Hidden order fields | WooCommerce's own order API and webhooks give only the plugin's fields that the Commerce Bridge reads. Not in `dev.10` | none | #316 |
 | Completed before a shipment | Such an order no longer starts a shipment "Awaiting fulfilment". Not in `dev.10` | none | #315 |
 | Interrupted upgrades | An upgrade from version 2 or 3 that stops half way finishes on the next request. Not in `dev.10` | none | #317 |
 | Clean start | An administrator empties the plugin and keeps installed locations. Orders stay; what is removed goes into an encrypted file for 30 days. Not in `dev.10`. See [the guide](../operations/CLEAN_START.md) | `enable_clean_start` | this version's pull request |
+| Delivery details for search engines | Price and days in the product data that WooCommerce prints, per country, when every address in the country has an option. Not in `dev.11`, and not in the Activate button | `enable_search_delivery_details` | this version's pull request |
+| Delivery fee after the order | For places without a price: the customer orders, staff send a fee, the customer accepts it or collects. Not in `dev.11`. See [the guide](../operations/DELIVERY_FEE_AFTER_ORDER.md) | `enable_delivery_fee_after_order` | this version's pull request |
+| Price rules | On each Delivery Charge: free from an order amount, an order-by time and a minimum order. Blank means nothing changes. New in `dev.13` | none | #327 |
+| Delivery status page and WhatsApp messages | Customers follow a delivery without signing in, and can ask for WhatsApp messages. No real WhatsApp message was ever sent. New in `dev.13` | `enable_delivery_status_page`, `enable_whatsapp_updates` | #328 |
+| Ghana place list | CETECH's own list in Location Packs and the Setup Guide, and local names added by staff. New in `dev.13` | none | #326 |
+| Price from the town alone | The product page lists only served places and shows the price once a town is chosen. Checkout opens with that town. New in `dev.13` | none | #324 |
 | Translations | `languages/` holds a template with every text. No translation yet. Not in `dev.10` | none | this version's pull request |
 | Central delivery service (Delivery HQ) | The first part of a separate WordPress plugin in `hq/`, for a site that is not a shop. It is not in the plugin package, changes no plugin code or table, and answers nothing until it is switched on. Not deployed anywhere. See `hq/README.md` | its own | #288 |
 | CI and records | Checks on pull requests into `batch/**` and `fix/m2-2026-10`, WP-CLI pin, PHP 8.5.13 pin, regression records, project history and lessons, README and navigation | none | #204, #212, #216, #222, #224, #231, #235, #241, #249, #251, #259, #279, #283 |

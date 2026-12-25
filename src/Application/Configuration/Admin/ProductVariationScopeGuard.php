@@ -86,7 +86,7 @@ final class ProductVariationScopeGuard {
 		}
 
 		if ( ! $this->product_target_resolver->is_woocommerce_available() ) {
-			return 'WooCommerce is not available. Product targets cannot be validated.';
+			return 'WooCommerce is not available, so the product could not be checked.';
 		}
 
 		return $this->product_target_resolver->validate_target( ProductTargetType::Product->value, $product_id );

@@ -11,7 +11,7 @@ Terms match what you see in the Delivery Engine screens. Technical implementatio
 
 **Location Pack** — Geography data / directory of places for one country. Tells the engine which towns exist. **Not a price.** Menu: **Delivery Engine → Location Packs**.
 
-**Provider** — Who published the place list (on RC.12: GeoNames). Shown on the installed-packs table.
+**Provider** — Who published the place list (the CETECH town list or GeoNames). Shown under **Technical details**.
 
 **Administrative Area** — The level under country (Ghana: **Region**; other countries may say State, Province, County, Prefecture).
 
@@ -41,7 +41,7 @@ Terms match what you see in the Delivery Engine screens. Technical implementatio
 
 **Legacy Rule** — Older text-based country/region/city condition kept as evidence after canonical coverage is active.
 
-**Safe Reconciliation** — Button **Run safe legacy reconciliation** on Location Packs. Revisits migration leftovers after a pack is ready. Does not reset all areas. Does not overwrite valid manual canonical coverage.
+**Safe Reconciliation** — Button **Match older areas now** on Location Packs. Revisits migration leftovers after a pack is ready. Does not reset all areas. Does not overwrite valid manual canonical coverage.
 
 **Delivery Option** — Service customers choose (Standard Delivery, Same Day, Pickup).
 
@@ -61,7 +61,7 @@ Terms match what you see in the Delivery Engine screens. Technical implementatio
 
 **Overview** — The everyday Delivery Engine home. Shows whether delivery is ready and what needs attention.
 
-**Setup Guide** — First-time guided setup (Store Setup → Fulfilment Types → Site-wide Defaults → Areas & Charges → Apply to Products → Finish). After setup is complete, reopen from **Settings → Run Setup Guide Again**.
+**Setup Guide** — First-time guided setup (Store Setup → Fulfilment Types → Site-wide Defaults → Towns, Areas & Charges → Apply to Products → Finish). After setup is complete, reopen from **Settings → Run Setup Guide Again**.
 
 **Site-wide Defaults** — The normal delivery rules for each fulfilment type. Eligible products inherit them automatically.
 
@@ -85,7 +85,7 @@ Terms match what you see in the Delivery Engine screens. Technical implementatio
 
 **Delivery Charge** — See **Delivery Charge / Rate Card** above.
 
-**Ready** — Two uses: (1) Location Pack **ready** = usable geography dataset. (2) Preview Delivery **Ready** = that product’s delivery setup is complete enough to apply. Context tells them apart.
+**Ready** — Two uses: (1) Location Pack **Ready** = usable geography dataset. (2) Preview Delivery **Ready** = that product’s delivery setup is complete enough to apply. Context tells them apart.
 
 **Pickup Location** — A store collection point used when Store pickup is offered.
 

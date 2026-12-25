@@ -35,7 +35,7 @@ flowchart LR
     de --> db[(MariaDB or MySQL)]
     de --> as[Action Scheduler]
   end
-  geo[GeoNames download] -.->|location packs, when staff ask| de
+  geo[CETECH town list or GeoNames] -.->|location packs, when staff ask| de
   de -.->|signed webhooks, when switched on| other[Other systems]
   other -.->|REST API, when switched on| de
   ops([Operator]) -->|WP-CLI| de
@@ -63,11 +63,14 @@ Dotted lines are off by default. The integrations are described in [INTEGRATIONS
 
 1. `cetech-woocommerce-delivery-engine.php` sets constants, loads classes and registers activation and deactivation.
 2. `Plugin::boot` checks requirements. Without WooCommerce it shows a notice and stops.
-3. Pending migrations run, one request at a time, under a database lock. See [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
-4. Services are registered in the container, and the action `cetech_de_services_registered` fires.
-5. `src/Bootstrap/Module/PluginModules.php` starts the optional modules in a fixed order: promise rules, promised dates, emergency pause, embeds, REST API, events, pickup schedule, commands. A module that throws is recorded by `ModuleFailures` and does not stop the others.
+3. `BootOptions` loads the switches and version options in one database read. Each stays its own row, because the quote fences, the uninstaller and WP-CLI read them by name. Add an option there when every page needs it. `PageReadReuseWindow` then decides whether this request is only a page view, in which case each delivery-setting query is asked once (`PageReadReuse`). Code that reads settings in a new way should use `PageReadReuse::results()` only for plain reads, never for a locked read or a final check.
+4. Pending migrations run, one request at a time, under a database lock. See [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
+5. Services are registered in the container, and the action `cetech_de_services_registered` fires.
+6. `src/Bootstrap/Module/PluginModules.php` starts the optional modules in a fixed order: promise rules, promised dates, emergency pause, embeds, REST API, events, pickup schedule, delivery status page with WhatsApp messages, commands. A module that throws is recorded by `ModuleFailures` and does not stop the others.
 
 **To add a feature**, add a module to that list. Do not add more to `Plugin.php`.
+
+**Start-up runs on every page a shopper opens.** Work that only the admin or the background queue needs belongs behind `is_admin()` or `ActionSchedulerReadiness::request_can_run_queue()`. CI holds the limit: [page reads](../engineering/TESTING_STRATEGY.md#page-reads).
 
 ## From product page to delivery
 
@@ -97,13 +100,16 @@ sequenceDiagram
 | --- | --- | --- |
 | Settings that apply | `EffectiveConfigurationResolver` | One answer per product and variation, with its source |
 | Choice on the product page | `src/Application/Selector`, `ProductDeliverySelectorRenderer` | Only valid options. No usable option means no add to cart |
+| Places the page lists | `ServedPlaces`, `StorefrontGeographyEndpoint` | Only countries, regions and towns in the active Delivery Areas. It shortens lists only; the matcher still decides. Not limited when an area can match anywhere or the areas can't be read |
 | Capture in the cart | `CartDeliverySelectionCapture` | The choice is checked on the server and given a fingerprint |
 | Grouping | `DeliveryGroupIdentity`, `ShippingPackageBuilder` | Lines with a different offer, place, supplier or origin travel and are priced apart |
-| Price | `RateQuoteEngine`, `SelectedOfferShippingRateCalculator` | A WooCommerce shipping rate named `delivery_engine_selected_offer`. No matching rate is refused, never free |
+| Price | `RateQuoteEngine`, `SelectedOfferShippingRateCalculator` | A WooCommerce shipping rate named `delivery_engine_selected_offer`. No matching rate is refused, never free. `PriceRules` on the matched charge can make it free, change it or refuse it; it never moves on to a wider area. With the switch for it on, a place without a rate can be sold with a [fee agreed after the order](../operations/DELIVERY_FEE_AFTER_ORDER.md) |
+| Opening the checkout | `ChosenPlacePrefill` | The one place chosen on the product fills the empty address form. An address with a street is never changed |
 | Checks at checkout | `CheckoutDeliverySelectionValidator`, `DeliveryPriceConfirmation`, `EmergencyCheckoutHooks` | Choice still valid, price confirmed, checkout not paused |
 | Copy on the order | `OrderDeliverySnapshotPersister`, `PromiseOrderFreeze` | Never rewritten by later settings |
-| Shipments | `PaidOrderShipmentSubscriber`, the cash-on-delivery subscriber, `ShipmentService` | One shipment per delivery group, created once. `DeliveredOrderCompletionSubscriber` can complete the order after the last delivery, when its switch is on |
+| Shipments | `PaidOrderShipmentSubscriber`, the cash-on-delivery subscriber, `ShipmentService` | One shipment per delivery group, created once. A group whose fee is still to be agreed waits. `DeliveredOrderCompletionSubscriber` can complete the order after the last delivery, when its switch is on |
 | Status changes | `src/Application/Shipment` | Allowed moves only, recorded with who and when. The WooCommerce order status is not changed |
+| Telling search engines | `ProductDeliveryTerms`, `ProductOfferShippingData` | Only when its switch is on. Price and days per country, taken from the same options and charges as the cart. Not certain means not said |
 | Telling others | Emails, REST, event outbox | An event is stored in the same transaction as the change |
 
 ## Rules that must survive any change
@@ -123,10 +129,10 @@ These come from the constitution and the [governing rules](../DELIVERY-ENGINE-GO
 
 | Part | State | Evidence |
 | --- | --- | --- |
-| Saved delivery quote (`DeliveryQuote` folders, tables of versions 9) | Complete, switched off. Superseded by "show the new price" | [decision 7](../knowledge/TECHNICAL_DECISIONS.md) |
-| Promotion, economics and currency rules (`DeliveryPromotion`, `DeliveryEconomics`, `DeliveryCurrency`) | Private engine, no screen | [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227) |
+| Saved delivery quote (`DeliveryQuote` folders, tables of versions 9) | Complete, switched off. Superseded by "show the new price". Its economics records, currency conversion and first lifecycle class were removed, because nothing called them. The rest is wired into the order path, so it can't be removed on its own | [decision 7](../knowledge/TECHNICAL_DECISIONS.md) |
+| Promotion: the part that reads an old order snapshot and installs two empty tables | The rest of the engine (budgets, eligibility, calculation) was removed. Nothing called it. It is in the Git history up to `1.0.0-m3.0-dev.11` | [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227) |
 | Return and refund policies | Not in the code. Branches only | [#228](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/228) |
-| Switches for WPML, WCML, WoodMart, WCFM, VitePOS, timeline, bulk import, blocks, demo data | Stored names without a function | [switch table](../reference/CODE_REFERENCE.md#feature-switches-33) |
+| Rows of eight removed switches (WPML, WCML, WoodMart, WCFM, VitePOS, timeline, bulk import, demo data) | Nothing reads them. The saved rows stay, and `RETIRED_FEATURE_FLAG_OPTIONS` in the data inventory lists them | [switch table](../reference/CODE_REFERENCE.md#feature-switches-29) |
 
 ## Known weak points
 

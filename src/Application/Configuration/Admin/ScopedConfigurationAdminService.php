@@ -140,7 +140,7 @@ final class ScopedConfigurationAdminService {
 		}
 
 		if ( ! $this->is_valid_slice_key( $slice_key ) ) {
-			return ScopedConfigurationWriteResult::failure( [ 'Invalid slice key.' ] );
+			return ScopedConfigurationWriteResult::failure( [ 'This delivery setup is not known.' ] );
 		}
 
 		$raw_fields = $this->canonical_submitted_fields( $command->raw_fields );
@@ -161,7 +161,7 @@ final class ScopedConfigurationAdminService {
 			$existing_slices = $this->repository->findByScope( $command->scope_type, $command->scope_id );
 			if ( [] !== $existing_slices && ! $this->slice_exists( $existing_slices, $slice_key ) ) {
 				return ScopedConfigurationWriteResult::failure(
-					[ 'The selected slice does not exist for this scope. Create it explicitly before editing.' ]
+					[ 'This delivery setup does not exist here yet. Create it before you edit it.' ]
 				);
 			}
 		}
@@ -174,7 +174,7 @@ final class ScopedConfigurationAdminService {
 			$recorded = $this->audit_logger->recorded_completion( $request_token );
 			if ( null !== $recorded ) {
 				if ( ( $recorded['intent_hash'] ?? '' ) !== $intent_hash || ( $recorded['action'] ?? '' ) !== 'scoped_configuration_updated' ) {
-					return ScopedConfigurationWriteResult::failure( [ 'This request token does not match the saved operation.' ] );
+					return ScopedConfigurationWriteResult::failure( [ 'This form was already used for another change. Reload the page and try again.' ] );
 				}
 				$same_row = null !== $existing && $existing->scope->config_version === $recorded['version_after'];
 				$this->resolver->clearMemoization();
@@ -329,7 +329,7 @@ final class ScopedConfigurationAdminService {
 
 			$reasons  = ReasonCodeLabelMapper::explain_codes( $field?->reason_codes ?? [ \CetechDeliveryEngine\Domain\Configuration\ConfigurationReasonCode::UNRESOLVED_GLOBAL_VALUE ] );
 			$errors[] = sprintf(
-				'%s: the inherited list is not complete, so "Add options" and "Remove options" cannot be saved. Choose "Use only these options" and select the complete list. %s',
+				'%s: the level above has no complete list, so "Add options" and "Remove options" cannot be saved. Choose "Use only these options" and tick every option you want. %s',
 				ConfigurationFieldCatalog::label( $field_key ),
 				implode( ' ', $reasons )
 			);
@@ -362,7 +362,7 @@ final class ScopedConfigurationAdminService {
 			$recorded = $this->audit_logger->recorded_completion( $token );
 			if ( null !== $recorded ) {
 				if ( ( $recorded['intent_hash'] ?? '' ) !== $intent_hash || ( $recorded['action'] ?? '' ) !== 'scoped_configuration_reset' ) {
-					throw new \RuntimeException( 'This request token does not match the saved operation.' );
+					throw new \RuntimeException( 'This form was already used for another change. Reload the page and try again.' );
 				}
 				$this->reset_replayed = true;
 				$this->resolver->clearMemoization();
@@ -677,8 +677,8 @@ final class ScopedConfigurationAdminService {
 						CollectionConfigurationMode::Replace => [] === $collection_instruction->members
 							? 'Configured (no delivery options for this setup)'
 							: 'Configured (use only these options)',
-						CollectionConfigurationMode::Add => 'Configured (add to inherited options)',
-						CollectionConfigurationMode::Remove => 'Configured (remove from inherited options)',
+						CollectionConfigurationMode::Add => 'Set here (adds to the level above)',
+						CollectionConfigurationMode::Remove => 'Set here (removes from the level above)',
 						CollectionConfigurationMode::Inherit => 'Use inherited setting',
 					};
 				} elseif ( ConfigurationScopeType::Global === $scope_type ) {

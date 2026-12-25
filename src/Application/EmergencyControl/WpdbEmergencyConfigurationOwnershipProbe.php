@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\EmergencyControl;
 
+use CetechDeliveryEngine\Infrastructure\Persistence\PageReadReuse;
 use CetechDeliveryEngine\Infrastructure\Persistence\ScopedConfigurationSchema;
 use CetechDeliveryEngine\Infrastructure\Persistence\TableNames;
 
@@ -21,7 +22,7 @@ final class WpdbEmergencyConfigurationOwnershipProbe implements EmergencyConfigu
 			// An automatically created empty global scope is not an authored path.
 			$sql = "SELECT s.id, s.scope_type FROM `{$scopes}` s WHERE (s.scope_type = 'product' AND s.scope_id = %d) OR (s.scope_type = 'variation' AND s.scope_id = %d) OR (s.scope_type = 'global' AND (EXISTS (SELECT 1 FROM `{$fields}` f WHERE f.scope_row_id = s.id) OR EXISTS (SELECT 1 FROM `{$collections}` c WHERE c.scope_row_id = s.id))) LIMIT 201";
 			$wpdb->last_error = '';
-			$rows = $wpdb->get_results( $wpdb->prepare( $sql, $product_id, $variation_id ?? 0 ), ARRAY_A );
+			$rows = PageReadReuse::results( $wpdb->prepare( $sql, $product_id, $variation_id ?? 0 ) );
 			if ( ! is_array( $rows ) || '' !== (string) $wpdb->last_error || count( $rows ) > 200 ) {
 				return EmergencyOwnership::Unresolved;
 			}

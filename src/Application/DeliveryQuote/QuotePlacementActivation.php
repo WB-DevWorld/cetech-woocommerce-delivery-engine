@@ -13,8 +13,10 @@ final class QuotePlacementActivation {
 	public const OPTION = 'cetech_de_quote_placement_adoption';
 	public const PROFILE = 'legacy_fixed_base_v1';
 	private \Closure $prerequisites;
+	/** Says false when the stored row cannot be active; every other answer needs the full check. */
+	private ?\Closure $hint;
 	private OperationReadiness $readiness;
-	public function __construct( private OperationConnectionFactory $factory, callable $prerequisites, ?OperationReadiness $readiness = null ) { $this->prerequisites = \Closure::fromCallable( $prerequisites ); $this->readiness = $readiness ?? new DatabaseOperationReadiness(); }
+	public function __construct( private OperationConnectionFactory $factory, callable $prerequisites, ?OperationReadiness $readiness = null, ?callable $hint = null ) { $this->hint = null === $hint ? null : \Closure::fromCallable( $hint ); $this->prerequisites = \Closure::fromCallable( $prerequisites ); $this->readiness = $readiness ?? new DatabaseOperationReadiness(); }
 	public static function decode( ?string $bytes ): array {
 		if ( null === $bytes ) { return [ 'format' => 1, 'profile' => self::PROFILE, 'enabled' => false, 'revision' => 0 ]; }
 		$state = QuoteJson::decode( $bytes, 1024 );
@@ -27,9 +29,10 @@ final class QuotePlacementActivation {
 		try { $captured = $this->capture(); $state = self::decode( $captured['rows'][self::OPTION]['option_value'] ?? null ); return [ ...$state, 'ready' => $ready && QuotePlacementPolicyFence::flags_ready( $captured['rows'] ), 'active' => $state['enabled'] && $ready && QuotePlacementPolicyFence::flags_ready( $captured['rows'] ), 'available' => true ]; }
 		catch ( \Throwable ) { return [ 'enabled' => false, 'revision' => 0, 'ready' => false, 'active' => false, 'available' => false ]; }
 	}
-	public function active(): bool { return $this->status()['active']; }
+	public function active(): bool { return $this->may_be_active() && $this->status()['active']; }
 	/** A requested adoption never silently falls back when a prerequisite disappears. */
 	public function requested(): bool {
+		if ( ! $this->may_be_active() ) { return false; }
 		try { $captured = $this->capture(); return self::decode( $captured['rows'][self::OPTION]['option_value'] ?? null )['enabled']; }
 		catch ( \Throwable ) { return true; }
 	}
@@ -41,6 +44,7 @@ final class QuotePlacementActivation {
 	}
 	/** Expected revision prevents a stale admin form from replacing a newer decision. */
 	public function change( bool $enabled, int $expected_revision ): bool {
+		$this->hint = null;
 		try { if ( $expected_revision < 0 || $expected_revision >= PHP_INT_MAX - 1 || ( $enabled && true !== ( $this->prerequisites )() ) ) { return false; } } catch ( \Throwable ) { return false; }
 		$session = null; $begun = false; $accepted = false;
 		try {
@@ -58,6 +62,7 @@ final class QuotePlacementActivation {
 		if ( $accepted && function_exists( 'wp_cache_delete' ) ) { wp_cache_delete( self::OPTION, 'options' ); wp_cache_delete( 'notoptions', 'options' ); }
 		return $accepted;
 	}
+	private function may_be_active(): bool { return null === $this->hint || false !== ( $this->hint )(); }
 	private function capture(): array {
 		$session = $this->factory->open(); $begun = false;
 		try {

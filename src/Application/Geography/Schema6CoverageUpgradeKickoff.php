@@ -34,6 +34,11 @@ final class Schema6CoverageUpgradeKickoff {
 	}
 
 	public function run(): void {
+		// Every page passes here for the life of the shop: once done, look at nothing else.
+		if ( $this->upgrade->is_completed() ) {
+			return;
+		}
+
 		if ( ! $this->ready() ) {
 			return;
 		}

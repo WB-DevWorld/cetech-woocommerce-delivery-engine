@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the CETECH WooCommerce Delivery Engine plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.12\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.13\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T03:15:29+00:00\n"
+"POT-Creation-Date: 2026-12-25T04:21:38+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -48,7 +48,9 @@ msgstr ""
 msgid "Delivery estimate unavailable. Review delivery again at checkout."
 msgstr ""
 
+#. translators: 1: role name, such as Shop manager, 2: permission, such as Manage Shipments
 #: src/Application/ServicePromise/Presentation/PublicPromiseFormatter.php
+#: src/Presentation/Admin/DeliverySettingsPage.php
 #, php-format
 msgid "%1$s: %2$s"
 msgstr ""
@@ -398,7 +400,7 @@ msgid "Open original and current estimate"
 msgstr ""
 
 #: src/Presentation/Admin/PromiseShipmentConfigurationSection.php
-msgid "Reconcile original estimate request"
+msgid "Check my earlier change"
 msgstr ""
 
 #: src/Presentation/Admin/PromiseShipmentConfigurationSection.php
@@ -585,6 +587,7 @@ msgid "Delivery is not available to this location. Please choose another locatio
 msgstr ""
 
 #: src/Application/Cart/CartDeliverySelectionCapture.php
+#: src/Application/Checkout/PriceRuleNotices.php
 #: src/Application/Order/CustomerOrderDeliverySummaryBuilder.php
 #: src/Application/Selector/ProductDeliveryOptionsBuilder.php
 #: src/Application/Shipment/ManualShipmentCreationPreviewFactory.php
@@ -597,6 +600,7 @@ msgstr ""
 #: src/Presentation/Admin/SetupWizardPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Admin/StaffDeliveryCustomizeView.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
 #: src/Presentation/Frontend/VariableDeliverySelectorAssets.php
 #: src/Presentation/Shared/CustomerStorefrontCopy.php
 msgid "Delivery"
@@ -713,14 +717,38 @@ msgstr ""
 msgid "The price of “%1$s” has changed from %2$s to %3$s."
 msgstr ""
 
+#: src/Application/Checkout/DeliveryPriceConfirmation.php
+msgid "Your order has not been placed. Check the new total, then place your order again to confirm."
+msgstr ""
+
 #. translators: 1: old price, 2: new price
 #: src/Application/Checkout/DeliveryPriceConfirmation.php
 #, php-format
 msgid "The delivery price has changed from %1$s to %2$s."
 msgstr ""
 
+#. translators: %s: delivery name, such as "Delivery to Tamale"
 #: src/Application/Checkout/DeliveryPriceConfirmation.php
-msgid "Your order has not been placed. Check the new total, then place your order again to confirm."
+#, php-format
+msgid "There is no delivery price yet for “%s”."
+msgstr ""
+
+#. translators: 1: delivery name, such as "Delivery to Accra", 2: price
+#: src/Application/Checkout/DeliveryPriceConfirmation.php
+#, php-format
+msgid "“%1$s” now has a price: %2$s."
+msgstr ""
+
+#. translators: 1: delivery option, 2: time of day
+#: src/Application/Checkout/PriceRuleNotices.php
+#, php-format
+msgid "“%1$s” is only for orders placed before %2$s. Please choose another delivery option in your cart."
+msgstr ""
+
+#. translators: 1: delivery option, 2: minimum order amount, 3: amount still missing
+#: src/Application/Checkout/PriceRuleNotices.php
+#, php-format
+msgid "“%1$s” needs an order of at least %2$s. Add %3$s more, or choose another delivery option in your cart."
 msgstr ""
 
 #. translators: %s: formatted money amount with currency
@@ -763,6 +791,10 @@ msgstr ""
 msgid "Product-specific delivery settings"
 msgstr ""
 
+#: src/Application/Configuration/ContextualEntityService.php
+msgid "Choose how this delivery charge works."
+msgstr ""
+
 #: src/Application/Configuration/InStoreMethodSelection.php
 msgid "Enable Delivery, Store Pickup, or both."
 msgstr ""
@@ -797,7 +829,7 @@ msgid "Delivery Engine ready to activate"
 msgstr ""
 
 #: src/Application/Configuration/OperationalStateService.php
-msgid "Site-wide Defaults are applied and the supported checkout runtime is active."
+msgid "Your Site-wide Defaults are in use at checkout."
 msgstr ""
 
 #: src/Application/Configuration/OperationalStateService.php
@@ -833,11 +865,11 @@ msgid "Not active"
 msgstr ""
 
 #: src/Application/Configuration/OperationalStateService.php
-msgid "Customers use Site-wide Defaults through the supported checkout runtime."
+msgid "Customers see your Site-wide Defaults at checkout."
 msgstr ""
 
 #: src/Application/Configuration/OperationalStateService.php
-msgid "No supported Delivery Engine runtime is currently serving customers."
+msgid "Customers do not see Delivery Engine choices at checkout yet."
 msgstr ""
 
 #: src/Application/Configuration/OperationalStateService.php
@@ -848,14 +880,14 @@ msgstr ""
 msgid "Products eligible for Site-wide Defaults"
 msgstr ""
 
-#. translators: %s: configuration field key
+#. translators: %s: name of the setting, such as Estimated delivery
 #: src/Application/Configuration/SiteWideDefaultsService.php
 #, php-format
-msgid "Override for %s requires a value. Blank does not mean inherit."
+msgid "“%s” is empty. Enter a value."
 msgstr ""
 
 #: src/Application/Configuration/SiteWideDefaultsService.php
-msgid "Select at least one Delivery Option. Products inheriting these defaults would otherwise have no delivery option."
+msgid "Select at least one Delivery Option. Without one, products that use these defaults could not be delivered."
 msgstr ""
 
 #: src/Application/CustomerContext/ApplyCustomerContextToEligibleLinesService.php
@@ -902,7 +934,15 @@ msgstr ""
 msgid "This item cannot be delivered to the checkout shipping address."
 msgstr ""
 
+#. translators: 1: delivery price, 2: order amount
 #: src/Application/CustomerContext/CustomerFacingDeliveryPrice.php
+#, php-format
+msgid "%1$s (minimum order %2$s)"
+msgstr ""
+
+#: src/Application/CustomerContext/CustomerFacingDeliveryPrice.php
+#: src/Presentation/Email/FeeAfterOrder/FeeEmail.php
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
 #: src/Presentation/Frontend/VariableDeliverySelectorAssets.php
 #: src/Presentation/Shared/CustomerStorefrontCopy.php
 msgid "Free"
@@ -932,13 +972,13 @@ msgid "This store has too many active Delivery Areas for exhaustive overlap anal
 msgstr ""
 
 #: src/Application/Destination/OverlappingDeliveryAreaCoverage.php
-msgid "Canonical coverage overlap cannot be proven from legacy rules"
+msgid "These Delivery Areas may overlap"
 msgstr ""
 
 #. translators: 1: canonical area name, 2: other area name
 #: src/Application/Destination/OverlappingDeliveryAreaCoverage.php
 #, php-format
-msgid "Delivery Area \"%1$s\" uses canonical coverage. Overlap with other Delivery Areas (including \"%2$s\") cannot be proven from legacy destination rules."
+msgid "\"%1$s\" uses the town list, but some other Delivery Areas (such as \"%2$s\") still use the older list of places. We can’t tell if they cover the same towns. Test a few addresses."
 msgstr ""
 
 #: src/Application/Destination/OverlappingDeliveryAreaCoverage.php
@@ -1073,7 +1113,7 @@ msgid "Active zone without rules"
 msgstr ""
 
 #: src/Application/Diagnostics/ConfigurationHealthChecker.php
-msgid "An active destination zone has no rules and is not marked as fallback."
+msgid "An active Delivery Area has no places and is not your “Everywhere else” area."
 msgstr ""
 
 #: src/Application/Diagnostics/ConfigurationHealthChecker.php
@@ -1093,13 +1133,13 @@ msgid "A destination rule uses an unknown match mode."
 msgstr ""
 
 #: src/Application/Diagnostics/ConfigurationHealthChecker.php
-msgid "More than one Everywhere else fallback"
+msgid "More than one “Everywhere else” area"
 msgstr ""
 
 #. translators: %d: number of unrestricted fallback delivery areas
 #: src/Application/Diagnostics/ConfigurationHealthChecker.php
 #, php-format
-msgid "%d active Delivery Areas have no location rules and are marked as fallback. Keep only one true Everywhere else area."
+msgid "%d active Delivery Areas have no places and are used for all other addresses. Keep only one of them."
 msgstr ""
 
 #: src/Application/Diagnostics/ConfigurationHealthChecker.php
@@ -1107,7 +1147,7 @@ msgid "Delivery area coverage not fully proven"
 msgstr ""
 
 #: src/Application/Diagnostics/ConfigurationHealthChecker.php
-msgid "Canonical overlap/fallback could not be proven cheaply for this area. Test a specific address instead of treating it as uncovered."
+msgid "We could not fully check if this area overlaps with another one. It may still have a price. Test an address to be sure."
 msgstr ""
 
 #: src/Application/Diagnostics/ConfigurationHealthChecker.php
@@ -1544,6 +1584,111 @@ msgstr ""
 msgid "Delivery checkout is temporarily paused; please try again shortly."
 msgstr ""
 
+#: src/Application/FeeAfterOrder/FeeAfterOrder.php
+msgid "delivery fee agreed after your order"
+msgstr ""
+
+#: src/Application/FeeAfterOrder/FeeAfterOrder.php
+msgid "This order is for your products only. We then tell you the delivery fee, and you accept it or collect your order instead."
+msgstr ""
+
+#. translators: %s: delivery name, such as "Delivery to Tamale"
+#: src/Application/FeeAfterOrder/FeeAfterOrder.php
+#, php-format
+msgid "%s (fee agreed after your order)"
+msgstr ""
+
+#: src/Application/FeeAfterOrder/FeeAfterOrderService.php
+msgid "The delivery fee is still to be agreed. Send the customer a fee under Delivery Engine → Delivery Fees."
+msgstr ""
+
+#. translators: %s: amount
+#: src/Application/FeeAfterOrder/FeeAfterOrderService.php
+#, php-format
+msgid "Delivery fee sent to the customer: %s."
+msgstr ""
+
+#. translators: %s: pickup location
+#: src/Application/FeeAfterOrder/FeeAfterOrderService.php
+#, php-format
+msgid "No delivery: the customer collects this order at %s."
+msgstr ""
+
+#: src/Application/FeeAfterOrder/FeeAfterOrderService.php
+msgid "The customer wants neither the delivery nor to collect. Nothing was cancelled or refunded: please decide and contact the customer."
+msgstr ""
+
+#: src/Application/FeeAfterOrder/FeeAfterOrderService.php
+msgid "The delivery fee is paid. The delivery can go out."
+msgstr ""
+
+#: src/Application/FeeAfterOrder/FeeAfterOrderService.php
+msgid "The delivery fee order was cancelled before it was paid. The customer can answer again."
+msgstr ""
+
+#. translators: %s: order number
+#: src/Application/FeeAfterOrder/FeeAfterOrderService.php
+#, php-format
+msgid "Delivery fee order %s was paid although no fee is due any more. Check whether it has to be refunded."
+msgstr ""
+
+#: src/Application/FeeAfterOrder/FeeAfterOrderService.php
+msgid "Collected together with the goods."
+msgstr ""
+
+#. translators: %s: order number
+#: src/Application/FeeAfterOrder/FeeAfterOrderService.php
+#, php-format
+msgid "The delivery fee was paid in order %s and is not refunded by itself. Decide whether it goes back too."
+msgstr ""
+
+#: src/Application/FeeAfterOrder/FeeAfterOrderService.php
+msgid "This delivery fee is no longer due."
+msgstr ""
+
+#: src/Application/FeeAfterOrder/FeeAfterOrderService.php
+msgid "The customer accepted the delivery. There is nothing to pay for it."
+msgstr ""
+
+#. translators: 1: amount, 2: order number
+#: src/Application/FeeAfterOrder/FeeAfterOrderService.php
+#, php-format
+msgid "The customer accepted the delivery fee of %1$s and pays it together with the goods. It is in order %2$s."
+msgstr ""
+
+#. translators: 1: amount, 2: order number
+#: src/Application/FeeAfterOrder/FeeAfterOrderService.php
+#, php-format
+msgid "The customer accepted the delivery fee of %1$s. It has to be paid in order %2$s before the delivery goes out."
+msgstr ""
+
+#. translators: %s: pickup location
+#: src/Application/FeeAfterOrder/FeeAfterOrderService.php
+#, php-format
+msgid "Collect at %s"
+msgstr ""
+
+#: src/Application/FeeAfterOrder/FeeAfterOrderService.php
+msgid "Free delivery"
+msgstr ""
+
+#. translators: 1: amount, 2: order number
+#: src/Application/FeeAfterOrder/FeeAfterOrderService.php
+#, php-format
+msgid "Delivery fee of %1$s, in order %2$s"
+msgstr ""
+
+#. translators: %s: order number
+#: src/Application/FeeAfterOrder/FeeOrderFactory.php
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#, php-format
+msgid "Delivery fee for order %s"
+msgstr ""
+
+#: src/Application/FeeAfterOrder/FeeOrderFactory.php
+msgid "The customer pays this delivery fee together with the goods."
+msgstr ""
+
 #. translators: %s country name
 #: src/Application/Geography/AdminGeographyEndpoint.php
 #: src/Presentation/Admin/DestinationZonesPage.php
@@ -1562,6 +1707,7 @@ msgstr ""
 
 #: src/Application/Geography/GeographyAdminLabels.php
 #: src/Presentation/Admin/EmergencyPause/EmergencyPauseControlScreen.php
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 msgid "State"
 msgstr ""
@@ -1586,8 +1732,43 @@ msgstr ""
 msgid "Region"
 msgstr ""
 
+#: src/Application/Geography/GeographyPackService.php
+msgid "The CETECH town list has no places for this country yet. Use GeoNames."
+msgstr ""
+
+#: src/Application/Geography/GeographyPackService.php
+msgid "Another town list for this country is still being loaded. Wait until it is ready, then try again."
+msgstr ""
+
+#: src/Application/Geography/GeographyPackService.php
+msgid "This country uses the CETECH town list. GeoNames would undo its corrections, so it was not loaded."
+msgstr ""
+
+#: src/Application/Geography/LocalPlaceNames.php
+msgid "This place no longer exists. Search for it again."
+msgstr ""
+
+#: src/Application/Geography/LocalPlaceNames.php
+msgid "Enter a name with letters."
+msgstr ""
+
+#: src/Application/Geography/LocalPlaceNames.php
+msgid "This name is too long."
+msgstr ""
+
+#: src/Application/Geography/LocalPlaceNames.php
+msgid "This place already has that name."
+msgstr ""
+
+#. translators: 1: place name, 2: district and region
+#: src/Application/Geography/LocalPlaceNames.php
+#, php-format
+msgid "That name already belongs to %1$s (%2$s). Two places in one region with the same name would make typed addresses unclear."
+msgstr ""
+
 #: src/Application/Geography/StorefrontGeographyEndpoint.php
 #: src/Presentation/Embeds/DeliveryEmbedOptionsEndpoint.php
+#: src/Support/StorefrontOptionsBudget.php
 msgid "Please wait and try again."
 msgstr ""
 
@@ -1826,6 +2007,22 @@ msgid "Matched rate card uses an unsupported charge type."
 msgstr ""
 
 #: src/Application/RateQuote/RateQuoteEngine.php
+msgid "The order-by time of the matched Delivery Charge has passed for today."
+msgstr ""
+
+#: src/Application/RateQuote/RateQuoteEngine.php
+msgid "The order is below the minimum order of the matched Delivery Charge."
+msgstr ""
+
+#: src/Application/RateQuote/RateQuoteEngine.php
+msgid "The fee after the order-by time applies."
+msgstr ""
+
+#: src/Application/RateQuote/RateQuoteEngine.php
+msgid "Free because of the order amount."
+msgstr ""
+
+#: src/Application/RateQuote/RateQuoteEngine.php
 msgid "Selected from wildcard optional dimensions."
 msgstr ""
 
@@ -1906,7 +2103,7 @@ msgid "No active delivery offers are configured for this product."
 msgstr ""
 
 #: src/Application/Selector/ProductDeliverySelectionValidator.php
-msgid "A delivery choice identifier is required."
+msgid "A delivery choice code is needed."
 msgstr ""
 
 #: src/Application/Selector/ProductDeliverySelectionValidator.php
@@ -1926,7 +2123,7 @@ msgid "Selection intent contract is incompatible with the product delivery optio
 msgstr ""
 
 #: src/Application/Selector/ProductDeliverySelectionValidator.php
-msgid "The Delivery Engine could not determine which legacy delivery rule applies."
+msgid "The Delivery Engine could not find out which older delivery rule applies."
 msgstr ""
 
 #: src/Application/Selector/ProductDeliverySelectionValidator.php
@@ -1934,7 +2131,7 @@ msgid "No active product delivery rules matched this product."
 msgstr ""
 
 #: src/Application/Selector/ProductDeliverySelectionValidator.php
-msgid "No matching delivery choice was found for that identifier."
+msgid "No delivery choice was found for that code."
 msgstr ""
 
 #: src/Application/Selector/ProductDeliverySelectionValidator.php
@@ -1995,6 +2192,14 @@ msgid "Shipment has not been created yet."
 msgstr ""
 
 #: src/Application/Shipment/CustomerShipmentQuery.php
+msgid "Order received"
+msgstr ""
+
+#: src/Application/Shipment/CustomerShipmentQuery.php
+msgid "Being prepared"
+msgstr ""
+
+#: src/Application/Shipment/CustomerShipmentQuery.php
 msgid "Not ready yet. Please wait until this says “Ready for collection” before you come."
 msgstr ""
 
@@ -2026,6 +2231,10 @@ msgstr ""
 msgid "Item"
 msgstr ""
 
+#: src/Application/Shipment/DayDeliveriesQuery.php
+msgid "Area not known"
+msgstr ""
+
 #: src/Application/Shipment/DeliveredOrderCompletionSubscriber.php
 msgid "Delivery Engine: everything in this order was delivered or collected."
 msgstr ""
@@ -2040,6 +2249,10 @@ msgstr ""
 
 #: src/Application/Shipment/ManualShipmentCreationMessages.php
 msgid "No delivery shipment is required for this order."
+msgstr ""
+
+#: src/Application/Shipment/ManualShipmentCreationMessages.php
+msgid "The customer still has to agree to the delivery fee. The shipment can be created after that."
 msgstr ""
 
 #: src/Application/Shipment/ManualShipmentCreationMessages.php
@@ -2083,8 +2296,16 @@ msgid "The delivery shipment could not be saved. The WooCommerce order was left 
 msgstr ""
 
 #: src/Application/Shipment/ManualShipmentCreationPreviewFactory.php
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Customer"
+msgstr ""
+
+#. translators: 1: current shipment status, 2: chosen shipment status
+#: src/Application/Shipment/ShipmentBulkStatusService.php
+#, php-format
+msgid "it is \"%1$s\", and \"%2$s\" is not a next step from there."
 msgstr ""
 
 #: src/Application/Shipment/ShipmentEtaService.php
@@ -2155,6 +2376,7 @@ msgstr ""
 
 #: src/Application/Shipment/ShipmentStatusEmailContent.php
 #: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
 #: src/Presentation/Frontend/CustomerShipmentRenderer.php
 msgid "Items"
 msgstr ""
@@ -2163,7 +2385,6 @@ msgstr ""
 #: src/Presentation/Admin/BulkJobAdminCopy.php
 #: src/Presentation/Admin/DeliveryOffersPage.php
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
-#: src/Presentation/Admin/DeliverySettingsPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Admin/StaffDeliveryCustomizeView.php
@@ -2190,6 +2411,7 @@ msgid "Amount to pay on delivery"
 msgstr ""
 
 #: src/Application/Shipment/ShipmentStatusEmailContent.php
+#: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
 msgid "Note from us"
 msgstr ""
 
@@ -2339,6 +2561,22 @@ msgstr ""
 msgid "%1$s (%2$d)"
 msgstr ""
 
+#. translators: %s: shipment status, for example "Out for delivery"
+#: src/Application/WhatsApp/WhatsAppSender.php
+#, php-format
+msgid "WhatsApp accepted the “%s” message to the customer."
+msgstr ""
+
+#. translators: 1: shipment status, 2: answer code from WhatsApp, or "no answer"
+#: src/Application/WhatsApp/WhatsAppSender.php
+#, php-format
+msgid "The “%1$s” WhatsApp message was not confirmed (%2$s) and is not sent again. Tell the customer another way if it matters."
+msgstr ""
+
+#: src/Application/WhatsApp/WhatsAppSender.php
+msgid "no answer"
+msgstr ""
+
 #: src/Bootstrap/Activator.php
 msgid "Plugin Activation Error"
 msgstr ""
@@ -2370,6 +2608,7 @@ msgstr ""
 #: src/Core/Capabilities/RoleAccessService.php
 #: src/Presentation/Admin/AdminOperationsDashboard.php
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
+#: src/Presentation/Admin/LogisticsProfilesPage.php
 msgid "Manage Delivery Charges"
 msgstr ""
 
@@ -2457,6 +2696,73 @@ msgstr ""
 
 #: src/Domain/Enum/ShipmentStatus.php
 msgid "Collected"
+msgstr ""
+
+#: src/Domain/FeeAfterOrder/DeclineRule.php
+msgid "If neither suits you, tell us and we will contact you."
+msgstr ""
+
+#: src/Domain/FeeAfterOrder/DeclineRule.php
+msgid "If neither suits you, we cancel the order and give back everything you paid."
+msgstr ""
+
+#: src/Domain/FeeAfterOrder/DeclineRule.php
+msgid "If you do not accept the fee, you collect the order."
+msgstr ""
+
+#: src/Domain/RateCard/PriceRules.php
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Free delivery from"
+msgstr ""
+
+#: src/Domain/RateCard/PriceRules.php
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Free delivery only for orders before"
+msgstr ""
+
+#: src/Domain/RateCard/PriceRules.php
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Order before"
+msgstr ""
+
+#: src/Domain/RateCard/PriceRules.php
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Fee after that time"
+msgstr ""
+
+#: src/Domain/RateCard/PriceRules.php
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Minimum order"
+msgstr ""
+
+#: src/Domain/RateCard/PriceRules.php
+msgid "Set the order amount for free delivery, or clear its time."
+msgstr ""
+
+#: src/Domain/RateCard/PriceRules.php
+msgid "Set the order-by time, or clear the fee after that time."
+msgstr ""
+
+#: src/Domain/RateCard/PriceRules.php
+msgid "The price rules of this Delivery Charge cannot be read."
+msgstr ""
+
+#. translators: %s: field name
+#: src/Domain/RateCard/PriceRules.php
+#, php-format
+msgid "“%s” must be an amount of zero or more, such as 50 or 50.00."
+msgstr ""
+
+#. translators: %s: field name
+#: src/Domain/RateCard/PriceRules.php
+#, php-format
+msgid "“%s” must be an amount above zero, such as 500 or 500.00."
+msgstr ""
+
+#. translators: %s: field name
+#: src/Domain/RateCard/PriceRules.php
+#, php-format
+msgid "“%s” must be a time of day after midnight, such as 15:00."
 msgstr ""
 
 #: src/Infrastructure/WooCommerce/Shipping/SelectedOfferShippingMethod.php
@@ -2566,7 +2872,9 @@ msgstr ""
 
 #: src/Integrations/Blocks/BlocksScriptIntegration.php
 #: src/Presentation/Admin/PickupLocationsPage.php
+#: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Admin/SuppliersOriginsPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
 #: src/Presentation/Frontend/CartCustomerContextEditorRenderer.php
 msgid "Phone"
 msgstr ""
@@ -2805,6 +3113,7 @@ msgstr ""
 #: src/Presentation/Admin/AdminActionHandler.php
 #: src/Presentation/Admin/AdminPermanentDeleteFlow.php
 #: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
 msgid "You do not have permission to perform this action."
 msgstr ""
 
@@ -2824,6 +3133,7 @@ msgstr ""
 
 #: src/Presentation/Admin/AdminFormHelper.php
 #: src/Presentation/Admin/DestinationZonesPage.php
+#: src/Presentation/Admin/LocationPacksPage.php
 msgid "Select a country"
 msgstr ""
 
@@ -2840,7 +3150,7 @@ msgid "Delivery Engine administrator access needs repair."
 msgstr ""
 
 #: src/Presentation/Admin/AdministratorAccessRecovery.php
-msgid "Required Delivery Engine capabilities are missing from the WordPress Administrator role."
+msgid "The WordPress Administrator role is missing some Delivery Engine permissions."
 msgstr ""
 
 #: src/Presentation/Admin/AdministratorAccessRecovery.php
@@ -2863,6 +3173,7 @@ msgstr ""
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
 #: src/Presentation/Admin/DestinationZonesPage.php
 #: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 #: src/Presentation/Admin/NeedsAttentionPage.php
 #: src/Presentation/Admin/OverviewPage.php
 #: src/Presentation/Admin/PickupLocationsPage.php
@@ -2873,6 +3184,7 @@ msgstr ""
 #: src/Presentation/Admin/SetupWizardPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Admin/SystemStatusPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
 msgid "Delivery Engine"
 msgstr ""
 
@@ -2936,8 +3248,17 @@ msgid "Bulk Tools"
 msgstr ""
 
 #: src/Presentation/Admin/AdminMenu.php
+#: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Today's deliveries"
+msgstr ""
+
+#: src/Presentation/Admin/AdminMenu.php
+msgid "Today's Deliveries"
+msgstr ""
+
+#: src/Presentation/Admin/AdminMenu.php
 #: src/Presentation/Admin/CleanStart/CleanStartPage.php
-#: src/Presentation/Admin/DeliverySettingsPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Shipments"
 msgstr ""
@@ -2951,6 +3272,7 @@ msgstr ""
 
 #: src/Presentation/Admin/AdminMenu.php
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 msgid "Settings"
 msgstr ""
 
@@ -3192,27 +3514,28 @@ msgid "Your core delivery setup looks healthy. Continue with the checklist or te
 msgstr ""
 
 #: src/Presentation/Admin/AdminOperationsDashboard.php
-msgid "No active rate cards"
+msgid "No active Delivery Charges"
 msgstr ""
 
 #: src/Presentation/Admin/AdminOperationsDashboard.php
-msgid "Customers may not see delivery fees yet. Add a rate card that links a delivery zone to a delivery offer."
+msgid "Customers may not see delivery fees yet. Add a Delivery Charge that links a Delivery Area to a Delivery Option."
 msgstr ""
 
 #: src/Presentation/Admin/AdminOperationsDashboard.php
-msgid "Add rate card"
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Add Delivery Charge"
 msgstr ""
 
 #: src/Presentation/Admin/AdminOperationsDashboard.php
-msgid "Some zones have no rate cards"
+msgid "Some Delivery Areas have no Delivery Charges"
 msgstr ""
 
 #: src/Presentation/Admin/AdminOperationsDashboard.php
-msgid "One or more delivery zones do not have a matching active rate card. Customers in those areas may not get a delivery price."
+msgid "One or more Delivery Areas do not have a matching active Delivery Charge. Customers in those areas may not get a delivery price."
 msgstr ""
 
 #: src/Presentation/Admin/AdminOperationsDashboard.php
-msgid "Review rate cards"
+msgid "Review Delivery Charges"
 msgstr ""
 
 #: src/Presentation/Admin/AdminOperationsDashboard.php
@@ -3244,25 +3567,15 @@ msgid "Delivery Engine needs WooCommerce to calculate and show delivery fees at 
 msgstr ""
 
 #: src/Presentation/Admin/AdminOperationsDashboard.php
-msgid "Delivery zones"
+msgid "Delivery Charges (total)"
 msgstr ""
 
 #: src/Presentation/Admin/AdminOperationsDashboard.php
-#: src/Presentation/Admin/ProductDeliveryRulesPage.php
-#: src/Presentation/Admin/SystemStatusPage.php
-msgid "Delivery offers"
+msgid "Active Delivery Charges"
 msgstr ""
 
 #: src/Presentation/Admin/AdminOperationsDashboard.php
-msgid "Rate cards (total)"
-msgstr ""
-
-#: src/Presentation/Admin/AdminOperationsDashboard.php
-msgid "Active rate cards"
-msgstr ""
-
-#: src/Presentation/Admin/AdminOperationsDashboard.php
-msgid "Inactive rate cards"
+msgid "Inactive Delivery Charges"
 msgstr ""
 
 #: src/Presentation/Admin/AdminOperationsDashboard.php
@@ -3304,7 +3617,7 @@ msgid "How to check checkout"
 msgstr ""
 
 #: src/Presentation/Admin/AdminOperationsDashboard.php
-msgid "Make sure you have at least one zone, offer, and active rate card."
+msgid "Make sure you have at least one Delivery Area, one Delivery Option and one active Delivery Charge."
 msgstr ""
 
 #: src/Presentation/Admin/AdminOperationsDashboard.php
@@ -3312,7 +3625,7 @@ msgid "Open your store and add a product to the cart."
 msgstr ""
 
 #: src/Presentation/Admin/AdminOperationsDashboard.php
-msgid "Go to checkout and enter a delivery address inside one of your zones."
+msgid "Go to checkout and enter a delivery address inside one of your Delivery Areas."
 msgstr ""
 
 #: src/Presentation/Admin/AdminOperationsDashboard.php
@@ -3333,6 +3646,7 @@ msgid "Manual check"
 msgstr ""
 
 #: src/Presentation/Admin/AdminOperationsDashboard.php
+#: src/Presentation/Admin/LocationPacksPage.php
 #: src/Presentation/Admin/OverviewPage.php
 msgid "Needs attention"
 msgstr ""
@@ -3340,6 +3654,7 @@ msgstr ""
 #: src/Presentation/Admin/AdminOperationsDashboard.php
 #: src/Presentation/Admin/DeliverySettingsPage.php
 #: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
+#: src/Presentation/Admin/LocationPacksPage.php
 #: src/Presentation/Admin/ProductExceptionsPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
 msgid "Ready"
@@ -3356,6 +3671,7 @@ msgstr ""
 
 #: src/Presentation/Admin/AdminPageAccess.php
 #: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
 msgid "You do not have permission to access this page."
 msgstr ""
 
@@ -3464,16 +3780,16 @@ msgstr ""
 #. translators: %d: number of rate cards
 #: src/Presentation/Admin/AdminRecordDependencyChecker.php
 #, php-format
-msgid "%d rate card still references this delivery offer."
-msgid_plural "%d rate cards still reference this delivery offer."
+msgid "%d Delivery Charge still uses this Delivery Option."
+msgid_plural "%d Delivery Charges still use this Delivery Option."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of rate cards
 #: src/Presentation/Admin/AdminRecordDependencyChecker.php
 #, php-format
-msgid "%d rate card still references this destination zone."
-msgid_plural "%d rate cards still reference this destination zone."
+msgid "%d Delivery Charge still uses this Delivery Area."
+msgid_plural "%d Delivery Charges still use this Delivery Area."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -3512,16 +3828,16 @@ msgstr[1] ""
 #. translators: %d: number of rate cards
 #: src/Presentation/Admin/AdminRecordDependencyChecker.php
 #, php-format
-msgid "%d rate card still references this logistics profile."
-msgid_plural "%d rate cards still reference this logistics profile."
+msgid "%d Delivery Charge still uses this logistics profile."
+msgid_plural "%d Delivery Charges still use this logistics profile."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of order snapshots
 #: src/Presentation/Admin/AdminRecordDependencyChecker.php
 #, php-format
-msgid "%d order delivery snapshot still references this rate card."
-msgid_plural "%d order delivery snapshots still reference this rate card."
+msgid "%d order still uses this Delivery Charge in its saved delivery details."
+msgid_plural "%d orders still use this Delivery Charge in their saved delivery details."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -3548,7 +3864,7 @@ msgid "Search…"
 msgstr ""
 
 #: src/Presentation/Admin/AdminUxAssets.php
-msgid "localities included"
+msgid "towns included"
 msgstr ""
 
 #: src/Presentation/Admin/AdminUxAssets.php
@@ -3567,15 +3883,15 @@ msgid "You do not have permission to access this bulk job."
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "Catalog update"
+msgid "Product update"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "Catalog CSV import"
+msgid "Product CSV import"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "Catalog CSV export"
+msgid "Product CSV export"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
@@ -3595,7 +3911,8 @@ msgid "Setup update"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "Validation scan"
+#: src/Presentation/Admin/BulkToolsPage.php
+msgid "Settings check"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
@@ -3603,7 +3920,7 @@ msgid "Cleanup"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "Rollback"
+msgid "Undo"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
@@ -3636,11 +3953,11 @@ msgid "Failed"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "Rolled back"
+msgid "Undone"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "Partially rolled back"
+msgid "Partly undone"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
@@ -3705,11 +4022,11 @@ msgid "Would fail"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "Rollback skipped"
+msgid "Undo skipped"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "Rollback failed"
+msgid "Undo failed"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
@@ -3735,7 +4052,7 @@ msgid "Valid"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "Rollback result"
+msgid "Undo result"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
@@ -3778,6 +4095,7 @@ msgstr ""
 #: src/Presentation/Admin/BulkToolsPage.php
 #: src/Presentation/Admin/DeliveryOffersPage.php
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+#: src/Presentation/Admin/RateCardsPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Delivery Option"
 msgstr ""
@@ -3785,6 +4103,7 @@ msgstr ""
 #: src/Presentation/Admin/BulkJobAdminCopy.php
 #: src/Presentation/Admin/DestinationZonesPage.php
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+#: src/Presentation/Admin/RateCardsPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
 msgid "Delivery Area"
 msgstr ""
@@ -3802,6 +4121,7 @@ msgstr ""
 #: src/Presentation/Admin/BulkJobAdminCopy.php
 #: src/Presentation/Admin/BulkToolsPage.php
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 #: src/Presentation/Admin/PickupLocationsPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
 #: src/Presentation/Admin/StaffDeliveryCustomizeView.php
@@ -3846,7 +4166,7 @@ msgid "No bulk jobs yet."
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "Preview a Catalog change to create the first job. Apply runs afterwards as a separate background job."
+msgid "Preview a product change to create the first job. Applying it runs afterwards in the background."
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
@@ -3866,7 +4186,7 @@ msgid "Preview only — no product settings have been changed yet."
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "Read-only validation scan — no Delivery Engine settings were changed."
+msgid "This was only a check. No Delivery Engine settings were changed."
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
@@ -3874,98 +4194,98 @@ msgid "Applying starts a background job. Changes are processed in small batches.
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "These counters are the actual applied result."
+msgid "These numbers show what was changed."
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "These counters are the rollback result. Restored items returned to their previous Delivery Engine settings."
+msgid "These numbers show what was undone. Restored items have their earlier Delivery Engine settings again."
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "Rollback is queued. Settings have not been restored yet."
+msgid "Undo is waiting to start. Settings have not been restored yet."
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "Existing variation overrides were preserved. The Product configuration was restored to its previous inheritance state. Inheriting Variations again resolve through the restored Product/Site-wide configuration."
+msgid "The product has its earlier settings again. Variations with their own settings were not changed. All other variations follow the product again."
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "Existing variation overrides were preserved. Variations that inherit this Product now use the updated Product settings through inheritance. No Variation override rows were created unless a Variation was directly targeted."
+msgid "Variations with their own settings were not changed. Variations that follow this product now use its new settings."
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "Only parent product settings were targeted. Variation-specific settings were not written by this job."
+msgid "Only the settings of the main product were changed. Settings made on a variation were not changed."
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "After the parent change, variations were restored to inherit from the product. That is inheritance, not copying today’s product values into each variation."
+msgid "After the product was changed, its variations were set to follow it. They will also follow later changes to the product."
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "The parent product and variations that inherit it were affected. Variations with their own override stayed unchanged unless they were direct targets."
+msgid "The product and the variations that follow it were changed. Variations with their own settings were not changed, unless you selected them."
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "Only the selected variations were targeted."
+msgid "Only the selected variations were changed."
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "Existing variation overrides will be preserved. Variations that inherit this product would use the proposed Product settings. This preview does not write variation rows."
+msgid "Variations with their own settings will not change. Variations that follow this product would use its new settings. This preview changes nothing."
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "Only parent product settings are targeted. Variation-specific settings are not written by this job."
+msgid "Only the settings of the main product will change. Settings made on a variation will not change."
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "After the parent change, variations would be restored to inherit from the product. That is inheritance, not copying today’s product values into each variation."
+msgid "After the product is changed, its variations would be set to follow it. They would also follow later changes to the product."
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "The parent product and variations that inherit it would be affected. Variations with their own override stay unchanged unless they are direct targets."
+msgid "The product and the variations that follow it would change. Variations with their own settings will not change, unless you selected them."
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
-msgid "Only the selected variations are targeted."
+msgid "Only the selected variations will change."
 msgstr ""
 
 #. translators: %d: variation count
 #: src/Presentation/Admin/BulkJobAdminCopy.php
 #, php-format
-msgid "%d variation inherits this product and now uses the updated product settings through inheritance."
-msgid_plural "%d variations inherit this product and now use the updated product settings through inheritance."
+msgid "%d variation follows this product and now uses its new settings."
+msgid_plural "%d variations follow this product and now use its new settings."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: variation count
 #: src/Presentation/Admin/BulkJobAdminCopy.php
 #, php-format
-msgid "%d inheriting variation again resolves through the restored Product or Site-wide configuration."
-msgid_plural "%d inheriting variations again resolve through the restored Product or Site-wide configuration."
+msgid "%d variation follows the restored product settings or the Site-wide Defaults again."
+msgid_plural "%d variations follow the restored product settings or the Site-wide Defaults again."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: variation count
 #: src/Presentation/Admin/BulkJobAdminCopy.php
 #, php-format
-msgid "%d variation inherits this product and would therefore be affected through inheritance."
-msgid_plural "%d variations inherit this product and would therefore be affected through inheritance."
+msgid "%d variation follows this product, so it would change too."
+msgid_plural "%d variations follow this product, so they would change too."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: variation count
 #: src/Presentation/Admin/BulkJobAdminCopy.php
 #, php-format
-msgid "%d variation has its own override and remained unchanged."
-msgid_plural "%d variations have their own override and remained unchanged."
+msgid "%d variation has its own settings and was not changed."
+msgid_plural "%d variations have their own settings and were not changed."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: variation count
 #: src/Presentation/Admin/BulkJobAdminCopy.php
 #, php-format
-msgid "%d variation has its own override and will remain unchanged."
-msgid_plural "%d variations have their own override and will remain unchanged."
+msgid "%d variation has its own settings and will not change."
+msgid_plural "%d variations have their own settings and will not change."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -3989,11 +4309,11 @@ msgid "Product Exception"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobItemResultPresenter.php
-msgid "Restore Site-wide inheritance"
+msgid "Use Site-wide Defaults again"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobItemResultPresenter.php
-msgid "Resolver health"
+msgid "Delivery settings check"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobItemResultPresenter.php
@@ -4007,7 +4327,7 @@ msgid "Uses Site-wide Defaults"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobItemResultPresenter.php
-msgid "Uses inherited Delivery Options"
+msgid "Uses the Delivery Options of the level above"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobItemResultPresenter.php
@@ -4026,8 +4346,10 @@ msgstr ""
 
 #. translators: %s: delivery option names
 #. translators: %s: location name
+#. translators: %s: local place name
 #: src/Presentation/Admin/BulkJobItemResultPresenter.php
 #: src/Presentation/Admin/DestinationZonesPage.php
+#: src/Presentation/Admin/LocationPacksPage.php
 #, php-format
 msgid "Remove %s"
 msgstr ""
@@ -4044,11 +4366,11 @@ msgstr ""
 
 #: src/Presentation/Admin/BulkJobItemResultPresenter.php
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Restore inherited Delivery Options"
+msgid "Use the Delivery Options of the level above again"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobItemResultPresenter.php
-msgid "Already uses Site-wide inheritance."
+msgid "Already uses the Site-wide Defaults."
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobItemResultPresenter.php
@@ -4110,7 +4432,7 @@ msgstr ""
 #. translators: %s job code
 #: src/Presentation/Admin/BulkToolsPage.php
 #, php-format
-msgid "Rollback job %s is running. Items edited after the original job will be skipped."
+msgid "Undo job %s is running. Items edited after the original job will be skipped."
 msgstr ""
 
 #. translators: %s job code
@@ -4120,7 +4442,7 @@ msgid "Processed the next batch for %s. Remaining work stays in the background."
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Preview catalog changes before applying them in small background batches."
+msgid "Preview changes to many products before you apply them. They run in small steps in the background."
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
@@ -4152,7 +4474,7 @@ msgid "1. Choose products"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Search by name or SKU for a few products. Use filters for a group, or confirm the entire catalog."
+msgid "Search by name or SKU for a few products. Use filters for a group, or confirm that you mean every product."
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
@@ -4168,10 +4490,11 @@ msgid "All products matching filters"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Entire catalog (requires confirmation)"
+msgid "All products (you must confirm)"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 #: src/Presentation/Admin/NeedsAttentionPage.php
 #: src/Presentation/Admin/OrderDeliverySnapshotAdminDisplay.php
 msgid "Products"
@@ -4182,11 +4505,11 @@ msgid "Type a product name or SKU, then select it. You can choose more than one.
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Confirm entire catalog"
+msgid "Confirm all products"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "I confirm this should target the entire catalog"
+msgid "Yes, change every product in the shop"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
@@ -4222,7 +4545,7 @@ msgid "Set a product-specific value"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Restore Site-wide inheritance for this field"
+msgid "Use the Site-wide Default for this field again"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
@@ -4233,7 +4556,9 @@ msgstr ""
 msgid "Add"
 msgstr ""
 
+#. translators: %s: local place name
 #: src/Presentation/Admin/BulkToolsPage.php
+#: src/Presentation/Admin/LocationPacksPage.php
 msgid "Remove"
 msgstr ""
 
@@ -4246,11 +4571,10 @@ msgid "Search for a Delivery Option"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Shown as names such as Air Shipping. The stable ID is stored internally."
+msgid "Shown by name, such as Air Shipping."
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-#: src/Presentation/Admin/DeliverySettingsPage.php
 #: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
 #: src/Presentation/Admin/ScopedConfigurationPage.php
@@ -4266,7 +4590,7 @@ msgid "Reset entire Product Exception"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Remove this product's Delivery Engine exception and restore Site-wide inheritance"
+msgid "Remove this product's own delivery settings and use the Site-wide Defaults again"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
@@ -4286,7 +4610,7 @@ msgid "Change parent products only"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "After changing the parent, restore each variation to inherit from the parent"
+msgid "After changing the product, make every variation follow it again"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
@@ -4294,7 +4618,7 @@ msgid "Preview impact (dry run)"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Preview never writes catalog configuration. Apply starts a background job. Closing the browser does not stop the job."
+msgid "A preview changes nothing. Apply starts a background job. Closing the browser does not stop the job."
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
@@ -4302,19 +4626,19 @@ msgid "You do not have permission to import Delivery Engine data."
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Ask an administrator to grant import access if you need to preview a catalog CSV or configuration package."
+msgid "Ask an administrator for import access if you need to preview a product CSV or a settings file."
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Catalog CSV"
+msgid "Product CSV"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Assign Delivery Engine configuration by SKU. Blank cells mean no change. They do not reset a field to inherit and they never mean zero."
+msgid "Set delivery settings by SKU. An empty cell means no change. It does not clear a setting, and it never means zero."
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Export the entire catalog (required for a complete CSV)"
+msgid "Export every product (needed for a complete CSV)"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
@@ -4322,11 +4646,11 @@ msgid "Include private supplier and origin columns (off by default)"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "The file carries its format version, the customized site-wide defaults of each fulfilment type, and one row per product or variation scope slice. Secrets are never exported."
+msgid "The file holds your own site-wide defaults for each fulfilment type, and a row for each delivery setup of a product or variation. Passwords and keys are never exported."
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Download catalog CSV"
+msgid "Download product CSV"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
@@ -4334,7 +4658,7 @@ msgid "CSV (header row required)"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Preview catalog import (dry run)"
+msgid "Preview product import (changes nothing)"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
@@ -4342,7 +4666,7 @@ msgid "General configuration package"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "This is not a full site clone and not a product CSV. It copies reusable Delivery Engine setup for a sister store. Orders, shipments, customers, secrets, and runtime storefront flags are never included. Importing does not activate checkout."
+msgid "This file copies your delivery setup to another shop. It is not a copy of the whole site or of your products. Orders, shipments, customers, passwords and the on/off switches are never included. Importing it does not turn on delivery at checkout."
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
@@ -4354,7 +4678,7 @@ msgid "Download complete configuration package"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "This download iterates every matching entity in batches. It does not silently stop at 500 rows. Large stores should prefer WP-CLI: wp cetech-de config export --file=package.json"
+msgid "This download includes everything that matches, however long the list is. For a very large shop, ask your developer to use the command line: wp cetech-de config export --file=package.json"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
@@ -4394,7 +4718,7 @@ msgid "Products to scan"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Validation scans are read-only. They resolve each product through the existing delivery configuration and never apply changes."
+msgid "This check changes nothing. It looks at the delivery settings each product uses now and lists the problems."
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
@@ -4406,7 +4730,7 @@ msgid "Product IDs"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Start validation scan (no writes)"
+msgid "Start the check (changes nothing)"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
@@ -4450,6 +4774,7 @@ msgstr ""
 #: src/Presentation/Admin/SetupWizardPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Admin/SuppliersOriginsPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
 #: src/Presentation/Frontend/CustomerShipmentRenderer.php
 #: src/Presentation/Shared/DeliveryPresentationLabels.php
 msgid "Status"
@@ -4492,7 +4817,7 @@ msgid "Cancel remaining work"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Roll back eligible items"
+msgid "Undo this job"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
@@ -4614,7 +4939,7 @@ msgid "Preview charge changes"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Background processing is not available. The catalog was not changed."
+msgid "Background work is not available. No product was changed."
 msgstr ""
 
 #. translators: %s job code
@@ -4724,11 +5049,11 @@ msgid "Configuration source"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Inherits product"
+msgid "Follows the product"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Has variation override"
+msgid "Has its own settings"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
@@ -4741,10 +5066,6 @@ msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
 msgid "Any pickup location"
-msgstr ""
-
-#: src/Presentation/Admin/BulkToolsPage.php
-msgid "Validation state"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
@@ -4772,7 +5093,7 @@ msgid "Advanced / Technical details"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Numeric IDs and codes for troubleshooting. Normal work should use the labelled selectors above."
+msgid "Numbers and codes for support staff. For normal work, use the lists above."
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
@@ -4822,11 +5143,11 @@ msgid "Search for a product by name or SKU"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Catalog CSV export is not available."
+msgid "Product CSV export is not available."
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
-msgid "Confirm entire catalog before downloading a complete CSV."
+msgid "Confirm that you want every product before downloading a complete CSV."
 msgstr ""
 
 #: src/Presentation/Admin/CheckoutRefusalSection.php
@@ -4989,7 +5310,6 @@ msgid "Version"
 msgstr ""
 
 #: src/Presentation/Admin/CleanStart/CleanStartPage.php
-#: src/Presentation/Admin/LocationPacksPage.php
 msgid "Installed"
 msgstr ""
 
@@ -5076,6 +5396,7 @@ msgid "Products show up in Needs Attention until delivery is set up again. That 
 msgstr ""
 
 #: src/Presentation/Admin/CleanStart/CleanStartPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
 msgid "Open Needs Attention"
 msgstr ""
 
@@ -5096,6 +5417,7 @@ msgid "When (UTC)"
 msgstr ""
 
 #: src/Presentation/Admin/CleanStart/CleanStartPage.php
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 msgid "Who"
 msgstr ""
 
@@ -5292,7 +5614,6 @@ msgid "The public label is what customers see at checkout."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryOffersPage.php
-#: src/Presentation/Admin/SetupWizardPage.php
 msgid "Route"
 msgstr ""
 
@@ -5335,7 +5656,6 @@ msgid "Same-Day, Next-Day, Standard Delivery, Pickup"
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryOffersPage.php
-#: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "What customers see"
 msgstr ""
 
@@ -5450,59 +5770,59 @@ msgid "A delivery option with this code already exists."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryOffersPage.php
-msgid "Unable to save delivery offer."
+msgid "Unable to save Delivery Option."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryOffersPage.php
-msgid "Delivery offer updated."
+msgid "Delivery Option updated."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryOffersPage.php
-msgid "Delivery offer created."
+msgid "Delivery Option created."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryOffersPage.php
-msgid "Delivery offer updated, but audit logging failed."
+msgid "Delivery Option updated, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryOffersPage.php
-msgid "Delivery offer created, but audit logging failed."
+msgid "Delivery Option created, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryOffersPage.php
-msgid "Invalid delivery offer."
+msgid "Invalid Delivery Option."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryOffersPage.php
-msgid "Delivery offer not found."
+msgid "Delivery Option not found."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryOffersPage.php
-msgid "Unable to deactivate delivery offer."
+msgid "Unable to deactivate Delivery Option."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryOffersPage.php
-msgid "Delivery offer is already inactive."
+msgid "Delivery Option is already inactive."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryOffersPage.php
-msgid "Delivery offer deactivated."
+msgid "Delivery Option deactivated."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryOffersPage.php
-msgid "Delivery offer deactivated, but audit logging failed."
+msgid "Delivery Option deactivated, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryOffersPage.php
-msgid "Unable to delete delivery offer."
+msgid "Unable to delete Delivery Option."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryOffersPage.php
-msgid "Delivery offer permanently deleted."
+msgid "Delivery Option permanently deleted."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryOffersPage.php
-msgid "Delivery offer deleted, but audit logging failed."
+msgid "Delivery Option deleted, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryOffersPage.php
@@ -5613,7 +5933,7 @@ msgid "Active fulfilment defaults"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
-msgid "These are the store-wide rules each fulfilment type uses. Products inherit them unless you customize a product or variation."
+msgid "These are the store-wide rules for each fulfilment type. Every product uses them unless you customize that product or variation."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
@@ -5669,7 +5989,7 @@ msgid "Set up site-wide delivery defaults"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
-msgid "Configure normal delivery rules once. Existing and future products can inherit them without opening every product."
+msgid "Set your normal delivery rules once. Existing and new products use them, so you don’t have to open each product."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
@@ -5717,11 +6037,11 @@ msgid "Which fulfilment type should ordinary products use?"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
-msgid "Products with no special delivery settings inherit this primary default automatically."
+msgid "Products with no delivery settings of their own use this default automatically."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
-msgid "How these defaults will apply to the existing catalog"
+msgid "What these defaults will do to your existing products"
 msgstr ""
 
 #. translators: %d count
@@ -5749,7 +6069,8 @@ msgid "%d products need review before defaults are applied."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
-msgid "Can safely inherit"
+#: src/Presentation/Admin/SetupWizardPage.php
+msgid "Will use the defaults"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
@@ -5775,7 +6096,7 @@ msgid "This does not copy default values onto every product."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
-msgid "Products without exceptions inherit the defaults automatically. Later changes to a site-wide default update inherited fields only."
+msgid "Products without exceptions use the defaults automatically. If you change a default later, those products change too. Settings you made on a product stay as they are."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
@@ -5818,7 +6139,6 @@ msgid "Available fulfilment methods"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
-#: src/Presentation/Admin/SetupWizardPage.php
 msgid "One or both methods may be enabled. These are availability settings, not an exclusive choice."
 msgstr ""
 
@@ -5851,7 +6171,7 @@ msgid "Create Air or Sea Shipping option"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
-msgid "No compatible delivery options for this fulfilment type."
+msgid "No Delivery Option fits this fulfilment type yet."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
@@ -5889,23 +6209,21 @@ msgstr ""
 
 #. translators: 1: products converted to inherit, 2: exceptions kept
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
-#: src/Presentation/Admin/SetupWizardPage.php
 #, php-format
-msgid "Site-wide defaults are active. %1$d matching saved product values now inherit the defaults. %2$d product exceptions were left unchanged. Legacy rules were not overwritten."
+msgid "Site-wide defaults are active. %1$d saved product values were the same as the defaults and now follow them. %2$d product exceptions were not changed."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
-msgid "Site-wide defaults saved. Continue below to apply them to your catalog."
+msgid "Site-wide defaults saved. Continue below to apply them to your products."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
-msgid "Site-wide defaults saved. Products that inherit these settings will use the new values immediately."
+msgid "Site-wide defaults saved. Products that use these defaults change right away."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
 #: src/Presentation/Admin/LogisticsProfilesPage.php
 #: src/Presentation/Admin/ScopedConfigurationPage.php
-#: src/Presentation/Admin/SetupWizardPage.php
 msgid "Delivery configuration"
 msgstr ""
 
@@ -5967,7 +6285,15 @@ msgid "Activate Delivery Engine"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "This also turns on delivery details on order pages and in emails, pickup hours, shipment records, store pickup records and shipment status emails to customers. You can turn each of them off below."
+msgid "This also turns on delivery details on order pages and in emails, pickup hours, shipment records, store pickup records and delivery emails to customers. You can turn each of them off below."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Basic settings"
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "These are the settings most shops need. Everything else is under Advanced settings below."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
@@ -5975,11 +6301,7 @@ msgid "Customer experience"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Optional presentation choices for customers."
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Shown automatically whenever the Delivery Option or Site-wide Default contains an estimate."
+msgid "What customers see in their order and in emails."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
@@ -5987,47 +6309,21 @@ msgid "Orders"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "What staff and customers see after an order is placed."
+msgid "What staff do after a customer orders."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Order display"
+#: src/Presentation/Admin/LogisticsProfilesPage.php
+#: src/Presentation/Admin/ProductDeliveryRulesPage.php
+msgid "Advanced settings"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Optional staff shipment records and customer tracking links. These stay off after an upgrade until you turn them on or activate the Delivery Engine."
+msgid "Most shops never need to change these. The button below saves the basic and the advanced settings together."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Shipment records and tracking"
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Customer Track shipment still requires shipment records to be on, a tracking link setting that is on, and a safe http or https tracking URL. Turning on tracking links alone does not create shipment records or change checkout."
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Advanced"
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Reserved and support-only details. Normal stores do not need to change these."
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Open Technical Diagnostics"
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Support-only health and diagnostic details. Opening that screen does not change store configuration."
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Experimental and future features"
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "These items are not part of the supported storefront in this release."
+msgid "Order details"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
@@ -6039,28 +6335,12 @@ msgid "Tools that change stored data. Only administrators can use them."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Development and testing"
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Information only. This release does not seed demo catalog data."
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Demo data on activation"
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Not used. This release does not create demo Delivery Areas, Delivery Options, or Delivery Charges on activation or upgrade."
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
 #: src/Presentation/Admin/SystemStatusPage.php
 msgid "Maintenance"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Uninstall and data handling options."
+msgid "What happens when you uninstall the plugin."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
@@ -6068,19 +6348,39 @@ msgid "Remove temporary data and permissions when uninstalling."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Removes temporary geography responses, the activation notice and Delivery Engine role permissions. Your settings, order and shipment history, and saved records are kept."
+msgid "Removes temporary data and the Delivery Engine permissions of each role. Your settings, orders and shipments are kept."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Review the guided setup without resetting your store or overwriting product exceptions."
+msgid "Go through the setup steps again. Nothing is reset."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "This reopens your current configuration for guided review. It does not treat the installation as new."
+msgid "Your current settings are shown at each step, so you can check or change them."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Status and support information"
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "For checking only. Nothing here changes your shop."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Open Technical Diagnostics"
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Details that support staff may ask for. Opening that page changes nothing."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "The contact phone number was not saved. Use digits, spaces and an optional + at the start."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "The time to keep delivery details was not saved. Choose one of the listed times."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
@@ -6089,28 +6389,28 @@ msgid "Delivery settings saved."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-#: src/Presentation/Admin/SetupWizardPage.php
 msgid "Finish delivery setup before activating the Delivery Engine for customers."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Delivery Engine is active for Classic Checkout and Cart & Checkout Blocks."
+#: src/Presentation/Admin/SetupWizardPage.php
+msgid "The Delivery Engine is active. Customers can now choose a delivery at checkout."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Setup guide opened with your current configuration. Product and variation exceptions stay protected."
+msgid "The Setup Guide shows your current settings. Your Product Exceptions are not changed."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Delivery fees will not appear at checkout until the everyday settings below are enabled in order and your rate cards are configured."
+msgid "Customers do not see delivery prices at checkout until setup is finished and you have a Delivery Charge."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Show delivery fees at checkout is on, but earlier steps in the delivery choice pipeline still need to be enabled."
+msgid "Delivery prices are on, but customers can’t choose a delivery yet. Finish the Setup Guide and activate the Delivery Engine."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Turn on “Show delivery fees at checkout” below when you are ready for customers to see delivery pricing."
+msgid "Activate the Delivery Engine when you are ready for customers to see delivery prices."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
@@ -6126,23 +6426,15 @@ msgid "Not showing yet"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "On"
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Off"
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Checkout and storefront"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Supported checkout paths. These are not ordinary on/off switches."
+msgid "Which kinds of checkout page work with the Delivery Engine."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Capability"
+msgid "What"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
@@ -6162,23 +6454,19 @@ msgid "Site-wide Defaults at checkout"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Not active — use Activate Delivery Engine"
+msgid "Not active yet. Use the “Activate Delivery Engine” button"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Product variation inheritance"
+msgid "Product variations use the defaults"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Inherent when Site-wide Defaults are active"
+msgid "Starts together with Site-wide Defaults"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Follows Site-wide Defaults activation"
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Classic checkout remains available. Cart and Checkout Blocks use the same Delivery Engine pricing, validation, and order snapshots. Turning off Site-wide Defaults is a support rollback, not a Settings checkbox."
+msgid "Every kind of checkout page uses the same delivery prices and checks. Only support can turn Site-wide Defaults off again."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
@@ -6186,7 +6474,7 @@ msgid "Optional integrations"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Detected dependencies and whether a Delivery Engine adapter exists. These are not compatibility switches."
+msgid "Other plugins and themes found on your site, and whether the Delivery Engine has special support for them."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
@@ -6194,15 +6482,11 @@ msgid "Integration"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Adapter"
+msgid "Special support"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Integration status is unavailable on this screen."
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Future / unavailable"
+msgid "This information is not available right now."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
@@ -6214,7 +6498,7 @@ msgid "Access"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Administrators always retain full Delivery Engine access. Configure access for other WordPress roles below."
+msgid "Administrators always retain full Delivery Engine access. Tick what each other role may do."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
@@ -6242,11 +6526,11 @@ msgid "Role"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "These checkboxes grant or revoke WordPress capabilities for subordinate roles only. Administrator capabilities are protected server-side. WordPress remains the authority for every Delivery Engine page and save action."
+msgid "Each tick gives or takes away one WordPress permission for that role. Administrator permissions can’t be removed here."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "If delivery rates are not showing at checkout, check these first."
+msgid "If delivery prices do not show at checkout, check these first."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
@@ -6254,7 +6538,7 @@ msgid "Complete the Setup Guide so site-wide defaults are saved."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Make sure at least one Delivery Area exists."
+msgid "Load your country’s town list in Location Packs, and make sure at least one Delivery Area exists."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
@@ -6266,11 +6550,11 @@ msgid "Make sure at least one active Delivery Charge exists."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "In WooCommerce Shipping, add Delivery from Add shipping method to the zones where you want this plugin to operate. Rest of the World is optional unless you intend to support leftover addresses. You can do this before Activate Delivery Engine."
+msgid "In WooCommerce Shipping, open each zone where you deliver, press Add shipping method and choose Delivery."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Activate Delivery Engine, then test with a customer address that matches a configured delivery area."
+msgid "Activate the Delivery Engine, then test with an address inside one of your Delivery Areas."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
@@ -6278,51 +6562,43 @@ msgid "Open WooCommerce Shipping"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Show delivery summary on customer order pages"
+msgid "Show delivery details on the customer’s order page"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Displays chosen delivery service details on the customer’s order view."
+msgid "Customers see the delivery they chose, the place and the estimated day."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Include delivery summary in customer emails"
+msgid "Show delivery details in order emails"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Adds delivery details to WooCommerce customer order emails."
+msgid "Adds the same details to the emails WooCommerce sends about an order."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Save delivery details on orders"
+msgid "Email customers about their delivery"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Stores a read-only delivery snapshot on each order for staff reference."
+msgid "Sends an email when staff mark an order as dispatched, out for delivery, delivered, not delivered, delayed or ready for collection. Needs shipment records. Change the wording in WooCommerce → Settings → Emails."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Pickup hours, closures and capacity"
+msgid "Show tracking links to customers"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Shows customers their planned collection day, and stops them choosing a Pickup Location that is closed or fully booked. Locations with nothing set work as before. Needs delivery details saved on orders."
+msgid "Shows a “Track shipment” button when staff have added a tracking link to the shipment. Needs shipment records. It does not contact the carrier or update by itself."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Enable shipment records"
+msgid "Keep shipment records"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Turns on shipment creation and the staff Shipments workspace for eligible paid Delivery Engine orders."
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Enable customer tracking links"
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Allows customers to use Track shipment when a shipment has a valid tracking URL. This does not contact carriers or update tracking automatically."
+msgid "Creates a shipment for each paid delivery order and shows the Shipments page to staff."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
@@ -6334,11 +6610,19 @@ msgid "Lets staff mark store pickups as ready for collection and collected. Need
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Email customers about shipment status"
+msgid "Use pickup hours, closed days and daily limits"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Sends an email when staff record that an order is dispatched, out for delivery, delivered, not delivered, delayed or ready for collection. Needs shipment records. Change the wording in WooCommerce → Settings → Emails."
+msgid "Customers see their planned collection day, and can’t choose a Pickup Location that is closed or full. Locations with nothing set work as before. Needs “Save delivery details on orders” under Advanced settings."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Save delivery details on orders"
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Keeps a copy of what the customer chose with each order, so later changes to your settings don’t change old orders. Shipments and pickup hours need it, so leave it on."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
@@ -6350,11 +6634,61 @@ msgid "Sets a paid order from Processing to Completed when staff record that eve
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Let customers follow their delivery"
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Adds a page where a customer sees each delivery or pickup step without signing in, with the order number and the email address or phone number on the order. Order emails, shipment status emails and the page after checkout link to it. It shows no name, address or price. Needs shipment records."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "WhatsApp messages about shipment status"
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Lets a customer ask for WhatsApp messages on the delivery status page, and stop them there. Each message costs money, paid to WhatsApp. Does nothing until the page above is on and the connection below is complete."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Delivery details for search engines"
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Adds the delivery price and the number of days to the product data that WooCommerce prints for search engines, which may show them in results. A country is included only when every address in it can get the product delivered. Where areas have different prices it says “at most”. Delivery Options with an estimate typed as text are left out, so fill in their days. Nothing changes for shoppers on the page."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Agree the delivery fee after the order"
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "For places without a delivery price: the customer orders and pays for the products, you send a delivery fee, and the customer accepts it or collects the goods. Then choose the Delivery Options under Delivery Engine → Delivery Fees; until you do, nothing changes. Needs delivery details saved on orders."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Contact phone number"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Customers are asked to call or message this number in the Delivered, Delivery attempt failed and Ready for collection emails. Leave it empty and they are only asked to reply by email."
+msgid "Customers are asked to call or message this number in the Delivered, Delivery attempt failed and Ready for collection emails. The delivery status page shows it too. Leave it empty and they are only asked to reply by email."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Keep them (nothing is removed by age)"
+msgstr ""
+
+#. translators: %d: number of months.
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#, php-format
+msgid "Remove after %d months"
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Delivery details of finished orders"
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Counted from the last change to the order and its shipments. Once a day this removes the Delivery Engine's copy of the address and recipient, tracking details and shipment notes. This cannot be undone. The order, its address, products and prices stay. WooCommerce has its own times for orders under Accounts & Privacy."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
@@ -6372,14 +6706,6 @@ msgid "Tick every payment method where the customer pays when the order arrives.
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Customer delivery timeline (future feature)"
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-msgid "Reserved for a future customer-facing tracking timeline. Not part of this release."
-msgstr ""
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Clean start tool"
 msgstr ""
 
@@ -6389,6 +6715,82 @@ msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Meant for test and training shops. Turn it off again when you are done."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryStatusSettings.php
+msgid "Delivery status page"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryStatusSettings.php
+msgid "Create a new page when I save"
+msgstr ""
+
+#. translators: %s: shortcode
+#: src/Presentation/Admin/DeliveryStatusSettings.php
+#, php-format
+msgid "Used only while the switch above is on. A page you choose yourself must contain %s."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryStatusSettings.php
+msgid "View the page"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryStatusSettings.php
+msgid "WhatsApp connection"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryStatusSettings.php
+msgid "Connected"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryStatusSettings.php
+msgid "Not connected. No message is offered or sent."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryStatusSettings.php
+msgid "Phone number ID"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryStatusSettings.php
+msgid "From WhatsApp Manager. It is not the phone number. Empty it to remove the connection."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryStatusSettings.php
+msgid "Access token"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryStatusSettings.php
+msgid "Stored encrypted and never shown again. Leave it empty to keep the saved one."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryStatusSettings.php
+msgid "Language code of the approved messages"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryStatusSettings.php
+msgid "For example en or en_GB, as WhatsApp Manager shows it."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryStatusSettings.php
+msgid "The WhatsApp connection was not saved. Check the phone number ID and language code, and enter the access token again when the ID or the site address has changed."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryStatusSettings.php
+msgid "The delivery status page was not saved, because that page does not exist."
+msgstr ""
+
+#. translators: %s: shortcode
+#: src/Presentation/Admin/DeliveryStatusSettings.php
+#, php-format
+msgid "The chosen delivery status page does not contain %s, so customers see no delivery there. Add it to the page."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryStatusSettings.php
+msgid "Follow your delivery"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryStatusSettings.php
+msgid "The delivery status page could not be created. Create a page yourself and choose it here."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
@@ -6409,15 +6811,15 @@ msgid "Areas without delivery charges"
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Some delivery areas overlap. Matching uses configured priority first (lower number first), then geographic specificity when priority is equal, then a stable tie-break. If the primary area has no charge for the selected Delivery Option, pricing can use a broader matching area. A different Delivery Option is never substituted."
+msgid "Some Delivery Areas overlap. The area with the lowest priority number is used first. If the numbers are the same, the smaller, more exact area is used. If that area has no charge for the chosen Delivery Option, the price can come from a larger area that also covers the address. The customer’s Delivery Option is never swapped for another one."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Some delivery-area overlap could not be fully proven"
+msgid "Some Delivery Areas could not be fully checked for overlap"
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Canonical coverage fallback was not exhaustively proven for every area. Test specific addresses instead of treating those areas as uncovered."
+msgid "We could not check every place in these areas. They may still have a price. Test a few addresses below to be sure."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
@@ -6453,6 +6855,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
 msgid "Area"
 msgstr ""
 
@@ -6501,15 +6904,15 @@ msgid "Also matches:"
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Pricing can use a charge from a broader matching Delivery Area when the selected Delivery Option has no charge in the more-specific area. A different Delivery Option is never substituted."
+msgid "If the smaller area has no charge for the chosen Delivery Option, the price can come from a larger area that also covers the address. The customer’s Delivery Option is never swapped for another one."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "This is the global fallback (Everywhere else). It was used because no other Delivery Area matched this address."
+msgid "This is your “Everywhere else” area. It was used because no other Delivery Area covers this address."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "This match is a constrained fallback. Location rules still apply, so this area cannot be used for a country or region it does not cover."
+msgid "This is a backup area with its own list of places. It is only used for addresses inside those places."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
@@ -6584,11 +6987,11 @@ msgid "Lower numbers are checked first when more than one delivery area could ma
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Use as fallback for unmatched addresses"
+msgid "Use for addresses no other area covers"
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "If this area has no location rules, it is a global fallback: a true Everywhere else area used only when no other Delivery Area matches. If this area also has location rules, those rules still apply — for example a Greater Accra fallback with Ghana + Greater Accra never matches the United States. Native WooCommerce shipping is never used as a fallback."
+msgid "If this area has no places, it covers everywhere else: any address that no other Delivery Area covers. If it has places, it is only used inside them. For example, a backup area for Greater Accra is never used for an address in the United States. WooCommerce’s own shipping prices are never used instead."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
@@ -6600,11 +7003,11 @@ msgid "Mark this delivery area as a remote or hard-to-reach area for your team."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Coverage groups describe the destinations that share this Delivery Area. Different levels inside a group combine with AND. Multiple places at the same level combine with OR. Additional groups combine with OR."
+msgid "A coverage group is a set of places in this Delivery Area. Choose a country, then a region, then all of it or only some towns. An address is covered when it fits any one of the groups."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Add a coverage group to use canonical geography. Legacy location conditions stay available only until coverage is active."
+msgid "Add a coverage group to choose places from the town list. Until you do, this area keeps using its older list of places below."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
@@ -6612,7 +7015,7 @@ msgid "+ Add another coverage group"
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "If I remove every coverage group, stop using canonical coverage for this Delivery Area. Do not silently fall back to hidden legacy conditions."
+msgid "If I remove every coverage group, this Delivery Area covers no places until I add new ones. Its older list of places is not used again."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
@@ -6621,13 +7024,13 @@ msgid "Coverage group %d"
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Review required: this group was converted from legacy rules or could not be mapped with full confidence. Saving other fields will not clear this warning."
+msgid "Please check this group. It was made from older rules, and we are not sure that the places are right. This message stays until you confirm it below."
 msgstr ""
 
 #. translators: 1: country, 2: region, 3: city
 #: src/Presentation/Admin/DestinationZonesPage.php
 #, php-format
-msgid "Previous legacy scope: %1$s > %2$s > %3$s. Mapping this to the entire selected area is broader coverage."
+msgid "Before, this covered only: %1$s > %2$s > %3$s. Choosing the entire area covers more places than before."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
@@ -6635,11 +7038,11 @@ msgid "unknown country"
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Confirm replacement with entire selected area"
+msgid "Yes, cover the entire selected area"
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "I reviewed this migrated coverage"
+msgid "I checked these places and they are right"
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
@@ -6663,7 +7066,7 @@ msgid "Include locations"
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Search localities to include"
+msgid "Search towns to include"
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
@@ -6682,7 +7085,7 @@ msgid "Search locations to exclude…"
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Search localities to exclude"
+msgid "Search towns to exclude"
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
@@ -6693,11 +7096,11 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Postcode constraints"
+msgid "Postcodes"
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Optional. Multiple values are OR. Leave empty for no postcode restriction."
+msgid "Optional. An address needs to fit only one of them. Leave empty if postcodes don’t matter."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
@@ -6725,11 +7128,11 @@ msgid "Remove postcode"
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Legacy location conditions (compatibility evidence only)"
+msgid "Older list of places (for reference only)"
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Canonical coverage groups above are the live Delivery Area configuration. These legacy conditions are kept as a migration record and are not edited independently while coverage is active."
+msgid "The coverage groups above are the ones in use. This older list is kept as a record and changes nothing."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
@@ -6770,71 +7173,71 @@ msgid "2-letter country code, for example GB"
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "A destination zone with this code already exists."
+msgid "A Delivery Area with this code already exists."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Unable to save destination zone."
+msgid "Unable to save Delivery Area."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Destination zone saved, but destination rules could not be updated."
+msgid "Delivery Area saved, but its places could not be updated."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Removing the last canonical coverage group requires an explicit confirmation. Hidden legacy conditions will not be used automatically."
+msgid "You removed the last coverage group. Tick the box to confirm that this area should cover no places. Its older list of places will not be used again."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Destination zone updated."
+msgid "Delivery Area updated."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Destination zone created."
+msgid "Delivery Area created."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Destination zone saved, but audit logging failed for rules."
+msgid "Delivery Area saved, but the change to its places could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Destination zone saved, but audit logging failed."
+msgid "Delivery Area saved, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Invalid destination zone."
+msgid "Invalid Delivery Area."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Destination zone not found."
+msgid "Delivery Area not found."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Unable to deactivate destination zone."
+msgid "Unable to deactivate Delivery Area."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Destination zone is already inactive."
+msgid "Delivery Area is already inactive."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Destination zone deactivated."
+msgid "Delivery Area deactivated."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Destination zone deactivated, but audit logging failed."
+msgid "Delivery Area deactivated, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Unable to delete destination zone. The previous record was kept."
+msgid "Unable to delete Delivery Area. The previous record was kept."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Destination zone permanently deleted."
+msgid "Delivery Area permanently deleted."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Destination zone deleted, but audit logging failed."
+msgid "Delivery Area deleted, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
@@ -6850,7 +7253,7 @@ msgid "Coverage could not be saved because a coverage group does not belong to t
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
-msgid "Everywhere else (global fallback)"
+msgid "Everywhere else"
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
@@ -6860,7 +7263,7 @@ msgstr ""
 #. translators: %s: country, region, or city summary
 #: src/Presentation/Admin/DestinationZonesPage.php
 #, php-format
-msgid "%s (fallback only inside this area)"
+msgid "%s (backup, only inside this area)"
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
@@ -6884,7 +7287,7 @@ msgid "Invalid product"
 msgstr ""
 
 #: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
-msgid "Select a valid product. The supplied product ID could not be loaded in WooCommerce."
+msgid "Choose another product. This one was not found in WooCommerce."
 msgstr ""
 
 #: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
@@ -6990,7 +7393,7 @@ msgid "Checkout controls cannot be changed right now."
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyControlSettings.php
-msgid "The control change could not be confirmed. Check the current state or retry this request."
+msgid "We could not confirm the change. Look at the current state below, or send the form again."
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyControlSettings.php
@@ -7006,19 +7409,19 @@ msgid "The checkout control was already in that state. Nothing changed."
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyControlSettings.php
-msgid "These controls were not changed. Reload the current state before submitting again."
+msgid "Nothing was changed. Reload the page before you try again."
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyControlSettings.php
-msgid "Choose a pause reason to pause checkouts, or \"Resume after verification\" to enable them. Nothing changed."
+msgid "Choose a pause reason to pause checkouts, or \"Checked and ready to open again\" to open them. Nothing changed."
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyControlSettings.php
-msgid "The checkout-control form is invalid. Reload the current state and try again."
+msgid "The form was not complete. Reload the page and try again."
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyControlSettings.php
-msgid "Checkout controls could not be confirmed. Reload the current state before trying again."
+msgid "We could not confirm the change. Reload the page and look at the current state before you try again."
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyControlSettings.php
@@ -7026,27 +7429,27 @@ msgid "Emergency checkout control"
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyControlSettings.php
-msgid "Pause new delivery and pickup checkouts and payments on unpaid managed orders. Existing paid orders and shipment work continue."
+msgid "Stop new delivery and pickup orders, and payments on orders that are not paid yet. Paid orders and shipments continue."
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyControlSettings.php
-msgid "This control applies to the whole store across Classic checkout, Blocks and Store API. It does not change your saved delivery settings."
+msgid "This applies to the whole store, on every kind of checkout page. It does not change your saved delivery settings."
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyControlSettings.php
-msgid "Controls are unavailable. The recorded state is preserved."
+msgid "You can’t change this right now. Checkout stays as it is."
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyControlSettings.php
-msgid "Requested state"
+msgid "Change checkout to"
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyControlSettings.php
-msgid "Enable checkouts"
+msgid "Checkout open"
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyControlSettings.php
-msgid "Pause checkouts and unpaid delivery-order payments"
+msgid "Checkout paused (also stops payment of unpaid delivery orders)"
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyControlSettings.php
@@ -7055,19 +7458,19 @@ msgid "Reason"
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyControlSettings.php
-msgid "Operator pause"
+msgid "Paused by staff"
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyControlSettings.php
-msgid "Incident pause"
+msgid "Paused because of a problem"
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyControlSettings.php
-msgid "Maintenance pause"
+msgid "Paused for maintenance"
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyControlSettings.php
-msgid "Resume after verification"
+msgid "Checked and ready to open again"
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyControlSettings.php
@@ -7185,7 +7588,7 @@ msgid "Emergency checkout pause"
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyPause/EmergencyPauseControlScreen.php
-msgid "Pause new delivery and pickup checkouts across Classic checkout, Blocks and the Store API. Products without Delivery Engine choices still sell. Paid orders and shipments continue."
+msgid "Stop new delivery and pickup orders on every kind of checkout page. Products without Delivery Engine choices still sell. Paid orders and shipments continue."
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyPause/EmergencyPauseControlScreen.php
@@ -7271,7 +7674,9 @@ msgid "No pause changes have been recorded yet."
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyPause/EmergencyPauseControlScreen.php
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
 msgid "When"
 msgstr ""
 
@@ -7312,7 +7717,7 @@ msgid "Open"
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyPause/EmergencyPauseStaffView.php
-msgid "Operator pause (recorded by the earlier checkout control)"
+msgid "Paused by staff (with the earlier checkout control)"
 msgstr ""
 
 #: src/Presentation/Admin/EmergencyPause/EmergencyPauseStaffView.php
@@ -7379,102 +7784,583 @@ msgstr ""
 msgid "%1$s to %2$s"
 msgstr ""
 
+#. translators: %s: order number
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Delivery Fees"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "The delivery fee was sent to the customer."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "The answer was saved."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "The settings were saved."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Some places have no delivery price yet. Customers there order first, you send them a fee, and they accept it or collect."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "All delivery fees"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "This is switched off, so no new order can be placed without a delivery price. Turn it on under Delivery Engine → Settings. Orders already placed can still be finished here."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "Waiting for a fee from you"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Oldest first. Work out the cost of the delivery and send it."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "The customer wants neither"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Contact the customer. Cancel or refund the order in WooCommerce if you agree on that: nothing happens by itself."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "Waiting for the customer"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "Accepted, not paid yet"
+msgstr ""
+
+#. translators: %d: number of orders
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#, php-format
+msgid "Only the first %d orders are shown. More appear as you finish these."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "No order is waiting."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/NeedsAttentionPage.php
+#: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
+#: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
+msgid "Order"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Embeds/EmbedCopy.php
+msgid "Deliver to"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Ordered"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Fee"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "You promise customers in this case that you cancel the order and give back everything they paid. Do that in WooCommerce: nothing happens by itself."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Contact the customer and agree what happens. Cancel or refund the order in WooCommerce if needed: nothing happens by itself."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "A fee can be sent once the products of this order are paid, or the order is on hold or processing."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "What happened"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Step"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Order total"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/RateCardsPage.php
+#: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
+#: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
+#: src/Presentation/Shared/CustomerStorefrontCopy.php
+msgid "Delivery fee"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Note to the customer"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Can be accepted until"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
+#: src/Presentation/Privacy/PersonalDataHooks.php
+msgid "Collected at"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Open the order"
+msgstr ""
+
+#. translators: 1: order number, 2: order status
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#, php-format
+msgid "Open delivery fee order %1$s (%2$s)"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Send the delivery fee"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Send another delivery fee"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "It takes the place of the one before."
+msgstr ""
+
+#. translators: %s: currency
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#, php-format
+msgid "Delivery fee in %s"
+msgstr ""
+
+#. translators: %s: currency
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Everything the customer pays for the delivery, with any tax inside it. Use 0 when this delivery is free."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "For example how it travels and how long it takes. The customer reads this."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Days to answer"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Use 0 when the offer does not end."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Send to the customer"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "The customer answered by phone or message"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Record it here. The history shows that you did."
+msgstr ""
+
+#. translators: %s: amount
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#, php-format
+msgid "Accepts the delivery fee of %s"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Collects at"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "Wants neither"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Save the answer"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Delivery Options that may be ordered without a price"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Only where no Delivery Charge fits the address. Where there is a price, customers see and pay it as usual. With none ticked, nothing changes in your shop."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Countries"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Customers must also give their region or town, so that you can work out the fee."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "How long a customer can accept a fee. You can change it for each order. Use 0 when offers do not end."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "If the customer does not accept the fee"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "They can collect, or you contact them"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "They can collect, or get everything back"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "They can only collect"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Customers read this before they order and again with the fee. The plugin never refunds by itself: you do that in WooCommerce."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Save settings"
+msgstr ""
+
+#. translators: %d: order number
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#, php-format
+msgid "This order is the delivery fee for order %d."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+msgid "Open the delivery fee"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "Offer ended without an answer"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "Agreed, the delivery can go out"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "The customer collects"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "Closed with the order"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "Ordered without a delivery fee"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "Fee sent"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "Accepted"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "Settled"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "Fee order cancelled before it was paid"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "Collects instead"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+#: src/Presentation/Admin/Pickup/PickupScheduleSection.php
+msgid "Closed"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "WooCommerce"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+#: src/Presentation/Admin/ShipmentPresentation.php
+msgid "Staff"
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "Enter the fee as a number, such as 45.00. Use 0 when this delivery is free."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "Choose a Pickup Location."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "The delivery fee is paid, or its payment is on the way. Cancel or refund the delivery fee order first."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "That is not possible while the order has its present status."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "The customer or a colleague was faster: this order has changed. Look at its present state below."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "This order has no delivery fee to agree."
+msgstr ""
+
+#: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+msgid "Nothing was saved. Please try again in a minute."
+msgstr ""
+
+#. translators: %s: local place name
 #: src/Presentation/Admin/LocationPacksPage.php
-msgid "Enter a two-letter country code."
+#, php-format
+msgid "\"%s\" added. Shoppers can find the place by this name now."
+msgstr ""
+
+#. translators: %s: local place name
+#: src/Presentation/Admin/LocationPacksPage.php
+#, php-format
+msgid "\"%s\" removed."
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Only names added by staff can be removed here."
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Choose a country."
+msgstr ""
+
+#. translators: 1: name of the town list, 2: country code
+#: src/Presentation/Admin/LocationPacksPage.php
+#, php-format
+msgid "The %1$s for %2$s is being downloaded. This continues in the background. Reload this page to see the progress."
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Choose a file first, or choose a list to download."
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "The file did not arrive. It may be too large for your server. Try the .zip file, or use the download instead."
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "The file could not be saved. Use the country’s .txt or .zip file."
 msgstr ""
 
 #. translators: %s country code
 #: src/Presentation/Admin/LocationPacksPage.php
 #, php-format
-msgid "Official GeoNames pack for %s queued for background download."
-msgstr ""
-
-#: src/Presentation/Admin/LocationPacksPage.php
-msgid "The uploaded pack could not be stored. Use a country .txt or .zip file."
+msgid "The town list for %s has a problem and was not loaded."
 msgstr ""
 
 #. translators: %s country code
 #: src/Presentation/Admin/LocationPacksPage.php
 #, php-format
-msgid "Location pack for %s failed validation and was not queued."
+msgid "The town list for %s could not be loaded."
 msgstr ""
 
 #. translators: %s country code
 #: src/Presentation/Admin/LocationPacksPage.php
 #, php-format
-msgid "Location pack for %s failed."
-msgstr ""
-
-#. translators: %s country code
-#: src/Presentation/Admin/LocationPacksPage.php
-#, php-format
-msgid "Location pack for %s queued. Import continues in the background."
+msgid "The town list for %s is being loaded. This continues in the background. Reload this page to see the progress."
 msgstr ""
 
 #: src/Presentation/Admin/LocationPacksPage.php
-msgid "Legacy coverage reconciliation is not available."
+msgid "Checking the older Delivery Areas is not available."
 msgstr ""
 
 #. translators: 1: scanned, 2: skipped manual, 3: reconciled, 4: still review, 5: activated
 #: src/Presentation/Admin/LocationPacksPage.php
 #, php-format
-msgid "Safe reconciliation finished. Scanned %1$d, skipped manual %2$d, reconciled %3$d, still review required %4$d, activated %5$d."
+msgid "Finished. Delivery Areas checked: %1$d. Left alone because staff set them up: %2$d. Matched to the town list: %3$d. Still need your check: %4$d. Now in use: %5$d."
 msgstr ""
 
 #. translators: %d warning count
 #: src/Presentation/Admin/LocationPacksPage.php
 #, php-format
-msgid "%d reconciliation warning was recorded."
-msgid_plural "%d reconciliation warnings were recorded."
+msgid "%d place needs a look."
+msgid_plural "%d places need a look."
 msgstr[0] ""
 msgstr[1] ""
 
 #: src/Presentation/Admin/LocationPacksPage.php
-msgid "Install country locality packs used by Delivery Areas and the product-page city selector. Shopper requests never call GeoNames. Packs are stored in WordPress uploads, not inside the plugin."
+msgid "A location pack is the list of regions and towns of one country. Customers choose their town from it, and you use it to set up Delivery Areas. Without a pack, no towns are shown for that country."
 msgstr ""
 
 #: src/Presentation/Admin/LocationPacksPage.php
-msgid "Install or update a pack"
+msgid "Get a town list"
 msgstr ""
 
 #: src/Presentation/Admin/LocationPacksPage.php
-msgid "Upload gazetteer file"
+#: src/Presentation/Admin/SetupWizardPage.php
+msgid "Town list"
 msgstr ""
 
 #: src/Presentation/Admin/LocationPacksPage.php
-msgid "Upload the extracted GeoNames country .txt file, or the official country .zip. Files are stored under wp-content/uploads/cetech-delivery-engine/geography/."
+msgid "Download the CETECH town list (Ghana)"
 msgstr ""
 
 #: src/Presentation/Admin/LocationPacksPage.php
-msgid "Official download"
+msgid "Download from GeoNames (any country)"
 msgstr ""
 
 #: src/Presentation/Admin/LocationPacksPage.php
-msgid "Fetch the official GeoNames country ZIP in the background (download.geonames.org only)."
+msgid "Use the file I choose below"
 msgstr ""
 
 #: src/Presentation/Admin/LocationPacksPage.php
-msgid "Operation"
+msgid "Both lists are free. For Ghana, use the CETECH list: it has the 16 regions and 261 districts, and more towns. CETECH staff have checked part of the names. Your Delivery Areas and prices keep the same places, although some names are corrected. After you load it, GeoNames can no longer be used for that country."
 msgstr ""
 
 #: src/Presentation/Admin/LocationPacksPage.php
-msgid "Install or continue"
+msgid "Or upload a file"
 msgstr ""
 
 #: src/Presentation/Admin/LocationPacksPage.php
-msgid "Update with a new dataset"
+msgid "Only needed when the download does not work. Use the country’s .zip or .txt file of either list. If you choose a file, it is used instead of the download."
 msgstr ""
 
 #: src/Presentation/Admin/LocationPacksPage.php
-msgid "Retry / resume current dataset"
+msgid "What to do"
 msgstr ""
 
 #: src/Presentation/Admin/LocationPacksPage.php
-msgid "Install / update pack"
+msgid "Load the list, or continue loading"
 msgstr ""
 
 #: src/Presentation/Admin/LocationPacksPage.php
-msgid "Installed packs"
+msgid "Replace with a newer list"
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Try the current list again"
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Load town list"
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Your town lists"
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Places loaded"
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Loaded on"
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "No town lists yet. Without one, customers can’t choose their town."
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Continue or try again"
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "The licences ask for this credit. Put it on a public page of the shop, for example \"About\" or \"Legal\":"
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Match older Delivery Areas to the town list"
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Only needed if your Delivery Areas were made before you loaded a town list. It looks at areas that have no places yet or still need your check. Areas that staff set up are never changed."
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Match older areas now"
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Local names"
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Add the names people really use for a place. Shoppers can then find the place by that name, and an address typed with it matches. The place itself, its price and its delivery area do not change."
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Place"
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Find place"
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "No place starts with that name. Try the first letters only, or another spelling."
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "District and region"
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Other names in the list"
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Local names added by staff"
+msgstr ""
+
+#. translators: %s: place name
+#: src/Presentation/Admin/LocationPacksPage.php
+#, php-format
+msgid "New local name for %s"
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Add name"
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Only the first places are shown. Type more letters to narrow the search."
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "CETECH town list"
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "GeoNames town list"
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Waiting to start"
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Loading"
+msgstr ""
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Two letters, for example GH for Ghana."
 msgstr ""
 
 #: src/Presentation/Admin/LocationPacksPage.php
@@ -7487,26 +8373,6 @@ msgstr ""
 
 #: src/Presentation/Admin/LocationPacksPage.php
 msgid "License"
-msgstr ""
-
-#: src/Presentation/Admin/LocationPacksPage.php
-msgid "No location packs installed yet."
-msgstr ""
-
-#: src/Presentation/Admin/LocationPacksPage.php
-msgid "Continue / retry"
-msgstr ""
-
-#: src/Presentation/Admin/LocationPacksPage.php
-msgid "Safe post-pack reconciliation"
-msgstr ""
-
-#: src/Presentation/Admin/LocationPacksPage.php
-msgid "Revisit only Delivery Areas with no coverage, migration-generated review-required groups, or unresolved migration records. Active manually created canonical coverage is never replaced."
-msgstr ""
-
-#: src/Presentation/Admin/LocationPacksPage.php
-msgid "Run safe legacy reconciliation"
 msgstr ""
 
 #: src/Presentation/Admin/LogisticsProfilesPage.php
@@ -7562,7 +8428,7 @@ msgid "All logistics profiles"
 msgstr ""
 
 #: src/Presentation/Admin/LogisticsProfilesPage.php
-msgid "Link profiles to product rules and rate cards when products need different handling or pricing."
+msgid "Link profiles to product rules and Delivery Charges when products need different handling or pricing."
 msgstr ""
 
 #: src/Presentation/Admin/LogisticsProfilesPage.php
@@ -7578,7 +8444,7 @@ msgid "Handling purpose"
 msgstr ""
 
 #: src/Presentation/Admin/LogisticsProfilesPage.php
-msgid "Eligible delivery routes"
+msgid "Delivery routes that can be used"
 msgstr ""
 
 #: src/Presentation/Admin/LogisticsProfilesPage.php
@@ -7614,11 +8480,11 @@ msgid "Supplier-dispatched items"
 msgstr ""
 
 #: src/Presentation/Admin/LogisticsProfilesPage.php
-msgid "Same-day eligible items"
+msgid "Items that can go the same day"
 msgstr ""
 
 #: src/Presentation/Admin/LogisticsProfilesPage.php
-msgid "After creating a profile, connect it to product rules and rate cards so the right products use the right handling and pricing."
+msgid "After creating a profile, connect it to product rules and Delivery Charges so the right products use the right handling and pricing."
 msgstr ""
 
 #: src/Presentation/Admin/LogisticsProfilesPage.php
@@ -7626,15 +8492,11 @@ msgid "Manage product rules"
 msgstr ""
 
 #: src/Presentation/Admin/LogisticsProfilesPage.php
-msgid "Manage rate cards"
-msgstr ""
-
-#: src/Presentation/Admin/LogisticsProfilesPage.php
 msgid "Edit Logistics Profile"
 msgstr ""
 
 #: src/Presentation/Admin/LogisticsProfilesPage.php
-msgid "Describe how products with similar delivery needs should be handled, then link the profile to product rules and rate cards."
+msgid "Describe how products with similar delivery needs should be handled, then link the profile to product rules and Delivery Charges."
 msgstr ""
 
 #: src/Presentation/Admin/LogisticsProfilesPage.php
@@ -7699,11 +8561,6 @@ msgid "Describe when staff should use this profile and any special handling note
 msgstr ""
 
 #: src/Presentation/Admin/LogisticsProfilesPage.php
-#: src/Presentation/Admin/ProductDeliveryRulesPage.php
-msgid "Advanced settings"
-msgstr ""
-
-#: src/Presentation/Admin/LogisticsProfilesPage.php
 msgid "Technical routing and sizing options. Most stores can leave these blank unless CETECH support asks you to configure them."
 msgstr ""
 
@@ -7752,11 +8609,11 @@ msgid "Logistics profile created."
 msgstr ""
 
 #: src/Presentation/Admin/LogisticsProfilesPage.php
-msgid "Logistics profile updated, but audit logging failed."
+msgid "Logistics profile updated, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/LogisticsProfilesPage.php
-msgid "Logistics profile created, but audit logging failed."
+msgid "Logistics profile created, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/LogisticsProfilesPage.php
@@ -7780,7 +8637,7 @@ msgid "Logistics profile deactivated."
 msgstr ""
 
 #: src/Presentation/Admin/LogisticsProfilesPage.php
-msgid "Logistics profile deactivated, but audit logging failed."
+msgid "Logistics profile deactivated, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/LogisticsProfilesPage.php
@@ -7792,7 +8649,7 @@ msgid "Logistics profile permanently deleted."
 msgstr ""
 
 #: src/Presentation/Admin/LogisticsProfilesPage.php
-msgid "Logistics profile deleted, but audit logging failed."
+msgid "Logistics profile deleted, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/LogisticsProfilesPage.php
@@ -7868,7 +8725,7 @@ msgstr ""
 #. translators: %d: product rows shown
 #: src/Presentation/Admin/NeedsAttentionPage.php
 #, php-format
-msgid "Showing the first %d products. More may need attention; resolve these to see the next ones."
+msgid "Showing the first %d products. There may be more. Fix these to see the next ones."
 msgstr ""
 
 #: src/Presentation/Admin/NeedsAttentionPage.php
@@ -7876,7 +8733,7 @@ msgid "Bulk jobs waiting for background processing"
 msgstr ""
 
 #: src/Presentation/Admin/NeedsAttentionPage.php
-msgid "These catalog jobs have not advanced for ten minutes. Open the job and use Process next batch, or leave it for the site's background runner. Closing the browser did not cancel the job."
+msgid "These jobs have not moved for ten minutes. Open the job and press Process next batch, or wait for it to go on by itself. Closing the browser did not stop the job."
 msgstr ""
 
 #: src/Presentation/Admin/NeedsAttentionPage.php
@@ -7886,7 +8743,7 @@ msgstr ""
 #. translators: 1: rows shown, 2: total open rows
 #: src/Presentation/Admin/NeedsAttentionPage.php
 #, php-format
-msgid "Showing the first %1$d of %2$d. The remaining rows stay open and are counted in the badge; resolve these to see the next ones."
+msgid "Showing the first %1$d of %2$d. The others stay open and are counted in the menu. Deal with these to see the next ones."
 msgstr ""
 
 #: src/Presentation/Admin/NeedsAttentionPage.php
@@ -7901,6 +8758,7 @@ msgstr ""
 #. translators: %s: WooCommerce order number
 #: src/Presentation/Admin/NeedsAttentionPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Frontend/DeliveryStatusPage.php
 #, php-format
 msgid "Order %s"
 msgstr ""
@@ -7911,11 +8769,6 @@ msgstr ""
 
 #: src/Presentation/Admin/NeedsAttentionPage.php
 msgid "Create Shipment"
-msgstr ""
-
-#: src/Presentation/Admin/NeedsAttentionPage.php
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Order"
 msgstr ""
 
 #: src/Presentation/Admin/NeedsAttentionPage.php
@@ -7999,15 +8852,15 @@ msgid "Not saved"
 msgstr ""
 
 #: src/Presentation/Admin/OrderDeliverySnapshotAdminDisplay.php
-msgid "Malformed delivery snapshot"
+msgid "The saved delivery details are damaged"
 msgstr ""
 
 #: src/Presentation/Admin/OrderDeliverySnapshotAdminDisplay.php
-msgid "Unsupported delivery snapshot version"
+msgid "The saved delivery details come from another plugin version"
 msgstr ""
 
 #: src/Presentation/Admin/OrderDeliverySnapshotAdminDisplay.php
-msgid "Incomplete delivery snapshot"
+msgid "The saved delivery details are incomplete"
 msgstr ""
 
 #: src/Presentation/Admin/OrderDeliverySnapshotAdminDisplay.php
@@ -8148,7 +9001,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/Presentation/Admin/Pickup/PickupScheduleSection.php
-msgid "Collection days were saved, but audit logging failed."
+msgid "Collection days were saved, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/Pickup/PickupScheduleSection.php
@@ -8242,7 +9095,7 @@ msgid "Customers can choose this location. No planned day is shown, because the 
 msgstr ""
 
 #: src/Presentation/Admin/Pickup/PickupScheduleSection.php
-msgid "Customers do not see this yet: “Pickup hours, closures and capacity” is off in Settings."
+msgid "Customers do not see this yet: “Use pickup hours, closed days and daily limits” is off in Settings."
 msgstr ""
 
 #: src/Presentation/Admin/Pickup/PickupScheduleSection.php
@@ -8273,10 +9126,6 @@ msgstr ""
 
 #: src/Presentation/Admin/Pickup/PickupScheduleSection.php
 msgid "Not set"
-msgstr ""
-
-#: src/Presentation/Admin/Pickup/PickupScheduleSection.php
-msgid "Closed"
 msgstr ""
 
 #: src/Presentation/Admin/Pickup/PickupScheduleSection.php
@@ -8448,7 +9297,6 @@ msgid "Public address"
 msgstr ""
 
 #: src/Presentation/Admin/PickupLocationsPage.php
-#: src/Presentation/Admin/SetupWizardPage.php
 msgid "Pickup readiness"
 msgstr ""
 
@@ -8502,6 +9350,7 @@ msgid "Inactive locations are hidden from new pickup selections."
 msgstr ""
 
 #: src/Presentation/Admin/PickupLocationsPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
 msgid "Address"
 msgstr ""
 
@@ -8586,11 +9435,11 @@ msgid "Pickup location created."
 msgstr ""
 
 #: src/Presentation/Admin/PickupLocationsPage.php
-msgid "Pickup location updated, but audit logging failed."
+msgid "Pickup location updated, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/PickupLocationsPage.php
-msgid "Pickup location created, but audit logging failed."
+msgid "Pickup location created, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/PickupLocationsPage.php
@@ -8614,7 +9463,7 @@ msgid "Pickup location deactivated."
 msgstr ""
 
 #: src/Presentation/Admin/PickupLocationsPage.php
-msgid "Pickup location deactivated, but audit logging failed."
+msgid "Pickup location deactivated, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/PickupLocationsPage.php
@@ -8626,7 +9475,7 @@ msgid "Pickup location permanently deleted."
 msgstr ""
 
 #: src/Presentation/Admin/PickupLocationsPage.php
-msgid "Pickup location deleted, but audit logging failed."
+msgid "Pickup location deleted, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/PickupLocationsPage.php
@@ -8728,7 +9577,7 @@ msgid "Legacy Delivery Rules"
 msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
-msgid "Older compatibility settings kept so older product configurations continue working. For normal delivery setup, use Site-wide Defaults."
+msgid "Older settings, kept so that older products go on working. For normal delivery setup, use Site-wide Defaults."
 msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
@@ -8736,7 +9585,7 @@ msgid "Review Legacy Products"
 msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
-msgid "Older compatibility settings"
+msgid "Older settings"
 msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
@@ -8768,11 +9617,11 @@ msgid "Rules needing review"
 msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
-msgid "Some legacy rules may need review"
+msgid "Some older rules may need a check"
 msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
-msgid "Inactive rules are ignored. Review remaining legacy products and move them to Site-wide Defaults or Product Exceptions."
+msgid "Rules that are off are ignored. Look at the products that still use older rules and move them to Site-wide Defaults or Product Exceptions."
 msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
@@ -8780,7 +9629,7 @@ msgid "No products currently rely on Legacy Delivery Rules."
 msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
-msgid "For normal delivery setup, use Site-wide Defaults and Product Exceptions. Do not create new legacy rules unless you are supporting an older configuration."
+msgid "For normal delivery setup, use Site-wide Defaults and Product Exceptions. Do not add new rules here."
 msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
@@ -8788,11 +9637,11 @@ msgid "Open Site-wide Defaults"
 msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
-msgid "All legacy delivery rules"
+msgid "All older delivery rules"
 msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
-msgid "The Delivery Engine is active. These remaining products still rely on Legacy Delivery Rules and should be reviewed for migration."
+msgid "The Delivery Engine is active. These products still use Legacy Delivery Rules and should be moved to the new settings."
 msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
@@ -8883,6 +9732,11 @@ msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
 msgid "Choice"
+msgstr ""
+
+#: src/Presentation/Admin/ProductDeliveryRulesPage.php
+#: src/Presentation/Admin/SystemStatusPage.php
+msgid "Delivery offers"
 msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
@@ -9050,11 +9904,11 @@ msgid "Choose a WooCommerce product, variation, or category ID so the rule knows
 msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
-msgid "This legacy rule is incomplete"
+msgid "This older rule is incomplete"
 msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
-msgid "Review this product and move it to Site-wide Defaults or a Product Exception instead of completing a new legacy setup."
+msgid "Move this product to Site-wide Defaults or a Product Exception instead of finishing this older rule."
 msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
@@ -9148,7 +10002,7 @@ msgid "Optional. Must belong to the selected supplier when both are set."
 msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
-msgid "Priority decides which delivery setup takes precedence if more than one setup could apply. A lower number is considered first. Most products can leave this unchanged (default 100)."
+msgid "If more than one delivery setup fits, the one with the lowest number is used. Most products can leave this at 100."
 msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
@@ -9239,7 +10093,7 @@ msgid "Moving away from Legacy Delivery Rules"
 msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
-msgid "Legacy Delivery Rules are retained only so older product configurations continue working while they are reviewed."
+msgid "Legacy Delivery Rules are kept only so that older products go on working until you have checked them."
 msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
@@ -9255,11 +10109,11 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
-msgid "The Delivery Engine is already active. Remaining products that still rely on Legacy Delivery Rules should be reviewed for migration."
+msgid "The Delivery Engine is already active. Products that still use Legacy Delivery Rules should be moved to the new settings."
 msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
-msgid "When all products have moved to Site-wide Defaults or Product/Variation Exceptions, Legacy compatibility can be retired."
+msgid "Once every product uses Site-wide Defaults or a Product Exception, these older rules are no longer needed."
 msgstr ""
 
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
@@ -9289,7 +10143,7 @@ msgid "This product now uses Site-wide Defaults again."
 msgstr ""
 
 #: src/Presentation/Admin/ProductExceptionsPage.php
-msgid "Nothing was reset. The item may already be using inherited settings."
+msgid "Nothing was reset. This item may already use the settings of the level above."
 msgstr ""
 
 #: src/Presentation/Admin/ProductExceptionsPage.php
@@ -9386,7 +10240,7 @@ msgid "Choose whether this check is for a product, product variation, or product
 msgstr ""
 
 #: src/Presentation/Admin/ProductTargetResolver.php
-msgid "WooCommerce is not available. Product targets cannot be validated."
+msgid "WooCommerce is not available, so the product could not be checked."
 msgstr ""
 
 #: src/Presentation/Admin/ProductTargetResolver.php
@@ -9976,7 +10830,7 @@ msgid "Note:"
 msgstr ""
 
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
-msgid "checkout promise adoption is on now. Saving this list switches it off until it is switched on again in the technical editor below."
+msgid "delivery promises are in use at checkout now. Saving this list turns them off, until support turns them on again in the technical editor below."
 msgstr ""
 
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
@@ -10594,11 +11448,11 @@ msgid "The separate current estimate was saved. The original recorded delivery e
 msgstr ""
 
 #: src/Presentation/Admin/PromiseShipmentConfigurationSection.php
-msgid "This estimate change is uncertain. Reconcile the original request below before starting another update."
+msgid "We could not confirm this change. Use the button below to check it before you make another one."
 msgstr ""
 
 #: src/Presentation/Admin/PromiseShipmentConfigurationSection.php
-msgid "The current estimate was not changed. Open its latest revision before another update."
+msgid "The current estimate was not changed. Open the shipment again before you try another change."
 msgstr ""
 
 #: src/Presentation/Admin/PromiseShipmentConfigurationSection.php
@@ -10610,7 +11464,7 @@ msgid "Original recorded delivery estimate and current shipment estimate"
 msgstr ""
 
 #: src/Presentation/Admin/PromiseShipmentConfigurationSection.php
-msgid "Read the original recorded delivery estimate alongside the separately audited current estimate. An operational change requires its own reason and exact saved revision."
+msgid "Compare the estimate the customer was given when they ordered with the current one. Every change needs a reason."
 msgstr ""
 
 #: src/Presentation/Admin/PromiseShipmentConfigurationSection.php
@@ -10642,11 +11496,11 @@ msgid "Delivery price review was saved."
 msgstr ""
 
 #: src/Presentation/Admin/QuotePlacementSettings.php
-msgid "The change could not be confirmed. Reload the current setting before trying again."
+msgid "We could not confirm the change. Reload the page and look at the current setting before you try again."
 msgstr ""
 
 #: src/Presentation/Admin/QuotePlacementSettings.php
-msgid "Require customers to review and confirm their delivery price before placing an order."
+msgid "If the delivery price changes during checkout, customers see the new price and must confirm it before they order."
 msgstr ""
 
 #: src/Presentation/Admin/QuotePlacementSettings.php
@@ -10659,11 +11513,11 @@ msgid "Disabled"
 msgstr ""
 
 #: src/Presentation/Admin/QuotePlacementSettings.php
-msgid "This setting applies to Classic checkout and Blocks together. Turning it off preserves saved order details and their payment checks."
+msgid "This applies to every kind of checkout page. Turning it off does not change orders that were already placed."
 msgstr ""
 
 #: src/Presentation/Admin/QuotePlacementSettings.php
-msgid "Complete checkout setup for Classic and Blocks, including the Delivery shipping method, before enabling price review."
+msgid "Finish the setup first: activate the Delivery Engine and add the Delivery method in WooCommerce Shipping. Then you can turn this on."
 msgstr ""
 
 #: src/Presentation/Admin/QuotePlacementSettings.php
@@ -10676,10 +11530,6 @@ msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
 msgid "Set how much customers pay for delivery."
-msgstr ""
-
-#: src/Presentation/Admin/RateCardsPage.php
-msgid "Add Delivery Charge"
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
@@ -10720,19 +11570,11 @@ msgid "Amount"
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-msgid "Preview a rate card match"
+msgid "Preview a Delivery Charge match"
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-msgid "Check which stored rate card would apply for a zone, offer, and quantity. This is read-only and does not change checkout or customer prices."
-msgstr ""
-
-#: src/Presentation/Admin/RateCardsPage.php
-msgid "Delivery offer"
-msgstr ""
-
-#: src/Presentation/Admin/RateCardsPage.php
-msgid "Destination zone"
+msgid "Check which stored Delivery Charge would apply for a Delivery Area, Delivery Option and quantity. This changes nothing in checkout or customer prices."
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
@@ -10819,11 +11661,6 @@ msgid "The delivery service this price belongs to, such as Same-Day or Standard 
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-#: src/Presentation/Shared/CustomerStorefrontCopy.php
-msgid "Delivery fee"
-msgstr ""
-
-#: src/Presentation/Admin/RateCardsPage.php
 msgid "The amount customers pay when this area and option match at checkout."
 msgstr ""
 
@@ -10853,7 +11690,7 @@ msgid "Optional. Limit this price to orders from a specific supplier."
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-msgid "Priority decides which rate card takes precedence if more than one card could apply. A lower number is considered first. Most rate cards can leave this unchanged (default 100)."
+msgid "If more than one Delivery Charge fits, the one with the lowest number is used. Most charges can leave this at 100."
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
@@ -10886,63 +11723,63 @@ msgid "Create Delivery Charge"
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-msgid "A rate card with this code already exists."
+msgid "A Delivery Charge with this code already exists."
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-msgid "Unable to save rate card."
+msgid "Unable to save Delivery Charge."
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-msgid "Rate card updated."
+msgid "Delivery Charge updated."
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-msgid "Rate card created."
+msgid "Delivery Charge created."
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-msgid "Rate card updated, but audit logging failed."
+msgid "Delivery Charge updated, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-msgid "Rate card created, but audit logging failed."
+msgid "Delivery Charge created, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-msgid "Invalid rate card."
+msgid "Invalid Delivery Charge."
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-msgid "Rate card not found."
+msgid "Delivery Charge not found."
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-msgid "Unable to deactivate rate card."
+msgid "Unable to deactivate Delivery Charge."
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-msgid "Rate card is already inactive."
+msgid "Delivery Charge is already inactive."
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-msgid "Rate card deactivated."
+msgid "Delivery Charge deactivated."
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-msgid "Rate card deactivated, but audit logging failed."
+msgid "Delivery Charge deactivated, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-msgid "Unable to delete rate card."
+msgid "Unable to delete Delivery Charge."
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-msgid "Rate card permanently deleted."
+msgid "Delivery Charge permanently deleted."
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-msgid "Rate card deleted, but audit logging failed."
+msgid "Delivery Charge deleted, but the change could not be written to the change history."
 msgstr ""
 
 #. translators: 1: rate card code, 2: charge type, 3: amount, 4: currency, 5: explanation
@@ -10961,6 +11798,74 @@ msgstr ""
 msgid "Deactivate this delivery charge?"
 msgstr ""
 
+#. translators: 1: time zone name, 2: current time
+#: src/Presentation/Admin/RateCardsPage.php
+#, php-format
+msgid "Shop time (%1$s), now %2$s."
+msgstr ""
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Everyday rules (optional)"
+msgstr ""
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Leave a box blank to switch that rule off. The order amount is the price of all goods in the order after discounts, without delivery."
+msgstr ""
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "An order of exactly this amount is delivered free as well."
+msgstr ""
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Leave blank for free delivery at any time of day."
+msgstr ""
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "After that time, hide this option until midnight"
+msgstr ""
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "After that time, keep it at this fee:"
+msgstr ""
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "With 15:00, an order at 14:59 is in time and an order at 15:00 is not."
+msgstr ""
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Smaller orders cannot use this option. The customer is told how much is missing."
+msgstr ""
+
+#. translators: %s: order amount
+#: src/Presentation/Admin/RateCardsPage.php
+#, php-format
+msgid "Free from %s"
+msgstr ""
+
+#. translators: 1: order amount, 2: time of day
+#: src/Presentation/Admin/RateCardsPage.php
+#, php-format
+msgid "Free from %1$s before %2$s"
+msgstr ""
+
+#. translators: %s: time of day
+#: src/Presentation/Admin/RateCardsPage.php
+#, php-format
+msgid "Hidden from %s"
+msgstr ""
+
+#. translators: 1: fee, 2: time of day
+#: src/Presentation/Admin/RateCardsPage.php
+#, php-format
+msgid "%1$s from %2$s"
+msgstr ""
+
+#. translators: %s: order amount
+#: src/Presentation/Admin/RateCardsPage.php
+#, php-format
+msgid "Minimum order %s"
+msgstr ""
+
 #: src/Presentation/Admin/RateCardsPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
 msgid "Flat amount per delivery"
@@ -10972,12 +11877,11 @@ msgid "Amount per item"
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-#: src/Presentation/Admin/SetupWizardPage.php
 msgid "Advanced pricing rules"
 msgstr ""
 
 #: src/Presentation/Admin/ScopedConfigurationPage.php
-msgid "Choose a valid configuration scope."
+msgid "Choose what to set up: the whole shop, a product or a variation."
 msgstr ""
 
 #: src/Presentation/Admin/ScopedConfigurationPage.php
@@ -10989,7 +11893,7 @@ msgid "Global settings cannot be reset here."
 msgstr ""
 
 #: src/Presentation/Admin/ScopedConfigurationPage.php
-msgid "Custom delivery settings were removed. Inheritance has been restored."
+msgid "The special delivery settings were removed. This item uses the settings of the level above again."
 msgstr ""
 
 #: src/Presentation/Admin/ScopedConfigurationPage.php
@@ -11007,11 +11911,11 @@ msgstr ""
 #. translators: %d: configuration version
 #: src/Presentation/Admin/ScopedConfigurationPage.php
 #, php-format
-msgid "Scoped configuration saved. Version is now %d."
+msgid "Delivery settings saved (version %d)."
 msgstr ""
 
 #: src/Presentation/Admin/ScopedConfigurationPage.php
-msgid "These saved delivery settings are inactive and currently ignored: customers see the inherited values. Saving them again makes them active."
+msgid "These saved delivery settings are switched off, so customers see the settings of the level above. Save them again to use them."
 msgstr ""
 
 #: src/Presentation/Admin/ScopedConfigurationPage.php
@@ -11111,7 +12015,7 @@ msgstr ""
 #. translators: %d: legacy rule id
 #: src/Presentation/Admin/ScopedConfigurationPage.php
 #, php-format
-msgid "Migrated from legacy rule #%d"
+msgid "Made from older rule %d"
 msgstr ""
 
 #: src/Presentation/Admin/ScopedConfigurationPage.php
@@ -11137,7 +12041,7 @@ msgstr ""
 #. translators: %d: legacy rule id
 #: src/Presentation/Admin/ScopedConfigurationPage.php
 #, php-format
-msgid "migrated from legacy rule #%d"
+msgid "made from older rule %d"
 msgstr ""
 
 #: src/Presentation/Admin/ScopedConfigurationPage.php
@@ -11204,7 +12108,7 @@ msgid "Zero is valid where the field allows it. Invalid numbers are rejected (ne
 msgstr ""
 
 #: src/Presentation/Admin/ScopedConfigurationPage.php
-msgid "“Add to inherited options” keeps the inherited list and adds more. “Remove from inherited options” keeps the inherited list minus the ones you select. “Use only these options” replaces the inherited list. An empty list means no delivery options for this setup."
+msgid "The level above is the product, or your Site-wide Defaults. “Add” keeps its options and adds the ones you tick. “Remove” keeps its options without the ones you tick. “Use only these options” ignores its options. If you tick nothing there, this setup has no delivery options."
 msgstr ""
 
 #: src/Presentation/Admin/ScopedConfigurationPage.php
@@ -11216,7 +12120,7 @@ msgid "Member IDs (comma-separated, order preserved)"
 msgstr ""
 
 #: src/Presentation/Admin/ScopedConfigurationPage.php
-msgid "These unsaved values now apply to the current saved revision. Submit again to keep them."
+msgid "Someone else saved this page while you were working. Your changes are still here but not saved. Save again to keep them."
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -11224,7 +12128,7 @@ msgid "Store information"
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "These values come from WooCommerce. Delivery Engine does not replace them."
+msgid "These values come from WooCommerce. To change them, go to the WooCommerce settings."
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -11272,6 +12176,10 @@ msgid "Set up %s"
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
+msgid "Tick one or both."
+msgstr ""
+
+#: src/Presentation/Admin/SetupWizardPage.php
 msgid "Delivery Options are local doorstep services such as Standard Delivery. Store Pickup is selected separately."
 msgstr ""
 
@@ -11294,7 +12202,7 @@ msgid "International fulfilment needs Air Shipping and/or Sea Shipping Delivery 
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "No compatible delivery options yet"
+msgid "No Delivery Option for this type yet"
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -11342,39 +12250,81 @@ msgid "Open full Delivery Charges page"
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
+msgid "Customers choose their town from this list, and you choose towns from it for your Delivery Areas."
+msgstr ""
+
+#: src/Presentation/Admin/SetupWizardPage.php
+msgid "Set your store country in the WooCommerce settings first."
+msgstr ""
+
+#. translators: 1: country name, 2: number of places
+#: src/Presentation/Admin/SetupWizardPage.php
+#, php-format
+msgid "%1$s: %2$s place loaded."
+msgid_plural "%1$s: %2$s places loaded."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s country name
+#: src/Presentation/Admin/SetupWizardPage.php
+#, php-format
+msgid "The town list for %s is loading in the background. You can continue with the setup."
+msgstr ""
+
+#. translators: %s country name
+#: src/Presentation/Admin/SetupWizardPage.php
+#, php-format
+msgid "The town list for %s was not loaded. Try again, or upload a file on the Location Packs page."
+msgstr ""
+
+#. translators: %s country name
+#: src/Presentation/Admin/SetupWizardPage.php
+#, php-format
+msgid "Load the town list for %s"
+msgstr ""
+
+#: src/Presentation/Admin/SetupWizardPage.php
+msgid "The download is free. It takes a few minutes in the background. Without it, customers can choose a region but no town."
+msgstr ""
+
+#: src/Presentation/Admin/SetupWizardPage.php
+msgid "Ask an administrator to load the town list. Without it, customers can choose a region but no town."
+msgstr ""
+
+#: src/Presentation/Admin/SetupWizardPage.php
+msgid "Other countries, or your own file"
+msgstr ""
+
+#: src/Presentation/Admin/SetupWizardPage.php
 msgid "Apply Site-wide Defaults"
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "Your delivery defaults are ready. Products without their own delivery settings can automatically use them."
+msgid "Your delivery defaults are ready. Products without their own delivery settings will use them."
 msgstr ""
 
-#. translators: %d catalog items assessed
+#. translators: %d number of products
 #: src/Presentation/Admin/SetupWizardPage.php
 #, php-format
-msgid "%d catalog item assessed"
-msgid_plural "%d catalog items assessed"
+msgid "%d product checked"
+msgid_plural "%d products checked"
 msgstr[0] ""
 msgstr[1] ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "Safe to inherit"
+msgid "Not changed"
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "Protected"
+msgid "This applies to all products without their own delivery settings, also to products you add later."
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "These settings will apply to existing and future products that do not have their own delivery exceptions."
+msgid "Products and variations with their own settings are not changed."
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "Product and variation exceptions will not be overwritten."
-msgstr ""
-
-#: src/Presentation/Admin/SetupWizardPage.php
-msgid "Future changes to inherited settings will update automatically."
+msgid "If you change a default later, these products change with it."
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -11386,7 +12336,12 @@ msgid "Almost ready"
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "A few items still need to be completed before Delivery Engine can serve customers."
+msgid "A few things are still needed before customers can choose a delivery."
+msgstr ""
+
+#: src/Presentation/Admin/SetupWizardPage.php
+#: assets/embeds/delivery-embeds-editor.js
+msgid "Delivery settings"
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -11402,7 +12357,7 @@ msgid "Delivery Engine active"
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "Open the zone, click Add shipping method, and choose Delivery. You can do this before Activate Delivery Engine."
+msgid "Open the zone, press Add shipping method and choose Delivery. Do this before you activate the Delivery Engine."
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -11421,12 +12376,18 @@ msgstr ""
 msgid "Progress saved. You can continue setup from Delivery Engine."
 msgstr ""
 
+#. translators: 1: product values that now use the defaults, 2: products that keep their own settings
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "Delivery Engine could not be activated until setup is complete."
+#, php-format
+msgid "Site-wide defaults are active. Saved product values that now use the defaults: %1$d. Products left with their own settings: %2$d. Older delivery rules were not changed."
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "Delivery Engine is active for Classic Checkout."
+msgid "Finish the setup before you activate the Delivery Engine."
+msgstr ""
+
+#: src/Presentation/Admin/SetupWizardPage.php
+msgid "The Delivery Engine was not activated. Finish the setup first."
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -11442,7 +12403,27 @@ msgid "Delivery area created."
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
+msgid "The town list is already loaded or loading."
+msgstr ""
+
+#: src/Presentation/Admin/SetupWizardPage.php
+msgid "The download could not start. Try again, or upload a file on the Location Packs page."
+msgstr ""
+
+#: src/Presentation/Admin/SetupWizardPage.php
+msgid "The town list is being downloaded in the background. You can continue with the setup."
+msgstr ""
+
+#: src/Presentation/Admin/SetupWizardPage.php
 msgid "Pickup location created and selected."
+msgstr ""
+
+#: src/Presentation/Admin/SetupWizardPage.php
+msgid "Enter an estimated delivery, for example “1–3 business days”."
+msgstr ""
+
+#: src/Presentation/Admin/SetupWizardPage.php
+msgid "Delivery is not ticked, but a Delivery Option is. Tick Delivery to offer it, or untick the Delivery Options to offer Store Pickup only."
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -11454,7 +12435,7 @@ msgid "Create an Air Shipping or Sea Shipping Delivery Option for International 
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "You don't have a compatible Delivery Option yet."
+msgid "You don't have a Delivery Option for this type yet."
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -11466,15 +12447,19 @@ msgid "International shipping option"
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
+msgid "Type of delivery"
+msgstr ""
+
+#: src/Presentation/Admin/SetupWizardPage.php
 msgid "Create and select"
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "Linked to selected option"
+msgid "For the chosen option"
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "No delivery charges are linked yet."
+msgid "No Delivery Charge for the chosen options yet."
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -11482,7 +12467,7 @@ msgid "+ Create another Delivery Charge"
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "You don't have a compatible Delivery Charge yet."
+msgid "You don't have a Delivery Charge for these options yet."
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -11490,11 +12475,7 @@ msgid "Charge name"
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "Use or create a default area"
-msgstr ""
-
-#: src/Presentation/Admin/SetupWizardPage.php
-msgid "Advanced pricing can be refined later on the Delivery Charges page."
+msgid "Use the default area, or create it"
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -11523,6 +12504,10 @@ msgid "You don't have a pickup location yet."
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
+msgid "When is an order ready for pickup?"
+msgstr ""
+
+#: src/Presentation/Admin/SetupWizardPage.php
 msgid "Save & finish later"
 msgstr ""
 
@@ -11535,7 +12520,7 @@ msgid "Fulfilment Types"
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "Areas & Charges"
+msgid "Towns, Areas & Charges"
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -11551,7 +12536,7 @@ msgid "Review delivery setup"
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "You are reviewing the current store configuration. Existing product and variation exceptions stay protected."
+msgid "You are checking your current settings. Products and variations with their own settings are not changed."
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -11559,7 +12544,7 @@ msgid "Set up how products are fulfilled and delivered across your store. We’l
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "This is an existing Delivery Engine installation. Existing delivery configuration is still serving customers while you finish Delivery Engine setup."
+msgid "The Delivery Engine was already in use here. Customers keep the current delivery settings while you finish the setup."
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -11571,11 +12556,11 @@ msgid "Products are available from a store and may support delivery or pickup."
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "Products require international Air and/or Sea delivery."
+msgid "Products come from abroad by air or sea."
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "These settings become the normal delivery rules for warehouse products unless a product has its own exception."
+msgid "These settings become the normal delivery rules for warehouse products unless a product has its own settings."
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -11591,7 +12576,7 @@ msgid "None configured yet"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentCreationErrorMessages.php
-msgid "This paid order is missing a usable delivery snapshot, so delivery shipments could not be created."
+msgid "This paid order has no usable delivery details saved with it, so no shipment could be created."
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentCreationErrorMessages.php
@@ -11622,6 +12607,24 @@ msgstr ""
 #: src/Presentation/Admin/ShipmentPresentation.php
 #, php-format
 msgid "Store pickup: %s"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentPresentation.php
+msgid "No phone number on the order"
+msgstr ""
+
+#. translators: 1: store name, 2: order number
+#: src/Presentation/Admin/ShipmentPresentation.php
+#, php-format
+msgid "Hello, this is %1$s about the delivery of your order %2$s."
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentPresentation.php
+msgid "Call"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentPresentation.php
+msgid "WhatsApp"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentPresentation.php
@@ -11675,10 +12678,6 @@ msgstr ""
 
 #: src/Presentation/Admin/ShipmentPresentation.php
 msgid "System"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentPresentation.php
-msgid "Staff"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentPresentation.php
@@ -11857,6 +12856,15 @@ msgid "Search shipment, order, or tracking"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Shared/CustomerStorefrontCopy.php
+msgid "Delivery address"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentsPage.php
+msgid "Note from the customer"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentsPage.php
 msgid "Estimated time to prepare"
 msgstr ""
 
@@ -11909,6 +12917,7 @@ msgid "SKU"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
 msgid "Item unavailable"
 msgstr ""
 
@@ -12117,7 +13126,7 @@ msgid "Public carrier name shown to the customer. Leave blank if no carrier has 
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
-msgid "The identifier supplied by the carrier. This is not the shipment reference."
+msgid "The tracking number from the carrier. This is not the shipment reference."
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
@@ -12163,7 +13172,7 @@ msgid "Products follow Site-wide Defaults unless customised below. Change only t
 msgstr ""
 
 #: src/Presentation/Admin/StaffDeliveryCustomizeView.php
-msgid "Inherited delivery and pickup details are confirmed after saving."
+msgid "Delivery and pickup details from the level above are shown after you save."
 msgstr ""
 
 #: src/Presentation/Admin/StaffDeliveryCustomizeView.php
@@ -12229,11 +13238,11 @@ msgid "Remove options"
 msgstr ""
 
 #: src/Presentation/Admin/StaffDeliveryCustomizeView.php
-msgid "Add keeps inherited options; Remove excludes the selected options; Use only these options replaces the inherited list. An empty replacement means no delivery options."
+msgid "“Add” keeps the options of the level above and adds the ones you tick. “Remove” leaves out the ones you tick. “Use only these options” ignores the level above. If you tick nothing there, there are no delivery options."
 msgstr ""
 
 #: src/Presentation/Admin/StaffDeliveryCustomizeView.php
-msgid "Inherited fulfilment is confirmed after saving. The loaded options remain visible for review; the server validates your choices."
+msgid "The fulfilment type from the level above is shown after you save. Your choices are checked when you save."
 msgstr ""
 
 #: src/Presentation/Admin/StaffDeliveryCustomizeView.php
@@ -12249,7 +13258,7 @@ msgid "No matching loaded options. Clear the search to see the list."
 msgstr ""
 
 #: src/Presentation/Admin/StaffDeliveryCustomizeView.php
-msgid "Review selections outside the loaded list. Their names and compatibility cannot be confirmed here; saving validates them."
+msgid "These choices are not in the list above, so we can’t show their names here. They are checked when you save."
 msgstr ""
 
 #. translators: %d selected delivery option ID
@@ -12273,7 +13282,7 @@ msgid "Saved setting:"
 msgstr ""
 
 #: src/Presentation/Admin/StaffDeliveryCustomizeView.php
-msgid "Inherited values are confirmed after saving."
+msgid "Values from the level above are shown after you save."
 msgstr ""
 
 #: src/Presentation/Admin/StaffDeliveryCustomizeView.php
@@ -12509,11 +13518,11 @@ msgid "Supplier created."
 msgstr ""
 
 #: src/Presentation/Admin/SuppliersOriginsPage.php
-msgid "Supplier updated, but audit logging failed."
+msgid "Supplier updated, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/SuppliersOriginsPage.php
-msgid "Supplier created, but audit logging failed."
+msgid "Supplier created, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/SuppliersOriginsPage.php
@@ -12537,7 +13546,7 @@ msgid "Supplier deactivated."
 msgstr ""
 
 #: src/Presentation/Admin/SuppliersOriginsPage.php
-msgid "Supplier deactivated, but audit logging failed."
+msgid "Supplier deactivated, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/SuppliersOriginsPage.php
@@ -12557,11 +13566,11 @@ msgid "Origin created."
 msgstr ""
 
 #: src/Presentation/Admin/SuppliersOriginsPage.php
-msgid "Origin updated, but audit logging failed."
+msgid "Origin updated, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/SuppliersOriginsPage.php
-msgid "Origin created, but audit logging failed."
+msgid "Origin created, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/SuppliersOriginsPage.php
@@ -12585,7 +13594,7 @@ msgid "Origin deactivated."
 msgstr ""
 
 #: src/Presentation/Admin/SuppliersOriginsPage.php
-msgid "Origin deactivated, but audit logging failed."
+msgid "Origin deactivated, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/SuppliersOriginsPage.php
@@ -12597,7 +13606,7 @@ msgid "Supplier permanently deleted."
 msgstr ""
 
 #: src/Presentation/Admin/SuppliersOriginsPage.php
-msgid "Supplier deleted, but audit logging failed."
+msgid "Supplier deleted, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/SuppliersOriginsPage.php
@@ -12609,7 +13618,7 @@ msgid "Origin permanently deleted."
 msgstr ""
 
 #: src/Presentation/Admin/SuppliersOriginsPage.php
-msgid "Origin deleted, but audit logging failed."
+msgid "Origin deleted, but the change could not be written to the change history."
 msgstr ""
 
 #: src/Presentation/Admin/SuppliersOriginsPage.php
@@ -13109,7 +14118,7 @@ msgid "Restores full Delivery Engine access for the WordPress Administrator role
 msgstr ""
 
 #: src/Presentation/Admin/SystemStatusPage.php
-msgid "Delivery capabilities were re-synced successfully."
+msgid "The Delivery Engine permissions were repaired."
 msgstr ""
 
 #: src/Presentation/Admin/SystemStatusPage.php
@@ -13238,6 +14247,202 @@ msgstr ""
 #: src/Presentation/Admin/SystemStatusPage.php
 #, php-format
 msgid "Error: %s"
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Tick at least one delivery first."
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Choose the new status first."
+msgstr ""
+
+#. translators: %d: highest number of deliveries
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+#, php-format
+msgid "Nothing was changed. Tick at most %d deliveries at a time."
+msgstr ""
+
+#. translators: 1: number of deliveries, 2: shipment status
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+#, php-format
+msgid "%1$d delivery is now \"%2$s\"."
+msgid_plural "%1$d deliveries are now \"%2$s\"."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of deliveries, 2: shipment status
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+#, php-format
+msgid "%1$d delivery was already \"%2$s\"."
+msgid_plural "%1$d deliveries were already \"%2$s\"."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of deliveries
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+#, php-format
+msgid "%d delivery was not changed."
+msgid_plural "%d deliveries were not changed."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of deliveries
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+#, php-format
+msgid "And %d more."
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "All shipments"
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "This list is not complete"
+msgstr ""
+
+#. translators: %d: number of deliveries
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+#, php-format
+msgid "Only the newest %d deliveries were looked at. Record what was delivered, so finished work leaves this list, and look for older ones under Shipments."
+msgstr ""
+
+#. translators: %d: number of orders
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+#, php-format
+msgid "%d cash on delivery order is not in this list yet"
+msgid_plural "%d cash on delivery orders are not in this list yet"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Create the shipment first. The order then appears here."
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "To deliver today"
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Later days"
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Delivered today"
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Which deliveries"
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Chosen area (nothing here)"
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "All areas"
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Show"
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Print list"
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Prints the ticked deliveries, or all of them when none is ticked."
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Nothing is promised for a later day."
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Deliveries without a fixed day are under \"To deliver today\"."
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Nothing has been recorded as delivered today."
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Tick a delivery under \"To deliver today\" and set it to Delivered."
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Nothing to deliver today."
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Paid orders appear here by themselves. Pickups are under Shipments."
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Set the ticked deliveries to"
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Choose a status"
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Reason, for staff only"
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Needed for Delivery attempt failed, Returned to store and Delayed, and for a delivery that is Delayed now."
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Change status"
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Customers get an email straight away for Dispatched, Out for delivery, Delivered, Delivery attempt failed and Delayed, unless that email is switched off in WooCommerce."
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Late"
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Today"
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "No fixed day"
+msgstr ""
+
+#. translators: %s: name of a group of deliveries, such as Late
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+#, php-format
+msgid "Tick all: %s"
+msgstr ""
+
+#. translators: %s: shipment reference
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+#, php-format
+msgid "Tick delivery %s"
+msgstr ""
+
+#. translators: %s: amount of money
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+#, php-format
+msgid "Not paid yet: %s for the whole order"
+msgstr ""
+
+#. translators: %s: what the customer wrote at checkout
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+#, php-format
+msgid "Customer: %s"
+msgstr ""
+
+#. translators: %s: date of the order
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+#, php-format
+msgid "Ordered %s"
 msgstr ""
 
 #: src/Presentation/Admin/Validation/DeliveryOfferValidator.php
@@ -13417,15 +14622,15 @@ msgid "This fulfilment choice is not allowed for the selected availability."
 msgstr ""
 
 #: src/Presentation/Admin/Validation/ProductDeliveryRuleValidator.php
-msgid "Delivery offers must be empty when fulfilment choice is store pickup."
+msgid "Delivery Options must be empty when fulfilment choice is store pickup."
 msgstr ""
 
 #: src/Presentation/Admin/Validation/ProductDeliveryRuleValidator.php
-msgid "At least one delivery offer is required for delivery fulfilment."
+msgid "At least one Delivery Option is required for delivery fulfilment."
 msgstr ""
 
 #: src/Presentation/Admin/Validation/ProductDeliveryRuleValidator.php
-msgid "One or more selected delivery offers do not exist."
+msgid "One or more selected Delivery Options do not exist."
 msgstr ""
 
 #: src/Presentation/Admin/Validation/ProductDeliveryRuleValidator.php
@@ -13465,7 +14670,7 @@ msgid "Variation ID must be zero or a positive integer."
 msgstr ""
 
 #: src/Presentation/Admin/Validation/ProductDeliveryRuleValidator.php
-msgid "Enter a delivery choice identifier. Support staff may provide one for you."
+msgid "Enter the delivery choice code. Support staff can give you one."
 msgstr ""
 
 #: src/Presentation/Admin/Validation/ProductDeliveryRuleValidator.php
@@ -13473,19 +14678,19 @@ msgid "An active product rule already exists for this target and fulfilment avai
 msgstr ""
 
 #: src/Presentation/Admin/Validation/RateCardValidator.php
-msgid "Delivery offer is required."
+msgid "Delivery Option is required."
 msgstr ""
 
 #: src/Presentation/Admin/Validation/RateCardValidator.php
-msgid "Selected delivery offer does not exist."
+msgid "Selected Delivery Option does not exist."
 msgstr ""
 
 #: src/Presentation/Admin/Validation/RateCardValidator.php
-msgid "Destination zone is required."
+msgid "Delivery Area is required."
 msgstr ""
 
 #: src/Presentation/Admin/Validation/RateCardValidator.php
-msgid "Selected destination zone does not exist."
+msgid "Selected Delivery Area does not exist."
 msgstr ""
 
 #: src/Presentation/Admin/Validation/RateCardValidator.php
@@ -13527,6 +14732,95 @@ msgstr ""
 #: src/Presentation/Email/CustomerOrderDeliveryEmailSummaryRenderer.php
 #: src/Presentation/Frontend/CustomerOrderDeliverySummaryRenderer.php
 msgid "Delivery details"
+msgstr ""
+
+#: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
+msgid "Delivery fee answered"
+msgstr ""
+
+#: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
+msgid "Sent to the shop when a customer accepts a delivery fee, pays it, chooses to collect, or wants neither."
+msgstr ""
+
+#: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
+msgid "Order {order_number}: the customer answered about the delivery fee"
+msgstr ""
+
+#: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
+msgid "Recipient(s)"
+msgstr ""
+
+#: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
+msgid "Email addresses with commas between them. Left empty, it goes to the address of the site administrator."
+msgstr ""
+
+#: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
+msgid "The customer answered about the delivery fee."
+msgstr ""
+
+#: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
+msgid "The customer accepted the delivery fee. Wait with the delivery until it is paid."
+msgstr ""
+
+#: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
+msgid "The delivery fee is settled. The delivery can go out."
+msgstr ""
+
+#: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
+msgid "The customer collects the order. There is no delivery."
+msgstr ""
+
+#: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
+msgid "The customer wants neither the delivery nor to collect. Nothing was cancelled or refunded. Please decide and contact the customer."
+msgstr ""
+
+#: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
+msgid "Open the delivery fee of this order"
+msgstr ""
+
+#: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
+msgid "Delivery fee for the customer"
+msgstr ""
+
+#: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
+msgid "Sent when staff name the delivery fee of an order that had none at checkout. It holds the link to accept the fee or to collect."
+msgstr ""
+
+#: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
+msgid "The delivery fee for your order {order_number}: {delivery_fee}"
+msgstr ""
+
+#: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "Your delivery fee"
+msgstr ""
+
+#: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
+#: src/Presentation/Email/Status/ShipmentStatusEmail.php
+msgid "Hi,"
+msgstr ""
+
+#. translators: %s: customer first name
+#: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
+#: src/Presentation/Email/Status/ShipmentStatusEmail.php
+#, php-format
+msgid "Hi %s,"
+msgstr ""
+
+#: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
+msgid "We have worked out what it costs to deliver your order. Open your order to accept this fee, or to collect your order instead. We wait for your answer before we send anything."
+msgstr ""
+
+#: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
+msgid "You can accept it until"
+msgstr ""
+
+#: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
+msgid "Good to know"
+msgstr ""
+
+#: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
+msgid "Accept the fee or collect your order"
 msgstr ""
 
 #: src/Presentation/Email/Status/DelayedEmail.php
@@ -13648,13 +14942,8 @@ msgid "The text after the greeting. Leave it empty to use the standard message. 
 msgstr ""
 
 #: src/Presentation/Email/Status/ShipmentStatusEmail.php
-msgid "Hi,"
-msgstr ""
-
-#. translators: %s: customer first name
-#: src/Presentation/Email/Status/ShipmentStatusEmail.php
-#, php-format
-msgid "Hi %s,"
+#: src/Presentation/Frontend/DeliveryStatusPage.php
+msgid "Follow your delivery or pickup"
 msgstr ""
 
 #: src/Presentation/Embeds/DeliveryComponentService.php
@@ -13670,10 +14959,6 @@ msgstr ""
 #: src/Presentation/Embeds/DeliveryEmbedOptionsEndpoint.php
 #: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
 msgid "Delivery options are not available for this product."
-msgstr ""
-
-#: src/Presentation/Embeds/EmbedCopy.php
-msgid "Deliver to"
 msgstr ""
 
 #: src/Presentation/Embeds/EmbedCopy.php
@@ -13742,6 +15027,10 @@ msgstr ""
 msgid "Pickup location"
 msgstr ""
 
+#: src/Presentation/Frontend/CustomerShipmentRenderer.php
+msgid "We’ll keep your items until"
+msgstr ""
+
 #. translators: %s: customer-facing shipment reference
 #: src/Presentation/Frontend/CustomerShipmentRenderer.php
 #, php-format
@@ -13754,6 +15043,10 @@ msgstr ""
 
 #: src/Presentation/Frontend/CustomerShipmentRenderer.php
 msgid "Opens in a new tab"
+msgstr ""
+
+#: src/Presentation/Frontend/CustomerShipmentRenderer.php
+msgid "What happened so far"
 msgstr ""
 
 #: src/Presentation/Frontend/CustomerShipmentRenderer.php
@@ -13774,12 +15067,238 @@ msgid_plural "and %d more"
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/Presentation/Frontend/DeliveryStatusPage.php
+msgid "Enter your order number and the email address or phone number you used for the order."
+msgstr ""
+
+#: src/Presentation/Frontend/DeliveryStatusPage.php
+msgid "Too many tries. Please wait a minute and try again."
+msgstr ""
+
+#: src/Presentation/Frontend/DeliveryStatusPage.php
+msgid "We couldn’t find a delivery or pickup with those details. Check the order number, and use the email address or phone number you gave with the order."
+msgstr ""
+
+#: src/Presentation/Frontend/DeliveryStatusPage.php
+msgid "This link no longer works. Enter your order number to look up your delivery."
+msgstr ""
+
+#: src/Presentation/Frontend/DeliveryStatusPage.php
+msgid "Questions about your delivery?"
+msgstr ""
+
+#. translators: %s: the store's phone number
+#: src/Presentation/Frontend/DeliveryStatusPage.php
+#, php-format
+msgid "Call us on %s"
+msgstr ""
+
+#: src/Presentation/Frontend/DeliveryStatusPage.php
+msgid "This order isn’t paid yet. We’ll start on it when we receive the payment."
+msgstr ""
+
+#: src/Presentation/Frontend/DeliveryStatusPage.php
+msgid "We have your order and are waiting for your payment to be confirmed."
+msgstr ""
+
+#: src/Presentation/Frontend/DeliveryStatusPage.php
+msgid "This order was cancelled."
+msgstr ""
+
+#: src/Presentation/Frontend/DeliveryStatusPage.php
+msgid "This order was refunded."
+msgstr ""
+
+#: src/Presentation/Frontend/DeliveryStatusPage.php
+msgid "We have your order. Each step will show here once we start on it."
+msgstr ""
+
+#. translators: %s: last three digits of the customer's phone number
+#: src/Presentation/Frontend/DeliveryStatusPage.php
+#, php-format
+msgid "You get WhatsApp messages about this order on the number ending in %s."
+msgstr ""
+
+#. translators: %s: last three digits of the customer's phone number
+#: src/Presentation/Frontend/DeliveryStatusPage.php
+#, php-format
+msgid "Do you want WhatsApp messages about this order, on the number ending in %s? We send one when its delivery status changes, and nothing else. WhatsApp receives your phone number, order number and the link to this page. You can stop at any time."
+msgstr ""
+
+#: src/Presentation/Frontend/DeliveryStatusPage.php
+msgid "Stop WhatsApp messages"
+msgstr ""
+
+#: src/Presentation/Frontend/DeliveryStatusPage.php
+msgid "Yes, message me on WhatsApp"
+msgstr ""
+
+#: src/Presentation/Frontend/DeliveryStatusPage.php
+msgid "Order number"
+msgstr ""
+
+#: src/Presentation/Frontend/DeliveryStatusPage.php
+msgid "It is in your order confirmation email."
+msgstr ""
+
+#: src/Presentation/Frontend/DeliveryStatusPage.php
+msgid "Email address or phone number on the order"
+msgstr ""
+
+#: src/Presentation/Frontend/DeliveryStatusPage.php
+msgid "Show my delivery"
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/BlocksFeeWording.php
+msgid "Agreed after your order"
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/BlocksFeeWording.php
+msgid "No charge now"
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "We could not find that order. Open it from your email or your account and try again."
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "This page was open for a long time. Please choose again."
+msgstr ""
+
+#. translators: %s: order number
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+#, php-format
+msgid "This is the delivery fee for order %s. See that order."
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "We are working out the delivery fee for your address. We will email it to you, and you can then accept it or collect your order instead. You do not have to do anything now."
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "Delivery to your address costs"
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "This fee has ended. Contact us for a new one, or collect your order."
+msgstr ""
+
+#. translators: %s: date and time
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+#, php-format
+msgid "You can accept it until %s."
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "You accepted the delivery fee of"
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "We send your order as soon as this fee is paid."
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "Pay the delivery fee"
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "We are waiting for your payment to arrive."
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "Delivery fee agreed:"
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "You pay it together with your order when it is delivered."
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "We are getting your delivery ready."
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "You collect this order yourself, so there is no delivery fee. Wait until we tell you that it is ready."
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "You told us that neither the delivery nor collecting suits you. We will contact you."
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "We will contact you about the delivery."
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "Or collect your order, without a delivery fee:"
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "You can also collect your order, without a delivery fee:"
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "I will collect it"
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "Neither suits me"
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "Accept the delivery"
+msgstr ""
+
+#. translators: %s: amount
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+#, php-format
+msgid "Accept the delivery fee of %s"
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "The delivery fee has changed. Please look at the new fee before you answer."
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "This delivery fee has ended. Contact us for a new one, or collect your order."
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "This order was already answered. Its present state is shown below."
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "Choose where you want to collect your order."
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "Your payment for the delivery is already on its way. Contact us if you want to collect the order instead."
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "That is not possible for this order now. Please contact us."
+msgstr ""
+
+#: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
+msgid "Your answer could not be saved. Nothing has changed. Please try again in a minute."
+msgstr ""
+
 #: src/Presentation/Frontend/MatchingLocationFieldRenderer.php
 msgid "Delivery location"
 msgstr ""
 
 #: src/Presentation/Frontend/MatchingLocationFieldRenderer.php
 msgid "City / Town"
+msgstr ""
+
+#: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
+msgid "Start typing your town"
+msgstr ""
+
+#. translators: %s: what the shopper typed.
+#: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
+#, php-format
+msgid "We could not find “%s” among the places we deliver to. Check the spelling or try the nearest town."
 msgstr ""
 
 #: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
@@ -13864,6 +15383,54 @@ msgstr ""
 #: src/Presentation/Frontend/VariableDeliverySelectorAssets.php
 #: src/Presentation/Shared/DeliveryPresentationLabels.php
 msgid "Pickup address"
+msgstr ""
+
+#: src/Presentation/Privacy/PersonalDataHooks.php
+msgid "The saved cart could not be removed. Please try again."
+msgstr ""
+
+#: src/Presentation/Privacy/PersonalDataHooks.php
+msgid "Removed the saved cart with its delivery address."
+msgstr ""
+
+#: src/Presentation/Privacy/PersonalDataHooks.php
+msgid "Delivery address and recipient"
+msgstr ""
+
+#: src/Presentation/Privacy/PersonalDataHooks.php
+msgid "Shipment tracking number"
+msgstr ""
+
+#: src/Presentation/Privacy/PersonalDataHooks.php
+msgid "Shipment tracking link"
+msgstr ""
+
+#: src/Presentation/Privacy/PersonalDataHooks.php
+msgid "Shipment note"
+msgstr ""
+
+#: src/Presentation/Privacy/PersonalDataHooks.php
+msgid "Delivery fee agreed after the order"
+msgstr ""
+
+#: src/Presentation/Privacy/PersonalDataHooks.php
+msgid "Note about the delivery fee"
+msgstr ""
+
+#: src/Presentation/Privacy/PersonalDataHooks.php
+msgid "WhatsApp messages about this order"
+msgstr ""
+
+#. translators: %s: date and time (UTC)
+#: src/Presentation/Privacy/PersonalDataHooks.php
+#, php-format
+msgid "Asked for on %s (UTC)"
+msgstr ""
+
+#. translators: %s: date and time (UTC)
+#: src/Presentation/Privacy/PersonalDataHooks.php
+#, php-format
+msgid "Stopped on %s (UTC)"
 msgstr ""
 
 #: src/Presentation/Rest/RestErrors.php
@@ -13951,6 +15518,10 @@ msgid "The shipments of this order must be created by staff in WordPress."
 msgstr ""
 
 #: src/Presentation/Rest/RestErrors.php
+msgid "The customer has not agreed to the delivery fee yet."
+msgstr ""
+
+#: src/Presentation/Rest/RestErrors.php
 msgid "Too many requests. Please wait and try again."
 msgstr ""
 
@@ -14004,10 +15575,6 @@ msgstr ""
 
 #: src/Presentation/Shared/CustomerStorefrontCopy.php
 msgid "Change destination"
-msgstr ""
-
-#: src/Presentation/Shared/CustomerStorefrontCopy.php
-msgid "Delivery address"
 msgstr ""
 
 #: src/Presentation/Shared/CustomerStorefrontCopy.php
@@ -14130,10 +15697,6 @@ msgstr ""
 
 #: assets/embeds/delivery-embeds-editor.js
 msgid "Layout"
-msgstr ""
-
-#: assets/embeds/delivery-embeds-editor.js
-msgid "Delivery settings"
 msgstr ""
 
 #: assets/blocks/delivery-info/block.json

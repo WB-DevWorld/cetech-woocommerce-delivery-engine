@@ -20,10 +20,8 @@ final class Stage14BRuntimeFreezeTest extends TestCase {
 
 		self::assertFalse( $flags->defaults()['enable_shipment_records'] );
 		self::assertFalse( $flags->defaults()['enable_tracking_links'] );
-		self::assertFalse( $flags->defaults()['enable_customer_timeline'] );
 		self::assertFalse( $flags->is_enabled( 'enable_shipment_records' ) );
 		self::assertFalse( $flags->is_enabled( 'enable_tracking_links' ) );
-		self::assertFalse( $flags->is_enabled( 'enable_customer_timeline' ) );
 	}
 
 	public function test_plugin_boot_does_not_create_shipments_or_bind_fulfillments_adapter(): void {
@@ -60,26 +58,14 @@ final class Stage14BRuntimeFreezeTest extends TestCase {
 		$adapter->persist();
 	}
 
-	public function test_settings_expose_v1_shipment_controls_and_keep_timeline_reserved(): void {
+	public function test_settings_expose_v1_shipment_controls(): void {
 		$plugin_root = dirname( __DIR__, 3 );
 		$settings    = (string) file_get_contents( $plugin_root . '/src/Presentation/Admin/DeliverySettingsPage.php' );
 
 		self::assertStringContainsString( "'enable_shipment_records'", $settings );
 		self::assertStringContainsString( "'enable_tracking_links'", $settings );
-		self::assertStringContainsString( "'enable_customer_timeline'", $settings );
-		self::assertDoesNotMatchRegularExpression(
-			'/UNAVAILABLE_EXPERIMENTAL_FLAGS\s*=\s*\[[^\]]*enable_shipment_records/s',
-			$settings
-		);
-		self::assertDoesNotMatchRegularExpression(
-			'/UNAVAILABLE_EXPERIMENTAL_FLAGS\s*=\s*\[[^\]]*enable_tracking_links/s',
-			$settings
-		);
-		self::assertMatchesRegularExpression(
-			'/UNAVAILABLE_EXPERIMENTAL_FLAGS\s*=\s*\[[^\]]*enable_customer_timeline/s',
-			$settings
-		);
-		self::assertStringContainsString( 'Enable shipment records', $settings );
-		self::assertStringContainsString( 'Enable customer tracking links', $settings );
+		self::assertStringNotContainsString( 'enable_customer_timeline', $settings );
+		self::assertStringContainsString( 'Keep shipment records', $settings );
+		self::assertStringContainsString( 'Show tracking links to customers', $settings );
 	}
 }

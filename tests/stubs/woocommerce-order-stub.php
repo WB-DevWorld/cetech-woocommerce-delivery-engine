@@ -75,6 +75,26 @@ if ( ! class_exists( 'WC_Order', false ) ) {
 			return (string) ( $this->data['billing_address'] ?? '' );
 		}
 
+		public function get_billing_phone(): string {
+			return (string) ( $this->data['billing_phone'] ?? '' );
+		}
+
+		public function get_shipping_phone(): string {
+			return (string) ( $this->data['shipping_phone'] ?? '' );
+		}
+
+		public function get_billing_country(): string {
+			return (string) ( $this->data['billing_country'] ?? '' );
+		}
+
+		public function get_shipping_country(): string {
+			return (string) ( $this->data['shipping_country'] ?? '' );
+		}
+
+		public function get_customer_note(): string {
+			return (string) ( $this->data['customer_note'] ?? '' );
+		}
+
 		/**
 		 * @return array<int|string, object>
 		 */
@@ -102,6 +122,9 @@ if ( ! class_exists( 'WC_Order', false ) ) {
 
 		public function delete_meta_data( string $key ): void {
 			unset( $this->data['meta'][ $key ] );
+		}
+
+		public function save_meta_data(): void {
 		}
 
 		public function get_qty_refunded_for_item( int $item_id ): float {
@@ -182,6 +205,12 @@ if ( ! class_exists( 'WC_Order', false ) ) {
 			return (string) ( $this->data['billing_email'] ?? '' );
 		}
 
+		public function get_date_modified( $context = 'view' ): mixed {
+			unset( $context );
+
+			return $this->data['date_modified'] ?? null;
+		}
+
 		public function get_currency(): string {
 			return (string) ( $this->data['currency'] ?? '' );
 		}
@@ -255,6 +284,18 @@ if ( ! class_exists( 'WC_Order_Item_Product', false ) ) {
 			return (int) ( $this->data['quantity'] ?? 1 );
 		}
 
+		public function get_total( string $context = 'view' ): string {
+			unset( $context );
+
+			return (string) ( $this->data['total'] ?? '0' );
+		}
+
+		public function get_total_tax( string $context = 'view' ): string {
+			unset( $context );
+
+			return (string) ( $this->data['total_tax'] ?? '0' );
+		}
+
 		public function meta_exists( string $key ): bool {
 			return array_key_exists( $key, $this->data['meta'] );
 		}
@@ -279,6 +320,9 @@ if ( ! class_exists( 'WC_Order_Item_Product', false ) ) {
 		}
 
 		public function save(): void {
+		}
+
+		public function save_meta_data(): void {
 		}
 	}
 }

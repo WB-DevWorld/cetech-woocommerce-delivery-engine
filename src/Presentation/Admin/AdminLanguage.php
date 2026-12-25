@@ -145,7 +145,7 @@ final class AdminLanguage {
 	}
 
 	public static function empty_default_settings(): string {
-		return 'No site-wide delivery defaults have been saved yet. Set them once so products can inherit them automatically.';
+		return 'No site-wide delivery defaults have been saved yet. Set them once and every product uses them automatically.';
 	}
 
 	public static function technical_details_summary(): string {

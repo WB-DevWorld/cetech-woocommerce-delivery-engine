@@ -41,7 +41,7 @@ final class BulkJobRollbackPresentationTest extends TestCase {
 		$job = $this->rollback_job( BulkJobStatus::RollbackQueued, 0, 0, 0 );
 
 		self::assertSame( 'Will restore', BulkJobAdminCopy::compare_after_heading( $job ) );
-		self::assertSame( 'Rollback result', BulkJobAdminCopy::job_result_heading( $job ) );
+		self::assertSame( 'Undo result', BulkJobAdminCopy::job_result_heading( $job ) );
 		self::assertSame( 'Waiting', BulkJobAdminCopy::item_status_label( BulkJobItemStatus::Pending, false, true ) );
 		self::assertNotSame( 'Applied', BulkJobAdminCopy::compare_after_heading( $job ) );
 		self::assertStringNotContainsString( 'Applied', BulkJobAdminCopy::compare_after_heading( $job ) );
@@ -52,7 +52,7 @@ final class BulkJobRollbackPresentationTest extends TestCase {
 
 		self::assertSame( 'Restored', BulkJobAdminCopy::compare_after_heading( $job ) );
 		self::assertSame( 'Restored', BulkJobAdminCopy::item_status_label( BulkJobItemStatus::RolledBack, false, true ) );
-		self::assertSame( 'Rolled back · 1 / 1', sprintf( '%s · %d / %d', BulkJobAdminCopy::status_label( $job->status ), $job->processed_count, $job->total_count ) );
+		self::assertSame( 'Undone · 1 / 1', sprintf( '%s · %d / %d', BulkJobAdminCopy::status_label( $job->status ), $job->processed_count, $job->total_count ) );
 	}
 
 	public function test_queued_rollback_current_is_applied_value_and_will_restore_is_previous_inheritance(): void {
@@ -85,14 +85,14 @@ final class BulkJobRollbackPresentationTest extends TestCase {
 		$applied = BulkJobAdminCopy::variation_policy_notice( BulkVariationPolicy::PreserveOverrides, 'applied' );
 		$rollback = BulkJobAdminCopy::variation_policy_notice( BulkVariationPolicy::PreserveOverrides, 'rollback' );
 
-		self::assertStringContainsString( 'This preview does not write variation rows', $preview );
-		self::assertStringContainsString( 'would use the proposed Product settings', $preview );
-		self::assertStringNotContainsString( 'This preview does not write', $applied );
-		self::assertStringNotContainsString( 'This preview does not write', $rollback );
-		self::assertStringContainsString( 'now use the updated Product settings through inheritance', $applied );
-		self::assertStringContainsString( 'No Variation override rows were created', $applied );
-		self::assertStringContainsString( 'restored to its previous inheritance state', $rollback );
-		self::assertStringContainsString( 'Inheriting Variations again resolve', $rollback );
+		self::assertStringContainsString( 'This preview changes nothing', $preview );
+		self::assertStringContainsString( 'would use its new settings', $preview );
+		self::assertStringNotContainsString( 'This preview', $applied );
+		self::assertStringNotContainsString( 'This preview', $rollback );
+		self::assertStringContainsString( 'now use its new settings', $applied );
+		self::assertStringContainsString( 'Variations with their own settings were not changed', $applied );
+		self::assertStringContainsString( 'has its earlier settings again', $rollback );
+		self::assertStringContainsString( 'All other variations follow the product again', $rollback );
 	}
 
 	/**
