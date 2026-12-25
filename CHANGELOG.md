@@ -16,6 +16,14 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 
+## 1.0.0-m3.0-dev.27, 25 December 2026 (development, database 16)
+
+Not on staging yet. The numbers `dev.23` to `dev.26` belong to other work.
+
+- **Added:** an email to staff when checkout refuses customers, so that somebody hears of it who is not in WordPress. An administrator enters up to five addresses under Settings, Advanced settings, Refused checkouts, and can send a test. At most one email an hour about the same problem, and one a day while checkout is paused. It names the problem, what to do and the last reference, and holds no customer details. The switch "Email staff when checkout refuses customers" is off, and the Activate button leaves it off ([how it works](docs/operations/OPERATIONS_GUIDE.md#emails-about-refused-checkouts)). Asked for by the owner on 25 December.
+- **Fixed:** when one setting on the Settings page could not be saved, such as a contact number with letters, the page still said only "Delivery settings saved". It now names what was not saved.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.26, 25 December 2026 (development, database 16)
 
 Not on staging yet.

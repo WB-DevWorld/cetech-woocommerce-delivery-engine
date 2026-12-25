@@ -217,8 +217,12 @@ final class ActionSchedulerUniqueStore {
 		$status    = $query['status'] ?? '';
 		$statuses  = is_array( $status ) ? $status : ( '' === $status ? [] : [ (string) $status ] );
 		$per_page  = (int) ( $query['per_page'] ?? 50 );
+		$before    = '<=' === ( $query['date_compare'] ?? '' ) ? (int) ltrim( (string) ( $query['date'] ?? '' ), '@' ) : null;
 		$ids       = [];
 		foreach ( $this->actions as $id => $row ) {
+			if ( null !== $before && $row['scheduled_at'] > $before ) {
+				continue;
+			}
 			if ( '' !== $hook && $row['hook'] !== $hook ) {
 				continue;
 			}

@@ -473,7 +473,9 @@ Open **Needs Attention** → **Fix Now** on a product → complete Site-wide cla
 Listed first when the plugin stopped customers from ordering. There is one row per reason, with the number of times and the last reference.  
 1. Read the advice in the row. A technical fault goes to technical support at once, with the reference.  
 2. Place a test order to see whether it still happens.  
-3. Press **Mark as checked**. If it happens again, the row comes back. Only staff who may change product delivery settings see this button.
+3. Press **Mark as checked**. If it happens again, the row comes back. Only staff who may change product delivery settings see this button.  
+
+To get an email about it as well, enter addresses under **Settings** → **Advanced settings** → **Refused checkouts**, save, press **Send a test email**, and tick the box.
 
 **Empty state**  
 “Nothing needs attention” means no checkout was refused since the last check, and listed products currently have a usable setup.

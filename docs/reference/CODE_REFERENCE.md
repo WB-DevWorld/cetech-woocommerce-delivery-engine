@@ -8,14 +8,14 @@ Built from the source by `php scripts/verify-docs.php --write`. CI fails when th
 
 | Item | Value |
 | --- | --- |
-| Plugin version | `1.0.0-m3.0-dev.26` |
+| Plugin version | `1.0.0-m3.0-dev.27` |
 | Database (schema) version | `16` |
 | WordPress, at least | 6.5 |
 | PHP, at least | 8.3 |
 | WooCommerce, at least | 8.0 |
 | Text domain | `cetech-woocommerce-delivery-engine` |
 
-## Feature switches (33)
+## Feature switches (34)
 
 Each switch is a WordPress option named `cetech_de_` plus the name below. The texts are the ones staff see.
 
@@ -54,6 +54,7 @@ Each switch is a WordPress option named `cetech_de_` plus the name below. The te
 | `enable_delivery_labels` | off | Printed parcel labels | Adds a “Print labels” button to Today’s deliveries, to a rider’s page and to each shipment. Staff print a label with the customer’s name, address and phone number, the order number, what is still to be paid and a code that opens the shipment for staff. On A4 paper or on a label printer. Needs shipment records. |
 | `enable_returns` | off | Returns | Adds Delivery Engine → Returns. Staff record goods that come back after a delivery or pickup, or because a delivery failed: why, which items, how they come back, whether they arrived and how it ended. The customer sees where the return stands with their order. Refunds are still made in WooCommerce. Needs shipment records. |
 | `enable_product_messages` | off | Messages with products | Shows short messages with products, such as “Pre-order – Ready in 2 to 3 weeks”, on product pages, in lists, in the cart and on orders. Write them under Delivery Engine → Product Messages; until you do, nothing changes. They inform only: prices, stock and delivery stay as they are. |
+| `enable_refused_checkout_emails` | off | Email staff when checkout refuses customers | Sends a short email to the addresses entered in Settings when the delivery check stops customers from ordering, so that somebody hears of it who is not in WordPress. At most one email an hour about the same problem, and one a day while checkout is paused. It holds no customer details. |
 
 ## Migrations (16)
 
@@ -130,6 +131,8 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | wp_option | `cetech_de_service_promise_adoption` | configuration |  |
 | wp_option | `cetech_de_event_cursors` | events |  |
 | wp_option | `cetech_de_checkout_refusal_alerts` | configuration |  |
+| wp_option | `cetech_de_refused_checkout_email_receivers` | configuration |  |
+| wp_option | `cetech_de_refused_checkout_email_state` | configuration |  |
 | wp_option | `cetech_de_delivery_status_page_id` | configuration |  |
 | wp_option | `cetech_de_whatsapp_connection` | configuration |  |
 | wp_option | `cetech_de_delivery_details_retention_months` | configuration |  |
@@ -220,6 +223,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | action_scheduler_api | `cetech_de_data_lifecycle_cleanup_batch` | owned_dispatch |  |
 | action_scheduler_api | `cetech_de_events_run` | owned_dispatch |  |
 | action_scheduler_api | `cetech_de_whatsapp_send` | owned_dispatch |  |
+| action_scheduler_api | `cetech_de_refused_checkout_email` | owned_dispatch |  |
 | action_scheduler_api | `action_scheduler_shared_storage` | shared_external |  |
 | object_cache_provider | `cetech_de_geography` | shared_external |  |
 | object_cache_provider | `cetech_de_geography_managed_v1` | shared_external |  |

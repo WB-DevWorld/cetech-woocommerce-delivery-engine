@@ -6,7 +6,7 @@ Last updated: 2026-12-24, from live GitHub and the batch source, together with t
 
 ## What the batch contains
 
-Source identity `1.0.0-m3.0-dev.26`, schema target 16. `master` has all of this except #292, #293, #295, #303, #309, working API writes (`dev.9`) and everything new from `dev.11` to `dev.26`, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events, 14 for pickup hours and capacity, 15 (`dev.14`) for riders, and 16 (`dev.20`) for returns. It holds `1.0.0-m2.6` and these additions:
+Source identity `1.0.0-m3.0-dev.27`, schema target 16. `master` has all of this except #292, #293, #295, #303, #309, working API writes (`dev.9`) and everything new from `dev.11` to `dev.27`, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events, 14 for pickup hours and capacity, 15 (`dev.14`) for riders, and 16 (`dev.20`) for returns. It holds `1.0.0-m2.6` and these additions:
 
 | Area | Built | Switch (default off) | Pull requests |
 |---|---|---|---|
@@ -34,6 +34,7 @@ Source identity `1.0.0-m3.0-dev.26`, schema target 16. `master` has all of this 
 | Block checkout | The delivery address step was hidden on desktop screens, so no delivery order could be placed there | none | #270 |
 | Product with options | A bare add-to-cart link, with no option chosen, ended in a critical error page. The shopper is now asked to choose. `dev.2` to `dev.6` have this fault | none | #272 |
 | Refused checkouts | Written to the WooCommerce log under the reference the shopper sees. After `dev.10`, Needs Attention lists them too, one row per reason, until staff mark the row as checked | none | #270, #314 |
+| Emails about refused checkouts | Staff whose addresses are in Settings get an email when checkout refuses customers: one an hour for each reason, one a day during a pause, no customer details. Not in the Activate button. New in `dev.27` | `enable_refused_checkout_emails` | see [guide](../operations/OPERATIONS_GUIDE.md#emails-about-refused-checkouts) |
 | Cached product pages | A page showing one shopper's saved location, or the pause notice, stays out of the page cache | none | #268 |
 | Changed delivery price | If the price changed since the customer last saw it, the order is not placed the first time: the message names the old and new price, and placing it again confirms. Classic and block checkout. There is no price hold | none | #278 |
 | Phones | The Delivery and Store Pickup switch, location fields, cart table and buttons fit small screens; "Your deliveries" shows the new pickup day after a day fills up | none | #277 |
