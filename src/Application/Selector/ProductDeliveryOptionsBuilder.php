@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Selector;
 
+use CetechDeliveryEngine\Application\Translation\StorefrontLanguage;
 use CetechDeliveryEngine\Application\Pickup\PickupLocationAddressFormatter;
 use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Application\ProductRule\ProductRuleResolutionResult;
@@ -308,12 +309,15 @@ final class ProductDeliveryOptionsBuilder {
 		$instructions = null;
 		$address      = null;
 		$location_label = null;
+		$location_id    = (int) ( $location['id'] ?? 0 );
 
 		if ( is_array( $location ) ) {
 			$name = trim( (string) ( $location['location_name'] ?? $location['name'] ?? '' ) );
 
 			if ( '' !== $name ) {
-				$location_label = $name;
+				$location_label = StorefrontLanguage::pickup_text( $location_id, StorefrontLanguage::PICKUP_NAME, $name );
+				// Also for the reason a full or closed place cannot be chosen.
+				$location['location_name'] = $location_label;
 			}
 
 			$address_text = PickupLocationAddressFormatter::format(
@@ -327,13 +331,13 @@ final class ProductDeliveryOptionsBuilder {
 			$instruction_text = trim( (string) ( $location['public_pickup_instructions'] ?? '' ) );
 
 			if ( '' !== $instruction_text ) {
-				$instructions = $instruction_text;
+				$instructions = StorefrontLanguage::pickup_text( $location_id, StorefrontLanguage::PICKUP_INSTRUCTIONS, $instruction_text );
 			}
 
 			$readiness = trim( (string) ( $location['readiness_estimate'] ?? '' ) );
 
 			if ( '' !== $readiness ) {
-				$estimate = $readiness;
+				$estimate = StorefrontLanguage::pickup_text( $location_id, StorefrontLanguage::PICKUP_READINESS, $readiness );
 			}
 		}
 
@@ -341,7 +345,6 @@ final class ProductDeliveryOptionsBuilder {
 			$label = $location_label;
 		}
 
-		$location_id = (int) ( $location['id'] ?? 0 );
 		// Closed or fully booked: still listed, so its reason can be shown, but it cannot be chosen.
 		$unavailable = PickupScheduleSurfaces::unavailable_reason( $location );
 
@@ -465,6 +468,8 @@ final class ProductDeliveryOptionsBuilder {
 
 			if ( '' === $public_label ) {
 				$public_label = __( 'Delivery option', 'cetech-woocommerce-delivery-engine' );
+			} else {
+				$public_label = StorefrontLanguage::offer_text( (int) $offer_id, StorefrontLanguage::OFFER_LABEL, $public_label );
 			}
 
 			$public_description = trim( (string) ( $row['public_description'] ?? '' ) );
@@ -477,7 +482,7 @@ final class ProductDeliveryOptionsBuilder {
 				$choice_label,
 				(int) $offer_id,
 				$public_label,
-				'' !== $public_description ? $public_description : null,
+				'' !== $public_description ? StorefrontLanguage::offer_text( (int) $offer_id, StorefrontLanguage::OFFER_DESCRIPTION, $public_description ) : null,
 				$this->format_estimate_text( $row, $configured_estimate ),
 				true,
 				null
@@ -586,6 +591,6 @@ final class ProductDeliveryOptionsBuilder {
 	 * @param array<string, mixed> $offer
 	 */
 	private function format_estimate_text( array $offer, ?string $configured_estimate = null ): ?string {
-		return DeliveryEstimatePrecedence::for_delivery( $configured_estimate, $offer );
+		return DeliveryEstimatePrecedence::for_delivery( StorefrontLanguage::estimate( DeliveryEstimatePrecedence::normalize( $configured_estimate ) ), $offer );
 	}
 }

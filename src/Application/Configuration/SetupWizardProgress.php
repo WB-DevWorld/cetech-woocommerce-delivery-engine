@@ -200,10 +200,10 @@ final class SetupWizardProgress {
 		$status = '' !== $status ? $status : $this->read()['status'];
 
 		return match ( $status ) {
-			self::STATUS_IN_PROGRESS => 'In progress',
-			self::STATUS_READY_TO_APPLY => 'Ready to apply',
-			self::STATUS_COMPLETE => 'Setup complete',
-			default => 'Not started',
+			self::STATUS_IN_PROGRESS => __( 'In progress', 'cetech-woocommerce-delivery-engine' ),
+			self::STATUS_READY_TO_APPLY => __( 'Ready to apply', 'cetech-woocommerce-delivery-engine' ),
+			self::STATUS_COMPLETE => __( 'Setup complete', 'cetech-woocommerce-delivery-engine' ),
+			default => __( 'Not started', 'cetech-woocommerce-delivery-engine' ),
 		};
 	}
 

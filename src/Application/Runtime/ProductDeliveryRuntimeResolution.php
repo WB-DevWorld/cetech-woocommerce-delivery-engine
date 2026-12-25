@@ -28,6 +28,13 @@ final class ProductDeliveryRuntimeResolution {
 	) {
 	}
 
+	/** The same settings, asked for by the id of a translated product. */
+	public function for_target( int $target_id ): self {
+		$result = ProductRuleResolutionResult::fromArray( [ 'input_target_id' => $target_id ] + $this->result->toArray() );
+
+		return new self( $result, $this->source, $this->configuration_fingerprint, $this->quote_dimensions_by_availability );
+	}
+
 	public function is_ecr(): bool {
 		return RuntimeConfigurationSource::ECR === $this->source;
 	}

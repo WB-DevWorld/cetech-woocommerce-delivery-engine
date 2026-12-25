@@ -123,14 +123,14 @@ final class OperationalReadinessAssessor {
 		if ( ConfigurationFieldKey::FULFILMENT_AVAILABILITY === $field_key ) {
 			$availability = $configuration->scalar( ConfigurationFieldKey::FULFILMENT_AVAILABILITY );
 			if ( null === $availability || EffectiveFieldState::Valid !== $availability->state ) {
-				return OperationalReadiness::needs_attention( 'Fulfilment type is incomplete.' );
+				return OperationalReadiness::needs_attention( __( 'Fulfilment type is incomplete.', 'cetech-woocommerce-delivery-engine' ) );
 			}
 
 			return OperationalReadiness::ready();
 		}
 
 		$overall = $this->reason_for_configuration( $configuration );
-		if ( null !== $overall && ConfigurationFieldKey::FULFILMENT_CHOICE === $field_key && str_contains( $overall, 'not allowed' ) ) {
+		if ( null !== $overall && ConfigurationFieldKey::FULFILMENT_CHOICE === $field_key && self::not_allowed_text() === $overall ) {
 			return OperationalReadiness::needs_attention( $overall );
 		}
 
@@ -139,10 +139,10 @@ final class OperationalReadinessAssessor {
 			return OperationalReadiness::ready();
 		}
 		if ( EffectiveFieldState::Invalid === $field->state ) {
-			return OperationalReadiness::needs_attention( 'This product has a fulfilment combination that is not allowed.' );
+			return OperationalReadiness::needs_attention( self::not_allowed_text() );
 		}
 		if ( EffectiveFieldState::Unresolved === $field->state ) {
-			return OperationalReadiness::needs_attention( 'Required delivery settings are still missing.' );
+			return OperationalReadiness::needs_attention( __( 'Required delivery settings are still missing.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 
 		return OperationalReadiness::ready();
@@ -162,16 +162,16 @@ final class OperationalReadinessAssessor {
 				|| in_array( ConfigurationReasonCode::CONSTRAINT_PICKUP_LOCATION_INVALID, $configuration->reason_codes, true )
 			)
 		) {
-			return 'Store Pickup is enabled but no valid Pickup Location is configured.';
+			return __( 'Store Pickup is enabled but no valid Pickup Location is configured.', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		if ( EffectiveFieldState::Invalid === $configuration->state ) {
-			return 'This product has a fulfilment combination that is not allowed.';
+			return self::not_allowed_text();
 		}
 
 		$availability = $configuration->scalar( ConfigurationFieldKey::FULFILMENT_AVAILABILITY );
 		if ( null === $availability || EffectiveFieldState::Valid !== $availability->state ) {
-			return 'Fulfilment type is incomplete.';
+			return __( 'Fulfilment type is incomplete.', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		$offer_reason = self::offer_field_readiness_for( $configuration )->reason;
@@ -183,10 +183,10 @@ final class OperationalReadinessAssessor {
 
 		$choice = $configuration->scalar( ConfigurationFieldKey::FULFILMENT_CHOICE );
 		if ( null !== $choice && EffectiveFieldState::Invalid === $choice->state ) {
-			return 'This product has a fulfilment combination that is not allowed.';
+			return self::not_allowed_text();
 		}
 		if ( null === $choice || EffectiveFieldState::Unresolved === $choice->state ) {
-			return 'Required delivery settings are still missing.';
+			return __( 'Required delivery settings are still missing.', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		// Private/technical unresolved fields (supplier, origin, logistics, priority)
@@ -194,6 +194,10 @@ final class OperationalReadinessAssessor {
 		// delivery fields are already valid.
 
 		return null;
+	}
+
+	private static function not_allowed_text(): string {
+		return __( 'This product has a fulfilment combination that is not allowed.', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	private function reason_for_configuration( \CetechDeliveryEngine\Domain\Configuration\EffectiveConfiguration $configuration ): ?string {
@@ -211,13 +215,13 @@ final class OperationalReadinessAssessor {
 	): OperationalReadiness {
 		$offers = $configuration->collection( ConfigurationFieldKey::DELIVERY_OFFER_IDS );
 		if ( null === $offers || EffectiveFieldState::Unresolved === $offers->state ) {
-			return OperationalReadiness::needs_attention( 'Delivery options are still missing.' );
+			return OperationalReadiness::needs_attention( __( 'Delivery options are still missing.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 		if ( EffectiveFieldState::Invalid === $offers->state ) {
-			return OperationalReadiness::needs_attention( 'Delivery options could not be applied with the current fulfilment settings.' );
+			return OperationalReadiness::needs_attention( __( 'Delivery options could not be applied with the current fulfilment settings.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 		if ( EffectiveFieldState::Valid !== $offers->state || [] === $offers->members ) {
-			return OperationalReadiness::needs_attention( 'No usable delivery option is configured.' );
+			return OperationalReadiness::needs_attention( __( 'No usable delivery option is configured.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 
 		return OperationalReadiness::ready();

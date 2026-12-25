@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Frontend;
 
+use CetechDeliveryEngine\Application\Translation\StorefrontLanguage;
 use CetechDeliveryEngine\Application\Geography\StorefrontGeographyEndpoint;
 use CetechDeliveryEngine\Application\Cart\CartCustomerContextEditorService;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
@@ -91,7 +92,7 @@ final class CartCustomerContextEditorRenderer {
 			self::SCRIPT_HANDLE,
 			'cetechDeCartContextEditor',
 			[
-				'ajaxUrl'   => function_exists( 'admin_url' ) ? admin_url( 'admin-ajax.php' ) : '',
+				'ajaxUrl'   => StorefrontLanguage::ajax_url(),
 				'geography' => [
 					'childrenAction' => StorefrontGeographyEndpoint::CHILDREN_ACTION,
 					'searchAction'   => StorefrontGeographyEndpoint::SEARCH_ACTION,

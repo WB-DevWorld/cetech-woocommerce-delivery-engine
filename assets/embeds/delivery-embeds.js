@@ -247,7 +247,12 @@
 
 	function compactEstimate(option) {
 		var raw = option.estimate_line ? String(option.estimate_line) : String(option.estimate_text || '');
-		return raw.replace(/^Estimated(?:\s+delivery)?\s*:?\s+/i, '').trim();
+		var line = raw.replace(/^Estimated(?:\s+delivery)?\s*:?\s+/i, '').trim();
+		var label = i18n('estimated', '');
+		if (label && line.toLowerCase().indexOf(label.toLowerCase()) === 0) {
+			line = line.slice(label.length).replace(/^\s*:?\s+/, '').trim();
+		}
+		return line;
 	}
 
 	function infoItemHtml(option) {

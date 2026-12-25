@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Order;
 
+use CetechDeliveryEngine\Application\Translation\StorefrontLanguage;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidationResult;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidator;
@@ -362,6 +363,9 @@ class OrderDeliverySnapshotBuilder {
 		}
 
 		$description = trim( (string) ( $offer['public_description'] ?? '' ) );
+
+		// Kept in the language of the order.
+		$description = StorefrontLanguage::offer_text( $delivery_offer_id, StorefrontLanguage::OFFER_DESCRIPTION, $description );
 
 		return '' !== $description ? sanitize_text_field( $description ) : null;
 	}

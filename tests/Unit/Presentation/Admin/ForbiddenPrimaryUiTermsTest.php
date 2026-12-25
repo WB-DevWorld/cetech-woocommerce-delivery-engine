@@ -84,8 +84,8 @@ final class ForbiddenPrimaryUiTermsTest extends TestCase {
 			\CetechDeliveryEngine\Application\Configuration\Admin\ReasonCodeLabelMapper::explain(
 				\CetechDeliveryEngine\Domain\Configuration\ConfigurationReasonCode::UNRESOLVED_GLOBAL_VALUE
 			),
-			\CetechDeliveryEngine\Application\Configuration\Admin\ScopedConfigurationNotices::TRANSITIONAL_MESSAGE,
-			\CetechDeliveryEngine\Application\Configuration\Admin\ScopedConfigurationNotices::CATEGORY_WARNING_MESSAGE,
+			\CetechDeliveryEngine\Application\Configuration\Admin\ScopedConfigurationNotices::transitional_message(),
+			\CetechDeliveryEngine\Application\Configuration\Admin\ScopedConfigurationNotices::category_warning_message(),
 			\CetechDeliveryEngine\Presentation\Admin\FeatureFlagLabels::label( 'enable_effective_configuration_runtime' ),
 			\CetechDeliveryEngine\Presentation\Admin\FeatureFlagLabels::label( 'enable_variable_product_ecr_runtime' ),
 		];

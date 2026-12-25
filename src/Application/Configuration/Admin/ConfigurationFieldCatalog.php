@@ -71,15 +71,15 @@ final class ConfigurationFieldCatalog {
 
 	public static function label( string $field_key ): string {
 		return match ( $field_key ) {
-			ConfigurationFieldKey::FULFILMENT_AVAILABILITY => 'Fulfilment',
-			ConfigurationFieldKey::FULFILMENT_CHOICE => 'Default customer choice',
-			ConfigurationFieldKey::LOGISTICS_PROFILE_ID => 'Logistics profile',
-			ConfigurationFieldKey::SUPPLIER_ID => 'Supplier',
-			ConfigurationFieldKey::ORIGIN_ID => 'Origin',
-			ConfigurationFieldKey::PICKUP_LOCATION_ID => 'Pickup Location',
-			ConfigurationFieldKey::PRIORITY => 'Priority',
-			ConfigurationFieldKey::ESTIMATED_DELIVERY => 'Estimated delivery',
-			ConfigurationFieldKey::DELIVERY_OFFER_IDS => 'Delivery options',
+			ConfigurationFieldKey::FULFILMENT_AVAILABILITY => __( 'Fulfilment', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationFieldKey::FULFILMENT_CHOICE => __( 'Default customer choice', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationFieldKey::LOGISTICS_PROFILE_ID => __( 'Logistics profile', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationFieldKey::SUPPLIER_ID => __( 'Supplier', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationFieldKey::ORIGIN_ID => __( 'Origin', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationFieldKey::PICKUP_LOCATION_ID => __( 'Pickup Location', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationFieldKey::PRIORITY => __( 'Priority', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationFieldKey::ESTIMATED_DELIVERY => __( 'Estimated delivery', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationFieldKey::DELIVERY_OFFER_IDS => __( 'Delivery options', 'cetech-woocommerce-delivery-engine' ),
 			default => $field_key,
 		};
 	}
@@ -114,7 +114,7 @@ final class ConfigurationFieldCatalog {
 	}
 
 	public static function technical_delivery_details_label(): string {
-		return 'Technical delivery details';
+		return __( 'Technical delivery details', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function is_business_field( string $field_key ): bool {
@@ -127,15 +127,15 @@ final class ConfigurationFieldCatalog {
 
 	public static function description( string $field_key ): string {
 		return match ( $field_key ) {
-			ConfigurationFieldKey::FULFILMENT_AVAILABILITY => 'Choose where this item is fulfilled from, such as In Store, In Warehouse, or International. This affects which delivery methods can be offered.',
-			ConfigurationFieldKey::FULFILMENT_CHOICE => 'What is selected first for the customer. They can still choose the other one.',
-			ConfigurationFieldKey::LOGISTICS_PROFILE_ID => 'A logistics profile groups the delivery handling rules used to fulfil an item, such as how it is dispatched or which delivery services can be used. Choose “Turn off” if this item should not use a profile.',
-			ConfigurationFieldKey::SUPPLIER_ID => 'Private supplier reference. Choose “Turn off” if this item should not use a supplier.',
-			ConfigurationFieldKey::ORIGIN_ID => 'Private origin reference. Choose “Turn off” if this item should not use an origin.',
-			ConfigurationFieldKey::PICKUP_LOCATION_ID => 'Where customers collect the item when Store Pickup is on. Use the site-wide default, choose another location, or turn Store Pickup off for this product.',
-			ConfigurationFieldKey::PRIORITY => 'If more than one delivery setup fits, the one with the lowest number is used. Most products can leave this unchanged. Zero is allowed.',
-			ConfigurationFieldKey::ESTIMATED_DELIVERY => 'The delivery time customers see, such as 3–5 days, for every delivery option of this product. Leave it unchanged to use the site-wide default. A different time here does not change the delivery option or its price.',
-			ConfigurationFieldKey::DELIVERY_OFFER_IDS => 'Choose whether this product uses the delivery options of the level above, adds more, removes some, or uses only the ones you tick. If you tick nothing, this setup has no delivery options.',
+			ConfigurationFieldKey::FULFILMENT_AVAILABILITY => __( 'Choose where this item is fulfilled from, such as In Store, In Warehouse, or International. This affects which delivery methods can be offered.', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationFieldKey::FULFILMENT_CHOICE => __( 'What is selected first for the customer. They can still choose the other one.', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationFieldKey::LOGISTICS_PROFILE_ID => __( 'A logistics profile groups the delivery handling rules used to fulfil an item, such as how it is dispatched or which delivery services can be used. Choose “Turn off” if this item should not use a profile.', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationFieldKey::SUPPLIER_ID => __( 'Private supplier reference. Choose “Turn off” if this item should not use a supplier.', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationFieldKey::ORIGIN_ID => __( 'Private origin reference. Choose “Turn off” if this item should not use an origin.', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationFieldKey::PICKUP_LOCATION_ID => __( 'Where customers collect the item when Store Pickup is on. Use the site-wide default, choose another location, or turn Store Pickup off for this product.', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationFieldKey::PRIORITY => __( 'If more than one delivery setup fits, the one with the lowest number is used. Most products can leave this unchanged. Zero is allowed.', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationFieldKey::ESTIMATED_DELIVERY => __( 'The delivery time customers see, such as 3–5 days, for every delivery option of this product. Leave it unchanged to use the site-wide default. A different time here does not change the delivery option or its price.', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationFieldKey::DELIVERY_OFFER_IDS => __( 'Choose whether this product uses the delivery options of the level above, adds more, removes some, or uses only the ones you tick. If you tick nothing, this setup has no delivery options.', 'cetech-woocommerce-delivery-engine' ),
 			default => '',
 		};
 	}
@@ -157,13 +157,13 @@ final class ConfigurationFieldCatalog {
 	public static function enum_options( string $field_key ): ?array {
 		return match ( $field_key ) {
 			ConfigurationFieldKey::FULFILMENT_AVAILABILITY => [
-				FulfilmentAvailability::InternationalFulfilment->value => 'International',
-				FulfilmentAvailability::InStore->value => 'In Store',
-				FulfilmentAvailability::InWarehouse->value => 'In Warehouse',
+				FulfilmentAvailability::InternationalFulfilment->value => __( 'International', 'cetech-woocommerce-delivery-engine' ),
+				FulfilmentAvailability::InStore->value => __( 'In Store', 'cetech-woocommerce-delivery-engine' ),
+				FulfilmentAvailability::InWarehouse->value => __( 'In Warehouse', 'cetech-woocommerce-delivery-engine' ),
 			],
 			ConfigurationFieldKey::FULFILMENT_CHOICE => [
-				FulfilmentChoice::Delivery->value => 'Delivery',
-				FulfilmentChoice::StorePickup->value => 'Store Pickup',
+				FulfilmentChoice::Delivery->value => __( 'Delivery', 'cetech-woocommerce-delivery-engine' ),
+				FulfilmentChoice::StorePickup->value => __( 'Store Pickup', 'cetech-woocommerce-delivery-engine' ),
 			],
 			default => null,
 		};
@@ -171,7 +171,7 @@ final class ConfigurationFieldCatalog {
 
 	public static function slice_label( string $slice_key ): string {
 		if ( '' === $slice_key ) {
-			return 'Default delivery setup';
+			return __( 'Default delivery setup', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		$options = self::enum_options( ConfigurationFieldKey::FULFILMENT_AVAILABILITY );

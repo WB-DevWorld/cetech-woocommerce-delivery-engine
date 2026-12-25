@@ -111,8 +111,8 @@ final class LegacyCategoryConfigurationInspector {
 		return [
 			'has_legacy_category_rules' => $has,
 			'rule_ids'                  => array_values( array_unique( $rule_ids ) ),
-			'warning_title'             => ScopedConfigurationNotices::CATEGORY_WARNING_TITLE,
-			'warning_message'           => ScopedConfigurationNotices::CATEGORY_WARNING_MESSAGE,
+			'warning_title'             => ScopedConfigurationNotices::category_warning_title(),
+			'warning_message'           => ScopedConfigurationNotices::category_warning_message(),
 		];
 	}
 }

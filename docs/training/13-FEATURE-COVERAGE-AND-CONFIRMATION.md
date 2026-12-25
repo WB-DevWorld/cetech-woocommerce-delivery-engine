@@ -79,7 +79,7 @@ Tick on the live training site. Keep one copy per trainee (or per site smoke).
 | B6 | Access matrix | [02](02-COMPLETE-ADMIN-GUIDE.md) Settings | Administrator row is locked. Shop Manager (or another real role) can be granted only the needed capabilities. | ☐ |
 | B7 | Restore Administrator Access | [02](02-COMPLETE-ADMIN-GUIDE.md) | Staff know the notice is for users who can manage WordPress options, and it is **not** inside Technical Diagnostics. Do not practise lockout. | ☐ |
 | B8 | Cart & Checkout Blocks status (not a toggle) | [02](02-COMPLETE-ADMIN-GUIDE.md) Settings | Settings shows **WooCommerce Cart & Checkout Blocks** as status. There is no experimental “turn on Blocks to fix shipping” checkbox. | ☐ |
-| B9 | Optional integrations are status only | [02](02-COMPLETE-ADMIN-GUIDE.md) Settings | **Optional integrations** lists detected plugins. These are not compatibility switches. WoodMart / WPML / WCML / WCFM / VitePOS adapters are not required for core delivery. | ☐ |
+| B9 | Optional integrations are status only | [02](02-COMPLETE-ADMIN-GUIDE.md) Settings | **Optional integrations** lists detected plugins. These are not compatibility switches. WoodMart / WCML / WCFM / VitePOS adapters are not required for core delivery. | ☐ |
 | B10 | Advanced left collapsed | [12](12-SETUP-CONFIGURE-AND-TEST.md) Settings | Advanced stays collapsed. Do not flip leftover experimental switches. | ☐ |
 | B11 | Native leftover methods fail closed | playbook 40 | For a Delivery Engine cart, WooCommerce **Flat rate** / **Local pickup** on the same zone must not quietly replace the Delivery Engine fee. Missing Delivery Engine pricing must not become silent free shipping. | ☐ |
 
@@ -152,7 +152,8 @@ Train staff that these are **not** available. Do not demonstrate them as working
 | Customer timeline | Not in this plugin version. |
 | Carrier APIs / automatic tracking updates | Staff type tracking by hand. The plugin does not log into carriers. |
 | Shipment emails as a Delivery Engine product | WooCommerce order emails may include compact Delivery details when that Settings box is on. There is no separate carrier-email product. |
-| WPML / WCML / WCFM / VitePOS adapters | Optional integrations show detection only. Core delivery does not depend on them. |
+| WCML / WCFM / VitePOS adapters | Optional integrations show detection only. Core delivery does not depend on them. |
+| WPML | What staff type can be shown in the shopper's language ([how](../operations/OPERATIONS_GUIDE.md#translate-what-staff-typed-wpml)). Tried with a stand-in, not with WPML itself. |
 | WoodMart as a required integration | Core must work without WoodMart. Do not edit the WoodMart parent theme. |
 | Stage 15 / per-item locations / Return-Refund as a Delivery Engine money workflow | Not this release. WooCommerce remains the owner of payments and refunds. |
 | Stage 15 / later RC identities | Not this release. Protected published baseline is **1.0.0-rc.12**. Do not retag RC.12 or earlier. No Pilot, no production, no RC.13. |

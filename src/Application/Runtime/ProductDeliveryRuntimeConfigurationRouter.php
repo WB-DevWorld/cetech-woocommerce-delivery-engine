@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Runtime;
 
+use CetechDeliveryEngine\Application\Translation\StorefrontLanguage;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Domain\Enum\ProductTargetType;
 
@@ -38,13 +39,16 @@ final class ProductDeliveryRuntimeConfigurationRouter implements ProductDelivery
 	}
 
 	public function resolve( string $target_type, int $target_id ): ProductDeliveryRuntimeResolution {
-		$decision = $this->decide( $target_type, $target_id );
+		$settings_id = StorefrontLanguage::settings_id( sanitize_key( $target_type ), $target_id );
+		$decision    = $this->decide( $target_type, $settings_id );
 
-		return match ( $decision ) {
-			RuntimeConfigurationSource::ECR => $this->ecr_source->resolve( $target_type, $target_id ),
-			RuntimeConfigurationSource::LEGACY_CATEGORY_COMPATIBILITY => $this->legacy_category_source->resolve( $target_type, $target_id ),
-			default => $this->legacy_source->resolve( $target_type, $target_id ),
+		$resolution = match ( $decision ) {
+			RuntimeConfigurationSource::ECR => $this->ecr_source->resolve( $target_type, $settings_id ),
+			RuntimeConfigurationSource::LEGACY_CATEGORY_COMPATIBILITY => $this->legacy_category_source->resolve( $target_type, $settings_id ),
+			default => $this->legacy_source->resolve( $target_type, $settings_id ),
 		};
+
+		return $settings_id === $target_id ? $resolution : $resolution->for_target( $target_id );
 	}
 
 	/**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\PromiseDates;
 
+use CetechDeliveryEngine\Application\Translation\StorefrontLanguage;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
 use CetechDeliveryEngine\Application\ProductRule\ProductRuleResolutionResult;
@@ -197,9 +198,10 @@ final class PromiseDateRequestFactory {
 		$availability = sanitize_key( $availability );
 
 		try {
+			// Promise rules are saved for the product a translation was made from.
 			return new PromiseDateRequest(
-				$product_id,
-				$variation_id,
+				StorefrontLanguage::settings_id( 'product', $product_id ),
+				StorefrontLanguage::settings_id( 'variation', $variation_id ),
 				PromiseDateRequest::CHOICE_DELIVERY,
 				$offer_id,
 				null !== $zone_id && $zone_id > 0 ? $zone_id : null,

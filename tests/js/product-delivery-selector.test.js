@@ -1802,3 +1802,24 @@ describe('Default country: only served places, and a price from the town alone',
 		expect(note.hidden).toBe(true);
 	});
 });
+
+describe('Shop in another language', () => {
+	it('translates the heading, the estimate label and the button for more places', () => {
+		const html = loadSelector().renderOptionsHtml(
+			[{
+				is_available: true,
+				display_key: 'in_store:delivery:11',
+				fulfilment_choice: 'delivery',
+				delivery_offer_public_label: 'Standard',
+				estimate_line: 'Livraison estimée : 2 à 4 jours'
+			}],
+			'in_store:delivery:11',
+			{ i18n: { deliveryTo: 'Livraison à %s', estimated: 'Livraison estimée' } },
+			'Lomé'
+		);
+
+		expect(html).toContain('Livraison à Lomé');
+		expect(html).toContain('estimate">2 à 4 jours<');
+		expect(html).not.toContain('Delivery to');
+	});
+});

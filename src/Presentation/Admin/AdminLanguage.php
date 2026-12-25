@@ -13,127 +13,129 @@ namespace CetechDeliveryEngine\Presentation\Admin;
 final class AdminLanguage {
 
 	public static function menu_parent(): string {
-		return 'Delivery Engine';
+		return __( 'Delivery Engine', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function menu_dashboard(): string {
-		return 'Overview';
+		return __( 'Overview', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function menu_settings(): string {
-		return 'Settings';
+		return __( 'Settings', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function menu_delivery_settings(): string {
-		return 'Site-wide Defaults';
+		return __( 'Site-wide Defaults', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function menu_overview(): string {
-		return 'Overview';
+		return __( 'Overview', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function menu_setup_guide(): string {
-		return 'Setup Guide';
+		return __( 'Setup Guide', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function wizard_title(): string {
-		return 'Set up Delivery';
+		return __( 'Set up Delivery', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function menu_delivery_options(): string {
-		return 'Delivery Options';
+		return __( 'Delivery Options', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function menu_delivery_areas(): string {
-		return 'Delivery Areas';
+		return __( 'Delivery Areas', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function menu_delivery_charges(): string {
-		return 'Delivery Charges';
+		return __( 'Delivery Charges', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function menu_pickup_locations(): string {
-		return 'Pickup Locations';
+		return __( 'Pickup Locations', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function menu_product_exceptions(): string {
-		return 'Product Exceptions';
+		return __( 'Product Exceptions', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function menu_needs_attention(): string {
-		return 'Needs Attention';
+		return __( 'Needs Attention', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function menu_shipments(): string {
-		return 'Shipments';
+		return __( 'Shipments', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function run_setup_guide_again(): string {
-		return 'Run Setup Guide Again';
+		return __( 'Run Setup Guide Again', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function menu_preview(): string {
-		return 'Delivery Settings Preview';
+		return __( 'Delivery Settings Preview', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function menu_legacy_rules(): string {
-		return 'Legacy Delivery Rules';
+		return __( 'Legacy Delivery Rules', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function page_delivery_settings(): string {
-		return 'Delivery Settings';
+		return __( 'Delivery Settings', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function page_preview(): string {
-		return 'Delivery Settings Preview';
+		return __( 'Delivery Settings Preview', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function page_legacy_rules(): string {
-		return 'Legacy Delivery Rules';
+		return __( 'Legacy Delivery Rules', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function tab_default_settings(): string {
-		return 'Site-wide Defaults';
+		return __( 'Site-wide Defaults', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function tab_product_settings(): string {
-		return 'Product-Specific Settings';
+		return __( 'Product-Specific Settings', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function tab_variation_settings(): string {
-		return 'Variation-Specific Settings';
+		return __( 'Variation-Specific Settings', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function delivery_setup_label(): string {
-		return 'Delivery setup';
+		return __( 'Delivery setup', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function currently_using( string $source_label ): string {
-		return 'Currently using: ' . $source_label;
+		/* translators: %s: where the setting comes from */
+		return sprintf( __( 'Currently using: %s', 'cetech-woocommerce-delivery-engine' ), $source_label );
 	}
 
 	public static function empty_product_settings(): string {
-		return 'This product has no special delivery settings. It uses Site-wide Defaults until you customize it.';
+		return __( 'This product has no special delivery settings. It uses Site-wide Defaults until you customize it.', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function customize_this_product(): string {
-		return 'Customize This Product';
+		return __( 'Customize This Product', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function customize_this_variation(): string {
-		return 'Customize This Variation';
+		return __( 'Customize This Variation', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function use_site_wide_default( string $profile_label ): string {
-		return 'Use ' . $profile_label . ' Site-wide Default';
+		/* translators: %s: fulfilment type */
+		return sprintf( __( 'Use %s Site-wide Default', 'cetech-woocommerce-delivery-engine' ), $profile_label );
 	}
 
 	public static function use_product_setting(): string {
-		return 'Use Product Setting';
+		return __( 'Use Product Setting', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function set_a_different_value(): string {
-		return 'Set a different value here';
+		return __( 'Set a different value here', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function diagnostics_capability(): string {
@@ -141,43 +143,43 @@ final class AdminLanguage {
 	}
 
 	public static function empty_variation_settings(): string {
-		return 'This variation has no special delivery settings. It currently uses its product settings.';
+		return __( 'This variation has no special delivery settings. It currently uses its product settings.', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function empty_default_settings(): string {
-		return 'No site-wide delivery defaults have been saved yet. Set them once and every product uses them automatically.';
+		return __( 'No site-wide delivery defaults have been saved yet. Set them once and every product uses them automatically.', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function technical_details_summary(): string {
-		return 'Technical details';
+		return __( 'Technical details', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function developer_information_summary(): string {
-		return 'Developer information';
+		return __( 'Developer information', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function technical_diagnostic_tools(): string {
-		return 'Technical diagnostic tools';
+		return __( 'Technical diagnostic tools', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function technical_diagnostic_tools_intro(): string {
-		return 'These tools are intended for technical support and troubleshooting. You do not need them for normal delivery setup or daily operations.';
+		return __( 'These tools are intended for technical support and troubleshooting. You do not need them for normal delivery setup or daily operations.', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function check_applicable_legacy_rule(): string {
-		return 'Check which legacy delivery rule applies';
+		return __( 'Check which legacy delivery rule applies', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function check_applicable_rule_button(): string {
-		return 'Check applicable rule';
+		return __( 'Check applicable rule', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function check_delivery_choice(): string {
-		return 'Check a delivery choice';
+		return __( 'Check a delivery choice', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function delivery_choice_identifier(): string {
-		return 'Delivery choice identifier';
+		return __( 'Delivery choice identifier', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	/**

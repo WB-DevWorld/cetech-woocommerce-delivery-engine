@@ -127,6 +127,8 @@ final class DataLifecycleManifest {
 		// Where a delivery fee may be agreed after the order (FeeAfterOrderSettings::OPTION).
 		'cetech_de_fee_after_order',
 		self::FULL_DELETE_REQUEST,
+		// Whether WPML lists the current texts (WpmlTextRegistration::OPTION).
+		'cetech_de_wpml_texts',
 	];
 	/** The counted Needs Attention list (NeedsAttentionSnapshotStore::option_names()). It is made again from the saved settings. */
 	public const ATTENTION_OPTIONS = [
@@ -438,6 +440,7 @@ final class DataLifecycleManifest {
 			self::CAPABILITIES_MARKER => 'src/Core/Capabilities/Capabilities.php',
 			self::UNINSTALL_INTENT => 'src/Presentation/Admin/DeliverySettingsPage.php',
 			self::FULL_DELETE_REQUEST => 'src/Bootstrap/FullDelete.php',
+			'cetech_de_wpml_texts' => 'src/Integrations/WPML/WpmlTextRegistration.php',
 			self::COORDINATOR_OPTION, self::UNINSTALL_STATUS => 'src/Bootstrap/DataLifecycleManifest.php',
 			'cetech_de_global_configuration_version', 'cetech_de_v3_config_migration_report' => 'src/Infrastructure/Persistence/ScopedConfigurationSchema.php',
 			'cetech_de_sitewide_defaults' => 'src/Application/Configuration/SiteWideDefaultsSettings.php',

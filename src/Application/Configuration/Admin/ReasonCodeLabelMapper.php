@@ -14,10 +14,10 @@ final class ReasonCodeLabelMapper {
 
 	public static function state_label( EffectiveFieldState $state ): string {
 		return match ( $state ) {
-			EffectiveFieldState::Valid => 'Ready',
-			EffectiveFieldState::Unresolved => 'Needs configuration',
-			EffectiveFieldState::Disabled => 'Disabled',
-			EffectiveFieldState::Invalid => 'Configuration problem',
+			EffectiveFieldState::Valid => __( 'Ready', 'cetech-woocommerce-delivery-engine' ),
+			EffectiveFieldState::Unresolved => __( 'Needs configuration', 'cetech-woocommerce-delivery-engine' ),
+			EffectiveFieldState::Disabled => __( 'Disabled', 'cetech-woocommerce-delivery-engine' ),
+			EffectiveFieldState::Invalid => __( 'Configuration problem', 'cetech-woocommerce-delivery-engine' ),
 		};
 	}
 
@@ -47,14 +47,14 @@ final class ReasonCodeLabelMapper {
 
 	public static function explain( string $code ): string {
 		return match ( $code ) {
-			ConfigurationReasonCode::UNRESOLVED_GLOBAL_VALUE => 'No default value has been set, and this product does not provide its own value.',
-			ConfigurationReasonCode::INVALID_COLLECTION_OPERATION => 'The level above has no delivery options to add to or remove from yet. Set the Site-wide Defaults first, or choose “Use only these options”.',
-			ConfigurationReasonCode::INVALID_SCOPE_RELATIONSHIP => 'The variation does not belong to the selected parent product.',
-			ConfigurationReasonCode::MISSING_REQUIRED_FIELD => 'A required setting is missing.',
-			ConfigurationReasonCode::UNSUPPORTED_DISABLE => 'This setting cannot be turned off.',
-			ConfigurationReasonCode::INVALID_REFERENCE => 'A selected supplier, origin, profile, or offer is not valid.',
-			ConfigurationReasonCode::INVALID_REQUEST => 'This delivery settings request is not valid.',
-			ConfigurationReasonCode::CONSTRAINT_PICKUP_LOCATION_INVALID => 'Store Pickup is enabled but no valid active Pickup Location is configured.',
+			ConfigurationReasonCode::UNRESOLVED_GLOBAL_VALUE => __( 'No default value has been set, and this product does not provide its own value.', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationReasonCode::INVALID_COLLECTION_OPERATION => __( 'The level above has no delivery options to add to or remove from yet. Set the Site-wide Defaults first, or choose “Use only these options”.', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationReasonCode::INVALID_SCOPE_RELATIONSHIP => __( 'The variation does not belong to the selected parent product.', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationReasonCode::MISSING_REQUIRED_FIELD => __( 'A required setting is missing.', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationReasonCode::UNSUPPORTED_DISABLE => __( 'This setting cannot be turned off.', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationReasonCode::INVALID_REFERENCE => __( 'A selected supplier, origin, profile, or offer is not valid.', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationReasonCode::INVALID_REQUEST => __( 'This delivery settings request is not valid.', 'cetech-woocommerce-delivery-engine' ),
+			ConfigurationReasonCode::CONSTRAINT_PICKUP_LOCATION_INVALID => __( 'Store Pickup is enabled but no valid active Pickup Location is configured.', 'cetech-woocommerce-delivery-engine' ),
 			default => $code,
 		};
 	}
