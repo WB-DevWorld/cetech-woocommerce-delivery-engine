@@ -49,7 +49,7 @@ Directions that the owner has confirmed but that are not built are in the [roadm
 ## Choices we rejected
 
 - **Shipping only the tested October commit, packaging `master` with two engines, or rebuilding** (28 October). The first left out accepted corrections, the second could refuse purchases, the third threw away the only tested product. The project extended the one working engine instead, in releases that are useful by themselves.
-- **Holding the price for a time.** More states, expiry rules and support questions than the problem deserves.
+- **Holding the price for a time.** More states, expiry rules and support questions than the problem deserves. The code for it stays switched off until go-live and is removed after it, decided by the owner on 25 December ([what depends on it](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#technical-debt)).
 - **Reviving the promotion and returns stacks as they are.** Nothing in them has been in front of a user. [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227) and [#228](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/228) start from the need.
 - **Copying places from closed map services.** Their terms do not allow it for a public list.
 - **Fixing red CI by skipping the check.** Each break was repaired or re-pinned, except a security scan's false alarm on a test password (#251), which the owner approved.
