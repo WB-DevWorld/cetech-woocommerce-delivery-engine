@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 25 Dec 2026, 18:08 Ghana time (UTC)
+**Last updated:** 25 Dec 2026, 18:24 Ghana time (UTC)
 **Last checked other teams:** 25 Dec 2026, 18:08
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 
 ## Update log
 
+- 25 Dec 18:24: PRs 341 (page editor blocks), 340 (French) and 342 (delivery texts in the shopper's language, with a WPML connection) merged into the batch at 18:10 and 18:18; 342 carries 340 and passed every check. Version dev.17 is built with the repairs, the block fixes, French and the WPML connection; it is not installed and waits for the owner's permission. Staging stays on dev.14. A French speaker still has to read the customer texts. PR 343 (records what the teams agreed for DonLoft's product files) open, checks running.
 - 25 Dec 18:08: PRs 340 and 341 still open; 340's download check runs again shortly. The teams closed corrections to the shared list of product kinds at 18:00; it is an agreement between engineers, not approved by the owner. Signing in to the shared staging server still waits for the owner's look at its access settings.
 - 25 Dec 17:51: PRs 340 (French) and 341 (page editor blocks) open. On 340 one check failed because GitHub refused a download, not because of the change; it runs again around 18:10. 341 has one check left, none failed.
 - 25 Dec 17:36: PR 339 merged at 17:25; dev.15 was built and skipped on staging, which stays on dev.14. One later package will hold PR 340 (French) and PR 341 (page editor blocks) once both are merged; both open. Corrected three older lines in this file that still said the REST API is off on staging; it is on since 15:44.
