@@ -21,7 +21,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | [Planning and scope](#planning-and-scope) | 14 to 19 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
-| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45 |
+| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45, 52 |
 
 ## Testing
 
@@ -634,3 +634,14 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Same details for the Bridge, nothing internal beside them.
 - **What we learned:** An undocumented field can already have a reader. A throwaway shop settled in minutes what had waited a month.
 - **Recommendation:** For each new order field, decide who may read it through the API. Look for readers before removing one.
+
+### 52. Prove an erase by searching everything
+
+**Certainty:** Verified on a throwaway shop (WordPress 7.2, WooCommerce 11.4.1), 25 December 2026.
+
+- **Context:** A shop must be able to remove a customer. WooCommerce does it for its own order fields. A plugin has to add its part.
+- **Challenge:** A list of the places to clean is written from memory, and the place that is forgotten is also missing from the test.
+- **Action:** The check makes a customer with unmistakable names, erases them with WordPress's own tool, and searches every text column of every table, whoever owns it.
+- **Outcome:** It showed at once that orders kept in WooCommerce's own tables can have a second copy of the address in the old place, when code uses WooCommerce's old `set_address()`. Our own test did.
+- **What we learned:** Ask "is this person anywhere?", not "is this field empty?". Run it for both ways WooCommerce stores orders.
+- **Recommendation:** When a change stores something new about a person, add it to `scripts/qualification/personal-data-erase.php` in the same pull request.

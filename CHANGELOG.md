@@ -25,6 +25,9 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Changed:** the background queue is checked and repaired from the admin, WP-Cron and WP-CLI, where it also runs, and no longer from shoppers' pages.
 - **Fixed:** the form for choosing a delivery option again has its style in the classic mini-cart on every page.
 - **Tests:** CI fails when the plugin makes 10 or more database reads, or opens a connection of its own, on the home, account or shop page with an empty cart.
+- **Added:** WordPress's erase and export tools cover the delivery details of orders, shipments and saved carts. For orders, WooCommerce's setting "Remove personal data from orders on request" decides ([how it works](docs/operations/SECURITY_AND_PRIVACY.md#erase-export-and-keep-times)).
+- **Added:** a setting for how long the delivery details of finished orders are kept. It starts at "Keep them", which removes nothing. No database change.
+- **Added:** the delivery option answers for product and cart pages have a request limit per address, like place search. They answer for published products only, except to staff who may see the draft.
 
 ## 1.0.0-m3.0-dev.12, 25 December 2026 (development, database 14)
 

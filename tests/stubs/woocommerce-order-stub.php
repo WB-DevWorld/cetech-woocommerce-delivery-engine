@@ -124,6 +124,9 @@ if ( ! class_exists( 'WC_Order', false ) ) {
 			unset( $this->data['meta'][ $key ] );
 		}
 
+		public function save_meta_data(): void {
+		}
+
 		public function get_qty_refunded_for_item( int $item_id ): float {
 			$map = is_array( $this->data['refunded_qty'] ?? null ) ? $this->data['refunded_qty'] : [];
 
@@ -299,6 +302,9 @@ if ( ! class_exists( 'WC_Order_Item_Product', false ) ) {
 		}
 
 		public function save(): void {
+		}
+
+		public function save_meta_data(): void {
 		}
 	}
 }

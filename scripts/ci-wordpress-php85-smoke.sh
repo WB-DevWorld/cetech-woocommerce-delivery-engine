@@ -269,6 +269,8 @@ STORE_SMOKE_STAGE="rest_woocommerce_key"
 "${WP[@]}" eval-file "$ROOT/scripts/qualification/rest-woocommerce-key.php" "http://127.0.0.1:8085" --use-include --path="$CLEAN"
 STORE_SMOKE_STAGE="page_read_budget"
 "${WP[@]}" eval-file "$ROOT/scripts/qualification/page-read-budget.php" "http://127.0.0.1:8085" --use-include --path="$CLEAN"
+STORE_SMOKE_STAGE="personal_data_erase"
+"${WP[@]}" eval-file "$ROOT/scripts/qualification/personal-data-erase.php" --use-include --path="$CLEAN"
 
 DEBUG_LOG="$CLEAN/wp-content/debug.log"
 STORE_SMOKE_STAGE="debug_log"
