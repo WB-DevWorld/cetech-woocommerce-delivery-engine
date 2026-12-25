@@ -17,7 +17,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | Theme | Lessons |
 | --- | --- |
 | [Testing](#testing) | 1 to 8, 33, 40 to 42 |
-| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46, 49 |
+| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 49 |
 | [Planning and scope](#planning-and-scope) | 14 to 19 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
@@ -266,6 +266,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** In the same test the shopper no longer waits, and a payment made meanwhile is kept while the clean start puts everything back.
 - **What we learned:** A long transaction has to be tested with somebody else on the shop.
 - **Recommendation:** Hold the transaction open on purpose, use the shop as a customer, and read the database's list of waiting queries.
+
+### 48. Order with everything a real cart can hold
+
+**Certainty:** Verified on a throwaway shop (WordPress 7.2, WooCommerce 11.4.1), 25 December 2026.
+
+- **Context:** Just before payment, the checkout freezes a private picture of the order and compares it, so nothing can change in between.
+- **Challenge:** Every order with a coupon was refused, on both checkout types, however often the customer tried. An extra fee did the same.
+- **Root cause:** The picture knew goods, delivery and tax, and refused every other kind of order line. The rule was written for the saved quote, which allows no coupons, and then guarded every order.
+- **Action:** Coupon and fee lines are part of the picture now. A later change to them, or to the delivery total, is still refused.
+- **Outcome:** Orders with a coupon and with a fee go through on both checkouts. It was found by accident, while testing free delivery that is lost through a coupon.
+- **What we learned:** Hundreds of tests and several test shops had ordered goods only. "Unknown means refuse" is safe only when the list of known things is complete.
+- **Recommendation:** Test orders need a coupon, a fee, tax and two products, on both checkouts, before a package goes out.
 
 ### 49. Look at what the platform already prints
 

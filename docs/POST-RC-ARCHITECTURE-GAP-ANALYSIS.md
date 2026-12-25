@@ -149,7 +149,7 @@ Prefix: `{$wpdb->prefix}delivery_engine_*`. No DB-level FOREIGN KEYs (logical FK
 | `origins` | Private origin | `id` | `supplier_id`, address, lead days | Admin + rule FK |
 | `pickup_locations` | Public pickup info | `id` | public address/hours/instructions | Admin; limited runtime wiring |
 | `rate_cards` | Manual prices | `id` | `delivery_offer_id`, `destination_zone_id`, optional LP/supplier/origin, `charge_type`, `base_amount` default **0.0000**, unused columns (`free_shipping_threshold`, weight bands, etc.) | `RateQuoteEngine` |
-| `rate_card_rules` | Extensible rule KV | `id` | `rate_card_id`, `rule_key`, `rule_value` | **Unused** (no repository writers) |
+| `rate_card_rules` | Extensible rule KV | `id` | `rate_card_id`, `rule_key`, `rule_value` | Unused until December 2026. Now holds the everyday price rules, one row per charge with the key `price_rules` |
 | `audit_log` | Config change audit | `id` | actor, action, entity, previous/new JSON | Admin saves |
 | `product_delivery_rules` | Product/variation/category rules | `id` | `target_type`, `target_id`, fulfilment fields, JSON `delivery_offer_ids`, LP/supplier/origin, `priority`, `status` | Resolver + runtime |
 
@@ -202,7 +202,7 @@ That is **whole-record replacement**, not field-by-field inheritance.
 | Blocks adapter | **STUB / RESERVED** | Flag only | Unwired | Stage 10 |
 | Automated tests / CI | **MISSING** | Empty tests; no PHPCS/PHPStan/CI | Manual smoke only | Staged quality ladder |
 | Frontend asset pipeline | **MISSING** | No `assets/` build | PHP-rendered HTML | Add when JS variation UX needs it |
-| `rate_card_rules` table | **DEPRECATED BY LATEST DESIGN?** / unused | Schema present, no writers | Dead schema | Keep until design decides; do not build on it blindly |
+| `rate_card_rules` table | **DEPRECATED BY LATEST DESIGN?** / unused | Schema present, no writers. In use since December 2026, see section above | Was dead schema | Keep |
 | Category rules as inheritance layer | **DESIGN DECISION REQUIRED** | Resolver walks categories; flag unused as gate | Competing with Global model | Decide category vs global relationship |
 
 ---
