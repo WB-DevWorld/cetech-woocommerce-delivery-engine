@@ -21,6 +21,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 Not on staging yet.
 
 - **Added:** an administrator can have all Delivery Engine data deleted together with the plugin. It is confirmed at the bottom of Settings by typing `DELETE ALL DATA`, ends by itself after 24 hours, can be cancelled, and is off by default. WooCommerce orders and the delivery details saved on them always stay ([what goes and what stays](docs/operations/OPERATIONS_GUIDE.md#delete-the-plugin-and-its-data)). The older checkbox for temporary data and permissions keeps its meaning.
+- **Added:** beside that choice, before and after it is confirmed, a warning to update by uploading the new version over the old one. Deleting the old version first would delete the data.
 - **Added:** the Overview page links to Logistics Profiles and to Suppliers & Origins. Both pages worked, but nothing led to them.
 - **Fixed:** a promised date counted in business days was refused when the earliest and the latest start fell on different dates. It is now worked out, and still refused when the calendar can't prove the order of the dates ([#226](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/226)).
 - **Fixed:** "Manage product rules" on Logistics Profiles led to a page that no longer exists. It opens Product Exceptions.
