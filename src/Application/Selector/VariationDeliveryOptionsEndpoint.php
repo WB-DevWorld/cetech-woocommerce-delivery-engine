@@ -20,6 +20,7 @@ use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 use CetechDeliveryEngine\Domain\Enum\ProductTargetType;
 use CetechDeliveryEngine\Presentation\Shared\DeliveryPresentationLabels;
 use WC_Product;
+use CetechDeliveryEngine\Support\StorefrontOptionsBudget;
 use CetechDeliveryEngine\Support\StorefrontRequestCheck;
 
 /**
@@ -71,6 +72,8 @@ final class VariationDeliveryOptionsEndpoint {
 		if ( ! StorefrontRequestCheck::passes( $nonce, self::ACTION ) ) {
 			$this->respond_error( __( 'Delivery options are temporarily unavailable. Please try again.', 'cetech-woocommerce-delivery-engine' ) );
 		}
+
+		StorefrontOptionsBudget::enforce();
 
 		$product_id   = isset( $_REQUEST['product_id'] ) ? absint( wp_unslash( (string) $_REQUEST['product_id'] ) ) : 0;
 		$variation_id = isset( $_REQUEST['variation_id'] ) ? absint( wp_unslash( (string) $_REQUEST['variation_id'] ) ) : 0;

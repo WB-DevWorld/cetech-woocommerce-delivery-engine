@@ -8,9 +8,9 @@ namespace CetechDeliveryEngine\Presentation\Embeds;
  * Answers WordPress's personal data requests (Tools > Export / Erase Personal Data) for the
  * shopping destination a signed-in shopper saved.
  *
- * It is the only customer data this plugin itself writes to a user account. Delivery details on orders
- * and shipments are order history and are left alone. A guest's destination is in the
- * WooCommerce session, which has no email address to look it up by and expires by itself.
+ * Orders, shipments and saved carts are covered by Presentation\Privacy\PersonalDataHooks. A guest's
+ * destination is in the WooCommerce session, which has no email address to look it up by and expires
+ * by itself.
  */
 final class ShoppingDestinationPrivacy {
 

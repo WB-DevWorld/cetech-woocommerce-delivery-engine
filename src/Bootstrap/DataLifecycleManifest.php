@@ -105,6 +105,8 @@ final class DataLifecycleManifest {
 		'cetech_de_checkout_refusal_alerts',
 		// The delivery status page, and the encrypted WhatsApp connection.
 		'cetech_de_delivery_status_page_id', 'cetech_de_whatsapp_connection',
+		// How long delivery details of finished orders are kept (DeliveryDetailsRetention::OPTION_NAME).
+		'cetech_de_delivery_details_retention_months',
 		// Receipts of clean starts (CleanStartPolicy::RECEIPTS_OPTION).
 		'cetech_de_clean_start_receipts',
 	];
@@ -127,6 +129,8 @@ final class DataLifecycleManifest {
 		'_cetech_de_pickup_collection',
 		// Whether the customer asked for WhatsApp messages (WhatsAppConsent::META_KEY).
 		'_cetech_de_whatsapp_consent',
+		// When customer details were removed from the delivery record (DeliveryDetailsEraser::ERASED_META).
+		'_cetech_de_delivery_details_erased',
 	];
 	public const USER_KEYS = [
 		'cetech_de_dismissed_notices', '_cetech_de_shipments_reviewed_event_id', 'cetech_de_bulk_list_per_page',
@@ -227,13 +231,14 @@ final class DataLifecycleManifest {
 			'embed_rate_bucket' => [ 'cetech_de_embed_rl_', 60, 'preserve' ],
 			'delivery_status_client_bucket' => [ 'cetech_de_status_rl_', 60, 'preserve' ],
 			'delivery_status_order_bucket' => [ 'cetech_de_status_or_', 60, 'preserve' ],
+			'storefront_options_rate_bucket' => [ 'cetech_de_opt_rl_', 60, 'preserve' ],
 			'api_rate_bucket' => [ 'cetech_de_api_rl_', 60, 'preserve' ],
 			'legacy_geography_response' => [ 'cetech_de_geo_', 120, 'preserve' ],
 		] as $id => [ $key, $ttl, $explicit ] ) {
 			$entries[] = self::entry( 'transient.' . $id, 'legacy_ephemeral', 'wp_transient', $key, 'observe_legacy_transient_v1', 'wordpress_transient_pair',
 				normal: 'owner_expiry_only', explicit: $explicit, ttl: $ttl,
 				protections: [ 'unfenced_pair_not_worker_eligible', 'existing_owner_expiry_and_consumption' ],
-				sources: [ 'src/Presentation/Admin/AdminNoticeService.php', 'src/Presentation/Admin/ScopedConfigurationPage.php', 'src/Application/Geography/StorefrontGeographyEndpoint.php', 'src/Presentation/Embeds/DeliveryEmbedOptionsEndpoint.php', 'src/Presentation/Rest/RateLimit/PublicRateLimiter.php', 'src/Application/DeliveryStatus/DeliveryStatusLookup.php' ],
+				sources: [ 'src/Presentation/Admin/AdminNoticeService.php', 'src/Presentation/Admin/ScopedConfigurationPage.php', 'src/Application/Geography/StorefrontGeographyEndpoint.php', 'src/Presentation/Embeds/DeliveryEmbedOptionsEndpoint.php', 'src/Presentation/Rest/RateLimit/PublicRateLimiter.php', 'src/Support/StorefrontOptionsBudget.php', 'src/Application/DeliveryStatus/DeliveryStatusLookup.php' ],
 				proofs: [ 'C06-01', 'C06-06', 'C06-23', 'C06-24' ] );
 		}
 		$entries[] = self::entry( self::CACHE_CLASS, 'geography_cache', 'native_options_envelope_v1', self::CACHE_PREFIX,
@@ -372,6 +377,7 @@ final class DataLifecycleManifest {
 		if ( 'cetech_de_group_id' === $name ) { return 'src/Presentation/Admin/OrderShippingItemPresentationGuard.php'; }
 		if ( '_cetech_de_pickup_collection' === $name ) { return 'src/Application/Pickup/OrderCollectionDays.php'; }
 		if ( '_cetech_de_whatsapp_consent' === $name ) { return 'src/Application/WhatsApp/WhatsAppConsent.php'; }
+		if ( '_cetech_de_delivery_details_erased' === $name ) { return 'src/Application/Privacy/DeliveryDetailsEraser.php'; }
 		if ( '_cetech_de_promise_snapshot' === $name ) { return 'src/Application/PromiseDates/FrozenOrderPromiseReader.php'; }
 		return 'src/Application/Order/OrderDeliverySnapshot.php';
 	}
@@ -411,6 +417,7 @@ final class DataLifecycleManifest {
 			'cetech_de_country_identity_repair' => 'src/Bootstrap/Uninstaller.php',
 			'cetech_de_coverage_migration_report' => 'src/Application/Geography/LegacyDestinationCoverageMigrator.php',
 			'cetech_de_checkout_refusal_alerts' => 'src/Application/Checkout/CheckoutRefusalAlerts.php',
+			'cetech_de_delivery_details_retention_months' => 'src/Application/Privacy/DeliveryDetailsRetention.php',
 			'cetech_de_clean_start_receipts' => 'src/Domain/CleanStart/CleanStartPolicy.php',
 			'cetech_de_event_cursors' => 'src/Infrastructure/Events/OptionEventCursorStore.php',
 			'cetech_de_geography_revision' => 'src/Application/Geography/GeographyPackService.php',

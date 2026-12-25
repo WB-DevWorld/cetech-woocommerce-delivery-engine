@@ -536,6 +536,8 @@ General / Customer experience / Orders / Setup Guide / Access / **Optional integ
 **Recommended production**  
 Required customer/checkout features stay **ON**. Classic Checkout and Cart/Checkout Blocks are both supported. Settings shows Blocks as a **status row**, not an experimental checkbox. Shipment records and customer tracking links stay **OFF** until an Administrator chooses to turn them on. Customer timeline and carrier APIs are **not** in this release. Storefront Cash on delivery policy remains a store decision.
 
+**Advanced → Data tools → Delivery details of finished orders** (administrators only) removes the delivery address, tracking and notes of finished orders after the chosen time. It starts at **Keep them**. What it removes cannot be brought back, so change it only when the owner has decided the time.
+
 **Optional integrations**  
 Detected plugins and whether a Delivery Engine adapter exists. These are **not** compatibility switches. Core delivery does not require WoodMart, WPML, WCML, WCFM, or VitePOS.
 

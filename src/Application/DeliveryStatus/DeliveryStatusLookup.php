@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\DeliveryStatus;
 
+use CetechDeliveryEngine\Application\Privacy\DeliveryDetailsEraser;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
 use CetechDeliveryEngine\Support\ClientRequestBudget;
 use WC_Order;
@@ -89,6 +90,7 @@ final class DeliveryStatusLookup {
 			|| in_array( $order->get_status(), self::HIDDEN_STATUSES, true )
 			// WooCommerce sets this when it removes a customer's personal data from the order.
 			|| 'yes' === $order->get_meta( '_anonymized' )
+			|| '' !== (string) $order->get_meta( DeliveryDetailsEraser::ERASED_META )
 		) {
 			return null;
 		}

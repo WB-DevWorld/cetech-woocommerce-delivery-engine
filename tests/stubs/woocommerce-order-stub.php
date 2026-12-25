@@ -104,6 +104,9 @@ if ( ! class_exists( 'WC_Order', false ) ) {
 			unset( $this->data['meta'][ $key ] );
 		}
 
+		public function save_meta_data(): void {
+		}
+
 		public function get_qty_refunded_for_item( int $item_id ): float {
 			$map = is_array( $this->data['refunded_qty'] ?? null ) ? $this->data['refunded_qty'] : [];
 
@@ -180,6 +183,20 @@ if ( ! class_exists( 'WC_Order', false ) ) {
 
 		public function get_billing_email(): string {
 			return (string) ( $this->data['billing_email'] ?? '' );
+		}
+
+		public function get_billing_phone(): string {
+			return (string) ( $this->data['billing_phone'] ?? '' );
+		}
+
+		public function get_billing_country(): string {
+			return (string) ( $this->data['billing_country'] ?? '' );
+		}
+
+		public function get_date_modified( $context = 'view' ): mixed {
+			unset( $context );
+
+			return $this->data['date_modified'] ?? null;
 		}
 
 		public function get_currency(): string {
@@ -279,6 +296,9 @@ if ( ! class_exists( 'WC_Order_Item_Product', false ) ) {
 		}
 
 		public function save(): void {
+		}
+
+		public function save_meta_data(): void {
 		}
 	}
 }

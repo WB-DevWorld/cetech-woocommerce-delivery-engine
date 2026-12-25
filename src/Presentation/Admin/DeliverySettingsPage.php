@@ -10,6 +10,7 @@ use CetechDeliveryEngine\Core\Capabilities\RoleAccessService;
 use CetechDeliveryEngine\Application\Configuration\OperationalStateService;
 use CetechDeliveryEngine\Application\Configuration\SetupWizardProgress;
 use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultsSettings;
+use CetechDeliveryEngine\Application\Privacy\DeliveryDetailsRetention;
 use CetechDeliveryEngine\Application\Runtime\ProductDeliveryRuntimeConfigurationRouter;
 use CetechDeliveryEngine\Application\Shipment\CashOnDeliveryGateways;
 use CetechDeliveryEngine\Application\Shipment\ContactNumber;
@@ -79,7 +80,8 @@ final class DeliverySettingsPage {
 		private ?QuotePlacementSettings $quote_placement = null,
 		private ?CashOnDeliveryGateways $cash_on_delivery = null,
 		private ContactNumber $contact_number = new ContactNumber(),
-		private DeliveryStatusSettings $delivery_status = new DeliveryStatusSettings()
+		private DeliveryStatusSettings $delivery_status = new DeliveryStatusSettings(),
+		private DeliveryDetailsRetention $details_retention = new DeliveryDetailsRetention()
 	) {
 	}
 
@@ -278,6 +280,7 @@ final class DeliverySettingsPage {
 		foreach ( $this->data_tool_settings() as $setting ) {
 			$this->render_setting_checkbox( $setting, $flags );
 		}
+		$this->render_details_retention();
 		AdminPageLayout::close_form_panel();
 
 		AdminPageLayout::open_form_panel(
@@ -363,6 +366,13 @@ final class DeliverySettingsPage {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		foreach ( $this->delivery_status->save( wp_unslash( $_POST ), $this->feature_flags->is_enabled( 'enable_delivery_status_page' ) ) as $error ) {
 			$this->action_handler->notices()->flash_error( $error );
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( isset( $_POST[ DeliveryDetailsRetention::OPTION_NAME ] ) && current_user_can( 'manage_options' ) && ! $this->details_retention->save( wp_unslash( $_POST[ DeliveryDetailsRetention::OPTION_NAME ] ) ) ) {
+			$this->action_handler->notices()->flash_error(
+				__( 'The time to keep delivery details was not saved. Choose one of the listed times.', 'cetech-woocommerce-delivery-engine' )
+			);
 		}
 
 		if ( null !== $this->role_access && $this->role_access->can_edit() && isset( $_POST['access'] ) && is_array( $_POST['access'] ) ) {
@@ -805,6 +815,27 @@ final class DeliverySettingsPage {
 			'Customers are asked to call or message this number in the Delivered, Delivery attempt failed and Ready for collection emails. Leave it empty and they are only asked to reply by email.',
 			'cetech-woocommerce-delivery-engine'
 		) . '</p></td></tr>';
+	}
+
+	/** Removal can't be undone, so only administrators choose the time; the same rule applies when saving. */
+	private function render_details_retention(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$options = [];
+		foreach ( DeliveryDetailsRetention::CHOICES as $months ) {
+			$options[ (string) $months ] = DeliveryDetailsRetention::KEEP === $months
+				? __( 'Keep them (nothing is removed by age)', 'cetech-woocommerce-delivery-engine' )
+				/* translators: %d: number of months. */
+				: sprintf( __( 'Remove after %d months', 'cetech-woocommerce-delivery-engine' ), $months );
+		}
+		AdminFormHelper::select_field(
+			DeliveryDetailsRetention::OPTION_NAME,
+			__( 'Delivery details of finished orders', 'cetech-woocommerce-delivery-engine' ),
+			$options,
+			(string) $this->details_retention->months(),
+			__( 'Counted from the last change to the order and its shipments. Once a day this removes the Delivery Engine\'s copy of the address and recipient, tracking details and shipment notes. This cannot be undone. The order, its address, products and prices stay. WooCommerce has its own times for orders under Accounts & Privacy.', 'cetech-woocommerce-delivery-engine' )
+		);
 	}
 
 	private function render_cash_on_delivery_methods(): void {

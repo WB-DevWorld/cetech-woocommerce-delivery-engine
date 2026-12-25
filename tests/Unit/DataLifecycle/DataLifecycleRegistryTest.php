@@ -91,8 +91,8 @@ final class DataLifecycleRegistryTest extends TestCase {
 		self::assertSame( Capabilities::ALL, DataLifecycleManifest::CAPABILITIES );
 		self::assertCount( 18, DataLifecycleManifest::CAPABILITIES );
 		self::assertSame( $this->sorted( $expected_flags ), $this->sorted( DataLifecycleManifest::FEATURE_FLAG_OPTIONS ) );
-		self::assertCount( 64, DataLifecycleManifest::OPTIONS );
-		self::assertCount( 62, DataLifecycleManifest::PRESERVED_OPTIONS );
+		self::assertCount( 65, DataLifecycleManifest::OPTIONS );
+		self::assertCount( 63, DataLifecycleManifest::PRESERVED_OPTIONS );
 		self::assertContains( 'cetech_de_quote_placement_adoption', DataLifecycleManifest::PRESERVED_OPTIONS );
 		self::assertContains( 'cetech_de_service_promise_adoption', DataLifecycleManifest::PRESERVED_OPTIONS );
 		$registry = DataLifecycleRegistry::standard();
@@ -125,7 +125,7 @@ final class DataLifecycleRegistryTest extends TestCase {
 	public function test_old_transient_clocks_and_other_owned_stores_are_not_worker_grants(): void {
 		$registry = DataLifecycleRegistry::standard();
 		$expected_ttl = [ 'activation_notice' => 60, 'admin_notice' => 60, 'admin_draft' => 60, 'scoped_draft' => 900,
-			'geography_rate_bucket' => 60, 'embed_rate_bucket' => 60, 'api_rate_bucket' => 60, 'legacy_geography_response' => 120 ];
+			'geography_rate_bucket' => 60, 'embed_rate_bucket' => 60, 'delivery_status_client_bucket' => 60, 'delivery_status_order_bucket' => 60, 'api_rate_bucket' => 60, 'legacy_geography_response' => 120 ];
 		foreach ( $expected_ttl as $id => $ttl ) {
 			$class = $registry->get( 'transient.' . $id );
 			self::assertSame( [ DataLifecyclePolicy::OwnerExpiryOnly, $ttl, false ], [ $class->normal_policy, $class->expires_after_seconds, $class->cleanup_eligible() ] );
@@ -247,7 +247,7 @@ final class DataLifecycleRegistryTest extends TestCase {
 		$list = $standard->classes();
 		array_pop( $list );
 		self::assertSame( $standard->policy_digest(), DataLifecycleRegistry::standard()->policy_digest() );
-		self::assertCount( 176, $standard->classes() );
+		self::assertCount( 187, $standard->classes() );
 	}
 
 	public function test_diagnostics_do_not_emit_selectors_paths_storage_names_or_caller_content(): void {
@@ -308,7 +308,7 @@ final class DataLifecycleRegistryTest extends TestCase {
 		$error = stream_get_contents( $pipes[2] );
 		fclose( $pipes[1] ); fclose( $pipes[2] );
 		self::assertSame( 0, proc_close( $process ), $error );
-		self::assertSame( [ 46, 60, 18, 176, false, false, false, true, true, false, 39, 2, false ], json_decode( $output, true, 16, JSON_THROW_ON_ERROR ) );
+		self::assertSame( [ 46, 65, 18, 187, false, false, false, true, true, false, 39, 2, false ], json_decode( $output, true, 16, JSON_THROW_ON_ERROR ) );
 	}
 
 	private function sorted( array $values ): array {

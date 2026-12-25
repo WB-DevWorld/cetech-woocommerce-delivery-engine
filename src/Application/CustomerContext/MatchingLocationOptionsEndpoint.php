@@ -18,6 +18,7 @@ use CetechDeliveryEngine\Domain\CustomerContext\ShopperLocationPrecision;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Presentation\Shared\DeliveryPresentationLabels;
+use CetechDeliveryEngine\Support\StorefrontOptionsBudget;
 use CetechDeliveryEngine\Support\StorefrontRequestCheck;
 
 /**
@@ -50,6 +51,7 @@ final class MatchingLocationOptionsEndpoint {
 		if ( ! StorefrontRequestCheck::passes( $nonce, self::ACTION ) ) {
 			wp_send_json_error( [ 'message' => __( 'Delivery options are temporarily unavailable. Please try again.', 'cetech-woocommerce-delivery-engine' ) ], 400 );
 		}
+		StorefrontOptionsBudget::enforce();
 
 		$product_id   = isset( $_REQUEST['product_id'] ) ? absint( wp_unslash( (string) $_REQUEST['product_id'] ) ) : 0;
 		$variation_id = isset( $_REQUEST['variation_id'] ) ? absint( wp_unslash( (string) $_REQUEST['variation_id'] ) ) : 0;
