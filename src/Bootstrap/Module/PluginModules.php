@@ -24,6 +24,7 @@ final class PluginModules {
 			new RestApiModule(),
 			new EventsModule(),
 			new PickupScheduleModule(),
+			new CleanStartModule(),
 			new CliModule(),
 		];
 	}

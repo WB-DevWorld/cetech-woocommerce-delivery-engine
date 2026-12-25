@@ -72,6 +72,7 @@ These pages change often. Everything below explains and does not report status.
 | --- | --- |
 | [Operations guide](docs/operations/OPERATIONS_GUIDE.md) | Install, set up, watch, pause |
 | [Backup and recovery](docs/operations/BACKUP_AND_RECOVERY.md) | Going back, disaster recovery, what was tried |
+| [Clean start](docs/operations/CLEAN_START.md) | Emptying a test shop and keeping its locations: what goes, what stays, why |
 | [Incident response](docs/operations/INCIDENT_RESPONSE.md) | First fifteen minutes, leaks, afterwards |
 | [Security and privacy](docs/operations/SECURITY_AND_PRIVACY.md) | Protections, gaps, personal data |
 | [SECURITY.md](SECURITY.md) | How to report a weakness |
@@ -95,7 +96,7 @@ These pages change often. Everything below explains and does not report status.
 | --- | --- | --- | --- | --- |
 | Prices that change | [8](docs/knowledge/TECHNICAL_DECISIONS.md) | [Flow](docs/architecture/ARCHITECTURE.md#from-product-page-to-delivery) | [Troubleshooting](docs/engineering/TROUBLESHOOTING.md#in-a-shop) | [15](LESSONS_LEARNED.md#15-ask-the-business-question-first) |
 | Rules that inherit | [3](docs/knowledge/TECHNICAL_DECISIONS.md) | [Architecture](docs/architecture/ARCHITECTURE.md) | [Set up a site](docs/operations/OPERATIONS_GUIDE.md#set-up-a-new-site) | [22](LESSONS_LEARNED.md#22-say-how-far-you-read) |
-| Promised dates | [4, 8, 9](docs/knowledge/TECHNICAL_DECISIONS.md) | [Promise rules design](docs/m3-m8/L2-PROMISE-RULES-DESIGN.md) | [Switches](docs/reference/CODE_REFERENCE.md#feature-switches-32) | [3](LESSONS_LEARNED.md#3-test-data-must-look-like-real-data) |
+| Promised dates | [4, 8, 9](docs/knowledge/TECHNICAL_DECISIONS.md) | [Promise rules design](docs/m3-m8/L2-PROMISE-RULES-DESIGN.md) | [Switches](docs/reference/CODE_REFERENCE.md#feature-switches-33) | [3](LESSONS_LEARNED.md#3-test-data-must-look-like-real-data) |
 | Pickup hours and places | [Owner's rules](docs/m3-m8/L6-PICKUP-SCHEDULE.md) | [Database](docs/architecture/DATABASE_DESIGN.md) | [Staging checks](docs/m3-m8/RUN-STATE.md#checks-to-include-in-the-staging-test) | [6](LESSONS_LEARNED.md#6-race-the-code-on-purpose) |
 | Database upgrades | [6](docs/knowledge/TECHNICAL_DECISIONS.md) | [Migrations](docs/architecture/DATABASE_DESIGN.md#how-migrations-work) | [Going back](docs/operations/BACKUP_AND_RECOVERY.md) | [7](LESSONS_LEARNED.md#7-test-the-way-back-not-only-the-way-forward), [12](LESSONS_LEARNED.md#12-nested-transactions-do-not-nest) |
 | Cached pages | [9](docs/knowledge/TECHNICAL_DECISIONS.md) | [Integrations](docs/architecture/INTEGRATIONS.md) | [After an install](docs/operations/OPERATIONS_GUIDE.md#install-or-update) | [10](LESSONS_LEARNED.md#10-a-cached-page-is-a-public-page) |

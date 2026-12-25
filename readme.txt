@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.10
+Stable tag: 1.0.0-m3.0-dev.11
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -61,6 +61,16 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.11 =
+* Added: Needs Attention lists refused checkouts.
+* Added: a setting that completes a paid order when everything in it was delivered or collected. Off by default.
+* Added: Clean Start, which empties the plugin and keeps the installed locations. Off by default.
+* Added: a template for translations.
+* Changed: WooCommerce's own order API gives fewer of the plugin's hidden order fields.
+* Changed: the package holds only what a shop needs.
+* Fixed: an order completed before it had a shipment no longer starts one.
+* Fixed: an interrupted upgrade from an old version can be finished.
 
 = 1.0.0-m3.0-dev.10 =
 * Development build. Database version 14. A virtual product (a service or a download) can be bought without a delivery choice when delivery settings are made for the whole shop.

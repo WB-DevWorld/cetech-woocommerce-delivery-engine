@@ -116,7 +116,7 @@ final class FeatureFlagLabels {
 			],
 			'enable_rest_api' => [
 				'label'       => 'Delivery Engine REST API',
-				'description' => 'Turns on the read-only Delivery Engine REST API for authorised users and systems.',
+				'description' => 'Lets authorised users and systems read delivery records, change shipment statuses and tracking, and create shipments for pay-on-delivery orders.',
 			],
 			'enable_webhooks' => [
 				'label'       => 'Delivery events and webhooks',
@@ -137,6 +137,10 @@ final class FeatureFlagLabels {
 			'enable_complete_order_on_delivery' => [
 				'label'       => 'Delivered completes the order',
 				'description' => 'Sets a paid order from Processing to Completed when staff record that everything in it was delivered or collected. WooCommerce then sends its own “order completed” email. An order whose payment is not confirmed, such as cash on delivery, stays open for staff. Needs shipment records.',
+			],
+			'enable_clean_start' => [
+				'label'       => 'Clean start tool',
+				'description' => 'Shows Delivery Engine → Clean Start to administrators. That page removes all delivery settings, shipments and history, and keeps the installed locations. Turning this on removes nothing.',
 			],
 			'demo_data_on_activation' => [
 				'label'       => 'Demo data on activation',

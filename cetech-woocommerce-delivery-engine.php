@@ -3,7 +3,7 @@
  * Plugin Name:       CETECH WooCommerce Delivery Engine
  * Plugin URI:        https://cetech.example.com/woocommerce-delivery-engine
  * Description:       Delivery, fulfilment-choice, delivery-pricing, shipment-status, and tracking engine for WooCommerce.
- * Version:           1.0.0-m3.0-dev.10
+ * Version:           1.0.0-m3.0-dev.11
  * Requires at least: 6.5
  * Requires PHP:      8.3
  * Author:            CETECH
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Internal durable quote lifecycle; schema 9 and immutable RC.12 remain distinct.
-define( 'CETECH_DE_VERSION', '1.0.0-m3.0-dev.10' );
+define( 'CETECH_DE_VERSION', '1.0.0-m3.0-dev.11' );
 define( 'CETECH_DE_FILE', __FILE__ );
 define( 'CETECH_DE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CETECH_DE_URL', plugin_dir_url( __FILE__ ) );
@@ -101,6 +101,9 @@ if ( ! \CetechDeliveryEngine\Bootstrap\RuntimeContracts::load( CETECH_DE_PATH ) 
 
 register_activation_hook( __FILE__, [ CetechDeliveryEngine\Bootstrap\Activator::class, 'activate' ] );
 register_deactivation_hook( __FILE__, [ CetechDeliveryEngine\Bootstrap\Deactivator::class, 'deactivate' ] );
+
+// WordPress finds languages/ by itself only from 6.8. The plugin supports 6.5.
+add_action( 'init', static fn (): bool => load_plugin_textdomain( 'cetech-woocommerce-delivery-engine', false, dirname( CETECH_DE_BASENAME ) . '/languages' ), 0 );
 
 add_action(
 	'plugins_loaded',

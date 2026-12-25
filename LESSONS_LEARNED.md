@@ -255,6 +255,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **What we learned:** "This must not exist yet" is true on the first try and false on the second.
 - **Recommendation:** Let a check cover only what its own step made. To test recovery, break every step in turn. It took about a minute.
 
+### 47. All or nothing also means others wait
+
+**Certainty:** Verified on a throwaway shop, 24 December 2026.
+
+- **Context:** The [clean start](docs/operations/CLEAN_START.md) deletes all plugin data in one database transaction.
+- **Challenge:** While it ran, a shopper who only opened a product page and added to the cart had to wait. All earlier tests had passed.
+- **Root cause:** A delete that searches by text also locks the rows next to what it finds. One neighbour was the counter that every shopper's address search updates.
+- **Action:** Rows in shared tables are now looked up first and deleted by number, with the isolation level `READ COMMITTED`. New orders are looked for before the commit.
+- **Outcome:** In the same test the shopper no longer waits, and a payment made meanwhile is kept while the clean start puts everything back.
+- **What we learned:** A long transaction has to be tested with somebody else on the shop.
+- **Recommendation:** Hold the transaction open on purpose, use the shop as a customer, and read the database's list of waiting queries.
+
 ## Planning and scope
 
 ### 14. Put something in front of people before building the engine

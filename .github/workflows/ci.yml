@@ -308,6 +308,8 @@ jobs:
             'CetechDeliveryEngine\Tests\Integration\ScopedConfigurationCompletionSqlTest' 12
           php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
             'CetechDeliveryEngine\Tests\Integration\Versioning\MigrationRecoveryRealDatabaseTest' 9
+          php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
+            'CetechDeliveryEngine\Tests\Integration\CleanStart\CleanStartRealDatabaseTest' 23
 
   php85-more-databases:
     # The MariaDB 11.4 job's proofs again on the other servers shops run. MySQL 8.4 is
@@ -416,6 +418,7 @@ jobs:
           BulkClaimFenceSqlTest 12
           ScopedConfigurationCompletionSqlTest 12
           Versioning\MigrationRecoveryRealDatabaseTest 9
+          CleanStart\CleanStartRealDatabaseTest 23
           PROOFS
 
   php85-wordpress:

@@ -43,6 +43,7 @@ Customer addresses and phone numbers, prices at checkout, supplier and cost info
 | Staff name on changes | Shipment history, audit log | No limit |
 | Refused checkouts: reason, number, times, last reference. No customer details | One site option | Until staff mark them as checked |
 | Network address | Counters that limit requests | 60 seconds |
+| Delivery details of orders removed by a [clean start](CLEAN_START.md) | A file in `uploads/cetech-delivery-engine/clean-start/` (encrypted) | 30 days, or until an administrator deletes it on the Clean Start page |
 
 The plugin sends nothing to CETECH or anyone else. GeoNames sees only the server that downloads a country file. Webhooks go only to addresses that staff add.
 
