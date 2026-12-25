@@ -322,6 +322,115 @@ final class SetupWizardEntityAuthorizationTest extends TestCase {
 		];
 	}
 
+	/** What the shop owner ticked and typed in the In Store form, before pressing "Create ...". */
+	private const UNSAVED_FORM = [
+		'defaults_form' => '1', 'default_customer_choice' => 'delivery', 'available_methods' => [ 'delivery' ],
+		'delivery_option_ids' => [ '10' ], 'estimated_delivery' => '1–3 business days', 'pickup_location_id' => '0',
+	];
+
+	private function allow_setup(): void {
+		$GLOBALS['cetech_de_test_caps'] = [
+			'manage_delivery_settings' => true, 'manage_delivery_offers' => true, 'manage_delivery_rate_cards' => true,
+			'manage_delivery_zones' => true, Capabilities::PICKUP => true,
+		];
+	}
+
+	private function defaults_html( int $profile_index ): string {
+		$_GET = [ 'step' => '3', 'profile_index' => (string) $profile_index ];
+		ob_start();
+		try {
+			( new \ReflectionMethod( $this->page, 'render_step_defaults' ) )->invoke( $this->page, $this->progress->read(), $profile_index );
+			return (string) ob_get_contents();
+		} finally {
+			ob_end_clean();
+		}
+	}
+
+	private function flash(): ?string {
+		return json_encode( $GLOBALS['cetech_de_test_transients'], JSON_UNESCAPED_UNICODE ) ?: null;
+	}
+
+	/** @param array<string, mixed> $form */
+	private function save_in_store( array $form ): void {
+		$_POST = $form + [
+			'cetech_de_action' => SetupWizardPage::ACTION_SAVE_STEP, 'cetech_de_nonce' => 'test-nonce-' . SetupWizardPage::ACTION_SAVE_STEP,
+			'setup_step' => 3, 'profile_index' => 1, 'profile_key' => 'in_store',
+		];
+		self::assertSame( 'cetech_de_test_redirect', $this->dispatch() );
+	}
+
+	public function test_adding_a_pickup_location_keeps_delivery_and_unsaved_choices(): void {
+		$this->allow_setup();
+		$_POST = [ 'profile_index' => 1 ] + self::UNSAVED_FORM + $this->post_for( SetupWizardPage::ACTION_CREATE_PICKUP );
+		self::assertSame( 'cetech_de_test_redirect', $this->dispatch() );
+
+		$html = $this->defaults_html( 1 );
+		self::assertMatchesRegularExpression( '/value="delivery"[^>]*checked/', $html );
+		self::assertMatchesRegularExpression( '/value="store_pickup"[^>]*checked/', $html );
+		self::assertMatchesRegularExpression( '/name="delivery_option_ids\[\]" value="10"[^>]*checked/', $html );
+		self::assertStringContainsString( 'value="1–3 business days"', $html );
+		self::assertMatchesRegularExpression( '/<option value="1"[^>]*selected/', $html );
+	}
+
+	public function test_adding_a_pickup_location_without_the_script_leaves_delivery_ticked(): void {
+		$this->allow_setup();
+		$_POST = [ 'profile_index' => 1 ] + $this->post_for( SetupWizardPage::ACTION_CREATE_PICKUP );
+		self::assertSame( 'cetech_de_test_redirect', $this->dispatch() );
+
+		$html = $this->defaults_html( 1 );
+		self::assertMatchesRegularExpression( '/value="delivery"[^>]*checked/', $html );
+		self::assertMatchesRegularExpression( '/value="store_pickup"[^>]*checked/', $html );
+	}
+
+	public function test_a_new_delivery_option_is_selected_after_a_refused_save(): void {
+		$this->allow_setup();
+		$this->save_in_store( [ 'delivery_option_ids' => [], 'estimated_delivery' => '2 days' ] + self::UNSAVED_FORM );
+		self::assertStringContainsString( 'Select at least one Delivery Option', (string) $this->flash() );
+
+		$_POST = [ 'profile_index' => 1 ] + $this->post_for( SetupWizardPage::ACTION_CREATE_OPTION );
+		self::assertSame( 'cetech_de_test_redirect', $this->dispatch() );
+
+		$html = $this->defaults_html( 1 );
+		self::assertMatchesRegularExpression( '/name="delivery_option_ids\[\]" value="11"[^>]*checked/', $html );
+		self::assertStringContainsString( 'value="2 days"', $html );
+	}
+
+	public function test_delivery_options_without_delivery_are_refused_not_dropped(): void {
+		$this->allow_setup();
+		$this->pickups->save( [ 'id' => 0, 'internal_code' => 'shop', 'location_name' => 'Shop', 'status' => 'active' ] );
+		$this->save_in_store( [ 'available_methods' => [ 'store_pickup' ], 'pickup_location_id' => '1' ] + self::UNSAVED_FORM );
+
+		self::assertStringContainsString( 'Delivery is not ticked', (string) $this->flash() );
+		self::assertSame( [ 10 ], $this->progress->read()['draft']['profile_forms']['in_store']['delivery_option_ids'] );
+	}
+
+	public function test_pickup_only_saves_without_a_delivery_estimate(): void {
+		$this->allow_setup();
+		$this->pickups->save( [ 'id' => 0, 'internal_code' => 'shop', 'location_name' => 'Shop', 'status' => 'active' ] );
+		$this->save_in_store( [ 'available_methods' => [ 'store_pickup' ], 'delivery_option_ids' => [], 'estimated_delivery' => '', 'pickup_location_id' => '1' ] + self::UNSAVED_FORM );
+
+		self::assertStringContainsString( 'Site-wide default saved', (string) $this->flash() );
+		self::assertSame( [], $this->progress->read()['draft']['profile_forms'] );
+		self::assertDoesNotMatchRegularExpression( '/value="delivery"[^>]*checked/', explode( 'Default customer choice', $this->defaults_html( 1 ) )[0] );
+	}
+
+	public function test_a_missing_estimate_is_explained_in_plain_words(): void {
+		$this->allow_setup();
+		$this->save_in_store( [ 'estimated_delivery' => '' ] + self::UNSAVED_FORM );
+
+		self::assertStringContainsString( 'Enter an estimated delivery', (string) $this->flash() );
+		self::assertStringNotContainsString( 'Override', (string) $this->flash() );
+	}
+
+	public function test_an_unknown_charge_method_is_refused(): void {
+		$this->allow_setup();
+		$_POST = [ 'charge_style' => 'advanced' ] + $this->post_for( SetupWizardPage::ACTION_CREATE_CHARGE );
+		self::assertSame( 'cetech_de_test_redirect', $this->dispatch() );
+
+		self::assertSame( [], $this->rate_rows );
+		self::assertStringNotContainsString( 'value="advanced"', $this->defaults_html( 0 ) );
+	}
+
 	/** @return array<string, mixed> */
 	private function snapshot(): array {
 		return [

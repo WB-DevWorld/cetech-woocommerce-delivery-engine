@@ -292,17 +292,21 @@ final class SetupWizardPage {
 		} elseif ( isset( $form_draft['customer_fulfilment'] ) && is_string( $form_draft['customer_fulfilment'] ) ) {
 			$choice = $form_draft['customer_fulfilment'];
 		}
+		// Only a saved pickup-only default starts with Delivery unticked. A pickup location that was
+		// just added says nothing about Delivery.
+		$saved_pickup_only = $pickup_id > 0 && FulfilmentChoice::StorePickup->value === (string) ( $scope?->scalars[ ConfigurationFieldKey::FULFILMENT_CHOICE ]->value ?? '' );
 		if ( $pickup_id <= 0 ) {
 			$pickup_id = (int) ( $state['draft']['pickup_location_ids'][ $profile_key ] ?? 0 );
 		}
+		if ( isset( $form_draft['pickup_location_id'] ) ) {
+			$pickup_id = (int) $form_draft['pickup_location_id'];
+		}
 		$local_ids    = InStoreMethodSelection::local_delivery_offer_ids( is_array( $offers ) ? $offers : [], $this->offers );
-		$has_delivery = [] !== $local_ids;
+		$has_delivery = [] !== $local_ids || ! $saved_pickup_only;
 		$has_pickup   = $pickup_id > 0;
 		if ( isset( $form_draft['available_methods'] ) && is_array( $form_draft['available_methods'] ) ) {
 			$has_delivery = in_array( InStoreMethodSelection::METHOD_DELIVERY, $form_draft['available_methods'], true );
 			$has_pickup   = in_array( InStoreMethodSelection::METHOD_STORE_PICKUP, $form_draft['available_methods'], true );
-		} elseif ( ! $has_delivery && ! $has_pickup ) {
-			$has_delivery = true;
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -321,6 +325,7 @@ final class SetupWizardPage {
 		echo '<form method="post" class="cetech-de-wizard-form" id="cetech-de-wizard-defaults">';
 		$this->hidden_action( self::ACTION_SAVE_STEP, 3 );
 		echo '<input type="hidden" name="setup_step" value="3" />';
+		echo '<input type="hidden" name="defaults_form" value="1" />';
 		echo '<input type="hidden" name="profile_key" value="' . esc_attr( $profile_key ) . '" />';
 		echo '<input type="hidden" name="profile_index" value="' . esc_attr( (string) $profile_index ) . '" />';
 
@@ -686,15 +691,11 @@ final class SetupWizardPage {
 				$draft = $result['draft'];
 				$this->persist_progress( SetupWizardProgress::STATUS_IN_PROGRESS, 3, $profile_index, $draft, $state['review_mode'] );
 				$this->action_handler->notices()->flash_error( implode( ' ', $result['errors'] ) );
-				$this->action_handler->redirect(
-					self::SLUG,
-					[
-						'step'          => 3,
-						'profile_index' => $profile_index,
-						'focus'         => 'option-list',
-						'validation'    => 'delivery_options',
-					]
-				);
+				$args = [ 'step' => 3, 'profile_index' => $profile_index ];
+				if ( in_array( self::missing_option_message(), $result['errors'], true ) ) {
+					$args += [ 'focus' => 'option-list', 'validation' => 'delivery_options' ];
+				}
+				$this->action_handler->redirect( self::SLUG, $args );
 			}
 
 			$draft      = $this->clear_profile_form_draft( $profile_key, $result['draft'] );
@@ -715,7 +716,8 @@ final class SetupWizardPage {
 		$index = isset( $_POST['profile_index'] ) ? absint( wp_unslash( $_POST['profile_index'] ) ) : 0;
 		$status = isset( $_POST['wizard_status'] ) ? sanitize_key( wp_unslash( (string) $_POST['wizard_status'] ) ) : SetupWizardProgress::STATUS_IN_PROGRESS;
 		$state = $this->progress->read();
-		$this->persist_progress( $status, $step, $index, $state['draft'], $state['review_mode'] );
+		$draft = $this->remember_posted_defaults_form( $this->active_profiles( $state )[ $index ] ?? '', $state['draft'] );
+		$this->persist_progress( $status, $step, $index, $draft, $state['review_mode'] );
 		$this->action_handler->notices()->flash_success( __( 'Progress saved. You can continue setup from Delivery Engine.', 'cetech-woocommerce-delivery-engine' ) );
 		$this->action_handler->redirect( AdminMenu::PARENT_SLUG );
 	}
@@ -780,13 +782,14 @@ final class SetupWizardPage {
 			return;
 		}
 
-		$this->action_handler->notices()->flash_success( __( 'Delivery Engine is active for Classic Checkout.', 'cetech-woocommerce-delivery-engine' ) );
+		$this->action_handler->notices()->flash_success( __( 'Delivery Engine is active for Classic Checkout and Cart & Checkout Blocks.', 'cetech-woocommerce-delivery-engine' ) );
 		$this->action_handler->redirect( self::SLUG, [ 'step' => 6 ] );
 	}
 
 	private function handle_create_option(): void {
 		$step  = isset( $_POST['setup_step'] ) ? absint( wp_unslash( $_POST['setup_step'] ) ) : 3;
 		$index = isset( $_POST['profile_index'] ) ? absint( wp_unslash( $_POST['profile_index'] ) ) : 0;
+		$this->keep_unsaved_defaults( $index );
 		$active = $this->active_profiles( $this->progress->read() );
 		$profile_key = $active[ $index ] ?? '';
 		$profile = FulfilmentProfileRegistry::get( $profile_key );
@@ -821,6 +824,7 @@ final class SetupWizardPage {
 	private function handle_create_charge(): void {
 		$step  = isset( $_POST['setup_step'] ) ? absint( wp_unslash( $_POST['setup_step'] ) ) : 3;
 		$index = isset( $_POST['profile_index'] ) ? absint( wp_unslash( $_POST['profile_index'] ) ) : 0;
+		$this->keep_unsaved_defaults( $index );
 		$result = $this->entities->create_delivery_charge(
 			[
 				'name'               => sanitize_text_field( wp_unslash( (string) ( $_POST['charge_name'] ?? '' ) ) ),
@@ -861,6 +865,7 @@ final class SetupWizardPage {
 	private function handle_create_pickup(): void {
 		$index = isset( $_POST['profile_index'] ) ? absint( wp_unslash( $_POST['profile_index'] ) ) : 0;
 		$profile_key = isset( $_POST['profile_key'] ) ? sanitize_key( wp_unslash( (string) $_POST['profile_key'] ) ) : '';
+		$this->keep_unsaved_defaults( $index );
 		$result = $this->entities->create_pickup_location(
 			[
 				'name'       => sanitize_text_field( wp_unslash( (string) ( $_POST['pickup_name'] ?? '' ) ) ),
@@ -877,6 +882,10 @@ final class SetupWizardPage {
 			$draft = $state['draft'];
 			if ( '' !== $profile_key ) {
 				$draft['pickup_location_ids'][ $profile_key ] = $result['id'];
+				if ( isset( $draft['profile_forms'][ $profile_key ] ) ) {
+					$draft['profile_forms'][ $profile_key ]['pickup_location_id'] = $result['id'];
+					$draft['profile_forms'][ $profile_key ]['available_methods'][] = InStoreMethodSelection::METHOD_STORE_PICKUP;
+				}
 			}
 			$this->persist_progress( $state['status'], 3, $index, $draft, $state['review_mode'] );
 			$this->action_handler->notices()->flash_success( __( 'Pickup location created and selected.', 'cetech-woocommerce-delivery-engine' ) );
@@ -903,28 +912,33 @@ final class SetupWizardPage {
 		}
 
 		if ( [] === $ids ) {
-			return [ __( 'Select at least one Delivery Option before continuing.', 'cetech-woocommerce-delivery-engine' ) ];
+			return [ self::missing_option_message() ];
 		}
 
 		return [];
 	}
 
-	/**
-	 * @param array<string, mixed> $draft
-	 *
-	 * @return array{errors: list<string>, draft: array<string, mixed>}
-	 */
-	private function save_profile_from_post( string $profile_key, array $draft ): array {
-		$profile = FulfilmentProfileRegistry::get( $profile_key );
-		if ( ! $profile instanceof FulfilmentProfile ) {
-			return [ 'errors' => [ 'Unknown fulfilment type.' ], 'draft' => $draft ];
-		}
+	private static function missing_estimate_message(): string {
+		return __( 'Enter an estimated delivery, for example “1–3 business days”.', 'cetech-woocommerce-delivery-engine' );
+	}
 
-		$mode   = isset( $_POST['default_customer_choice'] )
+	private static function missing_option_message(): string {
+		return __( 'Select at least one Delivery Option before continuing.', 'cetech-woocommerce-delivery-engine' );
+	}
+
+	/**
+	 * The step's own form as posted: by the form itself, or copied into an inline
+	 * create form by the admin script.
+	 *
+	 * @return array{mode: string, eta: string, ids: list<int>, methods: list<string>, pickup_id: int}
+	 */
+	private function posted_defaults_form(): array {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Every caller runs after verified().
+		$mode = isset( $_POST['default_customer_choice'] )
 			? sanitize_key( wp_unslash( (string) $_POST['default_customer_choice'] ) )
 			: ( isset( $_POST['customer_fulfilment'] ) ? sanitize_key( wp_unslash( (string) $_POST['customer_fulfilment'] ) ) : FulfilmentChoice::Delivery->value );
-		$eta    = isset( $_POST['estimated_delivery'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['estimated_delivery'] ) ) : '';
-		$ids    = [];
+		$eta  = isset( $_POST['estimated_delivery'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['estimated_delivery'] ) ) : '';
+		$ids  = [];
 		if ( isset( $_POST['delivery_option_ids'] ) && is_array( $_POST['delivery_option_ids'] ) ) {
 			foreach ( wp_unslash( $_POST['delivery_option_ids'] ) as $id ) {
 				$id = absint( $id );
@@ -941,29 +955,81 @@ final class SetupWizardPage {
 			}
 		}
 		$pickup_id = isset( $_POST['pickup_location_id'] ) ? absint( wp_unslash( $_POST['pickup_location_id'] ) ) : 0;
+		// phpcs:enable
 
-		$draft = $this->remember_profile_form_values( $profile_key, $draft, $mode, $ids, $eta, $methods );
+		return [ 'mode' => $mode, 'eta' => $eta, 'ids' => $ids, 'methods' => $methods, 'pickup_id' => $pickup_id ];
+	}
+
+	/**
+	 * @param array<string, mixed> $draft
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function remember_posted_defaults_form( string $profile_key, array $draft ): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Every caller runs after verified().
+		if ( '' === $profile_key || ! isset( $_POST['defaults_form'] ) ) {
+			return $draft;
+		}
+		$form = $this->posted_defaults_form();
+
+		return $this->remember_profile_form_values( $profile_key, $draft, $form['mode'], $form['ids'], $form['eta'], $form['methods'], $form['pickup_id'] );
+	}
+
+	/**
+	 * An inline create form reloads the page. What was chosen in the step's own
+	 * form, and not saved yet, is kept so the reload shows it again.
+	 */
+	private function keep_unsaved_defaults( int $profile_index ): void {
+		$state = $this->progress->read();
+		$draft = $this->remember_posted_defaults_form( $this->active_profiles( $state )[ $profile_index ] ?? '', $state['draft'] );
+		if ( $draft !== $state['draft'] ) {
+			$this->persist_progress( $state['status'], 3, $profile_index, $draft, $state['review_mode'] );
+		}
+	}
+
+	/**
+	 * @param array<string, mixed> $draft
+	 *
+	 * @return array{errors: list<string>, draft: array<string, mixed>}
+	 */
+	private function save_profile_from_post( string $profile_key, array $draft ): array {
+		$profile = FulfilmentProfileRegistry::get( $profile_key );
+		if ( ! $profile instanceof FulfilmentProfile ) {
+			return [ 'errors' => [ 'Unknown fulfilment type.' ], 'draft' => $draft ];
+		}
+
+		[ 'mode' => $mode, 'eta' => $eta, 'ids' => $ids, 'methods' => $methods, 'pickup_id' => $pickup_id ] = $this->posted_defaults_form();
+
+		$draft = $this->remember_profile_form_values( $profile_key, $draft, $mode, $ids, $eta, $methods, $pickup_id );
 
 		if ( $profile->pickup_allowed ) {
 			$selection = InStoreMethodSelection::from_posted( $methods, $mode, $ids, $pickup_id, $this->offers );
 			$errors    = $selection->validate( $this->pickups );
+			if ( ! $selection->delivery_enabled && [] !== InStoreMethodSelection::local_delivery_offer_ids( $ids, $this->offers ) ) {
+				$errors[] = __( 'Delivery is not ticked, but a Delivery Option is. Tick Delivery to offer it, or untick the Delivery Options to offer Store Pickup only.', 'cetech-woocommerce-delivery-engine' );
+			}
+			if ( $selection->delivery_enabled && '' === $eta ) {
+				$errors[] = self::missing_estimate_message();
+			}
 			if ( [] !== $errors ) {
 				return [ 'errors' => $errors, 'draft' => $draft ];
 			}
 			if ( $selection->pickup_location_id > 0 ) {
 				$draft['pickup_location_ids'][ $profile_key ] = $selection->pickup_location_id;
 			}
-			$fields = array_merge(
-				[
-					ConfigurationFieldKey::ESTIMATED_DELIVERY => [
-						'mode'  => 'override',
-						'value' => $eta,
-					],
-				],
-				$selection->field_payloads()
-			);
+			$fields = $selection->field_payloads();
+			// Pickup only needs no delivery estimate.
+			if ( '' !== $eta ) {
+				$fields[ ConfigurationFieldKey::ESTIMATED_DELIVERY ] = [
+					'mode'  => 'override',
+					'value' => $eta,
+				];
+			}
 		} else {
 			$errors = self::validate_fulfilment_default_selection( $profile, $ids );
+			if ( '' === $eta ) {
+				$errors[] = self::missing_estimate_message();
+			}
 			if ( [] !== $errors ) {
 				return [ 'errors' => $errors, 'draft' => $draft ];
 			}
@@ -998,7 +1064,7 @@ final class SetupWizardPage {
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function remember_profile_form_values( string $profile_key, array $draft, string $mode, array $ids, string $eta, array $methods = [] ): array {
+	private function remember_profile_form_values( string $profile_key, array $draft, string $mode, array $ids, string $eta, array $methods, int $pickup_id ): array {
 		if ( ! isset( $draft['profile_forms'] ) || ! is_array( $draft['profile_forms'] ) ) {
 			$draft['profile_forms'] = [];
 		}
@@ -1008,6 +1074,7 @@ final class SetupWizardPage {
 			'available_methods'       => array_values( array_unique( $methods ) ),
 			'delivery_option_ids'     => array_values( array_unique( array_map( 'intval', $ids ) ) ),
 			'estimated_delivery'      => $eta,
+			'pickup_location_id'      => $pickup_id,
 		];
 
 		return $draft;
@@ -1034,6 +1101,12 @@ final class SetupWizardPage {
 		}
 
 		$profile_key = $active[ $profile_index ];
+		$draft       = $state['draft'];
+		if ( isset( $draft['profile_forms'][ $profile_key ] ) ) {
+			$draft['profile_forms'][ $profile_key ]['delivery_option_ids'][] = $option_id;
+			$draft['profile_forms'][ $profile_key ]['available_methods'][]   = InStoreMethodSelection::METHOD_DELIVERY;
+			$this->persist_progress( $state['status'], 3, $profile_index, $draft, $state['review_mode'] );
+		}
 		$this->defaults->ensure_profile_scope( $profile_key );
 		$scope = $this->scopes->findByScopeAndSlice(
 			ConfigurationScopeType::Global,
@@ -1184,7 +1257,6 @@ final class SetupWizardPage {
 		echo '<fieldset><legend>' . esc_html__( 'How should this delivery charge work?', 'cetech-woocommerce-delivery-engine' ) . '</legend>';
 		echo '<p><label><input type="radio" name="charge_style" value="flat" checked /> ' . esc_html__( 'Flat amount per delivery', 'cetech-woocommerce-delivery-engine' ) . '</label></p>';
 		echo '<p><label><input type="radio" name="charge_style" value="per_item" /> ' . esc_html__( 'Amount per item', 'cetech-woocommerce-delivery-engine' ) . '</label></p>';
-		echo '<p><label><input type="radio" name="charge_style" value="advanced" /> ' . esc_html__( 'Advanced pricing rules', 'cetech-woocommerce-delivery-engine' ) . '</label></p>';
 		echo '</fieldset>';
 		echo '<p><label for="charge_amount">' . esc_html__( 'Amount', 'cetech-woocommerce-delivery-engine' ) . '</label><br />';
 		echo '<input type="text" class="regular-text" id="charge_amount" name="charge_amount" required /> ';
@@ -1202,7 +1274,6 @@ final class SetupWizardPage {
 			echo '<option value="' . esc_attr( (string) $id ) . '">' . esc_html( (string) ( $area['public_label'] ?? $area['internal_name'] ?? '' ) ) . '</option>';
 		}
 		echo '</select></p>';
-		echo '<p class="description">' . esc_html__( 'Advanced pricing can be refined later on the Delivery Charges page.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		echo '<p><button type="submit" class="button">' . esc_html__( 'Create charge', 'cetech-woocommerce-delivery-engine' ) . '</button></p>';
 		echo '</form></div></details>';
 	}

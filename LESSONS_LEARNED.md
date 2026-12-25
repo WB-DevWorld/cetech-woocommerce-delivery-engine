@@ -598,3 +598,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Same details for the Bridge, nothing internal beside them.
 - **What we learned:** An undocumented field can already have a reader. A throwaway shop settled in minutes what had waited a month.
 - **Recommendation:** For each new order field, decide who may read it through the API. Look for readers before removing one.
+
+### 47. A draft that is saved but never comes back
+
+**Certainty:** Verified in a real browser on a throwaway shop (WordPress 7.2, WooCommerce 11.4.1), 25 December 2026.
+
+- **Context:** The setup wizard was meant to remember a form that was refused, or left to create a pickup location.
+- **Challenge:** Choices disappeared, and a shop could switch its own delivery off without a warning.
+- **Root cause:** The page saved the unfinished form, but the class that stores the draft dropped every field it did not know. No error was raised.
+- **Action:** The draft now keeps the form, cleaned. The tests save a form and then read the page again.
+- **Outcome:** Every choice survives a refused save and each "Create" button.
+- **What we learned:** A cleaner that drops unknown fields in silence hides the fault from the code that saves them.
+- **Recommendation:** Test a draft through the page: save it, open the page again, and look at what is ticked.
