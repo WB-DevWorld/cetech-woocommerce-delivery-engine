@@ -2319,7 +2319,7 @@ msgstr "Frais de livraison envoyés au client : %s."
 #: src/Application/FeeAfterOrder/FeeAfterOrderService.php
 #, php-format
 msgid "No delivery: the customer collects this order at %s."
-msgstr "Pas de livraison : le client retire cette commande à %s."
+msgstr "Pas de livraison : le client retire cette commande au point de retrait « %s »."
 
 #: src/Application/FeeAfterOrder/FeeAfterOrderService.php
 msgid "The customer wants neither the delivery nor to collect. Nothing was cancelled or refunded: please decide and contact the customer."
@@ -2371,7 +2371,7 @@ msgstr "Le client a accepté les frais de livraison de %1$s. Ils doivent être p
 #: src/Application/FeeAfterOrder/FeeAfterOrderService.php
 #, php-format
 msgid "Collect at %s"
-msgstr "Retrait à %s"
+msgstr "Retrait : %s"
 
 #: src/Application/FeeAfterOrder/FeeAfterOrderService.php
 msgid "Free delivery"
@@ -2544,7 +2544,7 @@ msgstr "Votre commande n’a pas été passée. Choisissez une autre option dans
 #: src/Application/Pickup/PickupScheduleTexts.php
 #, php-format
 msgid "The collection day you saw at %1$s has just been taken. The next one is %2$s. Your order has not been placed. If that day suits you, place the order again."
-msgstr "Le jour de retrait que vous aviez vu à %1$s vient d’être pris. Le prochain est %2$s. Votre commande n’a pas été passée. Si ce jour vous convient, passez à nouveau la commande."
+msgstr "Le jour de retrait que vous aviez vu pour « %1$s » vient d’être pris. Le prochain est %2$s. Votre commande n’a pas été passée. Si ce jour vous convient, passez à nouveau la commande."
 
 #. translators: %s: a day and opening hours, such as "Tue 2 Dec, 09:00–17:00".
 #: src/Application/Pickup/PickupScheduleTexts.php
@@ -2561,7 +2561,7 @@ msgstr "%1$s, %2$s – %3$s"
 #: src/Application/Pickup/PickupScheduleTexts.php
 #, php-format
 msgid "Every collection day at %s is taken at the moment."
-msgstr "Tous les jours de retrait à %s sont pris pour le moment."
+msgstr "Tous les jours de retrait de « %s » sont pris pour le moment."
 
 #: src/Application/Pickup/PickupScheduleTexts.php
 #, php-format
@@ -3256,7 +3256,7 @@ msgstr "Invité"
 #: src/Presentation/Shared/CustomerStorefrontCopy.php
 #, php-format
 msgid "Delivery to %s"
-msgstr "Livraison à %s"
+msgstr "Livraison : %s"
 
 #. translators: 1: delivery label, 2: package number
 #: src/Application/Shipping/ShippingPackageBuilder.php
@@ -16956,7 +16956,7 @@ msgstr "Utiliser l’adresse de ma commande"
 #: src/Presentation/Shared/CustomerStorefrontCopy.php
 #, php-format
 msgid "“%1$s” was chosen for delivery to %2$s, but your checkout address is somewhere else. Use an address in %2$s, or change the delivery of this item in your cart."
-msgstr "« %1$s » devait être livré à %2$s, mais l’adresse de votre commande se trouve ailleurs. Utilisez une adresse à %2$s, ou modifiez la livraison de cet article dans votre panier."
+msgstr "« %1$s » a été choisi pour la zone « %2$s », mais l’adresse de votre commande se trouve ailleurs. Utilisez une adresse dans cette zone, ou modifiez la livraison de cet article dans votre panier."
 
 #. translators: %s: product name
 #: src/Presentation/Shared/CustomerStorefrontCopy.php
