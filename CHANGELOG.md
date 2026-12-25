@@ -18,7 +18,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 ## 1.0.0-m3.0-dev.17, 25 December 2026 (development, database 15)
 
-Not on staging yet.
+On staging since 25 December 2026, about 18:30 UTC.
 
 - **Added:** the plugin's own texts in French, for customers and staff. They show when the site, or the reader's own language, is French. The translation is machine-made: a French speaker should read what customers see before a shop uses it.
 - **Added:** with WPML, shoppers see in their language what staff type: names and descriptions of Delivery Options, names, instructions and ready times of pickup locations, and "Estimated delivery" texts. They are translated in WPML's String Translation ([how](docs/operations/OPERATIONS_GUIDE.md#translate-what-staff-typed-wpml)). A translated product uses the delivery settings of its original. Tried with a stand-in for WPML's hooks, not with WPML itself. A shop without WPML does not change.
@@ -28,7 +28,7 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.16, 25 December 2026 (development, database 15)
 
-Not on staging yet.
+Reached staging with `dev.17`.
 
 - **Added:** a block, "Delivery status", for the page where customers follow a delivery. It does the same as the shortcode `[cetech_de_delivery_status]` and is offered in the editor while that page is switched on.
 - **Fixed:** a product with sizes could not be bought with WooCommerce's "Add to Cart + Options" block, because no delivery choice appeared. With the Delivery selector block placed outside that form, no product could be bought. Both work now.
@@ -36,7 +36,7 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.15, 25 December 2026 (development, database 15)
 
-Not on staging yet.
+Reached staging with `dev.17`.
 
 - **Added:** an administrator can have all Delivery Engine data deleted together with the plugin. It is confirmed at the bottom of Settings by typing `DELETE ALL DATA`, ends by itself after 24 hours, can be cancelled, and is off by default. WooCommerce orders and the delivery details saved on them always stay ([what goes and what stays](docs/operations/OPERATIONS_GUIDE.md#delete-the-plugin-and-its-data)). The older checkbox for temporary data and permissions keeps its meaning.
 - **Added:** beside that choice, before and after it is confirmed, a warning to update by uploading the new version over the old one. Deleting the old version first would delete the data.
@@ -50,7 +50,7 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.14, 25 December 2026 (development, database 15)
 
-On staging since 25 December 2026, 15:37 UTC.
+On staging on 25 December 2026, from 15:37 UTC until `dev.17`.
 
 - **Added:** a phone page for riders, opened by a private link that ends by itself and that staff can stop. A rider sees only their own deliveries, calls the customer, and records delivered, not delivered and the cash collected. Staff give out deliveries and mark cash as received on the new Riders page. Orders and payments are not changed. Behind the switch "Riders and their phone page", which is off ([how to use it](docs/training/11-STAGE-14-SHIPMENTS.md#riders)).
 - **Added:** the keep time for delivery details can be 5 years and 3 months. The setting still starts at "Keep them".

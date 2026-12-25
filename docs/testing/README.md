@@ -4,12 +4,12 @@ For shop staff. You place one delivery order and one pickup order on the staging
 
 | | |
 | --- | --- |
-| Version to test | `1.0.0-m3.0-dev.14`, database (schema) 15 |
+| Version to test | `1.0.0-m3.0-dev.17`, database (schema) 15 |
 | Where | The staging shop only, **never the live shop** |
 | Time | Plan about an hour for tests 1 to 4. The extra tests are for afterwards |
 | Report | Copy the [test report](TEST-REPORT.md) and fill it in as you go |
 
-`dev.14` is on staging since 25 December 2026. The steps were written from the plugin's source on 24 December and brought in line with `dev.13` on 25 December. `dev.14` changes none of these screens: its page for riders is switched off, so there is no Riders menu. Nobody has walked through them on staging yet. If a button has another name than here, write that down too: the guide may be wrong.
+`dev.17` is on staging since 25 December 2026. The steps were written from the plugin's source on 24 December and brought in line with `dev.17` on 25 December. The page for riders is switched off, so there is no Riders menu. Nobody has walked through them on staging yet. If a button has another name than here, write that down too: the guide may be wrong.
 
 ## Rules
 
@@ -20,16 +20,18 @@ For shop staff. You place one delivery order and one pickup order on the staging
 5. **Don't cancel or delete your test orders.** We check the records behind them afterwards, and cancelling one that has already left the store makes a new task in Needs Attention.
 6. When something goes wrong, take a screenshot **before** you try again.
 
-Three things are normal on staging:
+These things are normal on staging:
 
-- Visitors who aren't logged in see "Coming soon", and guests can't check out. Stay logged in for every step.
+- Visitors who aren't logged in see "Coming soon" or a shop with "No products", and guests can't check out. Log in before you look for a product, and stay logged in for every step.
+- In a list of products, the button says "Select options" and opens the product. You choose the delivery there.
+- The shop is also in French and Spanish. Do tests 1 to 13 in **English**.
 - No email leaves the site. An empty inbox is not a fault. Test 2 shows where to look instead.
 - A Cash on Delivery order does **not** get its shipment by itself. Staff create it.
 
 ## Test 1: before you start
 
 1. Log in to staging. If the WP Rocket menu is in the bar at the top, use it to clear the cache.
-2. Open **Delivery Engine → Settings**. The line near the top must read `Delivery Engine 1.0.0-m3.0-dev.14 · schema 15`. Can't open Settings? Ask an administrator to read the line to you. Another version? Stop, and tell the coordinator.
+2. Open **Delivery Engine → Settings**. The line near the top must read `Delivery Engine 1.0.0-m3.0-dev.17 · schema 15`. Can't open Settings? Ask an administrator to read the line to you. Another version? Stop, and tell the coordinator.
 3. On the same page, an administrator checks that these are ticked:
    - Show delivery details on the customer’s order page
    - Keep shipment records
@@ -130,11 +132,12 @@ Do these only after tests 1 to 4. Each needs a new Cash on Delivery order with a
 | 6. Delay | On a delivery that is Processing, fill in "Reason for delay or issue" and press **Mark as Delayed / issue**. Then fill in a reason and press **Resume as Processing** | It appears in Needs Attention, and leaves it when you resume. The customer never sees your reason |
 | 7. Keep a pickup longer | On a pickup that is Ready for collection, press **Keep for 7 days from today** | A message confirms it, and History says "Kept longer for collection". No email |
 | 8. Service or download | Buy a product marked *Virtual*, alone. Then buy it together with a delivered product | The virtual product never asks for a delivery option or adds a fee. Both orders can be placed. New in dev.10. Before you start, check that the product is rightly marked *Virtual*: staging has seven that are, wholly or for some options, and at least one looks like real goods. Write down each one that should be delivered |
-| 9. Product with choices | Press Add to cart on a product with options (size, colour) without choosing one | You are asked to choose. No error page |
+| 9. Product with choices | Press Add to cart on a product with options (size, colour) without choosing one. Then choose one | First you are asked to choose, with no error page. After you choose, the delivery options appear and the product can be added |
 | 10. Price changed during checkout. Only for someone who looks after Delivery Charges | Go to the checkout with a delivery product and leave the page open. In another tab, change that Delivery Charge. Go back and place the order. **Then put the old charge back** | The first try is refused, and names the old and the new price. The second try places the order at the new price |
 | 11. Address in another town | Choose a town on the product and go to the checkout. Type an address in a **different** town that the shop delivers to, and try to order. Then put the first town back and order | With the wrong town, the order is refused, and the words name the product and say why. With the right town, the order is placed |
 | 12. Today's Deliveries | Open **Delivery Engine → Today's Deliveries**. Find a test delivery with a shipment that is not delivered yet. Tick **only that one**, choose Processing under "Set the ticked deliveries to" and press **Change status** | The list shows the address, phone number, items and what is still to be paid. Only your delivery changes, and the customer's order page follows |
 | 13. Settings. Only for an administrator | Open **Delivery Engine → Settings** and take a screenshot, also of **Advanced settings**. Change nothing and press the save button. Reload the page | The same boxes are ticked as before |
+| 14. An order in French. Only for someone who reads French | Switch the shop to French and do test 2 up to placing the order. The French was written by machine | The order is placed, and the delivery option, place and fee are the same on every page. Write down each text that is wrong, odd or still in English, with the page |
 
 ## Results and faults
 
