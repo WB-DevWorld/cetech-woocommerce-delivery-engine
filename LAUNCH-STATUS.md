@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 25 Dec 2026, 06:24 Ghana time (UTC)
+**Last updated:** 25 Dec 2026, 06:39 Ghana time (UTC)
 **Last checked other teams:** 25 Dec 2026, 06:24
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 
 ## Update log
 
+- 25 Dec 06:39: no change on our side; dev.13 and PR 329 wait for the owner.
 - 25 Dec 06:24: PR 329 (rider page) passed every check and waits only for the owner; dev.13 waits for the owner's go-ahead. Signing in to the shared staging server still fails, ERPNext's update has no new time; small releases go on one at a time.
 - 25 Dec 06:07: PR 332 (safer training-site restore, records dev.12 and dev.13) merged at 06:04. dev.13 and PR 329 wait for the owner.
 - 25 Dec 05:52: PR 332 has one check left, none failed. dev.13 waits for the owner's go-ahead. Signing in to the shared staging server still fails and ERPNext's update has no new time; small releases go on one at a time.
