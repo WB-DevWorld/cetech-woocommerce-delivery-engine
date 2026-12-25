@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Checkout;
 
+use CetechDeliveryEngine\Application\Destination\CheckoutRegionMap;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
@@ -32,7 +33,8 @@ final class CheckoutAddressPolicy {
 	public function __construct(
 		private FeatureFlags $feature_flags,
 		private Requirements $requirements,
-		private ?CheckoutAddressCanonicalizer $canonicalizer = null
+		private ?CheckoutAddressCanonicalizer $canonicalizer = null,
+		private ?CheckoutRegionMap $regions = null
 	) {
 	}
 
@@ -120,7 +122,13 @@ final class CheckoutAddressPolicy {
 		}
 
 		$data['shipping_country']   = $shared->matching->country;
-		$data['shipping_state']    = $shared->matching->state;
+		// Where a plugin offers cities as regions, the form accepts only its own codes. A place without
+		// a code keeps the one the customer picked: it was accepted as the nearest on the list.
+		if ( [] === ( $this->regions?->entries( $shared->matching->country_identity ) ?? [] ) ) {
+			$data['shipping_state'] = $shared->matching->state;
+		} elseif ( '' !== $this->regions->code_for( $shared->matching ) ) {
+			$data['shipping_state'] = $this->regions->code_for( $shared->matching );
+		}
 		$data['shipping_city']     = $shared->matching->city;
 		$data['shipping_postcode'] = $shared->matching->postcode;
 		$data['shipping_address_1'] = $shared->address_1;

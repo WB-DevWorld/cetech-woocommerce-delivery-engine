@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.22
+Stable tag: 1.0.0-m3.0-dev.29
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -63,6 +63,10 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.29 =
+* Fixed: with a plugin that offers cities instead of regions at the checkout, every delivery order was refused. The checkout now reads such a city as its region and town. Staff can see and correct the list under Location Packs.
+* Fixed: a space in the town field of the product page chose the first suggestion, so a name such as "Cape Coast" could not be typed.
 
 = 1.0.0-m3.0-dev.22 =
 * Added: a Delivery Charge can be for the same day only. The option is then hidden on days without delivery, such as Sundays and holidays. Off by default.

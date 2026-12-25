@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Checkout;
 
+use CetechDeliveryEngine\Application\Destination\CheckoutRegionMap;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
 use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
 
@@ -19,6 +20,9 @@ use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
  * address that is sent with the order.
  */
 final class ChosenPlacePrefill {
+
+	public function __construct( private ?CheckoutRegionMap $regions = null ) {
+	}
 
 	public function register(): void {
 		add_action( 'template_redirect', [ $this, 'on_checkout_open' ], 5 );
@@ -110,6 +114,6 @@ final class ChosenPlacePrefill {
 			return $place->state;
 		}
 
-		return isset( $states[ $place->state_identity ] ) ? $place->state_identity : '';
+		return isset( $states[ $place->state_identity ] ) ? $place->state_identity : ( $this->regions?->code_for( $place ) ?? '' );
 	}
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Geography;
 
+use CetechDeliveryEngine\Domain\CustomerContext\WooCommerceRegions;
 use CetechDeliveryEngine\Domain\Enum\GeographyLocationType;
 use CetechDeliveryEngine\Domain\Enum\GeographyProvider;
 use CetechDeliveryEngine\Domain\Enum\RecordStatus;
@@ -147,12 +148,6 @@ final class WooCommerceGeographyBootstrap {
 	 * @return array<string, string>
 	 */
 	private function states( string $country_code ): array {
-		if ( ! function_exists( 'WC' ) || ! is_object( WC() ) || ! isset( WC()->countries ) || ! method_exists( WC()->countries, 'get_states' ) ) {
-			return [];
-		}
-
-		$states = WC()->countries->get_states( $country_code );
-
-		return is_array( $states ) ? $states : [];
+		return WooCommerceRegions::native( $country_code );
 	}
 }

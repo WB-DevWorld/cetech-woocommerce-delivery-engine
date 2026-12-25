@@ -1216,7 +1216,7 @@
 				moveActive(list, event.key === 'ArrowDown' ? 1 : -1);
 				return;
 			}
-			if ((input || list) && (event.key === 'Enter' || event.key === ' ')) {
+			if ((input || list) && (event.key === 'Enter' || (list && event.key === ' '))) {
 				var group = event.target.closest('.cetech-de-coverage-group');
 				var results = list || (group ? group.querySelector('[data-cetech-de-search-results="' + (input.getAttribute('data-cetech-de-search-target') || 'include') + '"]') : null);
 				if (!results || results.hidden) {

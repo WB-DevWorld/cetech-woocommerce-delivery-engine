@@ -12,7 +12,8 @@ use CetechDeliveryEngine\Domain\Enum\CanonicalResolutionContext;
 final class PackageDestinationZoneResolver implements PackageDestinationZoneResolverInterface {
 
 	public function __construct(
-		private DestinationZoneMatcher $zone_matcher
+		private DestinationZoneMatcher $zone_matcher,
+		private ?CheckoutRegionMap $regions = null
 	) {
 	}
 
@@ -31,6 +32,8 @@ final class PackageDestinationZoneResolver implements PackageDestinationZoneReso
 	 * @return list<int>
 	 */
 	public function resolve_zone_ids( array $destination ): array {
+		$destination = $this->regions?->translate( $destination ) ?? $destination;
+
 		$zones = $this->zone_matcher->match_all(
 			(string) ( $destination['country'] ?? '' ),
 			(string) ( $destination['state'] ?? '' ),

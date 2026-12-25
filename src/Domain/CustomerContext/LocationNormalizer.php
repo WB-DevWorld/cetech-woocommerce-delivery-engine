@@ -110,16 +110,13 @@ final class LocationNormalizer {
 			return '';
 		}
 
-		$countries = self::woocommerce_countries();
-		if ( null !== $countries && method_exists( $countries, 'get_states' ) ) {
-			$states = $countries->get_states( self::country( $country ) );
-			if ( is_array( $states ) ) {
-				foreach ( $states as $code => $label ) {
-					if ( strtoupper( (string) $code ) === strtoupper( $state ) ) {
-						$name = self::plain_label( (string) $label );
+		// The real regions first; an order may also hold a code of a plugin that replaced them.
+		foreach ( [ WooCommerceRegions::native( $country ), WooCommerceRegions::shown( $country ) ] as $states ) {
+			foreach ( $states as $code => $label ) {
+				if ( strtoupper( (string) $code ) === strtoupper( $state ) ) {
+					$name = self::plain_label( (string) $label );
 
-						return '' !== $name ? $name : $state;
-					}
+					return '' !== $name ? $name : $state;
 				}
 			}
 		}
@@ -167,25 +164,7 @@ final class LocationNormalizer {
 	}
 
 	private static function map_state_via_woocommerce( string $country, string $state ): string {
-		if ( '' === $country || '' === $state || ! function_exists( 'WC' ) ) {
-			return '';
-		}
-
-		$wc = WC();
-
-		if ( ! is_object( $wc ) || ! isset( $wc->countries ) || ! is_object( $wc->countries ) ) {
-			return '';
-		}
-
-		if ( ! method_exists( $wc->countries, 'get_states' ) ) {
-			return '';
-		}
-
-		$states = $wc->countries->get_states( $country );
-
-		if ( ! is_array( $states ) || [] === $states ) {
-			return '';
-		}
+		$states = '' === $state ? [] : WooCommerceRegions::native( $country );
 
 		$upper = strtoupper( $state );
 

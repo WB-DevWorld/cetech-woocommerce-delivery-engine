@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Checkout;
 
+use CetechDeliveryEngine\Application\Destination\CheckoutRegionMap;
 use CetechDeliveryEngine\Application\Destination\WooCommerceStateCatalogInterface;
 use CetechDeliveryEngine\Application\Geography\CanonicalLocationResolver;
 use CetechDeliveryEngine\Domain\Enum\CanonicalResolutionContext;
@@ -15,13 +16,15 @@ use CetechDeliveryEngine\Domain\Geography\ResolvedDestination;
  * Exact-canonical enrichment of WooCommerce checkout destinations.
  *
  * Never fuzzy. Never weakens MatchingLocation identity comparison. Never
- * mutates customer-visible city/state/street merely to attach a key.
+ * mutates customer-visible city/state/street merely to attach a key. A region field that another
+ * plugin filled with its own entries is read through CheckoutRegionMap first.
  */
 final class CheckoutAddressCanonicalizer {
 
 	public function __construct(
 		private CanonicalLocationResolver $resolver,
-		private ?WooCommerceStateCatalogInterface $states = null
+		private ?WooCommerceStateCatalogInterface $states = null,
+		private ?CheckoutRegionMap $regions = null
 	) {
 	}
 
@@ -31,6 +34,9 @@ final class CheckoutAddressCanonicalizer {
 	 * @return array<string, mixed>
 	 */
 	public function canonicalize( array $address ): array {
+		// First the real region and town, where another plugin filled the region field with its own list.
+		$posted  = $address;
+		$address = $this->regions?->translate( $address ) ?? $address;
 		$country  = trim( (string) ( $address['country'] ?? '' ) );
 		$state    = trim( (string) ( $address['state'] ?? '' ) );
 		$city     = trim( (string) ( $address['city'] ?? '' ) );
@@ -41,7 +47,9 @@ final class CheckoutAddressCanonicalizer {
 		unset( $out['location_key'] );
 		$out['canonical_location_key'] = '';
 
-		if ( '' === $country ) {
+		// Without a region, a town's name alone may point at a namesake elsewhere.
+		$region_unknown = '' === $state && '' !== trim( (string) ( $posted['state'] ?? '' ) );
+		if ( '' === $country || $region_unknown ) {
 			return $this->without_key( $out );
 		}
 

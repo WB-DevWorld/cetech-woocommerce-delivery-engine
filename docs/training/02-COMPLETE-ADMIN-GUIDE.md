@@ -230,6 +230,8 @@ Statuses: **Waiting to start**, **Loading**, **Ready**, **Needs attention**. Onl
 
 **Local names** — find a place and add the names people really use for it. See [14](14-LOCATION-PACKS-AND-GEOGRAPHY.md#add-a-local-name).
 
+**Cities at the checkout** — only shown when another plugin offers cities instead of regions at the checkout. Check the region of each city. See [14](14-LOCATION-PACKS-AND-GEOGRAPHY.md#match-cities-at-the-checkout).
+
 **Match older Delivery Areas to the town list**
 
 Button: **Match older areas now**.

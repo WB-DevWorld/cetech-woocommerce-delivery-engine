@@ -16,6 +16,16 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 
+## 1.0.0-m3.0-dev.29, 25 December 2026 (development, database 16)
+
+Not on staging yet. The numbers 23 to 28 belong to other work that is being joined.
+
+- **Fixed:** a plugin that replaces a country's regions with a list of cities at the checkout made this plugin refuse every delivery order, because "GHACCRA" was compared with the region "AA". Such an entry is now read as its region and town, wherever an address is compared or priced: both checkouts, areas and charges, and orders. An address that is really somewhere else is still refused.
+- **Added:** "Cities at the checkout" under Location Packs, shown only while another plugin replaced the regions. It lists each city with its region and town. Larger towns of Ghana are suggested; a name that two regions share waits for staff ([how to use it](docs/training/14-LOCATION-PACKS-AND-GEOGRAPHY.md#match-cities-at-the-checkout)).
+- **Fixed:** loading a location pack, setting up areas and the product page use WooCommerce's own regions, also while another plugin replaced them.
+- **Fixed:** a space typed in the town field chose the first suggestion on the list, so "Medina Estates" or "Cape Coast" could become another town.
+- **Database:** no change. One new setting, `cetech_de_checkout_region_map`.
+
 ## 1.0.0-m3.0-dev.22, 25 December 2026 (development, database 16)
 
 Not on staging yet.
