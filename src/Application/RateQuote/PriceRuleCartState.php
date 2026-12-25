@@ -24,17 +24,22 @@ final class PriceRuleCartState {
 		return [] !== $this->source->all();
 	}
 
-	/** @return array{order_amount: ?string, times_passed: int}|null Null when no charge has rules. */
+	/** @return array{order_amount: ?string, times_passed: int, day?: string}|null Null when no charge has rules. */
 	public function package_state(): ?array {
 		if ( ! $this->has_rules() ) {
 			return null;
 		}
 
-		$now   = PriceRuleContext::request_time()->format( 'H:i' );
+		$at    = PriceRuleContext::request_time();
+		$now   = $at->format( 'H:i' );
 		$times = [];
+		$days  = false;
 
 		foreach ( $this->source->all() as $rules ) {
-			foreach ( is_array( $rules ) ? PriceRules::from_array( $rules )->times() : [] as $time ) {
+			$rules = is_array( $rules ) ? PriceRules::from_array( $rules ) : PriceRules::none();
+			$days  = $days || null !== $rules->same_day_only;
+
+			foreach ( $rules->times() as $time ) {
 				$times[ $time ] = $now >= $time;
 			}
 		}
@@ -42,6 +47,6 @@ final class PriceRuleCartState {
 		return [
 			'order_amount' => OrderGoodsAmount::in_cart(),
 			'times_passed' => count( array_filter( $times ) ),
-		];
+		] + ( $days ? [ 'day' => $at->format( 'Y-m-d' ) ] : [] );
 	}
 }

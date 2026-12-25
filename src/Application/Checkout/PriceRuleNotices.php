@@ -12,8 +12,8 @@ use CetechDeliveryEngine\Application\Shipping\SelectedOfferShippingRateCalculato
 use CetechDeliveryEngine\Application\Shipping\SelectedOfferShippingRateResult;
 
 /**
- * Tells the customer why a chosen delivery option has no price: its order-by time has passed or
- * the order is below its minimum.
+ * Tells the customer why a chosen delivery option has no price: its order-by time has passed, it
+ * cannot arrive today, or the order is below its minimum.
  *
  * An error notice from the first hook stops the order on the cart page and Classic checkout. The
  * Store API reports its own cart errors before it runs that hook, so Blocks gets the message there.
@@ -93,6 +93,11 @@ final class PriceRuleNotices {
 				$option,
 				$this->time( (string) $result->price_rules?->order_by_time )
 			);
+		}
+
+		if ( SelectedOfferShippingRateCalculator::BLOCK_NOT_SAME_DAY === $result->block_reason ) {
+			/* translators: %s: delivery option */
+			return sprintf( __( '“%s” is not available today. Please choose another delivery option in your cart.', 'cetech-woocommerce-delivery-engine' ), $option );
 		}
 
 		if ( SelectedOfferShippingRateCalculator::BLOCK_BELOW_MINIMUM_ORDER === $result->block_reason ) {
