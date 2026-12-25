@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Application\Checkout;
 
 use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
 use CetechDeliveryEngine\Application\Shipping\ShippingRateCalculationGate;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
@@ -12,12 +13,16 @@ use CetechDeliveryEngine\Infrastructure\WooCommerce\Shipping\SelectedOfferShippi
 use WP_Error;
 
 /**
- * Shows a changed delivery price before the customer pays it (Classic and Blocks checkout).
+ * Shows a changed delivery price or promised date before the customer orders (Classic and Blocks checkout).
  *
  * The session remembers the delivery prices the customer was shown: the earlier price of the same
  * selection, and the price on screen now. Placing an order works the prices out again, ignoring
  * WooCommerce's saved rates. If one differs from either, the order is refused once, the new price
  * is shown, and placing the order again confirms it. No price is held.
+ *
+ * A promised date is treated the same way, with one difference: opening the checkout page counts as
+ * seeing its dates. Dates move every day, so a customer who comes back tomorrow is not stopped for
+ * the date of today. A date that moves while the page is open still has to be confirmed.
  *
  * Paying for an existing order does not pass through here.
  */
@@ -38,9 +43,15 @@ final class DeliveryPriceConfirmation {
 
 	private bool $placing_store_order = false;
 
-	/** @param callable(): bool $price_hold_active Whether the separate price hold owns checkout prices. */
-	public function __construct( private ShippingRateCalculationGate $gate, callable $price_hold_active ) {
-		$this->price_hold_active = \Closure::fromCallable( $price_hold_active );
+	private \Closure $opens_checkout_page;
+
+	/**
+	 * @param callable(): bool        $price_hold_active   Whether the separate price hold owns checkout prices.
+	 * @param (callable(): bool)|null $opens_checkout_page Whether this request opens the checkout page. Only for tests.
+	 */
+	public function __construct( private ShippingRateCalculationGate $gate, callable $price_hold_active, ?callable $opens_checkout_page = null ) {
+		$this->price_hold_active   = \Closure::fromCallable( $price_hold_active );
+		$this->opens_checkout_page = \Closure::fromCallable( $opens_checkout_page ?? self::is_checkout_page_view( ... ) );
 	}
 
 	public function register(): void {
@@ -92,6 +103,7 @@ final class DeliveryPriceConfirmation {
 		}
 
 		$shown     = $this->remembered( self::SESSION_KEY );
+		$shown     = ( $this->opens_checkout_page )() ? $this->with_dates_of( $current, $shown ) : $shown;
 		$on_screen = $this->remembered( self::ON_SCREEN_SESSION_KEY );
 
 		if ( $current !== $on_screen ) {
@@ -99,16 +111,40 @@ final class DeliveryPriceConfirmation {
 		}
 
 		if ( $this->moved_with_typed_address( $shown, $on_screen, $current ) ) {
+			$session->set( self::SESSION_KEY, $shown );
 			return;
 		}
 
+		$kept = [];
+
 		foreach ( $current as $key => $line ) {
-			$current[ $key ] = $shown[ $key ] ?? $line;
+			$earlier      = $this->earlier_dates( $key, $shown, $current );
+			$kept[ $key ] = $shown[ $key ] ?? ( [] === $earlier ? $line : array_merge( $line, [ 'dates' => $earlier ] ) );
 		}
 
-		if ( $current !== $shown ) {
-			$session->set( self::SESSION_KEY, $current );
+		if ( $kept !== $this->remembered( self::SESSION_KEY ) ) {
+			$session->set( self::SESSION_KEY, $kept );
 		}
+	}
+
+	/** A page view, not one of the background requests that an open checkout page makes. */
+	private static function is_checkout_page_view(): bool {
+		return function_exists( 'is_checkout' ) && is_checkout() && ! wp_doing_ajax() && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST );
+	}
+
+	/**
+	 * The earlier prices with the dates of now. A selection that is no longer in the cart has none.
+	 *
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool, option: string, dates: array<string, string>}> $current
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool, option: string, dates: array<string, string>}> $shown
+	 * @return array<string, array{label: string, cost: string, display: string, fee_later: bool, option: string, dates: array<string, string>}>
+	 */
+	private function with_dates_of( array $current, array $shown ): array {
+		foreach ( $shown as $key => $line ) {
+			$shown[ $key ]['dates'] = $current[ $key ]['dates'] ?? [];
+		}
+
+		return $shown;
 	}
 
 	public function forget_shown(): void {
@@ -175,24 +211,31 @@ final class DeliveryPriceConfirmation {
 		}
 
 		// The price on screen comes first: a price that moved away and back equals the earlier one.
-		$changes = $this->changes( $this->remembered( self::ON_SCREEN_SESSION_KEY ), $current );
-		$changes = [] === $changes ? $this->changes( $shown, $current ) : $changes;
+		$on_screen = $this->remembered( self::ON_SCREEN_SESSION_KEY );
+		$changes   = $this->changes( $on_screen, $current );
+		$changes   = [] === $changes ? $this->changes( $shown, $current ) : $changes;
+		$dates     = $this->date_changes( $shown, $current );
+		$dates     = [] === $dates ? $this->date_changes( $on_screen, $current ) : $dates;
 
 		$session->set( self::ON_SCREEN_SESSION_KEY, $current );
 		$session->set( self::SESSION_KEY, $current );
 
-		if ( [] === $changes ) {
+		if ( [] === $changes && [] === $dates ) {
 			return null;
 		}
 
-		$changes[] = __( 'Your order has not been placed. Check the new total, then place your order again to confirm.', 'cetech-woocommerce-delivery-engine' );
+		$ending = match ( true ) {
+			[] === $dates   => __( 'Your order has not been placed. Check the new total, then place your order again to confirm.', 'cetech-woocommerce-delivery-engine' ),
+			[] === $changes => __( 'Your order has not been placed. Check the new date, then place your order again to confirm.', 'cetech-woocommerce-delivery-engine' ),
+			default         => __( 'Your order has not been placed. Check the new total and the new date, then place your order again to confirm.', 'cetech-woocommerce-delivery-engine' ),
+		};
 
-		return implode( ' ', $changes );
+		return implode( ' ', [ ...$changes, ...$dates, $ending ] );
 	}
 
 	/**
-	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool}> $before
-	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool}> $current
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool, option: string, dates: array<string, string>}> $before
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool, option: string, dates: array<string, string>}> $current
 	 * @return list<string> One sentence for each price that differs.
 	 */
 	private function changes( array $before, array $current ): array {
@@ -225,12 +268,69 @@ final class DeliveryPriceConfirmation {
 	}
 
 	/**
+	 * What was shown for a line of now. A typed address or another quantity gives the line a new key,
+	 * so then the line with the same delivery option that has gone is asked. A customer who picked
+	 * another option has no earlier date.
+	 *
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool, option: string, dates: array<string, string>}> $before
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool, option: string, dates: array<string, string>}> $current
+	 * @return array<string, string>
+	 */
+	private function earlier_dates( string $key, array $before, array $current ): array {
+		if ( isset( $before[ $key ] ) ) {
+			return $before[ $key ]['dates'];
+		}
+
+		$option = $current[ $key ]['option'];
+		$gone   = array_filter( array_diff_key( $before, $current ), static fn ( array $line ): bool => $option === $line['option'] );
+		$dates  = array_unique( array_column( $gone, 'dates' ), SORT_REGULAR );
+
+		return 1 === count( $dates ) ? reset( $dates ) : [];
+	}
+
+	/**
+	 * A line without an earlier date is not compared: nobody was shown another day.
+	 *
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool, option: string, dates: array<string, string>}> $before
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool, option: string, dates: array<string, string>}> $current
+	 * @return list<string> One sentence for each delivery whose promised date differs.
+	 */
+	private function date_changes( array $before, array $current ): array {
+		$changes = [];
+
+		foreach ( $current as $key => $line ) {
+			$earlier = $this->earlier_dates( $key, $before, $current );
+
+			if ( [] === $earlier || array_keys( $earlier ) === array_keys( $line['dates'] ) ) {
+				continue;
+			}
+
+			$changes[] = [] === $line['dates']
+				? sprintf(
+					/* translators: 1: delivery name, such as "Delivery to Accra", 2: earlier promise, such as "Delivery on Fri 15 Jan" */
+					__( 'The date shown for “%1$s” no longer applies: %2$s.', 'cetech-woocommerce-delivery-engine' ),
+					$line['label'],
+					implode( ', ', $earlier )
+				)
+				: sprintf(
+					/* translators: 1: delivery name, such as "Delivery to Accra", 2: earlier promise, such as "Delivery on Fri 15 Jan", 3: new promise */
+					__( 'The date of “%1$s” has changed. Before: %2$s. Now: %3$s.', 'cetech-woocommerce-delivery-engine' ),
+					$line['label'],
+					implode( ', ', $earlier ),
+					implode( ', ', $line['dates'] )
+				);
+		}
+
+		return $changes;
+	}
+
+	/**
 	 * Whether the typed address moved the price. If the price was already on screen before the
 	 * address changed, something else moved it, such as a coupon.
 	 *
-	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool}> $shown
-	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool}> $on_screen
-	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool}> $current
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool, option: string, dates: array<string, string>}> $shown
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool, option: string, dates: array<string, string>}> $on_screen
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool, option: string, dates: array<string, string>}> $current
 	 */
 	private function moved_with_typed_address( array $shown, array $on_screen, array $current ): bool {
 		if ( [] === $shown || [] === array_diff_key( $current, $shown ) || ! $this->follows_checkout_address() ) {
@@ -245,8 +345,8 @@ final class DeliveryPriceConfirmation {
 	/**
 	 * A fee that is agreed after the order also costs 0 here, but it is not the same as free.
 	 *
-	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool}> $shown
-	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool}> $current
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool, option: string, dates: array<string, string>}> $shown
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool, option: string, dates: array<string, string>}> $current
 	 */
 	private function same_terms( array $shown, array $current ): bool {
 		return $this->total( $shown, 'cost' ) === $this->total( $current, 'cost' )
@@ -254,8 +354,8 @@ final class DeliveryPriceConfirmation {
 	}
 
 	/**
-	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool}> $shown
-	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool}> $current
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool, option: string, dates: array<string, string>}> $shown
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool, option: string, dates: array<string, string>}> $current
 	 *
 	 * @return list<string>
 	 */
@@ -286,7 +386,7 @@ final class DeliveryPriceConfirmation {
 		return sprintf( __( 'There is no delivery price yet for “%s”.', 'cetech-woocommerce-delivery-engine' ), $label ) . ' ' . FeeAfterOrder::explanation();
 	}
 
-	/** @param array{label: string, cost: string, display: string, fee_later: bool} $line */
+	/** @param array{label: string, cost: string, display: string, fee_later: bool, option: string, dates: array<string, string>} $line */
 	private function has_price_text( array $line ): string {
 		/* translators: 1: delivery name, such as "Delivery to Accra", 2: price */
 		return sprintf( __( '“%1$s” now has a price: %2$s.', 'cetech-woocommerce-delivery-engine' ), $line['label'], $this->price_text( $line['display'] ) );
@@ -295,7 +395,7 @@ final class DeliveryPriceConfirmation {
 	/**
 	 * The delivery prices WooCommerce has just worked out, one for each delivery group.
 	 *
-	 * @return array<string, array{label: string, cost: string, display: string, fee_later: bool}>|null Null when a group has no price.
+	 * @return array<string, array{label: string, cost: string, display: string, fee_later: bool, option: string, dates: array<string, string>}>|null Null when a group has no price.
 	 */
 	private function current_prices(): ?array {
 		if ( null === $this->session() || ! $this->applies() ) {
@@ -326,6 +426,8 @@ final class DeliveryPriceConfirmation {
 				'cost'      => $this->amount( $cost ),
 				'display'   => $this->amount( $display ),
 				'fee_later' => FeeAfterOrder::is_marked_rate( $rate ),
+				'option'    => trim( (string) ( DeliveryGroupIdentity::package_meta( $package )['offer_public_label'] ?? '' ) ),
+				'dates'     => PromiseDateSurfaces::current()?->dates_for_cart_items( is_array( $package['contents'] ?? null ) ? $package['contents'] : [] ) ?? [],
 			];
 		}
 
@@ -376,21 +478,21 @@ final class DeliveryPriceConfirmation {
 		);
 	}
 
-	/** @return array<string, array{label: string, cost: string, display: string, fee_later: bool}> */
+	/** @return array<string, array{label: string, cost: string, display: string, fee_later: bool, option: string, dates: array<string, string>}> */
 	private function remembered( string $session_key ): array {
 		$stored = $this->session()?->get( $session_key );
 		$shown  = [];
 
 		foreach ( is_array( $stored ) ? $stored : [] as $key => $line ) {
 			if ( is_array( $line ) && is_string( $line['label'] ?? null ) && is_string( $line['cost'] ?? null ) && is_string( $line['display'] ?? null ) ) {
-				$shown[ (string) $key ] = [ 'label' => $line['label'], 'cost' => $line['cost'], 'display' => $line['display'], 'fee_later' => true === ( $line['fee_later'] ?? false ) ];
+				$shown[ (string) $key ] = [ 'label' => $line['label'], 'cost' => $line['cost'], 'display' => $line['display'], 'fee_later' => true === ( $line['fee_later'] ?? false ), 'option' => is_string( $line['option'] ?? null ) ? $line['option'] : '', 'dates' => array_filter( is_array( $line['dates'] ?? null ) ? $line['dates'] : [], 'is_string' ) ];
 			}
 		}
 
 		return $shown;
 	}
 
-	/** @param array<string, array{label: string, cost: string, display: string, fee_later: bool}> $lines */
+	/** @param array<string, array{label: string, cost: string, display: string, fee_later: bool, option: string, dates: array<string, string>}> $lines */
 	private function total( array $lines, string $field ): string {
 		return $this->amount( array_sum( array_map( 'floatval', array_column( $lines, $field ) ) ) );
 	}

@@ -30,9 +30,16 @@ final class RateQuoteEngine {
 
 	public const ERROR_BELOW_MINIMUM_ORDER = 'below_minimum_order';
 
+	public const ERROR_NOT_SAME_DAY = 'not_same_day';
+
+	private ?\Closure $arrives_same_day;
+
+	/** @param (callable(RateQuoteRequest, \DateTimeImmutable): ?bool)|null $arrives_same_day Null, or an answer of null: not known, so the option stays open. */
 	public function __construct(
-		private RateCardRepositoryInterface $rate_card_repository
+		private RateCardRepositoryInterface $rate_card_repository,
+		?callable $arrives_same_day = null
 	) {
+		$this->arrives_same_day = null === $arrives_same_day ? null : \Closure::fromCallable( $arrives_same_day );
 	}
 
 	public function quote( RateQuoteRequest $request ): RateQuoteResult {
@@ -147,13 +154,22 @@ final class RateQuoteEngine {
 			return RateQuoteResult::failure( self::ERROR_INVALID_PRICE_RULES, $exception->getMessage() );
 		}
 
-		$time = $rules->is_empty() ? '' : ( $context->at ?? PriceRuleContext::request_time() )->format( 'H:i' );
+		$at   = $context->at ?? PriceRuleContext::request_time();
+		$time = $rules->is_empty() ? '' : $at->format( 'H:i' );
 		$late = $rules->is_late( $time );
 
 		if ( $late && null === $rules->late_amount ) {
 			return RateQuoteResult::failure(
 				self::ERROR_ORDER_BY_PASSED,
 				__( 'The order-by time of the matched Delivery Charge has passed for today.', 'cetech-woocommerce-delivery-engine' ),
+				$rules
+			);
+		}
+
+		if ( null !== $rules->same_day_only && ! $context->any_day && null !== $this->arrives_same_day && false === ( $this->arrives_same_day )( $request, $at ) ) {
+			return RateQuoteResult::failure(
+				self::ERROR_NOT_SAME_DAY,
+				__( 'An order placed now would not arrive today, and the matched Delivery Charge is only for the same day.', 'cetech-woocommerce-delivery-engine' ),
 				$rules
 			);
 		}

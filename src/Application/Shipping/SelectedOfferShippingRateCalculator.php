@@ -45,6 +45,8 @@ final class SelectedOfferShippingRateCalculator {
 
 	public const BLOCK_ORDER_BY_PASSED = 'order_by_passed';
 
+	public const BLOCK_NOT_SAME_DAY = 'not_same_day';
+
 	public const BLOCK_BELOW_MINIMUM_ORDER = 'below_minimum_order';
 
 	public function __construct(
@@ -320,11 +322,15 @@ final class SelectedOfferShippingRateCalculator {
 			$last_error = (string) ( $quote_result->error_code ?? self::BLOCK_QUOTE_FAILED );
 
 			// The shop's own rules, not a fault. A broader area must not sell what this one has closed.
-			if ( in_array( $last_error, [ RateQuoteEngine::ERROR_ORDER_BY_PASSED, RateQuoteEngine::ERROR_BELOW_MINIMUM_ORDER ], true ) ) {
-				return SelectedOfferShippingRateResult::blocked(
-					RateQuoteEngine::ERROR_ORDER_BY_PASSED === $last_error ? self::BLOCK_ORDER_BY_PASSED : self::BLOCK_BELOW_MINIMUM_ORDER,
-					$quote_result->price_rules
-				);
+			$closed = match ( $last_error ) {
+				RateQuoteEngine::ERROR_ORDER_BY_PASSED     => self::BLOCK_ORDER_BY_PASSED,
+				RateQuoteEngine::ERROR_NOT_SAME_DAY        => self::BLOCK_NOT_SAME_DAY,
+				RateQuoteEngine::ERROR_BELOW_MINIMUM_ORDER => self::BLOCK_BELOW_MINIMUM_ORDER,
+				default                                    => null,
+			};
+
+			if ( null !== $closed ) {
+				return SelectedOfferShippingRateResult::blocked( $closed, $quote_result->price_rules );
 			}
 
 			if ( RateQuoteEngine::ERROR_NO_MATCHING_RATE_CARD !== $last_error ) {

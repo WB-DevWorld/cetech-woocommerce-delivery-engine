@@ -171,6 +171,7 @@ final class MatchedAreaPricingFallbackTest extends TestCase {
 		foreach (
 			[
 				SelectedOfferShippingRateCalculator::BLOCK_ORDER_BY_PASSED     => [ 'order_by_time' => '00:01' ],
+				SelectedOfferShippingRateCalculator::BLOCK_NOT_SAME_DAY        => [ 'same_day_only' => '1' ],
 				SelectedOfferShippingRateCalculator::BLOCK_BELOW_MINIMUM_ORDER => [ 'minimum_amount' => '500' ],
 			] as $reason => $rules
 		) {
@@ -420,7 +421,7 @@ final class MatchedAreaPricingFallbackTest extends TestCase {
 			new ShippingRateCalculationGate( $this->runtime_flags_on(), new Requirements() ),
 			$resolver,
 			$assessor,
-			new RateQuoteEngine( new InMemoryQuoteRateCardRepository( $cards ) ),
+			new RateQuoteEngine( new InMemoryQuoteRateCardRepository( $cards ), static fn (): bool => false ),
 			$product_rules,
 			( new ReflectionClass( Logger::class ) )->newInstanceWithoutConstructor()
 		);

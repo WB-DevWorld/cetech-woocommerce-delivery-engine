@@ -1,16 +1,16 @@
 msgid ""
 msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr_FR\n"
+"Language-Team: \n"
+"Last-Translator: \n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: 2026-12-25T19:27:36+00:00\n"
+"POT-Creation-Date: 2026-12-25T18:48:41+00:00\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: CETECH WooCommerce Delivery Engine\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
-"Last-Translator: \n"
-"Language-Team: \n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T18:48:41+00:00\n"
-"PO-Revision-Date: 2026-12-25T18:48:41+00:00\n"
-"Language: fr_FR\n"
-"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
 
 #: src/Application/ServicePromise/Presentation/PublicPromiseFormatter.php
@@ -708,11 +708,31 @@ msgstr "Les modes de livraison d’un article de votre panier ont changé. Veuil
 msgid "Your order has not been placed. Check the new total, then place your order again to confirm."
 msgstr "Votre commande n’a pas été passée. Vérifiez le nouveau total, puis passez à nouveau la commande pour confirmer."
 
+#: src/Application/Checkout/DeliveryPriceConfirmation.php
+msgid "Your order has not been placed. Check the new date, then place your order again to confirm."
+msgstr "Votre commande n’a pas été passée. Vérifiez la nouvelle date, puis passez à nouveau la commande pour confirmer."
+
+#: src/Application/Checkout/DeliveryPriceConfirmation.php
+msgid "Your order has not been placed. Check the new total and the new date, then place your order again to confirm."
+msgstr "Votre commande n’a pas été passée. Vérifiez le nouveau total et la nouvelle date, puis passez à nouveau la commande pour confirmer."
+
 #. translators: 1: delivery name, such as "Delivery to Accra", 2: old price, 3: new price
 #: src/Application/Checkout/DeliveryPriceConfirmation.php
 #, php-format
 msgid "The price of “%1$s” has changed from %2$s to %3$s."
 msgstr "Le prix de « %1$s » est passé de %2$s à %3$s."
+
+#. translators: 1: delivery name, such as "Delivery to Accra", 2: earlier promise, such as "Delivery on Fri 15 Jan"
+#: src/Application/Checkout/DeliveryPriceConfirmation.php
+#, php-format
+msgid "The date shown for “%1$s” no longer applies: %2$s."
+msgstr "La date affichée pour « %1$s » n’est plus valable : %2$s."
+
+#. translators: 1: delivery name, such as "Delivery to Accra", 2: earlier promise, such as "Delivery on Fri 15 Jan", 3: new promise
+#: src/Application/Checkout/DeliveryPriceConfirmation.php
+#, php-format
+msgid "The date of “%1$s” has changed. Before: %2$s. Now: %3$s."
+msgstr "La date de « %1$s » a changé. Avant : %2$s. Maintenant : %3$s."
 
 #. translators: 1: old price, 2: new price
 #: src/Application/Checkout/DeliveryPriceConfirmation.php
@@ -737,6 +757,12 @@ msgstr "« %1$s » a maintenant un prix : %2$s."
 #, php-format
 msgid "“%1$s” is only for orders placed before %2$s. Please choose another delivery option in your cart."
 msgstr "« %1$s » est réservé aux commandes passées avant %2$s. Veuillez choisir un autre mode de livraison dans votre panier."
+
+#. translators: %s: delivery option
+#: src/Application/Checkout/PriceRuleNotices.php
+#, php-format
+msgid "“%s” is not available today. Please choose another delivery option in your cart."
+msgstr "« %s » n’est pas disponible aujourd’hui. Veuillez choisir un autre mode de livraison dans votre panier."
 
 #. translators: 1: delivery option, 2: minimum order amount, 3: amount still missing
 #: src/Application/Checkout/PriceRuleNotices.php
@@ -2780,6 +2806,10 @@ msgid "The order-by time of the matched Delivery Charge has passed for today."
 msgstr "L’heure limite de commande du tarif de livraison retenu est passée pour aujourd’hui."
 
 #: src/Application/RateQuote/RateQuoteEngine.php
+msgid "An order placed now would not arrive today, and the matched Delivery Charge is only for the same day."
+msgstr "Une commande passée maintenant n’arriverait pas aujourd’hui, et les frais de livraison retenus ne valent que pour le jour même."
+
+#: src/Application/RateQuote/RateQuoteEngine.php
 msgid "The order is below the minimum order of the matched Delivery Charge."
 msgstr "La commande est inférieure au minimum du tarif de livraison retenu."
 
@@ -3614,6 +3644,10 @@ msgstr "« %s » doit être un montant égal ou supérieur à zéro, comme 50 
 #, php-format
 msgid "“%s” must be an amount above zero, such as 500 or 500.00."
 msgstr "« %s » doit être un montant supérieur à zéro, comme 500 ou 500.00."
+
+#: src/Domain/RateCard/PriceRules.php
+msgid "“Only when it arrives the same day” is either on (1) or off (blank)."
+msgstr "« Uniquement si la livraison arrive le jour même » est soit activé (1), soit désactivé (vide)."
 
 #. translators: %s: field name
 #: src/Domain/RateCard/PriceRules.php
@@ -13564,6 +13598,18 @@ msgid "With 15:00, an order at 14:59 is in time and an order at 15:00 is not."
 msgstr "Avec 15:00, une commande à 14:59 est à temps, une commande à 15:00 ne l’est pas."
 
 #: src/Presentation/Admin/RateCardsPage.php
+msgid "Only the same day"
+msgstr "Uniquement le jour même"
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Hide this option when it cannot arrive on the day of the order"
+msgstr "Masquer ce mode lorsque la livraison ne peut pas arriver le jour de la commande"
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "For “Same day”: customers do not see it on Sundays, holidays or other days without delivery. This follows the working days, closures and cut-off under Delivery promises, and works only while promised dates are on."
+msgstr "Pour « le jour même » : les clients ne le voient pas le dimanche, les jours fériés ni les autres jours sans livraison. Ce réglage suit les jours ouvrés, les fermetures et l’heure limite des Promesses de livraison, et ne fonctionne que si les dates promises sont activées."
+
+#: src/Presentation/Admin/RateCardsPage.php
 msgid "Smaller orders cannot use this option. The customer is told how much is missing."
 msgstr "Les commandes plus petites ne peuvent pas utiliser ce mode. Le client est informé du montant manquant."
 
@@ -13586,6 +13632,10 @@ msgstr "Masqué à partir de %s"
 #, php-format
 msgid "%1$s from %2$s"
 msgstr "%1$s à partir de %2$s"
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Only when it arrives the same day"
+msgstr "Uniquement si la livraison arrive le jour même"
 
 #. translators: %s: order amount
 #: src/Presentation/Admin/RateCardsPage.php

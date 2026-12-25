@@ -55,7 +55,7 @@ Source identity `1.0.0-m3.0-dev.24`, schema target 16. `master` has all of this 
 | Delivery status page and WhatsApp messages | Customers follow a delivery without signing in, and can ask for WhatsApp messages. No real WhatsApp message was ever sent. New in `dev.13` | `enable_delivery_status_page`, `enable_whatsapp_updates` | #328 |
 | Ghana place list | CETECH's own list in Location Packs and the Setup Guide, and local names added by staff. New in `dev.13` | none | #326 |
 | Price from the town alone | The product page lists only served places and shows the price once a town is chosen. Checkout opens with that town. New in `dev.13` | none | #324 |
-| Translations | `languages/` holds a template with every text. No translation yet. Not in `dev.10` | none | this version's pull request |
+| Translations | `languages/` holds a template with every text, and French since `dev.17`, machine-made and not yet read by a French speaker | none | this version's pull request |
 | Central delivery service (Delivery HQ) | The first part of a separate WordPress plugin in `hq/`, for a site that is not a shop. It is not in the plugin package, changes no plugin code or table, and answers nothing until it is switched on. Not deployed anywhere. See `hq/README.md` | its own | #288 |
 | CI and records | Checks on pull requests into `batch/**` and `fix/m2-2026-10`, WP-CLI pin, PHP 8.5.13 pin, regression records, project history and lessons, README and navigation | none | #204, #212, #216, #222, #224, #231, #235, #241, #249, #251, #259, #279, #283 |
 

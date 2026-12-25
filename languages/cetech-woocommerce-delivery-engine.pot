@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-25T19:26:39+00:00\n"
+"POT-Creation-Date: 2026-12-25T19:35:53+00:00\n"
 "Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.24\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -709,10 +709,30 @@ msgstr ""
 msgid "Your order has not been placed. Check the new total, then place your order again to confirm."
 msgstr ""
 
+#: src/Application/Checkout/DeliveryPriceConfirmation.php
+msgid "Your order has not been placed. Check the new date, then place your order again to confirm."
+msgstr ""
+
+#: src/Application/Checkout/DeliveryPriceConfirmation.php
+msgid "Your order has not been placed. Check the new total and the new date, then place your order again to confirm."
+msgstr ""
+
 #. translators: 1: delivery name, such as "Delivery to Accra", 2: old price, 3: new price
 #: src/Application/Checkout/DeliveryPriceConfirmation.php
 #, php-format
 msgid "The price of “%1$s” has changed from %2$s to %3$s."
+msgstr ""
+
+#. translators: 1: delivery name, such as "Delivery to Accra", 2: earlier promise, such as "Delivery on Fri 15 Jan"
+#: src/Application/Checkout/DeliveryPriceConfirmation.php
+#, php-format
+msgid "The date shown for “%1$s” no longer applies: %2$s."
+msgstr ""
+
+#. translators: 1: delivery name, such as "Delivery to Accra", 2: earlier promise, such as "Delivery on Fri 15 Jan", 3: new promise
+#: src/Application/Checkout/DeliveryPriceConfirmation.php
+#, php-format
+msgid "The date of “%1$s” has changed. Before: %2$s. Now: %3$s."
 msgstr ""
 
 #. translators: 1: old price, 2: new price
@@ -737,6 +757,12 @@ msgstr ""
 #: src/Application/Checkout/PriceRuleNotices.php
 #, php-format
 msgid "“%1$s” is only for orders placed before %2$s. Please choose another delivery option in your cart."
+msgstr ""
+
+#. translators: %s: delivery option
+#: src/Application/Checkout/PriceRuleNotices.php
+#, php-format
+msgid "“%s” is not available today. Please choose another delivery option in your cart."
 msgstr ""
 
 #. translators: 1: delivery option, 2: minimum order amount, 3: amount still missing
@@ -2781,6 +2807,10 @@ msgid "The order-by time of the matched Delivery Charge has passed for today."
 msgstr ""
 
 #: src/Application/RateQuote/RateQuoteEngine.php
+msgid "An order placed now would not arrive today, and the matched Delivery Charge is only for the same day."
+msgstr ""
+
+#: src/Application/RateQuote/RateQuoteEngine.php
 msgid "The order is below the minimum order of the matched Delivery Charge."
 msgstr ""
 
@@ -3614,6 +3644,10 @@ msgstr ""
 #: src/Domain/RateCard/PriceRules.php
 #, php-format
 msgid "“%s” must be an amount above zero, such as 500 or 500.00."
+msgstr ""
+
+#: src/Domain/RateCard/PriceRules.php
+msgid "“Only when it arrives the same day” is either on (1) or off (blank)."
 msgstr ""
 
 #. translators: %s: field name
@@ -13565,6 +13599,18 @@ msgid "With 15:00, an order at 14:59 is in time and an order at 15:00 is not."
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
+msgid "Only the same day"
+msgstr ""
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Hide this option when it cannot arrive on the day of the order"
+msgstr ""
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "For “Same day”: customers do not see it on Sundays, holidays or other days without delivery. This follows the working days, closures and cut-off under Delivery promises, and works only while promised dates are on."
+msgstr ""
+
+#: src/Presentation/Admin/RateCardsPage.php
 msgid "Smaller orders cannot use this option. The customer is told how much is missing."
 msgstr ""
 
@@ -13586,6 +13632,10 @@ msgstr ""
 #: src/Presentation/Admin/RateCardsPage.php
 #, php-format
 msgid "%1$s from %2$s"
+msgstr ""
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Only when it arrives the same day"
 msgstr ""
 
 #. translators: %s: order amount
