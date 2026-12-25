@@ -20,6 +20,9 @@ use WC_Order;
  */
 final class DeliveryStatusPage {
 
+	/** Fires with the WC_Order below its deliveries. The visitor has been checked by then. */
+	public const ORDER_ACTION = 'cetech_de_delivery_status_order';
+
 	private const NUMBER_FIELD   = 'cetech_de_status_number';
 	private const CONTACT_FIELD  = 'cetech_de_status_contact';
 	private const WHATSAPP_FIELD = 'cetech_de_status_whatsapp';
@@ -182,6 +185,7 @@ final class DeliveryStatusPage {
 		}
 
 		$this->cards->render_cards( $cards );
+		do_action( self::ORDER_ACTION, $order );
 		$this->render_whatsapp( $order );
 
 		$phone = $this->contact->get();

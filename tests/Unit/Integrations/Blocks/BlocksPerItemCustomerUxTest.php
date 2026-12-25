@@ -370,8 +370,8 @@ final class BlocksPerItemCustomerUxTest extends TestCase {
 		self::assertStringNotContainsString( 'per-destination tax', $js );
 	}
 
-	public function test_current_schema_target_is_fifteen(): void {
-		self::assertSame( '15', \CetechDeliveryEngine\Core\Versioning\SchemaVersion::TARGET );
+	public function test_current_schema_target_is_sixteen(): void {
+		self::assertSame( '16', \CetechDeliveryEngine\Core\Versioning\SchemaVersion::TARGET );
 	}
 
 	/**

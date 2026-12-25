@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-25T19:21:04+00:00\n"
+"POT-Creation-Date: 2026-12-25T19:27:28+00:00\n"
 "Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.22\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -335,6 +335,7 @@ msgstr ""
 #: src/Presentation/Admin/NeedsAttentionPage.php
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
 #: src/Presentation/Admin/ProductExceptionsPage.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Shared/DeliveryPresentationLabels.php
 msgid "Product"
@@ -2441,6 +2442,7 @@ msgstr ""
 #: src/Application/Geography/GeographyAdminLabels.php
 #: src/Presentation/Admin/EmergencyPause/EmergencyPauseControlScreen.php
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 msgid "State"
 msgstr ""
@@ -2595,6 +2597,69 @@ msgstr ""
 #: src/Application/Pickup/PickupScheduleTexts.php
 #, php-format
 msgid "%s is closed for collection at the moment."
+msgstr ""
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+msgid "Pre-order"
+msgstr ""
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+msgid "Made to order"
+msgstr ""
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+msgid "Comes from abroad"
+msgstr ""
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+msgid "Back in stock soon"
+msgstr ""
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+msgid "Good news"
+msgstr ""
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+msgid "Notice"
+msgstr ""
+
+#. translators: %s: date
+#: src/Application/ProductMessage/ProductMessageTexts.php
+#, php-format
+msgid "Available from %s"
+msgstr ""
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+#, php-format
+msgid "Ready in %d week"
+msgid_plural "Ready in %d weeks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+#, php-format
+msgid "Ready in %d day"
+msgid_plural "Ready in %d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+#, php-format
+msgid "Ready in %1$d to %2$d weeks"
+msgstr ""
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+#, php-format
+msgid "Ready in %1$d to %2$d days"
+msgstr ""
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+#, php-format
+msgid "%1$s – %2$s"
+msgstr ""
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+msgid "Please note"
 msgstr ""
 
 #: src/Application/ProductRule/ProductDeliveryRuleResolver.php
@@ -2759,6 +2824,50 @@ msgstr ""
 
 #: src/Application/RateQuote/RateQuoteEngine.php
 msgid "Selected from wildcard optional dimensions."
+msgstr ""
+
+#: src/Application/Returns/ReturnPolicy.php
+#, php-format
+msgid "You can return goods within %d day after you receive them."
+msgid_plural "You can return goods within %d days after you receive them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Application/Returns/ReturnPolicy.php
+#, php-format
+msgid "You can return goods that are wrong, damaged or faulty within %d day after you receive them."
+msgid_plural "You can return goods that are wrong, damaged or faulty within %d days after you receive them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Application/Returns/ReturnPolicy.php
+msgid "We pay for the return when the goods are wrong, damaged or faulty. Otherwise you pay for it."
+msgstr ""
+
+#: src/Application/Returns/ReturnPolicy.php
+msgid "We pay for the return."
+msgstr ""
+
+#: src/Application/Returns/ReturnPolicy.php
+msgid "You pay for the return."
+msgstr ""
+
+#. translators: %s: the goods, in the shop's own words
+#: src/Application/Returns/ReturnPolicy.php
+#, php-format
+msgid "These goods can’t be returned: %s"
+msgstr ""
+
+#. translators: 1: return number, 2: reason
+#: src/Application/Returns/ReturnService.php
+#, php-format
+msgid "Return %1$s recorded: %2$s."
+msgstr ""
+
+#. translators: 1: return number, 2: what happened
+#: src/Application/Returns/ReturnService.php
+#, php-format
+msgid "Return %1$s: %2$s."
 msgstr ""
 
 #: src/Application/Rider/RiderDeliveryService.php
@@ -3547,6 +3656,127 @@ msgstr ""
 msgid "“%s” must be a time of day after midnight, such as 15:00."
 msgstr ""
 
+#: src/Domain/Returns/ItemCondition.php
+msgid "Good, can be sold again"
+msgstr ""
+
+#: src/Domain/Returns/ItemCondition.php
+msgid "Used or opened"
+msgstr ""
+
+#: src/Domain/Returns/ItemCondition.php
+msgid "Damaged or faulty"
+msgstr ""
+
+#: src/Domain/Returns/ItemCondition.php
+msgid "Parts missing"
+msgstr ""
+
+#: src/Domain/Returns/ReturnMethod.php
+msgid "The customer brings it to the shop"
+msgstr ""
+
+#: src/Domain/Returns/ReturnMethod.php
+msgid "The shop collects it from the customer"
+msgstr ""
+
+#: src/Domain/Returns/ReturnMethod.php
+msgid "The customer sends it with a courier, bus or station"
+msgstr ""
+
+#: src/Domain/Returns/ReturnMethod.php
+msgid "The rider, courier or station brings it back"
+msgstr ""
+
+#: src/Domain/Returns/ReturnOutcome.php
+msgid "Money given back"
+msgstr ""
+
+#: src/Domain/Returns/ReturnOutcome.php
+msgid "Replaced with another item"
+msgstr ""
+
+#: src/Domain/Returns/ReturnOutcome.php
+msgid "Repaired"
+msgstr ""
+
+#: src/Domain/Returns/ReturnOutcome.php
+msgid "Delivered again"
+msgstr ""
+
+#: src/Domain/Returns/ReturnOutcome.php
+msgid "Goods given back to the customer"
+msgstr ""
+
+#: src/Domain/Returns/ReturnOutcome.php
+msgid "Closed without a refund"
+msgstr ""
+
+#: src/Domain/Returns/ReturnPayer.php
+msgid "Not decided yet"
+msgstr ""
+
+#: src/Domain/Returns/ReturnPayer.php
+msgid "The shop pays"
+msgstr ""
+
+#: src/Domain/Returns/ReturnPayer.php
+msgid "The customer pays"
+msgstr ""
+
+#: src/Domain/Returns/ReturnReason.php
+msgid "Wrong item sent"
+msgstr ""
+
+#: src/Domain/Returns/ReturnReason.php
+msgid "Arrived damaged"
+msgstr ""
+
+#: src/Domain/Returns/ReturnReason.php
+msgid "Does not work"
+msgstr ""
+
+#: src/Domain/Returns/ReturnReason.php
+msgid "Customer changed their mind"
+msgstr ""
+
+#: src/Domain/Returns/ReturnReason.php
+msgid "Could not be delivered"
+msgstr ""
+
+#: src/Domain/Returns/ReturnReason.php
+msgid "Customer refused the delivery"
+msgstr ""
+
+#: src/Domain/Returns/ReturnReason.php
+msgid "Customer refused the onward delivery price at the station"
+msgstr ""
+
+#: src/Domain/Returns/ReturnReason.php
+msgid "Other reason"
+msgstr ""
+
+#: src/Domain/Returns/ReturnStatus.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Waiting for the goods"
+msgstr ""
+
+#: src/Domain/Returns/ReturnStatus.php
+msgid "On the way back"
+msgstr ""
+
+#: src/Domain/Returns/ReturnStatus.php
+msgid "Arrived at the shop"
+msgstr ""
+
+#: src/Domain/Returns/ReturnStatus.php
+msgid "Return finished"
+msgstr ""
+
+#: src/Domain/Returns/ReturnStatus.php
+msgid "Return cancelled"
+msgstr ""
+
 #: src/Infrastructure/WooCommerce/Shipping/SelectedOfferShippingMethod.php
 msgid "Uses the customer’s selected delivery option and configured rate cards."
 msgstr ""
@@ -3962,8 +4192,10 @@ msgstr ""
 #: src/Presentation/Admin/PickupLocationsPage.php
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
 #: src/Presentation/Admin/ProductExceptionsPage.php
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
 #: src/Presentation/Admin/PromiseConfigurationPage.php
 #: src/Presentation/Admin/RateCardsPage.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/Rider/RidersPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
@@ -4047,6 +4279,7 @@ msgstr ""
 #: src/Presentation/Admin/AdminLanguage.php
 #: src/Presentation/Admin/AdminMenu.php
 #: src/Presentation/Admin/CleanStart/CleanStartPage.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Shipments"
 msgstr ""
@@ -5344,6 +5577,7 @@ msgstr ""
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 #: src/Presentation/Admin/NeedsAttentionPage.php
 #: src/Presentation/Admin/OrderDeliverySnapshotAdminDisplay.php
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
 msgid "Products"
 msgstr ""
 
@@ -5610,11 +5844,13 @@ msgstr ""
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
 #: src/Presentation/Admin/ProductExceptionsPage.php
 #: src/Presentation/Admin/RateCardsPage.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/Rider/RidersPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Admin/SuppliersOriginsPage.php
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
 #: src/Presentation/Frontend/CustomerShipmentRenderer.php
 #: src/Presentation/Shared/DeliveryPresentationLabels.php
 msgid "Status"
@@ -5861,6 +6097,7 @@ msgid "Stock status"
 msgstr ""
 
 #: src/Presentation/Admin/BulkToolsPage.php
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
 msgid "In stock"
 msgstr ""
 
@@ -6528,6 +6765,7 @@ msgstr ""
 #: src/Presentation/Admin/DeliveryLabelPage.php
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 #: src/Presentation/Admin/NeedsAttentionPage.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/Rider/RidersPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
@@ -7612,6 +7850,28 @@ msgid "Adds a “Print labels” button to Today’s deliveries, to a rider’s 
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "Returns"
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Adds Delivery Engine → Returns. Staff record goods that come back after a delivery or pickup, or because a delivery failed: why, which items, how they come back, whether they arrived and how it ended. The customer sees where the return stands with their order. Refunds are still made in WooCommerce. Needs shipment records."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Messages with products"
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Shows short messages with products, such as “Pre-order – Ready in 2 to 3 weeks”, on product pages, in lists, in the cart and on orders. Write them under Delivery Engine → Product Messages; until you do, nothing changes. They inform only: prices, stock and delivery stay as they are."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Let customers follow their delivery"
 msgstr ""
 
@@ -8415,6 +8675,7 @@ msgstr ""
 
 #: src/Presentation/Admin/EmergencyControlSettings.php
 #: src/Presentation/Admin/EmergencyPause/EmergencyPauseControlScreen.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Reason"
 msgstr ""
 
@@ -8636,6 +8897,7 @@ msgstr ""
 
 #: src/Presentation/Admin/EmergencyPause/EmergencyPauseControlScreen.php
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
 msgid "When"
@@ -9025,6 +9287,7 @@ msgid "Collected at"
 msgstr ""
 
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Open the order"
 msgstr ""
 
@@ -9195,6 +9458,7 @@ msgstr ""
 
 #: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
 #: src/Presentation/Admin/Pickup/PickupScheduleSection.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Closed"
 msgstr ""
 
@@ -9996,6 +10260,7 @@ msgid "Review shipment"
 msgstr ""
 
 #: src/Presentation/Admin/NeedsAttentionPage.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Shipment"
 msgstr ""
@@ -11423,6 +11688,336 @@ msgstr ""
 
 #: src/Presentation/Admin/ProductExceptionsPage.php
 msgid "Customized"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessageChoiceFields.php
+msgid "Product messages: this translation shows the messages of the original product."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessageChoiceFields.php
+msgid "Same as the product"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessageChoiceFields.php
+msgid "Automatic: messages that fit this product"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessageChoiceFields.php
+msgid "Automatic, and the ones ticked below"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessageChoiceFields.php
+msgid "Only the ones ticked below"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessageChoiceFields.php
+msgid "No messages"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessageChoiceFields.php
+msgid "Automatic: messages that fit this variation"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessageChoiceFields.php
+msgid "Product messages"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessageChoiceFields.php
+msgid "Add the first message"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessageChoiceFields.php
+msgid "Messages to tick"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessageChoiceFields.php
+msgid "off"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Product Messages"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "That message no longer exists."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "The message was deleted. Orders keep the messages they were placed with."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "The message was not deleted. Please try again."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+#, php-format
+msgid "There can be at most %d messages. Delete one you no longer need."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Not saved: someone else changed this message while you had it open. Check it and save again."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "The message was saved."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Choose what the message is about."
+msgstr ""
+
+#. translators: %d: number of characters
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+#, php-format
+msgid "Keep the message under %d characters."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Type the message."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Fill in the waiting time: a number of days or weeks, or a date."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Say how long the customer waits. This kind of message needs it."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Check the start and end: use a date and a time."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "The end must be after the start."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Tick at least one place where customers see the message."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Short messages that customers see with a product, such as “Pre-order – Ready in 2 to 3 weeks”. They inform only: prices, stock and delivery do not change."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Add a message"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "No messages yet"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Customers see nothing until you add one."
+msgstr ""
+
+#. translators: %d: highest number of messages on one product
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+#, php-format
+msgid "A product shows at most %d, in this order."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Your messages"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+#: src/Presentation/Admin/SystemStatusPage.php
+msgid "Message"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Where"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Off"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "On"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+#, php-format
+msgid "On until %s"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Ended"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+#, php-format
+msgid "Starts %s"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Only where you choose it"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "All products"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Change a message"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Say only what is true for every product the message is shown on."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "All messages"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "The message"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Good news, in your own words"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Something to know, in your own words"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "About"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Text"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Leave it empty to use the words above, which French customers then read in French. Good news and something to know need your own text."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Waiting time"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Ready in"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "At least"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "At most"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Days or weeks"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "days"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "weeks"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Available from"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "No waiting time (only for good news and something to know)"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "A message with a date stops by itself at the start of that day. The delivery estimate and price stay as they are, so check that they agree."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Show this message"
+msgstr ""
+
+#. translators: %s: time zone such as Africa/Accra
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+#, php-format
+msgid "Leave it empty for no limit. Time zone of the shop: %s."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "From"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Until"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Every new order keeps its messages for staff, also when customers don’t see them there."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Only products where I choose it, on the product’s own page"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Every product that fits all of these. Tick nothing in a group to leave it open:"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Availability type, from your delivery settings"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Stock"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Category, with its subcategories"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "A single product can add messages, use only its own, or show none."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Save message"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Delete this message"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Delete this message? Customers stop seeing it at once."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Product page"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Shop and category pages"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Cart and checkout"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Order page and order emails"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Not in stock, can be ordered"
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Sold out"
 msgstr ""
 
 #: src/Presentation/Admin/ProductTargetResolver.php
@@ -13052,6 +13647,358 @@ msgstr ""
 msgid "Another way of charging"
 msgstr ""
 
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The return was recorded. Come back here when the goods arrive."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The return was saved."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The returns policy was saved. It applies to orders placed from now on."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Goods that come back after a delivery or pickup, or because a delivery failed. To record one, open the shipment and choose “Record a return”."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Arrived: decide what happens"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The goods are here. Check them, refund or replace, and finish the return."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Oldest first."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Finished and cancelled"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Newest first."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "None."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Return"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "Goods"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Recorded"
+msgstr ""
+
+#. translators: %d: number of returns
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "Only %d returns are shown."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Your returns policy"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Customers read this with their order. While everything is empty, the shop promises nothing and customers see no policy. An order keeps the policy it was placed under."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "No returns policy is shown to customers."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Customers read now:"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Days to return goods"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Counted from the day the customer gets the goods. 0 promises no number of days."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Also when the customer only changed their mind"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Who pays for the return"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Say nothing about it"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The shop for wrong, damaged or faulty goods, otherwise the customer"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Shown only with a number of days."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Goods that can’t come back"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "For example cut cable or opened paint. Staff check this themselves: the plugin does not stop a return."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Anything else customers should read"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "For staff only"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "When a customer refuses the onward delivery price at a station, tell staff to give back everything the customer paid, the delivery included"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Save returns policy"
+msgstr ""
+
+#. translators: %s: order number
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "Record a return for order %s"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "This changes no order, stock or payment. The customer sees the return with their order."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Back to the shipment"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Everything in this shipment is already in a return."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "What comes back"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "How many come back"
+msgstr ""
+
+#. translators: %s: product name
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "How many of %s come back"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Choose…"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "How it comes back"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "As your returns policy says"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Record the return"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "The days to return this order ended on %s. You can still accept it."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "The customer may return this order until %s."
+msgstr ""
+
+#. translators: %s: the goods, in the shop's own words
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "Can’t come back, by the policy of this order: %s"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "All returns"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The customer refused the onward price. Your rule: give back everything they paid, the delivery included. Make the refund in WooCommerce."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Details"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "Arrived"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Refund in WooCommerce"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Agreed"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Condition"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Notes and cost"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
+#: src/Presentation/Embeds/EmbedCopy.php
+msgid "Save"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "When the goods arrive"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Count and check them first. Enter 0 for a product that did not arrive."
+msgstr ""
+
+#. translators: %s: product name
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "How many of %s arrived"
+msgstr ""
+
+#. translators: %s: product name
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "Condition of %s"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The goods arrived"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "They are on the way back"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Cancel this return"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Decide what happens"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The shipment is still open. Set it to “Returned to store” too."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Nothing is refunded and no stock changes here. To give money back, first make the refund on the WooCommerce order, where you also choose whether the goods go back into stock. Then choose that refund below."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "No refund"
+msgstr ""
+
+#. translators: 1: refund number, 2: amount of money, 3: currency
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "Refund #%1$d: %2$s %3$s"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "How it ended"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Finish the return"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Marked by mistake: the goods are not here"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Record a return"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "That return or shipment could not be found."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "These goods have not left the shop yet, so nothing can come back. Cancel the shipment instead."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Not saved. Enter how many come back for at least one product."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Not saved. More would come back than was sent. Check the other returns of this shipment."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Not saved. Something is not filled in: choose an answer in every list, and enter how many arrived."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Not saved. Someone else changed this return while the page was open. Look at it again."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Not saved. Make the refund on the WooCommerce order first, then choose it here."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Not saved. This step is not possible for this return now."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Message to the customer"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Optional. The customer sees it with the return."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Note for staff"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Optional. The customer never sees it."
+msgstr ""
+
 #: src/Presentation/Admin/Rider/RidersPage.php
 msgid "Riders"
 msgstr ""
@@ -13196,16 +14143,7 @@ msgid "All riders"
 msgstr ""
 
 #: src/Presentation/Admin/Rider/RidersPage.php
-msgid "Details"
-msgstr ""
-
-#: src/Presentation/Admin/Rider/RidersPage.php
 msgid "Delivers for the shop. Untick this when the rider leaves: their link stops at once."
-msgstr ""
-
-#: src/Presentation/Admin/Rider/RidersPage.php
-#: src/Presentation/Embeds/EmbedCopy.php
-msgid "Save"
 msgstr ""
 
 #: src/Presentation/Admin/Rider/RidersPage.php
@@ -13255,10 +14193,6 @@ msgid "Open deliveries"
 msgstr ""
 
 #: src/Presentation/Admin/Rider/RidersPage.php
-msgid "None."
-msgstr ""
-
-#: src/Presentation/Admin/Rider/RidersPage.php
 msgid "Take back"
 msgstr ""
 
@@ -13268,10 +14202,6 @@ msgstr ""
 
 #: src/Presentation/Admin/Rider/RidersPage.php
 msgid "Had to pay"
-msgstr ""
-
-#: src/Presentation/Admin/Rider/RidersPage.php
-msgid "Recorded"
 msgstr ""
 
 #: src/Presentation/Admin/Rider/RidersPage.php
@@ -13325,10 +14255,6 @@ msgstr ""
 
 #: src/Presentation/Admin/Rider/RidersPage.php
 msgid "Phone or WhatsApp number"
-msgstr ""
-
-#: src/Presentation/Admin/Rider/RidersPage.php
-msgid "Choose…"
 msgstr ""
 
 #: src/Presentation/Admin/ScopedConfigurationPage.php
@@ -15454,10 +16380,6 @@ msgid "Title"
 msgstr ""
 
 #: src/Presentation/Admin/SystemStatusPage.php
-msgid "Message"
-msgstr ""
-
-#: src/Presentation/Admin/SystemStatusPage.php
 msgid "Related entity"
 msgstr ""
 
@@ -16365,6 +17287,83 @@ msgstr ""
 
 #: src/Presentation/Frontend/CartDeliveryReselectionRenderer.php
 msgid "Delivery options for this item have changed. Choose an option to continue."
+msgstr ""
+
+#. translators: %s: the store's phone number
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+#, php-format
+msgid "To ask for a return, call us on %s."
+msgstr ""
+
+#. translators: %s: return number
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+#: src/Presentation/Privacy/PersonalDataHooks.php
+#, php-format
+msgid "Return %s"
+msgstr ""
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "What arrived"
+msgstr ""
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "Cost of the return"
+msgstr ""
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "We pay for it."
+msgstr ""
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "You pay for it."
+msgstr ""
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "Please bring the goods to our shop."
+msgstr ""
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "We will collect the goods from you."
+msgstr ""
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "Please send the goods to us."
+msgstr ""
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "The goods are coming back to our shop."
+msgstr ""
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "The goods are on their way back to our shop."
+msgstr ""
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "We have the goods and are checking them."
+msgstr ""
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "We made a refund for this return. How soon you see the money depends on how you paid."
+msgstr ""
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "We replaced the goods."
+msgstr ""
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "We repaired the goods."
+msgstr ""
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "We delivered the goods again."
+msgstr ""
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "We gave the goods back to you."
+msgstr ""
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "Contact us if you have a question about it."
 msgstr ""
 
 #: src/Presentation/Frontend/CustomerShipmentRenderer.php

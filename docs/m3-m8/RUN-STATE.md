@@ -6,7 +6,7 @@ Last updated: 2026-12-24, from live GitHub and the batch source, together with t
 
 ## What the batch contains
 
-Source identity `1.0.0-m3.0-dev.22`, schema target 15. `master` has all of this except #292, #293, #295, #303, #309, working API writes (`dev.9`) and everything new from `dev.11` to `dev.22`, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events, 14 for pickup hours and capacity, and 15 (`dev.14`) for riders. It holds `1.0.0-m2.6` and these additions:
+Source identity `1.0.0-m3.0-dev.22`, schema target 16. `master` has all of this except #292, #293, #295, #303, #309, working API writes (`dev.9`) and everything new from `dev.11` to `dev.22`, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events, 14 for pickup hours and capacity, 15 (`dev.14`) for riders, and 16 (`dev.20`) for returns. It holds `1.0.0-m2.6` and these additions:
 
 | Area | Built | Switch (default off) | Pull requests |
 |---|---|---|---|
@@ -22,6 +22,8 @@ Source identity `1.0.0-m3.0-dev.22`, schema target 15. `master` has all of this 
 | Today's Deliveries | Staff page for a day: address, call and WhatsApp buttons, area, one status change for many, printed list. After `dev.11` | `enable_shipment_records` | see [CHANGELOG](../../CHANGELOG.md) |
 | Riders | A private, expiring link opens a phone page with one rider's own deliveries: address, call and WhatsApp, delivered or not, and the cash collected. Staff give out deliveries, stop links and mark cash as received. No payment or order is changed. Not in the Activate button. Adds two tables. New in `dev.14` | `enable_rider_page` (needs `enable_shipment_records`) | see [CHANGELOG](../../CHANGELOG.md) |
 | Parcel labels | Staff print a label for a delivery or pickup, on A4 or on a label printer, with a QR code that opens the shipment for signed-in staff. Nothing is stored. Not in the Activate button. New in `dev.18` | `enable_delivery_labels` (needs `enable_shipment_records`) | see [CHANGELOG](../../CHANGELOG.md) |
+| Returns | Staff record goods that come back, and the customer sees where the return stands. The shop's returns policy is a setting that starts empty. No refund, stock, order or shipment is changed. Not in the Activate button. Adds two tables. New in `dev.20` | `enable_returns` (needs `enable_shipment_records`) | see [CHANGELOG](../../CHANGELOG.md) |
+| Product messages | Staff write short messages such as "Pre-order", with a waiting time, a start and end, and rules for which products. Customers see them on product pages, in lists, in the cart and on orders, and an order keeps them. Not in the Activate button. Not tried with WoodMart. New in `dev.21` | `enable_product_messages` | see [guide](../operations/PRODUCT_MESSAGES.md) |
 | Delete all data | An administrator types a confirmation in Settings; if the plugin is deleted within 24 hours, its data goes too. WooCommerce orders stay. New in `dev.15` | none, confirmed each time | see [CHANGELOG](../../CHANGELOG.md) |
 | MySQL 8 | Guarded checkout writes read the isolation level on MySQL 8 as well as MariaDB | none | #234 |
 | M2 line fixes | Rate-card delete guard, transactions that join an open one, one migration run at a time (#233 on the M2 line) | none | #248 |
@@ -90,7 +92,7 @@ Finished work is collected in `batch/m3-m8-2026-11`, one tested merge at a time.
 
 ## Migration numbers
 
-`master` is at schema 14 and the batch at 15: 13 is delivery events and webhooks (#242), 14 is pickup opening hours, closures and capacity (#258), 15 is riders and their deliveries. The next free version is 16. The runner skips a migration at or below the stored version, so numbers must reach the batch in order.
+`master` is at schema 14 and the batch at 16: 13 is delivery events and webhooks (#242), 14 is pickup opening hours, closures and capacity (#258), 15 is riders and their deliveries, 16 is returns. The next free version is 17. The runner skips a migration at or below the stored version, so numbers must reach the batch in order.
 
 ## Checks to include in the staging test
 

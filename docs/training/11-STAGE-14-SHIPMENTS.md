@@ -145,6 +145,30 @@ Good to know:
 - A label holds a customer's name, address and phone number. Destroy the ones you don't use.
 - The plugin does not remember which labels were printed.
 
+## Returns
+
+Goods that come back: after a delivery or pickup, or because a delivery failed or was refused. The page is there only after an Administrator turns on **Returns** in Settings, under Advanced settings. It needs **Manage shipments**, and is not in versions up to `1.0.0-m3.0-dev.19`.
+
+**A return never moves money or stock.** You make the refund on the WooCommerce order, as always.
+
+1. Open the shipment and press **Record a return**. Enter how many of each product come back, the reason and how they come back. A message at the top says until which day the customer may return the order, if the shop's policy has a number of days.
+2. Write to the customer in **Message to the customer**, for example when you will collect the goods. Write everything that is not for them in **Note for staff**.
+3. When the goods travel, press **They are on the way back**. You can skip this step.
+4. When they arrive, count and check them. Open the return under **Delivery Engine → Returns**, enter how many arrived and their condition, and press **The goods arrived**.
+5. Decide what happens. To give money back, first make the refund on the WooCommerce order. There you also choose whether the goods go back into stock. Then choose that refund on the return and press **Finish the return**.
+
+Good to know:
+
+- The customer sees the return with their order in My Account, and on the delivery status page: the status, the goods, who pays for the way back and your message. They get no email about it, so call them.
+- For a parcel that could not be delivered, also set the shipment to **Returned to store**. The return reminds you.
+- When a customer refuses the onward price at a station, choose that reason. If the shop has the rule, the return tells you to give back everything they paid, the delivery included.
+- You can record a return after the last day, or for goods that the policy leaves out. The page warns you, and the decision is yours.
+- A finished or cancelled return can't be opened again. Its notes can still be corrected. A cancelled one frees its items for a new return.
+- Marked as arrived by mistake? Press **Marked by mistake: the goods are not here**. It is refused when the goods that had not arrived are in another return by now. Cancel that one first.
+- The policy that customers read is on the same page. Only people with the right to change delivery settings can change it.
+
+---
+
 ## Needs Attention
 
 **Needs Attention** is the operational inbox. Opening it does **not** clear a task.
@@ -386,7 +410,7 @@ WooCommerce owns the refund money. Delivery Engine never changes what the custom
 - **Partial quantity**, mixed, or unclear refunds → status stays; review required.
 - **Any refund after dispatch / in transit / delivered** → do not auto-cancel. Review required.
 
-Never treat “order status = refunded” or a refund amount alone as proof that the physical goods were returned.
+Never treat “order status = refunded” or a refund amount alone as proof that the physical goods were returned. Record that under [Returns](#returns).
 
 ---
 
@@ -424,7 +448,7 @@ Administrators keep full access.
 
 Other roles are granted in **Settings → Access**:
 
-- **Manage shipments** — open Shipments, Today's Deliveries and Riders, see customers' addresses and phone numbers, view detail, save tracking, create a shipment from an order
+- **Manage shipments** — open Shipments, Today's Deliveries, Riders and Returns, see customers' addresses and phone numbers, view detail, save tracking, create a shipment from an order
 - **Update shipment status** — change status, for one or many, corrections, current ETA
 
 A person who can view shipments must not change status unless update permission is granted. Hiding a menu item is not security; the server still checks permission.
