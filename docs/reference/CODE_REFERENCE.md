@@ -126,6 +126,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | wp_option | `cetech_de_service_promise_adoption` | configuration |  |
 | wp_option | `cetech_de_event_cursors` | events |  |
 | wp_option | `cetech_de_checkout_refusal_alerts` | configuration |  |
+| wp_option | `cetech_de_delivery_details_retention_months` | configuration |  |
 | wp_option | `cetech_de_clean_start_receipts` | data_lifecycle |  |
 | wp_option | `cetech_de_capabilities_version` | bootstrap |  |
 | wp_option | `cetech_de_delete_data_on_uninstall` | data_lifecycle |  |
@@ -149,6 +150,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | woo_crud_meta | `_cetech_de_cod_awaiting_shipment` | shipment |  |
 | woo_crud_meta | `_cetech_de_promise_snapshot` | order_snapshot |  |
 | woo_crud_meta | `_cetech_de_pickup_collection` | order_snapshot |  |
+| woo_crud_meta | `_cetech_de_delivery_details_erased` | order_snapshot |  |
 | wp_user_api | `cetech_de_dismissed_notices` | user_preferences |  |
 | wp_user_api | `_cetech_de_shipments_reviewed_event_id` | user_preferences |  |
 | wp_user_api | `cetech_de_bulk_list_per_page` | user_preferences |  |
@@ -172,6 +174,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | wp_transient | `cetech_de_scoped_draft_` | legacy_ephemeral | 900 s |
 | wp_transient | `cetech_de_geo_rl_` | legacy_ephemeral | 60 s |
 | wp_transient | `cetech_de_embed_rl_` | legacy_ephemeral | 60 s |
+| wp_transient | `cetech_de_opt_rl_` | legacy_ephemeral | 60 s |
 | wp_transient | `cetech_de_api_rl_` | legacy_ephemeral | 60 s |
 | wp_transient | `cetech_de_geo_` | legacy_ephemeral | 120 s |
 | native_options_envelope_v1 | `cetech_de_gc_geo_v1_` | geography_cache | 120 s |
@@ -251,12 +254,13 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | `checkout.pause_updated` | The pause changed, for example its end time. |
 | `checkout.resumed` | Delivery checkout is open again. |
 
-## Extension points for PHP code (6)
+## Extension points for PHP code (7)
 
 | Hook | Kind | Called in |
 | --- | --- | --- |
 | `cetech_de_postcode_required_countries` | filter | `src/Application/Geography/GeographyPostcodeRelevance.php`, `src/Application/Geography/StorefrontGeographyEndpoint.php` |
 | `cetech_de_services_registered` | action | `src/Bootstrap/Plugin.php` |
+| `cetech_de_storefront_options_per_minute` | filter | `src/Support/StorefrontOptionsBudget.php` |
 | `cetech_de_submitted_delivery_option_key` | filter | `src/Application/Cart/CartDeliverySelectionCapture.php` |
 | `cetech_de_submitted_delivery_variation_id` | filter | `src/Application/Cart/CartDeliverySelectionCapture.php` |
 | `cetech_de_submitted_matching_location` | filter | `src/Application/Cart/CartDeliverySelectionCapture.php` |

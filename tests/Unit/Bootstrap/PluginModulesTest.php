@@ -14,6 +14,7 @@ use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Bootstrap\Module\CliModule;
 use CetechDeliveryEngine\Bootstrap\Module\PluginModule;
 use CetechDeliveryEngine\Bootstrap\Module\PluginModules;
+use CetechDeliveryEngine\Bootstrap\Module\PrivacyModule;
 use CetechDeliveryEngine\Bootstrap\ServiceContainer;
 use PHPUnit\Framework\TestCase;
 
@@ -27,10 +28,14 @@ final class PluginModulesTest extends TestCase {
 		$modules  = PluginModules::all();
 		$defaults = ( new FeatureFlags() )->defaults();
 
-		self::assertSame( [ 'promise_rules', 'promise_dates', 'emergency_pause', 'delivery_embeds', 'rest_api', 'events', 'pickup_schedule', 'clean_start', 'cli' ], array_map( static fn ( PluginModule $m ): string => $m->id(), $modules ) );
+		self::assertSame( [ 'promise_rules', 'promise_dates', 'emergency_pause', 'delivery_embeds', 'rest_api', 'events', 'pickup_schedule', 'clean_start', 'privacy', 'cli' ], array_map( static fn ( PluginModule $m ): string => $m->id(), $modules ) );
 		foreach ( $modules as $module ) {
 			if ( $module instanceof CliModule ) {
 				// No customer or browser can reach it: it registers nothing outside WP-CLI (CliModuleTest).
+				continue;
+			}
+			if ( $module instanceof PrivacyModule ) {
+				// Personal data requests must work whatever is switched on. Removal by age has its own setting, which starts at "keep".
 				continue;
 			}
 			$switch = constant( $module::class . '::SWITCH' );

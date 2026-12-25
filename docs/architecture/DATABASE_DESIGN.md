@@ -86,7 +86,7 @@ Every release is on one of these versions: rc.2 and rc.4 on 3; rc.5 and rc.6 on 
 
 ## Uninstall and retention
 
-Deleting the plugin **keeps all delivery data**. If staff tick the uninstall option, only the plugin's capabilities, its place-search cache and a notice are removed. Nothing cleans old shipments, events or reservations by age, so these tables grow with orders. No retention period has been decided: see [SECURITY_AND_PRIVACY.md](../operations/SECURITY_AND_PRIVACY.md#personal-data).
+Deleting the plugin **keeps all delivery data**. If staff tick the uninstall option, only the plugin's capabilities, its place-search cache and a notice are removed. No row of shipments, events or reservations is removed by age, so these tables grow with orders. Customer details inside them can be removed, on request or after a keep time that starts as "keep": see [erase, export and keep times](../operations/SECURITY_AND_PRIVACY.md#erase-export-and-keep-times).
 
 An administrator can empty the plugin's tables with a [clean start](../operations/CLEAN_START.md), which keeps the locations. Rows are deleted one table at a time in one transaction, never truncated, so ids go on counting.
 
