@@ -266,7 +266,7 @@ def run_emergency(client, state, bridge, recorder, Page, login):
     stale.fields["request_token"] = str(uuid.uuid4())
     before = snapshot(); response = submit(stale, "enabled", "resume_verified"); after = snapshot()
     recorder.check(prefix + "STALE-RENDERED-FORM-CANNOT-OVERWRITE", unchanged(before, after)
-                   and "Reload the current state" in follow(response).page().text, evidence(before, after, response))
+                   and "Reload the page" in follow(response).page().text, evidence(before, after, response))
     opened = form(client.get(settings)); bridge.call("emergencycaps", 0); before = snapshot()
     response = submit(opened, "enabled", "resume_verified"); after = snapshot()
     denied_text = follow(response).page().text.lower()
