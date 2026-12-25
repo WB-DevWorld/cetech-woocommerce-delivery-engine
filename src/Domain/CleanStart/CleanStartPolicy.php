@@ -72,6 +72,10 @@ final class CleanStartPolicy {
 		'cetech_de_delivery_status_page_id', 'cetech_de_whatsapp_connection',
 		// A decision about customers' data, not delivery setup.
 		'cetech_de_delivery_details_retention_months',
+		// A confirmed wish to delete everything runs out by itself; a clean start neither grants nor cancels it.
+		'cetech_de_full_delete_request',
+		// The number of the counted Needs Attention list, and its lock. The list itself goes, see CLEARED_OTHER.
+		'cetech_de_attention_catalog_generation', 'cetech_de_attention_catalog_refresh_lock',
 	];
 
 	public const RECEIPTS_OPTION = 'cetech_de_clean_start_receipts';
@@ -101,7 +105,8 @@ final class CleanStartPolicy {
 	];
 
 	/** Half-filled forms and remembered API answers would bring old data back. The rest expires within minutes, or is only used while the settings are unchanged. */
-	public const CLEARED_OTHER = [ 'transient.admin_draft', 'transient.scoped_draft', 'option_rows.rest_api_request', 'queue.bulk_tick' ];
+	public const CLEARED_OTHER = [ 'transient.admin_draft', 'transient.scoped_draft', 'option_rows.rest_api_request', 'queue.bulk_tick',
+		'option.cetech_de_attention_catalog_snapshot', 'option.cetech_de_attention_catalog_refresh' ];
 
 	public const KEPT_OTHER = [
 		'transient.activation_notice', 'transient.admin_notice', 'transient.geography_rate_bucket', 'transient.embed_rate_bucket',

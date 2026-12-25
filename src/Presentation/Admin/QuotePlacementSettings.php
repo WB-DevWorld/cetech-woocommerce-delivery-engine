@@ -21,15 +21,14 @@ final class QuotePlacementSettings {
 	}
 	public function render(): void {
 		AdminPageAccess::require_capability( 'manage_delivery_settings' ); $state = $this->activation->status();
+		// No screen switches on what this needs, so a shop that never had it on has nothing to decide here.
+		if ( ! $state['enabled'] && ! $state['ready'] ) { return; }
 		AdminPageLayout::open_section( __( 'Delivery price review', 'cetech-woocommerce-delivery-engine' ), __( 'If the delivery price changes during checkout, customers see the new price and must confirm it before they order.', 'cetech-woocommerce-delivery-engine' ) );
 		echo '<p role="status">' . esc_html( $state['active'] ? __( 'Enabled', 'cetech-woocommerce-delivery-engine' ) : __( 'Disabled', 'cetech-woocommerce-delivery-engine' ) ) . '</p>';
 		echo '<p class="description">' . esc_html__( 'This applies to every kind of checkout page. Turning it off does not change orders that were already placed.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
-		if ( ! $state['available'] || ( ! $state['enabled'] && ! $state['ready'] ) ) { echo '<p>' . esc_html__( 'Finish the setup first: activate the Delivery Engine and add the Delivery method in WooCommerce Shipping. Then you can turn this on.', 'cetech-woocommerce-delivery-engine' ) . '</p>'; }
-		else {
-			echo '<form method="post" action="">'; AdminFormHelper::nonce_field( self::ACTION );
-			echo '<input type="hidden" name="cetech_de_action" value="' . esc_attr( self::ACTION ) . '" /><input type="hidden" name="quote_adoption_revision" value="' . esc_attr( (string) $state['revision'] ) . '" /><input type="hidden" name="quote_adoption_enabled" value="' . ( $state['enabled'] ? '0' : '1' ) . '" />';
-			echo '<p><button type="submit" class="button">' . esc_html( $state['enabled'] ? __( 'Disable price review', 'cetech-woocommerce-delivery-engine' ) : __( 'Enable price review', 'cetech-woocommerce-delivery-engine' ) ) . '</button></p></form>';
-		}
+		echo '<form method="post" action="">'; AdminFormHelper::nonce_field( self::ACTION );
+		echo '<input type="hidden" name="cetech_de_action" value="' . esc_attr( self::ACTION ) . '" /><input type="hidden" name="quote_adoption_revision" value="' . esc_attr( (string) $state['revision'] ) . '" /><input type="hidden" name="quote_adoption_enabled" value="' . ( $state['enabled'] ? '0' : '1' ) . '" />';
+		echo '<p><button type="submit" class="button">' . esc_html( $state['enabled'] ? __( 'Disable price review', 'cetech-woocommerce-delivery-engine' ) : __( 'Enable price review', 'cetech-woocommerce-delivery-engine' ) ) . '</button></p></form>';
 		AdminPageLayout::close_section();
 	}
 }

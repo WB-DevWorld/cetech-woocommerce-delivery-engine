@@ -220,6 +220,23 @@ final class OverviewPage {
 			__( 'Preview delivery', 'cetech-woocommerce-delivery-engine' ),
 			AdminPageRenderer::list_url( EffectiveConfigurationPreviewPage::SLUG )
 		);
+		// These two pages have no menu entry of their own.
+		if ( current_user_can( 'manage_logistics_profiles' ) ) {
+			$this->render_next_step(
+				__( 'Logistics Profiles', 'cetech-woocommerce-delivery-engine' ),
+				__( 'Group products that need the same handling, such as heavy or fragile goods.', 'cetech-woocommerce-delivery-engine' ),
+				__( 'Go to Logistics Profiles', 'cetech-woocommerce-delivery-engine' ),
+				AdminPageRenderer::list_url( LogisticsProfilesPage::SLUG )
+			);
+		}
+		if ( current_user_can( 'manage_private_sources' ) ) {
+			$this->render_next_step(
+				__( 'Suppliers & Origins', 'cetech-woocommerce-delivery-engine' ),
+				__( 'Record who supplies your goods and where they are sent from. Customers never see this.', 'cetech-woocommerce-delivery-engine' ),
+				__( 'Go to Suppliers & Origins', 'cetech-woocommerce-delivery-engine' ),
+				AdminPageRenderer::list_url( SuppliersOriginsPage::SLUG )
+			);
+		}
 		echo '</div>';
 
 		AdminPageLayout::close_page();

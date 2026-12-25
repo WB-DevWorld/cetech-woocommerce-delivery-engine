@@ -1328,7 +1328,7 @@ Per-product enablement: product rule `active` + global selector flag + optional 
 
 **Rollback (operational):** disable `enable_product_delivery_selector` → native shipping resumes; retain shipment data.
 
-**Uninstall:** only when `cetech_de_delete_data_on_uninstall` explicitly true (default **false**); then drop tables and options per `uninstall.php`.
+**Uninstall (corrected 25 December 2026):** nothing is deleted by default. `cetech_de_delete_data_on_uninstall` removes only temporary data and role permissions. Tables and options go only after a separate typed confirmation in Settings, valid for 24 hours. See the [operations guide](operations/OPERATIONS_GUIDE.md#delete-the-plugin-and-its-data).
 
 Never delete shipment history on routine deactivation.
 

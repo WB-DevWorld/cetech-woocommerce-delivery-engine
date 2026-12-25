@@ -53,6 +53,8 @@ The disposable stack is not a plugin runtime dependency and is not packaged in t
 
 ## WordPress Delete / uninstall policy (current, deliberate)
 
+> **Superseded (25 December 2026):** since schema 8 the option `cetech_de_delete_data_on_uninstall` removes only temporary data and role permissions, never tables. What happens now is in the [operations guide](operations/OPERATIONS_GUIDE.md#delete-the-plugin-and-its-data).
+
 WordPress **Plugins → Delete** runs `uninstall.php` **then** deletes plugin files.
 
 **Folder delete / FTP remove / folder-replace does not run `uninstall.php`.** Those paths only remove files. Database objects remain unless an Administrator later uses WordPress Delete with delete-data enabled.

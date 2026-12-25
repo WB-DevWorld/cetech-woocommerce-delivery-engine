@@ -17,6 +17,8 @@ final class DataLifecycleManifest {
 	public const CHECKOUT_CONTROL_OPTION = 'cetech_de_checkout_control_v1';
 	public const UNINSTALL_STATUS = 'cetech_de_data_lifecycle_uninstall_status';
 	public const UNINSTALL_INTENT = 'cetech_de_delete_data_on_uninstall';
+	/** An administrator's confirmed wish to have everything deleted, see FullDelete. */
+	public const FULL_DELETE_REQUEST = 'cetech_de_full_delete_request';
 	public const CAPABILITIES_MARKER = 'cetech_de_capabilities_version';
 	public const ACTIVATION_NOTICE = 'cetech_de_activation_notice';
 	public const CLEANUP_HOOK = 'cetech_de_data_lifecycle_cleanup_batch';
@@ -124,8 +126,14 @@ final class DataLifecycleManifest {
 		'cetech_de_clean_start_receipts',
 		// Where a delivery fee may be agreed after the order (FeeAfterOrderSettings::OPTION).
 		'cetech_de_fee_after_order',
+		self::FULL_DELETE_REQUEST,
 	];
-	public const CONDITIONAL_OPTIONS = [ self::CAPABILITIES_MARKER, self::UNINSTALL_INTENT ];
+	/** The counted Needs Attention list (NeedsAttentionSnapshotStore::option_names()). It is made again from the saved settings. */
+	public const ATTENTION_OPTIONS = [
+		'cetech_de_attention_catalog_snapshot', 'cetech_de_attention_catalog_generation',
+		'cetech_de_attention_catalog_refresh', 'cetech_de_attention_catalog_refresh_lock',
+	];
+	public const CONDITIONAL_OPTIONS = [ self::CAPABILITIES_MARKER, self::UNINSTALL_INTENT, ...self::ATTENTION_OPTIONS ];
 	public const OPTIONS = [ ...self::PRESERVED_OPTIONS, ...self::CONDITIONAL_OPTIONS ];
 
 	/** Names describe owned metadata only; Woo/user storage tables remain shared. */
@@ -220,7 +228,7 @@ final class DataLifecycleManifest {
 			$policy = match ( $name ) {
 				self::CAPABILITIES_MARKER => 'capability_marker_removal',
 				self::UNINSTALL_INTENT => 'uninstall_intent_completion',
-				default => 'preserve',
+				default => in_array( $name, self::ATTENTION_OPTIONS, true ) ? 'attention_snapshot_removal' : 'preserve',
 			};
 			$entries[] = self::entry( 'option.' . $name, self::option_owner( $name ), 'wp_option', $name,
 				'observe_exact_option_v1', 'wordpress_option', explicit: $policy,
@@ -412,7 +420,7 @@ final class DataLifecycleManifest {
 	private static function option_owner( string $name ): string {
 		if ( self::CHECKOUT_CONTROL_OPTION === $name ) { return 'emergency_control'; }
 		if ( in_array( $name, self::FEATURE_FLAG_OPTIONS, true ) ) { return 'feature_flags'; }
-		if ( in_array( $name, [ self::COORDINATOR_OPTION, self::UNINSTALL_STATUS, self::UNINSTALL_INTENT, 'cetech_de_clean_start_receipts' ], true ) ) { return 'data_lifecycle'; }
+		if ( in_array( $name, [ self::COORDINATOR_OPTION, self::UNINSTALL_STATUS, self::UNINSTALL_INTENT, self::FULL_DELETE_REQUEST, 'cetech_de_clean_start_receipts' ], true ) ) { return 'data_lifecycle'; }
 		if ( 'cetech_de_event_cursors' === $name ) { return 'events'; }
 		if ( str_contains( $name, 'shipment' ) ) { return 'shipment'; }
 		if ( str_contains( $name, 'geography' ) || str_contains( $name, 'coverage' ) || str_contains( $name, 'country_identity' ) ) { return 'geography'; }
@@ -422,12 +430,14 @@ final class DataLifecycleManifest {
 
 	private static function option_source( string $name ): string {
 		if ( in_array( $name, self::FEATURE_FLAG_OPTIONS, true ) ) { return 'src/Bootstrap/FeatureFlags.php'; }
+		if ( in_array( $name, self::ATTENTION_OPTIONS, true ) ) { return 'src/Application/Configuration/Catalog/NeedsAttentionSnapshotStore.php'; }
 		return match ( $name ) {
 			self::CHECKOUT_CONTROL_OPTION => 'src/Infrastructure/Persistence/EmergencyControlStore.php',
 			'cetech_de_db_version' => 'src/Core/Versioning/SchemaVersion.php',
 			'cetech_de_last_migration_status' => 'src/Core/Versioning/MigrationStatus.php',
 			self::CAPABILITIES_MARKER => 'src/Core/Capabilities/Capabilities.php',
 			self::UNINSTALL_INTENT => 'src/Presentation/Admin/DeliverySettingsPage.php',
+			self::FULL_DELETE_REQUEST => 'src/Bootstrap/FullDelete.php',
 			self::COORDINATOR_OPTION, self::UNINSTALL_STATUS => 'src/Bootstrap/DataLifecycleManifest.php',
 			'cetech_de_global_configuration_version', 'cetech_de_v3_config_migration_report' => 'src/Infrastructure/Persistence/ScopedConfigurationSchema.php',
 			'cetech_de_sitewide_defaults' => 'src/Application/Configuration/SiteWideDefaultsSettings.php',

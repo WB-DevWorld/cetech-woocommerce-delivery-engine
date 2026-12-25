@@ -79,13 +79,15 @@ final class DeliverySettingsPage {
 		private ?CashOnDeliveryGateways $cash_on_delivery = null,
 		private ContactNumber $contact_number = new ContactNumber(),
 		private DeliveryStatusSettings $delivery_status = new DeliveryStatusSettings(),
-		private DeliveryDetailsRetention $details_retention = new DeliveryDetailsRetention()
+		private DeliveryDetailsRetention $details_retention = new DeliveryDetailsRetention(),
+		private ?FullDeleteSettings $full_delete = null
 	) {
 	}
 
 	public function handle_actions(): void {
 		$this->emergency_control?->handle_actions();
 		$this->quote_placement?->handle_actions();
+		$this->full_delete?->handle_actions();
 		if ( $this->action_handler->verify_post( self::ACTION_SAVE, self::ACTION_SAVE, 'manage_delivery_settings', self::SLUG ) ) {
 			$this->handle_save();
 		}
@@ -119,6 +121,7 @@ final class DeliverySettingsPage {
 			]
 		);
 		PluginIdentityBadge::render();
+		$this->full_delete?->render_pending_warning();
 
 		$shipping_ready = $this->shipping_readiness?->is_ready() ?? false;
 		$runtime_active = $this->runtime?->is_active() ?? false;
@@ -295,6 +298,8 @@ final class DeliverySettingsPage {
 			echo '<p class="description">' . esc_html__( 'Details that support staff may ask for. Opening that page changes nothing.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		}
 		AdminPageLayout::close_advanced();
+
+		$this->full_delete?->render();
 
 		$this->render_help_section();
 

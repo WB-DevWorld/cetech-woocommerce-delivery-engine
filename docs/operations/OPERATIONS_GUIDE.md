@@ -95,6 +95,33 @@ What it shows, who can open it and for how long: [security and privacy](SECURITY
 
 With `enable_emergency_pause_control` on, an administrator can stop all checkouts with a reason and an end time, from the admin or with `wp cetech-de pause start --reason="..." --user=<login>`. Resume with `pause resume`. Every change is recorded. See [INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md).
 
+## Delete the plugin and its data
+
+Deactivating the plugin or installing another version never deletes anything. Deleting it on the Plugins page doesn't either, unless you chose it first:
+
+| Choice in Settings | What goes when the plugin is deleted |
+| --- | --- |
+| Nothing (as installed) | Only the plugin's files |
+| "Remove temporary data and permissions when uninstalling", under Advanced settings → Maintenance | Remembered location answers, the counted Needs Attention list and the Delivery Engine permissions of each role. It is skipped when a background clean-up is unfinished or the plugin was updated since; see [known issues](../knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#open-faults-and-doubts) |
+| "Delete all Delivery Engine data", at the bottom of the page | Everything listed below |
+
+**Delete all data** is for a shop that stops using the plugin. It can't be undone, so [make a backup](BACKUP_AND_RECOVERY.md) first. Never use it on staging or a live shop without the owner's yes.
+
+1. As an administrator, open **Delivery Engine → Settings** and open "Delete all Delivery Engine data" at the bottom.
+2. Type `DELETE ALL DATA` and press the button. Nothing is deleted yet. A warning now stands at the top of Settings, with the time it ends.
+3. Within 24 hours, deactivate and delete the plugin on the Plugins page. After 24 hours you must confirm again. **Cancel, keep my data** takes it back earlier.
+
+| Goes | Stays |
+| --- | --- |
+| All 48 plugin tables: settings, shipments, riders, installed locations, events | WooCommerce orders, with the delivery details saved on them |
+| All saved options, switches and temporary rows that begin with `cetech_de_` | Products and WooCommerce's shipping zones and settings. The empty Delivery method can be removed from a zone by hand |
+| The plugin's settings on user accounts, and its permissions on roles. A permission given to one person directly stays | The delivery status page in WordPress, if there is one |
+| `uploads/cetech-delivery-engine/`, with location files and Clean Start backups | Carts of visitors, until WooCommerce ends them. WooCommerce's log files |
+
+If the database refuses to delete the tables, nothing else is deleted either, and the reason is in the PHP error log. On a WordPress network (multisite) the choice is not offered.
+
+Tried on 25 December 2026 on a throwaway shop with WordPress 7.2 and WooCommerce 11.4.1: with no choice, with a choice that had run out and with a valid one, and by installing the plugin again afterwards. With no valid choice the tables, options, files and orders were the same before and after. In all cases the test order was the same.
+
 ## Staging facts that surprise people
 
 - It blocks all outgoing WordPress email, so status emails cannot be read there.

@@ -18,7 +18,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | --- | --- |
 | [Testing](#testing) | 1 to 8, 33, 40 to 42, 50 |
 | [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56 |
-| [Planning and scope](#planning-and-scope) | 14 to 19 |
+| [Planning and scope](#planning-and-scope) | 14 to 19, 62 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
 | [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45, 52, 53, 54, 55, 57, 58 |
@@ -752,3 +752,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** A good backup restores all 99 tables. A broken one ends with an error and the site as it was. A backup of another site is refused at the start.
 - **What we learned:** `wp db clean` cannot run on a half-restored site, because WordPress no longer starts. The first version of the way back failed for that reason.
 - **Recommendation:** Test a restore with a good, a broken and a wrong backup, and check the result in the database, not in the message.
+
+### 62. When code goes, look for its links, promises and leftovers
+
+**Certainty:** Verified in the source and on a throwaway shop, 25 December 2026.
+
+- **Context:** After several clean-ups we compared everything ever removed with what the plugin still says and does.
+- **Challenge:** Two working pages had no link to them. A button led to a page that was gone. A Settings card named steps that could not turn it on. "Delete my data" had quietly become "delete temporary data", with nothing in its place. A date fix was closed together with an unrelated pull request and forgotten.
+- **Root cause:** Each removal was checked against the tests. No test follows a link, reads a text or remembers what an option used to promise.
+- **Action:** The links, texts and the date fix are in place, and deleting all data is back as a separate confirmed step. A test now fails when an admin link leads to a page that is not registered.
+- **Outcome:** The uninstall was tried in a real WordPress with each choice, before and after.
+- **What we learned:** That trial also showed that the old checkbox often does nothing. Its unit tests describe this as intended, so they stayed green.
+- **Recommendation:** Before removing a feature, search for its page name, its texts and its pull requests. Write down what users lose and who takes it over.

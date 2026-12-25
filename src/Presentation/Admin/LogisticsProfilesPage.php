@@ -75,8 +75,8 @@ final class LogisticsProfilesPage {
 				'class' => 'primary',
 			],
 			[
-				'label' => __( 'Back to Dashboard', 'cetech-woocommerce-delivery-engine' ),
-				'url'   => AdminPageRenderer::list_url( AdminMenu::SYSTEM_STATUS_SLUG ),
+				'label' => __( 'Back to Overview', 'cetech-woocommerce-delivery-engine' ),
+				'url'   => AdminPageRenderer::list_url( AdminMenu::PARENT_SLUG ),
 			]
 		);
 
@@ -268,7 +268,7 @@ final class LogisticsProfilesPage {
 		) . '</p>';
 		printf(
 			'<p class="cetech-de-help-action"><a class="button button-secondary" href="%1$s">%2$s</a> ',
-			esc_url( AdminPageRenderer::list_url( ProductDeliveryRulesPage::SLUG ) ),
+			esc_url( AdminPageRenderer::list_url( ProductExceptionsPage::SLUG ) ),
 			esc_html__( 'Manage product rules', 'cetech-woocommerce-delivery-engine' )
 		);
 		printf(

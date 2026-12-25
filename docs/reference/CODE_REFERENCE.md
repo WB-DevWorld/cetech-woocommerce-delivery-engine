@@ -8,7 +8,7 @@ Built from the source by `php scripts/verify-docs.php --write`. CI fails when th
 
 | Item | Value |
 | --- | --- |
-| Plugin version | `1.0.0-m3.0-dev.14` |
+| Plugin version | `1.0.0-m3.0-dev.15` |
 | Database (schema) version | `15` |
 | WordPress, at least | 6.5 |
 | PHP, at least | 8.3 |
@@ -130,8 +130,13 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | wp_option | `cetech_de_delivery_details_retention_months` | configuration |  |
 | wp_option | `cetech_de_clean_start_receipts` | data_lifecycle |  |
 | wp_option | `cetech_de_fee_after_order` | configuration |  |
+| wp_option | `cetech_de_full_delete_request` | data_lifecycle |  |
 | wp_option | `cetech_de_capabilities_version` | bootstrap |  |
 | wp_option | `cetech_de_delete_data_on_uninstall` | data_lifecycle |  |
+| wp_option | `cetech_de_attention_catalog_snapshot` | configuration |  |
+| wp_option | `cetech_de_attention_catalog_generation` | configuration |  |
+| wp_option | `cetech_de_attention_catalog_refresh` | configuration |  |
+| wp_option | `cetech_de_attention_catalog_refresh_lock` | configuration |  |
 | woo_crud_meta | `_cetech_de_delivery_quote_format` | order_snapshot |  |
 | woo_crud_meta | `_cetech_de_quote_native_draft` | order_snapshot |  |
 | woo_crud_meta | `_cetech_de_quote_reference` | order_snapshot |  |

@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the CETECH WooCommerce Delivery Engine plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.14\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.15\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T14:02:38+00:00\n"
+"POT-Creation-Date: 2026-12-25T16:14:28+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -501,7 +501,6 @@ msgstr[1] ""
 
 #: src/Application/Cart/CartCustomerContextEditorService.php
 #: src/Application/Cart/CartDeliveryReselectionService.php
-#: src/Application/Checkout/CheckoutAddressPolicy.php
 #: src/Integrations/Blocks/BlocksCartContextCommandHandler.php
 msgid "Your cart could not be updated. Please try again."
 msgstr ""
@@ -528,14 +527,12 @@ msgstr ""
 
 #. translators: %s: product names
 #: src/Application/Cart/CartCustomerContextEditorService.php
-#: src/Application/Checkout/CheckoutAddressPolicy.php
 #, php-format
 msgid "Updated: %s"
 msgstr ""
 
 #. translators: %s: skipped product reasons
 #: src/Application/Cart/CartCustomerContextEditorService.php
-#: src/Application/Checkout/CheckoutAddressPolicy.php
 #, php-format
 msgid "Could not update: %s"
 msgstr ""
@@ -648,12 +645,6 @@ msgstr ""
 #: src/Application/Cart/CartDeliverySelectionRevalidator.php
 #, php-format
 msgid "Delivery options for “%s” have changed. Please choose a delivery option in your cart. You do not need to remove the product."
-msgstr ""
-
-#. translators: %s: preserved product reasons
-#: src/Application/Checkout/CheckoutAddressPolicy.php
-#, php-format
-msgid "Kept: %s"
 msgstr ""
 
 #. translators: %s: product name
@@ -3336,12 +3327,14 @@ msgid "Product Delivery Settings"
 msgstr ""
 
 #: src/Presentation/Admin/AdminMenu.php
+#: src/Presentation/Admin/OverviewPage.php
 #: src/Presentation/Admin/SuppliersOriginsPage.php
 msgid "Suppliers & Origins"
 msgstr ""
 
 #: src/Presentation/Admin/AdminMenu.php
 #: src/Presentation/Admin/LogisticsProfilesPage.php
+#: src/Presentation/Admin/OverviewPage.php
 msgid "Logistics Profiles"
 msgstr ""
 
@@ -5401,7 +5394,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: the words to type
+#. translators: %s: words to type, always in English
 #: src/Presentation/Admin/CleanStart/CleanStartPage.php
+#: src/Presentation/Admin/FullDeleteSettings.php
 #, php-format
 msgid "Type %s to confirm"
 msgstr ""
@@ -6279,6 +6274,7 @@ msgid "Control how the Delivery Engine works across your store."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/LogisticsProfilesPage.php
 msgid "Back to Overview"
 msgstr ""
 
@@ -8191,6 +8187,88 @@ msgstr ""
 msgid "Nothing was saved. Please try again in a minute."
 msgstr ""
 
+#. translators: %s: words to type, always in English
+#: src/Presentation/Admin/FullDeleteSettings.php
+#, php-format
+msgid "Nothing was changed. Type %s exactly to confirm."
+msgstr ""
+
+#: src/Presentation/Admin/FullDeleteSettings.php
+msgid "Confirmed. If you delete the plugin within 24 hours, all Delivery Engine data is deleted with it."
+msgstr ""
+
+#: src/Presentation/Admin/FullDeleteSettings.php
+msgid "Your confirmation could not be saved. Nothing will be deleted."
+msgstr ""
+
+#: src/Presentation/Admin/FullDeleteSettings.php
+msgid "Cancelled. Your Delivery Engine data is kept if the plugin is deleted."
+msgstr ""
+
+#: src/Presentation/Admin/FullDeleteSettings.php
+msgid "It could not be cancelled. Do not delete the plugin, and try again."
+msgstr ""
+
+#: src/Presentation/Admin/FullDeleteSettings.php
+msgid "Deleting the plugin now also deletes all Delivery Engine data"
+msgstr ""
+
+#. translators: %s: date and time
+#: src/Presentation/Admin/FullDeleteSettings.php
+#, php-format
+msgid "An administrator confirmed this. It ends by itself on %s. An administrator can cancel it at the bottom of this page."
+msgstr ""
+
+#: src/Presentation/Admin/FullDeleteSettings.php
+msgid "Delete all Delivery Engine data"
+msgstr ""
+
+#. translators: %s: date and time
+#: src/Presentation/Admin/FullDeleteSettings.php
+#, php-format
+msgid "Confirmed until %s. If the plugin is deleted before then, all Delivery Engine data is deleted with it."
+msgstr ""
+
+#: src/Presentation/Admin/FullDeleteSettings.php
+msgid "Cancel, keep my data"
+msgstr ""
+
+#: src/Presentation/Admin/FullDeleteSettings.php
+msgid "Normally your data is kept when you delete the plugin, so you can install it again later. Use this only if you want everything gone."
+msgstr ""
+
+#: src/Presentation/Admin/FullDeleteSettings.php
+msgid "This cannot be undone"
+msgstr ""
+
+#: src/Presentation/Admin/FullDeleteSettings.php
+msgid "Make a backup of your database and files first. The plugin cannot bring this data back."
+msgstr ""
+
+#: src/Presentation/Admin/FullDeleteSettings.php
+msgid "Deleted:"
+msgstr ""
+
+#: src/Presentation/Admin/FullDeleteSettings.php
+msgid "delivery options, areas, charges, pickup places and all other settings; shipments and their history; riders and their cash records; installed locations, backup files made by Clean Start, and the Delivery Engine permissions of each role."
+msgstr ""
+
+#: src/Presentation/Admin/FullDeleteSettings.php
+msgid "Kept:"
+msgstr ""
+
+#: src/Presentation/Admin/FullDeleteSettings.php
+msgid "WooCommerce orders, with the delivery details saved on them; products; your WooCommerce shipping zones; and the delivery status page, if you made one."
+msgstr ""
+
+#: src/Presentation/Admin/FullDeleteSettings.php
+msgid "Nothing is deleted when you press the button. It happens only if you deactivate and delete the plugin on the Plugins page within 24 hours. After that you must confirm again."
+msgstr ""
+
+#: src/Presentation/Admin/FullDeleteSettings.php
+msgid "Delete all data when the plugin is deleted"
+msgstr ""
+
 #. translators: %s: local place name
 #: src/Presentation/Admin/LocationPacksPage.php
 #, php-format
@@ -8442,10 +8520,6 @@ msgstr ""
 
 #: src/Presentation/Admin/LogisticsProfilesPage.php
 msgid "Add Logistics Profile"
-msgstr ""
-
-#: src/Presentation/Admin/LogisticsProfilesPage.php
-msgid "Back to Dashboard"
 msgstr ""
 
 #: src/Presentation/Admin/LogisticsProfilesPage.php
@@ -9044,6 +9118,22 @@ msgstr ""
 
 #: src/Presentation/Admin/OverviewPage.php
 msgid "See how delivery options appear for a product."
+msgstr ""
+
+#: src/Presentation/Admin/OverviewPage.php
+msgid "Group products that need the same handling, such as heavy or fragile goods."
+msgstr ""
+
+#: src/Presentation/Admin/OverviewPage.php
+msgid "Go to Logistics Profiles"
+msgstr ""
+
+#: src/Presentation/Admin/OverviewPage.php
+msgid "Record who supplies your goods and where they are sent from. Customers never see this."
+msgstr ""
+
+#: src/Presentation/Admin/OverviewPage.php
+msgid "Go to Suppliers & Origins"
 msgstr ""
 
 #: src/Presentation/Admin/Pickup/OrderCollectionDayView.php
@@ -11579,10 +11669,6 @@ msgid "This applies to every kind of checkout page. Turning it off does not chan
 msgstr ""
 
 #: src/Presentation/Admin/QuotePlacementSettings.php
-msgid "Finish the setup first: activate the Delivery Engine and add the Delivery method in WooCommerce Shipping. Then you can turn this on."
-msgstr ""
-
-#: src/Presentation/Admin/QuotePlacementSettings.php
 msgid "Disable price review"
 msgstr ""
 
@@ -11702,7 +11788,7 @@ msgid "How should this delivery charge work?"
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-msgid "Choose a simple method first. Advanced pricing rules can be refined later if needed."
+msgid "Choose how the amount is counted. You can add more price rules after you save this charge."
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
@@ -11939,7 +12025,7 @@ msgid "Amount per item"
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
-msgid "Advanced pricing rules"
+msgid "Another way of charging"
 msgstr ""
 
 #: src/Presentation/Admin/Rider/RidersPage.php
@@ -16123,10 +16209,6 @@ msgstr ""
 
 #: src/Presentation/Shared/CustomerStorefrontCopy.php
 msgid "Use my checkout address"
-msgstr ""
-
-#: src/Presentation/Shared/CustomerStorefrontCopy.php
-msgid "These items are going to different destinations. Add a delivery address for each item. Your selected destinations will be kept."
 msgstr ""
 
 #. translators: 1: product name, 2: the place chosen on the product page, such as "Accra"

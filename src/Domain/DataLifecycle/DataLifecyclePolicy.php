@@ -13,6 +13,7 @@ enum DataLifecyclePolicy: string {
 	case ManagedCacheRemoval = 'managed_cache_removal';
 	case ActivationNoticeRemoval = 'activation_notice_removal';
 	case CapabilityMarkerRemoval = 'capability_marker_removal';
+	case AttentionSnapshotRemoval = 'attention_snapshot_removal';
 	case UninstallIntentCompletion = 'uninstall_intent_completion';
 	case RolePermissionRemoval = 'role_permission_removal';
 

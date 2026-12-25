@@ -49,7 +49,7 @@ From talks on 4 and 5 December 2026. The build order made then was withdrawn on 
 
 | Subject | What is wanted | Tracked in |
 | --- | --- | --- |
-| Business-day previews, phone workflow for staff | Replan | [#226](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/226) |
+| Business-day previews, phone workflow for staff. The date calculation itself was repaired in `dev.15` | Replan | [#226](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/226) |
 | Promotions | Start with one discount in one shop | [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227) |
 | Return and refund policies | Start with one policy | [#228](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/228) |
 | Tester guide for the new scope | The [first guide](../testing/README.md) covers delivery and pickup orders. Promised dates, checkout pause, imports and setting up pickup hours still need one | [#225](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/225) |

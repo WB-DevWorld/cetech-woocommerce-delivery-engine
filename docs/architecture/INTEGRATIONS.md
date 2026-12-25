@@ -16,7 +16,7 @@ What the plugin connects to, how, and how well each connection is proven. State 
 | Redis object cache | Through WordPress only | **HISTORICAL**: used on test sites with older versions | |
 | WoodMart theme | WooCommerce's normal hooks, no special code | **HISTORICAL** for M2. **UNKNOWN** for the batch | acceptance list |
 | WCFM marketplace | Sellers are kept out of delivery administration, always on when WCFM is present | **HISTORICAL**, tested in September | [record](../POST-RC9-WCFM-ISOLATION-QA.md) |
-| WPML, WCML, VitePOS | A reserved switch name only | **Not built** | switch labels |
+| WPML, WCML, VitePOS | None. The reserved switch names were removed in `dev.13`. A first WPML adapter exists on the branch `feat/post-rc9-wpml` and was never joined or tried with the batch | **Not in the plugin** | |
 | Currency switchers (WOOCS) | None. Rates are read in the order's currency and never converted | **UNKNOWN**, never tested | [known limit](../knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#known-limits) |
 | Payment plugins (Paystack and others) | Through WooCommerce order statuses | **UNKNOWN** for the batch | |
 | Cities Shipping Zones | None | Reported as clashing. Do not run it beside this plugin | Reported, not tested again |

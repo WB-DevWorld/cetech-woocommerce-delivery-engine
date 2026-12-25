@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.14
+Stable tag: 1.0.0-m3.0-dev.15
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -62,6 +62,13 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.15 =
+* Added: an administrator can choose to delete all Delivery Engine data when the plugin is deleted. It must be typed to confirm, ends after 24 hours and is off by default. WooCommerce orders always stay.
+* Added: links to Logistics Profiles and to Suppliers & Origins on the Overview page.
+* Fixed: promised dates counted in business days when the preparation time can end on two different days.
+* Fixed: a button on Logistics Profiles that led to a page that no longer exists.
+* Removed: the rest of the old "Use my checkout address" button on the Classic checkout.
 
 = 1.0.0-m3.0-dev.14 =
 * Added: a phone page for riders, opened by a private link, with their own deliveries and the cash they collect. Off by default.

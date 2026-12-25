@@ -395,7 +395,7 @@ Adding/updating pickup addresses, hours, instructions.
 Pickup extras (location / address / instructions) appear **only if** they are present on the public summary. Timing uses **Ready for pickup**.
 
 **Do not confuse with**  
-Suppliers & Origins (private; not an everyday menu).
+Suppliers & Origins (private; not an everyday menu). Open it from the bottom of the **Overview** page, like **Logistics Profiles**.
 
 ---
 
@@ -549,8 +549,9 @@ Controlled change windows — not daily product edits.
 3. **Basic settings**: under *Customer experience*, delivery details on the order page and in order emails, delivery emails, tracking links and the contact number. Under *Orders*, shipment records, store pickups, pickup hours and the Cash on Delivery methods.
 4. **Advanced settings** (closed): saving delivery details on orders, completing delivered orders, **Access**, tools that change data, and uninstalling.
 5. **Save Changes**: one button for the basic and the advanced settings.
-6. **Delivery price review** and **Setup Guide**, each with its own button.
+6. **Setup Guide**, with its own button. **Delivery price review** appears above it only where it can be turned on.
 7. **Status and support information** (closed): checkout pages, **Optional integrations** and Technical Diagnostics. Nothing there changes the shop.
+8. **Delete all Delivery Engine data** (closed, administrators only): use it only if the plugin is being removed for good. [What goes and what stays](../operations/OPERATIONS_GUIDE.md#delete-the-plugin-and-its-data).
 
 **Access**  
 - **Administrator** is a protected full-access role (lock icon). It is not an editable permission row.  
