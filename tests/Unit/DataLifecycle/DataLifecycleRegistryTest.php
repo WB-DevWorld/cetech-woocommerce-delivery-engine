@@ -101,8 +101,8 @@ final class DataLifecycleRegistryTest extends TestCase {
 		self::assertSame( Capabilities::ALL, DataLifecycleManifest::CAPABILITIES );
 		self::assertCount( 18, DataLifecycleManifest::CAPABILITIES );
 		self::assertSame( $this->sorted( $expected_flags ), $this->sorted( DataLifecycleManifest::FEATURE_FLAG_OPTIONS ) );
-		self::assertCount( 75, DataLifecycleManifest::OPTIONS );
-		self::assertCount( 69, DataLifecycleManifest::PRESERVED_OPTIONS );
+		self::assertCount( 78, DataLifecycleManifest::OPTIONS );
+		self::assertCount( 72, DataLifecycleManifest::PRESERVED_OPTIONS );
 		self::assertContains( 'cetech_de_quote_placement_adoption', DataLifecycleManifest::PRESERVED_OPTIONS );
 		self::assertContains( 'cetech_de_service_promise_adoption', DataLifecycleManifest::PRESERVED_OPTIONS );
 		$registry = DataLifecycleRegistry::standard();
@@ -249,6 +249,14 @@ final class DataLifecycleRegistryTest extends TestCase {
 		self::assertSame( $expected, $class->definition() );
 	}
 
+	/** The database check in CI holds this number too, and only fails there after a long run. */
+	public function test_the_ci_database_check_counts_the_same_switches(): void {
+		$script = (string) file_get_contents( dirname( __DIR__, 3 ) . '/scripts/qualification/opening-data-lifecycle.php' );
+
+		self::assertSame( 1, preg_match( '/(\d+) === count\( DataLifecycleManifest::FEATURE_FLAG_OPTIONS \)/', $script, $match ) );
+		self::assertCount( (int) $match[1], DataLifecycleManifest::FEATURE_FLAG_OPTIONS );
+	}
+
 	public function test_digest_is_stable_across_input_order_and_detached_class_lists(): void {
 		$standard = DataLifecycleRegistry::standard();
 		$reverse = new DataLifecycleRegistry( array_reverse( $standard->classes() ) );
@@ -257,7 +265,7 @@ final class DataLifecycleRegistryTest extends TestCase {
 		$list = $standard->classes();
 		array_pop( $list );
 		self::assertSame( $standard->policy_digest(), DataLifecycleRegistry::standard()->policy_digest() );
-		self::assertCount( 206, $standard->classes() );
+		self::assertCount( 211, $standard->classes() );
 	}
 
 	public function test_diagnostics_do_not_emit_selectors_paths_storage_names_or_caller_content(): void {
@@ -322,7 +330,7 @@ final class DataLifecycleRegistryTest extends TestCase {
 		$error = stream_get_contents( $pipes[2] );
 		fclose( $pipes[1] ); fclose( $pipes[2] );
 		self::assertSame( 0, proc_close( $process ), $error );
-		self::assertSame( [ 48, 75, 18, 206, false, false, false, true, true, false, 39, 2, false ], json_decode( $output, true, 16, JSON_THROW_ON_ERROR ) );
+		self::assertSame( [ 50, 78, 18, 211, false, false, false, true, true, false, 39, 2, false ], json_decode( $output, true, 16, JSON_THROW_ON_ERROR ) );
 	}
 
 	private function sorted( array $values ): array {

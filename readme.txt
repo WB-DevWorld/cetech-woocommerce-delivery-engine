@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.17
+Stable tag: 1.0.0-m3.0-dev.20
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -21,6 +21,7 @@ What it covers:
 * Promised delivery dates, and pickup hours, closures and daily capacity
 * Shipment records, delivery and pickup statuses, and customer status emails
 * A delivery status page for customers, and optional WhatsApp messages
+* Records of goods that come back, with the shop's own returns policy
 * A Needs Attention list for staff, bulk import with undo, and configuration export and import
 * A REST API, signed webhooks and WP-CLI commands
 
@@ -35,7 +36,7 @@ This is a pre-release version. The newer features have their own switches and ar
 * Proof of delivery by code or GPS, and driver accounts or apps
 * Live carrier quotes, carrier booking or automatic tracking updates
 * Automatic order completion when a delivery is marked delivered
-* Warehouse scanning, returns automation or a supplier portal
+* Warehouse scanning, return shipping labels, automatic refunds or a supplier portal
 
 == Installation ==
 
@@ -62,6 +63,13 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.20 =
+* Added: staff can record goods that come back, and the customer sees where the return stands. It is off until staff turn on "Returns" in Settings. Refunds are still made in WooCommerce.
+* Changed: database version 16 adds two tables for returns. Back up the database before you update.
+
+= 1.0.0-m3.0-dev.18 =
+* Added: staff can print parcel labels from Today's Deliveries, from a rider's page and from a shipment, on A4 paper or on a label printer. Off by default: Settings, Advanced settings, "Printed parcel labels".
 
 = 1.0.0-m3.0-dev.17 =
 * Added: the plugin's own texts in French. It is a machine-made translation: a French speaker should read what customers see before a shop uses it.

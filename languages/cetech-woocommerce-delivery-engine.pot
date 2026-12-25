@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the CETECH WooCommerce Delivery Engine plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.17\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.18\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T17:38:39+00:00\n"
+"POT-Creation-Date: 2026-12-25T18:49:51+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -3030,6 +3030,7 @@ msgid "The delivery shipment could not be saved. The WooCommerce order was left 
 msgstr ""
 
 #: src/Application/Shipment/ManualShipmentCreationPreviewFactory.php
+#: src/Presentation/Admin/DeliveryLabelPage.php
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 #: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
 #: src/Presentation/Admin/ShipmentsPage.php
@@ -6388,6 +6389,160 @@ msgstr ""
 msgid "Shown to customers for every Delivery Option ticked above, in place of each option’s own day counts. Store Pickup uses the Pickup Location’s readiness instead."
 msgstr ""
 
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Print labels"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Parcel label"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Print label"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Opens a page with the label. There you choose the paper and the number of parcels."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Parcel labels"
+msgstr ""
+
+#. translators: %d: number of deliveries
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#, php-format
+msgid "Only the first %d are here. Print the rest separately."
+msgstr ""
+
+#. translators: %s: shipment references, separated by commas
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#, php-format
+msgid "No label for %s: the shipment or its order was cancelled, refunded or removed."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Not everything fits on every label. Leave out the customer’s note or what is inside."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "There is nothing to print."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Paper"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "A4, four labels on a sheet"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Label printer, 100 × 150 mm"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Number of parcels"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Print what is inside"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Print the customer’s note"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Update"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Print"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "In the print window, choose the same paper, 100% size and no margins. A label shows a customer’s name, address and phone number: destroy the ones you don’t use."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
+#: src/Presentation/Embeds/EmbedCopy.php
+msgid "Deliver to"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#: src/Presentation/Admin/ShipmentPresentation.php
+msgid "No phone number on the order"
+msgstr ""
+
+#. translators: %s: phone number
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#, php-format
+msgid "Phone: %s"
+msgstr ""
+
+#. translators: %s: amount of money
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+#, php-format
+msgid "Not paid yet: %s for the whole order"
+msgstr ""
+
+#. translators: %s: carrier name and tracking number
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#, php-format
+msgid "Carrier: %s"
+msgstr ""
+
+#. translators: %s: what the customer wrote at checkout
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+#, php-format
+msgid "Customer: %s"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/NeedsAttentionPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
+#: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
+#: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
+msgid "Order"
+msgstr ""
+
+#. translators: 1: number of this parcel, 2: how many parcels there are
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#, php-format
+msgid "Parcel %1$d of %2$d"
+msgstr ""
+
+#. translators: %s: date
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#, php-format
+msgid "Printed %s"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "For shop staff"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Item unavailable"
+msgstr ""
+
+#. translators: %d: number of products
+#. translators: %d: number of deliveries
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+#, php-format
+msgid "And %d more."
+msgstr ""
+
 #: src/Presentation/Admin/DeliveryOffersPage.php
 msgid "Create and manage the delivery choices customers can select."
 msgstr ""
@@ -7422,6 +7577,16 @@ msgstr ""
 #: src/Presentation/Admin/DeliverySettingsPage.php
 #: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Adds Delivery Engine → Riders. Staff give deliveries to a rider and send them a private link. The rider sees addresses and phone numbers on their phone, and records what was delivered and the cash collected. Turning this off closes every rider link. Needs shipment records."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Printed parcel labels"
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Adds a “Print labels” button to Today’s deliveries, to a rider’s page and to each shipment. Staff print a label with the customer’s name, address and phone number, the order number, what is still to be paid and a code that opens the shipment for staff. On A4 paper or on a label printer. Needs shipment records."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
@@ -8783,21 +8948,6 @@ msgstr ""
 
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 msgid "No order is waiting."
-msgstr ""
-
-#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
-#: src/Presentation/Admin/NeedsAttentionPage.php
-#: src/Presentation/Admin/Rider/RidersPage.php
-#: src/Presentation/Admin/ShipmentsPage.php
-#: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
-#: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
-msgid "Order"
-msgstr ""
-
-#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
-#: src/Presentation/Admin/Rider/RidersPage.php
-#: src/Presentation/Embeds/EmbedCopy.php
-msgid "Deliver to"
 msgstr ""
 
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
@@ -13874,10 +14024,6 @@ msgstr ""
 msgid "Store pickup: %s"
 msgstr ""
 
-#: src/Presentation/Admin/ShipmentPresentation.php
-msgid "No phone number on the order"
-msgstr ""
-
 #. translators: 1: store name, 2: order number
 #: src/Presentation/Admin/ShipmentPresentation.php
 #, php-format
@@ -14180,11 +14326,6 @@ msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "SKU"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-#: src/Presentation/Admin/TodaysDeliveriesPage.php
-msgid "Item unavailable"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
@@ -15529,12 +15670,6 @@ msgid_plural "%d deliveries were not changed."
 msgstr[0] ""
 msgstr[1] ""
 
-#. translators: %d: number of deliveries
-#: src/Presentation/Admin/TodaysDeliveriesPage.php
-#, php-format
-msgid "And %d more."
-msgstr ""
-
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
 msgid "All shipments"
 msgstr ""
@@ -15547,6 +15682,10 @@ msgstr ""
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
 #, php-format
 msgid "Only the newest %d deliveries were looked at. Record what was delivered, so finished work leaves this list, and look for older ones under Shipments."
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Prints a label for each ticked delivery, or for all of them when none is ticked."
 msgstr ""
 
 #. translators: %d: number of orders
@@ -15668,18 +15807,6 @@ msgstr ""
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
 #, php-format
 msgid "Tick delivery %s"
-msgstr ""
-
-#. translators: %s: amount of money
-#: src/Presentation/Admin/TodaysDeliveriesPage.php
-#, php-format
-msgid "Not paid yet: %s for the whole order"
-msgstr ""
-
-#. translators: %s: what the customer wrote at checkout
-#: src/Presentation/Admin/TodaysDeliveriesPage.php
-#, php-format
-msgid "Customer: %s"
 msgstr ""
 
 #. translators: %s: date of the order

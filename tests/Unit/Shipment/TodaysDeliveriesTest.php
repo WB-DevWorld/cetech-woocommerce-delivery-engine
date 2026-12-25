@@ -194,6 +194,13 @@ final class TodaysDeliveriesTest extends TestCase {
 		self::assertStringContainsString( 'data-cetech-de-print-day', $html );
 	}
 
+	public function test_labels_are_offered_only_when_they_are_switched_on(): void {
+		$shipment = $this->delivery( 1 );
+		self::assertStringNotContainsString( 'data-cetech-de-labels', $this->render() );
+		update_option( 'cetech_de_enable_delivery_labels', 1 );
+		self::assertStringContainsString( 'name="shipments" value="' . $shipment->id . '"', $this->render() );
+	}
+
 	public function test_a_paid_order_has_nothing_to_collect(): void {
 		$this->delivery( 1, order: [ 'date_paid' => new \DateTimeImmutable( '2026-12-24' ) ] );
 

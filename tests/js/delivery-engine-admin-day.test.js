@@ -24,11 +24,12 @@ describe("Today's deliveries", () => {
 		document.body.innerHTML = `
 			<div class="cetech-de-day">
 				<button type="button" data-cetech-de-print-day>Print list</button>
+				<form data-cetech-de-labels><input type="hidden" name="shipments" value="7,8" /></form>
 				<table>
 					<thead><tr><td><input type="checkbox" data-cetech-de-tick-group /></td></tr></thead>
 					<tbody>
-						<tr><td><input type="checkbox" data-cetech-de-tick /></td></tr>
-						<tr><td><input type="checkbox" data-cetech-de-tick /></td></tr>
+						<tr><td><input type="checkbox" data-cetech-de-tick value="7" /></td></tr>
+						<tr><td><input type="checkbox" data-cetech-de-tick value="8" /></td></tr>
 					</tbody>
 				</table>
 			</div>`;
@@ -53,5 +54,17 @@ describe("Today's deliveries", () => {
 		print();
 		expect(page.classList.contains('is-printing-ticked')).toBe(false);
 		expect(window.print).toHaveBeenCalledTimes(2);
+	});
+
+	it('asks for labels of the ticked deliveries, or of all of them', () => {
+		const form = document.querySelector('[data-cetech-de-labels]');
+		const asked = () => {
+			form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+			return form.elements.shipments.value;
+		};
+		boxes()[1].click();
+		expect(asked()).toBe('8');
+		boxes()[1].click();
+		expect(asked()).toBe('7,8');
 	});
 });

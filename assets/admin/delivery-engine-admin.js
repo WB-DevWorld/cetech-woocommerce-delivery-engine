@@ -1327,4 +1327,18 @@
 		window.print();
 	});
 
+	/* Parcel labels: the ticked deliveries, or all of the list when none is ticked. */
+	document.addEventListener('submit', function (event) {
+		var form = event.target.closest('[data-cetech-de-labels]');
+		if (!form) {
+			return;
+		}
+		var field = form.elements.shipments;
+		form.dataset.all = form.dataset.all || field.value;
+		var ticked = Array.prototype.map.call(document.querySelectorAll('[data-cetech-de-tick]:checked'), function (box) {
+			return box.value;
+		});
+		field.value = ticked.length ? ticked.join(',') : form.dataset.all;
+	});
+
 })();

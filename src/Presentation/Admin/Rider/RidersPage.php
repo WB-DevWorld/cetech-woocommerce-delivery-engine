@@ -19,6 +19,7 @@ use CetechDeliveryEngine\Presentation\Admin\AdminFormHelper;
 use CetechDeliveryEngine\Presentation\Admin\AdminMenu;
 use CetechDeliveryEngine\Presentation\Admin\AdminPageAccess;
 use CetechDeliveryEngine\Presentation\Admin\AdminPageLayout;
+use CetechDeliveryEngine\Presentation\Admin\DeliveryLabelPage;
 use CetechDeliveryEngine\Presentation\Admin\SetupWizardPage;
 use CetechDeliveryEngine\Presentation\Admin\ShipmentsPage;
 use CetechDeliveryEngine\Presentation\Rider\RiderPage;
@@ -41,7 +42,8 @@ final class RidersPage {
 		private readonly RiderDeliveryService $service,
 		private readonly ShipmentRepositoryInterface $shipments,
 		private readonly ShipmentWorkspaceQuery $workspace,
-		private readonly AdminActionHandler $actions
+		private readonly AdminActionHandler $actions,
+		private readonly bool $labels = false
 	) {
 	}
 
@@ -318,6 +320,9 @@ final class RidersPage {
 				echo '</form></td></tr>';
 			}
 			self::close_table();
+			if ( $this->labels ) {
+				DeliveryLabelPage::render_list_button( array_keys( $rows ) );
+			}
 		}
 		AdminPageLayout::close_section();
 	}
