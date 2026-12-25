@@ -26,7 +26,7 @@ erDiagram
   geography_locations ||--o{ geography_location_aliases : "other names"
   geography_locations ||--o{ destination_coverage_members : "chosen in"
   delivery_offers ||--o{ rate_cards : "priced by"
-  rate_cards ||--o{ rate_card_rules : "steps"
+  rate_cards ||--o{ rate_card_rules : "everyday rules"
   destination_zones ||--o{ rate_cards : "for area"
   configuration_scopes ||--o{ configuration_fields : "values"
   configuration_scopes ||--o{ configuration_collections : "lists"

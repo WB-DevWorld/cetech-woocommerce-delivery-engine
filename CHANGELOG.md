@@ -17,6 +17,9 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 ## Next version (database 14)
 
+- **Added:** everyday price rules on each Delivery Charge: free delivery from an order amount, if wanted only before a time of day; an order-by time, after which the option is hidden or costs another fee; and a minimum order. All are blank, so nothing changes until staff fill them in ([guide](docs/training/02-COMPLETE-ADMIN-GUIDE.md#page-delivery-charges)).
+- **Added:** `wp cetech-de simulate price` takes `--order-amount` and `--at`, to see the price at an exact amount and time.
+- **Changed:** the saved price quote, which is switched off, refuses to work while any price rule exists. It does not know them.
 - **Fixed:** an order with a coupon or an extra fee was refused at the last check of the checkout, on both checkout types, with "Your delivery choices need to be checked again". Trying again did not help.
 
 ## 1.0.0-m3.0-dev.11, 25 December 2026 (development, database 14)
