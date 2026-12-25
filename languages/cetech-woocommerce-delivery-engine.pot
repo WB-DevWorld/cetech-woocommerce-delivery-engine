@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T20:43:41+00:00\n"
+"POT-Creation-Date: 2026-12-25T20:44:08+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -3569,6 +3569,45 @@ msgstr ""
 
 #: src/Application/Shipping/WooCommerceShippingReadiness.php
 msgid "Add the CETECH Delivery shipping method to a WooCommerce shipping zone so customers can see delivery fees at checkout. In Add shipping method, choose Delivery. It is listed there while WooCommerce and this plugin are active, including before checkout is activated."
+msgstr ""
+
+#. translators: %d: number of products not listed
+#: src/Application/WhatsApp/OrderConfirmationMessage.php
+#, php-format
+msgid "and %d more product"
+msgid_plural "and %d more products"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Application/WhatsApp/OrderConfirmationMessage.php
+msgid "paid"
+msgstr ""
+
+#: src/Application/WhatsApp/OrderConfirmationMessage.php
+msgid "payment not confirmed yet"
+msgstr ""
+
+#: src/Application/WhatsApp/OrderConfirmationSettings.php
+msgid "Help us start on your order sooner"
+msgstr ""
+
+#: src/Application/WhatsApp/OrderConfirmationSettings.php
+msgid "Send this confirmation to our fulfilment team on WhatsApp, so they can start preparing your order sooner."
+msgstr ""
+
+#: src/Application/WhatsApp/OrderConfirmationSettings.php
+msgid "Send Order Confirmation to Fulfilment via WhatsApp"
+msgstr ""
+
+#. translators: Keep the words in {braces} exactly as they are, each on the same line.
+#: src/Application/WhatsApp/OrderConfirmationSettings.php
+msgid ""
+"Hello, I have placed order {order_number}.\n"
+"Name: {name}\n"
+"Items: {items}\n"
+"Total: {total}\n"
+"Payment: {payment}\n"
+"Delivery: {delivery}"
 msgstr ""
 
 #. translators: %s: shipment status, for example "Out for delivery"
@@ -7672,6 +7711,15 @@ msgid "Sends a short email to the addresses below when the delivery check stops 
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Order confirmation by WhatsApp"
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Customers send you their order confirmation from their own WhatsApp after they order. Always check the payment on the order itself, because a customer can change the message before sending it."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Data tools"
 msgstr ""
 
@@ -9334,6 +9382,10 @@ msgid "Sends WhatsApp messages to customers who asked for them on the delivery s
 msgstr ""
 
 #: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "After ordering, customers can send you their order confirmation from their own WhatsApp, with a text they add themselves. It is a normal WhatsApp link: free, and no WhatsApp Business account is needed. Enter your WhatsApp number to start."
+msgstr ""
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "For places without a delivery price: the customer orders and pays for the products, staff send a delivery fee, and the customer accepts it or collects the goods. Choose which Delivery Options under Delivery Engine → Delivery Fees. Needs “Save delivery details on the order”."
 msgstr ""
 
@@ -10504,6 +10556,56 @@ msgstr ""
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Shipment"
+msgstr ""
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "WhatsApp number for order confirmations"
+msgstr ""
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Customers see nothing until you enter a number."
+msgstr ""
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Open this number in WhatsApp to check it."
+msgstr ""
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "With the country code, such as +233 20 000 0000. It must be a number that your team reads in WhatsApp."
+msgstr ""
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Text field at checkout for that message"
+msgstr ""
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Customers can write something for your team before they place the order. It is saved with the order as the customer’s note and added to the WhatsApp message."
+msgstr ""
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Title above the message"
+msgstr ""
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Text above the message"
+msgstr ""
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Text on the WhatsApp button"
+msgstr ""
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "WhatsApp message"
+msgstr ""
+
+#. translators: %s: list of words in braces, such as {order_number}
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+#, php-format
+msgid "These words are replaced with the details of the order: %s. A line without details is left out. Empty any text to get the standard one back."
+msgstr ""
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "The WhatsApp number was not saved. Enter one number with its country code, such as +233 20 000 0000."
 msgstr ""
 
 #: src/Presentation/Admin/OrderDeliverySnapshotAdminDisplay.php
@@ -18604,6 +18706,26 @@ msgstr ""
 msgid "Pickup address"
 msgstr ""
 
+#: src/Presentation/Frontend/WhatsAppOrderConfirmation.php
+msgid "Your message"
+msgstr ""
+
+#: src/Presentation/Frontend/WhatsAppOrderConfirmation.php
+msgid "WhatsApp opens with your message filled in. Press Send there. Your order is already placed, also when you don’t send it."
+msgstr ""
+
+#: src/Presentation/Frontend/WhatsAppOrderConfirmation.php
+msgid "Your message to our fulfilment team"
+msgstr ""
+
+#: src/Presentation/Frontend/WhatsAppOrderConfirmation.php
+msgid "After you place your order, you can send us the confirmation on WhatsApp so we can start preparing it sooner."
+msgstr ""
+
+#: src/Presentation/Frontend/WhatsAppOrderConfirmation.php
+msgid "Anything to add? (optional)"
+msgstr ""
+
 #: src/Presentation/Privacy/PersonalDataHooks.php
 msgid "The saved cart could not be removed. Please try again."
 msgstr ""
@@ -18634,6 +18756,10 @@ msgstr ""
 
 #: src/Presentation/Privacy/PersonalDataHooks.php
 msgid "Note about the delivery fee"
+msgstr ""
+
+#: src/Presentation/Privacy/PersonalDataHooks.php
+msgid "Text for the order confirmation by WhatsApp"
 msgstr ""
 
 #: src/Presentation/Privacy/PersonalDataHooks.php

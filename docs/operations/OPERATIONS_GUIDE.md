@@ -119,6 +119,10 @@ The switch `enable_delivery_labels` ("Printed parcel labels", under Advanced set
 - The QR code is drawn on the shop's own server. It holds only the address of the shipment's staff page, which asks for a login.
 - Switching it off removes the buttons and the label page.
 
+## Order confirmation by WhatsApp
+
+The switch `enable_whatsapp_order_confirmation` (under Advanced settings) is off, and the Activate button leaves it off. It also needs the shop's WhatsApp number. Settings, rules for staff and what was tested: [WHATSAPP_ORDER_CONFIRMATION.md](WHATSAPP_ORDER_CONFIRMATION.md). A message from a customer never proves a payment.
+
 ## Returns
 
 The switch `enable_returns` ("Returns", under Advanced settings) is off, and the Activate button leaves it off. It needs shipment records and database version 16. The steps for staff are in the [training guide](../training/11-STAGE-14-SHIPMENTS.md#returns).

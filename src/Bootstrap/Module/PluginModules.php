@@ -26,6 +26,7 @@ final class PluginModules {
 			new EventsModule(),
 			new PickupScheduleModule(),
 			new DeliveryStatusModule(),
+			new WhatsAppOrderConfirmationModule(),
 			new CleanStartModule(),
 			new PrivacyModule(),
 			new SearchDataModule(),

@@ -8,6 +8,7 @@ use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrderService;
 use CetechDeliveryEngine\Application\FeeAfterOrder\FeeArrangementStore;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
 use CetechDeliveryEngine\Application\Privacy\DeliveryDetailsEraser;
+use CetechDeliveryEngine\Application\WhatsApp\OrderConfirmationNote;
 use CetechDeliveryEngine\Application\WhatsApp\WhatsAppConsent;
 use CetechDeliveryEngine\Application\Returns\ReturnChoices;
 use CetechDeliveryEngine\Domain\Returns\ReturnStore;
@@ -137,6 +138,14 @@ final class PersonalDataHooks {
 					];
 				}
 			}
+		}
+
+		$note = OrderConfirmationNote::read( $order );
+		if ( '' !== $note ) {
+			$data[] = [
+				'name'  => __( 'Text for the order confirmation by WhatsApp', 'cetech-woocommerce-delivery-engine' ),
+				'value' => $note,
+			];
 		}
 
 		$consent = $order->get_meta( WhatsAppConsent::META_KEY );

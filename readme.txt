@@ -89,6 +89,9 @@ Restore the database backup and the older plugin folder together. An older versi
 * Fixed: with a plugin that offers cities instead of regions at the checkout, every delivery order was refused. The checkout now reads such a city as its region and town. Staff can see and correct the list under Location Packs.
 * Fixed: a space in the town field of the product page chose the first suggestion, so a name such as "Cape Coast" could not be typed.
 
+= 1.0.0-m3.0-dev.23 =
+* Added: after an order, customers can send a ready-written confirmation to the shop on WhatsApp with one button, and write something for it at checkout. Off by default: Settings, Advanced settings.
+
 = 1.0.0-m3.0-dev.22 =
 * Added: a Delivery Charge can be for the same day only. The option is then hidden on days without delivery, such as Sundays and holidays. Off by default.
 * Added: when the promised date moves during checkout, the customer sees the new date and confirms it before the order is placed.

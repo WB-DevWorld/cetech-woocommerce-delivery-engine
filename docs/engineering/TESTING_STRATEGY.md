@@ -12,7 +12,7 @@ What is tested, where, and what green does not prove. Counts and results are fro
 | Real database | PHPUnit with `phpunit.real-db.xml` | MariaDB 11.4, 11.8, MySQL 8.4 | Queries, locks, races, migrations |
 | Real WordPress and WooCommerce | `scripts/ci-*.sh`, `scripts/qualification` | Every pull request that changes code | Install, upgrade, checkout through HTTP, order storage |
 | Package | `package-on-merge.yml` | Merges to `master` and the M2 line | The ZIP installs on two empty sites |
-| Real browser orders | Playwright, `scripts/browser-orders` | Every pull request that changes code | A guest can order, delivery and pickup, on both checkouts |
+| Real browser orders | Playwright, `scripts/browser-orders` | Every pull request that changes code | A guest can order, delivery and pickup, on both checkouts. The message for the WhatsApp confirmation is saved |
 | Admin screens in a browser | Playwright, `tests/playwright` | By hand | Few cases. Not in CI |
 | Throwaway shop | By hand, in a browser | Before each package | A person can buy something |
 | Staff acceptance | [Acceptance list](../../scripts/qualification/m2/acceptance-cases.md) | On training or staging | It works for the people who use it |

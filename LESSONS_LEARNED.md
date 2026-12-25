@@ -906,3 +906,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Twenty cases passed on both checkouts, half with the wrong address on purpose or with a town that is not on the list.
 - **What we learned:** A list that passes through a filter says what a form shows, not what is true. And a warning in a document protects no shop.
 - **Recommendation:** Before go-live, compare the shop's active plugins with [INTEGRATIONS.md](docs/architecture/INTEGRATIONS.md), and place one order of every kind on a copy with all of them on.
+
+### 69. A hook that has already fired runs nothing, and says nothing
+
+**Certainty:** Verified on a throwaway shop, 25 December 2026.
+
+- **Context:** The WhatsApp text field on the block checkout tells WooCommerce about its data on `woocommerce_blocks_loaded`, as WooCommerce's documentation shows.
+- **Challenge:** The field appeared and orders went through, but what the customer wrote was lost. There was no error in the browser or in the log. All unit tests passed.
+- **Root cause:** Our optional modules start later than that hook. A listener added after a hook has fired is never called.
+- **Action:** The module asks `did_action()` first and registers at once when the hook has passed.
+- **Outcome:** The text is on the order, from both checkouts. The browser check reads it back from the order.
+- **What we learned:** A field that shows is not a field that saves.
+- **Recommendation:** When a module listens to a WordPress or WooCommerce start-up hook, check that it has not fired yet. Test a form by reading what was saved, not by looking at the page.

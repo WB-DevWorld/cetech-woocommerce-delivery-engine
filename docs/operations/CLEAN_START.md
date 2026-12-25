@@ -33,6 +33,7 @@ The list is in [CleanStartPolicy.php](../../src/Domain/CleanStart/CleanStartPoli
 | Shipments and their history | Goes | See [orders](#orders-that-already-have-shipments) |
 | Delivery details on orders, delivery fees agreed after the order, saved destinations of customers | Goes | They name records that go. An order without them is treated like one from before the plugin |
 | Product messages, the choice of messages on products, and what orders kept of them | Goes | They tell customers about delivery settings that go |
+| WhatsApp number and texts for the order confirmation, and what customers wrote for it | Goes. The text also stays in WooCommerce's customer note | Set it again for the real shop |
 | Bulk jobs, recipes, history, operation records | Goes | They describe records that go. Undoing an old bulk job would bring old settings back |
 | Events not sent yet, and webhook deliveries | Goes | A message about a shipment that no longer exists misleads the receiver |
 | Carts and visits that hold a delivery choice | Goes | An old choice would bring back an option that no longer exists. Other carts stay |

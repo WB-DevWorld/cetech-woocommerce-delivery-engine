@@ -75,6 +75,14 @@ Not on staging yet. The numbers 23 to 28 belong to other work that is being join
 - **Fixed:** a space typed in the town field chose the first suggestion on the list, so "Medina Estates" or "Cape Coast" could become another town.
 - **Database:** no change. One new setting, `cetech_de_checkout_region_map`.
 
+## 1.0.0-m3.0-dev.23, 25 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** customers can send their order confirmation to the shop on WhatsApp. An optional text field at checkout, and after the order a ready-written message with the button "Send Order Confirmation to Fulfilment via WhatsApp", on the order-received page and in the customer's account. Staff set the number and can change every text. It is a normal WhatsApp link, so it needs no WhatsApp Business account. Behind the switch "Order confirmation by WhatsApp", which is off ([guide, and the same button for other shops](docs/operations/WHATSAPP_ORDER_CONFIRMATION.md)). Asked for by the owner on 25 December.
+- **Privacy:** the text from the checkout is part of the order's customer note, and is exported and erased with the delivery details.
+- **Database:** no change since `dev.20`. One option and one order field.
+
 ## 1.0.0-m3.0-dev.22, 25 December 2026 (development, database 16)
 
 Not on staging yet.

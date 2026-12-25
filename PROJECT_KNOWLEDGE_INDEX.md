@@ -77,6 +77,7 @@ These pages change often. Everything below explains and does not report status.
 | [Product messages](docs/operations/PRODUCT_MESSAGES.md) | "Pre-order" and other short messages with products: writing, choosing products, caches, limits, how it is built |
 | [Delivery report](docs/operations/DELIVERY_REPORT.md) | Orders, late and failed deliveries and delivery income of a period: how each figure is counted, who sees it, limits |
 | [Incident response](docs/operations/INCIDENT_RESPONSE.md) | First fifteen minutes, leaks, afterwards |
+| [Order confirmation by WhatsApp](docs/operations/WHATSAPP_ORDER_CONFIRMATION.md) | The button customers press after an order: settings, staff rules, and the same button for other shops |
 | [WhatsApp messages](docs/operations/WHATSAPP_MESSAGES.md) | What the owner must arrange, texts to submit, rules |
 | [Security and privacy](docs/operations/SECURITY_AND_PRIVACY.md) | Protections, gaps, personal data |
 | [SECURITY.md](SECURITY.md) | How to report a weakness |

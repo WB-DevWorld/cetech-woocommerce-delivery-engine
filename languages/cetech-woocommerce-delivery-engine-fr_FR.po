@@ -19184,3 +19184,135 @@ msgstr "Laissez la ville vide quand une entrée représente toute une région. N
 #: src/Presentation/Admin/LocationPacksPage.php
 msgid "Save the cities"
 msgstr "Enregistrer les villes"
+
+#. translators: %d: number of products not listed
+#: src/Application/WhatsApp/OrderConfirmationMessage.php
+#, php-format
+msgid "and %d more product"
+msgid_plural "and %d more products"
+msgstr[0] "et %d autre produit"
+msgstr[1] "et %d autres produits"
+
+#: src/Application/WhatsApp/OrderConfirmationMessage.php
+msgid "paid"
+msgstr "payé"
+
+#: src/Application/WhatsApp/OrderConfirmationMessage.php
+msgid "payment not confirmed yet"
+msgstr "paiement pas encore confirmé"
+
+#: src/Application/WhatsApp/OrderConfirmationSettings.php
+msgid "Help us start on your order sooner"
+msgstr "Aidez-nous à préparer votre commande plus vite"
+
+#: src/Application/WhatsApp/OrderConfirmationSettings.php
+msgid "Send this confirmation to our fulfilment team on WhatsApp, so they can start preparing your order sooner."
+msgstr "Envoyez cette confirmation à notre équipe de préparation sur WhatsApp, pour qu’elle commence plus vite à préparer votre commande."
+
+#: src/Application/WhatsApp/OrderConfirmationSettings.php
+msgid "Send Order Confirmation to Fulfilment via WhatsApp"
+msgstr "Envoyer la confirmation de commande à l’équipe de préparation via WhatsApp"
+
+#. translators: Keep the words in {braces} exactly as they are, each on the same line.
+#: src/Application/WhatsApp/OrderConfirmationSettings.php
+msgid ""
+"Hello, I have placed order {order_number}.\n"
+"Name: {name}\n"
+"Items: {items}\n"
+"Total: {total}\n"
+"Payment: {payment}\n"
+"Delivery: {delivery}"
+msgstr ""
+"Bonjour, j’ai passé la commande {order_number}.\n"
+"Nom : {name}\n"
+"Articles : {items}\n"
+"Total : {total}\n"
+"Paiement : {payment}\n"
+"Livraison : {delivery}"
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Order confirmation by WhatsApp"
+msgstr "Confirmation de commande par WhatsApp"
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Customers send you their order confirmation from their own WhatsApp after they order. Always check the payment on the order itself, because a customer can change the message before sending it."
+msgstr "Les clients vous envoient la confirmation depuis leur propre WhatsApp après leur commande. Vérifiez toujours le paiement dans la commande elle-même, car un client peut modifier le message avant de l’envoyer."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "After ordering, customers can send you their order confirmation from their own WhatsApp, with a text they add themselves. It is a normal WhatsApp link: free, and no WhatsApp Business account is needed. Enter your WhatsApp number to start."
+msgstr "Après leur commande, les clients peuvent vous envoyer la confirmation depuis leur propre WhatsApp, avec un texte de leur choix. C’est un lien WhatsApp ordinaire : gratuit et sans compte WhatsApp Business. Saisissez votre numéro WhatsApp pour commencer."
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "WhatsApp number for order confirmations"
+msgstr "Numéro WhatsApp pour les confirmations de commande"
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Customers see nothing until you enter a number."
+msgstr "Les clients ne voient rien tant que vous n’avez pas saisi de numéro."
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Open this number in WhatsApp to check it."
+msgstr "Ouvrez ce numéro dans WhatsApp pour le vérifier."
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "With the country code, such as +233 20 000 0000. It must be a number that your team reads in WhatsApp."
+msgstr "Avec l’indicatif du pays, par exemple +233 20 000 0000. Votre équipe doit lire les messages WhatsApp de ce numéro."
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Text field at checkout for that message"
+msgstr "Champ de texte pour ce message lors de la commande"
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Customers can write something for your team before they place the order. It is saved with the order as the customer’s note and added to the WhatsApp message."
+msgstr "Les clients peuvent écrire quelque chose à votre équipe avant de passer la commande. Le texte est enregistré avec la commande comme note du client et ajouté au message WhatsApp."
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Title above the message"
+msgstr "Titre au-dessus du message"
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Text above the message"
+msgstr "Texte au-dessus du message"
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Text on the WhatsApp button"
+msgstr "Texte du bouton WhatsApp"
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "WhatsApp message"
+msgstr "Message WhatsApp"
+
+#. translators: %s: list of words in braces, such as {order_number}
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+#, php-format
+msgid "These words are replaced with the details of the order: %s. A line without details is left out. Empty any text to get the standard one back."
+msgstr "Ces mots sont remplacés par les détails de la commande : %s. Une ligne sans détails est omise. Videz un texte pour retrouver le texte standard."
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "The WhatsApp number was not saved. Enter one number with its country code, such as +233 20 000 0000."
+msgstr "Le numéro WhatsApp n’a pas été enregistré. Saisissez un seul numéro avec l’indicatif du pays, par exemple +233 20 000 0000."
+
+#: src/Presentation/Frontend/WhatsAppOrderConfirmation.php
+msgid "Your message"
+msgstr "Votre message"
+
+#: src/Presentation/Frontend/WhatsAppOrderConfirmation.php
+msgid "WhatsApp opens with your message filled in. Press Send there. Your order is already placed, also when you don’t send it."
+msgstr "WhatsApp s’ouvre avec votre message déjà rempli. Appuyez-y sur Envoyer. Votre commande est déjà enregistrée, même si vous ne l’envoyez pas."
+
+#: src/Presentation/Frontend/WhatsAppOrderConfirmation.php
+msgid "Your message to our fulfilment team"
+msgstr "Votre message à notre équipe de préparation"
+
+#: src/Presentation/Frontend/WhatsAppOrderConfirmation.php
+msgid "After you place your order, you can send us the confirmation on WhatsApp so we can start preparing it sooner."
+msgstr "Après avoir passé votre commande, vous pourrez nous envoyer la confirmation sur WhatsApp pour que nous commencions plus vite à la préparer."
+
+#: src/Presentation/Frontend/WhatsAppOrderConfirmation.php
+msgid "Anything to add? (optional)"
+msgstr "Quelque chose à ajouter ? (facultatif)"
+
+#: src/Presentation/Privacy/PersonalDataHooks.php
+msgid "Text for the order confirmation by WhatsApp"
+msgstr "Texte pour la confirmation de commande par WhatsApp"
