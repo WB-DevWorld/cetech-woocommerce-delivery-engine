@@ -397,6 +397,7 @@ final class DeliveryComponentService {
 				'deliveryTo'      => CustomerStorefrontCopy::delivery_to( '%s' ),
 				'deliveryFee'     => CustomerStorefrontCopy::delivery_fee(),
 				'free'            => CustomerStorefrontCopy::free(),
+				'estimated'       => __( 'Estimated delivery', 'cetech-woocommerce-delivery-engine' ),
 				'pickupAt'        => CustomerStorefrontCopy::pickup_at( '%s' ),
 				'storePickup'     => CustomerStorefrontCopy::store_pickup(),
 				'loading'         => __( 'Updating delivery options…', 'cetech-woocommerce-delivery-engine' ),

@@ -296,6 +296,8 @@ final class CartFulfilmentPackagePresentation {
 		$html = (string) preg_replace( '/<p[^>]*class="[^"]*woocommerce-shipping-destination[^"]*"[^>]*>.*?<\/p>/s', '', $html );
 		$html = (string) preg_replace( '/Shipping to\s+(?:<[^>]+>)?[^<]*(?:<\/[^>]+>)?\.?\s*/i', '', $html );
 		$html = (string) preg_replace( '/<a\b[^>]*>\s*Change address\s*<\/a>/i', '', $html );
+		// The same link by its class, because WooCommerce shows it in the language of the shop.
+		$html = (string) preg_replace( '/<a\b[^>]*\bshipping-calculator-button\b[^>]*>.*?<\/a>/s', '', $html );
 		$delivery_to = CustomerStorefrontCopy::delivery_to( $locality );
 		$html        = (string) preg_replace( '/' . preg_quote( $delivery_to, '/' ) . '\s*:\s*/', '', $html );
 

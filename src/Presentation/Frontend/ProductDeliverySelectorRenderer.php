@@ -157,6 +157,8 @@ final class ProductDeliverySelectorRenderer {
 				'townNotFound'  => __( 'We could not find “%s” among the places we deliver to. Check the spelling or try the nearest town.', 'cetech-woocommerce-delivery-engine' ),
 				'free'          => CustomerStorefrontCopy::free(),
 				'deliveryFee'   => CustomerStorefrontCopy::delivery_fee(),
+				'deliveryTo'    => CustomerStorefrontCopy::delivery_to( '%s' ),
+				'loadMore'      => __( 'Load more', 'cetech-woocommerce-delivery-engine' ),
 				'change'        => CustomerStorefrontCopy::change(),
 				'pickupAt'      => CustomerStorefrontCopy::pickup_at( '%s' ),
 				'pickupNotAvailable'   => CustomerStorefrontCopy::pickup_not_available(),
