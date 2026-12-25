@@ -91,7 +91,7 @@ final class ReturnStoreRealDatabaseTest extends TestCase {
 		$draft = $this->draft( new ReturnItem( 71, 'Drill – “X” 🔧', 2 ), new ReturnItem( 72, 'Ladder', 1 ) );
 		$id    = $this->store->add( $draft, [ 71 => 2, 72 => 1 ] );
 		self::assertNotNull( $id );
-		self::assertEquals( new GoodsReturn( ...array_merge( get_object_vars( $draft ), [ 'id' => $id ] ) ), $this->store->find( $id ) );
+		self::assertEquals( new GoodsReturn( ...array_merge( get_object_vars( $draft ), [ 'id' => $id, 'reason_key' => 'damaged', 'method_key' => 'shop_collects' ] ) ), $this->store->find( $id ) );
 
 		$items = [ new ReturnItem( 71, 'Drill – “X” 🔧', 2, 1, ItemCondition::Used ), new ReturnItem( 72, 'Ladder', 1, 0 ) ];
 		$done  = $this->changed( $id, [ 'status' => ReturnStatus::Completed, 'payer' => ReturnPayer::Shop, 'outcome' => ReturnOutcome::Refunded, 'refund_id' => 55, 'customer_note' => '', 'staff_note' => "O'Neil 100%", 'received_at' => '2026-12-26 10:00:00', 'closed_at' => '2026-12-27 10:00:00', 'items' => $items ] );
@@ -100,6 +100,13 @@ final class ReturnStoreRealDatabaseTest extends TestCase {
 
 		self::assertSame( [ [ $id ], [ $id ], [ $id ], [], [] ], array_map( static fn ( array $rows ): array => array_column( $rows, 'id' ), [ $this->store->for_order( 7 ), $this->store->for_shipment( 5 ), $this->store->with_status( [ ReturnStatus::Completed ], 5 ), $this->store->with_status( ReturnStatus::open(), 5 ), $this->store->for_order( 8 ) ] ) );
 		self::assertNull( $this->store->find( 99 ) );
+	}
+
+	public function test_an_entry_of_the_shops_own_list_is_kept_and_an_unknown_one_can_still_be_read(): void {
+		$draft = $this->draft( new ReturnItem( 71, 'Drill', 1 ) );
+		$id    = (int) $this->store->add( new GoodsReturn( ...array_merge( get_object_vars( $draft ), [ 'reason_key' => 'own_123456', 'method_key' => 'own_2' ] ) ), [ 71 => 1 ] );
+		$read  = $this->store->find( $id );
+		self::assertSame( [ 'own_123456', 'own_2', ReturnReason::Other, ReturnMethod::Undelivered ], [ $read?->reason_key, $read?->method_key, $read?->reason, $read?->method ] );
 	}
 
 	public function test_only_the_newest_page_can_save(): void {

@@ -79,6 +79,8 @@ final class CleanStartPolicy {
 		'cetech_de_refused_checkout_email_receivers',
 		// What the shop promised customers about returns, and since when.
 		'cetech_de_returns_policy',
+		// The words the shop chose for returns name no delivery setting.
+		'cetech_de_return_choices',
 		// A confirmed wish to delete everything runs out by itself; a clean start neither grants nor cancels it.
 		'cetech_de_full_delete_request',
 		// The number of the counted Needs Attention list, and its lock. The list itself goes, see CLEARED_OTHER.

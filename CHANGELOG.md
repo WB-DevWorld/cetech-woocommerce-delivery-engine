@@ -41,6 +41,16 @@ Not on staging yet.
 - **Fixed:** the configuration export left out the price rules of every Delivery Charge, such as free delivery from an amount. A new shop set up from such a file had the plain prices. Export again with this version; older files stay incomplete.
 - **Database:** no change. The rows are stored with the other price rules.
 
+## 1.0.0-m3.0-dev.24, 25 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** an administrator edits the list of reasons for a return and the list of ways goods come back, on the Returns page. Entries can be renamed, taken out of use, or added. A new entry works like one of the plugin's own, which decides who pays and which rules apply. Asked for by the owner on 25 December.
+- **Added:** a way back can have the shop's own sentence for the customer, shown while the shop waits for the goods.
+- **Added:** WPML can translate that sentence and the texts typed in the returns policy. A shop with WPML lists its texts again once after the update.
+- **Fixed:** a return whose reason or way back is unknown can still be opened. Before, it stopped the page.
+- **Database:** no change. The lists are one new setting, and a clean start keeps it.
+
 ## 1.0.0-m3.0-dev.22, 25 December 2026 (development, database 16)
 
 Not on staging yet.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Frontend;
 
+use CetechDeliveryEngine\Application\Returns\ReturnChoices;
 use CetechDeliveryEngine\Application\Returns\ReturnPolicyHistory;
 use CetechDeliveryEngine\Application\Shipment\ContactNumber;
 use CetechDeliveryEngine\Application\Shipment\ShipmentDispatchDate;
@@ -27,7 +28,8 @@ final class CustomerReturnsRenderer {
 	public function __construct(
 		private readonly ReturnStore $returns,
 		private readonly ReturnPolicyHistory $policies,
-		private readonly ContactNumber $contact = new ContactNumber()
+		private readonly ContactNumber $contact = new ContactNumber(),
+		private readonly ReturnChoices $choices = new ReturnChoices()
 	) {
 	}
 
@@ -81,7 +83,7 @@ final class CustomerReturnsRenderer {
 		/* translators: %s: return number */
 		echo '<h3 class="cetech-de-customer-shipment__title" id="' . esc_attr( $id ) . '">' . esc_html( sprintf( __( 'Return %s', 'cetech-woocommerce-delivery-engine' ), $return->reference() ) ) . '</h3>';
 		echo '<ul class="cetech-de-customer-shipment__details">';
-		echo '<li><span class="label">' . esc_html__( 'Status', 'cetech-woocommerce-delivery-engine' ) . ':</span> <span class="cetech-de-customer-shipment__status">' . esc_html( $return->status->label() ) . '</span> <span class="cetech-de-customer-shipment__value">' . esc_html( self::meaning( $return ) ) . '</span></li>';
+		echo '<li><span class="label">' . esc_html__( 'Status', 'cetech-woocommerce-delivery-engine' ) . ':</span> <span class="cetech-de-customer-shipment__status">' . esc_html( $return->status->label() ) . '</span> <span class="cetech-de-customer-shipment__value">' . esc_html( $this->meaning( $return ) ) . '</span></li>';
 		self::row( __( 'Goods', 'cetech-woocommerce-delivery-engine' ), implode( ', ', array_map( static fn ( ReturnItem $item ): string => $item->name . ' × ' . $item->quantity, $return->items ) ) );
 		if ( null !== $return->received_at ) {
 			self::row( __( 'Arrived', 'cetech-woocommerce-delivery-engine' ), ShipmentDispatchDate::to_display( $return->received_at ) );
@@ -107,9 +109,9 @@ final class CustomerReturnsRenderer {
 	}
 
 	/** What the status means for the customer now. It never promises a later step. */
-	private static function meaning( GoodsReturn $return ): string {
+	private function meaning( GoodsReturn $return ): string {
 		return match ( $return->status ) {
-			ReturnStatus::Expected => match ( $return->method ) {
+			ReturnStatus::Expected => '' !== $this->choices->customer_sentence( $return ) ? $this->choices->customer_sentence( $return ) : match ( $return->method ) {
 				ReturnMethod::CustomerBrings => __( 'Please bring the goods to our shop.', 'cetech-woocommerce-delivery-engine' ),
 				ReturnMethod::ShopCollects   => __( 'We will collect the goods from you.', 'cetech-woocommerce-delivery-engine' ),
 				ReturnMethod::CustomerSends  => __( 'Please send the goods to us.', 'cetech-woocommerce-delivery-engine' ),

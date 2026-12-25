@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T19:49:28+00:00\n"
+"POT-Creation-Date: 2026-12-25T20:37:24+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -5013,6 +5013,7 @@ msgstr ""
 
 #: src/Presentation/Admin/AdminPermanentDeleteFlow.php
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/Rider/RidersPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
 msgid "Name"
@@ -14443,6 +14444,106 @@ msgstr ""
 msgid "Save returns policy"
 msgstr ""
 
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Reasons and ways back"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "What staff can choose when they record a return. Rename an entry, take it out of use, or add your own."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Edit the lists"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Reasons"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Name of the reason"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Ways back"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Name of the way back"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "“Works like” decides who pays under your policy, what the customer reads and which rules apply. It can’t be changed later. A new name also shows on earlier returns. Entries can’t be deleted, because earlier returns name them: untick “In use” instead."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Save the lists"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "In use"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Works like"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "What the customer reads"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "New entry"
+msgstr ""
+
+#. translators: %s: name of a reason or of a way back
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "In use: %s"
+msgstr ""
+
+#. translators: %s: name of a reason or of a way back
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Choose…"
+msgstr ""
+
+#. translators: %s: name of a reason or of a way back
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "Works like: %s"
+msgstr ""
+
+#. translators: %s: name of a way back
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "What the customer reads: %s"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Empty: the plugin’s own sentence"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The lists were saved."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Not saved. Each of your own entries needs a name. To stop using one, untick “In use”."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Not saved. Choose what the new entry works like."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Not saved. Keep at least one entry of each list in use."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Not saved. The list is full. Rename an entry that is not in use instead."
+msgstr ""
+
 #. translators: %s: order number
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 #, php-format
@@ -14473,11 +14574,6 @@ msgstr ""
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 #, php-format
 msgid "How many of %s come back"
-msgstr ""
-
-#: src/Presentation/Admin/Returns/ReturnsPage.php
-#: src/Presentation/Admin/Rider/RidersPage.php
-msgid "Choose…"
 msgstr ""
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php

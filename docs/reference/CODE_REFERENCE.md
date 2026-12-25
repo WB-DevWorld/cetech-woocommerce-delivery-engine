@@ -139,6 +139,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | wp_option | `cetech_de_clean_start_receipts` | data_lifecycle |  |
 | wp_option | `cetech_de_fee_after_order` | configuration |  |
 | wp_option | `cetech_de_returns_policy` | configuration |  |
+| wp_option | `cetech_de_return_choices` | configuration |  |
 | wp_option | `cetech_de_full_delete_request` | data_lifecycle |  |
 | wp_option | `cetech_de_wpml_texts` | configuration |  |
 | wp_option | `cetech_de_product_messages` | configuration |  |

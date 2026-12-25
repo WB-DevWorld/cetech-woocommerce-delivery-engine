@@ -75,6 +75,11 @@ Restore the database backup and the older plugin folder together. An older versi
 * Added: a Delivery Charge can have higher prices from a weight or from the length of the longest side. Blank by default, so prices stay as they are.
 * Fixed: the configuration export left out the price rules of Delivery Charges, such as free delivery from an amount. Make a new export with this version.
 
+= 1.0.0-m3.0-dev.24 =
+* Returns: an administrator edits the reasons for a return and the ways goods come back: rename them, take them out of use, or add your own.
+* Returns: customers can read the shop's own sentence for a way back, and WPML can translate it and the texts of the returns policy.
+* No database change. Returns stay off until an administrator turns them on.
+
 = 1.0.0-m3.0-dev.22 =
 * Added: a Delivery Charge can be for the same day only. The option is then hidden on days without delivery, such as Sundays and holidays. Off by default.
 * Added: when the promised date moves during checkout, the customer sees the new date and confirms it before the order is placed.

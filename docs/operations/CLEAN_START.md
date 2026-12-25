@@ -29,6 +29,7 @@ The list is in [CleanStartPolicy.php](../../src/Domain/CleanStart/CleanStartPoli
 | Riders, their links, their deliveries and cash not handed in yet | Goes | They belong to shipments that go. Settle the cash with the riders first |
 | Returns and what came back | Goes | They belong to shipments that go. Finish open returns first |
 | The returns policy and its earlier versions | Stays | Customers were promised it, and it names no delivery setting |
+| The reasons for returns and the ways goods come back | Stays | They are words the shop chose, and they name no delivery setting |
 | Shipments and their history | Goes | See [orders](#orders-that-already-have-shipments) |
 | Delivery details on orders, delivery fees agreed after the order, saved destinations of customers | Goes | They name records that go. An order without them is treated like one from before the plugin |
 | Product messages, the choice of messages on products, and what orders kept of them | Goes | They tell customers about delivery settings that go |

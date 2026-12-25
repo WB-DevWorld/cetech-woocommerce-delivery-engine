@@ -4842,6 +4842,7 @@ msgstr "Type d’élément"
 
 #: src/Presentation/Admin/AdminPermanentDeleteFlow.php
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/Rider/RidersPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
 msgid "Name"
@@ -13831,6 +13832,106 @@ msgstr "Quand un client refuse, à une gare, le prix de la suite de la livraison
 msgid "Save returns policy"
 msgstr "Enregistrer la politique de retour"
 
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Reasons and ways back"
+msgstr "Raisons et modes de retour"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "What staff can choose when they record a return. Rename an entry, take it out of use, or add your own."
+msgstr "Ce que l’équipe peut choisir quand elle enregistre un retour. Renommez une entrée, cessez de la proposer ou ajoutez la vôtre."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Edit the lists"
+msgstr "Modifier les listes"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Reasons"
+msgstr "Raisons"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Name of the reason"
+msgstr "Nom de la raison"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Ways back"
+msgstr "Modes de retour"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Name of the way back"
+msgstr "Nom du mode de retour"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "“Works like” decides who pays under your policy, what the customer reads and which rules apply. It can’t be changed later. A new name also shows on earlier returns. Entries can’t be deleted, because earlier returns name them: untick “In use” instead."
+msgstr "« Fonctionne comme » détermine qui paie selon votre politique, ce que lit le client et les règles qui s’appliquent. Ce choix ne peut plus être modifié ensuite. Un nouveau nom apparaît aussi sur les retours précédents. Les entrées ne peuvent pas être supprimées, car des retours précédents les mentionnent : décochez plutôt « Utilisée »."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Save the lists"
+msgstr "Enregistrer les listes"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "In use"
+msgstr "Utilisée"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Works like"
+msgstr "Fonctionne comme"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "What the customer reads"
+msgstr "Ce que lit le client"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "New entry"
+msgstr "Nouvelle entrée"
+
+#. translators: %s: name of a reason or of a way back
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "In use: %s"
+msgstr "Utilisée : %s"
+
+#. translators: %s: name of a reason or of a way back
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Choose…"
+msgstr "Choisissez…"
+
+#. translators: %s: name of a reason or of a way back
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "Works like: %s"
+msgstr "Fonctionne comme : %s"
+
+#. translators: %s: name of a way back
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "What the customer reads: %s"
+msgstr "Ce que lit le client : %s"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Empty: the plugin’s own sentence"
+msgstr "Vide : la phrase de l’extension"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The lists were saved."
+msgstr "Les listes ont été enregistrées."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Not saved. Each of your own entries needs a name. To stop using one, untick “In use”."
+msgstr "Non enregistré. Chacune de vos entrées doit avoir un nom. Pour ne plus en utiliser une, décochez « Utilisée »."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Not saved. Choose what the new entry works like."
+msgstr "Non enregistré. Choisissez comment fonctionne la nouvelle entrée."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Not saved. Keep at least one entry of each list in use."
+msgstr "Non enregistré. Gardez au moins une entrée utilisée dans chaque liste."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Not saved. The list is full. Rename an entry that is not in use instead."
+msgstr "Non enregistré. La liste est pleine. Renommez plutôt une entrée qui n’est pas utilisée."
+
 #. translators: %s: order number
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 #, php-format
@@ -13862,11 +13963,6 @@ msgstr "Quantité retournée"
 #, php-format
 msgid "How many of %s come back"
 msgstr "Quantité retournée de %s"
-
-#: src/Presentation/Admin/Returns/ReturnsPage.php
-#: src/Presentation/Admin/Rider/RidersPage.php
-msgid "Choose…"
-msgstr "Choisissez…"
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "How it comes back"
