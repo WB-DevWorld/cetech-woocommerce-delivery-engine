@@ -71,7 +71,7 @@ New install, incomplete setup, or **Settings → Run Setup Guide Again**.
 1. **Store Setup**  
 2. **Fulfilment Types** — In Warehouse, In Store, International (choose which the store uses; pick a primary default)  
 3. **Site-wide Defaults** — normal rules per selected type  
-4. **Towns, Areas & Charges** — the town list of the store’s country, Delivery Areas and Delivery Charges  
+4. **Towns, Areas, Charges & Holidays** — the town list of the store’s country, Delivery Areas, Delivery Charges, and the [holidays](../operations/HOLIDAYS.md)  
 5. **Apply to Products** — calculated catalogue counts, then **Save & Apply Site-wide**  
 6. **Finish** — setup is complete only here after a successful apply
 

@@ -7,11 +7,13 @@ namespace CetechDeliveryEngine\Bootstrap\Module;
 use CetechDeliveryEngine\Application\CustomerContext\CustomerBrowsingLocationStore;
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolver;
 use CetechDeliveryEngine\Application\PromiseDates\FrozenOrderPromiseReader;
+use CetechDeliveryEngine\Application\PromiseDates\PaymentDateOptions;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateProvider;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateRangeFormatter;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateRequestFactory;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseSurfaceTexts;
+use CetechDeliveryEngine\Application\Shipment\CashOnDeliveryGateways;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Bootstrap\ServiceContainer;
 use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
@@ -47,6 +49,8 @@ final class PromiseDatesModule implements PluginModule {
 			)
 		);
 
+		$container->singleton( PaymentDateOptions::class, static fn (): PaymentDateOptions => new PaymentDateOptions() );
+
 		$container->singleton(
 			PromiseSurfaceTexts::class,
 			static fn ( ServiceContainer $c ): PromiseSurfaceTexts => new PromiseSurfaceTexts(
@@ -55,7 +59,9 @@ final class PromiseDatesModule implements PluginModule {
 				$c->get( PromiseDateRangeFormatter::class ),
 				$c->get( FrozenOrderPromiseReader::class ),
 				$c->get( PromiseDateRequestFactory::class ),
-				[ PromisePageCacheGuard::class, 'may_be_page_cached' ]
+				[ PromisePageCacheGuard::class, 'may_be_page_cached' ],
+				from_payment: static fn ( ?int $option ): bool => $c->get( PaymentDateOptions::class )->includes( $option ),
+				awaits_payment: [ self::class, 'awaits_payment' ]
 			)
 		);
 	}
@@ -70,6 +76,16 @@ final class PromiseDatesModule implements PluginModule {
 		// Resolved on first use, so a request that shows no delivery copy builds nothing.
 		PromiseDateSurfaces::install( static fn (): PromiseSurfaceTexts => $container->get( PromiseSurfaceTexts::class ) );
 		( new PromiseCartLineScope() )->register();
+	}
+
+	/** A placed order without a paid date. Cash on delivery waits for no payment. */
+	public static function awaits_payment( int $order_id ): bool {
+		$order = wc_get_order( $order_id );
+
+		return $order instanceof \WC_Order
+			&& $order->has_status( [ 'pending', 'on-hold', 'failed' ] )
+			&& null === $order->get_date_paid()
+			&& ! ( new CashOnDeliveryGateways() )->includes( (string) $order->get_payment_method() );
 	}
 
 	private static function switched_on( ServiceContainer $container ): bool {

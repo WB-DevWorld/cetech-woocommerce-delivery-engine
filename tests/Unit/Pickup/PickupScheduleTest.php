@@ -32,6 +32,15 @@ final class PickupScheduleTest extends TestCase {
 		}
 	}
 
+	public function test_a_holiday_of_the_shop_closes_the_day_without_becoming_part_of_the_schedule(): void {
+		$schedule = new PickupSchedule( 4, weekly: self::week(), preparation_days: 1 );
+		self::assertSame( '2026-12-02', self::decide( $schedule )->day->date );
+		$closed = $schedule->with_holidays( [ '2026-12-02' ] );
+		self::assertSame( '2026-12-03', self::decide( $closed )->day->date );
+		self::assertSame( [], $closed->closures );
+		self::assertTrue( ( new PickupSchedule( 4 ) )->with_holidays( [ '2026-12-02' ] )->is_empty() );
+	}
+
 	public function test_preparation_without_hours_treats_every_day_as_open_without_times(): void {
 		$day = self::decide( new PickupSchedule( 4, preparation_days: 4 ) )->day;
 

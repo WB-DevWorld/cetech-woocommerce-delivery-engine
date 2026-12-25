@@ -16,6 +16,7 @@ use CetechDeliveryEngine\Bootstrap\Module\CurrencyModule;
 use CetechDeliveryEngine\Bootstrap\Module\PluginModule;
 use CetechDeliveryEngine\Bootstrap\Module\PluginModules;
 use CetechDeliveryEngine\Bootstrap\Module\PrivacyModule;
+use CetechDeliveryEngine\Bootstrap\Module\HolidaysModule;
 use CetechDeliveryEngine\Bootstrap\Module\TranslationModule;
 use CetechDeliveryEngine\Bootstrap\ServiceContainer;
 use PHPUnit\Framework\TestCase;
@@ -30,7 +31,7 @@ final class PluginModulesTest extends TestCase {
 		$modules  = PluginModules::all();
 		$defaults = ( new FeatureFlags() )->defaults();
 
-		self::assertSame( [ 'currency', 'promise_rules', 'promise_dates', 'emergency_pause', 'delivery_embeds', 'rest_api', 'events', 'pickup_schedule', 'delivery_status', 'whatsapp_order_confirmation', 'clean_start', 'privacy', 'search_data', 'fee_after_order', 'rider_page', 'product_messages', 'delivery_labels', 'returns', 'refused_checkout_emails', 'delivery_report', 'translation', 'cli' ], array_map( static fn ( PluginModule $m ): string => $m->id(), $modules ) );
+		self::assertSame( [ 'currency', 'promise_rules', 'promise_dates', 'emergency_pause', 'delivery_embeds', 'rest_api', 'events', 'pickup_schedule', 'delivery_status', 'whatsapp_order_confirmation', 'clean_start', 'privacy', 'search_data', 'fee_after_order', 'rider_page', 'product_messages', 'holidays', 'delivery_labels', 'returns', 'refused_checkout_emails', 'delivery_report', 'translation', 'cli' ], array_map( static fn ( PluginModule $m ): string => $m->id(), $modules ) );
 		foreach ( $modules as $module ) {
 			if ( $module instanceof CliModule ) {
 				// No customer or browser can reach it: it registers nothing outside WP-CLI (CliModuleTest).
@@ -42,6 +43,10 @@ final class PluginModulesTest extends TestCase {
 			}
 			if ( $module instanceof CurrencyModule ) {
 				// A wrong price is a fault, not a feature. Without a currency switcher it changes nothing (DeliveryPriceCurrencyTest).
+				continue;
+			}
+			if ( $module instanceof HolidaysModule ) {
+				// An empty list changes nothing, and the dates that read it have their own switch.
 				continue;
 			}
 			if ( $module instanceof TranslationModule ) {

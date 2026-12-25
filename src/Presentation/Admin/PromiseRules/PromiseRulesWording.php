@@ -108,6 +108,10 @@ final class PromiseRulesWording {
 				/* translators: %s: weekday name. */
 				: sprintf( __( '%s: no cut-off, every order that day counts', 'cetech-woocommerce-delivery-engine' ), PromiseRuleForm::day_label( $day ) );
 		}
+		if ( PromiseRuleDraft::UNIT_DELIVERY_DAYS === $rule->day_unit && [] !== $rule->cutoffs && count( $rule->working_days ) < 7 ) {
+			/* translators: %s: cut-off time such as 15:00. */
+			$lines[] = sprintf( __( 'Other days: no deliveries, the same cut-off %s', 'cetech-woocommerce-delivery-engine' ), array_values( $rule->cutoffs )[0] );
+		}
 
 		return $lines;
 	}
@@ -149,6 +153,10 @@ final class PromiseRulesWording {
 	}
 
 	public function days_range( int $min, int $max, string $unit ): string {
+		if ( PromiseRuleDraft::UNIT_DELIVERY_DAYS === $unit ) {
+			/* translators: %s: number of days such as "1 calendar day" or "2 to 4 calendar days". */
+			return sprintf( __( '%s, then the first working day', 'cetech-woocommerce-delivery-engine' ), $this->days_range( $min, $max, PromiseRuleDraft::UNIT_CALENDAR_DAYS ) );
+		}
 		$working = PromiseRuleDraft::UNIT_WORKING_DAYS === $unit;
 		if ( $min === $max ) {
 			return $working

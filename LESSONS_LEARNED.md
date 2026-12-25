@@ -918,3 +918,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** The text is on the order, from both checkouts. The browser check reads it back from the order.
 - **What we learned:** A field that shows is not a field that saves.
 - **Recommendation:** When a module listens to a WordPress or WooCommerce start-up hook, check that it has not fired yet. Test a form by reading what was saved, not by looking at the page.
+
+### 71. Read a time limit through a whole week and a holiday before calling it done
+
+**Certainty:** Verified on a throwaway shop with orders on both checkouts, 25 December 2026.
+
+- **Context:** The terms said "order by 5:00 pm for next day, otherwise the following delivery day", with deliveries from Monday to Saturday. We set it up with "1 working day" and every weekday was right.
+- **Challenge:** Orders from Saturday evening to Monday got Tuesday. The other shops' wording promised a Sunday. Nobody had said what a Sunday order gets.
+- **Root cause:** "Working days" and "the next day, moved to a delivery day" give the same date on five days of the week. They differ only beside a closed day.
+- **Action:** The calculator was run for every hour that matters around a Sunday and 1 January, and the owner was shown the one open case: Monday. The date rule got a way to count that gives it.
+- **Outcome:** All teams now test with the same small table, which includes New Year.
+- **What we learned:** The question took the owner a minute. Without the table, we would have asked it after the first complaint.
+- **Recommendation:** For every rule with a time limit, list the results for the evening before, the day itself and the evening of a closed day, and for a holiday beside a weekend. Show the owner only the lines the terms don't answer.

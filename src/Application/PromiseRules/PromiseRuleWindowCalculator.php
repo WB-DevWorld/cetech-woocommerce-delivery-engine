@@ -27,6 +27,16 @@ final class PromiseRuleWindowCalculator {
 	/** Units whose completion is the exact instant the work ends (not the start of an opening). */
 	public const MINUTE_UNITS = [ 'business_minutes', 'elapsed_minutes' ];
 
+	private \Closure $closed_days;
+
+	/** @param (callable(): list<string>)|null $closed_days The shop's holidays without delivery (Y-m-d). */
+	public function __construct( ?callable $closed_days = null ) {
+		$this->closed_days = \Closure::fromCallable( $closed_days ?? static fn(): array => [] );
+	}
+
+	/** @return list<string> */
+	public function closed_days(): array { return ( $this->closed_days )(); }
+
 	/**
 	 * @param list<BusinessCalendarVersion> $calendars
 	 * @param array{timezone_data_version: string, runtime_id: string, digest: string} $runtime
@@ -35,6 +45,7 @@ final class PromiseRuleWindowCalculator {
 	public function window( PromiseSiteBinding $binding, ServicePromisePolicy $policy, array $calendars, RuleTime $at, array $runtime, \DateTimeZone $zone ): ?array {
 		// Dates need an order-time anchor; a payment-relative rule keeps the M2 duration text.
 		if ( 'payment_confirmed' === $policy->anchor() || 'required' === $policy->capacity_mode() ) { return null; }
+		[ $policy, $calendars ] = PromiseHolidayOverlay::apply( $policy, $calendars, $this->closed_days(), self::day( $at, $zone ) );
 		$input = PromiseConfigurationService::hypothetical_input( $binding, $policy, $at, $runtime, self::PRINCIPAL );
 		$result = ( new DeterministicPromiseCalculator( $runtime ) )->calculate( $input, $calendars );
 		if ( 'absolute_window' !== $result->state() ) { return null; }

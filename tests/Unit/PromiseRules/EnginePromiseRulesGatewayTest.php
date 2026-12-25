@@ -116,6 +116,17 @@ final class EnginePromiseRulesGatewayTest extends TestCase {
 		self::assertSame( PromiseRulesResult::INVALID, $this->gateway()->load( 'nonsense' )->state );
 	}
 
+	public function test_a_rule_that_counts_every_day_stores_and_publishes_both_calendars(): void {
+		$draft = new PromiseRuleDraft( 'Next day', PromiseRuleScope::site(), [ 'mon', 'sat' ], [ 'mon' => '17:00', 'sat' => '17:00' ], [], PromiseRuleDraft::UNIT_DELIVERY_DAYS, new PromiseRuleLeadTime( null, null, 1, 1 ), [], '2026-11-01 00:00', null, 'Africa/Accra' );
+		$saved = $this->gateway()->save_draft( $draft, '', 'First' );
+		self::assertTrue( $saved->is_accepted() );
+		$calendars = array_filter( $this->store->objects, static fn( string $id ): bool => str_starts_with( $id, 'calendar:' ), ARRAY_FILTER_USE_KEY );
+		self::assertCount( 2, $calendars );
+		foreach ( $calendars as $calendar ) { self::assertSame( 'published', $calendar['versions'][1]['state'] ); }
+		self::assertEquals( $draft, $this->gateway()->load( 'site:v1' )->value->rule );
+		self::assertSame( PromiseRuleVersionSummary::PUBLISHED, $this->gateway()->publish( 'site:v1', $saved->value->revision, 'Live' )->value->state );
+	}
+
 	public function test_publish_seals_publishes_and_assigns_under_the_rule_key(): void {
 		$this->gateway()->save_draft( self::draft(), '', 'First' );
 		self::assertSame( PromiseRulesResult::CONFLICT, $this->gateway()->publish( 'site:v1', 'r10', 'Go live' )->state );

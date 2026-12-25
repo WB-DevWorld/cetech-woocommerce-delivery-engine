@@ -16,6 +16,15 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 
+## 1.0.0-m3.0-dev.31, 25 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** a list of holidays for the whole shop, in the setup guide and under Delivery Engine → Holidays. Staff say for each day whether deliveries are available, and can close pickup too. Ghana's public holidays can be filled in with one button and are then checked by staff. An empty list changes nothing ([how it works](docs/operations/HOLIDAYS.md)). Asked for by the owner on 25 December.
+- **Added:** a third way to count lead time in a date rule, "Every day, delivered on a working day". The cut-off then counts on every day, so a next-day order from Friday evening to Sunday before 5:00 pm arrives on Monday. Existing rules keep the way they have.
+- **Added:** "Count from the payment", a tick per Delivery Option under Delivery promises. When the payment is confirmed after the cut-off, the order gets the later date and the customer is told by an order note and its email. Off for every option to begin with ([how it works](docs/operations/OPERATIONS_GUIDE.md#dates-that-count-from-the-payment)).
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.30, 25 December 2026 (development, database 16)
 
 Not on staging yet. Versions dev.23 to dev.25 and dev.27 to dev.29 are other work in progress.

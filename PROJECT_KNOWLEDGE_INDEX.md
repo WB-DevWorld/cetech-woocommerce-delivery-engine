@@ -74,6 +74,7 @@ These pages change often. Everything below explains and does not report status.
 | [Backup and recovery](docs/operations/BACKUP_AND_RECOVERY.md) | Going back, disaster recovery, what was tried |
 | [Clean start](docs/operations/CLEAN_START.md) | Emptying a test shop and keeping its locations: what goes, what stays, why |
 | [Delivery fee after the order](docs/operations/DELIVERY_FEE_AFTER_ORDER.md) | Ordering for a place without a price: settings, staff steps, refusal rule, how it is built |
+| [Holidays](docs/operations/HOLIDAYS.md) | The shop's holiday list: deliveries yes or no per day, Ghana's public holidays, limits, how it is built |
 | [Product messages](docs/operations/PRODUCT_MESSAGES.md) | "Pre-order" and other short messages with products: writing, choosing products, caches, limits, how it is built |
 | [Delivery report](docs/operations/DELIVERY_REPORT.md) | Orders, late and failed deliveries and delivery income of a period: how each figure is counted, who sees it, limits |
 | [Incident response](docs/operations/INCIDENT_RESPONSE.md) | First fifteen minutes, leaks, afterwards |

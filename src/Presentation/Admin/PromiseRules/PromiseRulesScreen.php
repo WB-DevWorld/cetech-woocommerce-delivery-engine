@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Admin\PromiseRules;
 
+use CetechDeliveryEngine\Application\PromiseDates\PaymentDateOptions;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateRangeFormatter;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDisplay;
 use CetechDeliveryEngine\Presentation\Admin\AdminActionHandler;
 use CetechDeliveryEngine\Presentation\Admin\AdminFormHelper;
+use CetechDeliveryEngine\Presentation\Admin\Holidays\HolidaysPage;
 use CetechDeliveryEngine\Presentation\Admin\PromiseConfigurationPage;
 
 /**
@@ -24,7 +26,7 @@ final class PromiseRulesScreen {
 	public const ACTION     = 'cetech_de_promise_rules';
 	public const CAPABILITY = 'manage_delivery_settings';
 
-	private const STEPS = [ 'check', 'save', 'preview', 'add_closure', 'add_lead_time', 'open', 'review', 'publish', 'retire', 'rebase', 'setup' ];
+	private const STEPS = [ 'check', 'save', 'preview', 'add_closure', 'add_lead_time', 'open', 'review', 'publish', 'retire', 'rebase', 'setup', 'payment' ];
 
 	private ?PromiseRuleForm $form = null;
 
@@ -61,7 +63,8 @@ final class PromiseRulesScreen {
 		private AdminActionHandler $actions,
 		?\DateTimeZone $zone = null,
 		?PromiseDateRangeFormatter $formatter = null,
-		?callable $clock = null
+		?callable $clock = null,
+		private readonly ?PaymentDateOptions $payment_dates = null
 	) {
 		$this->zone      = $zone ?? self::site_zone();
 		$this->wording   = new PromiseRulesWording( $this->zone, $catalog );
@@ -119,6 +122,7 @@ final class PromiseRulesScreen {
 				'retire'        => $this->retire(),
 				'rebase'        => $this->rebase(),
 				'setup'         => $this->save_setup(),
+				'payment'       => $this->save_payment_dates(),
 			};
 		} catch ( \Throwable ) {
 			$this->notice( 'error', __( 'The request could not be completed. Nothing is reported as saved; check the version list before trying again.', 'cetech-woocommerce-delivery-engine' ) );
@@ -150,6 +154,7 @@ final class PromiseRulesScreen {
 		$this->render_notice();
 		$this->render_error_summary();
 		$this->render_setup( $dates_on );
+		$this->render_payment_dates();
 		$this->render_conflict();
 		$this->render_review( $form, $dates_on );
 		$this->render_versions( $dates_on );
@@ -404,6 +409,27 @@ final class PromiseRulesScreen {
 		$this->report( $outcome, PromiseRulesScreenGateway::SETUP );
 	}
 
+	private function save_payment_dates(): void {
+		if ( null === $this->payment_dates ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in handle_action().
+		$typed  = is_array( $_POST['payment_option'] ?? null ) ? array_map( 'absint', $_POST['payment_option'] ) : [];
+		$chosen = array_values( array_intersect( $typed, array_map( 'intval', array_keys( $this->catalog->delivery_options() ) ) ) );
+		if ( ! $this->payment_dates->save( $chosen ) ) {
+			$this->notice( 'error', __( 'The choice could not be saved. Try again.', 'cetech-woocommerce-delivery-engine' ) );
+
+			return;
+		}
+		$this->notice(
+			'success',
+			[] === $chosen
+				? __( 'Saved. All dates count from when the order is placed.', 'cetech-woocommerce-delivery-engine' )
+				/* translators: %s: comma-separated Delivery Option names. */
+				: sprintf( __( 'Saved. The date counts from the payment for: %s.', 'cetech-woocommerce-delivery-engine' ), implode( ', ', $this->option_labels( $chosen ) ) )
+		);
+	}
+
 	private function variants_allowed( PromiseRuleDraft $rule, string $message ): bool {
 		if ( [] === $rule->lead_time_variants || $this->supports( PromiseRulesScreenGateway::LEAD_TIME_VARIANTS ) ) {
 			return true;
@@ -584,6 +610,29 @@ final class PromiseRulesScreen {
 		}
 		echo '</fieldset>';
 		echo '<p class="cetech-de-promise-rules-actions"><button type="submit" class="button button-primary">' . esc_html__( 'Save where these rules apply', 'cetech-woocommerce-delivery-engine' ) . '</button></p>';
+		echo '</form></section>';
+	}
+
+	private function render_payment_dates(): void {
+		$options = null === $this->payment_dates ? [] : $this->catalog->delivery_options();
+		if ( [] === $options ) {
+			return;
+		}
+		$id = PromiseRuleForm::id( 'payment' );
+		echo '<section class="cetech-de-promise-rules-setup" aria-labelledby="promise-rules-payment-title">';
+		echo '<h2 id="promise-rules-payment-title">' . esc_html__( 'Count from the payment', 'cetech-woocommerce-delivery-engine' ) . '</h2>';
+		echo '<form method="post" action="" class="cetech-de-promise-rules-action" novalidate>';
+		AdminFormHelper::nonce_field( self::ACTION );
+		$this->hidden( 'cetech_de_action', self::ACTION );
+		$this->hidden( 'rules_step', 'payment' );
+		echo '<fieldset class="cetech-de-promise-rules-group" id="' . esc_attr( $id ) . '" aria-describedby="' . esc_attr( $id . '-help' ) . '">';
+		echo '<legend>' . esc_html__( 'Delivery Options whose date counts from the payment', 'cetech-woocommerce-delivery-engine' ) . '</legend>';
+		echo '<p class="description" id="' . esc_attr( $id . '-help' ) . '">' . esc_html__( 'If the payment is confirmed after the cut-off, the order gets a later date, and the customer is told by an order note and its email. A payment you confirm by hand counts from when you confirm it. Cash on delivery keeps the date of the order, and so does an order that already has a shipment.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		foreach ( $options as $option_id => $label ) {
+			$this->checkbox( PromiseRuleForm::id( 'payment-option-' . $option_id ), 'payment_option[]', $label, $this->payment_dates->includes( (int) $option_id ), (string) $option_id );
+		}
+		echo '</fieldset>';
+		echo '<p class="cetech-de-promise-rules-actions"><button type="submit" class="button button-primary">' . esc_html__( 'Save when the date starts', 'cetech-woocommerce-delivery-engine' ) . '</button></p>';
 		echo '</form></section>';
 	}
 
@@ -782,7 +831,7 @@ final class PromiseRulesScreen {
 		// 2. Working days and cut-off times.
 		$days_help = PromiseRuleForm::id( 'days-help' );
 		echo '<fieldset class="cetech-de-promise-rules-group" aria-describedby="' . esc_attr( $days_help ) . '"><legend>' . esc_html__( '2. Working days and cut-off times', 'cetech-woocommerce-delivery-engine' ) . '</legend>';
-		echo '<p class="description" id="' . esc_attr( $days_help ) . '">' . esc_html__( 'Tick each day orders are prepared and dispatched. The cut-off is the latest time an order can be placed and still count on that day; later orders count from the next working day. Leave a cut-off blank to count every order placed that day.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p class="description" id="' . esc_attr( $days_help ) . '">' . esc_html__( 'Tick each day orders are prepared and dispatched. The cut-off is the latest time an order can be placed and still count on that day; later orders count from the next working day. Leave a cut-off blank to count every order placed that day. If you count “Every day, delivered on a working day” below, the cut-off also counts on the other days.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		foreach ( PromiseRuleDraft::WEEKDAYS as $day ) {
 			$label = PromiseRuleForm::day_label( $day );
 			echo '<div class="cetech-de-promise-rules-day">';
@@ -797,7 +846,7 @@ final class PromiseRulesScreen {
 		// 3. Holidays and closures.
 		$closure_help = PromiseRuleForm::id( 'closures-help' );
 		echo '<fieldset class="cetech-de-promise-rules-group" aria-describedby="' . esc_attr( $closure_help ) . '"><legend>' . esc_html__( '3. Holidays and closures', 'cetech-woocommerce-delivery-engine' ) . '</legend>';
-		echo '<p class="description" id="' . esc_attr( $closure_help ) . '">' . esc_html__( 'Each entry is one or more whole days with no preparation or dispatch. They are not working days, even when their weekday is. Leave the last day blank for a one-day closure. No dates are filled in for you.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p class="description" id="' . esc_attr( $closure_help ) . '">' . esc_html__( 'Each entry is one or more whole days with no preparation or dispatch. They are not working days, even when their weekday is. Leave the last day blank for a one-day closure. No dates are filled in for you.', 'cetech-woocommerce-delivery-engine' ) . ' ' . esc_html__( 'Public holidays go in the shop’s holiday list, which counts for every rule. Use this only for days that close this rule alone.', 'cetech-woocommerce-delivery-engine' ) . ' <a href="' . esc_url( HolidaysPage::url() ) . '">' . esc_html__( 'Open the holiday list', 'cetech-woocommerce-delivery-engine' ) . '</a></p>';
 		echo '<div class="cetech-de-promise-rules-rows" id="promise-rules-closures" data-promise-rules-rows="closure" data-max="' . esc_attr( (string) PromiseRuleForm::MAX_ROWS ) . '">';
 		foreach ( $form->closure_rows( $this->extra_closures ) as $index => $row ) {
 			echo '<fieldset class="cetech-de-promise-rules-row" data-promise-rules-row="closure">';
@@ -823,7 +872,8 @@ final class PromiseRulesScreen {
 			[
 				''                                    => __( 'Choose how days are counted', 'cetech-woocommerce-delivery-engine' ),
 				PromiseRuleDraft::UNIT_WORKING_DAYS   => __( 'Working days: skips non-working days and closures', 'cetech-woocommerce-delivery-engine' ),
-				PromiseRuleDraft::UNIT_CALENDAR_DAYS  => __( 'Calendar days: every day counts', 'cetech-woocommerce-delivery-engine' ),
+				PromiseRuleDraft::UNIT_DELIVERY_DAYS  => __( 'Every day, delivered on a working day: an order on Sunday can arrive on Monday', 'cetech-woocommerce-delivery-engine' ),
+				PromiseRuleDraft::UNIT_CALENDAR_DAYS  => __( 'Calendar days: every day counts, also for the delivery', 'cetech-woocommerce-delivery-engine' ),
 			],
 			$form->value( 'day_unit' )
 		);
@@ -945,6 +995,7 @@ final class PromiseRulesScreen {
 	private function note_text( string $code ): string {
 		return match ( $code ) {
 			'after_cutoff'          => __( 'The order is after that day\'s cut-off, so it counts from the next working day.', 'cetech-woocommerce-delivery-engine' ),
+			'after_cutoff_any_day'  => __( 'The order is after the cut-off, so it counts from the next day.', 'cetech-woocommerce-delivery-engine' ),
 			'non_working_day'       => __( 'The order is on a day that is not a working day, so it counts from the next working day.', 'cetech-woocommerce-delivery-engine' ),
 			'closure'               => __( 'A holiday or closure falls in the window, so those days are skipped.', 'cetech-woocommerce-delivery-engine' ),
 			'not_effective'         => __( 'The rule does not apply at the order time: check when this version applies.', 'cetech-woocommerce-delivery-engine' ),
