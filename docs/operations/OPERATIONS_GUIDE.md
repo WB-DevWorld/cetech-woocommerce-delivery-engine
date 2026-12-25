@@ -39,7 +39,7 @@ Then:
 6. Turn on the rest one at a time in Settings, and write down when and with what result.
 7. Before customers order: decide the keep time and tick WooCommerce's setting for erase requests ([personal data](SECURITY_AND_PRIVACY.md#erase-export-and-keep-times)).
 
-On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-34).
+On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-37).
 
 **Delivery details for search engines** is one of these switches. The Activate button leaves it off. Before ticking it:
 
