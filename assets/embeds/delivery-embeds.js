@@ -613,10 +613,20 @@
 		});
 	}
 
+	function offersCountry(field, country) {
+		if (field.tagName !== 'SELECT') {
+			return field.type !== 'hidden' || field.value === country;
+		}
+		return Array.prototype.some.call(field.options, function (option) {
+			return option.value === country;
+		});
+	}
+
 	/**
 	 * Seeds a selector the shopper has not edited with the new destination; its own script asks the
 	 * server. With onlyEmpty, a selector that already holds a country (the product page's own
-	 * browsing location) is left as it is.
+	 * browsing location) is left as it is; the shop's default country does not count as one. A
+	 * country the selector does not offer is not seeded.
 	 */
 	function seedSelector(root, location, onlyEmpty) {
 		if (!root || root.getAttribute('data-cetech-de-location-edited') === '1') {
@@ -626,13 +636,19 @@
 		if (!locationRoot) {
 			return false;
 		}
-		if (onlyEmpty) {
-			var held = locationRoot.querySelector('[name="cetech_de_matching_country"]');
-			if (held && held.value) {
-				return false;
-			}
+		var held = locationRoot.querySelector('[name="cetech_de_matching_country"]');
+		var isDefault = locationRoot.getAttribute('data-cetech-de-default-place') === '1';
+		if (onlyEmpty && held && held.value && !isDefault) {
+			return false;
 		}
 		var l = normalizeLocation(location);
+		if (held && l.country && !offersCountry(held, l.country)) {
+			return false;
+		}
+		if (isDefault) {
+			// Still in place, so the regions load when the fields first show, but no longer a default.
+			locationRoot.setAttribute('data-cetech-de-default-place', '0');
+		}
 		setField(locationRoot, 'cetech_de_matching_country', l.country);
 		setField(locationRoot, 'cetech_de_matching_state', l.state);
 		setField(locationRoot, 'cetech_de_matching_city', l.city);

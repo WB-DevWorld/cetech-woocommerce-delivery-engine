@@ -596,7 +596,7 @@ Fulfilment labels, generic “Delivery method: Delivery”, compact-selector pub
 **Staff role**  
 Configure in admin; verify on QA storefront; do not complete unnecessary paid orders.
 
-Cascading location on the product page: **Country → Region/State → Locality → Postcode when relevant**. Changing a parent clears children. Locality uses canonical identity. Without a Location Pack, Country/Region can still appear while locality search is empty — expected.
+Cascading location on the product page: **Country → Region/State → Locality → Postcode when relevant**. The country is filled in, only places in your active Delivery Areas are listed, and with a Location Pack the shopper can start with the town ([details](14-LOCATION-PACKS-AND-GEOGRAPHY.md#customer-cascading-location-what-shoppers-see)). Changing a parent clears children. Locality uses canonical identity. Without a Location Pack, Country/Region can still appear while locality search is empty — expected.
 
 Delivery card order: service name → ETA/timeframe → prominent fee.
 

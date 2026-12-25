@@ -97,9 +97,11 @@ sequenceDiagram
 | --- | --- | --- |
 | Settings that apply | `EffectiveConfigurationResolver` | One answer per product and variation, with its source |
 | Choice on the product page | `src/Application/Selector`, `ProductDeliverySelectorRenderer` | Only valid options. No usable option means no add to cart |
+| Places the page lists | `ServedPlaces`, `StorefrontGeographyEndpoint` | Only countries, regions and towns in the active Delivery Areas. It shortens lists only; the matcher still decides. Not limited when an area can match anywhere or the areas can't be read |
 | Capture in the cart | `CartDeliverySelectionCapture` | The choice is checked on the server and given a fingerprint |
 | Grouping | `DeliveryGroupIdentity`, `ShippingPackageBuilder` | Lines with a different offer, place, supplier or origin travel and are priced apart |
 | Price | `RateQuoteEngine`, `SelectedOfferShippingRateCalculator` | A WooCommerce shipping rate named `delivery_engine_selected_offer`. No matching rate is refused, never free |
+| Opening the checkout | `ChosenPlacePrefill` | The one place chosen on the product fills the empty address form. An address with a street is never changed |
 | Checks at checkout | `CheckoutDeliverySelectionValidator`, `DeliveryPriceConfirmation`, `EmergencyCheckoutHooks` | Choice still valid, price confirmed, checkout not paused |
 | Copy on the order | `OrderDeliverySnapshotPersister`, `PromiseOrderFreeze` | Never rewritten by later settings |
 | Shipments | `PaidOrderShipmentSubscriber`, the cash-on-delivery subscriber, `ShipmentService` | One shipment per delivery group, created once. `DeliveredOrderCompletionSubscriber` can complete the order after the last delivery, when its switch is on |

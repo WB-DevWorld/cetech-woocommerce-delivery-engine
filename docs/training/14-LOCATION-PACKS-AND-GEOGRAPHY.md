@@ -215,10 +215,18 @@ The administrative-area label follows the country (Region, State, Province, Coun
 
 On the product page, location selection is progressive:
 
-1. **Country**
+1. **Country**, already filled in: the only country served, or else the shop's own country
 2. **Administrative area / Region / State** (WooCommerce can supply this even without a pack)
 3. **Locality** (deeper city/town; normally needs pack-backed data where WooCommerce does not already supply it)
 4. **Postcode** only when it is relevant for that destination
+
+**With a pack, the shopper can start with the town.** They type a few letters, pick the town, and its region is filled in for them. With one delivery option for that town, the price shows at once.
+
+**Only places you deliver to are listed.** The product page takes its countries, regions and towns from your active Delivery Areas. A region with no town in the pack is left out when other regions have towns. A town outside your areas gives "We could not find … among the places we deliver to". The list is not shortened when an area can match anywhere, for example a fallback area or an area with old text rules. After you change an area, regions and towns can take two minutes to follow. If the shop uses a page cache, clear it so the countries follow too.
+
+The cart's address editor still lists every place.
+
+**The place goes on to checkout.** When every delivered item goes to the same place, the checkout form opens with that country, region and town, as long as the customer has no street saved there. The customer types the street.
 
 Changing a parent **clears** child selections. If the customer changes Country, Region and Locality reset. If they change Region, Locality and Postcode reset.
 

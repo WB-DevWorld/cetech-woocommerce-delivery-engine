@@ -15,6 +15,11 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
+## Next version (not built yet)
+
+- **Changed:** the product page fills in the country and lists only the countries, regions and towns in the active Delivery Areas. The shopper can start with the town: Delivery, then the town, gives the price. Before, they went through every country, then the region, then the town. A town that is not served says so. No database change.
+- **Added:** checkout opens with the country, region and town chosen on the product, on the Classic page and the Checkout block. An address that already has a street stays, and a cart that goes to two places fills in nothing.
+
 ## 1.0.0-m3.0-dev.11, 25 December 2026 (development, database 14)
 
 Not installed anywhere yet.
