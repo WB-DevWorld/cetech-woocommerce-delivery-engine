@@ -116,7 +116,7 @@ final class FeatureFlagLabels {
 			],
 			'enable_rest_api' => [
 				'label'       => 'Delivery Engine REST API',
-				'description' => 'Turns on the read-only Delivery Engine REST API for authorised users and systems.',
+				'description' => 'Lets authorised users and systems read delivery records, change shipment statuses and tracking, and create shipments for pay-on-delivery orders.',
 			],
 			'enable_webhooks' => [
 				'label'       => 'Delivery events and webhooks',

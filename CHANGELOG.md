@@ -31,6 +31,7 @@ Not installed anywhere yet.
 - **Added:** Clean Start, a page where an administrator empties the plugin and keeps the installed locations. Orders stay; their delivery details and shipments go into a checked, encrypted backup file that is deleted after 30 days. Behind the switch "Clean start tool", which is off. No database change ([#50](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/50), [guide](docs/operations/CLEAN_START.md)).
 - **Added:** the plugin can be translated. `languages/` holds a template with every text, and translations placed there are loaded. No translation is included ([how](docs/engineering/DEVELOPMENT_GUIDE.md#translations)).
 - **Fixed:** the block editor texts of the delivery blocks can be translated too.
+- **Fixed:** the description of the REST API switch no longer calls the API read-only. It also changes statuses and tracking, and creates shipments for pay-on-delivery orders.
 
 ## 1.0.0-m3.0-dev.10, 24 December 2026 (development, database 14)
 
