@@ -16,11 +16,6 @@ final class ConvertedShippingRates {
 	/** @var array<string, array{price: string, handed_over: string}> By rate id, for this request. */
 	private static array $prices = [];
 
-	public static function register(): void {
-		// After every other plugin, the switchers included.
-		add_filter( 'woocommerce_package_rates', [ self::class, 'restore' ], PHP_INT_MAX, 1 );
-	}
-
 	/** The cost to give to WooCommerce for a delivery price in the currency of the cart. */
 	public static function hand_over( string $rate_id, string $price ): string {
 		$cart = ShopCurrency::of_cart();
@@ -35,6 +30,11 @@ final class ConvertedShippingRates {
 		$cost = $own ?? $price;
 
 		self::$prices[ $rate_id ] = [ 'price' => $price, 'handed_over' => $cost ];
+
+		// After every other plugin, the switchers included. A shop with one currency never gets here, so
+		// its rates pass through no extra step: the saved-quote engine refuses filters it doesn't know.
+		// WordPress keeps one copy, however often it is added.
+		add_filter( 'woocommerce_package_rates', [ self::class, 'restore' ], PHP_INT_MAX, 1 );
 
 		return $cost;
 	}
