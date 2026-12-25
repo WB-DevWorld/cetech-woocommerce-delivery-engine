@@ -46,6 +46,8 @@ final class FeatureFlags {
 		'enable_pickup_collection'         => false,
 		'enable_shipment_status_emails'    => false,
 		'enable_complete_order_on_delivery' => false,
+		'enable_delivery_status_page'      => false,
+		'enable_whatsapp_updates'          => false,
 		'enable_clean_start'               => false,
 		'enable_search_delivery_details'   => false,
 		'enable_delivery_fee_after_order'  => false,

@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Application\Shipment;
 
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
+use CetechDeliveryEngine\Domain\Enum\ShipmentEventType;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Shipment\Shipment;
+use CetechDeliveryEngine\Domain\Shipment\ShipmentEvent;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentItem;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
 use WC_Order;
 
 /**
- * Customer View Order shipment cards. Loads only the requested order. Does not load event history.
+ * Customer shipment cards for My Account and the delivery status page. Loads only the requested
+ * order. Only the delivery status page asks for the history.
  */
 final class CustomerShipmentQuery {
 
@@ -27,7 +30,7 @@ final class CustomerShipmentQuery {
 	/**
 	 * @return list<CustomerShipmentCard>
 	 */
-	public function cards_for_order( WC_Order $order ): array {
+	public function cards_for_order( WC_Order $order, bool $with_steps = false ): array {
 		if ( ! $this->flags->is_enabled( 'enable_shipment_records' ) ) {
 			return [];
 		}
@@ -42,7 +45,7 @@ final class CustomerShipmentQuery {
 		$cards     = [];
 
 		foreach ( $shipments as $shipment ) {
-			$cards[] = $this->card_for_shipment( $shipment );
+			$cards[] = $this->card_for_shipment( $shipment, $with_steps );
 		}
 
 		return $cards;
@@ -74,13 +77,14 @@ final class CustomerShipmentQuery {
 		return $covered;
 	}
 
-	private function card_for_shipment( Shipment $shipment ): CustomerShipmentCard {
-		$items = $this->shipments->findItems( $shipment->id );
+	private function card_for_shipment( Shipment $shipment, bool $with_steps ): CustomerShipmentCard {
+		$items  = $this->shipments->findItems( $shipment->id );
+		$events = $with_steps ? $this->shipments->findEvents( $shipment->id ) : [];
 
 		return new CustomerShipmentCard(
 			$this->reference( $shipment ),
 			$this->delivery_option_label( $shipment ),
-			$shipment->status->label(),
+			$with_steps ? $this->step_label( $shipment->status ) : $shipment->status->label(),
 			$this->eta_text( $shipment ),
 			$this->eta_was_updated( $shipment ),
 			count( $items ),
@@ -91,8 +95,64 @@ final class CustomerShipmentQuery {
 			$this->dispatch_display( $shipment->dispatch_at ),
 			$this->nullable( $shipment->public_note ),
 			$shipment->isPickup(),
-			$this->status_help( $shipment )
+			$this->status_help( $shipment ),
+			$this->steps( $shipment, $events ),
+			ShipmentStatus::ReadyForCollection === $shipment->status ? CollectionHold::last_day( $events ) : ''
 		);
+	}
+
+	/**
+	 * The recorded steps, newest first. A step that staff corrected is left out, because it did not
+	 * happen. Reasons and staff notes are never read here.
+	 *
+	 * @param list<ShipmentEvent> $events Oldest first.
+	 * @return list<array{label: string, when: string}>
+	 */
+	private function steps( Shipment $shipment, array $events ): array {
+		$steps = [];
+
+		foreach ( $events as $event ) {
+			$status = match ( true ) {
+				$event->event_type->is( ShipmentEventType::Created ) => $event->to_status ?? ShipmentStatus::AwaitingFulfilment,
+				$event->event_type->is( ShipmentEventType::StatusChanged ) => $event->to_status,
+				default => null,
+			};
+
+			if ( null === $status ) {
+				continue;
+			}
+
+			$last = array_key_last( $steps );
+
+			if ( null !== $last && ShipmentStatusService::CORRECTION_MARKER === $event->public_note && $steps[ $last ]['status'] === $event->from_status ) {
+				unset( $steps[ $last ] );
+				$last = array_key_last( $steps );
+			}
+
+			if ( null === $last || $steps[ $last ]['status'] !== $status ) {
+				$steps[] = [
+					'status' => $status,
+					// Staff may record a delivery later than it happened.
+					'at'     => ShipmentStatus::Delivered === $status ? ( $shipment->delivered_at ?? $event->event_at ) : $event->event_at,
+				];
+			}
+		}
+
+		return array_map(
+			fn ( array $step ): array => [
+				'label' => $this->step_label( $step['status'] ),
+				'when'  => ShipmentDispatchDate::to_display_with_time( $step['at'] ),
+			],
+			array_reverse( $steps )
+		);
+	}
+
+	private function step_label( ShipmentStatus $status ): string {
+		return match ( $status ) {
+			ShipmentStatus::AwaitingFulfilment => __( 'Order received', 'cetech-woocommerce-delivery-engine' ),
+			ShipmentStatus::Processing => __( 'Being prepared', 'cetech-woocommerce-delivery-engine' ),
+			default => $status->label(),
+		};
 	}
 
 	/**

@@ -205,6 +205,20 @@ if ( ! class_exists( 'WC_Order', false ) ) {
 			return (string) ( $this->data['billing_email'] ?? '' );
 		}
 
+		public function get_billing_phone(): string {
+			return (string) ( $this->data['billing_phone'] ?? '' );
+		}
+
+		public function get_billing_country(): string {
+			return (string) ( $this->data['billing_country'] ?? '' );
+		}
+
+		public function get_date_modified( $context = 'view' ): mixed {
+			unset( $context );
+
+			return $this->data['date_modified'] ?? null;
+		}
+
 		public function get_currency(): string {
 			return (string) ( $this->data['currency'] ?? '' );
 		}

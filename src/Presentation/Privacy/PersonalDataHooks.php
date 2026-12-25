@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Presentation\Privacy;
 
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
 use CetechDeliveryEngine\Application\Privacy\DeliveryDetailsEraser;
+use CetechDeliveryEngine\Application\WhatsApp\WhatsAppConsent;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
 
 /**
@@ -113,6 +114,21 @@ final class PersonalDataHooks {
 					];
 				}
 			}
+		}
+
+		$consent = $order->get_meta( WhatsAppConsent::META_KEY );
+		if ( is_array( $consent ) ) {
+			$data[] = [
+				'name'  => __( 'WhatsApp messages about this order', 'cetech-woocommerce-delivery-engine' ),
+				'value' => sprintf(
+					true === ( $consent['agreed'] ?? null )
+						/* translators: %s: date and time (UTC) */
+						? __( 'Asked for on %s (UTC)', 'cetech-woocommerce-delivery-engine' )
+						/* translators: %s: date and time (UTC) */
+						: __( 'Stopped on %s (UTC)', 'cetech-woocommerce-delivery-engine' ),
+					(string) ( $consent['at'] ?? '' )
+				),
+			];
 		}
 
 		return $data;

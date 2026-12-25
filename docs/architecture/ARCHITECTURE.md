@@ -66,7 +66,7 @@ Dotted lines are off by default. The integrations are described in [INTEGRATIONS
 3. `BootOptions` loads the switches and version options in one database read. Each stays its own row, because the quote fences, the uninstaller and WP-CLI read them by name. Add an option there when every page needs it.
 4. Pending migrations run, one request at a time, under a database lock. See [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
 5. Services are registered in the container, and the action `cetech_de_services_registered` fires.
-6. `src/Bootstrap/Module/PluginModules.php` starts the optional modules in a fixed order: promise rules, promised dates, emergency pause, embeds, REST API, events, pickup schedule, commands. A module that throws is recorded by `ModuleFailures` and does not stop the others.
+6. `src/Bootstrap/Module/PluginModules.php` starts the optional modules in a fixed order: promise rules, promised dates, emergency pause, embeds, REST API, events, pickup schedule, delivery status page with WhatsApp messages, commands. A module that throws is recorded by `ModuleFailures` and does not stop the others.
 
 **To add a feature**, add a module to that list. Do not add more to `Plugin.php`.
 
@@ -132,7 +132,7 @@ These come from the constitution and the [governing rules](../DELIVERY-ENGINE-GO
 | Saved delivery quote (`DeliveryQuote` folders, tables of versions 9) | Complete, switched off. Superseded by "show the new price" | [decision 7](../knowledge/TECHNICAL_DECISIONS.md) |
 | Promotion, economics and currency rules (`DeliveryPromotion`, `DeliveryEconomics`, `DeliveryCurrency`) | Private engine, no screen | [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227) |
 | Return and refund policies | Not in the code. Branches only | [#228](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/228) |
-| Switches for WPML, WCML, WoodMart, WCFM, VitePOS, timeline, bulk import, blocks, demo data | Stored names without a function | [switch table](../reference/CODE_REFERENCE.md#feature-switches-34) |
+| Switches for WPML, WCML, WoodMart, WCFM, VitePOS, timeline, bulk import, blocks, demo data | Stored names without a function | [switch table](../reference/CODE_REFERENCE.md#feature-switches-36) |
 
 ## Known weak points
 

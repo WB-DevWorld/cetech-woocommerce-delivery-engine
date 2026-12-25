@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Application\Privacy;
 
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshot;
 use CetechDeliveryEngine\Application\Order\QuoteNativeOrderFacts;
+use CetechDeliveryEngine\Application\WhatsApp\WhatsAppConsent;
 use CetechDeliveryEngine\Support\Logger;
 
 /**
@@ -63,6 +64,7 @@ final class DeliveryDetailsEraser {
 		}
 
 		$order->delete_meta_data( QuoteNativeOrderFacts::META_DRAFT );
+		$order->delete_meta_data( WhatsAppConsent::META_KEY );
 		$order->update_meta_data( self::ERASED_META, gmdate( 'Y-m-d\TH:i:s\Z', ( $this->clock )() ) );
 		$order->save_meta_data();
 	}

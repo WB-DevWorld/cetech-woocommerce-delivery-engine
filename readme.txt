@@ -20,6 +20,7 @@ What it covers:
 * Delivery Areas, Delivery Options and rates, set site-wide, per category, per product or per variation
 * Promised delivery dates, and pickup hours, closures and daily capacity
 * Shipment records, delivery and pickup statuses, and customer status emails
+* A delivery status page for customers, and optional WhatsApp messages
 * A Needs Attention list for staff, bulk import with undo, and configuration export and import
 * A REST API, signed webhooks and WP-CLI commands
 

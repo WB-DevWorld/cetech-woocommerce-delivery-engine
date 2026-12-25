@@ -70,6 +70,18 @@ To empty a test shop and set it up again without installing its locations again,
 
 Logs leave out suppliers, origins, costs and customer details. How long they are kept is WooCommerce's setting.
 
+## Delivery status page
+
+A page where a customer follows an order without signing in.
+
+1. Turn on shipment records first (and pickup records, if the shop has store pickup). Without them the page only says that nothing is recorded yet.
+2. In Settings, turn on the delivery status page and save. The plugin creates a page called "Follow your delivery", or you choose an existing page. It needs the shortcode `[cetech_de_delivery_status]`.
+3. Add the page to the shop's menu, so customers without their email can find the form.
+
+The link then appears on the order-received page, in WooCommerce's order emails for new orders, and in the shipment status emails. Orders with nothing to deliver get no link. The Activate button does not turn this on, because the page has to be chosen.
+
+What it shows, who can open it and for how long: [security and privacy](SECURITY_AND_PRIVACY.md#the-delivery-status-page). Messages by WhatsApp: [WHATSAPP_MESSAGES.md](WHATSAPP_MESSAGES.md).
+
 ## Pause checkout
 
 With `enable_emergency_pause_control` on, an administrator can stop all checkouts with a reason and an end time, from the admin or with `wp cetech-de pause start --reason="..." --user=<login>`. Resume with `pause resume`. Every change is recorded. See [INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md).

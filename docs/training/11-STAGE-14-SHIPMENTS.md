@@ -421,6 +421,12 @@ They must **not** see:
 
 WooCommerce **Order Again** is a separate store action. The Delivery shipments section sits below it and must not be confused with it.
 
+### Following a delivery without signing in
+
+If **Settings → Delivery status page** is on, customers can also open **Follow your delivery** from their emails, or type their order number with the email address or phone number on the order. They see the same cards and each recorded step with its time. A step you correct is no longer shown.
+
+If a customer says the page does not find their order, check the order number and the email address or phone number **on the order**. The page closes 90 days after the last change. Never send one customer's link to another person.
+
 ---
 
 ## Related training

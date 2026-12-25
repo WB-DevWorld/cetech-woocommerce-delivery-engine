@@ -58,6 +58,8 @@ final class DeliverySettingsPage {
 		'enable_pickup_collection',
 		'enable_shipment_status_emails',
 		'enable_complete_order_on_delivery',
+		'enable_delivery_status_page',
+		'enable_whatsapp_updates',
 		'enable_clean_start',
 		'enable_search_delivery_details',
 		'enable_delivery_fee_after_order',
@@ -80,6 +82,7 @@ final class DeliverySettingsPage {
 		private ?QuotePlacementSettings $quote_placement = null,
 		private ?CashOnDeliveryGateways $cash_on_delivery = null,
 		private ContactNumber $contact_number = new ContactNumber(),
+		private DeliveryStatusSettings $delivery_status = new DeliveryStatusSettings(),
 		private DeliveryDetailsRetention $details_retention = new DeliveryDetailsRetention()
 	) {
 	}
@@ -205,6 +208,7 @@ final class DeliverySettingsPage {
 			$this->render_setting_checkbox( $setting, $flags );
 		}
 		$this->render_contact_number();
+		$this->delivery_status->render_rows();
 		AdminPageLayout::close_form_panel();
 
 		AdminPageLayout::open_form_panel(
@@ -347,6 +351,11 @@ final class DeliverySettingsPage {
 			$this->action_handler->notices()->flash_error(
 				__( 'The contact phone number was not saved. Use digits, spaces and an optional + at the start.', 'cetech-woocommerce-delivery-engine' )
 			);
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		foreach ( $this->delivery_status->save( wp_unslash( $_POST ), $this->feature_flags->is_enabled( 'enable_delivery_status_page' ) ) as $error ) {
+			$this->action_handler->notices()->flash_error( $error );
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
@@ -787,6 +796,16 @@ final class DeliverySettingsPage {
 				'label'       => __( 'Delivered completes the order', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Sets a paid order from Processing to Completed when staff record that everything in it was delivered or collected. WooCommerce then sends its own “order completed” email. An order whose payment is not confirmed, such as cash on delivery, stays open for staff. Needs shipment records.', 'cetech-woocommerce-delivery-engine' ),
 			],
+			[
+				'flag'        => 'enable_delivery_status_page',
+				'label'       => __( 'Let customers follow their delivery', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Adds a page where a customer sees each delivery or pickup step without signing in, with the order number and the email address or phone number on the order. Order emails, shipment status emails and the page after checkout link to it. It shows no name, address or price. Needs shipment records.', 'cetech-woocommerce-delivery-engine' ),
+			],
+			[
+				'flag'        => 'enable_whatsapp_updates',
+				'label'       => __( 'WhatsApp messages about shipment status', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Lets a customer ask for WhatsApp messages on the delivery status page, and stop them there. Each message costs money, paid to WhatsApp. Does nothing until the page above is on and the connection below is complete.', 'cetech-woocommerce-delivery-engine' ),
+			],
 		];
 	}
 
@@ -798,7 +817,7 @@ final class DeliverySettingsPage {
 			ContactNumber::MAX_LENGTH
 		);
 		echo '<p class="description" id="cetech-de-contact-number-help">' . esc_html__(
-			'Customers are asked to call or message this number in the Delivered, Delivery attempt failed and Ready for collection emails. Leave it empty and they are only asked to reply by email.',
+			'Customers are asked to call or message this number in the Delivered, Delivery attempt failed and Ready for collection emails. The delivery status page shows it too. Leave it empty and they are only asked to reply by email.',
 			'cetech-woocommerce-delivery-engine'
 		) . '</p></td></tr>';
 	}

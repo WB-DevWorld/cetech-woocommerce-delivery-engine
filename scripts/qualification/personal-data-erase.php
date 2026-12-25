@@ -11,6 +11,7 @@ use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshot;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
 use CetechDeliveryEngine\Application\Privacy\DeliveryDetailsEraser;
 use CetechDeliveryEngine\Application\Privacy\DeliveryDetailsRetention;
+use CetechDeliveryEngine\Application\WhatsApp\WhatsAppConsent;
 use CetechDeliveryEngine\Bootstrap\Plugin;
 use CetechDeliveryEngine\Domain\CustomerContext\DeliveryAddress;
 use CetechDeliveryEngine\Domain\Enum\ShipmentEventSource;
@@ -87,6 +88,7 @@ $cetech_make = static function ( string $tag, string $email ) use ( $cetech_ship
 	$item->update_meta_data( OrderDeliverySnapshot::META_LINE_SNAPSHOT_VERSION, '2' );
 	$item->save();
 	$order->update_meta_data( OrderDeliverySnapshot::META_ORDER_SNAPSHOT_VERSION, '2' );
+	$order->update_meta_data( WhatsAppConsent::META_KEY, [ 'agreed' => true, 'at' => gmdate( 'Y-m-d H:i:s' ), 'wording' => 1, 'phone' => "Consent{$tag}" ] );
 	$order->set_status( 'completed' );
 	$order->save();
 	$cetech_check( null !== ( new OrderDeliverySnapshotReader() )->read_line( $item )->snapshot?->delivery_address, 'the test order has no readable delivery record' );
@@ -102,7 +104,7 @@ $cetech_make = static function ( string $tag, string $email ) use ( $cetech_ship
 	$answer = [ 'request' => 'x', 'status' => 200, 'body' => [ 'order_id' => $order->get_id(), 'status' => 'delivered', 'tracking_number' => "TRACK{$tag}", 'tracking_url' => "https://example.com/t/TRACK{$tag}", 'carrier' => "Rider{$tag}" ] ];
 	( new WpdbIdempotencyStore() )->claim( "privacy{$tag}", sprintf( '%012d', time() + 600 ) . '|' . json_encode( $answer ) );
 
-	return [ $order->get_id(), $shipment->id, [ "Efua{$tag}", "Testperson{$tag}", "02000{$tag}77", "Zzton{$tag}", "Quuxroad{$tag}", "Flat{$tag}zz", "TRACK{$tag}", "Rider{$tag}", $address->identity(), $email ] ];
+	return [ $order->get_id(), $shipment->id, [ "Efua{$tag}", "Testperson{$tag}", "02000{$tag}77", "Zzton{$tag}", "Quuxroad{$tag}", "Flat{$tag}zz", "TRACK{$tag}", "Rider{$tag}", "Consent{$tag}", $address->identity(), $email ] ];
 };
 
 /** Tools > Erase (or Export) Personal Data, without the confirmation email. */

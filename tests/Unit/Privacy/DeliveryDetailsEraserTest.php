@@ -29,7 +29,7 @@ final class DeliveryDetailsEraserTest extends TestCase {
 		$line    = new \WC_Order_Item_Product( [ 'id' => 1, 'meta' => [ OrderDeliverySnapshot::META_LINE_SNAPSHOT => '{"snapshot_version":"2","delivery_address":{"city":"Zzton"},"quoted_amount":"50.0000"}' ] ] );
 		$damaged = new \WC_Order_Item_Product( [ 'id' => 2, 'meta' => [ OrderDeliverySnapshot::META_LINE_SNAPSHOT => '{"delivery_address":{"city":"Zzton"' ] ] );
 		$plain   = new \WC_Order_Item_Product( [ 'id' => 3 ] );
-		$order   = new \WC_Order( [ 'id' => 7, 'items' => [ $line, $damaged, $plain ], 'meta' => [ QuoteNativeOrderFacts::META_DRAFT => 'Zzton' ] ] );
+		$order   = new \WC_Order( [ 'id' => 7, 'items' => [ $line, $damaged, $plain ], 'meta' => [ QuoteNativeOrderFacts::META_DRAFT => 'Zzton', '_cetech_de_whatsapp_consent' => [ 'agreed' => true ] ] ] );
 		$store   = $this->store();
 
 		$this->eraser( $store )->erase( $order );
@@ -39,6 +39,7 @@ final class DeliveryDetailsEraserTest extends TestCase {
 		self::assertFalse( $damaged->meta_exists( OrderDeliverySnapshot::META_LINE_SNAPSHOT ), 'A record that cannot be read goes whole.' );
 		self::assertFalse( $plain->meta_exists( OrderDeliverySnapshot::META_LINE_SNAPSHOT ) );
 		self::assertFalse( $order->meta_exists( QuoteNativeOrderFacts::META_DRAFT ) );
+		self::assertFalse( $order->meta_exists( '_cetech_de_whatsapp_consent' ) );
 		self::assertSame( gmdate( 'Y-m-d\TH:i:s\Z', self::NOW ), $order->get_meta( DeliveryDetailsEraser::ERASED_META ) );
 	}
 
