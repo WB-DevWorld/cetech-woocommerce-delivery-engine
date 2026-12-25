@@ -39,7 +39,7 @@ Then:
 6. Turn on the rest one at a time in Settings, and write down when and with what result.
 7. Before customers order: decide the keep time and tick WooCommerce's setting for erase requests ([personal data](SECURITY_AND_PRIVACY.md#erase-export-and-keep-times)).
 
-On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-33).
+On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-35).
 
 To copy a setup to another site, use `wp cetech-de config export` and `config import`. Try it with `config validate` first.
 
@@ -58,6 +58,18 @@ To empty a test shop and set it up again without installing its locations again,
 **What does not exist (gap):** no message is sent when checkouts are refused (they show in Needs Attention and its badge), no dashboard, no uptime check that places an order. The log is only read when somebody looks. **RECOMMENDED** before going live: run `doctor` from the server's scheduler and have it write to a person.
 
 Logs leave out suppliers, origins, costs and customer details. How long they are kept is WooCommerce's setting.
+
+## Delivery status page
+
+A page where a customer follows an order without signing in.
+
+1. Turn on shipment records first (and pickup records, if the shop has store pickup). Without them the page only says that nothing is recorded yet.
+2. In Settings, turn on the delivery status page and save. The plugin creates a page called "Follow your delivery", or you choose an existing page. It needs the shortcode `[cetech_de_delivery_status]`.
+3. Add the page to the shop's menu, so customers without their email can find the form.
+
+The link then appears on the order-received page, in WooCommerce's order emails for new orders, and in the shipment status emails. Orders with nothing to deliver get no link. The Activate button does not turn this on, because the page has to be chosen.
+
+What it shows, who can open it and for how long: [security and privacy](SECURITY_AND_PRIVACY.md#the-delivery-status-page). Messages by WhatsApp: [WHATSAPP_MESSAGES.md](WHATSAPP_MESSAGES.md).
 
 ## Pause checkout
 

@@ -74,6 +74,7 @@ These pages change often. Everything below explains and does not report status.
 | [Backup and recovery](docs/operations/BACKUP_AND_RECOVERY.md) | Going back, disaster recovery, what was tried |
 | [Clean start](docs/operations/CLEAN_START.md) | Emptying a test shop and keeping its locations: what goes, what stays, why |
 | [Incident response](docs/operations/INCIDENT_RESPONSE.md) | First fifteen minutes, leaks, afterwards |
+| [WhatsApp messages](docs/operations/WHATSAPP_MESSAGES.md) | What the owner must arrange, texts to submit, rules |
 | [Security and privacy](docs/operations/SECURITY_AND_PRIVACY.md) | Protections, gaps, personal data |
 | [SECURITY.md](SECURITY.md) | How to report a weakness |
 | [Environments](docs/team/ENVIRONMENTS.md), [release rules](docs/team/RELEASE-GOVERNANCE.md), [protection on GitHub](docs/team/REPOSITORY-PROTECTION.md) | Team rules |

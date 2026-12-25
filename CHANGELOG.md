@@ -17,6 +17,8 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 ## Next development version
 
+- **Added:** a delivery status page. A customer sees each recorded step of a delivery or pickup without signing in, through the link in the order's emails or with the order number and the email address or phone number on the order. It shows no name, address or price. Off by default, no database change ([how it works](docs/operations/OPERATIONS_GUIDE.md#delivery-status-page)).
+- **Added:** WhatsApp messages about six shipment statuses, for customers who ask for them on that page. Off by default and never used: it needs a WhatsApp Business account and approved texts first ([what is needed](docs/operations/WHATSAPP_MESSAGES.md)).
 - **Added:** WordPress's erase and export tools cover the delivery details of orders, shipments and saved carts. For orders, WooCommerce's setting "Remove personal data from orders on request" decides ([how it works](docs/operations/SECURITY_AND_PRIVACY.md#erase-export-and-keep-times)).
 - **Added:** a setting for how long the delivery details of finished orders are kept. It starts at "Keep them", which removes nothing. No database change.
 - **Added:** the delivery option answers for product and cart pages have a request limit per address, like place search.

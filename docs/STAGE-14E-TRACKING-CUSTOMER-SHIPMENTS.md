@@ -79,7 +79,7 @@ Tracking save uses `Shipment::withTrackingDetails()` only. `status`, `eta_*`, an
 
 **Location:** WooCommerce My Account → Orders → View Order only (`is_view_order_page()`).
 
-Not added: My Account → Deliveries, public tracking page, guest tracking portal, thank-you duplication of shipment cards, emails.
+Not added at this stage (a [delivery status page](operations/OPERATIONS_GUIDE.md#delivery-status-page) followed in December): My Account → Deliveries, public tracking page, guest tracking portal, thank-you duplication of shipment cards, emails.
 
 **Flags:**
 

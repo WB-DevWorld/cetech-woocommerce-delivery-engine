@@ -19,6 +19,7 @@ What the plugin connects to, how, and how well each connection is proven. State 
 | Currency switchers (WOOCS) | None. Rates are read in the order's currency and never converted | **UNKNOWN**, never tested | [known limit](../knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#known-limits) |
 | Payment plugins (Paystack and others) | Through WooCommerce order statuses | **UNKNOWN** for the batch | |
 | Cities Shipping Zones | None | Reported as clashing. Do not run it beside this plugin | Reported, not tested again |
+| WhatsApp (Meta's Cloud API) | The plugin posts one approved text per shipment status, for orders whose customer asked. Off by default | **UNKNOWN**: tried against a simulated answer only, no real message was ever sent | [what is needed](../operations/WHATSAPP_MESSAGES.md) |
 | Carriers | None. Staff type tracking details | By design | constitution, section 10 |
 
 ## Interfaces that others can use

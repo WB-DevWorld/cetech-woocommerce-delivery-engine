@@ -40,6 +40,7 @@ Customer addresses and phone numbers, prices at checkout, supplier and cost info
 | Name, address, phone | WooCommerce order. A copy of the delivery address in the order's delivery record | With the order, or until [erased](#erase-export-and-keep-times) |
 | Tracking number and link, carrier, notes on a shipment | Shipment tables. For a short time also the stored answer to an API write | The same |
 | Cart of a signed-in customer, with the address chosen for each product | User profile and session (WooCommerce) | Until ordered, emptied or erased |
+| Whether the customer asked for WhatsApp messages: yes or no, when, and a one-way fingerprint of the phone number | WooCommerce order | With the order, or until [erased](#erase-export-and-keep-times) |
 | Town and area | Session, order, delivery record | Session: until it ends. Order: with it |
 | Saved shopping destination of a signed-in customer | User profile | Until removed. WordPress's export and erase tools cover it |
 | Staff name on changes | Shipment history, audit log | No limit |
@@ -47,9 +48,19 @@ Customer addresses and phone numbers, prices at checkout, supplier and cost info
 | Network address | Counters that limit requests | 60 seconds |
 | Delivery details of orders removed by a [clean start](CLEAN_START.md) | A file in `uploads/cetech-delivery-engine/clean-start/` (encrypted) | 30 days, or until an administrator deletes it on the Clean Start page |
 
-The plugin sends nothing to CETECH or anyone else. GeoNames sees only the server that downloads a country file. Webhooks go only to addresses that staff add.
+The plugin sends nothing to CETECH. If the shop connects [WhatsApp](WHATSAPP_MESSAGES.md) and a customer asks for messages, WhatsApp receives the phone number, the order number and the link to the delivery status page. The shop's privacy notice must say so. GeoNames sees only the server that downloads a country file. Webhooks go only to addresses that staff add.
 
 **Law (UNKNOWN, ask a lawyer):** in Ghana the [Data Protection Act, 2012 (Act 843)](https://ghalii.org/akn/gh/act/2012/843/eng@2012-05-18) applies to customer data, and a new bill was introduced in 2025. We could not confirm its state. Before going live, decide and write down: how long delivery records are kept, what the shop's privacy notice says about delivery, and who answers requests for access or removal.
+
+### The delivery status page
+
+It is public, so it is built as if the link may be passed on:
+
+- It shows item names, recorded steps with their times, the estimate, carrier, tracking and the note to the customer. Never a name, address, email address, full phone number, price, reason or staff note.
+- The link holds a secret made from the order and the site's own key. It opens no other order and no WooCommerce page. If the site's keys are changed, old links stop working and the form still works.
+- The form answers the same for an unknown order and for wrong details. It takes 5 tries a minute for one order number and 30 for one network address. The filter `cetech_de_delivery_status_tries_per_minute` changes the second, for a shop behind a proxy that hides its visitors' addresses.
+- It closes 90 days after the last change to the order and its shipments, and when the customer's details are erased.
+- Pages with an order are never cached, are hidden from search engines, and do not pass their address to other sites.
 
 ### Erase, export and keep times
 

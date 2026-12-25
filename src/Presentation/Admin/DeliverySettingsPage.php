@@ -812,7 +812,7 @@ final class DeliverySettingsPage {
 			ContactNumber::MAX_LENGTH
 		);
 		echo '<p class="description" id="cetech-de-contact-number-help">' . esc_html__(
-			'Customers are asked to call or message this number in the Delivered, Delivery attempt failed and Ready for collection emails. Leave it empty and they are only asked to reply by email.',
+			'Customers are asked to call or message this number in the Delivered, Delivery attempt failed and Ready for collection emails. The delivery status page shows it too. Leave it empty and they are only asked to reply by email.',
 			'cetech-woocommerce-delivery-engine'
 		) . '</p></td></tr>';
 	}

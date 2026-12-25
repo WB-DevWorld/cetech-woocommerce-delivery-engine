@@ -27,3 +27,9 @@ if ( ! function_exists( 'is_page' ) ) {
 		return (int) $page === (int) ( $GLOBALS['cetech_de_test_current_page'] ?? 0 );
 	}
 }
+
+if ( ! function_exists( 'wp_dropdown_pages' ) ) {
+	function wp_dropdown_pages( $args = '' ) {
+		echo '<select name="' . esc_attr( (string) $args['name'] ) . '"></select>';
+	}
+}
