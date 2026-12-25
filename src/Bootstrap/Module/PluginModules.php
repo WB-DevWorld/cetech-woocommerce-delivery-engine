@@ -29,6 +29,7 @@ final class PluginModules {
 			new PrivacyModule(),
 			new SearchDataModule(),
 			new FeeAfterOrderModule(),
+			new RiderPageModule(),
 			new CliModule(),
 		];
 	}

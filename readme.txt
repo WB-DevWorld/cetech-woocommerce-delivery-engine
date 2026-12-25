@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.13
+Stable tag: 1.0.0-m3.0-dev.14
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -62,6 +62,10 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.14 =
+* Added: a phone page for riders, opened by a private link, with their own deliveries and the cash they collect. Off by default.
+* Database: version 15 adds two tables for it.
 
 = 1.0.0-m3.0-dev.13 =
 * Added: Today's Deliveries, a page for the day's work, and an address and phone number on each shipment.

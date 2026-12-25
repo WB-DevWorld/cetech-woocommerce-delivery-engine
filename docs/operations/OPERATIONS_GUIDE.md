@@ -39,7 +39,7 @@ Then:
 6. Turn on the rest one at a time in Settings, and write down when and with what result.
 7. Before customers order: set the keep time for delivery details to 5 years and 3 months, the owner's choice, and tick WooCommerce's setting for erase requests ([personal data](SECURITY_AND_PRIVACY.md#erase-export-and-keep-times)).
 
-On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-29).
+On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-30).
 
 **Delivery details for search engines** is one of these switches. The Activate button leaves it off. Before ticking it:
 
@@ -61,6 +61,7 @@ To empty a test shop and set it up again without installing its locations again,
 | --- | --- | --- |
 | Needs Attention | Daily | Refused checkouts, products without a usable option, orders without a shipment, late pickups |
 | Today's Deliveries, when shipment records are on | Daily | What goes out today, what is late, and what has no fixed day |
+| Riders, when the rider page is on | Daily | Deliveries without a rider, and the cash each rider still has to hand in |
 | WooCommerce, Status, Logs, `cetech-delivery-engine` | After an install, and when something is reported | Refused checkouts with their reference, failed background work |
 | WooCommerce, Status, Scheduled Actions, search `cetech` | Weekly | Failed or stuck background jobs |
 | `wp cetech-de doctor` | Weekly and after changes | The same checks as the diagnostics page. It exits with 1 on an error, so a monitor can call it |
@@ -69,6 +70,14 @@ To empty a test shop and set it up again without installing its locations again,
 **What does not exist (gap):** no message is sent when checkouts are refused (they show in Needs Attention and its badge), no dashboard, no uptime check that places an order. The log is only read when somebody looks. **RECOMMENDED** before going live: run `doctor` from the server's scheduler and have it write to a person.
 
 Logs leave out suppliers, origins, costs and customer details. How long they are kept is WooCommerce's setting.
+
+## Riders
+
+The switch `enable_rider_page` is off, and the Activate button leaves it off. It needs shipment records and database version 15. The daily steps for staff are in the [training guide](../training/11-STAGE-14-SHIPMENTS.md#riders).
+
+- Links use the site's own key. When the keys in `wp-config.php` change, every link stops and staff make new ones.
+- Switching it off stops every link at once and removes the staff screen. Riders and cash records stay.
+- A page cache or firewall must not store `/?cetech_de_rider=...`. The page tells them so. Check it once on a site with a new cache.
 
 ## Delivery status page
 

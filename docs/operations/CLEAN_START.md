@@ -26,6 +26,7 @@ The list is in [CleanStartPolicy.php](../../src/Domain/CleanStart/CleanStartPoli
 | Pickup hours, closures, capacity and reserved places | Goes | They name a Pickup Location that goes |
 | Promise rules and promotion budgets | Goes | They name Delivery Options that go |
 | Saved delivery quotes | Goes | They hold prices from charges that go |
+| Riders, their links, their deliveries and cash not handed in yet | Goes | They belong to shipments that go. Settle the cash with the riders first |
 | Shipments and their history | Goes | See [orders](#orders-that-already-have-shipments) |
 | Delivery details on orders, delivery fees agreed after the order, saved destinations of customers | Goes | They name records that go. An order without them is treated like one from before the plugin |
 | Bulk jobs, recipes, history, operation records | Goes | They describe records that go. Undoing an old bulk job would bring old settings back |

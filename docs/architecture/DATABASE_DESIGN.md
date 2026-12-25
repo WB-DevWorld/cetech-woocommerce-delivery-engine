@@ -35,6 +35,8 @@ erDiagram
   shipments ||--o| shipment_promises : "promised date"
   pickup_locations ||--o| pickup_schedules : "opening hours"
   pickup_locations ||--o{ pickup_reservations : "places taken"
+  riders ||--o{ rider_deliveries : "delivers"
+  shipments ||--o| rider_deliveries : "given to a rider"
   event_outbox ||--o{ webhook_deliveries : "sent as"
   webhook_subscriptions ||--o{ webhook_deliveries : "sent to"
   bulk_jobs ||--o{ bulk_job_items : "steps"
@@ -55,8 +57,9 @@ The lines show meaning, not constraints: **there are no foreign keys**. The code
 | Promotion budgets | 12 | No |
 | Events and webhooks | 13 | When switched on |
 | Pickup hours and places | 14 | When switched on |
+| Riders, their deliveries and the cash they report | 15 | When switched on |
 
-Every release is on one of these versions: rc.2 and rc.4 on 3; rc.5 and rc.6 on 4; rc.9 to rc.11 on 5; rc.12 and the M2 line on 6; `master` and the batch on 14.
+Every release is on one of these versions: rc.2 and rc.4 on 3; rc.5 and rc.6 on 4; rc.9 to rc.11 on 5; rc.12 and the M2 line on 6; `master` on 14, the batch on 15.
 
 ## How migrations work
 

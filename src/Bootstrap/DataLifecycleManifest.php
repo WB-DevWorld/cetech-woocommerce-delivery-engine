@@ -61,7 +61,10 @@ final class DataLifecycleManifest {
 	public const RETAINED_EVENT_DOMAIN_TABLE_SUFFIXES = [ ...self::RETAINED_PROMOTION_BUDGET_DOMAIN_TABLE_SUFFIXES, ...self::EVENT_TABLE_SUFFIXES ];
 	/** L6 registers preservation only: no schedule or reservation is cleaned up. */
 	public const PICKUP_SCHEDULE_TABLE_SUFFIXES = [ 'pickup_schedules', 'pickup_reservations' ];
-	public const DOMAIN_TABLE_SUFFIXES = [ ...self::RETAINED_EVENT_DOMAIN_TABLE_SUFFIXES, ...self::PICKUP_SCHEDULE_TABLE_SUFFIXES ];
+	public const RETAINED_PICKUP_DOMAIN_TABLE_SUFFIXES = [ ...self::RETAINED_EVENT_DOMAIN_TABLE_SUFFIXES, ...self::PICKUP_SCHEDULE_TABLE_SUFFIXES ];
+	/** Preservation only: no rider, assignment or cash record is cleaned up. */
+	public const RIDER_TABLE_SUFFIXES = [ 'riders', 'rider_deliveries' ];
+	public const DOMAIN_TABLE_SUFFIXES = [ ...self::RETAINED_PICKUP_DOMAIN_TABLE_SUFFIXES, ...self::RIDER_TABLE_SUFFIXES ];
 
 	public const CAPABILITIES = [
 		'view_delivery_engine', 'manage_delivery_settings', 'manage_site_wide_defaults',
@@ -96,6 +99,7 @@ final class DataLifecycleManifest {
 		'cetech_de_enable_shipment_status_emails', 'cetech_de_enable_complete_order_on_delivery', 'cetech_de_enable_clean_start', 'cetech_de_enable_search_delivery_details',
 		'cetech_de_enable_delivery_fee_after_order',
 		'cetech_de_enable_delivery_status_page', 'cetech_de_enable_whatsapp_updates',
+		'cetech_de_enable_rider_page',
 	];
 
 	/** Original value/autoload disposition survives ordinary and explicit maintenance. */
@@ -185,6 +189,7 @@ final class DataLifecycleManifest {
 		'promotion_budget_accounts' => 'promotion_budget', 'promotion_budget_reservations' => 'promotion_budget',
 		'event_outbox' => 'events', 'webhook_subscriptions' => 'events', 'webhook_deliveries' => 'events',
 		'pickup_schedules' => 'pickup_schedule', 'pickup_reservations' => 'pickup_schedule',
+		'riders' => 'rider', 'rider_deliveries' => 'rider',
 	];
 
 	private function __construct() {
@@ -206,9 +211,10 @@ final class DataLifecycleManifest {
 			$promotion_budget = in_array( $suffix, self::PROMOTION_BUDGET_TABLE_SUFFIXES, true );
 			$events = in_array( $suffix, self::EVENT_TABLE_SUFFIXES, true );
 			$pickup = in_array( $suffix, self::PICKUP_SCHEDULE_TABLE_SUFFIXES, true );
-			$entries[] = self::entry( 'table.' . $suffix, $owner, 'plugin_table', $suffix, 'observe_domain_table_v1', $pickup ? 'schema14' : ( $events ? 'schema13' : ( $promotion_budget ? 'schema12' : ( $shipment_promise ? 'schema11' : ( $promise ? 'schema10' : ( $quote ? 'schema9' : 'schema8' ) ) ) ) ),
+			$rider = in_array( $suffix, self::RIDER_TABLE_SUFFIXES, true );
+			$entries[] = self::entry( 'table.' . $suffix, $owner, 'plugin_table', $suffix, 'observe_domain_table_v1', $rider ? 'schema15' : ( $pickup ? 'schema14' : ( $events ? 'schema13' : ( $promotion_budget ? 'schema12' : ( $shipment_promise ? 'schema11' : ( $promise ? 'schema10' : ( $quote ? 'schema9' : 'schema8' ) ) ) ) ) ),
 				protections: self::table_protections( $suffix ),
-				sources: [ self::table_source( $owner, $suffix ) ], proofs: $pickup ? [ 'L6-01' ] : ( $events ? [ 'L8-01' ] : ( $promotion_budget ? [ 'E08-01', 'E08-02', 'E08-03' ] : ( $shipment_promise ? [ 'W2P-28', 'W2P-32' ] : ( $promise ? [ 'W2P-18', 'W2P-32' ] : ( $quote ? [ 'W2Q-09', 'W2Q-39' ] : [ 'C06-01', 'C06-02', 'C06-24' ] ) ) ) ) ) );
+				sources: [ self::table_source( $owner, $suffix ) ], proofs: $rider ? [ 'RIDER-01' ] : ( $pickup ? [ 'L6-01' ] : ( $events ? [ 'L8-01' ] : ( $promotion_budget ? [ 'E08-01', 'E08-02', 'E08-03' ] : ( $shipment_promise ? [ 'W2P-28', 'W2P-32' ] : ( $promise ? [ 'W2P-18', 'W2P-32' ] : ( $quote ? [ 'W2Q-09', 'W2Q-39' ] : [ 'C06-01', 'C06-02', 'C06-24' ] ) ) ) ) ) ) );
 		}
 		foreach ( self::OPTIONS as $name ) {
 			$policy = match ( $name ) {
@@ -353,6 +359,7 @@ final class DataLifecycleManifest {
 			'promotion_budget' => 'src/Infrastructure/Persistence/FixedPromotionBudgetSchema.php',
 			'events' => 'src/Infrastructure/Persistence/EventOutboxSchema.php',
 			'pickup_schedule' => 'src/Infrastructure/Persistence/PickupScheduleSchema.php',
+			'rider' => 'src/Infrastructure/Persistence/RiderSchema.php',
 			default => 'database/migrations/20260705160000_create_configuration_tables.php',
 		};
 	}

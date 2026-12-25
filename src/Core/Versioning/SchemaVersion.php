@@ -12,9 +12,9 @@ final class SchemaVersion {
 	public const OPTION_NAME = 'cetech_de_db_version';
 
 	/**
-	 * Target schema version for the current plugin tree (additive pickup schedule and reservation storage).
+	 * Target schema version for the current plugin tree (additive rider storage).
 	 */
-	public const TARGET = '14';
+	public const TARGET = '15';
 
 	/**
 	 * Legacy foundation schema version before configuration tables existed.

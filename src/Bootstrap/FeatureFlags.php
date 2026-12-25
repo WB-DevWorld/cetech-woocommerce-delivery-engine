@@ -43,6 +43,7 @@ final class FeatureFlags {
 		'enable_clean_start'               => false,
 		'enable_search_delivery_details'   => false,
 		'enable_delivery_fee_after_order'  => false,
+		'enable_rider_page'                => false,
 	];
 
 	/** @var array<string, bool>|null */

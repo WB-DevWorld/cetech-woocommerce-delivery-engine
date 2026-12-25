@@ -52,6 +52,10 @@ final class DataLifecycleRegistryTest extends TestCase {
 		self::assertSame( \CetechDeliveryEngine\Infrastructure\Persistence\PickupScheduleSchema::SUFFIXES, DataLifecycleManifest::PICKUP_SCHEDULE_TABLE_SUFFIXES );
 		$expected = [ ...$expected, ...DataLifecycleManifest::PICKUP_SCHEDULE_TABLE_SUFFIXES ];
 		self::assertCount( 46, $expected );
+		self::assertSame( $this->sorted( $expected ), $this->sorted( DataLifecycleManifest::RETAINED_PICKUP_DOMAIN_TABLE_SUFFIXES ) );
+		self::assertSame( \CetechDeliveryEngine\Infrastructure\Persistence\RiderSchema::SUFFIXES, DataLifecycleManifest::RIDER_TABLE_SUFFIXES );
+		$expected = [ ...$expected, ...DataLifecycleManifest::RIDER_TABLE_SUFFIXES ];
+		self::assertCount( 48, $expected );
 		self::assertSame( $this->sorted( $expected ), $this->sorted( array_column( $tables, 'storage_key' ) ) );
 		foreach ( $tables as $class ) {
 			self::assertSame( [ DataLifecyclePolicy::Preserve, DataLifecyclePolicy::Preserve, DataLifecyclePolicy::Preserve, null ],
@@ -93,8 +97,8 @@ final class DataLifecycleRegistryTest extends TestCase {
 		self::assertSame( Capabilities::ALL, DataLifecycleManifest::CAPABILITIES );
 		self::assertCount( 18, DataLifecycleManifest::CAPABILITIES );
 		self::assertSame( $this->sorted( $expected_flags ), $this->sorted( DataLifecycleManifest::FEATURE_FLAG_OPTIONS ) );
-		self::assertCount( 68, DataLifecycleManifest::OPTIONS );
-		self::assertCount( 66, DataLifecycleManifest::PRESERVED_OPTIONS );
+		self::assertCount( 69, DataLifecycleManifest::OPTIONS );
+		self::assertCount( 67, DataLifecycleManifest::PRESERVED_OPTIONS );
 		self::assertContains( 'cetech_de_quote_placement_adoption', DataLifecycleManifest::PRESERVED_OPTIONS );
 		self::assertContains( 'cetech_de_service_promise_adoption', DataLifecycleManifest::PRESERVED_OPTIONS );
 		$registry = DataLifecycleRegistry::standard();
@@ -249,7 +253,7 @@ final class DataLifecycleRegistryTest extends TestCase {
 		$list = $standard->classes();
 		array_pop( $list );
 		self::assertSame( $standard->policy_digest(), DataLifecycleRegistry::standard()->policy_digest() );
-		self::assertCount( 197, $standard->classes() );
+		self::assertCount( 200, $standard->classes() );
 	}
 
 	public function test_diagnostics_do_not_emit_selectors_paths_storage_names_or_caller_content(): void {
@@ -287,6 +291,8 @@ final class DataLifecycleRegistryTest extends TestCase {
 					self::assertContains( $case, [ 'E08-01', 'E08-02', 'E08-03' ] );
 				} elseif ( in_array( $class->storage_key, DataLifecycleManifest::PICKUP_SCHEDULE_TABLE_SUFFIXES, true ) && 'plugin_table' === $class->storage_adapter ) {
 					self::assertSame( 'L6-01', $case );
+				} elseif ( in_array( $class->storage_key, DataLifecycleManifest::RIDER_TABLE_SUFFIXES, true ) && 'plugin_table' === $class->storage_adapter ) {
+					self::assertSame( 'RIDER-01', $case );
 				} elseif ( in_array( $class->storage_key, DataLifecycleManifest::EVENT_TABLE_SUFFIXES, true ) && 'plugin_table' === $class->storage_adapter ) {
 					self::assertSame( 'L8-01', $case );
 				} else {
@@ -310,7 +316,7 @@ final class DataLifecycleRegistryTest extends TestCase {
 		$error = stream_get_contents( $pipes[2] );
 		fclose( $pipes[1] ); fclose( $pipes[2] );
 		self::assertSame( 0, proc_close( $process ), $error );
-		self::assertSame( [ 46, 68, 18, 197, false, false, false, true, true, false, 39, 2, false ], json_decode( $output, true, 16, JSON_THROW_ON_ERROR ) );
+		self::assertSame( [ 48, 69, 18, 200, false, false, false, true, true, false, 39, 2, false ], json_decode( $output, true, 16, JSON_THROW_ON_ERROR ) );
 	}
 
 	private function sorted( array $values ): array {

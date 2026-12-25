@@ -110,6 +110,10 @@ final class FeatureFlagLabels {
 				'label'       => 'Delivered completes the order',
 				'description' => 'Sets a paid order from Processing to Completed when staff record that everything in it was delivered or collected. WooCommerce then sends its own “order completed” email. An order whose payment is not confirmed, such as cash on delivery, stays open for staff. Needs shipment records.',
 			],
+			'enable_rider_page' => [
+				'label'       => 'Riders and their phone page',
+				'description' => 'Adds Delivery Engine → Riders. Staff give deliveries to a rider and send them a private link. The rider sees addresses and phone numbers on their phone, and records what was delivered and the cash collected. Turning this off closes every rider link. Needs shipment records.',
+			],
 			'enable_delivery_status_page' => [
 				'label'       => 'Delivery status page',
 				'description' => 'Adds a page where a customer sees each delivery or pickup step without signing in, with the order number and the email address or phone number on the order. Shows no name, address or price. Needs shipment records.',
