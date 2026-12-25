@@ -44,6 +44,7 @@ final class FullDeleteSettingsTest extends TestCase {
 
 	public function test_an_administrator_confirms_by_typing_and_can_cancel(): void {
 		self::assertStringContainsString( 'This cannot be undone', $this->html() );
+		self::assertStringContainsString( 'Do not delete the old version first', $this->html() );
 		self::assertSame( '', $this->warning() );
 
 		$this->submit( FullDeleteSettings::ACTION_REQUEST, FullDelete::PHRASE );
@@ -51,6 +52,7 @@ final class FullDeleteSettingsTest extends TestCase {
 		self::assertSame( 7, $GLOBALS['cetech_de_test_options'][ FullDelete::OPTION ]['user_id'] );
 		self::assertArrayNotHasKey( DataLifecycleManifest::UNINSTALL_INTENT, $GLOBALS['cetech_de_test_options'], 'The ordinary checkbox is not touched.' );
 		self::assertStringContainsString( 'Cancel, keep my data', $this->html() );
+		self::assertStringContainsString( 'Do not delete the old version first', $this->html(), 'It matters most once it is confirmed.' );
 		self::assertStringContainsString( 'also deletes all Delivery Engine data', $this->warning() );
 
 		$this->submit( FullDeleteSettings::ACTION_CANCEL );

@@ -111,6 +111,8 @@ Deactivating the plugin or installing another version never deletes anything. De
 2. Type `DELETE ALL DATA` and press the button. Nothing is deleted yet. A warning now stands at the top of Settings, with the time it ends.
 3. Within 24 hours, deactivate and delete the plugin on the Plugins page. After 24 hours you must confirm again. **Cancel, keep my data** takes it back earlier.
 
+**Never delete the old version to update the plugin while this is confirmed.** WordPress then deletes all the data as well. Upload the new version and choose "Replace current with uploaded", which deletes nothing.
+
 | Goes | Stays |
 | --- | --- |
 | All 48 plugin tables: settings, shipments, riders, installed locations, events | WooCommerce orders, with the delivery details saved on them |

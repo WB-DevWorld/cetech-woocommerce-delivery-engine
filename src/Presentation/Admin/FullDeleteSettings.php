@@ -69,6 +69,7 @@ final class FullDeleteSettings {
 		if ( null !== $expires ) {
 			/* translators: %s: date and time */
 			echo '<p>' . esc_html( sprintf( __( 'Confirmed until %s. If the plugin is deleted before then, all Delivery Engine data is deleted with it.', 'cetech-woocommerce-delivery-engine' ), $this->time( $expires ) ) ) . '</p>';
+			echo '<p>' . esc_html( self::update_warning() ) . '</p>';
 			$this->open_form( self::ACTION_CANCEL );
 			echo '<p><button type="submit" class="button">' . esc_html__( 'Cancel, keep my data', 'cetech-woocommerce-delivery-engine' ) . '</button></p></form>';
 			AdminPageLayout::close_advanced();
@@ -83,12 +84,17 @@ final class FullDeleteSettings {
 		echo '<p><strong>' . esc_html__( 'Deleted:', 'cetech-woocommerce-delivery-engine' ) . '</strong> ' . esc_html__( 'delivery options, areas, charges, pickup places and all other settings; shipments and their history; riders and their cash records; installed locations, backup files made by Clean Start, and the Delivery Engine permissions of each role.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		echo '<p><strong>' . esc_html__( 'Kept:', 'cetech-woocommerce-delivery-engine' ) . '</strong> ' . esc_html__( 'WooCommerce orders, with the delivery details saved on them; products; your WooCommerce shipping zones; and the delivery status page, if you made one.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		echo '<p>' . esc_html__( 'Nothing is deleted when you press the button. It happens only if you deactivate and delete the plugin on the Plugins page within 24 hours. After that you must confirm again.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p>' . esc_html( self::update_warning() ) . '</p>';
 		$this->open_form( self::ACTION_REQUEST );
 		/* translators: %s: words to type, always in English */
 		echo '<p><label for="cetech-de-full-delete-confirmation">' . esc_html( sprintf( __( 'Type %s to confirm', 'cetech-woocommerce-delivery-engine' ), FullDelete::PHRASE ) ) . '</label><br />';
 		echo '<input type="text" id="cetech-de-full-delete-confirmation" name="confirmation" class="regular-text" autocomplete="off" required /></p>';
 		echo '<p><button type="submit" class="button button-link-delete">' . esc_html__( 'Delete all data when the plugin is deleted', 'cetech-woocommerce-delivery-engine' ) . '</button></p></form>';
 		AdminPageLayout::close_advanced();
+	}
+
+	private static function update_warning(): string {
+		return __( 'To update the plugin, upload the new version and choose to replace the current one. Do not delete the old version first: while this is confirmed, that deletes all the data.', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	private function open_form( string $action ): void {
