@@ -6,7 +6,7 @@ Last updated: 2026-12-24, from live GitHub and the batch source, together with t
 
 ## What the batch contains
 
-Source identity `1.0.0-m3.0-dev.17`, schema target 15. `master` has all of this except #292, #293, #295, #303, #309, working API writes (`dev.9`) and everything new from `dev.11` to `dev.17`, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events, 14 for pickup hours and capacity, and 15 (`dev.14`) for riders. It holds `1.0.0-m2.6` and these additions:
+Source identity `1.0.0-m3.0-dev.18`, schema target 15. `master` has all of this except #292, #293, #295, #303, #309, working API writes (`dev.9`) and everything new from `dev.11` to `dev.18`, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events, 14 for pickup hours and capacity, and 15 (`dev.14`) for riders. It holds `1.0.0-m2.6` and these additions:
 
 | Area | Built | Switch (default off) | Pull requests |
 |---|---|---|---|
@@ -21,6 +21,7 @@ Source identity `1.0.0-m3.0-dev.17`, schema target 15. `master` has all of this 
 | Shipments | Every write moves `updated_at`, stamped from the database clock | none | #213, #248 |
 | Today's Deliveries | Staff page for a day: address, call and WhatsApp buttons, area, one status change for many, printed list. After `dev.11` | `enable_shipment_records` | see [CHANGELOG](../../CHANGELOG.md) |
 | Riders | A private, expiring link opens a phone page with one rider's own deliveries: address, call and WhatsApp, delivered or not, and the cash collected. Staff give out deliveries, stop links and mark cash as received. No payment or order is changed. Not in the Activate button. Adds two tables. New in `dev.14` | `enable_rider_page` (needs `enable_shipment_records`) | see [CHANGELOG](../../CHANGELOG.md) |
+| Parcel labels | Staff print a label for a delivery or pickup, on A4 or on a label printer, with a QR code that opens the shipment for signed-in staff. Nothing is stored. Not in the Activate button. New in `dev.18` | `enable_delivery_labels` (needs `enable_shipment_records`) | see [CHANGELOG](../../CHANGELOG.md) |
 | Delete all data | An administrator types a confirmation in Settings; if the plugin is deleted within 24 hours, its data goes too. WooCommerce orders stay. New in `dev.15` | none, confirmed each time | see [CHANGELOG](../../CHANGELOG.md) |
 | MySQL 8 | Guarded checkout writes read the isolation level on MySQL 8 as well as MariaDB | none | #234 |
 | M2 line fixes | Rate-card delete guard, transactions that join an open one, one migration run at a time (#233 on the M2 line) | none | #248 |

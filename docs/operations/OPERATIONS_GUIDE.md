@@ -40,7 +40,7 @@ Then:
 7. Before customers order: set the keep time for delivery details to 5 years and 3 months, the owner's choice, and tick WooCommerce's setting for erase requests ([personal data](SECURITY_AND_PRIVACY.md#erase-export-and-keep-times)).
 8. If the site has French pages: have a French speaker read the texts customers see first. The French that comes with the plugin is machine-made.
 
-On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-30).
+On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-31).
 
 **Delivery details for search engines** is one of these switches. The Activate button leaves it off. Before ticking it:
 
@@ -107,6 +107,15 @@ The switch `enable_rider_page` is off, and the Activate button leaves it off. It
 - Links use the site's own key. When the keys in `wp-config.php` change, every link stops and staff make new ones.
 - Switching it off stops every link at once and removes the staff screen. Riders and cash records stay.
 - A page cache or firewall must not store `/?cetech_de_rider=...`. The page tells them so. Check it once on a site with a new cache.
+
+## Parcel labels
+
+The switch `enable_delivery_labels` ("Printed parcel labels", under Advanced settings) is off, and the Activate button leaves it off. It needs shipment records and no database change. The steps for staff are in the [training guide](../training/11-STAGE-14-SHIPMENTS.md#parcel-labels).
+
+- The sender on the label is the site title, the store address in WooCommerce's settings and the contact phone number in Delivery Engine's settings. Fill them in first.
+- Print one test sheet per printer. The print window must use the same paper, 100% size and no margins. Many office printers leave out the outer 4 to 5 mm of a sheet. The text stays 7 mm away from the edge.
+- The QR code is drawn on the shop's own server. It holds only the address of the shipment's staff page, which asks for a login.
+- Switching it off removes the buttons and the label page.
 
 ## Delivery status page
 

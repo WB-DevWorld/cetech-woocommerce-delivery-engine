@@ -127,6 +127,24 @@ Good to know:
 
 ---
 
+## Parcel labels
+
+Labels to stick on parcels, for deliveries, bus station parcels and store pickups. The buttons are there only after an Administrator turns on **Printed parcel labels** in Settings, under Advanced settings. They need **Manage shipments**, and are not in versions up to `1.0.0-m3.0-dev.17`.
+
+1. Open the labels, in one of three places. **Today's Deliveries**: tick the deliveries and press **Print labels**. With nothing ticked, all of them are printed. **Riders**: open a rider and press **Print labels** for their open deliveries. **A shipment**, also a pickup: press **Print label**.
+2. Choose the paper: A4 with four labels, or a label printer with 100 × 150 mm labels. This computer remembers it.
+3. For one shipment in several boxes, enter the **Number of parcels**. The labels then say "Parcel 1 of 3" and so on.
+4. Press **Print**. In the print window choose the same paper, 100% size and no margins.
+
+Good to know:
+
+- "Not paid yet" is the amount for the whole order at the moment of printing. If the customer pays afterwards, print the label again.
+- What is inside is left out, so that nobody is tempted by it. Tick **Print what is inside** if you need it. The customer's note is left out too, because everybody who holds the parcel can read it.
+- The square code opens the shipment on a phone that is signed in to the shop. For anyone else it opens the login page.
+- A cancelled shipment or order gets no label. The page names it.
+- A label holds a customer's name, address and phone number. Destroy the ones you don't use.
+- The plugin does not remember which labels were printed.
+
 ## Needs Attention
 
 **Needs Attention** is the operational inbox. Opening it does **not** clear a task.

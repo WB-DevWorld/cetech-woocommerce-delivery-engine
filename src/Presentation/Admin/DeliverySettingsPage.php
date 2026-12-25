@@ -59,6 +59,7 @@ final class DeliverySettingsPage {
 		'enable_search_delivery_details',
 		'enable_delivery_fee_after_order',
 		'enable_rider_page',
+		'enable_delivery_labels',
 	];
 
 	public function __construct(
@@ -725,6 +726,11 @@ final class DeliverySettingsPage {
 				'flag'        => 'enable_rider_page',
 				'label'       => __( 'Riders and their phone page', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Adds Delivery Engine → Riders. Staff give deliveries to a rider and send them a private link. The rider sees addresses and phone numbers on their phone, and records what was delivered and the cash collected. Turning this off closes every rider link. Needs shipment records.', 'cetech-woocommerce-delivery-engine' ),
+			],
+			[
+				'flag'        => 'enable_delivery_labels',
+				'label'       => __( 'Printed parcel labels', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Adds a “Print labels” button to Today’s deliveries, to a rider’s page and to each shipment. Staff print a label with the customer’s name, address and phone number, the order number, what is still to be paid and a code that opens the shipment for staff. On A4 paper or on a label printer. Needs shipment records.', 'cetech-woocommerce-delivery-engine' ),
 			],
 			[
 				'flag'        => 'enable_delivery_status_page',

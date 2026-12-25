@@ -187,7 +187,7 @@ final class DayDeliveriesQuery {
 	}
 
 	/** A delivery fee agreed after the order is in an order of its own and is collected with the goods. */
-	private static function unpaid_amount( WC_Order $order ): ?float {
+	public static function unpaid_amount( WC_Order $order ): ?float {
 		$goods  = null === $order->get_date_paid() ? (float) $order->get_total() - (float) $order->get_total_refunded() : 0.0;
 		$amount = $goods + FeeArrangementStore::fee_to_collect( $order );
 

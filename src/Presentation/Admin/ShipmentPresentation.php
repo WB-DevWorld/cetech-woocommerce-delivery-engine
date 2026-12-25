@@ -153,6 +153,13 @@ final class ShipmentPresentation {
 		return $amount;
 	}
 
+	/** Money as plain text, not escaped. */
+	public static function amount( float $amount, string $currency ): string {
+		return function_exists( 'wc_price' )
+			? html_entity_decode( wp_strip_all_tags( (string) wc_price( $amount, '' !== $currency ? [ 'currency' => $currency ] : [] ) ), ENT_QUOTES, 'UTF-8' )
+			: trim( $currency . ' ' . $amount );
+	}
+
 	public static function status_badge_class( ShipmentStatus $status ): string {
 		return match ( $status ) {
 			ShipmentStatus::AwaitingFulfilment => 'cetech-de-badge cetech-de-badge--awaiting',

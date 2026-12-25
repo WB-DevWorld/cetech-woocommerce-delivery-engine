@@ -8,14 +8,14 @@ Built from the source by `php scripts/verify-docs.php --write`. CI fails when th
 
 | Item | Value |
 | --- | --- |
-| Plugin version | `1.0.0-m3.0-dev.17` |
+| Plugin version | `1.0.0-m3.0-dev.18` |
 | Database (schema) version | `15` |
 | WordPress, at least | 6.5 |
 | PHP, at least | 8.3 |
 | WooCommerce, at least | 8.0 |
 | Text domain | `cetech-woocommerce-delivery-engine` |
 
-## Feature switches (30)
+## Feature switches (31)
 
 Each switch is a WordPress option named `cetech_de_` plus the name below. The texts are the ones staff see.
 
@@ -51,6 +51,7 @@ Each switch is a WordPress option named `cetech_de_` plus the name below. The te
 | `enable_search_delivery_details` | off | Delivery details for search engines | Adds the delivery price and the number of days to the product data that WooCommerce prints for search engines, which may show them in results. A country is included only when every address in it can get the product delivered. Where areas have different prices it says “at most”. Delivery Options with an estimate typed as text are left out, so fill in their days. Nothing changes for shoppers on the page. |
 | `enable_delivery_fee_after_order` | off | Agree the delivery fee after the order | For places without a delivery price: the customer orders and pays for the products, staff send a delivery fee, and the customer accepts it or collects the goods. Choose which Delivery Options under Delivery Engine → Delivery Fees. Needs “Save delivery details on the order”. |
 | `enable_rider_page` | off | Riders and their phone page | Adds Delivery Engine → Riders. Staff give deliveries to a rider and send them a private link. The rider sees addresses and phone numbers on their phone, and records what was delivered and the cash collected. Turning this off closes every rider link. Needs shipment records. |
+| `enable_delivery_labels` | off | Printed parcel labels | Adds a “Print labels” button to Today’s deliveries, to a rider’s page and to each shipment. Staff print a label with the customer’s name, address and phone number, the order number, what is still to be paid and a code that opens the shipment for staff. On A4 paper or on a label printer. Needs shipment records. |
 
 ## Migrations (15)
 

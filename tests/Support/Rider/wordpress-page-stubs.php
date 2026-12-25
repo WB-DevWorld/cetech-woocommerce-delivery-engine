@@ -31,3 +31,14 @@ if ( ! function_exists( 'get_woocommerce_currency' ) ) {
 		return 'GHS';
 	}
 }
+
+if ( ! function_exists( 'get_language_attributes' ) ) {
+	function get_language_attributes(): string {
+		return 'lang="en-GB"';
+	}
+}
+
+if ( ! function_exists( 'nocache_headers' ) ) {
+	function nocache_headers(): void {
+	}
+}

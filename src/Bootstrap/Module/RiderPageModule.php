@@ -57,7 +57,7 @@ final class RiderPageModule implements PluginModule {
 		);
 		$container->singleton(
 			RidersPage::class,
-			static fn ( ServiceContainer $c ): RidersPage => new RidersPage( $c->get( RiderStore::class ), $c->get( RiderLinks::class ), $c->get( RiderDeliveryService::class ), $c->get( ShipmentRepositoryInterface::class ), $c->get( ShipmentWorkspaceQuery::class ), $c->get( AdminActionHandler::class ) )
+			static fn ( ServiceContainer $c ): RidersPage => new RidersPage( $c->get( RiderStore::class ), $c->get( RiderLinks::class ), $c->get( RiderDeliveryService::class ), $c->get( ShipmentRepositoryInterface::class ), $c->get( ShipmentWorkspaceQuery::class ), $c->get( AdminActionHandler::class ), $c->has( FeatureFlags::class ) && DeliveryLabelsModule::is_on( $c->get( FeatureFlags::class ) ) )
 		);
 	}
 
