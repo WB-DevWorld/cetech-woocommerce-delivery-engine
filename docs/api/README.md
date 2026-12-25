@@ -28,8 +28,8 @@ The same order delivery block is also added to WooCommerce's own order response 
   - A repeat of an accepted request gets the first answer again, with `Idempotency-Replayed: true`. Nothing runs twice.
   - The stored answer shows the shipment as it was then. Read the shipment for its state now.
   - Answers are kept for 7 days, per user. Only a hash of the key is stored.
-  - The same key with a different request is refused with 422.
-  - A refused request changes nothing and does not use up its key.
+  - The same key with a different request is refused with 422, once the first request was accepted. This also stops a late repeat of a tracking request whose expected values changed because staff typed another number.
+  - A refused request changes nothing and does not use up its key. After a 409 for a changed shipment, the same key may carry a corrected request.
   - After a timeout, a 500 `cetech_de_rest_write_failed` or a 409 `cetech_de_rest_request_in_progress`, repeat with the same key.
 - **Changing a status** follows the same rules as the shipment screen in WordPress and is recorded in the shipment history under the calling user.
   - Send `expected_status` to be refused with 409 when somebody else changed the shipment first. The answer names the `current_status`.
@@ -50,7 +50,8 @@ The same order delivery block is also added to WooCommerce's own order response 
 - **Creating shipments** is for pay-on-delivery orders only. Prepaid orders get theirs when payment completes.
   - One shipment is created per delivery group, from the delivery record frozen on the order. Existing shipments are returned, never duplicated.
   - An order with a Service Promise is refused with `cetech_de_rest_staff_creation_required`: staff create its shipments in WordPress.
-- **What a write never does:** it does not change the WooCommerce order's status, payment, prices or totals.
+- **What a write never does:** it does not change the WooCommerce order's payment, prices or totals.
+  - The order's status changes in one case only: the setting "Delivered completes the order" is on (it ships off). A paid order in Processing then becomes Completed when its last shipment is delivered or collected, whether staff or the API recorded it.
 - **Give the integration its own user** with only the capabilities it needs, and a WooCommerce key with read/write permission.
 
 ## First test from another system
@@ -61,6 +62,8 @@ For the first real requests to a test shop. The answers below are those of a cle
 
 1. Package `1.0.0-m3.0-dev.9` or later. In earlier ones every write answers 404.
 2. The switches `enable_rest_api` and `enable_shipment_records` on. With the first one off, every route answers 404.
+   - `enable_rest_api` is not on the plugin's Settings page. Turn it on with `wp option update cetech_de_enable_rest_api 1`, and off again with `0`. It works at once and changes no data.
+   - `wp cetech-de status` shows which switches are on.
 3. A WooCommerce key with **read/write** permission. Its user needs `manage_shipments` and `update_shipment_status`. Administrators and shop managers have both unless they were taken away under the plugin's access settings. An existing key of such a user works, and no second key is needed.
 4. A test order for **delivery**, not pickup, with a shipment in `awaiting_fulfilment`. A paid order has one. For pay on delivery, call `POST /orders/{id}/shipments` first.
 5. The key sent as user name and password (HTTP Basic) over `https`.

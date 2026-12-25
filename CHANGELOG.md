@@ -26,6 +26,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Added:** Needs Attention lists refused checkouts, one row per reason, with how often, when and the last reference. Staff mark a row as checked. No customer details are stored.
 - **Changed:** a product refused at add to cart because checkout is paused or cannot be checked is written to the log, like a refused checkout.
 - **Added:** a setting "Delivered completes the order", off by default. A paid order in Processing becomes Completed once everything in it was delivered or collected.
+- **Fixed:** the description of the REST API switch no longer calls the API read-only. It also changes statuses and tracking, and creates shipments for pay-on-delivery orders.
 
 ## 1.0.0-m3.0-dev.10, 24 December 2026 (development, database 14)
 
