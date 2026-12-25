@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T04:21:38+00:00\n"
+"POT-Creation-Date: 2026-12-25T05:24:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -711,14 +711,14 @@ msgstr ""
 msgid "Delivery options for an item in your cart have changed. Please return to your cart and choose a delivery option. You do not need to remove the product."
 msgstr ""
 
+#: src/Application/Checkout/DeliveryPriceConfirmation.php
+msgid "Your order has not been placed. Check the new total, then place your order again to confirm."
+msgstr ""
+
 #. translators: 1: delivery name, such as "Delivery to Accra", 2: old price, 3: new price
 #: src/Application/Checkout/DeliveryPriceConfirmation.php
 #, php-format
 msgid "The price of “%1$s” has changed from %2$s to %3$s."
-msgstr ""
-
-#: src/Application/Checkout/DeliveryPriceConfirmation.php
-msgid "Your order has not been placed. Check the new total, then place your order again to confirm."
 msgstr ""
 
 #. translators: 1: old price, 2: new price
@@ -861,6 +861,7 @@ msgstr ""
 #: src/Application/Configuration/OperationalStateService.php
 #: src/Presentation/Admin/AdminOperationsDashboard.php
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
 msgid "Not active"
 msgstr ""
 
@@ -2026,6 +2027,46 @@ msgstr ""
 msgid "Selected from wildcard optional dimensions."
 msgstr ""
 
+#: src/Application/Rider/RiderDeliveryService.php
+msgid "on the way to the customer"
+msgstr ""
+
+#: src/Application/Rider/RiderDeliveryService.php
+msgid "delivered, nothing to collect"
+msgstr ""
+
+#. translators: 1: amount the rider collected, 2: amount that was due, 3: currency code
+#: src/Application/Rider/RiderDeliveryService.php
+#, php-format
+msgid "delivered, collected %1$s of %2$s %3$s in cash"
+msgstr ""
+
+#: src/Application/Rider/RiderDeliveryService.php
+msgid "Customer did not answer"
+msgstr ""
+
+#: src/Application/Rider/RiderDeliveryService.php
+msgid "Address is wrong or not found"
+msgstr ""
+
+#: src/Application/Rider/RiderDeliveryService.php
+msgid "Customer wants another day"
+msgstr ""
+
+#: src/Application/Rider/RiderDeliveryService.php
+msgid "Customer refused the order"
+msgstr ""
+
+#: src/Application/Rider/RiderDeliveryService.php
+msgid "Something else"
+msgstr ""
+
+#. translators: 1: rider's name, 2: what the rider recorded
+#: src/Application/Rider/RiderDeliveryService.php
+#, php-format
+msgid "Rider %1$s: %2$s"
+msgstr ""
+
 #: src/Application/Runtime/EcrProductDeliveryConfigurationSource.php
 msgid "Effective configuration runtime supports simple product and selected variation targets only."
 msgstr ""
@@ -2669,6 +2710,7 @@ msgid "Delayed"
 msgstr ""
 
 #: src/Domain/Enum/ShipmentStatus.php
+#: src/Presentation/Rider/RiderPage.php
 msgid "Delivered"
 msgstr ""
 
@@ -2695,6 +2737,7 @@ msgid "Ready for collection"
 msgstr ""
 
 #: src/Domain/Enum/ShipmentStatus.php
+#: src/Presentation/Admin/Rider/RidersPage.php
 msgid "Collected"
 msgstr ""
 
@@ -2872,6 +2915,7 @@ msgstr ""
 
 #: src/Integrations/Blocks/BlocksScriptIntegration.php
 #: src/Presentation/Admin/PickupLocationsPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Admin/SuppliersOriginsPage.php
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
@@ -3181,6 +3225,7 @@ msgstr ""
 #: src/Presentation/Admin/ProductExceptionsPage.php
 #: src/Presentation/Admin/PromiseConfigurationPage.php
 #: src/Presentation/Admin/RateCardsPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Admin/SystemStatusPage.php
@@ -3714,6 +3759,7 @@ msgstr ""
 
 #: src/Presentation/Admin/AdminPermanentDeleteFlow.php
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+#: src/Presentation/Admin/Rider/RidersPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
 msgid "Name"
 msgstr ""
@@ -4771,6 +4817,7 @@ msgstr ""
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
 #: src/Presentation/Admin/ProductExceptionsPage.php
 #: src/Presentation/Admin/RateCardsPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Admin/SuppliersOriginsPage.php
@@ -6634,6 +6681,14 @@ msgid "Sets a paid order from Processing to Completed when staff record that eve
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Riders and their phone page"
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Adds Delivery Engine → Riders. Staff give deliveries to a rider and send them a private link. The rider sees addresses and phone numbers on their phone, and records what was delivered and the cash collected. Turning this off closes every rider link. Needs shipment records."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Let customers follow their delivery"
 msgstr ""
 
@@ -7853,6 +7908,7 @@ msgstr ""
 
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 #: src/Presentation/Admin/NeedsAttentionPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
 #: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
@@ -7860,6 +7916,7 @@ msgid "Order"
 msgstr ""
 
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
 #: src/Presentation/Embeds/EmbedCopy.php
 msgid "Deliver to"
 msgstr ""
@@ -8759,6 +8816,7 @@ msgstr ""
 #: src/Presentation/Admin/NeedsAttentionPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Frontend/DeliveryStatusPage.php
+#: src/Presentation/Rider/RiderPage.php
 #, php-format
 msgid "Order %s"
 msgstr ""
@@ -11880,6 +11938,286 @@ msgstr ""
 msgid "Advanced pricing rules"
 msgstr ""
 
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Riders"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "That rider could not be found."
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Nothing was changed."
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Enter the rider’s name."
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "The rider was added. Make a link for them next."
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "The rider was saved."
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "The new link is ready. An earlier link of this rider no longer works."
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "No link was made. Is the rider still active?"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "The link was stopped. It no longer opens anything."
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Choose a rider first."
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Tick at least one delivery first."
+msgstr ""
+
+#. translators: 1: number of deliveries, 2: rider's name
+#: src/Presentation/Admin/Rider/RidersPage.php
+#, php-format
+msgid "%2$s has %1$d more delivery."
+msgid_plural "%2$s has %1$d more deliveries."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of deliveries
+#: src/Presentation/Admin/Rider/RidersPage.php
+#, php-format
+msgid "%d was not given: it is finished, or cash was already recorded for it."
+msgid_plural "%d were not given: they are finished, or cash was already recorded for them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "The delivery was taken back. The rider no longer sees it."
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Not changed: cash was already recorded for this delivery."
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Not changed. Enter an amount between 0 and what the customer had to pay."
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "The amount was corrected."
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Not changed. The amount is already the same, or the cash was already received."
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "The cash is marked as received. The orders themselves are not changed: set an order to paid or completed as you do now."
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "An amount changed while this page was open, so not everything was marked. Check the list and the money again."
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Give deliveries to your riders. Each rider opens a private link on their phone and sees only their own deliveries."
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Your riders"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Rider"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Link"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Cash to hand in"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Add a rider"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Add rider"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Deliveries without a rider"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "A rider sees the address and phone number once a delivery is marked Dispatched. Before that they see only the order number."
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Every open delivery has a rider."
+msgstr ""
+
+#. translators: %s: order number
+#: src/Presentation/Admin/Rider/RidersPage.php
+#, php-format
+msgid "Choose order %s"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Give to this rider"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "All riders"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Details"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Delivers for the shop. Untick this when the rider leaves: their link stops at once."
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+#: src/Presentation/Embeds/EmbedCopy.php
+msgid "Save"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Private link"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Whoever has this link sees the rider’s deliveries, so send it to the rider only. If a phone is lost, stop the link."
+msgstr ""
+
+#. translators: %s: link
+#: src/Presentation/Admin/Rider/RidersPage.php
+#, php-format
+msgid "Your deliveries: %s"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Send on WhatsApp"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Stop this link"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "A new link works for"
+msgstr ""
+
+#. translators: %d: number of days
+#: src/Presentation/Admin/Rider/RidersPage.php
+#, php-format
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Make a link"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Replace with a new link"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Open deliveries"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "None."
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Take back"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "What the rider says they collected. Count the money before you mark it as received."
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Had to pay"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Recorded"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Correct the amount"
+msgstr ""
+
+#. translators: %s: amount of money
+#: src/Presentation/Admin/Rider/RidersPage.php
+#, php-format
+msgid "%s too little"
+msgstr ""
+
+#. translators: %s: order number
+#: src/Presentation/Admin/Rider/RidersPage.php
+#, php-format
+msgid "Amount collected for order %s"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Correct"
+msgstr ""
+
+#. translators: %s: amount of money
+#: src/Presentation/Admin/Rider/RidersPage.php
+#, php-format
+msgid "I received %s"
+msgstr ""
+
+#. translators: 1: amount collected, 2: amount that was due
+#: src/Presentation/Admin/Rider/RidersPage.php
+#, php-format
+msgid "Cash collected: %1$s of %2$s."
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Not handed in yet."
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Received by the shop."
+msgstr ""
+
+#. translators: %s: date and time
+#: src/Presentation/Admin/Rider/RidersPage.php
+#, php-format
+msgid "Works until %s"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "No link"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Phone or WhatsApp number"
+msgstr ""
+
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Choose…"
+msgstr ""
+
 #: src/Presentation/Admin/ScopedConfigurationPage.php
 msgid "Choose what to set up: the whole shop, a product or a variation."
 msgstr ""
@@ -12620,6 +12958,7 @@ msgid "Hello, this is %1$s about the delivery of your order %2$s."
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentPresentation.php
+#: src/Presentation/Rider/RiderPage.php
 msgid "Call"
 msgstr ""
 
@@ -14250,10 +14589,6 @@ msgid "Error: %s"
 msgstr ""
 
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
-msgid "Tick at least one delivery first."
-msgstr ""
-
-#: src/Presentation/Admin/TodaysDeliveriesPage.php
 msgid "Choose the new status first."
 msgstr ""
 
@@ -14328,6 +14663,7 @@ msgid "Later days"
 msgstr ""
 
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
+#: src/Presentation/Rider/RiderPage.php
 msgid "Delivered today"
 msgstr ""
 
@@ -14962,10 +15298,6 @@ msgid "Delivery options are not available for this product."
 msgstr ""
 
 #: src/Presentation/Embeds/EmbedCopy.php
-msgid "Save"
-msgstr ""
-
-#: src/Presentation/Embeds/EmbedCopy.php
 msgid "Used for new delivery choices. Items already in your cart keep their own delivery details."
 msgstr ""
 
@@ -15539,6 +15871,190 @@ msgstr ""
 
 #: src/Presentation/Rest/RestErrors.php
 msgid "Use page and per_page from 1 to 100, and do not combine a cursor with a page above 1."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "This link does not work any more. Ask the shop for a new one."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Too many tries. Wait a minute and open the link again."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "The page could not be opened. Try again in a minute. If it stays like this, call the shop."
+msgstr ""
+
+#. translators: %s: rider's name
+#: src/Presentation/Rider/RiderPage.php
+#, php-format
+msgid "Deliveries for %s"
+msgstr ""
+
+#. translators: %s: amount of money
+#: src/Presentation/Rider/RiderPage.php
+#, php-format
+msgid "Cash to bring to the shop: %s"
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "There is nothing to deliver right now. New deliveries appear here when the shop sends them out."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Do not deliver"
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "These orders were cancelled. Bring the goods back to the shop."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Not ready yet"
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "You see the address when the shop sends these out."
+msgstr ""
+
+#. translators: %s: date and time
+#: src/Presentation/Rider/RiderPage.php
+#, php-format
+msgid "This link works until %s. Do not share it."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "No address on the order. Ask the shop."
+msgstr ""
+
+#. translators: 1: rider's name, 2: shop name, 3: order number
+#: src/Presentation/Rider/RiderPage.php
+#, php-format
+msgid "Hello, this is %1$s from %2$s with your order %3$s."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Customer’s note:"
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "This order comes in more than one delivery. The amount is for the whole order."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "This order comes in more than one delivery."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Try again now"
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "I am on my way"
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Could not deliver"
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Yes, the customer has it"
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "How much cash did you get?"
+msgstr ""
+
+#. translators: %s: amount of money
+#: src/Presentation/Rider/RiderPage.php
+#, php-format
+msgid "All of it: %s"
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Less, or nothing"
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "If less, how much? Write 0 for nothing."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Save: delivered"
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "What happened?"
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Message to the shop"
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Save: not delivered"
+msgstr ""
+
+#. translators: %s: amount of money
+#: src/Presentation/Rider/RiderPage.php
+#, php-format
+msgid "Collect %s in cash"
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Nothing to collect"
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Payment is not confirmed. Call the shop before you hand it over."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Saved. The shop sees that you are on your way."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Saved: delivered."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Saved: not delivered. Keep the goods until you hear from the shop."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "That delivery is not on your list any more."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Not saved. The shop changed this delivery. Look at the list again, or call the shop."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Not saved. Payment is not confirmed. Call the shop."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Not saved. Write the amount you got, for example 120 or 120.50."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Not saved. That is more than the customer had to pay. Check the amount."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Not saved. The amount to collect has changed. Check it below and save again."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Not saved. Choose what happened. For “Something else”, write a message."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Not saved. Please try again."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Deliveries"
 msgstr ""
 
 #: src/Presentation/Shared/CustomerStorefrontCopy.php
