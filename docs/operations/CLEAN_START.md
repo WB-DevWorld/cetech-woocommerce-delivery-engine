@@ -37,6 +37,8 @@ The list is in [CleanStartPolicy.php](../../src/Domain/CleanStart/CleanStartPoli
 | Carts and visits that hold a delivery choice | Goes | An old choice would bring back an option that no longer exists. Other carts stay |
 | Which promises were adopted, setup progress, contact number, pay-on-delivery choices, sitewide defaults | Goes | Setup |
 | The list of refused checkouts in Needs Attention | Goes | It counts refusals under the old setup. The WooCommerce log keeps the details |
+| When staff were last emailed about them, and that email | Goes | The same |
+| The addresses for those emails | **Stays** | Losing them would silence the emails without a word |
 | Location packs, places, spellings, links to the source, their files and revision | **Stays** | The point of this tool |
 | Webhook addresses and their secrets | **Stays** | They describe another system. A secret is never shown again, so losing it breaks that system |
 | Feature switches (also **Delivered completes the order**), staff rights, database version, finished one-time updates | **Stays** | Without them an update would run again, or rights would change by surprise |

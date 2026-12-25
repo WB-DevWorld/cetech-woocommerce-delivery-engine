@@ -40,7 +40,7 @@ Then:
 7. Before customers order: set the keep time for delivery details to 5 years and 3 months, the owner's choice, and tick WooCommerce's setting for erase requests ([personal data](SECURITY_AND_PRIVACY.md#erase-export-and-keep-times)).
 8. If the site has French pages: have a French speaker read the texts customers see first. The French that comes with the plugin is machine-made.
 
-On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-33).
+On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-34).
 
 **Delivery details for search engines** is one of these switches. The Activate button leaves it off. Before ticking it:
 
@@ -97,7 +97,7 @@ What to know:
 | `wp cetech-de doctor` | Weekly and after changes | The same checks as the diagnostics page. It exits with 1 on an error, so a monitor can call it |
 | Webhook deliveries, when webhooks are on | Daily | Receivers that do not answer |
 
-**What does not exist (gap):** no message is sent when checkouts are refused (they show in Needs Attention and its badge), no dashboard, no uptime check that places an order. The log is only read when somebody looks. **RECOMMENDED** before going live: run `doctor` from the server's scheduler and have it write to a person.
+**What does not exist (gap):** no dashboard, no uptime check that places an order. The log is only read when somebody looks. **RECOMMENDED** before going live: run `doctor` from the server's scheduler and have it write to a person.
 
 Logs leave out suppliers, origins, costs and customer details. How long they are kept is WooCommerce's setting.
 
@@ -130,6 +130,23 @@ The switch `enable_returns` ("Returns", under Advanced settings) is off, and the
 - Texts typed in the policy are shown as typed, in every language. The other sentences are translated.
 - Switching it off hides the pages and the customer's view. Returns and the policy stay.
 - To go back to a version before database 16, use the backup from before the update, as for every database change.
+
+## Emails about refused checkouts
+
+The switch `enable_refused_checkout_emails` ("Email staff when checkout refuses customers", under Advanced settings) is off, and the Activate button leaves it off. New in `dev.27`. No database change.
+
+1. Under **Settings**, **Advanced settings**, **Refused checkouts**, enter up to five addresses and save.
+2. Press **Send a test email**, and check that it arrives. This works with the switch off too.
+3. Tick the box and save.
+
+- **What is reported:** the same refusals that Needs Attention lists. Refusals that only ask the customer to choose or confirm something are not. Orders that WooCommerce or a payment plugin refuses are not either.
+- **How often:** at most one email an hour for each reason, and one a day for "checkout is paused". Refusals in between are counted and come with the next email. A row that staff marked as checked is not sent.
+- **When:** the customer's request only plans a task, and Action Scheduler sends the email (`cetech_de_refused_checkout_email`, under WooCommerce, Status, Scheduled Actions). A slow or broken mail server can't hold up a checkout. WordPress's scheduled tasks must run, or the email waits.
+- **If sending fails:** three tries, ten minutes apart, then again after the next refusal. The WooCommerce log says so.
+- **Where email is blocked**, as on a test shop: Settings shows the last email in full, and how many addresses it was handed over for. Whether it arrived, the plugin can't know.
+- **Not covered:** a shop that is down, or a checkout page that doesn't load. No refusal is recorded then.
+
+**VERIFIED** on 25 December 2026 on a throwaway shop (WordPress 7.2, WooCommerce 11.4.1): a forced fault on both checkouts reached a test mailbox, and refusals took as long with a mail server that never answered.
 
 ## Product messages
 

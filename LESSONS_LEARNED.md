@@ -836,3 +836,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Product pages, cart, both checkouts, the order page and emails were searched for the sentence. It is left only with the bus station.
 - **What we learned:** The fault showed only on the second product page, once a place was remembered. One page visit per test had missed it.
 - **Recommendation:** After changing a text, search all pages of a whole visit for it, also with the place already known.
+
+### 73. A page that shows one message shows the last one
+
+**Certainty:** Verified on a throwaway shop, 25 December 2026.
+
+- **Context:** The Settings page saves many settings at once. Each part that refuses a value reports an error, and the end reports "saved".
+- **Challenge:** A wrong email address was not saved, and the page said "Delivery settings saved". The same happened for the contact number, the WhatsApp connection and the time to keep delivery details.
+- **Root cause:** The notice service keeps one message for the next page. "Saved" was written last and replaced the error. The unit tests looked at each part alone.
+- **Action:** The page collects what went wrong and says that, or says "saved", never both in a row.
+- **Outcome:** A wrong address is now named, and the staff member knows that the rest was saved.
+- **What we learned:** Only typing something wrong in a real browser showed it.
+- **Recommendation:** For every form, try one wrong value in a browser and read what the page says.

@@ -193,3 +193,41 @@ test.describe( 'Add to Cart + Options block', () => {
 		expect( await placeOrder( page ) ).toMatchObject( { products: [ 'Test Shirt - Large' ], total: 140, delivery: 50, shipping: STREET } );
 	} );
 } );
+
+/** The one place where a refusal is right: the plugin's own check is broken on purpose. */
+test.describe( 'a checkout that refuses', () => {
+	const CONTROL = 'cetech_de_checkout_control_v1';
+
+	test.beforeAll( () => {
+		useCheckout( CLASSIC );
+		wp( 'eval', `
+			delete_option( 'cetech_de_checkout_refusal_alerts' );
+			delete_option( 'cetech_de_refused_checkout_email_state' );
+			update_option( 'cetech_de_refused_checkout_email_receivers', [ 'staff@example.com' ], false );
+			update_option( 'cetech_de_enable_refused_checkout_emails', 1, false );
+			update_option( 'qa_control', get_option( '${ CONTROL }', null ), false );` );
+	} );
+
+	test.afterAll( () => {
+		wp( 'eval', `
+			$before = get_option( 'qa_control', null );
+			null === $before || '' === $before ? delete_option( '${ CONTROL }' ) : update_option( '${ CONTROL }', $before, false );
+			update_option( 'cetech_de_enable_refused_checkout_emails', 0, false );` );
+	} );
+
+	test( 'staff get one email, without customer details', async ( { page } ) => {
+		await addToCart( page, { choice: 'Delivery' } );
+		await openCheckout( page, CLASSIC );
+		await typeAddress( page, CLASSIC );
+		await page.waitForLoadState( 'networkidle' );
+		wp( 'eval', `update_option( '${ CONTROL }', 'broken', false );` );
+		await page.getByRole( 'button', { name: 'Place order' } ).click();
+		await expect( page.locator( RED_MESSAGES ).getByText( /Reference: [0-9a-f-]{36}/ ).first() ).toBeVisible();
+
+		wp( 'action-scheduler', 'run', '--hooks=cetech_de_refused_checkout_email' );
+		await expect.poll( () => wp( 'eval', `echo (int) ( get_option( 'cetech_de_refused_checkout_email_state' )['last']['sent'] ?? 0 );` ) ).toBe( '1' );
+		const email = wp( 'eval', `echo get_option( 'cetech_de_refused_checkout_email_state' )['last']['body'];` );
+		expect( email ).toContain( 'This is a technical fault' );
+		expect( email ).not.toMatch( /Shopper|shopper@example\.com|0200000000|Example Road/ );
+	} );
+} );

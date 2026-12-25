@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "Last-Translator: \n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-25T19:27:36+00:00\n"
+"PO-Revision-Date: 2026-12-25T19:40:39+00:00\n"
 "POT-Creation-Date: 2026-12-25T18:48:41+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: CETECH WooCommerce Delivery Engine\n"
@@ -704,6 +704,38 @@ msgstr "Les modes de livraison de « %s » ont changé. Veuillez retourner au 
 msgid "Delivery options for an item in your cart have changed. Please return to your cart and choose a delivery option. You do not need to remove the product."
 msgstr "Les modes de livraison d’un article de votre panier ont changé. Veuillez retourner au panier et en choisir un. Vous n’avez pas besoin de supprimer le produit."
 
+#: src/Application/Checkout/CheckoutRefusalTexts.php
+msgid "Customers tried to order while checkout was paused"
+msgstr "Des clients ont essayé de commander pendant la suspension des commandes"
+
+#: src/Application/Checkout/CheckoutRefusalTexts.php
+msgid "Somebody paused checkout. If the pause is no longer needed, end it."
+msgstr "Quelqu’un a suspendu les commandes. Si la suspension n’est plus nécessaire, mettez-y fin."
+
+#: src/Application/Checkout/CheckoutRefusalTexts.php
+msgid "A delivery choice did not pass the last check"
+msgstr "Un choix de livraison n’a pas passé le dernier contrôle"
+
+#: src/Application/Checkout/CheckoutRefusalTexts.php
+msgid "Once or twice can happen when settings change while a customer is ordering. If the number keeps growing, check the delivery options and charges you changed last."
+msgstr "Une ou deux fois peuvent se produire si les réglages changent pendant qu’un client commande. Si le nombre augmente, vérifiez les modes et les tarifs de livraison modifiés en dernier."
+
+#: src/Application/Checkout/CheckoutRefusalTexts.php
+msgid "A collection day could not be reserved"
+msgstr "Un jour de retrait n’a pas pu être réservé"
+
+#: src/Application/Checkout/CheckoutRefusalTexts.php
+msgid "This is a technical fault, not a full day. Pass it on to technical support."
+msgstr "C’est une panne technique, pas un jour complet. Transmettez-la à l’assistance technique."
+
+#: src/Application/Checkout/CheckoutRefusalTexts.php
+msgid "The plugin could not finish its last check"
+msgstr "L’extension n’a pas pu terminer son dernier contrôle"
+
+#: src/Application/Checkout/CheckoutRefusalTexts.php
+msgid "This is a technical fault and can stop every delivery order. Pass it on to technical support now."
+msgstr "C’est une panne technique qui peut bloquer toutes les commandes avec livraison. Transmettez-la tout de suite à l’assistance technique."
+
 #: src/Application/Checkout/DeliveryPriceConfirmation.php
 msgid "Your order has not been placed. Check the new total, then place your order again to confirm."
 msgstr "Votre commande n’a pas été passée. Vérifiez le nouveau total, puis passez à nouveau la commande pour confirmer."
@@ -769,6 +801,72 @@ msgstr "« %s » n’est pas disponible aujourd’hui. Veuillez choisir un autre
 #, php-format
 msgid "“%1$s” needs an order of at least %2$s. Add %3$s more, or choose another delivery option in your cart."
 msgstr "« %1$s » demande une commande d’au moins %2$s. Ajoutez %3$s, ou choisissez un autre mode de livraison dans votre panier."
+
+#. translators: %s: shop name
+#: src/Application/Checkout/RefusedCheckoutEmailText.php
+#, php-format
+msgid "Customers could not place an order at %s."
+msgstr "Des clients n’ont pas pu commander sur %s."
+
+#. translators: %d: number of refused attempts
+#: src/Application/Checkout/RefusedCheckoutEmailText.php
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+#, php-format
+msgid "%d time"
+msgid_plural "%d times"
+msgstr[0] "%d fois"
+msgstr[1] "%d fois"
+
+#. translators: %s: date and time
+#: src/Application/Checkout/RefusedCheckoutEmailText.php
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+#, php-format
+msgid "First: %s"
+msgstr "Première fois : %s"
+
+#. translators: %s: date and time
+#: src/Application/Checkout/RefusedCheckoutEmailText.php
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+#, php-format
+msgid "Last: %s"
+msgstr "Dernière fois : %s"
+
+#. translators: %s: reference shown to the customer and written in the log
+#: src/Application/Checkout/RefusedCheckoutEmailText.php
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+#, php-format
+msgid "Last reference: %s"
+msgstr "Dernière référence : %s"
+
+#: src/Application/Checkout/RefusedCheckoutEmailText.php
+msgid "Place a test order to see whether it still happens. Then open Needs Attention and mark it as checked:"
+msgstr "Passez une commande de test pour voir si cela se produit encore. Ouvrez ensuite « À traiter » et marquez le problème comme vérifié :"
+
+#. translators: 1: shop name, 2: what is wrong, such as "A collection day could not be reserved"
+#: src/Application/Checkout/RefusedCheckoutEmailText.php
+#, php-format
+msgid "[%1$s] Checkout problem: %2$s"
+msgstr "[%1$s] Problème de commande : %2$s"
+
+#. translators: %s: shop name
+#: src/Application/Checkout/RefusedCheckoutEmailText.php
+#, php-format
+msgid "[%s] Test: emails about refused checkouts"
+msgstr "[%s] Test : e-mails sur les commandes refusées"
+
+#. translators: %s: shop name
+#: src/Application/Checkout/RefusedCheckoutEmailText.php
+#, php-format
+msgid "This is a test from %s. Nothing is wrong with the checkout."
+msgstr "Ceci est un test de %s. La validation des commandes fonctionne normalement."
+
+#: src/Application/Checkout/RefusedCheckoutEmailText.php
+msgid "You will get an email like this one when customers can’t place an order. It says what happened, how often, and what to do."
+msgstr "Vous recevrez un e-mail comme celui-ci quand des clients ne peuvent pas commander. Il indique ce qui s’est passé, combien de fois, et ce qu’il faut faire."
+
+#: src/Application/Checkout/RefusedCheckoutEmailText.php
+msgid "You get at most one email an hour about the same problem, and one a day while checkout is paused. To stop these emails, ask an administrator to remove your address under Delivery Engine → Settings."
+msgstr "Vous recevez au plus un e-mail par heure pour le même problème, et un par jour tant que les commandes sont suspendues. Pour ne plus recevoir ces e-mails, demandez à un administrateur de retirer votre adresse dans Delivery Engine → Réglages."
 
 #: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
@@ -6235,6 +6333,7 @@ msgid "The list was being updated, so nothing was changed. Please try again."
 msgstr "La liste était en cours de mise à jour, rien n’a donc été modifié. Veuillez réessayer."
 
 #: src/Presentation/Admin/CheckoutRefusalSection.php
+#: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Refused checkouts"
 msgstr "Commandes refusées"
 
@@ -6255,64 +6354,6 @@ msgstr "Fréquence"
 #: src/Presentation/Admin/NeedsAttentionPage.php
 msgid "Action"
 msgstr "Action"
-
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-msgid "Customers tried to order while checkout was paused"
-msgstr "Des clients ont essayé de commander pendant la suspension des commandes"
-
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-msgid "Somebody paused checkout. If the pause is no longer needed, end it."
-msgstr "Quelqu’un a suspendu les commandes. Si la suspension n’est plus nécessaire, mettez-y fin."
-
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-msgid "A delivery choice did not pass the last check"
-msgstr "Un choix de livraison n’a pas passé le dernier contrôle"
-
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-msgid "Once or twice can happen when settings change while a customer is ordering. If the number keeps growing, check the delivery options and charges you changed last."
-msgstr "Une ou deux fois peuvent se produire si les réglages changent pendant qu’un client commande. Si le nombre augmente, vérifiez les modes et les tarifs de livraison modifiés en dernier."
-
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-msgid "A collection day could not be reserved"
-msgstr "Un jour de retrait n’a pas pu être réservé"
-
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-msgid "This is a technical fault, not a full day. Pass it on to technical support."
-msgstr "C’est une panne technique, pas un jour complet. Transmettez-la à l’assistance technique."
-
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-msgid "The plugin could not finish its last check"
-msgstr "L’extension n’a pas pu terminer son dernier contrôle"
-
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-msgid "This is a technical fault and can stop every delivery order. Pass it on to technical support now."
-msgstr "C’est une panne technique qui peut bloquer toutes les commandes avec livraison. Transmettez-la tout de suite à l’assistance technique."
-
-#. translators: %d: number of refused attempts
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-#, php-format
-msgid "%d time"
-msgid_plural "%d times"
-msgstr[0] "%d fois"
-msgstr[1] "%d fois"
-
-#. translators: %s: date and time
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-#, php-format
-msgid "First: %s"
-msgstr "Première fois : %s"
-
-#. translators: %s: date and time
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-#, php-format
-msgid "Last: %s"
-msgstr "Dernière fois : %s"
-
-#. translators: %s: reference shown to the customer and written in the log
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-#, php-format
-msgid "Last reference: %s"
-msgstr "Dernière référence : %s"
 
 #: src/Presentation/Admin/CheckoutRefusalSection.php
 msgid "Mark as checked"
@@ -7511,6 +7552,19 @@ msgid "Order details"
 msgstr "Détails de la commande"
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Who hears about it when customers can’t order. Needs Attention lists them as well."
+msgstr "Qui est prévenu quand des clients ne peuvent pas commander. La page « À traiter » les affiche aussi."
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Email staff when checkout refuses customers"
+msgstr "Prévenir l’équipe par e-mail quand des commandes sont refusées"
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Sends a short email to the addresses below when the delivery check stops customers from ordering, so that somebody hears of it who is not in WordPress. At most one email an hour about the same problem, and one a day while checkout is paused. It holds no customer details."
+msgstr "Envoie un court e-mail aux adresses ci-dessous quand le contrôle de livraison empêche des clients de commander, pour prévenir quelqu’un qui n’est pas dans WordPress. Au plus un e-mail par heure pour le même problème, et un par jour tant que les commandes sont suspendues. Il ne contient aucune information sur les clients."
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Data tools"
 msgstr "Outils de données"
 
@@ -7571,6 +7625,10 @@ msgstr "La durée de conservation des informations de livraison n’a pas été 
 #: src/Presentation/Admin/ScopedConfigurationPage.php
 msgid "Delivery settings saved."
 msgstr "Réglages de livraison enregistrés."
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Your other changes were saved."
+msgstr "Vos autres modifications ont été enregistrées."
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Finish delivery setup before activating the Delivery Engine for customers."
@@ -9152,6 +9210,10 @@ msgstr "Permet à l’équipe de marquer les retraits en magasin comme prêts, p
 #: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Emails the customer when staff record that an order is dispatched, out for delivery, delivered, not delivered, delayed or ready for collection. Needs shipment records. Each email can be switched off or reworded in WooCommerce → Settings → Emails."
 msgstr "Envoie un e-mail au client lorsque l’équipe indique qu’une commande est expédiée, en cours de livraison, livrée, non livrée, retardée ou prête à être retirée. Demande les fiches d’expédition. Chaque e-mail peut être désactivé ou reformulé dans WooCommerce → Réglages → E-mails."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Sends a short email to the addresses entered in Settings when the delivery check stops customers from ordering, so that somebody hears of it who is not in WordPress. At most one email an hour about the same problem, and one a day while checkout is paused. It holds no customer details."
+msgstr "Envoie un court e-mail aux adresses saisies dans les Réglages quand le contrôle de livraison empêche des clients de commander, pour prévenir quelqu’un qui n’est pas dans WordPress. Au plus un e-mail par heure pour le même problème, et un par jour tant que les commandes sont suspendues. Il ne contient aucune information sur les clients."
 
 #: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Adds a page where a customer sees each delivery or pickup step without signing in, with the order number and the email address or phone number on the order. Shows no name, address or price. Needs shipment records."
@@ -13645,6 +13707,58 @@ msgstr "Commande minimale %s"
 #: src/Presentation/Admin/RateCardsPage.php
 msgid "Another way of charging"
 msgstr "Autre mode de calcul"
+
+#: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
+msgid "Enter an email address and save it first. Then send the test."
+msgstr "Saisissez d’abord une adresse e-mail et enregistrez-la. Envoyez ensuite le test."
+
+#. translators: 1: number of addresses that worked, 2: number of all addresses
+#: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
+#, php-format
+msgid "WordPress could send the test email to only %1$d of %2$d addresses. Check the addresses, and ask technical support how this shop sends email."
+msgstr "WordPress n’a pu envoyer l’e-mail de test qu’à %1$d adresse(s) sur %2$d. Vérifiez les adresses et demandez au support technique comment cette boutique envoie ses e-mails."
+
+#: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
+msgid "The test email was handed over for sending. Check that it arrives, and look in the spam folder too."
+msgstr "L’e-mail de test a été transmis pour envoi. Vérifiez qu’il arrive, et regardez aussi dans les indésirables."
+
+#: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
+msgid "Send to"
+msgstr "Envoyer à"
+
+#. translators: %d: highest number of addresses
+#: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
+#, php-format
+msgid "Email addresses of staff, separated by commas, %d at most. Customers never see them."
+msgstr "Adresses e-mail de l’équipe, séparées par des virgules, %d au maximum. Les clients ne les voient jamais."
+
+#: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
+msgid "There is no address yet, so nobody gets an email."
+msgstr "Il n’y a pas encore d’adresse, donc personne ne reçoit d’e-mail."
+
+#: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
+msgid "Send a test email"
+msgstr "Envoyer un e-mail de test"
+
+#: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
+msgid "Goes to the saved addresses. Save your changes first."
+msgstr "Il part aux adresses enregistrées. Enregistrez d’abord vos modifications."
+
+#. translators: %d: highest number of addresses
+#: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
+#, php-format
+msgid "The addresses for emails about refused checkouts were not saved. Enter full email addresses, separated by commas, %d at most."
+msgstr "Les adresses pour les e-mails sur les commandes refusées n’ont pas été enregistrées. Saisissez des adresses e-mail complètes, séparées par des virgules, %d au maximum."
+
+#. translators: 1: date and time, 2: number of addresses that worked, 3: number of all addresses
+#: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
+#, php-format
+msgid "Last email: %1$s, handed over for %2$d of %3$d addresses. Whether it arrived is not known here."
+msgstr "Dernier e-mail : %1$s, transmis pour %2$d adresse(s) sur %3$d. On ne peut pas savoir ici s’il est arrivé."
+
+#: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
+msgid "Read the last email"
+msgstr "Lire le dernier e-mail"
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "The return was recorded. Come back here when the goods arrive."

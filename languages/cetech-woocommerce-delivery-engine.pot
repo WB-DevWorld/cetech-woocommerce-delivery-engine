@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-25T19:27:28+00:00\n"
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.22\n"
+"POT-Creation-Date: 2026-12-25T19:40:30+00:00\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.27\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -705,6 +705,38 @@ msgstr ""
 msgid "Delivery options for an item in your cart have changed. Please return to your cart and choose a delivery option. You do not need to remove the product."
 msgstr ""
 
+#: src/Application/Checkout/CheckoutRefusalTexts.php
+msgid "Customers tried to order while checkout was paused"
+msgstr ""
+
+#: src/Application/Checkout/CheckoutRefusalTexts.php
+msgid "Somebody paused checkout. If the pause is no longer needed, end it."
+msgstr ""
+
+#: src/Application/Checkout/CheckoutRefusalTexts.php
+msgid "A delivery choice did not pass the last check"
+msgstr ""
+
+#: src/Application/Checkout/CheckoutRefusalTexts.php
+msgid "Once or twice can happen when settings change while a customer is ordering. If the number keeps growing, check the delivery options and charges you changed last."
+msgstr ""
+
+#: src/Application/Checkout/CheckoutRefusalTexts.php
+msgid "A collection day could not be reserved"
+msgstr ""
+
+#: src/Application/Checkout/CheckoutRefusalTexts.php
+msgid "This is a technical fault, not a full day. Pass it on to technical support."
+msgstr ""
+
+#: src/Application/Checkout/CheckoutRefusalTexts.php
+msgid "The plugin could not finish its last check"
+msgstr ""
+
+#: src/Application/Checkout/CheckoutRefusalTexts.php
+msgid "This is a technical fault and can stop every delivery order. Pass it on to technical support now."
+msgstr ""
+
 #: src/Application/Checkout/DeliveryPriceConfirmation.php
 msgid "Your order has not been placed. Check the new total, then place your order again to confirm."
 msgstr ""
@@ -769,6 +801,72 @@ msgstr ""
 #: src/Application/Checkout/PriceRuleNotices.php
 #, php-format
 msgid "“%1$s” needs an order of at least %2$s. Add %3$s more, or choose another delivery option in your cart."
+msgstr ""
+
+#. translators: %s: shop name
+#: src/Application/Checkout/RefusedCheckoutEmailText.php
+#, php-format
+msgid "Customers could not place an order at %s."
+msgstr ""
+
+#. translators: %d: number of refused attempts
+#: src/Application/Checkout/RefusedCheckoutEmailText.php
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+#, php-format
+msgid "%d time"
+msgid_plural "%d times"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: date and time
+#: src/Application/Checkout/RefusedCheckoutEmailText.php
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+#, php-format
+msgid "First: %s"
+msgstr ""
+
+#. translators: %s: date and time
+#: src/Application/Checkout/RefusedCheckoutEmailText.php
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+#, php-format
+msgid "Last: %s"
+msgstr ""
+
+#. translators: %s: reference shown to the customer and written in the log
+#: src/Application/Checkout/RefusedCheckoutEmailText.php
+#: src/Presentation/Admin/CheckoutRefusalSection.php
+#, php-format
+msgid "Last reference: %s"
+msgstr ""
+
+#: src/Application/Checkout/RefusedCheckoutEmailText.php
+msgid "Place a test order to see whether it still happens. Then open Needs Attention and mark it as checked:"
+msgstr ""
+
+#. translators: 1: shop name, 2: what is wrong, such as "A collection day could not be reserved"
+#: src/Application/Checkout/RefusedCheckoutEmailText.php
+#, php-format
+msgid "[%1$s] Checkout problem: %2$s"
+msgstr ""
+
+#. translators: %s: shop name
+#: src/Application/Checkout/RefusedCheckoutEmailText.php
+#, php-format
+msgid "[%s] Test: emails about refused checkouts"
+msgstr ""
+
+#. translators: %s: shop name
+#: src/Application/Checkout/RefusedCheckoutEmailText.php
+#, php-format
+msgid "This is a test from %s. Nothing is wrong with the checkout."
+msgstr ""
+
+#: src/Application/Checkout/RefusedCheckoutEmailText.php
+msgid "You will get an email like this one when customers can’t place an order. It says what happened, how often, and what to do."
+msgstr ""
+
+#: src/Application/Checkout/RefusedCheckoutEmailText.php
+msgid "You get at most one email an hour about the same problem, and one a day while checkout is paused. To stop these emails, ask an administrator to remove your address under Delivery Engine → Settings."
 msgstr ""
 
 #: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
@@ -6236,6 +6334,7 @@ msgid "The list was being updated, so nothing was changed. Please try again."
 msgstr ""
 
 #: src/Presentation/Admin/CheckoutRefusalSection.php
+#: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Refused checkouts"
 msgstr ""
 
@@ -6255,64 +6354,6 @@ msgstr ""
 #: src/Presentation/Admin/CheckoutRefusalSection.php
 #: src/Presentation/Admin/NeedsAttentionPage.php
 msgid "Action"
-msgstr ""
-
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-msgid "Customers tried to order while checkout was paused"
-msgstr ""
-
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-msgid "Somebody paused checkout. If the pause is no longer needed, end it."
-msgstr ""
-
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-msgid "A delivery choice did not pass the last check"
-msgstr ""
-
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-msgid "Once or twice can happen when settings change while a customer is ordering. If the number keeps growing, check the delivery options and charges you changed last."
-msgstr ""
-
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-msgid "A collection day could not be reserved"
-msgstr ""
-
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-msgid "This is a technical fault, not a full day. Pass it on to technical support."
-msgstr ""
-
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-msgid "The plugin could not finish its last check"
-msgstr ""
-
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-msgid "This is a technical fault and can stop every delivery order. Pass it on to technical support now."
-msgstr ""
-
-#. translators: %d: number of refused attempts
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-#, php-format
-msgid "%d time"
-msgid_plural "%d times"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %s: date and time
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-#, php-format
-msgid "First: %s"
-msgstr ""
-
-#. translators: %s: date and time
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-#, php-format
-msgid "Last: %s"
-msgstr ""
-
-#. translators: %s: reference shown to the customer and written in the log
-#: src/Presentation/Admin/CheckoutRefusalSection.php
-#, php-format
-msgid "Last reference: %s"
 msgstr ""
 
 #: src/Presentation/Admin/CheckoutRefusalSection.php
@@ -7512,6 +7553,19 @@ msgid "Order details"
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Who hears about it when customers can’t order. Needs Attention lists them as well."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Email staff when checkout refuses customers"
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Sends a short email to the addresses below when the delivery check stops customers from ordering, so that somebody hears of it who is not in WordPress. At most one email an hour about the same problem, and one a day while checkout is paused. It holds no customer details."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Data tools"
 msgstr ""
 
@@ -7571,6 +7625,10 @@ msgstr ""
 #: src/Presentation/Admin/DeliverySettingsPage.php
 #: src/Presentation/Admin/ScopedConfigurationPage.php
 msgid "Delivery settings saved."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Your other changes were saved."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
@@ -9152,6 +9210,10 @@ msgstr ""
 
 #: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Emails the customer when staff record that an order is dispatched, out for delivery, delivered, not delivered, delayed or ready for collection. Needs shipment records. Each email can be switched off or reworded in WooCommerce → Settings → Emails."
+msgstr ""
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Sends a short email to the addresses entered in Settings when the delivery check stops customers from ordering, so that somebody hears of it who is not in WordPress. At most one email an hour about the same problem, and one a day while checkout is paused. It holds no customer details."
 msgstr ""
 
 #: src/Presentation/Admin/FeatureFlagLabels.php
@@ -13645,6 +13707,58 @@ msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
 msgid "Another way of charging"
+msgstr ""
+
+#: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
+msgid "Enter an email address and save it first. Then send the test."
+msgstr ""
+
+#. translators: 1: number of addresses that worked, 2: number of all addresses
+#: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
+#, php-format
+msgid "WordPress could send the test email to only %1$d of %2$d addresses. Check the addresses, and ask technical support how this shop sends email."
+msgstr ""
+
+#: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
+msgid "The test email was handed over for sending. Check that it arrives, and look in the spam folder too."
+msgstr ""
+
+#: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
+msgid "Send to"
+msgstr ""
+
+#. translators: %d: highest number of addresses
+#: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
+#, php-format
+msgid "Email addresses of staff, separated by commas, %d at most. Customers never see them."
+msgstr ""
+
+#: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
+msgid "There is no address yet, so nobody gets an email."
+msgstr ""
+
+#: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
+msgid "Send a test email"
+msgstr ""
+
+#: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
+msgid "Goes to the saved addresses. Save your changes first."
+msgstr ""
+
+#. translators: %d: highest number of addresses
+#: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
+#, php-format
+msgid "The addresses for emails about refused checkouts were not saved. Enter full email addresses, separated by commas, %d at most."
+msgstr ""
+
+#. translators: 1: date and time, 2: number of addresses that worked, 3: number of all addresses
+#: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
+#, php-format
+msgid "Last email: %1$s, handed over for %2$d of %3$d addresses. Whether it arrived is not known here."
+msgstr ""
+
+#: src/Presentation/Admin/RefusedCheckoutEmailSettings.php
+msgid "Read the last email"
 msgstr ""
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
