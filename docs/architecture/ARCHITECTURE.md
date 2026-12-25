@@ -126,7 +126,7 @@ These come from the constitution and the [governing rules](../DELIVERY-ENGINE-GO
 | Saved delivery quote (`DeliveryQuote` folders, tables of versions 9) | Complete, switched off. Superseded by "show the new price" | [decision 7](../knowledge/TECHNICAL_DECISIONS.md) |
 | Promotion, economics and currency rules (`DeliveryPromotion`, `DeliveryEconomics`, `DeliveryCurrency`) | Private engine, no screen | [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227) |
 | Return and refund policies | Not in the code. Branches only | [#228](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/228) |
-| Switches for WPML, WCML, WoodMart, WCFM, VitePOS, timeline, bulk import, blocks, demo data | Stored names without a function | [switch table](../reference/CODE_REFERENCE.md#feature-switches-33) |
+| Switches for WPML, WCML, WoodMart, WCFM, VitePOS, timeline, bulk import, blocks, demo data | Stored names without a function | [switch table](../reference/CODE_REFERENCE.md#feature-switches-35) |
 
 ## Known weak points
 

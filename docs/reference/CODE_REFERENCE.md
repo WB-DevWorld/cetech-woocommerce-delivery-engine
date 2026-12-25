@@ -15,7 +15,7 @@ Built from the source by `php scripts/verify-docs.php --write`. CI fails when th
 | WooCommerce, at least | 8.0 |
 | Text domain | `cetech-woocommerce-delivery-engine` |
 
-## Feature switches (33)
+## Feature switches (35)
 
 Each switch is a WordPress option named `cetech_de_` plus the name below. The texts are the ones staff see.
 
@@ -53,6 +53,8 @@ Each switch is a WordPress option named `cetech_de_` plus the name below. The te
 | `enable_pickup_collection` | off | Record store pickups | Lets staff mark store pickups as ready for collection and collected. Needs shipment records. Orders made while this is off get no pickup record automatically. |
 | `enable_shipment_status_emails` | off | Shipment status emails | Emails the customer when staff record that an order is dispatched, out for delivery, delivered, not delivered, delayed or ready for collection. Needs shipment records. Each email can be switched off or reworded in WooCommerce → Settings → Emails. |
 | `enable_complete_order_on_delivery` | off | Delivered completes the order | Sets a paid order from Processing to Completed when staff record that everything in it was delivered or collected. WooCommerce then sends its own “order completed” email. An order whose payment is not confirmed, such as cash on delivery, stays open for staff. Needs shipment records. |
+| `enable_delivery_status_page` | off | Delivery status page | Adds a page where a customer sees each delivery or pickup step without signing in, with the order number and the email address or phone number on the order. Shows no name, address or price. Needs shipment records. |
+| `enable_whatsapp_updates` | off | WhatsApp messages about shipment status | Sends WhatsApp messages to customers who asked for them on the delivery status page. Each message costs money, paid to WhatsApp. Needs the delivery status page and a WhatsApp Business connection. |
 | `enable_clean_start` | off | Clean start tool | Shows Delivery Engine → Clean Start to administrators. That page removes all delivery settings, shipments and history, and keeps the installed locations. Turning this on removes nothing. |
 
 ## Migrations (14)
@@ -126,6 +128,8 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | wp_option | `cetech_de_service_promise_adoption` | configuration |  |
 | wp_option | `cetech_de_event_cursors` | events |  |
 | wp_option | `cetech_de_checkout_refusal_alerts` | configuration |  |
+| wp_option | `cetech_de_delivery_status_page_id` | configuration |  |
+| wp_option | `cetech_de_whatsapp_connection` | configuration |  |
 | wp_option | `cetech_de_delivery_details_retention_months` | configuration |  |
 | wp_option | `cetech_de_clean_start_receipts` | data_lifecycle |  |
 | wp_option | `cetech_de_capabilities_version` | bootstrap |  |
@@ -150,6 +154,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | woo_crud_meta | `_cetech_de_cod_awaiting_shipment` | shipment |  |
 | woo_crud_meta | `_cetech_de_promise_snapshot` | order_snapshot |  |
 | woo_crud_meta | `_cetech_de_pickup_collection` | order_snapshot |  |
+| woo_crud_meta | `_cetech_de_whatsapp_consent` | order_snapshot |  |
 | woo_crud_meta | `_cetech_de_delivery_details_erased` | order_snapshot |  |
 | wp_user_api | `cetech_de_dismissed_notices` | user_preferences |  |
 | wp_user_api | `_cetech_de_shipments_reviewed_event_id` | user_preferences |  |
@@ -174,6 +179,8 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | wp_transient | `cetech_de_scoped_draft_` | legacy_ephemeral | 900 s |
 | wp_transient | `cetech_de_geo_rl_` | legacy_ephemeral | 60 s |
 | wp_transient | `cetech_de_embed_rl_` | legacy_ephemeral | 60 s |
+| wp_transient | `cetech_de_status_rl_` | legacy_ephemeral | 60 s |
+| wp_transient | `cetech_de_status_or_` | legacy_ephemeral | 60 s |
 | wp_transient | `cetech_de_opt_rl_` | legacy_ephemeral | 60 s |
 | wp_transient | `cetech_de_api_rl_` | legacy_ephemeral | 60 s |
 | wp_transient | `cetech_de_geo_` | legacy_ephemeral | 120 s |
@@ -191,6 +198,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | action_scheduler_api | `cetech_de_schema6_coverage_upgrade_tick` | owned_dispatch |  |
 | action_scheduler_api | `cetech_de_data_lifecycle_cleanup_batch` | owned_dispatch |  |
 | action_scheduler_api | `cetech_de_events_run` | owned_dispatch |  |
+| action_scheduler_api | `cetech_de_whatsapp_send` | owned_dispatch |  |
 | action_scheduler_api | `action_scheduler_shared_storage` | shared_external |  |
 | object_cache_provider | `cetech_de_geography` | shared_external |  |
 | object_cache_provider | `cetech_de_geography_managed_v1` | shared_external |  |
@@ -254,10 +262,11 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | `checkout.pause_updated` | The pause changed, for example its end time. |
 | `checkout.resumed` | Delivery checkout is open again. |
 
-## Extension points for PHP code (7)
+## Extension points for PHP code (8)
 
 | Hook | Kind | Called in |
 | --- | --- | --- |
+| `cetech_de_delivery_status_tries_per_minute` | filter | `src/Application/DeliveryStatus/DeliveryStatusLookup.php` |
 | `cetech_de_postcode_required_countries` | filter | `src/Application/Geography/GeographyPostcodeRelevance.php`, `src/Application/Geography/StorefrontGeographyEndpoint.php` |
 | `cetech_de_services_registered` | action | `src/Bootstrap/Plugin.php` |
 | `cetech_de_storefront_options_per_minute` | filter | `src/Support/StorefrontOptionsBudget.php` |
