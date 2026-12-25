@@ -144,6 +144,20 @@ for ( const [ name, slug ] of [ [ 'Blocks', BLOCKS ], [ 'Classic', CLASSIC ] ] )
 					shipping: STREET,
 				} );
 			} );
+
+			// Payment plugins such as Paystack and Stripe listen while every order is paid, also a cash one.
+			test( 'delivery, paid in cash while a payment plugin is active', async ( { page } ) => {
+				wp( 'option', 'update', 'browser_orders_payment_plugin', 'yes' );
+				try {
+					await addToCart( page, { choice: 'Delivery' } );
+					await openCheckout( page, slug );
+					await typeAddress( page, slug );
+					expect( await placeOrder( page ) ).toMatchObject( { payment: 'cod', total: 150, delivery: 50, shipping: STREET } );
+					expect( wp( 'option', 'get', 'browser_orders_payment_plugin' ).trim() ).toBe( 'heard cod' );
+				} finally {
+					wp( 'option', 'delete', 'browser_orders_payment_plugin' );
+				}
+			} );
 		}
 	} );
 }

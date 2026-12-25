@@ -800,3 +800,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** A forgotten number fails in the first minute, on the author's own computer.
 - **What we learned:** A second copy of a fact is safe only when something cheap compares the copies.
 - **Recommendation:** When a slow check fails for a reason that reading a file would show, add that reading as a unit test in the same pull request.
+
+### 66. Our own check must allow the plugins real shops have
+
+**Certainty:** Verified on a throwaway shop with the Paystack plugin 5.9.0 and simulated answers from Paystack, 25 December 2026.
+
+- **Context:** On the block checkout the plugin checks an order once more just before WooCommerce asks for payment.
+- **Challenge:** With the Paystack plugin active, the block checkout refused every order, also one paid in cash and also with Paystack switched off in WooCommerce's settings. All our automated orders passed.
+- **Root cause:** Before trusting WooCommerce's payment hook, the check allowed exactly two listeners: itself and WooCommerce. Paystack's plugin listens there for every order, as other payment plugins do. The test shop had no payment plugin.
+- **Action:** The check now asks for what it needs: it runs first, once, and WooCommerce's own handler is there, once. Other listeners may follow.
+- **Outcome:** Orders pass with and without the Paystack plugin. A browser order with a stand-in payment plugin is now in CI.
+- **What we learned:** "Nobody else may be here" looks safe, but on a real shop it means "nobody can buy". See also lesson 60.
+- **Recommendation:** Let a check say what must be true, not who may be present. Try each release on a shop with the live shop's payment plugin active.

@@ -28,6 +28,14 @@ Not on staging yet.
 - **Privacy:** erasing, exporting and the time to keep delivery details cover returns too. An order is not cleaned by age while goods are still coming back.
 - **Database:** version 16 adds two tables, for returns and their items. No existing table changes, and no permission is added.
 
+## 1.0.0-m3.0-dev.19, 25 December 2026 (development, database 15)
+
+Not on staging yet.
+
+- **Fixed:** with a payment plugin such as Paystack active, the block checkout refused every order with "Your delivery choices need to be checked again", also when the customer paid in cash. The Classic checkout was not affected. The plugin now accepts other plugins on WooCommerce's payment hook, as long as its own check runs first and WooCommerce's handler is there.
+- **Tests:** the browser orders place one order while a stand-in payment plugin is active.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.18, 25 December 2026 (development, database 15)
 
 Not on staging yet.

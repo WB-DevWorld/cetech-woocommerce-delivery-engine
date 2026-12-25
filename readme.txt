@@ -4,6 +4,8 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
 Stable tag: 1.0.0-m3.0-dev.20
+
+Stable tag: 1.0.0-m3.0-dev.19
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -67,6 +69,9 @@ Restore the database backup and the older plugin folder together. An older versi
 = 1.0.0-m3.0-dev.20 =
 * Added: staff can record goods that come back, and the customer sees where the return stands. It is off until staff turn on "Returns" in Settings. Refunds are still made in WooCommerce.
 * Changed: database version 16 adds two tables for returns. Back up the database before you update.
+
+= 1.0.0-m3.0-dev.19 =
+* Fixed: with a payment plugin such as Paystack active, the block checkout refused orders that need a delivery or pickup choice, whichever payment method the customer picked.
 
 = 1.0.0-m3.0-dev.18 =
 * Added: staff can print parcel labels from Today's Deliveries, from a rider's page and from a shipment, on A4 paper or on a label printer. Off by default: Settings, Advanced settings, "Printed parcel labels".
