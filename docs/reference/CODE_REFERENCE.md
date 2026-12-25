@@ -8,14 +8,14 @@ Built from the source by `php scripts/verify-docs.php --write`. CI fails when th
 
 | Item | Value |
 | --- | --- |
-| Plugin version | `1.0.0-m3.0-dev.18` |
-| Database (schema) version | `15` |
+| Plugin version | `1.0.0-m3.0-dev.20` |
+| Database (schema) version | `16` |
 | WordPress, at least | 6.5 |
 | PHP, at least | 8.3 |
 | WooCommerce, at least | 8.0 |
 | Text domain | `cetech-woocommerce-delivery-engine` |
 
-## Feature switches (31)
+## Feature switches (32)
 
 Each switch is a WordPress option named `cetech_de_` plus the name below. The texts are the ones staff see.
 
@@ -52,8 +52,9 @@ Each switch is a WordPress option named `cetech_de_` plus the name below. The te
 | `enable_delivery_fee_after_order` | off | Agree the delivery fee after the order | For places without a delivery price: the customer orders and pays for the products, staff send a delivery fee, and the customer accepts it or collects the goods. Choose which Delivery Options under Delivery Engine → Delivery Fees. Needs “Save delivery details on the order”. |
 | `enable_rider_page` | off | Riders and their phone page | Adds Delivery Engine → Riders. Staff give deliveries to a rider and send them a private link. The rider sees addresses and phone numbers on their phone, and records what was delivered and the cash collected. Turning this off closes every rider link. Needs shipment records. |
 | `enable_delivery_labels` | off | Printed parcel labels | Adds a “Print labels” button to Today’s deliveries, to a rider’s page and to each shipment. Staff print a label with the customer’s name, address and phone number, the order number, what is still to be paid and a code that opens the shipment for staff. On A4 paper or on a label printer. Needs shipment records. |
+| `enable_returns` | off | Returns | Adds Delivery Engine → Returns. Staff record goods that come back after a delivery or pickup, or because a delivery failed: why, which items, how they come back, whether they arrived and how it ended. The customer sees where the return stands with their order. Refunds are still made in WooCommerce. Needs shipment records. |
 
-## Migrations (15)
+## Migrations (16)
 
 | Database version | Migration |
 | --- | --- |
@@ -72,8 +73,9 @@ Each switch is a WordPress option named `cetech_de_` plus the name below. The te
 | 13 | `20261222130000_create_event_outbox_tables` |
 | 14 | `20261222140000_create_pickup_schedule_tables` |
 | 15 | `20261225030000_create_rider_tables` |
+| 16 | `20261225190000_create_return_tables` |
 
-## Database tables (48)
+## Database tables (50)
 
 Full names are the WordPress table prefix, then `delivery_engine_`, then the name below.
 
@@ -95,6 +97,7 @@ Full names are the WordPress table prefix, then `delivery_engine_`, then the nam
 | events | 3 | `event_outbox`, `webhook_subscriptions`, `webhook_deliveries` |
 | pickup_schedule | 2 | `pickup_schedules`, `pickup_reservations` |
 | rider | 2 | `riders`, `rider_deliveries` |
+| return | 2 | `returns`, `return_items` |
 
 ## Other stored data and scheduled work
 
@@ -131,6 +134,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | wp_option | `cetech_de_delivery_details_retention_months` | configuration |  |
 | wp_option | `cetech_de_clean_start_receipts` | data_lifecycle |  |
 | wp_option | `cetech_de_fee_after_order` | configuration |  |
+| wp_option | `cetech_de_returns_policy` | configuration |  |
 | wp_option | `cetech_de_full_delete_request` | data_lifecycle |  |
 | wp_option | `cetech_de_wpml_texts` | configuration |  |
 | wp_option | `cetech_de_capabilities_version` | bootstrap |  |

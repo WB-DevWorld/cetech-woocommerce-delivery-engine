@@ -40,7 +40,7 @@ Then:
 7. Before customers order: set the keep time for delivery details to 5 years and 3 months, the owner's choice, and tick WooCommerce's setting for erase requests ([personal data](SECURITY_AND_PRIVACY.md#erase-export-and-keep-times)).
 8. If the site has French pages: have a French speaker read the texts customers see first. The French that comes with the plugin is machine-made.
 
-On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-31).
+On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-32).
 
 **Delivery details for search engines** is one of these switches. The Activate button leaves it off. Before ticking it:
 
@@ -88,6 +88,19 @@ The switch `enable_delivery_labels` ("Printed parcel labels", under Advanced set
 - Print one test sheet per printer. The print window must use the same paper, 100% size and no margins. Many office printers leave out the outer 4 to 5 mm of a sheet. The text stays 7 mm away from the edge.
 - The QR code is drawn on the shop's own server. It holds only the address of the shipment's staff page, which asks for a login.
 - Switching it off removes the buttons and the label page.
+
+## Returns
+
+The switch `enable_returns` ("Returns", under Advanced settings) is off, and the Activate button leaves it off. It needs shipment records and database version 16. The steps for staff are in the [training guide](../training/11-STAGE-14-SHIPMENTS.md#returns).
+
+1. Turn the switch on and save.
+2. Open **Delivery Engine → Returns** and fill in **Your returns policy** with what the owner decided. "Customers read now" shows the exact words. Leave it empty to promise nothing.
+3. Fill in the contact phone number in Settings. Customers are told to call it to ask for a return.
+
+- A new policy applies to orders placed after it was saved. Older orders keep the one they were placed under, or none.
+- Texts typed in the policy are shown as typed, in every language. The other sentences are translated.
+- Switching it off hides the pages and the customer's view. Returns and the policy stay.
+- To go back to a version before database 16, use the backup from before the update, as for every database change.
 
 ## Delivery status page
 
@@ -140,7 +153,7 @@ Deactivating the plugin or installing another version never deletes anything. De
 
 | Goes | Stays |
 | --- | --- |
-| All 48 plugin tables: settings, shipments, riders, installed locations, events | WooCommerce orders, with the delivery details saved on them |
+| All 50 plugin tables: settings, shipments, riders, returns, installed locations, events | WooCommerce orders, with the delivery details saved on them |
 | All saved options, switches and temporary rows that begin with `cetech_de_` | Products and WooCommerce's shipping zones and settings. The empty Delivery method can be removed from a zone by hand |
 | The plugin's settings on user accounts, and its permissions on roles. A permission given to one person directly stays | The delivery status page in WordPress, if there is one |
 | `uploads/cetech-delivery-engine/`, with location files and Clean Start backups | Carts of visitors, until WooCommerce ends them. WooCommerce's log files |

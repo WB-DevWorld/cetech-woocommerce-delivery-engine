@@ -38,7 +38,9 @@ Use PASS, FAIL, BLOCKED or NOT TESTED.
 | 11. Address in another town | | | The words you saw: |
 | 12. Today's Deliveries | | | |
 | 13. Settings keep their ticks | | none | |
-| 14. An order in French | | | Wrong or English texts: |
+| 14. Parcel labels | | | |
+| 15. Returns | | | |
+| 16. An order in French | | | Wrong or English texts: |
 
 ## Faults
 

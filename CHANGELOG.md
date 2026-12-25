@@ -16,6 +16,18 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 
+## 1.0.0-m3.0-dev.20, 25 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** staff record goods that come back after a delivery or pickup, and parcels that come back because a delivery failed or was refused: which products and how many, why, how they come back, who pays for the way back, whether they arrived and in what state, and how it ended. A new page **Returns** lists them, and each shipment shows its own. Never more can come back than was sent.
+- **Added:** the customer sees where a return stands, in My Account with the order and on the delivery status page.
+- **Added:** the shop writes its own returns policy on the same page: a number of days, who pays for the way back, goods that can't come back and free text. It starts empty, and then customers read nothing about it. An order keeps the policy it was placed under.
+- All of this is behind the switch "Returns", which is off ([how to use it](docs/training/11-STAGE-14-SHIPMENTS.md#returns)). Asked for by the owner on 25 December.
+- **Not changed:** refunds. Staff make them in WooCommerce and choose that refund on the return. A return changes no order status, total, payment, stock or shipment.
+- **Privacy:** erasing, exporting and the time to keep delivery details cover returns too. An order is not cleaned by age while goods are still coming back.
+- **Database:** version 16 adds two tables, for returns and their items. No existing table changes, and no permission is added.
+
 ## 1.0.0-m3.0-dev.18, 25 December 2026 (development, database 15)
 
 Not on staging yet.
