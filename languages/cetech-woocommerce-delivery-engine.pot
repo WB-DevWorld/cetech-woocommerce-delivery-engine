@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T04:21:38+00:00\n"
+"POT-Creation-Date: 2026-12-25T07:31:43+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -711,14 +711,14 @@ msgstr ""
 msgid "Delivery options for an item in your cart have changed. Please return to your cart and choose a delivery option. You do not need to remove the product."
 msgstr ""
 
+#: src/Application/Checkout/DeliveryPriceConfirmation.php
+msgid "Your order has not been placed. Check the new total, then place your order again to confirm."
+msgstr ""
+
 #. translators: 1: delivery name, such as "Delivery to Accra", 2: old price, 3: new price
 #: src/Application/Checkout/DeliveryPriceConfirmation.php
 #, php-format
 msgid "The price of “%1$s” has changed from %2$s to %3$s."
-msgstr ""
-
-#: src/Application/Checkout/DeliveryPriceConfirmation.php
-msgid "Your order has not been placed. Check the new total, then place your order again to confirm."
 msgstr ""
 
 #. translators: 1: old price, 2: new price
@@ -6675,6 +6675,10 @@ msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Keep them (nothing is removed by age)"
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Remove after 5 years and 3 months"
 msgstr ""
 
 #. translators: %d: number of months.
