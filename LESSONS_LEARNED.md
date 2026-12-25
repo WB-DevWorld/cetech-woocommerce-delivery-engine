@@ -16,7 +16,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 | Theme | Lessons |
 | --- | --- |
-| [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66 |
+| [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77 |
 | [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56 |
 | [Planning and scope](#planning-and-scope) | 14 to 19, 62 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
@@ -180,6 +180,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Testing this way then found a second fault in the first repair: signed-in customers with a saved address were refused once on the block checkout. It found an older one too: an option priced only for a wider area was shown and then refused.
 - **What we learned:** A test written by someone who knows the workaround tests the workaround.
 - **Recommendation:** Keep order tests for each checkout that do only what the page asks for: a guest, a signed-in customer, the chosen place, another place, a changed price.
+
+### 77. A search and replace also changes the test that should catch it
+
+**Certainty:** Verified ([#354](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/354), `488564a7`).
+
+- **Context:** Returns raised the database version from 15 to 16, and the number stands in many checks.
+- **Challenge:** The longest CI job failed at its last step, after all its 634 cases had passed. Two later branches had copied the fault.
+- **Root cause:** One replacement changed every 15. One of them was the number of a stop signal (SIGTERM), not a database version. The test double held the same number and changed with it, so the quick test still passed.
+- **Action:** Both numbers were put back, and the branches were joined on the repaired one.
+- **Outcome:** The joined branch passed all checks in one run.
+- **What we learned:** A test that repeats the number of the code moves along with it.
+- **Recommendation:** When a version number changes, read each changed line instead of replacing all of them. Name a constant after its meaning, such as `signal.SIGTERM`.
 
 ## WordPress, WooCommerce and databases
 
