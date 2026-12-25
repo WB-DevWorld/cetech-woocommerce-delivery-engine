@@ -15,7 +15,9 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
-## Next development version (database 14)
+## 1.0.0-m3.0-dev.13, 25 December 2026 (development, database 14)
+
+Not installed anywhere yet.
 
 - **Added:** Today's Deliveries, a staff page to run a day from: late, today's and undated deliveries by area, with address, call and WhatsApp buttons, items, what is still to be paid, one status change for up to 50 deliveries, and a list to print. It appears when shipment records are on. No database change ([how to use it](docs/training/11-STAGE-14-SHIPMENTS.md#todays-deliveries)).
 - **Added:** a shipment's own page shows the delivery address, the phone number with call and WhatsApp buttons, and the customer's note.
@@ -30,7 +32,6 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Added:** the delivery option answers for product and cart pages have a request limit per address, like place search. They answer for published products only, except to staff who may see the draft.
 - **Changed:** about 300 admin texts are in plain words. The new words are in the [language guide](docs/ADMIN-UI-LANGUAGE-GUIDE.md#words-to-use). Error messages name a field by its label, not by its internal key.
 - **Changed:** Settings shows ten basic settings. The rest, with Access, is in a closed "Advanced settings" section, and status information is in a closed section of its own. No setting was removed, and saved values stay as they are.
-- **Changed:** Location Packs asks for the country by name, has the download ticked until there is a first list, and shows the status in words. A chosen file is used instead of the download, and a file that did not arrive gives an error.
 - **Fixed:** checkboxes without a name for screen readers, most of them in the Access table, have one.
 - **Changed:** the product page fills in the country and lists only the countries, regions and towns in the active Delivery Areas. The shopper can start with the town: Delivery, then the town, gives the price. Before, they went through every country, then the region, then the town. A town that is not served says so. No database change.
 - **Added:** checkout opens with the country, region and town chosen on the product, on the Classic page and the Checkout block. An address that already has a street stays, and a cart that goes to two places fills in nothing.
@@ -43,7 +44,6 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Changed:** the saved price quote, which is switched off, refuses to work while any price rule exists. It does not know them.
 - **Added:** a setting "Delivery details for search engines", off by default and not part of the Activate button. The product data that WooCommerce prints then holds the delivery price and days, taken from the shop's own Delivery Options and Charges. A country is named only when every address in it can get the product. Where areas differ, it gives the highest price. A product that can only be collected no longer claims to be delivered. No database change ([limits](docs/knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#known-limits)).
 - **Added:** delivery fee agreed after the order. For a place without a delivery price the customer can order first; staff send a fee under Delivery Engine, Delivery Fees, and the customer accepts it or collects the goods. The fee is a separate WooCommerce order. The plugin never refunds. Behind the switch "Agree the delivery fee after the order", which is off. No database change. See [the guide](docs/operations/DELIVERY_FEE_AFTER_ORDER.md).
-- **Fixed:** checkout refused every free delivery in a shop that charges tax.
 - **Added:** a delivery status page. A customer sees each recorded step of a delivery or pickup without signing in, through the link in the order's emails or with the order number and the email address or phone number on the order. It shows no name, address or price. Off by default, no database change ([how it works](docs/operations/OPERATIONS_GUIDE.md#delivery-status-page)).
 - **Added:** WhatsApp messages about six shipment statuses, for customers who ask for them on that page. Off by default and never used: it needs a WhatsApp Business account and approved texts first ([what is needed](docs/operations/WHATSAPP_MESSAGES.md)).
 - **Added:** the Setup Guide loads the town list of the shop's country, CETECH's own list for Ghana, in the step for Delivery Areas and Delivery Charges. The step can be passed without it.

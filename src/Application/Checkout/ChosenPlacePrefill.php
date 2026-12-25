@@ -25,7 +25,12 @@ final class ChosenPlacePrefill {
 	}
 
 	public function on_checkout_open(): void {
-		if ( ! function_exists( 'is_checkout' ) || ! is_checkout() || ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url() ) || ! function_exists( 'WC' ) ) {
+		if ( ! function_exists( 'is_checkout' ) || ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url() ) || ! function_exists( 'WC' ) ) {
+			return;
+		}
+
+		// WooCommerce does not count a second page that holds the checkout block.
+		if ( ! is_checkout() && ! ( function_exists( 'has_block' ) && has_block( 'woocommerce/checkout' ) ) ) {
 			return;
 		}
 
