@@ -4,7 +4,7 @@ For shop staff. You place one delivery order and one pickup order on the staging
 
 | | |
 | --- | --- |
-| Version to test | `1.0.0-m3.0-dev.12`, database (schema) 14 |
+| Version to test | `1.0.0-m3.0-dev.13`, database (schema) 14 |
 | Where | The staging shop only, **never the live shop** |
 | Time | Plan about an hour for tests 1 to 4. The extra tests are for afterwards |
 | Report | Copy the [test report](TEST-REPORT.md) and fill it in as you go |
@@ -29,7 +29,7 @@ Three things are normal on staging:
 ## Test 1: before you start
 
 1. Log in to staging. If the WP Rocket menu is in the bar at the top, use it to clear the cache.
-2. Open **Delivery Engine → Settings**. The line near the top must read `Delivery Engine 1.0.0-m3.0-dev.12 · schema 14`. Can't open Settings? Ask an administrator to read the line to you. Another version? Stop, and tell the coordinator.
+2. Open **Delivery Engine → Settings**. The line near the top must read `Delivery Engine 1.0.0-m3.0-dev.13 · schema 14`. Can't open Settings? Ask an administrator to read the line to you. Another version? Stop, and tell the coordinator.
 3. On the same page, an administrator checks that these are ticked:
    - Show delivery details on the customer’s order page
    - Keep shipment records
