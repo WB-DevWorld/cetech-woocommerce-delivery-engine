@@ -533,7 +533,7 @@ final class ReturnsPage {
 	private static function open_table( array $headers ): void {
 		echo '<div class="cetech-de-admin-table-wrap" style="overflow-x:auto"><table class="widefat striped cetech-de-admin-table"><thead><tr>';
 		foreach ( $headers as $header ) {
-			echo '<th scope="col">' . esc_html( $header ) . '</th>';
+			echo '<th scope="col" style="white-space:nowrap">' . esc_html( $header ) . '</th>';
 		}
 		echo '</tr></thead><tbody>';
 	}
