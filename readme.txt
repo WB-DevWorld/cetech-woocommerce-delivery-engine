@@ -65,6 +65,7 @@ Restore the database backup and the older plugin folder together. An older versi
 
 = 1.0.0-m3.0-dev.17 =
 * Added: the plugin's own texts in French. It is a machine-made translation: a French speaker should read what customers see before a shop uses it.
+* Added: with WPML, shoppers see the names and texts that staff type for delivery options and pickup locations in their own language.
 * Fixed: some texts on staff pages and in the delivery choice could not be translated.
 * Fixed: two staff notices asked for their translation too early.
 

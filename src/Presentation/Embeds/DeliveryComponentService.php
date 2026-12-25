@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Embeds;
 
+use CetechDeliveryEngine\Application\Translation\StorefrontLanguage;
 use CetechDeliveryEngine\Application\Geography\StorefrontGeographyEndpoint;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Bootstrap\Module\EmbedsModule;
@@ -364,7 +365,7 @@ final class DeliveryComponentService {
 				$handle,
 				'cetechDeCartContextEditor',
 				[
-					'ajaxUrl'   => function_exists( 'admin_url' ) ? admin_url( 'admin-ajax.php' ) : '',
+					'ajaxUrl'   => StorefrontLanguage::ajax_url(),
 					'geography' => [
 						'childrenAction' => StorefrontGeographyEndpoint::CHILDREN_ACTION,
 						'searchAction'   => StorefrontGeographyEndpoint::SEARCH_ACTION,
@@ -385,7 +386,7 @@ final class DeliveryComponentService {
 	 */
 	private function script_config(): array {
 		return [
-			'ajaxUrl'           => function_exists( 'admin_url' ) ? admin_url( 'admin-ajax.php' ) : '',
+			'ajaxUrl'           => StorefrontLanguage::ajax_url(),
 			'optionsAction'     => EmbedNames::OPTIONS_ACTION,
 			'optionsNonce'      => function_exists( 'wp_create_nonce' ) ? wp_create_nonce( EmbedNames::OPTIONS_ACTION ) : '',
 			'destinationAction' => EmbedNames::DESTINATION_ACTION,

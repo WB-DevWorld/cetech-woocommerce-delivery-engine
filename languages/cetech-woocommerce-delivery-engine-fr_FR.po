@@ -17133,3 +17133,18 @@ msgstr "lieu"
 msgctxt "block keyword"
 msgid "deliver to"
 msgstr "livrer à"
+
+msgid "This is a translation. It uses the delivery settings of the original product."
+msgstr "Ceci est une traduction. Elle utilise les réglages de livraison du produit d’origine."
+
+msgid "Open the original product"
+msgstr "Ouvrir le produit d’origine"
+
+msgid "Translate the names, descriptions and instructions you wrote under WPML → String Translation, in the group “CETECH Delivery Engine”. A text without a translation is shown as you wrote it. A translated product uses the delivery settings of the original product."
+msgstr "Traduisez les noms, descriptions et instructions que vous avez écrits dans WPML → Traduction de chaînes, dans le groupe « CETECH Delivery Engine ». Un texte sans traduction s’affiche tel que vous l’avez écrit. Un produit traduit utilise les réglages de livraison du produit d’origine."
+
+msgid "Delivery texts can be translated"
+msgstr "Les textes de livraison peuvent être traduits"
+
+msgid "Turn on WPML’s String Translation add-on to translate delivery texts"
+msgstr "Activez le module Traduction de chaînes de WPML pour traduire les textes de livraison"

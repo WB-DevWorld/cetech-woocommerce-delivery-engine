@@ -91,6 +91,21 @@ The link then appears on the order-received page, in WooCommerce's order emails 
 
 What it shows, who can open it and for how long: [security and privacy](SECURITY_AND_PRIVACY.md#the-delivery-status-page). Messages by WhatsApp: [WHATSAPP_MESSAGES.md](WHATSAPP_MESSAGES.md).
 
+## Translate what staff typed (WPML)
+
+The plugin brings its own words in each language it ships. What staff type, such as the name of a Delivery Option, is translated in WPML. You need WPML with its String Translation add-on, and WooCommerce Multilingual (WCML) for translated products.
+
+1. Save the delivery options, pickup locations and products in the shop's default language, then open any page of the WordPress admin.
+2. Open WPML → String Translation and choose the group "CETECH Delivery Engine". It lists the names and descriptions of Delivery Options, the name, instructions and ready time of pickup locations, and each different "Estimated delivery" text.
+3. Translate them. A text without a translation is shown as staff typed it. After you change a text, translate it again.
+
+- **Set delivery on the original product only.** A translated product uses the same settings. Its Delivery panel says so and links to the original.
+- An order keeps the language in which it was placed.
+- Addresses and the names of places are not translated.
+- A shop without WPML works as before.
+
+**Before a shop relies on it,** place one order for delivery and one for pickup in each language, and change the language once with an item in the cart. This was tested with a stand-in for WPML, not with WPML itself.
+
 ## Pause checkout
 
 With `enable_emergency_pause_control` on, an administrator can stop all checkouts with a reason and an end time, from the admin or with `wp cetech-de pause start --reason="..." --user=<login>`. Resume with `pause resume`. Every change is recorded. See [INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md).

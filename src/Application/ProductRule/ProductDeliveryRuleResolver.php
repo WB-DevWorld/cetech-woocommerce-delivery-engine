@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\ProductRule;
 
+use CetechDeliveryEngine\Application\Translation\StorefrontLanguage;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentAvailability;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 use CetechDeliveryEngine\Domain\Enum\ProductTargetType;
@@ -463,7 +464,7 @@ final class ProductDeliveryRuleResolver {
 		$ids = array_values( array_unique( array_filter( $ids, static fn ( int $id ): bool => $id > 0 ) ) );
 		sort( $ids, SORT_NUMERIC );
 
-		return $ids;
+		return StorefrontLanguage::settings_category_ids( $ids );
 	}
 
 	/**

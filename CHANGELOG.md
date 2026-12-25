@@ -21,6 +21,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 Not on staging yet.
 
 - **Added:** the plugin's own texts in French, for customers and staff. They show when the site, or the reader's own language, is French. The translation is machine-made: a French speaker should read what customers see before a shop uses it.
+- **Added:** with WPML, shoppers see in their language what staff type: names and descriptions of Delivery Options, names, instructions and ready times of pickup locations, and "Estimated delivery" texts. They are translated in WPML's String Translation ([how](docs/operations/OPERATIONS_GUIDE.md#translate-what-staff-typed-wpml)). A translated product uses the delivery settings of its original. Tried with a stand-in for WPML's hooks, not with WPML itself. A shop without WPML does not change.
 - **Fixed:** some texts could not be translated at all, because they were fixed in English. They are parts of the product page's delivery choice, and on staff pages the names of the settings, their explanations and several notices. In English, a few labels read slightly differently.
 - **Fixed:** the notices "requires WooCommerce" and "is active" were translated before WordPress had loaded any translation. In a translated shop that filled the debug log.
 - **Database:** no change.

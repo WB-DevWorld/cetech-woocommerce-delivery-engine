@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Presentation\Admin;
 
 use CetechDeliveryEngine\Application\Configuration\Admin\ConfigurationFieldCatalog;
 use CetechDeliveryEngine\Application\Configuration\Admin\ScopedConfigurationAdminService;
+use CetechDeliveryEngine\Application\Translation\StorefrontLanguage;
 use CetechDeliveryEngine\Domain\Configuration\ConfigurationFieldKey;
 use CetechDeliveryEngine\Domain\Configuration\ConfigurationScope;
 use CetechDeliveryEngine\Domain\Enum\ConfigurationScopeType;
@@ -82,6 +83,16 @@ final class ProductDeliveryPanel {
 	}
 
 	private function render_summary( ConfigurationScopeType $scope_type, int $scope_id, ?int $parent_id ): void {
+		$settings_id = StorefrontLanguage::settings_id( $scope_type->value, $scope_id );
+		if ( $settings_id !== $scope_id ) {
+			$original_id = null === $parent_id ? $settings_id : StorefrontLanguage::settings_id( 'product', $parent_id );
+			echo '<h3>' . esc_html__( 'Delivery', 'cetech-woocommerce-delivery-engine' ) . '</h3>';
+			echo '<p>' . esc_html__( 'This is a translation. It uses the delivery settings of the original product.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			echo '<p><a class="button" href="' . esc_url( add_query_arg( [ 'post' => $original_id, 'action' => 'edit' ], admin_url( 'post.php' ) ) ) . '">' . esc_html__( 'Open the original product', 'cetech-woocommerce-delivery-engine' ) . '</a></p>';
+
+			return;
+		}
+
 		$product_label = null;
 		$variation_label = null;
 		$category_ids = [];

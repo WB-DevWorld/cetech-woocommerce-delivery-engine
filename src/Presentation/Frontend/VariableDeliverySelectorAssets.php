@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Frontend;
 
+use CetechDeliveryEngine\Application\Translation\StorefrontLanguage;
 use CetechDeliveryEngine\Application\Runtime\ProductDeliveryRuntimeConfigurationRouter;
 use CetechDeliveryEngine\Application\Selector\VariationDeliveryOptionsEndpoint;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
@@ -76,7 +77,7 @@ final class VariableDeliverySelectorAssets {
 			self::HANDLE,
 			'cetechDeVariableDelivery',
 			[
-				'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
+				'ajaxUrl'   => StorefrontLanguage::ajax_url(),
 				'action'    => VariationDeliveryOptionsEndpoint::ACTION,
 				'nonce'     => wp_create_nonce( VariationDeliveryOptionsEndpoint::ACTION ),
 				'productId' => $product_id,

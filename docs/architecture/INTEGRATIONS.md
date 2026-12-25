@@ -16,7 +16,8 @@ What the plugin connects to, how, and how well each connection is proven. State 
 | Redis object cache | Through WordPress only | **HISTORICAL**: used on test sites with older versions | |
 | WoodMart theme | WooCommerce's normal hooks, no special code | **HISTORICAL** for M2. **UNKNOWN** for the batch | acceptance list |
 | WCFM marketplace | Sellers are kept out of delivery administration, always on when WCFM is present | **HISTORICAL**, tested in September | [record](../POST-RC9-WCFM-ISOLATION-QA.md) |
-| WPML, WCML, VitePOS | None. The reserved switch names were removed in `dev.13`. A first WPML adapter exists on the branch `feat/post-rc9-wpml` and was never joined or tried with the batch | **Not in the plugin** | |
+| WPML | The names, descriptions and instructions staff type are listed in WPML's String Translation and shown in the shopper's language. A translated product uses the delivery settings of its original. Only WPML's documented hooks are used (`src/Integrations/WPML`). Always on when WPML is present, no switch | **VERIFIED** with a stand-in for those hooks: four French orders on both checkouts, 25 December 2026. **UNKNOWN** with WPML itself and with WCML, which are paid or were not available | [how to translate](../operations/OPERATIONS_GUIDE.md#translate-what-staff-typed-wpml) |
+| VitePOS | None. The reserved switch name was removed in `dev.13` | **Not in the plugin** | |
 | Currency switchers (WOOCS) | None. Rates are read in the order's currency and never converted | **UNKNOWN**, never tested | [known limit](../knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#known-limits) |
 | Payment plugins (Paystack and others) | Through WooCommerce order statuses | **UNKNOWN** for the batch | |
 | Cities Shipping Zones | None | Reported as clashing. Do not run it beside this plugin | Reported, not tested again |

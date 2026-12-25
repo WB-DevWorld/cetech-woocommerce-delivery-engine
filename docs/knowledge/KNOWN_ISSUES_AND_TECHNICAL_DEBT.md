@@ -20,6 +20,7 @@ Only the first of these is known to stop an order on the current version.
 | Blocks with WoodMart | The plugin's blocks and WooCommerce's block product page were tried with Storefront and Twenty Twenty-Five only | Unknown with WoodMart and on staging |
 | Currency fallback | Thirteen places assume GHS or USD when WooCommerce gives no currency. WooCommerce always gives one, so shoppers should never meet it | Found by reading |
 | Package contents | Packages up to `dev.10` hold internal folders (`docs/`, `scripts/` and, from `dev.8`, `hq/`). Repaired for the next version. See [builds](../engineering/CI_CD_AND_RELEASE.md#known-problems) | Verified in the script. No ZIP opened |
+| Needs Attention in another language | The counted list stores each reason as a finished sentence. Staff who use another language read it in the language it was counted in, until the next count. The repair is to store a code and translate it when shown | Found by reading |
 | REST switch text | Staff read "read-only", but the API can also change a status, create shipments and set tracking details | Verified |
 
 ## Known limits

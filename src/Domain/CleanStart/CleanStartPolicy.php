@@ -54,6 +54,7 @@ final class CleanStartPolicy {
 		'cetech_de_shipment_creation_failure_order_ids', 'cetech_de_cod_awaiting_shipment_order_ids', 'cetech_de_shipment_ops_issues', 'cetech_de_checkout_refusal_alerts',
 		'cetech_de_fee_after_order', // Lists Delivery Options by id.
 		'cetech_de_service_promise_adoption', // Lists Delivery Options by id.
+		'cetech_de_wpml_texts', // Made again from the new settings.
 	];
 
 	/** Feature switches are kept as well, see dispositions(). */
