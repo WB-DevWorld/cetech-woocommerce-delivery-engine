@@ -35,6 +35,9 @@ Use PASS, FAIL, BLOCKED or NOT TESTED.
 | 8. Service or download | | | |
 | 9. Product with choices | | none | |
 | 10. Price changed during checkout | | | Old charge put back: yes / no |
+| 11. Address in another town | | | The words you saw: |
+| 12. Today's Deliveries | | | |
+| 13. Settings keep their ticks | | none | |
 
 ## Faults
 

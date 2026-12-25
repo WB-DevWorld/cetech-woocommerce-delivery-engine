@@ -2,7 +2,7 @@
 
 Installing, setting up, watching and updating the plugin on a real site. For staff at work the [training guides](../training/README.md) are the place to go, though they describe rc.12 and lack everything newer.
 
-**State on 25 December 2026:** the live shop does not run the plugin. Staging runs dev.11. What is installed where is in [STATUS_CURRENT.md](../STATUS_CURRENT.md).
+**State on 25 December 2026:** the live shop does not run the plugin. Staging runs dev.13. What is installed where is in [STATUS_CURRENT.md](../STATUS_CURRENT.md).
 
 ## Before any install
 
@@ -37,7 +37,7 @@ Then:
 4. Fix what Needs Attention lists.
 5. Press **Activate Delivery Engine**. This switches on the shopper-facing features together.
 6. Turn on the rest one at a time in Settings, and write down when and with what result.
-7. Before customers order: decide the keep time and tick WooCommerce's setting for erase requests ([personal data](SECURITY_AND_PRIVACY.md#erase-export-and-keep-times)).
+7. Before customers order: set the keep time for delivery details to 5 years and 3 months, the owner's choice, and tick WooCommerce's setting for erase requests ([personal data](SECURITY_AND_PRIVACY.md#erase-export-and-keep-times)).
 
 On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-29).
 

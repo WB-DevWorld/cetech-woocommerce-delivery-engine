@@ -68,7 +68,7 @@ The full list of wishes is the [requirement register](../product/CAPABILITY-REGI
 
 | Priority | Work | Why |
 | --- | --- | --- |
-| Before live | Choose how long delivery details are kept, and tick WooCommerce's setting for orders | [How it works](../operations/SECURITY_AND_PRIVACY.md#erase-export-and-keep-times) |
+| Before live | Set the keep time to 5 years and 3 months (chosen by the owner on 25 December), and tick WooCommerce's setting for orders | [How it works](../operations/SECURITY_AND_PRIVACY.md#erase-export-and-keep-times) |
 | Soon after | Retire the M2 line, host pinned tools, remove or archive unused engines | [Recommendations](RECOMMENDATIONS.md) |
 | Later | Split `Plugin.php` and large admin pages, one editor for all four screens, code style checks | [Technical debt](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#technical-debt) |
 
@@ -77,7 +77,7 @@ The full list of wishes is the [requirement register](../product/CAPABILITY-REGI
 1. Who reviews regularly as the second person. A second account approved #287 on 24 December. Every merge into `master` needs such a review.
 2. Which contact number shoppers see, and who pays for a second delivery attempt.
 3. Whether a customer who refuses a later delivery fee chooses between pickup and cancelling, or the shop does.
-4. How long delivery records are kept, and how much data loss and downtime is acceptable.
+4. How much data loss and downtime is acceptable.
 5. Who may pause checkout without asking.
 6. Turning on Dependabot alerts, a setting only an administrator can change ([how](../engineering/DEVELOPMENT_GUIDE.md#dependencies)).
 7. When tax falls due on prepaid, pay-on-delivery and deposit orders. This needs an accountant.

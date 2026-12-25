@@ -14,8 +14,11 @@ final class DeliveryDetailsRetention {
 
 	public const KEEP = 0;
 
+	/** The time CETECH chose for its own shop: 5 years and 3 months. */
+	public const FIVE_YEARS_THREE_MONTHS = 63;
+
 	/** @var list<int> */
-	public const CHOICES = [ self::KEEP, 6, 12, 24, 36, 72 ];
+	public const CHOICES = [ self::KEEP, 6, 12, 24, 36, self::FIVE_YEARS_THREE_MONTHS, 72 ];
 
 	public function months(): int {
 		return self::parse( get_option( self::OPTION_NAME, self::KEEP ) ) ?? self::KEEP;

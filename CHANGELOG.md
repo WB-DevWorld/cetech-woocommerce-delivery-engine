@@ -16,9 +16,13 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
+## Next development version
+
+- **Added:** the keep time for delivery details can be 5 years and 3 months. The setting still starts at "Keep them".
+
 ## 1.0.0-m3.0-dev.13, 25 December 2026 (development, database 14)
 
-Not installed anywhere yet.
+On staging since 25 December 2026, 07:27 UTC.
 
 - **Added:** Today's Deliveries, a staff page to run a day from: late, today's and undated deliveries by area, with address, call and WhatsApp buttons, items, what is still to be paid, one status change for up to 50 deliveries, and a list to print. It appears when shipment records are on. No database change ([how to use it](docs/training/11-STAGE-14-SHIPMENTS.md#todays-deliveries)).
 - **Added:** a shipment's own page shows the delivery address, the phone number with call and WhatsApp buttons, and the customer's note.
@@ -63,7 +67,7 @@ Not installed anywhere yet.
 
 ## 1.0.0-m3.0-dev.12, 25 December 2026 (development, database 14)
 
-Not installed anywhere yet.
+Never installed on staging: `dev.13` replaced it.
 
 - **Fixed:** a shopper who chose only a country, region or town on the product could not order: both checkouts refused the full address typed there. Now every delivery item without an address of its own takes the address typed at checkout, if it lies in the place chosen for that item. An address elsewhere, or one the chosen option does not serve, is explained by product name, and can be corrected on the same page.
 - **Changed:** the red "add an address" message no longer greets shoppers who have only just opened the checkout, and the button "Use my checkout address" is gone. If the typed address changes the delivery price, the shopper sees the new price and confirms it.
@@ -74,7 +78,7 @@ Not installed anywhere yet.
 
 ## 1.0.0-m3.0-dev.11, 25 December 2026 (development, database 14)
 
-On staging since 25 December. Not accepted by staff yet.
+On staging on 25 December until `dev.13`. Staff did not test it.
 
 - **Changed:** the package leaves out `docs/`, `scripts/`, `hq/` and the project's own records. A shop needs none of them.
 - **Fixed:** an order set to Completed before it had a delivery shipment no longer gets one that says "Awaiting fulfilment". It was most visible with cash on delivery. Pickups already worked this way. When the payment itself completes the order, the shipment is still created.
