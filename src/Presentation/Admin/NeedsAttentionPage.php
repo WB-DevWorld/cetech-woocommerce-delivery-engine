@@ -226,7 +226,7 @@ final class NeedsAttentionPage {
 		echo '<p class="description cetech-de-attention-omitted">' . esc_html(
 			sprintf(
 				/* translators: %d: product rows shown */
-				__( 'Showing the first %d products. More may need attention; resolve these to see the next ones.', 'cetech-woocommerce-delivery-engine' ),
+				__( 'Showing the first %d products. There may be more. Fix these to see the next ones.', 'cetech-woocommerce-delivery-engine' ),
 				$shown
 			)
 		) . '</p>';
@@ -275,7 +275,7 @@ final class NeedsAttentionPage {
 		}
 
 		echo '<h2>' . esc_html__( 'Bulk jobs waiting for background processing', 'cetech-woocommerce-delivery-engine' ) . '</h2>';
-		echo '<p class="description">' . esc_html__( 'These catalog jobs have not advanced for ten minutes. Open the job and use Process next batch, or leave it for the site\'s background runner. Closing the browser did not cancel the job.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'These jobs have not moved for ten minutes. Open the job and press Process next batch, or wait for it to go on by itself. Closing the browser did not stop the job.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 
 		$rows = [];
 		foreach ( $jobs as $job ) {
@@ -318,7 +318,7 @@ final class NeedsAttentionPage {
 		echo '<p class="description cetech-de-attention-omitted">' . esc_html(
 			sprintf(
 				/* translators: 1: rows shown, 2: total open rows */
-				__( 'Showing the first %1$d of %2$d. The remaining rows stay open and are counted in the badge; resolve these to see the next ones.', 'cetech-woocommerce-delivery-engine' ),
+				__( 'Showing the first %1$d of %2$d. The others stay open and are counted in the menu. Deal with these to see the next ones.', 'cetech-woocommerce-delivery-engine' ),
 				$shown,
 				$total
 			)

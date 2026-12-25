@@ -15,6 +15,13 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
+## After 1.0.0-m3.0-dev.11 (not packaged yet)
+
+- **Changed:** about 300 admin texts are in plain words. The new words are in the [language guide](docs/ADMIN-UI-LANGUAGE-GUIDE.md#words-to-use). Error messages name a field by its label, not by its internal key.
+- **Changed:** Settings shows ten basic settings. The rest, with Access, is in a closed "Advanced settings" section, and status information is in a closed section of its own. No setting was removed, and saved values stay as they are.
+- **Changed:** Location Packs asks for the country by name, has the download ticked until there is a first list, and shows the status in words. A chosen file is used instead of the download, and a file that did not arrive gives an error.
+- **Fixed:** checkboxes without a name for screen readers, most of them in the Access table, have one.
+
 ## 1.0.0-m3.0-dev.11, 25 December 2026 (development, database 14)
 
 Not installed anywhere yet.

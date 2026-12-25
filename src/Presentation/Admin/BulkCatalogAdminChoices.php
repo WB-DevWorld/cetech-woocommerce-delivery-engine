@@ -168,7 +168,7 @@ final class BulkCatalogAdminChoices {
 			'Configured Fulfilment Availability',
 			'Effective Fulfilment Availability',
 			'Site-wide vs Product Exception',
-			'Variation override vs parent inheritance',
+			'Variations with their own settings',
 			'Selected product IDs on this form',
 		];
 	}

@@ -41,7 +41,7 @@ Terms match what you see in the Delivery Engine screens. Technical implementatio
 
 **Legacy Rule** — Older text-based country/region/city condition kept as evidence after canonical coverage is active.
 
-**Safe Reconciliation** — Button **Run safe legacy reconciliation** on Location Packs. Revisits migration leftovers after a pack is ready. Does not reset all areas. Does not overwrite valid manual canonical coverage.
+**Safe Reconciliation** — Button **Match older areas now** on Location Packs. Revisits migration leftovers after a pack is ready. Does not reset all areas. Does not overwrite valid manual canonical coverage.
 
 **Delivery Option** — Service customers choose (Standard Delivery, Same Day, Pickup).
 
@@ -85,7 +85,7 @@ Terms match what you see in the Delivery Engine screens. Technical implementatio
 
 **Delivery Charge** — See **Delivery Charge / Rate Card** above.
 
-**Ready** — Two uses: (1) Location Pack **ready** = usable geography dataset. (2) Preview Delivery **Ready** = that product’s delivery setup is complete enough to apply. Context tells them apart.
+**Ready** — Two uses: (1) Location Pack **Ready** = usable geography dataset. (2) Preview Delivery **Ready** = that product’s delivery setup is complete enough to apply. Context tells them apart.
 
 **Pickup Location** — A store collection point used when Store pickup is offered.
 

@@ -42,7 +42,7 @@ final class ProductDeliverySelectionValidator implements ProductDeliverySelectio
 		if ( '' === $display_key ) {
 			return ProductDeliverySelectionValidationResult::invalid(
 				'invalid_display_key',
-				__( 'A delivery choice identifier is required.', 'cetech-woocommerce-delivery-engine' )
+				__( 'A delivery choice code is needed.', 'cetech-woocommerce-delivery-engine' )
 			);
 		}
 
@@ -96,7 +96,7 @@ final class ProductDeliverySelectionValidator implements ProductDeliverySelectio
 		if ( ! $result->success ) {
 			return ProductDeliverySelectionValidationResult::invalid(
 				'resolver_failed',
-				(string) ( $result->error ?? __( 'The Delivery Engine could not determine which legacy delivery rule applies.', 'cetech-woocommerce-delivery-engine' ) ),
+				(string) ( $result->error ?? __( 'The Delivery Engine could not find out which older delivery rule applies.', 'cetech-woocommerce-delivery-engine' ) ),
 				$warnings
 			);
 		}
@@ -115,7 +115,7 @@ final class ProductDeliverySelectionValidator implements ProductDeliverySelectio
 		if ( null === $matched ) {
 			return ProductDeliverySelectionValidationResult::invalid(
 				'option_not_found',
-				__( 'No matching delivery choice was found for that identifier.', 'cetech-woocommerce-delivery-engine' ),
+				__( 'No delivery choice was found for that code.', 'cetech-woocommerce-delivery-engine' ),
 				$warnings
 			);
 		}

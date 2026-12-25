@@ -178,89 +178,64 @@ final class DeliverySettingsPage {
 			AdminFormHelper::nonce_field( self::ACTION_ACTIVATE );
 			echo '<input type="hidden" name="cetech_de_action" value="' . esc_attr( self::ACTION_ACTIVATE ) . '" />';
 			echo '<p><button type="submit" class="button button-primary">' . esc_html__( 'Activate Delivery Engine', 'cetech-woocommerce-delivery-engine' ) . '</button></p>';
-			echo '<p class="description">' . esc_html__( 'This also turns on delivery details on order pages and in emails, pickup hours, shipment records, store pickup records and shipment status emails to customers. You can turn each of them off below.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'This also turns on delivery details on order pages and in emails, pickup hours, shipment records, store pickup records and delivery emails to customers. You can turn each of them off below.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 			echo '</form>';
 		}
 		AdminPageLayout::close_section();
 
 		$this->emergency_control?->render();
-		$this->quote_placement?->render();
 
 		echo '<form id="cetech-de-settings-form" method="post" action="">';
 		AdminFormHelper::nonce_field( self::ACTION_SAVE );
 		echo '<input type="hidden" name="cetech_de_action" value="' . esc_attr( self::ACTION_SAVE ) . '" />';
 
 		AdminPageLayout::open_section(
-			__( 'Customer experience', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Optional presentation choices for customers.', 'cetech-woocommerce-delivery-engine' )
+			__( 'Basic settings', 'cetech-woocommerce-delivery-engine' ),
+			__( 'These are the settings most shops need. Everything else is under Advanced settings below.', 'cetech-woocommerce-delivery-engine' )
 		);
 		AdminPageLayout::open_form_panel(
-			__( 'What customers see', 'cetech-woocommerce-delivery-engine' )
+			__( 'Customer experience', 'cetech-woocommerce-delivery-engine' ),
+			__( 'What customers see in their order and in emails.', 'cetech-woocommerce-delivery-engine' )
 		);
-		echo '<tr><th scope="row">' . esc_html__( 'Estimated delivery', 'cetech-woocommerce-delivery-engine' ) . '</th><td>';
-		echo '<p>' . esc_html__( 'Shown automatically whenever the Delivery Option or Site-wide Default contains an estimate.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
-		echo '</td></tr>';
 		foreach ( $this->customer_experience_settings() as $setting ) {
 			$this->render_setting_checkbox( $setting, $flags );
 		}
+		$this->render_contact_number();
 		AdminPageLayout::close_form_panel();
-		AdminPageLayout::close_section();
 
-		AdminPageLayout::open_section(
+		AdminPageLayout::open_form_panel(
 			__( 'Orders', 'cetech-woocommerce-delivery-engine' ),
-			__( 'What staff and customers see after an order is placed.', 'cetech-woocommerce-delivery-engine' )
+			__( 'What staff do after a customer orders.', 'cetech-woocommerce-delivery-engine' )
 		);
-		AdminPageLayout::open_form_panel(
-			__( 'Order display', 'cetech-woocommerce-delivery-engine' )
-		);
-		foreach ( $this->order_display_settings() as $setting ) {
-			$this->render_setting_checkbox( $setting, $flags );
-		}
-		AdminPageLayout::close_form_panel();
-		AdminPageLayout::close_section();
-
-		AdminPageLayout::open_section(
-			__( 'Shipments', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Optional staff shipment records and customer tracking links. These stay off after an upgrade until you turn them on or activate the Delivery Engine.', 'cetech-woocommerce-delivery-engine' )
-		);
-		AdminPageLayout::open_form_panel(
-			__( 'Shipment records and tracking', 'cetech-woocommerce-delivery-engine' )
-		);
-		foreach ( $this->shipment_release_settings() as $setting ) {
+		foreach ( $this->order_work_settings() as $setting ) {
 			$this->render_setting_checkbox( $setting, $flags );
 		}
 		$this->render_cash_on_delivery_methods();
-		$this->render_contact_number();
-		echo '<tr><th scope="row"></th><td>';
-		echo '<p class="description">' . esc_html__(
-			'Customer Track shipment still requires shipment records to be on, a tracking link setting that is on, and a safe http or https tracking URL. Turning on tracking links alone does not create shipment records or change checkout.',
-			'cetech-woocommerce-delivery-engine'
-		) . '</p>';
-		echo '</td></tr>';
 		AdminPageLayout::close_form_panel();
 		AdminPageLayout::close_section();
 
-		$this->render_access_section();
-
-		$this->render_storefront_status_section( $flags );
-		$this->render_integrations_status_section();
-
 		AdminPageLayout::open_advanced(
-			__( 'Advanced', 'cetech-woocommerce-delivery-engine' )
+			__( 'Advanced settings', 'cetech-woocommerce-delivery-engine' ),
+			'cetech-de-advanced-settings'
 		);
 		echo '<p class="description">' . esc_html__(
-			'Reserved and support-only details. Normal stores do not need to change these.',
+			'Most shops never need to change these. The button below saves the basic and the advanced settings together.',
 			'cetech-woocommerce-delivery-engine'
 		) . '</p>';
 
-		if ( current_user_can( Capabilities::DIAGNOSTICS ) ) {
-			echo '<p><a class="button button-secondary" href="' . esc_url( AdminPageRenderer::list_url( AdminMenu::SYSTEM_STATUS_SLUG ) ) . '">' . esc_html__( 'Open Technical Diagnostics', 'cetech-woocommerce-delivery-engine' ) . '</a></p>';
-			echo '<p class="description">' . esc_html__( 'Support-only health and diagnostic details. Opening that screen does not change store configuration.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		AdminPageLayout::open_form_panel(
+			__( 'Order details', 'cetech-woocommerce-delivery-engine' )
+		);
+		foreach ( $this->advanced_order_settings() as $setting ) {
+			$this->render_setting_checkbox( $setting, $flags );
 		}
+		AdminPageLayout::close_form_panel();
+
+		$this->render_access_section();
 
 		AdminPageLayout::open_form_panel(
 			__( 'Experimental and future features', 'cetech-woocommerce-delivery-engine' ),
-			__( 'These items are not part of the supported storefront in this release.', 'cetech-woocommerce-delivery-engine' )
+			__( 'Not ready for use in this release.', 'cetech-woocommerce-delivery-engine' )
 		);
 		foreach ( $this->experimental_settings() as $setting ) {
 			$this->render_setting_checkbox( $setting, $flags, true, ! empty( $setting['unavailable'] ) );
@@ -278,22 +253,22 @@ final class DeliverySettingsPage {
 
 		AdminPageLayout::open_form_panel(
 			__( 'Development and testing', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Information only. This release does not seed demo catalog data.', 'cetech-woocommerce-delivery-engine' )
+			__( 'For information only.', 'cetech-woocommerce-delivery-engine' )
 		);
-		echo '<tr><th scope="row">' . esc_html__( 'Demo data on activation', 'cetech-woocommerce-delivery-engine' ) . '</th><td>';
-		echo '<p>' . esc_html__( 'Not used. This release does not create demo Delivery Areas, Delivery Options, or Delivery Charges on activation or upgrade.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<tr><th scope="row">' . esc_html__( 'Demo data', 'cetech-woocommerce-delivery-engine' ) . '</th><td>';
+		echo '<p>' . esc_html__( 'Not used. The plugin does not create demo Delivery Areas, Delivery Options or Delivery Charges.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		echo '</td></tr>';
 		AdminPageLayout::close_form_panel();
 
 		AdminPageLayout::open_form_panel(
 			__( 'Maintenance', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Uninstall and data handling options.', 'cetech-woocommerce-delivery-engine' )
+			__( 'What happens when you uninstall the plugin.', 'cetech-woocommerce-delivery-engine' )
 		);
 		AdminFormHelper::checkbox_field(
 			'delete_data_on_uninstall',
 			__( 'Remove temporary data and permissions when uninstalling.', 'cetech-woocommerce-delivery-engine' ),
 			$delete,
-			__( 'Removes temporary geography responses, the activation notice and Delivery Engine role permissions. Your settings, order and shipment history, and saved records are kept.', 'cetech-woocommerce-delivery-engine' )
+			__( 'Removes temporary data and the Delivery Engine permissions of each role. Your settings, orders and shipments are kept.', 'cetech-woocommerce-delivery-engine' )
 		);
 		echo '<tr><th scope="row"></th><td>';
 		AdminPageLayout::open_technical_details();
@@ -309,17 +284,30 @@ final class DeliverySettingsPage {
 		submit_button( __( 'Save Changes', 'cetech-woocommerce-delivery-engine' ) );
 		echo '</div></form>';
 
+		$this->quote_placement?->render();
+
 		AdminPageLayout::open_section(
 			__( 'Setup Guide', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Review the guided setup without resetting your store or overwriting product exceptions.', 'cetech-woocommerce-delivery-engine' )
+			__( 'Go through the setup steps again. Nothing is reset.', 'cetech-woocommerce-delivery-engine' )
 		);
 		echo '<form method="post" action="">';
 		AdminFormHelper::nonce_field( self::ACTION_SETUP_AGAIN );
 		echo '<input type="hidden" name="cetech_de_action" value="' . esc_attr( self::ACTION_SETUP_AGAIN ) . '" />';
 		echo '<p><button type="submit" class="button">' . esc_html( AdminLanguage::run_setup_guide_again() ) . '</button></p>';
-		echo '<p class="description">' . esc_html__( 'This reopens your current configuration for guided review. It does not treat the installation as new.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Your current settings are shown at each step, so you can check or change them.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		echo '</form>';
 		AdminPageLayout::close_section();
+
+		AdminPageLayout::open_advanced( __( 'Status and support information', 'cetech-woocommerce-delivery-engine' ), 'cetech-de-support-information' );
+		echo '<p class="description">' . esc_html__( 'For checking only. Nothing here changes your shop.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		$this->render_storefront_status_section( $flags );
+		$this->render_integrations_status_section();
+
+		if ( current_user_can( Capabilities::DIAGNOSTICS ) ) {
+			echo '<p><a class="button button-secondary" href="' . esc_url( AdminPageRenderer::list_url( AdminMenu::SYSTEM_STATUS_SLUG ) ) . '">' . esc_html__( 'Open Technical Diagnostics', 'cetech-woocommerce-delivery-engine' ) . '</a></p>';
+			echo '<p class="description">' . esc_html__( 'Details that support staff may ask for. Opening that page changes nothing.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		}
+		AdminPageLayout::close_advanced();
 
 		$this->render_help_section();
 
@@ -381,7 +369,7 @@ final class DeliverySettingsPage {
 		}
 
 		$this->runtime->activate();
-		$this->action_handler->notices()->flash_success( __( 'Delivery Engine is active for Classic Checkout and Cart & Checkout Blocks.', 'cetech-woocommerce-delivery-engine' ) );
+		$this->action_handler->notices()->flash_success( __( 'The Delivery Engine is active. Customers can now choose a delivery at checkout.', 'cetech-woocommerce-delivery-engine' ) );
 		$this->action_handler->redirect( self::SLUG );
 	}
 
@@ -391,7 +379,7 @@ final class DeliverySettingsPage {
 		}
 
 		$this->action_handler->notices()->flash_success(
-			__( 'Setup guide opened with your current configuration. Product and variation exceptions stay protected.', 'cetech-woocommerce-delivery-engine' )
+			__( 'The Setup Guide shows your current settings. Your Product Exceptions are not changed.', 'cetech-woocommerce-delivery-engine' )
 		);
 		$this->action_handler->redirect( SetupWizardPage::SLUG, [ 'step' => 1 ] );
 	}
@@ -416,12 +404,12 @@ final class DeliverySettingsPage {
 		$rates_ready        = $flags[ ShippingRateCalculationGate::SHIPPING_FLAG ] && $active_rate_cards > 0;
 		$advanced_on        = $this->count_advanced_flags_enabled( $flags ) > 0;
 
-		$checkout_warning = __( 'Delivery fees will not appear at checkout until the everyday settings below are enabled in order and your rate cards are configured.', 'cetech-woocommerce-delivery-engine' );
+		$checkout_warning = __( 'Customers do not see delivery prices at checkout until setup is finished and you have a Delivery Charge.', 'cetech-woocommerce-delivery-engine' );
 
 		if ( $flags[ ShippingRateCalculationGate::SHIPPING_FLAG ] && ! $this->shipping_gate->is_upstream_ready() ) {
-			$checkout_warning = __( 'Show delivery fees at checkout is on, but earlier steps in the delivery choice pipeline still need to be enabled.', 'cetech-woocommerce-delivery-engine' );
+			$checkout_warning = __( 'Delivery prices are on, but customers can’t choose a delivery yet. Finish the Setup Guide and activate the Delivery Engine.', 'cetech-woocommerce-delivery-engine' );
 		} elseif ( ! $flags[ ShippingRateCalculationGate::SHIPPING_FLAG ] ) {
-			$checkout_warning = __( 'Turn on “Show delivery fees at checkout” below when you are ready for customers to see delivery pricing.', 'cetech-woocommerce-delivery-engine' );
+			$checkout_warning = __( 'Activate the Delivery Engine when you are ready for customers to see delivery prices.', 'cetech-woocommerce-delivery-engine' );
 		} elseif ( 0 === $active_rate_cards ) {
 			$checkout_warning = __( 'Add at least one active Delivery Charge so checkout has a delivery price to show.', 'cetech-woocommerce-delivery-engine' );
 		} elseif ( ! $woocommerce_active ) {
@@ -498,11 +486,11 @@ final class DeliverySettingsPage {
 
 		AdminPageLayout::open_section(
 			__( 'Checkout and storefront', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Supported checkout paths. These are not ordinary on/off switches.', 'cetech-woocommerce-delivery-engine' )
+			__( 'Which kinds of checkout page work with the Delivery Engine.', 'cetech-woocommerce-delivery-engine' )
 		);
 
 		echo '<table class="widefat striped cetech-de-integration-status"><thead><tr>';
-		echo '<th>' . esc_html__( 'Capability', 'cetech-woocommerce-delivery-engine' ) . '</th>';
+		echo '<th>' . esc_html__( 'What', 'cetech-woocommerce-delivery-engine' ) . '</th>';
 		echo '<th>' . esc_html__( 'Status', 'cetech-woocommerce-delivery-engine' ) . '</th>';
 		echo '<th>' . esc_html__( 'Currently in use', 'cetech-woocommerce-delivery-engine' ) . '</th>';
 		echo '</tr></thead><tbody>';
@@ -512,11 +500,11 @@ final class DeliverySettingsPage {
 		echo '<td>' . esc_html__( 'Automatically available', 'cetech-woocommerce-delivery-engine' ) . '</td></tr>';
 
 		echo '<tr><th scope="row">' . esc_html__( 'Site-wide Defaults at checkout', 'cetech-woocommerce-delivery-engine' ) . '</th>';
-		echo '<td>' . esc_html( $ecr_active ? __( 'Active', 'cetech-woocommerce-delivery-engine' ) : __( 'Not active — use Activate Delivery Engine', 'cetech-woocommerce-delivery-engine' ) ) . '</td>';
+		echo '<td>' . esc_html( $ecr_active ? __( 'Active', 'cetech-woocommerce-delivery-engine' ) : __( 'Not active yet. Use the “Activate Delivery Engine” button', 'cetech-woocommerce-delivery-engine' ) ) . '</td>';
 		echo '<td>' . esc_html( $runtime_active ? __( 'Yes', 'cetech-woocommerce-delivery-engine' ) : __( 'No', 'cetech-woocommerce-delivery-engine' ) ) . '</td></tr>';
 
-		echo '<tr><th scope="row">' . esc_html__( 'Product variation inheritance', 'cetech-woocommerce-delivery-engine' ) . '</th>';
-		echo '<td>' . esc_html( $variable_active ? __( 'Inherent when Site-wide Defaults are active', 'cetech-woocommerce-delivery-engine' ) : __( 'Follows Site-wide Defaults activation', 'cetech-woocommerce-delivery-engine' ) ) . '</td>';
+		echo '<tr><th scope="row">' . esc_html__( 'Product variations use the defaults', 'cetech-woocommerce-delivery-engine' ) . '</th>';
+		echo '<td>' . esc_html( $variable_active ? __( 'Active', 'cetech-woocommerce-delivery-engine' ) : __( 'Starts together with Site-wide Defaults', 'cetech-woocommerce-delivery-engine' ) ) . '</td>';
 		echo '<td>' . esc_html( $variable_active ? __( 'Yes', 'cetech-woocommerce-delivery-engine' ) : __( 'No', 'cetech-woocommerce-delivery-engine' ) ) . '</td></tr>';
 
 		$blocks_status = $blocks?->state_label() ?? __( 'Supported', 'cetech-woocommerce-delivery-engine' );
@@ -527,7 +515,7 @@ final class DeliverySettingsPage {
 
 		echo '</tbody></table>';
 		echo '<p class="description">' . esc_html__(
-			'Classic checkout remains available. Cart and Checkout Blocks use the same Delivery Engine pricing, validation, and order snapshots. Turning off Site-wide Defaults is a support rollback, not a Settings checkbox.',
+			'Every kind of checkout page uses the same delivery prices and checks. Only support can turn Site-wide Defaults off again.',
 			'cetech-woocommerce-delivery-engine'
 		) . '</p>';
 		AdminPageLayout::close_section();
@@ -536,7 +524,7 @@ final class DeliverySettingsPage {
 	private function render_integrations_status_section(): void {
 		AdminPageLayout::open_section(
 			__( 'Optional integrations', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Detected dependencies and whether a Delivery Engine adapter exists. These are not compatibility switches.', 'cetech-woocommerce-delivery-engine' )
+			__( 'Other plugins and themes found on your site, and whether the Delivery Engine has special support for them.', 'cetech-woocommerce-delivery-engine' )
 		);
 
 		$statuses = $this->integration_status?->all() ?? [];
@@ -545,12 +533,12 @@ final class DeliverySettingsPage {
 		echo '<th>' . esc_html__( 'Integration', 'cetech-woocommerce-delivery-engine' ) . '</th>';
 		echo '<th>' . esc_html__( 'Status', 'cetech-woocommerce-delivery-engine' ) . '</th>';
 		echo '<th>' . esc_html__( 'Version', 'cetech-woocommerce-delivery-engine' ) . '</th>';
-		echo '<th>' . esc_html__( 'Adapter', 'cetech-woocommerce-delivery-engine' ) . '</th>';
+		echo '<th>' . esc_html__( 'Special support', 'cetech-woocommerce-delivery-engine' ) . '</th>';
 		echo '<th>' . esc_html__( 'Currently in use', 'cetech-woocommerce-delivery-engine' ) . '</th>';
 		echo '</tr></thead><tbody>';
 
 		if ( [] === $statuses ) {
-			echo '<tr><td colspan="5">' . esc_html__( 'Integration status is unavailable on this screen.', 'cetech-woocommerce-delivery-engine' ) . '</td></tr>';
+			echo '<tr><td colspan="5">' . esc_html__( 'This information is not available right now.', 'cetech-woocommerce-delivery-engine' ) . '</td></tr>';
 		}
 
 		foreach ( $statuses as $status ) {
@@ -584,13 +572,13 @@ final class DeliverySettingsPage {
 
 		echo '<tr><th scope="row"><label for="' . esc_attr( $flag ) . '">' . esc_html( $setting['label'] ) . '</label></th><td>';
 		printf(
-			'<label><input type="checkbox" id="%1$s" name="%2$s" value="1" %3$s %4$s /></label>',
+			'<input type="checkbox" id="%1$s" name="%2$s" value="1" aria-describedby="%1$s-help" %3$s %4$s />',
 			esc_attr( $flag ),
 			esc_attr( $name ),
 			checked( $checked, true, false ),
 			disabled( $disabled, true, false )
 		);
-		echo '<p class="description">' . esc_html( $setting['description'] ) . '</p>';
+		echo '<p class="description" id="' . esc_attr( $flag . '-help' ) . '">' . esc_html( $setting['description'] ) . '</p>';
 
 		if ( $disabled ) {
 			echo '<p class="description"><em>' . esc_html__( 'Future / unavailable', 'cetech-woocommerce-delivery-engine' ) . '</em></p>';
@@ -619,7 +607,7 @@ final class DeliverySettingsPage {
 
 		AdminPageLayout::open_section(
 			__( 'Access', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Administrators always retain full Delivery Engine access. Configure access for other WordPress roles below.', 'cetech-woocommerce-delivery-engine' )
+			__( 'Administrators always retain full Delivery Engine access. Tick what each other role may do.', 'cetech-woocommerce-delivery-engine' )
 		);
 
 		echo '<div class="cetech-de-access-protected-admin" data-cetech-de-access-protected-admin="1">';
@@ -641,9 +629,9 @@ final class DeliverySettingsPage {
 
 		echo '<div class="cetech-de-access-table-wrap">';
 		echo '<table class="widefat striped cetech-de-access-table" data-cetech-de-access-table>';
-		echo '<thead><tr><th>' . esc_html__( 'Role', 'cetech-woocommerce-delivery-engine' ) . '</th>';
+		echo '<thead><tr><th scope="col">' . esc_html__( 'Role', 'cetech-woocommerce-delivery-engine' ) . '</th>';
 		foreach ( $permissions as $permission ) {
-			echo '<th>' . esc_html( $permission['label'] ) . '</th>';
+			echo '<th scope="col">' . esc_html( $permission['label'] ) . '</th>';
 		}
 		echo '</tr></thead><tbody>';
 
@@ -657,13 +645,15 @@ final class DeliverySettingsPage {
 				$name     = 'access[' . $slug . '][' . $permission['key'] . ']';
 				echo '<td>';
 				printf(
-					'<input type="checkbox" class="cetech-de-access-cap" name="%1$s" value="1" %2$s %3$s data-cetech-de-access-cap="%4$s" %5$s %6$s />',
+					'<input type="checkbox" class="cetech-de-access-cap" name="%1$s" value="1" aria-label="%7$s" %2$s %3$s data-cetech-de-access-cap="%4$s" %5$s %6$s />',
 					esc_attr( $name ),
 					checked( $checked, true, false ),
 					disabled( $disabled, true, false ),
 					esc_attr( $permission['key'] ),
 					$permission['implies_view'] ? 'data-cetech-de-implies-view="1"' : '',
-					RoleAccessService::PERMISSION_VIEW === $permission['key'] ? 'data-cetech-de-access-view="1"' : ''
+					RoleAccessService::PERMISSION_VIEW === $permission['key'] ? 'data-cetech-de-access-view="1"' : '',
+					/* translators: 1: role name, such as Shop manager, 2: permission, such as Manage Shipments */
+					esc_attr( sprintf( __( '%1$s: %2$s', 'cetech-woocommerce-delivery-engine' ), $role['name'], $permission['label'] ) )
 				);
 				echo '</td>';
 			}
@@ -672,7 +662,7 @@ final class DeliverySettingsPage {
 
 		echo '</tbody></table></div>';
 		AdminPageLayout::open_technical_details();
-		echo '<p class="description">' . esc_html__( 'These checkboxes grant or revoke WordPress capabilities for subordinate roles only. Administrator capabilities are protected server-side. WordPress remains the authority for every Delivery Engine page and save action.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Each tick gives or takes away one WordPress permission for that role. Administrator permissions can’t be removed here.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		AdminPageLayout::close_technical_details();
 		AdminPageLayout::close_section();
 	}
@@ -680,16 +670,16 @@ final class DeliverySettingsPage {
 	private function render_help_section(): void {
 		AdminPageLayout::open_section(
 			__( 'Help', 'cetech-woocommerce-delivery-engine' ),
-			__( 'If delivery rates are not showing at checkout, check these first.', 'cetech-woocommerce-delivery-engine' )
+			__( 'If delivery prices do not show at checkout, check these first.', 'cetech-woocommerce-delivery-engine' )
 		);
 		echo '<div class="cetech-de-help-card">';
 		echo '<ol class="cetech-de-help-steps">';
 		echo '<li>' . esc_html__( 'Complete the Setup Guide so site-wide defaults are saved.', 'cetech-woocommerce-delivery-engine' ) . '</li>';
-		echo '<li>' . esc_html__( 'Make sure at least one Delivery Area exists.', 'cetech-woocommerce-delivery-engine' ) . '</li>';
+		echo '<li>' . esc_html__( 'Load your country’s town list in Location Packs, and make sure at least one Delivery Area exists.', 'cetech-woocommerce-delivery-engine' ) . '</li>';
 		echo '<li>' . esc_html__( 'Make sure at least one Delivery Option exists.', 'cetech-woocommerce-delivery-engine' ) . '</li>';
 		echo '<li>' . esc_html__( 'Make sure at least one active Delivery Charge exists.', 'cetech-woocommerce-delivery-engine' ) . '</li>';
-		echo '<li>' . esc_html__( 'In WooCommerce Shipping, add Delivery from Add shipping method to the zones where you want this plugin to operate. Rest of the World is optional unless you intend to support leftover addresses. You can do this before Activate Delivery Engine.', 'cetech-woocommerce-delivery-engine' ) . '</li>';
-		echo '<li>' . esc_html__( 'Activate Delivery Engine, then test with a customer address that matches a configured delivery area.', 'cetech-woocommerce-delivery-engine' ) . '</li>';
+		echo '<li>' . esc_html__( 'In WooCommerce Shipping, open each zone where you deliver, press Add shipping method and choose Delivery.', 'cetech-woocommerce-delivery-engine' ) . '</li>';
+		echo '<li>' . esc_html__( 'Activate the Delivery Engine, then test with an address inside one of your Delivery Areas.', 'cetech-woocommerce-delivery-engine' ) . '</li>';
 		echo '</ol>';
 		printf(
 			'<p class="cetech-de-help-action"><a class="button button-secondary" href="%1$s">%2$s</a> ',
@@ -716,28 +706,23 @@ final class DeliverySettingsPage {
 		return [
 			[
 				'flag'        => 'enable_customer_order_delivery_summary',
-				'label'       => __( 'Show delivery summary on customer order pages', 'cetech-woocommerce-delivery-engine' ),
-				'description' => __( 'Displays chosen delivery service details on the customer’s order view.', 'cetech-woocommerce-delivery-engine' ),
+				'label'       => __( 'Show delivery details on the customer’s order page', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Customers see the delivery they chose, the place and the estimated day.', 'cetech-woocommerce-delivery-engine' ),
 			],
 			[
 				'flag'        => 'enable_customer_email_delivery_summary',
-				'label'       => __( 'Include delivery summary in customer emails', 'cetech-woocommerce-delivery-engine' ),
-				'description' => __( 'Adds delivery details to WooCommerce customer order emails.', 'cetech-woocommerce-delivery-engine' ),
-			],
-		];
-	}
-
-	private function order_display_settings(): array {
-		return [
-			[
-				'flag'        => 'enable_order_delivery_snapshot_persistence',
-				'label'       => __( 'Save delivery details on orders', 'cetech-woocommerce-delivery-engine' ),
-				'description' => __( 'Stores a read-only delivery snapshot on each order for staff reference.', 'cetech-woocommerce-delivery-engine' ),
+				'label'       => __( 'Show delivery details in order emails', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Adds the same details to the emails WooCommerce sends about an order.', 'cetech-woocommerce-delivery-engine' ),
 			],
 			[
-				'flag'        => 'enable_pickup_schedule',
-				'label'       => __( 'Pickup hours, closures and capacity', 'cetech-woocommerce-delivery-engine' ),
-				'description' => __( 'Shows customers their planned collection day, and stops them choosing a Pickup Location that is closed or fully booked. Locations with nothing set work as before. Needs delivery details saved on orders.', 'cetech-woocommerce-delivery-engine' ),
+				'flag'        => 'enable_shipment_status_emails',
+				'label'       => __( 'Email customers about their delivery', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Sends an email when staff mark an order as dispatched, out for delivery, delivered, not delivered, delayed or ready for collection. Needs shipment records. Change the wording in WooCommerce → Settings → Emails.', 'cetech-woocommerce-delivery-engine' ),
+			],
+			[
+				'flag'        => 'enable_tracking_links',
+				'label'       => __( 'Show tracking links to customers', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Shows a “Track shipment” button when staff have added a tracking link to the shipment. Needs shipment records. It does not contact the carrier or update by itself.', 'cetech-woocommerce-delivery-engine' ),
 			],
 		];
 	}
@@ -745,17 +730,12 @@ final class DeliverySettingsPage {
 	/**
 	 * @return list<array{flag: string, label: string, description: string}>
 	 */
-	private function shipment_release_settings(): array {
+	private function order_work_settings(): array {
 		return [
 			[
 				'flag'        => 'enable_shipment_records',
-				'label'       => __( 'Enable shipment records', 'cetech-woocommerce-delivery-engine' ),
-				'description' => __( 'Turns on shipment creation and the staff Shipments workspace for eligible paid Delivery Engine orders.', 'cetech-woocommerce-delivery-engine' ),
-			],
-			[
-				'flag'        => 'enable_tracking_links',
-				'label'       => __( 'Enable customer tracking links', 'cetech-woocommerce-delivery-engine' ),
-				'description' => __( 'Allows customers to use Track shipment when a shipment has a valid tracking URL. This does not contact carriers or update tracking automatically.', 'cetech-woocommerce-delivery-engine' ),
+				'label'       => __( 'Keep shipment records', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Creates a shipment for each paid delivery order and shows the Shipments page to staff.', 'cetech-woocommerce-delivery-engine' ),
 			],
 			[
 				'flag'        => 'enable_pickup_collection',
@@ -763,9 +743,22 @@ final class DeliverySettingsPage {
 				'description' => __( 'Lets staff mark store pickups as ready for collection and collected. Needs shipment records.', 'cetech-woocommerce-delivery-engine' ),
 			],
 			[
-				'flag'        => 'enable_shipment_status_emails',
-				'label'       => __( 'Email customers about shipment status', 'cetech-woocommerce-delivery-engine' ),
-				'description' => __( 'Sends an email when staff record that an order is dispatched, out for delivery, delivered, not delivered, delayed or ready for collection. Needs shipment records. Change the wording in WooCommerce → Settings → Emails.', 'cetech-woocommerce-delivery-engine' ),
+				'flag'        => 'enable_pickup_schedule',
+				'label'       => __( 'Use pickup hours, closed days and daily limits', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Customers see their planned collection day, and can’t choose a Pickup Location that is closed or full. Locations with nothing set work as before. Needs “Save delivery details on orders” under Advanced settings.', 'cetech-woocommerce-delivery-engine' ),
+			],
+		];
+	}
+
+	/**
+	 * @return list<array{flag: string, label: string, description: string}>
+	 */
+	private function advanced_order_settings(): array {
+		return [
+			[
+				'flag'        => 'enable_order_delivery_snapshot_persistence',
+				'label'       => __( 'Save delivery details on orders', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Keeps a copy of what the customer chose with each order, so later changes to your settings don’t change old orders. Shipments and pickup hours need it, so leave it on.', 'cetech-woocommerce-delivery-engine' ),
 			],
 			[
 				'flag'        => 'enable_complete_order_on_delivery',
@@ -836,7 +829,7 @@ final class DeliverySettingsPage {
 			[
 				'flag'         => 'enable_customer_timeline',
 				'label'        => __( 'Customer delivery timeline (future feature)', 'cetech-woocommerce-delivery-engine' ),
-				'description'  => __( 'Reserved for a future customer-facing tracking timeline. Not part of this release.', 'cetech-woocommerce-delivery-engine' ),
+				'description'  => __( 'Planned for later. It does nothing in this release.', 'cetech-woocommerce-delivery-engine' ),
 				'unavailable'  => true,
 			],
 		];

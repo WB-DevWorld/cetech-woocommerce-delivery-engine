@@ -381,18 +381,18 @@ final class AdminOperationsDashboard {
 
 		if ( 0 === $state['active_rate_cards'] ) {
 			$warnings[] = [
-				'title'        => __( 'No active rate cards', 'cetech-woocommerce-delivery-engine' ),
-				'message'      => __( 'Customers may not see delivery fees yet. Add a rate card that links a delivery zone to a delivery offer.', 'cetech-woocommerce-delivery-engine' ),
-				'action_label' => __( 'Add rate card', 'cetech-woocommerce-delivery-engine' ),
+				'title'        => __( 'No active Delivery Charges', 'cetech-woocommerce-delivery-engine' ),
+				'message'      => __( 'Customers may not see delivery fees yet. Add a Delivery Charge that links a Delivery Area to a Delivery Option.', 'cetech-woocommerce-delivery-engine' ),
+				'action_label' => __( 'Add Delivery Charge', 'cetech-woocommerce-delivery-engine' ),
 				'action_url'   => add_query_arg( [ 'page' => RateCardsPage::SLUG, 'action' => 'add' ], admin_url( 'admin.php' ) ),
 			];
 		}
 
 		if ( $state['zone_count'] > 0 && $state['zones_without_rates'] > 0 ) {
 			$warnings[] = [
-				'title'        => __( 'Some zones have no rate cards', 'cetech-woocommerce-delivery-engine' ),
-				'message'      => __( 'One or more delivery zones do not have a matching active rate card. Customers in those areas may not get a delivery price.', 'cetech-woocommerce-delivery-engine' ),
-				'action_label' => __( 'Review rate cards', 'cetech-woocommerce-delivery-engine' ),
+				'title'        => __( 'Some Delivery Areas have no Delivery Charges', 'cetech-woocommerce-delivery-engine' ),
+				'message'      => __( 'One or more Delivery Areas do not have a matching active Delivery Charge. Customers in those areas may not get a delivery price.', 'cetech-woocommerce-delivery-engine' ),
+				'action_label' => __( 'Review Delivery Charges', 'cetech-woocommerce-delivery-engine' ),
 				'action_url'   => AdminPageRenderer::list_url( RateCardsPage::SLUG ),
 			];
 		}
@@ -461,11 +461,11 @@ final class AdminOperationsDashboard {
 	 */
 	private function render_summary( array $state ): void {
 		echo '<div class="cetech-de-summary-grid">';
-		$this->render_summary_stat( __( 'Delivery zones', 'cetech-woocommerce-delivery-engine' ), (int) $state['zone_count'] );
-		$this->render_summary_stat( __( 'Delivery offers', 'cetech-woocommerce-delivery-engine' ), (int) $state['offer_count'] );
-		$this->render_summary_stat( __( 'Rate cards (total)', 'cetech-woocommerce-delivery-engine' ), (int) $state['rate_card_count'] );
-		$this->render_summary_stat( __( 'Active rate cards', 'cetech-woocommerce-delivery-engine' ), (int) $state['active_rate_cards'] );
-		$this->render_summary_stat( __( 'Inactive rate cards', 'cetech-woocommerce-delivery-engine' ), (int) $state['inactive_rate_cards'] );
+		$this->render_summary_stat( __( 'Delivery Areas', 'cetech-woocommerce-delivery-engine' ), (int) $state['zone_count'] );
+		$this->render_summary_stat( __( 'Delivery Options', 'cetech-woocommerce-delivery-engine' ), (int) $state['offer_count'] );
+		$this->render_summary_stat( __( 'Delivery Charges (total)', 'cetech-woocommerce-delivery-engine' ), (int) $state['rate_card_count'] );
+		$this->render_summary_stat( __( 'Active Delivery Charges', 'cetech-woocommerce-delivery-engine' ), (int) $state['active_rate_cards'] );
+		$this->render_summary_stat( __( 'Inactive Delivery Charges', 'cetech-woocommerce-delivery-engine' ), (int) $state['inactive_rate_cards'] );
 		echo '</div>';
 	}
 
@@ -498,9 +498,9 @@ final class AdminOperationsDashboard {
 		echo '<div id="cetech-de-testing-instructions" class="cetech-de-help-card">';
 		echo '<h3 class="cetech-de-help-subtitle">' . esc_html__( 'How to check checkout', 'cetech-woocommerce-delivery-engine' ) . '</h3>';
 		echo '<ol class="cetech-de-help-steps">';
-		echo '<li>' . esc_html__( 'Make sure you have at least one zone, offer, and active rate card.', 'cetech-woocommerce-delivery-engine' ) . '</li>';
+		echo '<li>' . esc_html__( 'Make sure you have at least one Delivery Area, one Delivery Option and one active Delivery Charge.', 'cetech-woocommerce-delivery-engine' ) . '</li>';
 		echo '<li>' . esc_html__( 'Open your store and add a product to the cart.', 'cetech-woocommerce-delivery-engine' ) . '</li>';
-		echo '<li>' . esc_html__( 'Go to checkout and enter a delivery address inside one of your zones.', 'cetech-woocommerce-delivery-engine' ) . '</li>';
+		echo '<li>' . esc_html__( 'Go to checkout and enter a delivery address inside one of your Delivery Areas.', 'cetech-woocommerce-delivery-engine' ) . '</li>';
 		echo '<li>' . esc_html__( 'Confirm a delivery fee appears before placing the order.', 'cetech-woocommerce-delivery-engine' ) . '</li>';
 		echo '</ol>';
 

@@ -131,8 +131,8 @@ final class ShipmentReleaseSettingsTest extends TestCase {
 		$links   = FeatureFlagLabels::describe( 'enable_tracking_links' );
 		$timeline = FeatureFlagLabels::describe( 'enable_customer_timeline' );
 
-		self::assertSame( 'Enable shipment records', $records['label'] );
-		self::assertSame( 'Enable customer tracking links', $links['label'] );
+		self::assertSame( 'Keep shipment records', $records['label'] );
+		self::assertSame( 'Show tracking links to customers', $links['label'] );
 		self::assertStringContainsString( 'future', strtolower( $timeline['label'] ) );
 		self::assertStringNotContainsString( 'enable_', $records['label'] );
 		self::assertStringNotContainsString( 'feature flag', strtolower( $records['description'] ) );

@@ -199,9 +199,9 @@ final class RateCardsPage {
 	private function render_test_tool(): void {
 		$draft = $this->action_handler->notices()->consume_form_draft( self::SLUG . '_test' );
 
-		echo '<h3>' . esc_html__( 'Preview a rate card match', 'cetech-woocommerce-delivery-engine' ) . '</h3>';
+		echo '<h3>' . esc_html__( 'Preview a Delivery Charge match', 'cetech-woocommerce-delivery-engine' ) . '</h3>';
 		echo '<p class="description">' . esc_html__(
-			'Check which stored rate card would apply for a zone, offer, and quantity. This is read-only and does not change checkout or customer prices.',
+			'Check which stored Delivery Charge would apply for a Delivery Area, Delivery Option and quantity. This changes nothing in checkout or customer prices.',
 			'cetech-woocommerce-delivery-engine'
 		) . '</p>';
 
@@ -211,13 +211,13 @@ final class RateCardsPage {
 		echo '<table class="form-table" role="presentation"><tbody>';
 		AdminFormHelper::select_field(
 			'test_delivery_offer_id',
-			__( 'Delivery offer', 'cetech-woocommerce-delivery-engine' ),
+			__( 'Delivery Option', 'cetech-woocommerce-delivery-engine' ),
 			$this->required_select_options( $this->delivery_offer_options() ),
 			(string) ( $draft['test_delivery_offer_id'] ?? '' )
 		);
 		AdminFormHelper::select_field(
 			'test_destination_zone_id',
-			__( 'Destination zone', 'cetech-woocommerce-delivery-engine' ),
+			__( 'Delivery Area', 'cetech-woocommerce-delivery-engine' ),
 			$this->required_select_options( $this->destination_zone_options() ),
 			(string) ( $draft['test_destination_zone_id'] ?? '' )
 		);
@@ -281,13 +281,13 @@ final class RateCardsPage {
 		echo '<table class="form-table" role="presentation"><tbody>';
 		AdminFormHelper::select_field(
 			'quote_delivery_offer_id',
-			__( 'Delivery offer', 'cetech-woocommerce-delivery-engine' ),
+			__( 'Delivery Option', 'cetech-woocommerce-delivery-engine' ),
 			$this->required_select_options( $this->delivery_offer_options() ),
 			(string) ( $draft['quote_delivery_offer_id'] ?? '' )
 		);
 		AdminFormHelper::select_field(
 			'quote_destination_zone_id',
-			__( 'Destination zone', 'cetech-woocommerce-delivery-engine' ),
+			__( 'Delivery Area', 'cetech-woocommerce-delivery-engine' ),
 			$this->required_select_options( $this->destination_zone_options() ),
 			(string) ( $draft['quote_destination_zone_id'] ?? '' )
 		);
@@ -466,7 +466,7 @@ final class RateCardsPage {
 			__( 'Priority', 'cetech-woocommerce-delivery-engine' ),
 			isset( $record['priority'] ) ? (int) $record['priority'] : 100,
 			0,
-			__( 'Priority decides which rate card takes precedence if more than one card could apply. A lower number is considered first. Most rate cards can leave this unchanged (default 100).', 'cetech-woocommerce-delivery-engine' )
+			__( 'If more than one Delivery Charge fits, the one with the lowest number is used. Most charges can leave this at 100.', 'cetech-woocommerce-delivery-engine' )
 		);
 		AdminFormHelper::text_field(
 			'effective_from',
@@ -528,7 +528,7 @@ final class RateCardsPage {
 
 		if ( null !== $existing_by_code && (int) ( $existing_by_code['id'] ?? 0 ) !== $id ) {
 			$this->action_handler->notices()->stash_form_draft( self::SLUG, $input );
-			$this->action_handler->notices()->flash_error( __( 'A rate card with this code already exists.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'A Delivery Charge with this code already exists.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->redirect_to_form( $input );
 		}
 
@@ -554,7 +554,7 @@ final class RateCardsPage {
 		$saved_id = $this->repository->save( $payload );
 
 		if ( $saved_id <= 0 ) {
-			$this->action_handler->notices()->flash_error( __( 'Unable to save rate card.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Unable to save Delivery Charge.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
@@ -569,14 +569,14 @@ final class RateCardsPage {
 		if ( $audit_logged ) {
 			$this->action_handler->notices()->flash_success(
 				$id > 0
-					? __( 'Rate card updated.', 'cetech-woocommerce-delivery-engine' )
-					: __( 'Rate card created.', 'cetech-woocommerce-delivery-engine' )
+					? __( 'Delivery Charge updated.', 'cetech-woocommerce-delivery-engine' )
+					: __( 'Delivery Charge created.', 'cetech-woocommerce-delivery-engine' )
 			);
 		} else {
 			$this->action_handler->notices()->flash_warning(
 				$id > 0
-					? __( 'Rate card updated, but audit logging failed.', 'cetech-woocommerce-delivery-engine' )
-					: __( 'Rate card created, but audit logging failed.', 'cetech-woocommerce-delivery-engine' )
+					? __( 'Delivery Charge updated, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' )
+					: __( 'Delivery Charge created, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' )
 			);
 		}
 
@@ -588,26 +588,26 @@ final class RateCardsPage {
 		$id = isset( $_POST['id'] ) ? (int) $_POST['id'] : 0;
 
 		if ( $id <= 0 ) {
-			$this->action_handler->notices()->flash_error( __( 'Invalid rate card.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Invalid Delivery Charge.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
 		$previous = $this->repository->findById( $id );
 
 		if ( null === $previous ) {
-			$this->action_handler->notices()->flash_error( __( 'Rate card not found.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Delivery Charge not found.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
 		$was_already_inactive = RecordStatus::Inactive->value === (string) ( $previous['status'] ?? '' );
 
 		if ( ! $this->repository->softDelete( $id ) ) {
-			$this->action_handler->notices()->flash_error( __( 'Unable to deactivate rate card.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Unable to deactivate Delivery Charge.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
 		if ( $was_already_inactive ) {
-			$this->action_handler->notices()->flash_success( __( 'Rate card is already inactive.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_success( __( 'Delivery Charge is already inactive.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
@@ -620,9 +620,9 @@ final class RateCardsPage {
 		);
 
 		if ( $audit_logged ) {
-			$this->action_handler->notices()->flash_success( __( 'Rate card deactivated.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_success( __( 'Delivery Charge deactivated.', 'cetech-woocommerce-delivery-engine' ) );
 		} else {
-			$this->action_handler->notices()->flash_warning( __( 'Rate card deactivated, but audit logging failed.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_warning( __( 'Delivery Charge deactivated, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 
 		$this->action_handler->redirect( self::SLUG );
@@ -633,14 +633,14 @@ final class RateCardsPage {
 		$id = isset( $_POST['id'] ) ? (int) $_POST['id'] : 0;
 
 		if ( $id <= 0 ) {
-			$this->action_handler->notices()->flash_error( __( 'Invalid rate card.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Invalid Delivery Charge.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
 		$previous = $this->repository->findById( $id );
 
 		if ( null === $previous ) {
-			$this->action_handler->notices()->flash_error( __( 'Rate card not found.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Delivery Charge not found.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
@@ -652,16 +652,16 @@ final class RateCardsPage {
 		}
 
 		if ( ! $this->repository->hardDelete( $id ) ) {
-			$this->action_handler->notices()->flash_error( __( 'Unable to delete rate card.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Unable to delete Delivery Charge.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
 		$audit_logged = $this->audit_logger->log( 'deleted', 'rate_card', $id, $previous, null );
 
 		if ( $audit_logged ) {
-			$this->action_handler->notices()->flash_success( __( 'Rate card permanently deleted.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_success( __( 'Delivery Charge permanently deleted.', 'cetech-woocommerce-delivery-engine' ) );
 		} else {
-			$this->action_handler->notices()->flash_warning( __( 'Rate card deleted, but audit logging failed.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_warning( __( 'Delivery Charge deleted, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 
 		$this->action_handler->redirect( self::SLUG );
@@ -681,7 +681,7 @@ final class RateCardsPage {
 		$record = $this->repository->findById( $id );
 
 		if ( null === $record ) {
-			wp_die( esc_html__( 'Rate card not found.', 'cetech-woocommerce-delivery-engine' ) );
+			wp_die( esc_html__( 'Delivery Charge not found.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 
 		AdminPermanentDeleteFlow::render_confirmation_screen(
@@ -853,7 +853,7 @@ final class RateCardsPage {
 		$row = $this->repository->findById( $id );
 
 		if ( null === $row ) {
-			wp_die( esc_html__( 'Rate card not found.', 'cetech-woocommerce-delivery-engine' ) );
+			wp_die( esc_html__( 'Delivery Charge not found.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 
 		return $this->map_row_to_form( $row );

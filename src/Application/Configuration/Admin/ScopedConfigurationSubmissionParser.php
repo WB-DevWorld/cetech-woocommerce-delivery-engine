@@ -52,7 +52,7 @@ final class ScopedConfigurationSubmissionParser {
 					continue;
 				}
 
-				$errors[] = sprintf( 'Field %s requires an explicit mode.', $field_key );
+				$errors[] = sprintf( 'Choose what to do with “%s”.', ConfigurationFieldCatalog::label( $field_key ) );
 				continue;
 			}
 
@@ -159,7 +159,7 @@ final class ScopedConfigurationSubmissionParser {
 
 		if ( ! is_array( $members ) ) {
 			throw new InvalidConfigurationException(
-				sprintf( 'Field %s members must be a list.', $field_key )
+				sprintf( 'The choices for “%s” could not be read. Reload the page and try again.', ConfigurationFieldCatalog::label( $field_key ) )
 			);
 		}
 
@@ -169,7 +169,7 @@ final class ScopedConfigurationSubmissionParser {
 		foreach ( $members as $member ) {
 			if ( is_bool( $member ) || is_float( $member ) ) {
 				throw new InvalidConfigurationException(
-					sprintf( 'Field %s rejected a non-integer member.', $field_key )
+					sprintf( 'One of the choices for “%s” is not valid. Reload the page and choose again.', ConfigurationFieldCatalog::label( $field_key ) )
 				);
 			}
 
@@ -180,7 +180,7 @@ final class ScopedConfigurationSubmissionParser {
 				}
 				if ( ! preg_match( '/^-?\d+$/', $trimmed ) ) {
 					throw new InvalidConfigurationException(
-						sprintf( 'Field %s rejected a non-integer member value.', $field_key )
+						sprintf( 'One of the choices for “%s” is not valid. Reload the page and choose again.', ConfigurationFieldCatalog::label( $field_key ) )
 					);
 				}
 				$normalized_raw[] = (int) $trimmed;
@@ -189,7 +189,7 @@ final class ScopedConfigurationSubmissionParser {
 
 			if ( ! is_int( $member ) ) {
 				throw new InvalidConfigurationException(
-					sprintf( 'Field %s rejected a non-integer member.', $field_key )
+					sprintf( 'One of the choices for “%s” is not valid. Reload the page and choose again.', ConfigurationFieldCatalog::label( $field_key ) )
 				);
 			}
 
@@ -205,7 +205,7 @@ final class ScopedConfigurationSubmissionParser {
 	private function extract_scalar_value( string $field_key, array $payload ): mixed {
 		if ( ! array_key_exists( 'value', $payload ) ) {
 			throw new InvalidConfigurationException(
-				sprintf( 'OVERRIDE for field %s requires a value.', $field_key )
+				sprintf( '“%s” is empty. Enter a value.', ConfigurationFieldCatalog::label( $field_key ) )
 			);
 		}
 
@@ -217,7 +217,7 @@ final class ScopedConfigurationSubmissionParser {
 
 		if ( '' === $value || null === $value ) {
 			throw new InvalidConfigurationException(
-				sprintf( 'OVERRIDE for field %s requires a value; empty input is not inherit.', $field_key )
+				sprintf( '“%s” is empty. Enter a value, or choose “Use inherited setting”.', ConfigurationFieldCatalog::label( $field_key ) )
 			);
 		}
 
@@ -226,14 +226,14 @@ final class ScopedConfigurationSubmissionParser {
 		if ( 'int' === $definition->value_type->value ) {
 			if ( is_bool( $value ) || is_float( $value ) ) {
 				throw new InvalidConfigurationException(
-					sprintf( 'Field %s requires an integer value; invalid numeric input is rejected.', $field_key )
+					sprintf( '“%s” must be a whole number.', ConfigurationFieldCatalog::label( $field_key ) )
 				);
 			}
 
 			if ( is_string( $value ) ) {
 				if ( ! preg_match( '/^-?\d+$/', $value ) ) {
 					throw new InvalidConfigurationException(
-						sprintf( 'Field %s requires an integer value; invalid numeric input is rejected.', $field_key )
+						sprintf( '“%s” must be a whole number.', ConfigurationFieldCatalog::label( $field_key ) )
 					);
 				}
 
@@ -242,7 +242,7 @@ final class ScopedConfigurationSubmissionParser {
 
 			if ( ! is_int( $value ) ) {
 				throw new InvalidConfigurationException(
-					sprintf( 'Field %s requires an integer value; invalid numeric input is rejected.', $field_key )
+					sprintf( '“%s” must be a whole number.', ConfigurationFieldCatalog::label( $field_key ) )
 				);
 			}
 		}

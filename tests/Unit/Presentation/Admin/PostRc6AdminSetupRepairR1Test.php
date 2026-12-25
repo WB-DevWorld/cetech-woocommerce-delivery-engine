@@ -342,7 +342,7 @@ final class PostRc6AdminSetupRepairR1Test extends TestCase {
 		$id     = (int) ( $input['id'] ?? 0 );
 		$taken  = $repository->findByCode( $code );
 		if ( null !== $taken && (int) ( $taken['id'] ?? 0 ) !== $id ) {
-			$errors['code'] = 'A destination zone with this code already exists.';
+			$errors['code'] = 'A Delivery Area with this code already exists.';
 		}
 
 		if ( [] !== $errors ) {

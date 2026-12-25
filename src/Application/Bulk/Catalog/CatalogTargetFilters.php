@@ -101,7 +101,7 @@ final class CatalogTargetFilters {
 			}
 		}
 		if ( [] !== $unsupported ) {
-			throw new \InvalidArgumentException( 'Unsupported catalog filter.' );
+			throw new \InvalidArgumentException( 'This filter is not supported.' );
 		}
 	}
 
@@ -116,7 +116,7 @@ final class CatalogTargetFilters {
 			$key = (string) $key;
 			if ( ! in_array( $key, self::supported_keys(), true ) ) {
 				if ( self::criterion_is_present( $value ) ) {
-					throw new \InvalidArgumentException( 'Unsupported catalog filter.' );
+					throw new \InvalidArgumentException( 'This filter is not supported.' );
 				}
 				continue;
 			}

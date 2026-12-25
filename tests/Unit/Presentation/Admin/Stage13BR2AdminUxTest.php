@@ -147,6 +147,6 @@ final class Stage13BR2AdminUxTest extends TestCase {
 		$source = (string) file_get_contents( dirname( __DIR__, 4 ) . '/src/Presentation/Admin/DeliverySettingsPage.php' );
 		self::assertStringContainsString( "__( 'Save Changes'", $source );
 		self::assertStringNotContainsString( "__( 'Save Settings'", $source );
-		self::assertStringContainsString( 'Shown automatically whenever the Delivery Option or Site-wide Default contains an estimate.', $source );
+		self::assertSame( 1, substr_count( $source, 'submit_button(' ) );
 	}
 }

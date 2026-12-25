@@ -314,7 +314,7 @@ final class M2AdminDefectsTest extends TestCase {
 		$html  = $this->html( $this->home );
 
 		self::assertStringContainsString( 'Your unsaved changes are shown below.', $html );
-		self::assertStringContainsString( 'requires a value', $html );
+		self::assertStringContainsString( '“Estimated delivery” is empty. Enter a value.', $html );
 		self::assertMatchesRegularExpression( '/id="estimated_delivery" name="fields\[estimated_delivery\]\[value\]" value=""/', $html );
 		self::assertDoesNotMatchRegularExpression( '/name="fields\[delivery_offer_ids\]\[members\]\[\]" value="1"[^>]*checked/', $html );
 

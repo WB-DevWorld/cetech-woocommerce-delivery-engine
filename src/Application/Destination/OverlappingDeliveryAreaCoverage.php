@@ -427,10 +427,10 @@ final class OverlappingDeliveryAreaCoverage {
 
 		return [
 			'code'    => 'canonical_coverage_overlap_unproven',
-			'title'   => __( 'Canonical coverage overlap cannot be proven from legacy rules', 'cetech-woocommerce-delivery-engine' ),
+			'title'   => __( 'These Delivery Areas may overlap', 'cetech-woocommerce-delivery-engine' ),
 			'message' => sprintf(
 				/* translators: 1: canonical area name, 2: other area name */
-				__( 'Delivery Area "%1$s" uses canonical coverage. Overlap with other Delivery Areas (including "%2$s") cannot be proven from legacy destination rules.', 'cetech-woocommerce-delivery-engine' ),
+				__( '"%1$s" uses the town list, but some other Delivery Areas (such as "%2$s") still use the older list of places. We can’t tell if they cover the same towns. Test a few addresses.', 'cetech-woocommerce-delivery-engine' ),
 				$canonical_label,
 				$other_label
 			),

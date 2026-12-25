@@ -14,7 +14,7 @@ final class ShipmentCreationErrorMessages {
 	public static function describe( ShipmentCreationErrorCode $code ): string {
 		return match ( $code ) {
 			ShipmentCreationErrorCode::MissingSnapshot => __(
-				'This paid order is missing a usable delivery snapshot, so delivery shipments could not be created.',
+				'This paid order has no usable delivery details saved with it, so no shipment could be created.',
 				'cetech-woocommerce-delivery-engine'
 			),
 			ShipmentCreationErrorCode::MalformedGroupSnapshot => __(

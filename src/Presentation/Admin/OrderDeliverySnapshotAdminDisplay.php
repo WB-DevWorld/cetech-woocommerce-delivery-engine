@@ -465,9 +465,9 @@ final class OrderDeliverySnapshotAdminDisplay {
 			OrderDeliverySnapshotIntegrity::STATUS_PRESENT_VALID,
 			OrderDeliverySnapshotIntegrity::STATUS_SELECTION_ONLY => __( 'Saved', 'cetech-woocommerce-delivery-engine' ),
 			OrderDeliverySnapshotIntegrity::STATUS_MISSING => __( 'Not saved', 'cetech-woocommerce-delivery-engine' ),
-			OrderDeliverySnapshotIntegrity::STATUS_MALFORMED => __( 'Malformed delivery snapshot', 'cetech-woocommerce-delivery-engine' ),
-			OrderDeliverySnapshotIntegrity::STATUS_VERSION_MISMATCH => __( 'Unsupported delivery snapshot version', 'cetech-woocommerce-delivery-engine' ),
-			OrderDeliverySnapshotIntegrity::STATUS_PARTIAL => __( 'Incomplete delivery snapshot', 'cetech-woocommerce-delivery-engine' ),
+			OrderDeliverySnapshotIntegrity::STATUS_MALFORMED => __( 'The saved delivery details are damaged', 'cetech-woocommerce-delivery-engine' ),
+			OrderDeliverySnapshotIntegrity::STATUS_VERSION_MISMATCH => __( 'The saved delivery details come from another plugin version', 'cetech-woocommerce-delivery-engine' ),
+			OrderDeliverySnapshotIntegrity::STATUS_PARTIAL => __( 'The saved delivery details are incomplete', 'cetech-woocommerce-delivery-engine' ),
 			OrderDeliverySnapshotIntegrity::STATUS_QUOTE_MISSING => __( 'Delivery quote missing', 'cetech-woocommerce-delivery-engine' ),
 			default => __( 'Needs review', 'cetech-woocommerce-delivery-engine' ),
 		};

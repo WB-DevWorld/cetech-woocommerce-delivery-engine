@@ -114,7 +114,28 @@ final class LocationPacksAdminFormContractTest extends TestCase {
 		self::assertNotNull( $pack );
 		self::assertSame( 'GH', $pack->country_code );
 		self::assertGreaterThan( 0, (int) $GLOBALS['cetech_de_test_as_enqueue_attempts'] );
-		self::assertStringContainsString( 'queued', (string) ( $this->notice()['message'] ?? '' ) );
+		self::assertStringContainsString( 'is being loaded', (string) ( $this->notice()['message'] ?? '' ) );
+	}
+
+	public function test_a_failed_upload_says_so_and_does_not_start_a_download(): void {
+		$harness = $this->harness();
+		$_POST   = $this->install_post( [ 'download_official' => '1' ] );
+		$_FILES  = [ 'pack_file' => [ 'name' => 'GH.txt', 'tmp_name' => '', 'error' => UPLOAD_ERR_INI_SIZE ] ];
+		$harness['page']->handle_actions();
+
+		self::assertStringContainsString( 'The file did not arrive', (string) ( $this->notice()['message'] ?? '' ) );
+		self::assertNull( $harness['packs']->find_by_country_provider( 'GH', GeographyProvider::GeoNames ) );
+		self::assertSame( 0, (int) $GLOBALS['cetech_de_test_as_enqueue_attempts'] );
+	}
+
+	public function test_the_table_shows_words_and_keeps_technical_facts_closed(): void {
+		$harness = $this->harness();
+		$this->seed_failed_pack( $harness['packs'] );
+		$html = $this->render_html( $harness['page'] );
+
+		self::assertStringContainsString( '<td>Needs attention</td>', $html );
+		self::assertStringNotContainsString( '<td>failed</td>', $html );
+		self::assertGreaterThan( strpos( $html, '<details class="cetech-de-technical-details">' ), strpos( $html, 'Checksum' ) );
 	}
 
 	public function test_install_ignores_fields_that_the_form_does_not_have(): void {
@@ -139,7 +160,7 @@ final class LocationPacksAdminFormContractTest extends TestCase {
 		$after = $harness['packs']->find_by_id( $pack->id );
 		self::assertNotNull( $after );
 		self::assertGreaterThan( 0, (int) $GLOBALS['cetech_de_test_as_enqueue_attempts'] );
-		self::assertStringContainsString( 'Gazetteer file is not readable', $after->last_error );
+		self::assertStringContainsString( 'The town list file could not be read', $after->last_error );
 		self::assertNotSame( 'original-fail', $after->last_error );
 	}
 
@@ -151,7 +172,7 @@ final class LocationPacksAdminFormContractTest extends TestCase {
 		$state = get_option( Schema6CoverageUpgradeService::OPTION_KEY, [] );
 		self::assertIsArray( $state );
 		self::assertSame( Schema6CoverageUpgradeService::PASS_RECONCILE, (string) ( $state['pass_kind'] ?? '' ) );
-		self::assertStringContainsString( 'reconciliation', strtolower( (string) ( $this->notice()['message'] ?? '' ) ) );
+		self::assertStringContainsString( 'delivery areas checked', strtolower( (string) ( $this->notice()['message'] ?? '' ) ) );
 	}
 
 	public function test_missing_action_does_not_mutate(): void {

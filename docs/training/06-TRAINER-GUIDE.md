@@ -83,7 +83,7 @@ Do not modify real customer catalogue products for demos. Restore QA configurati
 
 - Where do you start everyday delivery work?  
 - Is a Location Pack a delivery price?  
-- What does **ready** mean on Location Packs?  
+- What does **Ready** mean on Location Packs?  
 - What is a Delivery Area vs a Coverage Group?  
 - Which coverage mode lists Accra, Tema, and Madina in one area?  
 - What does Review required mean? What must you not do?  
@@ -120,7 +120,7 @@ Do not modify real customer catalogue products for demos. Restore QA configurati
 ## Expected answers (summary)
 
 - Everyday home = Overview  
-- Location Pack = directory of places, not a price. **ready** = usable live geography  
+- Location Pack = directory of places, not a price. **Ready** = usable live geography  
 - Delivery Area = business grouping; Coverage Group = which places qualify  
 - Selected locations = one area, many cities, one charge (teaching example GH₵30)  
 - Review required = upgrade refused to guess; data not destroyed; install pack, reconcile, confirm  
