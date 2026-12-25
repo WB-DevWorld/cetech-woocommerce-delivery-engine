@@ -68,15 +68,8 @@ $required_classes = [
 	'CetechDeliveryEngine\\Application\\Order\\FixedPromotionSnapshotCore',
 	'CetechDeliveryEngine\\Application\\DeliveryPromotion\\FixedPromotionNativeRequests',
 	'CetechDeliveryEngine\\Application\\DeliveryPromotion\\FixedPromotionNativeResult',
-	'CetechDeliveryEngine\\Domain\\DeliveryCommercial\\QuoteCommercialEvidencePacket',
-	'CetechDeliveryEngine\\Domain\\DeliveryCommercial\\QuoteCommercialEvidenceReadResult',
-	'CetechDeliveryEngine\\Domain\\DeliveryCurrency\\CurrencyConversionReceipt',
-	'CetechDeliveryEngine\\Application\\DeliveryCurrency\\ConvertOnceCurrencyService',
 	'CetechDeliveryEngine\\Domain\\DeliveryPromotion\\FixedDeliveryPromotion',
 	'CetechDeliveryEngine\\Domain\\DeliveryPromotion\\DeliveryPromotionPlan',
-	'CetechDeliveryEngine\\Domain\\DeliveryEconomics\\EconomicAmountFact',
-	'CetechDeliveryEngine\\Domain\\DeliveryEconomics\\QuoteEconomicsFacts',
-	'CetechDeliveryEngine\\Application\\DeliveryEconomics\\QuoteEconomicsCapture',
 	'CetechDeliveryEngine\\Application\\DeliveryQuote\\PromiseQuotePaymentBoundary',
 	'CetechDeliveryEngine\\Application\\DeliveryQuote\\PromiseQuotePlacementActivation',
 	'CetechDeliveryEngine\\Application\\DeliveryQuote\\PromiseQuotePlacementPolicyFence',
@@ -356,7 +349,6 @@ $required_classes = [
 ];
 
 $required_interfaces = [
-	'CetechDeliveryEngine\\Application\\DeliveryCurrency\\CurrencyConversionProvider',
 	'CetechDeliveryEngine\\Application\\DeliveryQuote\\CartQuoteProfileEnvironment',
 	'CetechDeliveryEngine\\Application\\DeliveryQuote\\QuoteNativeTaxEvidenceGuard',
 	'CetechDeliveryEngine\\Application\\DeliveryQuote\\QuoteTimedCurrentEvidenceGuard',
