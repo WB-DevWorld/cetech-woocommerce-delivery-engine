@@ -58,6 +58,7 @@ Not installed anywhere yet.
 - **Removed:** eight switches that never did anything: WPML, WCML, WoodMart, WCFM and Vitepos adapters, customer timeline, bulk import and demo data. Bulk Tools, WCFM isolation and the detection of those plugins work as before. Saved rows stay in the database. Settings → Advanced no longer shows the two panels that only said "not available".
 - **Removed:** the unused promotion engine: 23 files that nothing called. Prices, checkout and orders are not affected. The two promotion tables, and any rows in them, stay.
 - **Removed:** ten unused files around the saved delivery price: economics records, currency conversion, and a lifecycle class that a later one replaced. The saved price itself is unchanged and stays switched off.
+- **Fixed:** a delivery price that changed on the checkout screen and then changed back was charged without asking, for example when free delivery ended just before the order was placed. The shopper now sees the change and confirms it.
 
 ## 1.0.0-m3.0-dev.12, 25 December 2026 (development, database 14)
 
