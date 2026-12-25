@@ -28,8 +28,8 @@ final class EmergencyControlProjection {
 			'message_key' => null === $category ? null : 'cetech.checkout.' . $category,
 			'message' => match ( $category ) {
 				'paused' => self::paused_message(),
-				'revalidation_required' => 'Your delivery choices need to be checked again. Return to checkout and review them.',
-				'unavailable' => 'Checkout could not be confirmed. Please try again later.',
+				'revalidation_required' => __( 'Your delivery choices need to be checked again. Return to checkout and review them.', 'cetech-woocommerce-delivery-engine' ),
+				'unavailable' => __( 'Checkout could not be confirmed. Please try again later.', 'cetech-woocommerce-delivery-engine' ),
 				default => null,
 			},
 			'recovery_action' => match ( $category ) { 'revalidation_required' => 'reload_and_submit', 'paused', 'unavailable' => 'retry_later', default => null },
@@ -87,9 +87,9 @@ final class EmergencyControlProjection {
 			'ready' => $read->available, 'state' => $state, 'revision' => $read->state?->revision, 'initialized' => $read->state?->initialized,
 			'message_key' => match ( $state ) { 'enabled' => 'cetech.checkout.enabled', 'checkout_suspended' => 'cetech.checkout.paused', default => 'cetech.checkout.unavailable' },
 			'message' => match ( $state ) {
-				'enabled' => 'Checkouts are enabled. Delivery choices will be checked again.',
-				'checkout_suspended' => 'New delivery and pickup checkouts are paused. Payments on unpaid delivery orders are also paused. Existing paid orders and shipments continue.',
-				default => 'The current checkout control is unavailable. Check the current state before submitting a change.',
+				'enabled' => __( 'Checkouts are enabled. Delivery choices will be checked again.', 'cetech-woocommerce-delivery-engine' ),
+				'checkout_suspended' => __( 'New delivery and pickup checkouts are paused. Payments on unpaid delivery orders are also paused. Existing paid orders and shipments continue.', 'cetech-woocommerce-delivery-engine' ),
+				default => __( 'The current checkout control is unavailable. Check the current state before submitting a change.', 'cetech-woocommerce-delivery-engine' ),
 			}, 'correlation_id' => $request->correlation_id ];
 	}
 

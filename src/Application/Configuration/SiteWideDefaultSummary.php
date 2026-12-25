@@ -104,29 +104,30 @@ final class SiteWideDefaultSummary {
 			$choice = $scope?->scalars[ ConfigurationFieldKey::FULFILMENT_CHOICE ] ?? null;
 			if ( null !== $choice && ScalarConfigurationMode::Override === $choice->mode ) {
 				$options = ConfigurationFieldCatalog::enum_options( ConfigurationFieldKey::FULFILMENT_CHOICE );
-				$default = $options[ (string) $choice->value ] ?? 'Delivery';
+				$default = $options[ (string) $choice->value ] ?? __( 'Delivery', 'cetech-woocommerce-delivery-engine' );
 
-				return 'Delivery + Store Pickup (default: ' . $default . ')';
+				/* translators: %s: Delivery or Store Pickup */
+				return sprintf( __( 'Delivery + Store Pickup (default: %s)', 'cetech-woocommerce-delivery-engine' ), $default );
 			}
 
-			return 'Delivery + Store Pickup';
+			return __( 'Delivery + Store Pickup', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		if ( $has_pickup && ! $has_delivery ) {
-			return 'Store Pickup only';
+			return __( 'Store Pickup only', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		if ( $profile->pickup_allowed && $profile->delivery_allowed && ! $has_pickup ) {
-			return 'Delivery only';
+			return __( 'Delivery only', 'cetech-woocommerce-delivery-engine' );
 		}
 
-		return 'Delivery only';
+		return __( 'Delivery only', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	private function offer_labels( ?ScopedConfiguration $scope ): string {
 		$offers = $scope?->collections[ ConfigurationFieldKey::DELIVERY_OFFER_IDS ] ?? null;
 		if ( null === $offers || [] === $offers->members ) {
-			return 'Not set';
+			return __( 'Not set', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		$names = [];
@@ -155,7 +156,7 @@ final class SiteWideDefaultSummary {
 			}
 		}
 
-		return 'Delivery option';
+		return __( 'Delivery option', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	private function eta_label( ?ScopedConfiguration $scope ): string {

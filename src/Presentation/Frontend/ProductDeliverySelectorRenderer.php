@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Frontend;
 
+use CetechDeliveryEngine\Application\Translation\StorefrontLanguage;
 use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlResponse;
@@ -136,7 +137,7 @@ final class ProductDeliverySelectorRenderer {
 	 */
 	public function matching_location_config( int $product_id ): array {
 		return [
-			'ajaxUrl'   => function_exists( 'admin_url' ) ? admin_url( 'admin-ajax.php' ) : '',
+			'ajaxUrl'   => StorefrontLanguage::ajax_url(),
 			'action'    => MatchingLocationOptionsEndpoint::ACTION,
 			'nonce'     => function_exists( 'wp_create_nonce' ) ? wp_create_nonce( MatchingLocationOptionsEndpoint::ACTION ) : '',
 			'productId' => $product_id,
@@ -157,6 +158,8 @@ final class ProductDeliverySelectorRenderer {
 				'townNotFound'  => __( 'We could not find “%s” among the places we deliver to. Check the spelling or try the nearest town.', 'cetech-woocommerce-delivery-engine' ),
 				'free'          => CustomerStorefrontCopy::free(),
 				'deliveryFee'   => CustomerStorefrontCopy::delivery_fee(),
+				'deliveryTo'    => CustomerStorefrontCopy::delivery_to( '%s' ),
+				'loadMore'      => __( 'Load more', 'cetech-woocommerce-delivery-engine' ),
 				'change'        => CustomerStorefrontCopy::change(),
 				'pickupAt'      => CustomerStorefrontCopy::pickup_at( '%s' ),
 				'pickupNotAvailable'   => CustomerStorefrontCopy::pickup_not_available(),

@@ -42,20 +42,20 @@ final class WooCommerceShippingReadiness {
 
 	public function status_label(): string {
 		return $this->is_ready()
-			? 'Ready'
-			: 'Action needed';
+			? __( 'Ready', 'cetech-woocommerce-delivery-engine' )
+			: __( 'Action needed', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public function explanation(): string {
 		if ( $this->is_ready() ) {
-			return 'The CETECH Delivery shipping method is assigned to a WooCommerce shipping zone.';
+			return __( 'The CETECH Delivery shipping method is assigned to a WooCommerce shipping zone.', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		if ( ! $this->requirements->is_woocommerce_active() ) {
-			return 'WooCommerce must be active before delivery fees can appear at checkout.';
+			return __( 'WooCommerce must be active before delivery fees can appear at checkout.', 'cetech-woocommerce-delivery-engine' );
 		}
 
-		return 'Add the CETECH Delivery shipping method to a WooCommerce shipping zone so customers can see delivery fees at checkout. In Add shipping method, choose Delivery. It is listed there while WooCommerce and this plugin are active, including before checkout is activated.';
+		return __( 'Add the CETECH Delivery shipping method to a WooCommerce shipping zone so customers can see delivery fees at checkout. In Add shipping method, choose Delivery. It is listed there while WooCommerce and this plugin are active, including before checkout is activated.', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	private function method_is_assigned_to_a_zone(): bool {

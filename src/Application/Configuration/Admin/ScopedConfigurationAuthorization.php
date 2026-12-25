@@ -43,16 +43,16 @@ final class ScopedConfigurationAuthorization {
 		$errors = [];
 
 		if ( ! $is_post ) {
-			$errors[] = 'Configuration writes are not allowed via GET.';
+			$errors[] = __( 'Configuration writes are not allowed via GET.', 'cetech-woocommerce-delivery-engine' );
 			return $errors;
 		}
 
 		if ( ! $this->can( $capability ) ) {
-			$errors[] = 'You don’t have permission to change these delivery settings.';
+			$errors[] = __( 'You don’t have permission to change these delivery settings.', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		if ( ! $this->verify_nonce( $nonce_action ) ) {
-			$errors[] = 'Security check failed (invalid nonce).';
+			$errors[] = __( 'Security check failed (invalid nonce).', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		return $errors;
@@ -63,7 +63,7 @@ final class ScopedConfigurationAuthorization {
 			return [];
 		}
 
-		return [ 'You don’t have permission to preview delivery settings.' ];
+		return [ __( 'You don’t have permission to preview delivery settings.', 'cetech-woocommerce-delivery-engine' ) ];
 	}
 
 	/**
@@ -72,16 +72,16 @@ final class ScopedConfigurationAuthorization {
 	public function verify_scope_access( ConfigurationScopeType $scope_type, int $scope_id, ?int $parent_product_id, bool $picker = false ): array {
 		$capability = ConfigurationScopeType::Global === $scope_type ? self::CAPABILITY_GLOBAL : self::CAPABILITY_PRODUCT;
 		if ( ! $this->can( $capability ) ) {
-			return [ 'You don’t have permission to open these delivery settings.' ];
+			return [ __( 'You don’t have permission to open these delivery settings.', 'cetech-woocommerce-delivery-engine' ) ];
 		}
 		if ( ConfigurationScopeType::Global === $scope_type || $picker ) {
 			return [];
 		}
 		if ( $scope_id <= 0 || ! $this->can( 'edit_post', $scope_id ) ) {
-			return [ 'You do not have permission to edit this item.' ];
+			return [ __( 'You do not have permission to edit this item.', 'cetech-woocommerce-delivery-engine' ) ];
 		}
 		if ( ConfigurationScopeType::Variation === $scope_type && ( null === $parent_product_id || ! $this->can( 'edit_post', $parent_product_id ) ) ) {
-			return [ 'You do not have permission to edit the parent product.' ];
+			return [ __( 'You do not have permission to edit the parent product.', 'cetech-woocommerce-delivery-engine' ) ];
 		}
 
 		return [];

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\EmergencyControl;
 
+use CetechDeliveryEngine\Application\Translation\StorefrontLanguage;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshot;
 use CetechDeliveryEngine\Application\Runtime\ProductDeliveryConfigurationSourceInterface;
 use CetechDeliveryEngine\Application\Runtime\RuntimeConfigurationSource;
@@ -41,6 +42,9 @@ final class EmergencyOwnershipClassifier {
 			if ( null !== $this->refresh ) {
 				( $this->refresh )();
 			}
+			// A translated product has the settings, and so the owner, of the product it was made from.
+			$product_id   = StorefrontLanguage::settings_id( 'product', $product_id );
+			$variation_id = null === $variation_id ? null : StorefrontLanguage::settings_id( 'variation', $variation_id );
 			$scoped = $this->scoped_ownership( $product_id, $variation_id );
 			if ( EmergencyOwnership::Managed === $scoped || EmergencyOwnership::Unresolved === $scoped ) {
 				return $scoped;

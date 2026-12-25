@@ -95,14 +95,21 @@
 		return field ? String(field.value || '') : '';
 	}
 
+	/** Takes the label off an estimate, in English (older saved texts) and in the shop's language. */
+	function withoutEstimateLabel(text, config) {
+		var line = String(text || '').replace(/^Estimated(?:\s+delivery)?\s*:?\s+/i, '').trim();
+		var label = (config && config.i18n && config.i18n.estimated) || '';
+		if (label && line.toLowerCase().indexOf(label.toLowerCase()) === 0) {
+			line = line.slice(label.length).replace(/^\s*:?\s+/, '').trim();
+		}
+		return line;
+	}
+
 	function formatEstimateLine(option, config) {
 		if (!option || option.fulfilment_choice === 'store_pickup') {
 			return '';
 		}
-		if (option.estimate_line) {
-			return String(option.estimate_line).replace(/^Estimated(?:\s+delivery)?\s*:?\s+/i, '').trim();
-		}
-		return String(option.estimate_text || '').replace(/^Estimated(?:\s+delivery)?\s*:?\s+/i, '').trim();
+		return withoutEstimateLabel(option.estimate_line || option.estimate_text, config);
 	}
 
 	function formatPriceText(option, config) {
@@ -773,7 +780,7 @@
 
 		if (hasDelivery) {
 			html += '<div class="cetech-de-delivery-option-group" data-cetech-de-choice-panel="delivery" data-cetech-de-locality="' + escapeHtml(locality || '') + '"' + (active !== 'delivery' ? ' hidden' : '') + '>';
-			html += '<p class="cetech-de-delivery-option-group__heading">' + escapeHtml(locality ? ('Delivery to ' + locality) : (i18n.delivery || 'Delivery')) + '</p>';
+			html += '<p class="cetech-de-delivery-option-group__heading">' + escapeHtml(locality ? String(i18n.deliveryTo || 'Delivery to %s').replace('%s', function () { return locality; }) : (i18n.delivery || 'Delivery')) + '</p>';
 			delivery.forEach(function (option) {
 				html += radioOption(option, active === 'delivery' ? defaultKey : '', config);
 			});
@@ -819,7 +826,7 @@
 			if (option.pickup_address) {
 				bodyHtml += '<span class="cetech-de-delivery-option__meta">' + escapeHtml(option.pickup_address) + '</span>';
 			}
-			var ready = String(option.estimate_text || '').replace(/^Estimated(?:\s+delivery)?\s*:?\s+/i, '').trim();
+			var ready = withoutEstimateLabel(option.estimate_text, config);
 			if (ready) {
 				bodyHtml += '<span class="cetech-de-delivery-option__estimate">' + escapeHtml(ready) + '</span>';
 			}
@@ -1205,7 +1212,7 @@
 						more.type = 'button';
 						more.className = 'button-link';
 						more.setAttribute('data-cetech-de-load-more-admin', '1');
-						more.textContent = 'Load more';
+						more.textContent = (config.i18n && config.i18n.loadMore) || 'Load more';
 						region.parentNode.appendChild(more);
 					}
 					more.setAttribute('data-page', String(page + 1));
@@ -1335,7 +1342,7 @@
 					button.className = 'button-link';
 					button.setAttribute('data-cetech-de-locality-more', '1');
 					button.setAttribute('data-page', String(page + 1));
-					button.textContent = 'Load more';
+					button.textContent = (config.i18n && config.i18n.loadMore) || 'Load more';
 					button.addEventListener('click', function (event) {
 						event.preventDefault();
 						var city = cityField();

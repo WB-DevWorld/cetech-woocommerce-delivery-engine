@@ -7,6 +7,7 @@ namespace CetechDeliveryEngine\Integrations\Status;
 use CetechDeliveryEngine\Integrations\Blocks\BlocksCheckoutAdapter;
 use CetechDeliveryEngine\Integrations\Blocks\BlocksUsageDetector;
 use CetechDeliveryEngine\Integrations\Registry\IntegrationRegistry;
+use CetechDeliveryEngine\Integrations\WPML\WpmlLanguage;
 
 /**
  * Builds honest operator-facing integration statuses from runtime detection.
@@ -53,12 +54,27 @@ final class IntegrationStatusCatalog {
 	}
 
 	public function wpml(): IntegrationStatus {
-		return $this->stub_plugin_status(
+		$label   = __( 'WPML', 'cetech-woocommerce-delivery-engine' );
+		$detail  = __( 'Translate the names, descriptions and instructions you wrote under WPML → String Translation, in the group “CETECH Delivery Engine”. A text without a translation is shown as you wrote it. A translated product uses the delivery settings of the original product.', 'cetech-woocommerce-delivery-engine' );
+		$version = $this->defined_version( 'ICL_SITEPRESS_VERSION' );
+		if ( ! (bool) ( $this->registry->get_detection_statuses()['wpml'] ?? false ) ) {
+			return $this->stub_plugin_status( 'wpml', $label, $version, false, $detail );
+		}
+		$texts = WpmlLanguage::translates_texts();
+
+		return new IntegrationStatus(
 			'wpml',
-			__( 'WPML', 'cetech-woocommerce-delivery-engine' ),
-			$this->defined_version( 'ICL_SITEPRESS_VERSION' ),
-			(bool) ( $this->registry->get_detection_statuses()['wpml'] ?? false ),
-			__( 'No Delivery Engine translation adapter is implemented in this release. Translated WooCommerce products remain separate product IDs.', 'cetech-woocommerce-delivery-engine' )
+			$label,
+			$texts ? IntegrationStatus::STATE_ACTIVE : IntegrationStatus::STATE_CONFIGURATION_REQUIRED,
+			$version,
+			true,
+			true,
+			true,
+			$texts,
+			$texts
+				? __( 'Delivery texts can be translated', 'cetech-woocommerce-delivery-engine' )
+				: __( 'Turn on WPML’s String Translation add-on to translate delivery texts', 'cetech-woocommerce-delivery-engine' ),
+			$detail
 		);
 	}
 

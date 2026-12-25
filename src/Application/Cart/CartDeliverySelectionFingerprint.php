@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Cart;
 
+use CetechDeliveryEngine\Application\Translation\StorefrontLanguage;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOptionsBuilder;
 use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionIntent;
 
@@ -63,7 +64,25 @@ final class CartDeliverySelectionFingerprint {
 	 * @param array<string, mixed> $current
 	 */
 	public static function matches( array $stored, array $current ): bool {
-		return self::fromIntent( $stored ) === self::fromIntent( $current );
+		return self::fromIntent( $stored ) === self::fromIntent( $current )
+			|| self::fromIntent( self::with_settings_ids( $stored ) ) === self::fromIntent( self::with_settings_ids( $current ) );
+	}
+
+	/**
+	 * A cart line changes to the translated product when the shopper changes language. The choice is the same.
+	 *
+	 * @param array<string, mixed> $intent
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function with_settings_ids( array $intent ): array {
+		foreach ( [ 'product_id' => 'product', 'variation_id' => 'variation' ] as $field => $type ) {
+			if ( isset( $intent[ $field ] ) && is_scalar( $intent[ $field ] ) ) {
+				$intent[ $field ] = StorefrontLanguage::settings_id( $type, (int) $intent[ $field ] );
+			}
+		}
+
+		return $intent;
 	}
 
 	/**

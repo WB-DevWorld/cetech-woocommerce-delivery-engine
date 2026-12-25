@@ -106,7 +106,7 @@ final class AdminLanguagePresentationTest extends TestCase {
 		self::assertSame( 'Needs configuration', ReasonCodeLabelMapper::state_label( EffectiveFieldState::Unresolved ) );
 		self::assertSame( 'Configuration problem', ReasonCodeLabelMapper::state_label( EffectiveFieldState::Invalid ) );
 		self::assertSame( 'Default delivery setup', ConfigurationFieldCatalog::slice_label( '' ) );
-		self::assertStringContainsString( 'category rule', strtolower( ScopedConfigurationNotices::CATEGORY_WARNING_MESSAGE ) );
+		self::assertStringContainsString( 'category rule', strtolower( ScopedConfigurationNotices::category_warning_message() ) );
 		self::assertSame( CollectionConfigurationMode::Replace->value, 'replace' );
 		self::assertStringNotContainsString( 'UNRESOLVED_GLOBAL_VALUE', ReasonCodeLabelMapper::explain( ConfigurationReasonCode::UNRESOLVED_GLOBAL_VALUE ) );
 	}

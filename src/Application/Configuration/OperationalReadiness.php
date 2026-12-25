@@ -24,6 +24,15 @@ final class OperationalReadiness {
 	) {
 	}
 
+	/** The status as staff read it. The label itself stays in English, because lists are filtered on it. */
+	public static function display_label( string $status_label ): string {
+		return match ( $status_label ) {
+			self::STATUS_READY           => __( 'Ready', 'cetech-woocommerce-delivery-engine' ),
+			self::STATUS_NEEDS_ATTENTION => __( 'Needs Attention', 'cetech-woocommerce-delivery-engine' ),
+			default                      => $status_label,
+		};
+	}
+
 	public static function ready(): self {
 		return new self( true, self::STATUS_READY, null );
 	}

@@ -56,14 +56,14 @@ final class ScopedConfigurationAdminUxMappingTest extends TestCase {
 	}
 
 	public function test_transitional_and_category_notices(): void {
-		self::assertStringContainsString( 'existing delivery configuration', strtolower( ScopedConfigurationNotices::TRANSITIONAL_MESSAGE ) );
-		self::assertStringNotContainsString( 'Legacy Delivery Rules', ScopedConfigurationNotices::TRANSITIONAL_MESSAGE );
-		self::assertStringNotContainsString( 'New Delivery Settings System', ScopedConfigurationNotices::TRANSITIONAL_MESSAGE );
-		self::assertStringNotContainsString( 'pre-cutover', ScopedConfigurationNotices::TRANSITIONAL_MESSAGE );
-		self::assertStringContainsString( 'does not check the customer', strtolower( ScopedConfigurationNotices::PREVIEW_LIMITATION_MESSAGE ) );
-		self::assertStringContainsString( 'not a shipping price', strtolower( ScopedConfigurationNotices::PREVIEW_LIMITATION_TITLE ) );
-		self::assertStringContainsString( 'category rule', strtolower( ScopedConfigurationNotices::CATEGORY_WARNING_MESSAGE ) );
-		self::assertStringNotContainsString( 'Stage 5', ScopedConfigurationNotices::CATEGORY_WARNING_MESSAGE );
+		self::assertStringContainsString( 'existing delivery configuration', strtolower( ScopedConfigurationNotices::transitional_message() ) );
+		self::assertStringNotContainsString( 'Legacy Delivery Rules', ScopedConfigurationNotices::transitional_message() );
+		self::assertStringNotContainsString( 'New Delivery Settings System', ScopedConfigurationNotices::transitional_message() );
+		self::assertStringNotContainsString( 'pre-cutover', ScopedConfigurationNotices::transitional_message() );
+		self::assertStringContainsString( 'does not check the customer', strtolower( ScopedConfigurationNotices::preview_limitation_message() ) );
+		self::assertStringContainsString( 'not a shipping price', strtolower( ScopedConfigurationNotices::preview_limitation_title() ) );
+		self::assertStringContainsString( 'category rule', strtolower( ScopedConfigurationNotices::category_warning_message() ) );
+		self::assertStringNotContainsString( 'Stage 5', ScopedConfigurationNotices::category_warning_message() );
 	}
 
 	public function test_authorization_rejects_get_writes_and_bad_capability_nonce(): void {

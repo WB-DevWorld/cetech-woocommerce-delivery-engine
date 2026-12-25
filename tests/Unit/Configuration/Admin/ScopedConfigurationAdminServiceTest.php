@@ -143,7 +143,7 @@ final class ScopedConfigurationAdminServiceTest extends TestCase {
 		}
 
 		self::assertSame( 'Configured', $by_key[ ConfigurationFieldKey::PRIORITY ]->configured_state_label );
-		self::assertSame( ScopedConfigurationNotices::TRANSITIONAL_MESSAGE, $model->transitional_message );
+		self::assertSame( ScopedConfigurationNotices::transitional_message(), $model->transitional_message );
 		self::assertTrue( $model->category_warning['has_legacy_category_rules'] );
 	}
 
@@ -189,7 +189,7 @@ final class ScopedConfigurationAdminServiceTest extends TestCase {
 
 		$preview = $this->service->preview( 101, null, 'in_store' );
 		self::assertTrue( $preview->used_authoritative_resolver );
-		self::assertSame( ScopedConfigurationNotices::PREVIEW_LIMITATION_TITLE, $preview->limitation_title );
+		self::assertSame( ScopedConfigurationNotices::preview_limitation_title(), $preview->limitation_title );
 
 		$direct = $this->resolver->resolve(
 			new \CetechDeliveryEngine\Domain\Configuration\EffectiveConfigurationRequest( 101, null, 'in_store' )

@@ -52,7 +52,8 @@ final class ScopedConfigurationSubmissionParser {
 					continue;
 				}
 
-				$errors[] = sprintf( 'Choose what to do with “%s”.', ConfigurationFieldCatalog::label( $field_key ) );
+				/* translators: %s: name of the setting, such as Estimated delivery */
+				$errors[] = sprintf( __( 'Choose what to do with “%s”.', 'cetech-woocommerce-delivery-engine' ), ConfigurationFieldCatalog::label( $field_key ) );
 				continue;
 			}
 
@@ -159,7 +160,8 @@ final class ScopedConfigurationSubmissionParser {
 
 		if ( ! is_array( $members ) ) {
 			throw new InvalidConfigurationException(
-				sprintf( 'The choices for “%s” could not be read. Reload the page and try again.', ConfigurationFieldCatalog::label( $field_key ) )
+				/* translators: %s: name of the setting, such as Estimated delivery */
+				sprintf( __( 'The choices for “%s” could not be read. Reload the page and try again.', 'cetech-woocommerce-delivery-engine' ), ConfigurationFieldCatalog::label( $field_key ) )
 			);
 		}
 
@@ -169,7 +171,8 @@ final class ScopedConfigurationSubmissionParser {
 		foreach ( $members as $member ) {
 			if ( is_bool( $member ) || is_float( $member ) ) {
 				throw new InvalidConfigurationException(
-					sprintf( 'One of the choices for “%s” is not valid. Reload the page and choose again.', ConfigurationFieldCatalog::label( $field_key ) )
+					/* translators: %s: name of the setting, such as Estimated delivery */
+					sprintf( __( 'One of the choices for “%s” is not valid. Reload the page and choose again.', 'cetech-woocommerce-delivery-engine' ), ConfigurationFieldCatalog::label( $field_key ) )
 				);
 			}
 
@@ -180,7 +183,8 @@ final class ScopedConfigurationSubmissionParser {
 				}
 				if ( ! preg_match( '/^-?\d+$/', $trimmed ) ) {
 					throw new InvalidConfigurationException(
-						sprintf( 'One of the choices for “%s” is not valid. Reload the page and choose again.', ConfigurationFieldCatalog::label( $field_key ) )
+						/* translators: %s: name of the setting, such as Estimated delivery */
+						sprintf( __( 'One of the choices for “%s” is not valid. Reload the page and choose again.', 'cetech-woocommerce-delivery-engine' ), ConfigurationFieldCatalog::label( $field_key ) )
 					);
 				}
 				$normalized_raw[] = (int) $trimmed;
@@ -189,7 +193,8 @@ final class ScopedConfigurationSubmissionParser {
 
 			if ( ! is_int( $member ) ) {
 				throw new InvalidConfigurationException(
-					sprintf( 'One of the choices for “%s” is not valid. Reload the page and choose again.', ConfigurationFieldCatalog::label( $field_key ) )
+					/* translators: %s: name of the setting, such as Estimated delivery */
+					sprintf( __( 'One of the choices for “%s” is not valid. Reload the page and choose again.', 'cetech-woocommerce-delivery-engine' ), ConfigurationFieldCatalog::label( $field_key ) )
 				);
 			}
 
@@ -205,7 +210,8 @@ final class ScopedConfigurationSubmissionParser {
 	private function extract_scalar_value( string $field_key, array $payload ): mixed {
 		if ( ! array_key_exists( 'value', $payload ) ) {
 			throw new InvalidConfigurationException(
-				sprintf( '“%s” is empty. Enter a value.', ConfigurationFieldCatalog::label( $field_key ) )
+				/* translators: %s: name of the setting, such as Estimated delivery */
+				sprintf( __( '“%s” is empty. Enter a value.', 'cetech-woocommerce-delivery-engine' ), ConfigurationFieldCatalog::label( $field_key ) )
 			);
 		}
 
@@ -217,7 +223,8 @@ final class ScopedConfigurationSubmissionParser {
 
 		if ( '' === $value || null === $value ) {
 			throw new InvalidConfigurationException(
-				sprintf( '“%s” is empty. Enter a value, or choose “Use inherited setting”.', ConfigurationFieldCatalog::label( $field_key ) )
+				/* translators: %s: name of the setting, such as Estimated delivery */
+				sprintf( __( '“%s” is empty. Enter a value, or choose “Use inherited setting”.', 'cetech-woocommerce-delivery-engine' ), ConfigurationFieldCatalog::label( $field_key ) )
 			);
 		}
 
@@ -226,14 +233,16 @@ final class ScopedConfigurationSubmissionParser {
 		if ( 'int' === $definition->value_type->value ) {
 			if ( is_bool( $value ) || is_float( $value ) ) {
 				throw new InvalidConfigurationException(
-					sprintf( '“%s” must be a whole number.', ConfigurationFieldCatalog::label( $field_key ) )
+					/* translators: %s: name of the setting, such as Estimated delivery */
+					sprintf( __( '“%s” must be a whole number.', 'cetech-woocommerce-delivery-engine' ), ConfigurationFieldCatalog::label( $field_key ) )
 				);
 			}
 
 			if ( is_string( $value ) ) {
 				if ( ! preg_match( '/^-?\d+$/', $value ) ) {
 					throw new InvalidConfigurationException(
-						sprintf( '“%s” must be a whole number.', ConfigurationFieldCatalog::label( $field_key ) )
+						/* translators: %s: name of the setting, such as Estimated delivery */
+						sprintf( __( '“%s” must be a whole number.', 'cetech-woocommerce-delivery-engine' ), ConfigurationFieldCatalog::label( $field_key ) )
 					);
 				}
 
@@ -242,7 +251,8 @@ final class ScopedConfigurationSubmissionParser {
 
 			if ( ! is_int( $value ) ) {
 				throw new InvalidConfigurationException(
-					sprintf( '“%s” must be a whole number.', ConfigurationFieldCatalog::label( $field_key ) )
+					/* translators: %s: name of the setting, such as Estimated delivery */
+					sprintf( __( '“%s” must be a whole number.', 'cetech-woocommerce-delivery-engine' ), ConfigurationFieldCatalog::label( $field_key ) )
 				);
 			}
 		}

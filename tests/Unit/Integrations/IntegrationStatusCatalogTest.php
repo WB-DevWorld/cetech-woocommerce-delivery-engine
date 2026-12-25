@@ -50,6 +50,18 @@ final class IntegrationStatusCatalogTest extends TestCase {
 		self::assertSame( 'blocks', $status->key );
 	}
 
+	#[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+	#[\PHPUnit\Framework\Attributes\PreserveGlobalState( false )]
+	public function test_wpml_needs_its_string_translation_part(): void {
+		define( 'ICL_SITEPRESS_VERSION', '4.9' );
+		$status = $this->catalog()->wpml();
+		self::assertSame( [ IntegrationStatus::STATE_CONFIGURATION_REQUIRED, false ], [ $status->state, $status->currently_in_use ] );
+
+		define( 'WPML_ST_VERSION', '3.5' );
+		$status = $this->catalog()->wpml();
+		self::assertSame( [ IntegrationStatus::STATE_ACTIVE, true ], [ $status->state, $status->currently_in_use ] );
+	}
+
 	private function catalog(): IntegrationStatusCatalog {
 		$adapter = ( new ReflectionClass( BlocksCheckoutAdapter::class ) )->newInstanceWithoutConstructor();
 

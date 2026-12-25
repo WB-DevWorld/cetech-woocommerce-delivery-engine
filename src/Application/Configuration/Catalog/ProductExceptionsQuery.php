@@ -184,9 +184,9 @@ final class ProductExceptionsQuery {
 			'slice_key'       => $scope->scope->slice_key,
 			'label'           => $label,
 			'url'             => $this->catalog->product_edit_url( $parent_id ?? $id ),
-			'fulfilment'      => $profile?->label ?? 'Site-wide default',
+			'fulfilment'      => $profile?->label ?? __( 'Site-wide default', 'cetech-woocommerce-delivery-engine' ),
 			'fulfilment_key'  => $profile_key,
-			'type_label'      => 'variation' === $type ? 'Variation-specific' : 'Product-specific',
+			'type_label'      => 'variation' === $type ? __( 'Variation-specific', 'cetech-woocommerce-delivery-engine' ) : __( 'Product-specific', 'cetech-woocommerce-delivery-engine' ),
 			'currently_using' => 'variation' === $type
 				? __( 'Product Settings', 'cetech-woocommerce-delivery-engine' )
 				: __( 'Product-specific delivery settings', 'cetech-woocommerce-delivery-engine' ),

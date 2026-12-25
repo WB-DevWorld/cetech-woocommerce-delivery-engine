@@ -13,12 +13,12 @@ final class ProvenanceLabelMapper {
 
 	public static function map( string $source_label ): string {
 		return match ( $source_label ) {
-			'global' => 'Site-wide default',
-			'product' => 'Product-specific',
-			'variation' => 'Variation-specific',
-			'explicit_disable' => 'Turned off for this item',
-			'system_default' => 'Built-in default',
-			'hard_constraint' => 'Required fulfilment rule',
+			'global' => __( 'Site-wide default', 'cetech-woocommerce-delivery-engine' ),
+			'product' => __( 'Product-specific', 'cetech-woocommerce-delivery-engine' ),
+			'variation' => __( 'Variation-specific', 'cetech-woocommerce-delivery-engine' ),
+			'explicit_disable' => __( 'Turned off for this item', 'cetech-woocommerce-delivery-engine' ),
+			'system_default' => __( 'Built-in default', 'cetech-woocommerce-delivery-engine' ),
+			'hard_constraint' => __( 'Required fulfilment rule', 'cetech-woocommerce-delivery-engine' ),
 			default => $source_label,
 		};
 	}
@@ -33,17 +33,19 @@ final class ProvenanceLabelMapper {
 			return $label;
 		}
 
-		$scope = match ( $provenance->ignored_inactive_scope->value ) {
-			'variation' => 'variation',
-			'product'   => 'product',
-			default     => $provenance->ignored_inactive_scope->value,
+		return match ( $provenance->ignored_inactive_scope->value ) {
+			/* translators: %s: where the setting comes from */
+			'variation' => sprintf( __( '%s (variation setting is inactive and ignored)', 'cetech-woocommerce-delivery-engine' ), $label ),
+			/* translators: %s: where the setting comes from */
+			'product'   => sprintf( __( '%s (product setting is inactive and ignored)', 'cetech-woocommerce-delivery-engine' ), $label ),
+			/* translators: %s: where the setting comes from */
+			default     => sprintf( __( '%s (inactive setting ignored)', 'cetech-woocommerce-delivery-engine' ), $label ),
 		};
-
-		return sprintf( '%s (%s setting is inactive and ignored)', $label, $scope );
 	}
 
 	public static function currently_using( string $source_label ): string {
-		return 'Currently using: ' . self::map( $source_label );
+		/* translators: %s: where the setting comes from */
+		return sprintf( __( 'Currently using: %s', 'cetech-woocommerce-delivery-engine' ), self::map( $source_label ) );
 	}
 
 	/**
@@ -57,9 +59,9 @@ final class ProvenanceLabelMapper {
 
 		foreach ( $steps as $step ) {
 			$scope = match ( $step->scope->value ) {
-				'global' => 'Site-wide default',
-				'product' => 'Product-specific',
-				'variation' => 'Variation-specific',
+				'global' => __( 'Site-wide default', 'cetech-woocommerce-delivery-engine' ),
+				'product' => __( 'Product-specific', 'cetech-woocommerce-delivery-engine' ),
+				'variation' => __( 'Variation-specific', 'cetech-woocommerce-delivery-engine' ),
 				default => $step->scope->value,
 			};
 
@@ -67,12 +69,15 @@ final class ProvenanceLabelMapper {
 
 			$lines[] = match ( $step->mode->value ) {
 				'replace' => sprintf(
-					'%s: Use only %s',
+					/* translators: %1$s: where the setting comes from, %2$s: list of delivery options */
+					__( '%1$s: Use only %2$s', 'cetech-woocommerce-delivery-engine' ),
 					$scope,
-					'' === $members ? 'no delivery options for this setup' : $members
+					'' === $members ? __( 'no delivery options for this setup', 'cetech-woocommerce-delivery-engine' ) : $members
 				),
-				'add' => sprintf( '%s: Add %s', $scope, $members ),
-				'remove' => sprintf( '%s: Remove %s', $scope, $members ),
+				/* translators: %1$s: where the setting comes from, %2$s: list of delivery options */
+				'add' => sprintf( __( '%1$s: Add %2$s', 'cetech-woocommerce-delivery-engine' ), $scope, $members ),
+				/* translators: %1$s: where the setting comes from, %2$s: list of delivery options */
+				'remove' => sprintf( __( '%1$s: Remove %2$s', 'cetech-woocommerce-delivery-engine' ), $scope, $members ),
 				default => sprintf( '%s: %s (%s)', $scope, $step->mode->value, $members ),
 			};
 		}

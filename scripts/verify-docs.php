@@ -81,6 +81,12 @@ function docs_main( string $root, bool $write ): int {
 /** Loads the plugin's own classes without Composer or WordPress. */
 function docs_load_plugin_classes( string $root ): void {
 	defined( 'ABSPATH' ) || define( 'ABSPATH', $root . '/' );
+	if ( ! function_exists( '__' ) ) {
+		/** The reference is written in English, so texts are used as they stand in the code. */
+		function __( string $text, string $domain = 'default' ): string {
+			return $text;
+		}
+	}
 	spl_autoload_register(
 		static function ( string $class ) use ( $root ): void {
 			$prefix = 'CetechDeliveryEngine\\';

@@ -11,6 +11,7 @@ use CetechDeliveryEngine\Application\Runtime\ProductDeliveryRuntimeConfiguration
 use CetechDeliveryEngine\Application\Runtime\ProductDeliveryRuntimeResolution;
 use CetechDeliveryEngine\Application\Runtime\RuntimeConfigurationSource;
 use CetechDeliveryEngine\Application\Runtime\VariationRelationshipInspectorInterface;
+use CetechDeliveryEngine\Application\Translation\StorefrontLanguage;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Domain\Enum\ProductTargetType;
 use PHPUnit\Framework\TestCase;
@@ -89,6 +90,21 @@ final class ProductDeliveryRuntimeConfigurationRouterTest extends TestCase {
 
 		$router = $this->router();
 		self::assertSame( RuntimeConfigurationSource::LEGACY, $router->decide( ProductTargetType::Variation->value, 303 ) );
+	}
+
+	public function test_a_translated_product_uses_the_settings_of_its_original(): void {
+		$this->flags->set( ProductDeliveryRuntimeConfigurationRouter::CUTOVER_FLAG, true );
+		$GLOBALS['cetech_de_test_filters'][ StorefrontLanguage::SETTINGS_ID_FILTER ] = [ static fn ( int $id ): int => 901 === $id ? 101 : $id ];
+		try {
+			$translated = $this->router()->resolve( ProductTargetType::Product->value, 901 );
+			self::assertSame( 101, $this->ecr->last_id );
+			self::assertSame( RuntimeConfigurationSource::ECR, $translated->source );
+			self::assertSame( 901, $translated->result->input_target_id );
+			$original = $this->router()->resolve( ProductTargetType::Product->value, 101 );
+			self::assertEquals( [ 'input_target_id' => 901 ] + $original->result->toArray(), $translated->result->toArray() );
+		} finally {
+			unset( $GLOBALS['cetech_de_test_filters'][ StorefrontLanguage::SETTINGS_ID_FILTER ] );
+		}
 	}
 
 	public function test_ecr_errors_do_not_silently_fall_back_to_legacy(): void {
@@ -219,6 +235,8 @@ final class RecordingSource implements ProductDeliveryConfigurationSourceInterfa
 
 	public int $calls = 0;
 
+	public int $last_id = 0;
+
 	public bool $force_failure = false;
 
 	public function __construct( private string $source ) {
@@ -226,6 +244,7 @@ final class RecordingSource implements ProductDeliveryConfigurationSourceInterfa
 
 	public function resolve( string $target_type, int $target_id ): ProductDeliveryRuntimeResolution {
 		++$this->calls;
+		$this->last_id = $target_id;
 
 		$result = $this->force_failure
 			? ProductRuleResolutionResult::failure( $target_type, $target_id, 'ecr_forced_failure' )
