@@ -7,6 +7,7 @@ namespace CetechDeliveryEngine\Tests\Unit\Presentation\Admin;
 use CetechDeliveryEngine\Application\Geography\CanonicalLocationResolver;
 use CetechDeliveryEngine\Application\Geography\GeoNamesPackImporter;
 use CetechDeliveryEngine\Application\Geography\GeographyPackService;
+use CetechDeliveryEngine\Application\Geography\GeographyPackSource;
 use CetechDeliveryEngine\Application\Geography\LegacyDestinationCoverageMigrator;
 use CetechDeliveryEngine\Application\Geography\Schema6CoverageUpgradeService;
 use CetechDeliveryEngine\Application\Geography\WooCommerceGeographyBootstrap;
@@ -115,6 +116,53 @@ final class LocationPacksAdminFormContractTest extends TestCase {
 		self::assertSame( 'GH', $pack->country_code );
 		self::assertGreaterThan( 0, (int) $GLOBALS['cetech_de_test_as_enqueue_attempts'] );
 		self::assertStringContainsString( 'queued', (string) ( $this->notice()['message'] ?? '' ) );
+	}
+
+	public function test_choosing_the_cetech_list_queues_its_download(): void {
+		$harness = $this->harness();
+		$_POST   = $this->install_post( [ 'pack_source' => 'cetech_places' ] );
+		$harness['page']->handle_actions();
+
+		$pack = $harness['packs']->find_by_country_provider( 'GH', GeographyProvider::CetechPlaces );
+		self::assertNotNull( $pack );
+		self::assertSame( GeographyPackSource::for_provider( GeographyProvider::CetechPlaces )->url( 'GH' ), $pack->source_url );
+		self::assertSame( 'ODbL 1.0', $pack->license_name );
+		self::assertNull( $harness['packs']->find_by_country_provider( 'GH', GeographyProvider::GeoNames ) );
+		self::assertStringContainsString( 'CETECH place list', (string) ( $this->notice()['message'] ?? '' ) );
+		self::assertStringContainsString( 'OpenStreetMap contributors', $this->render_html( $harness['page'] ) );
+	}
+
+	public function test_a_list_that_may_not_be_installed_changes_nothing_and_says_why(): void {
+		$harness = $this->harness();
+		$_POST   = $this->install_post( [ 'pack_source' => 'cetech_places', 'country_code' => 'NG' ] );
+		$harness['page']->handle_actions();
+		self::assertSame( [], $harness['packs']->list_all() );
+		self::assertStringContainsString( 'no places for this country', (string) ( $this->notice()['message'] ?? '' ) );
+
+		$harness['packs']->save(
+			[
+				'country_code' => 'GH',
+				'provider'     => GeographyProvider::CetechPlaces->value,
+				'dataset_name' => 'gazetteer',
+				'status'       => GeographyPackStatus::Ready->value,
+				'checksum'     => 'abc',
+			]
+		);
+		$_POST = $this->install_post( [ 'pack_source' => 'geonames' ] );
+		$harness['page']->handle_actions();
+		self::assertNull( $harness['packs']->find_by_country_provider( 'GH', GeographyProvider::GeoNames ) );
+		self::assertStringContainsString( 'undo its corrections', (string) ( $this->notice()['message'] ?? '' ) );
+	}
+
+	public function test_two_lists_never_import_at_the_same_time(): void {
+		$harness = $this->harness();
+		$_POST   = $this->install_post( [ 'pack_source' => 'geonames' ] );
+		$harness['page']->handle_actions();
+		$_POST = $this->install_post( [ 'pack_source' => 'cetech_places' ] );
+		$harness['page']->handle_actions();
+
+		self::assertNull( $harness['packs']->find_by_country_provider( 'GH', GeographyProvider::CetechPlaces ) );
+		self::assertStringContainsString( 'still being installed', (string) ( $this->notice()['message'] ?? '' ) );
 	}
 
 	public function test_install_ignores_fields_that_the_form_does_not_have(): void {

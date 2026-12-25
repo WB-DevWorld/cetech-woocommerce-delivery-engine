@@ -35,7 +35,7 @@ flowchart LR
     de --> db[(MariaDB or MySQL)]
     de --> as[Action Scheduler]
   end
-  geo[GeoNames download] -.->|location packs, when staff ask| de
+  geo[CETECH place list or GeoNames] -.->|location packs, when staff ask| de
   de -.->|signed webhooks, when switched on| other[Other systems]
   other -.->|REST API, when switched on| de
   ops([Operator]) -->|WP-CLI| de

@@ -239,13 +239,13 @@ Full guide: [14](14-LOCATION-PACKS-AND-GEOGRAPHY.md).
 
 1. Open **Delivery Engine → Location Packs**.  
 2. **Country:** `GH`.  
-3. Upload the GeoNames country `.txt` or `.zip`, **or** tick **Fetch the official GeoNames country ZIP in the background (download.geonames.org only).**  
+3. **Place list:** **CETECH place list (Ghana)**.  
 4. **Operation:** **Install or continue**.  
 5. Click **Install / update pack**.  
 6. Wait for **Status** **ready**. **pending** / **importing** means work is still processing. Use **Continue / retry** once to resume — do not click rapidly.  
 7. If **failed**, read the error under the row. Do not edit the database.
 
-**Provider** / **License** / **Checksum** identify the dataset (GeoNames, CC BY 4.0). Shoppers never call GeoNames.
+**Provider** / **License** / **Checksum** identify the dataset (CETECH place list, ODbL 1.0, or GeoNames, CC BY 4.0). Shoppers never contact the source.
 
 ## How to reconcile after an upgrade
 

@@ -1317,8 +1317,8 @@ final class WpdbCanonicalLocationRepository extends AbstractWpdbRepository imple
 			AND live.`normalized_alias` = staged.`normalized_alias`
 			AND live.`generation_token` = ''
 			AND staged.`generation_token` = %s
-			SET live.`alias` = staged.`alias`,
-				live.`alias_type` = staged.`alias_type`,
+			SET live.`alias` = IF(live.`alias_type` = 'staff', live.`alias`, staged.`alias`),
+				live.`alias_type` = IF(live.`alias_type` = 'staff', live.`alias_type`, staged.`alias_type`),
 				live.`status` = %s,
 				live.`updated_at` = %s";
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared

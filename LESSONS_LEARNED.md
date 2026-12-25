@@ -598,3 +598,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Same details for the Bridge, nothing internal beside them.
 - **What we learned:** An undocumented field can already have a reader. A throwaway shop settled in minutes what had waited a month.
 - **Recommendation:** For each new order field, decide who may read it through the API. Look for readers before removing one.
+
+### 46. Find a record by its fixed code, not by a name that an import may change
+
+**Certainty:** Verified with the real Ghana files on a throwaway database, 25 December 2026.
+
+- **Context:** The plugin takes regions from WooCommerce first, then fills in towns from a place list.
+- **Challenge:** The first import renamed "Greater Accra" to "Greater Accra Region". The next install or update looked for the old name, found nothing, and made a second, empty region that took over the WooCommerce code.
+- **Root cause:** The region was looked up by name, although its WooCommerce code was already stored. Tests used one import, or files with matching names.
+- **Action:** The code is looked up first. Tests import twice, with a list that renames regions.
+- **Outcome:** The real upgrade from GeoNames to CETECH's list keeps every identity and makes no duplicate region.
+- **What we learned:** The fault only shows on the second run with real names. The same check corrected a wrong belief: the old region Brong-Ahafo comes from WooCommerce, not from GeoNames.
+- **Recommendation:** Test every import twice in a row, with the real file. Compare identities before and after, not only counts.

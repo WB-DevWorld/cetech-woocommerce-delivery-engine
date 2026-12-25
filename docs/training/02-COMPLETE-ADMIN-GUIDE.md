@@ -200,7 +200,7 @@ The option appears where assigned and is the label customers see.
 ## PAGE: Delivery Engine → Location Packs
 
 **What this page is for**  
-Install country locality data used by Delivery Areas and the product-page city selector. Shopper requests never call GeoNames. Packs are stored in WordPress uploads, not inside the plugin.
+Install country locality data used by Delivery Areas and the product-page city selector, and add local names for places. Shoppers never contact the source of the list. Packs are stored in WordPress uploads, not inside the plugin.
 
 **Who should use it**  
 Administrators / authorised configuration staff (same access as Delivery Areas). Salespeople do not need this page daily.
@@ -212,13 +212,13 @@ When the business needs city/town directory data WooCommerce does not already pr
 Not a delivery price, Delivery Area, Delivery Option, carrier, or customer address book. Installing Ghana geography does not create GH₵30.
 
 **What you will see**  
-Heading **Location Packs**. Attribution: GeoNames gazetteer data licensed under CC BY 4.0.
+Heading **Location Packs**. Below the installed packs is the credit to put on a public page of the shop.
 
 **Install or update a pack**
 
 - **Country** — two-letter code (`GH`). Often pre-filled from the WooCommerce store country.
-- **Upload gazetteer file** — GeoNames country `.txt` or `.zip`.
-- **Official download** — tick **Fetch the official GeoNames country ZIP in the background (download.geonames.org only).**
+- **Place list** — **CETECH place list (Ghana)**, **GeoNames (any country)** or **The file I upload below**.
+- **Upload a file instead** — the country `.txt` or `.zip` of either list, only when the server cannot download.
 - **Operation** — **Install or continue** / **Update with a new dataset** / **Retry / resume current dataset**.
 - Button: **Install / update pack**.
 
@@ -227,6 +227,8 @@ Heading **Location Packs**. Attribution: GeoNames gazetteer data licensed under 
 Statuses: **pending**, **importing**, **ready**, **failed**. **Ready** = usable live geography dataset.
 
 **Continue / retry** appears for pending, importing, or failed rows. Use it to resume. Do not click rapidly because import is batched in the background.
+
+**Local names** — find a place and add the names people really use for it. See [14](14-LOCATION-PACKS-AND-GEOGRAPHY.md#add-a-local-name).
 
 **Safe post-pack reconciliation**
 

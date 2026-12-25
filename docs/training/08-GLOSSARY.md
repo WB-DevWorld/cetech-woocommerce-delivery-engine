@@ -11,7 +11,7 @@ Terms match what you see in the Delivery Engine screens. Technical implementatio
 
 **Location Pack** — Geography data / directory of places for one country. Tells the engine which towns exist. **Not a price.** Menu: **Delivery Engine → Location Packs**.
 
-**Provider** — Who published the place list (on RC.12: GeoNames). Shown on the installed-packs table.
+**Provider** — Who published the place list (the CETECH place list or GeoNames). Shown on the installed-packs table.
 
 **Administrative Area** — The level under country (Ghana: **Region**; other countries may say State, Province, County, Prefecture).
 

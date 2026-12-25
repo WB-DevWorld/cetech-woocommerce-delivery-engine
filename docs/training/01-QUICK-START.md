@@ -54,7 +54,7 @@ Ghana is the training/reference market, not a product limitation.
 **Delivery Engine → Location Packs**
 
 1. **Country:** `GH` for Ghana.
-2. Upload the GeoNames country `.txt`/`.zip`, **or** tick official download from download.geonames.org.
+2. **Place list:** **CETECH place list (Ghana)** for Ghana, **GeoNames** for another country.
 3. **Operation:** **Install or continue** (first time).
 4. Click **Install / update pack**.
 5. Wait. Import continues in the background.

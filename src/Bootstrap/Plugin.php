@@ -79,6 +79,7 @@ use CetechDeliveryEngine\Application\Geography\CountryIdentityReconciler;
 use CetechDeliveryEngine\Application\Geography\GeoNamesGazetteerParser;
 use CetechDeliveryEngine\Application\Geography\GeoNamesPackImporter;
 use CetechDeliveryEngine\Application\Geography\GeographyPackService;
+use CetechDeliveryEngine\Application\Geography\LocalPlaceNames;
 use CetechDeliveryEngine\Application\Geography\GeographyPostcodeRelevance;
 use CetechDeliveryEngine\Application\Geography\LegacyDestinationCoverageMigrator;
 use CetechDeliveryEngine\Application\Geography\Schema6CoverageUpgradeKickoff;
@@ -95,6 +96,8 @@ use CetechDeliveryEngine\Infrastructure\WordPress\WpCronNeedsAttentionRefreshSch
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbCoverageGroupRepository;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbGeographyPackRepository;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbLocationAliasRepository;
+use CetechDeliveryEngine\Infrastructure\Persistence\WpdbLocationUseReader;
+use CetechDeliveryEngine\Infrastructure\Persistence\WpdbStaffPlaceNameStore;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbProviderMappingRepository;
 use CetechDeliveryEngine\Infrastructure\WooCommerce\Destination\WooCommerceStateCatalog;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
@@ -1612,7 +1615,17 @@ final class Plugin {
 			static fn ( ServiceContainer $container ): LocationPacksPage => new LocationPacksPage(
 				$container->get( GeographyPackService::class ),
 				$container->get( AdminActionHandler::class ),
-				$container->get( Schema6CoverageUpgradeService::class )
+				$container->get( Schema6CoverageUpgradeService::class ),
+				new LocalPlaceNames(
+					$container->get( CanonicalLocationRepositoryInterface::class ),
+					$container->get( LocationAliasRepositoryInterface::class ),
+					new WpdbStaffPlaceNameStore(
+						$container->get( LocationAliasRepositoryInterface::class ),
+						$container->get( CanonicalLocationRepositoryInterface::class )
+					),
+					$container->get( GeographyPackService::class )
+				),
+				$container->get( ConfigurationAuditLogger::class )
 			)
 		);
 
@@ -2351,7 +2364,8 @@ final class Plugin {
 				$container->get( GeographyPackRepositoryInterface::class ),
 				$container->get( WooCommerceGeographyBootstrap::class ),
 				$container->get( GeoNamesGazetteerParser::class ),
-				$container->get( CountryIdentityReconciler::class )
+				$container->get( CountryIdentityReconciler::class ),
+				new WpdbLocationUseReader()
 			)
 		);
 

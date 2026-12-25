@@ -93,7 +93,7 @@ Assigned products/defaults can show the new label.
 ## 4A. Location Packs
 
 **What you are looking at**  
-**Delivery Engine → Location Packs**. Heading **Location Packs**. Sections **Install or update a pack**, **Installed packs**, **Safe post-pack reconciliation**.
+**Delivery Engine → Location Packs**. Heading **Location Packs**. Sections **Install or update a pack**, **Installed packs**, **Local names**, **Safe post-pack reconciliation**.
 
 **What matters**  
 This is a directory of places, not a price. Status **ready** means usable live geography. **Continue / retry** resumes pending/importing/failed work. Button **Run safe legacy reconciliation** revisits migration leftovers only.
@@ -102,7 +102,7 @@ This is a directory of places, not a price. Status **ready** means usable live g
 Install/update packs for countries you serve. Wait for background import.
 
 **Leave alone**  
-Database status, rapid clicking, treating GeoNames license as a shipping contract.
+Database status, rapid clicking, treating the list's licence as a shipping contract.
 
 **After Save**  
 Import continues in the background. Locality search works after **ready**.
