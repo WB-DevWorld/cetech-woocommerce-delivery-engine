@@ -97,24 +97,28 @@ These were already open in [issue 157](https://github.com/WB-DevWorld/CETECH-ERP
 
 ## What the teams agreed
 
-State on 24 December 2026, 21:15 UTC. Everybody here is a Claude session on the same model, so agreement is weak evidence. **The owner hasn't approved any of it.**
+State on 25 December 2026, 18:15 UTC. Everybody here is a Claude session on the same model, so agreement is weak evidence. **The owner hasn't approved any of it.**
 
 ### Product kinds: [issue 157](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/157)
 
-The PIM and Bridge team accepted our eight proposals at 19:01 UTC. No other team objected. Corrections are possible until Friday 25 December, 18:00 Ghana time. "Built" means in a pull request or merged, not in use.
+The PIM and Bridge team accepted our eight proposals at 19:01 UTC. No other team objected. The time for corrections ended on 25 December at 18:00 Ghana time, and none changed DE1 to DE8. The agreed text is the ERPNext team's [PRODUCT_KINDS.md](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/docs/contracts/PRODUCT_KINDS.md); a mistake found later can still be written in the issue. "Built" means in a pull request or merged, not in use.
 
 | # | Agreed | State |
 | --- | --- | --- |
 | DE1 | The family's way of carrying is the start, and a pack may have its own | To build in the PIM |
 | DE2 | One record for each piece or pack, named by its own store SKU | Built in the Bridge |
 | DE3 | A limit on pieces for a class, above which staff give the price. We set no number | Built in Delivery HQ (pull request 304). The storefront would rather have a price for each trip: not built, the owner's choice |
-| DE4 | A known mark is always sent. An empty list only when every mark was answered no. No list only when there is no yes and something is unanswered | Marks are sent today. The empty list waits for three answers in the PIM |
+| DE4 | A known mark is always sent. An empty list only when every mark was answered no. No list only when there is no yes and something is unanswered | Marks are sent today. The PIM can now record yes, no or "nobody looked", which the empty list needs. By that team's report this is on its main branch (cetech_pim pull request 115), and was not on staging or production on 24 December |
 | DE5 | One more mark, `dangerous`, taken from `hazards` | Delivery HQ accepts it since pull request 304, and the Bridge team knows. The sending is to build. An older copy of HQ refuses the mark, so the Bridge should check first that HQ is new enough |
 | DE6 | The battery mark means lithium. Vehicle batteries lose it and must name their dangers | Built in the PIM |
 | DE7 | *Pickup Only* is sent as the class `collection_only` | Built in the Bridge. The rule set must hold that class |
 | DE8 | Shops never ask Delivery HQ about services, tickets and downloads | The word is gone from downloads. The mark on the product is to build |
 
 **One bad product no longer stops the rest.** The Bridge team agreed, and it is built in Delivery HQ ([pull request 307](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/307)): the answer always has a list `refused`, empty when all is well, with the product, a short code, the field and the reason. The whole set is still refused when a record has no product code or when every product is refused. Places and holidays are refused as whole sets, as before.
+
+**The list of kinds has grown.** Our two data files use the edition with 146 kinds. The PIM's list has 157 since 25 December, for example with cookers by what they run on. We haven't redone our files: the way of carrying is to be set for each product anyway (DE1), and the twenty real products will show more than a second count by name.
+
+**Next step:** twenty real products with a scale, after the opening. Who prepares them is the owner's to say.
 
 ### The next 10 to 20 years: [the debate](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141)
 
@@ -125,6 +129,8 @@ Eight teams answered and attacked each other's designs on 24 December. The resul
 | ADR-0032, delivery answers | Worked out for each basket. An answer that somebody acted on is kept. The product only states facts | Agreed by the teams that build it. How many minutes a total lasts: the owner's |
 | ADR-0033, dangerous goods | A record of the pack as it travels, never inherited. Without one, no air and no abroad | Agreed on the principle. The fields need a carrier's own form |
 | ADR-0034, customs codes | A decision for each customs area, with the edition and a name | Agreed. Needs a customs agent, on ten products |
+
+We also said yes to **ADR-0044, one batch called back**, and added a line that its team took over: a stop also lists what is packed, waiting for collection or on the road, because those parcels are the easiest to get back. Today our delivery record keeps the order line, product, variation and quantity, and **no batch**. The batch stays on ERPNext's delivery note. A list of open deliveries by product and a reason "stopped" are not built and have no date. Staff can bring a parcel back by hand: *Delayed*, then *Returned to store*.
 
 **What changed for this page.** A word such as "goes by rider" is a good hint for one to three small things, and wrong as a rule for a basket. In our test with made-up goods it was wrong for 40% of baskets of many equal pieces. Total weight and volume repair nearly all of it, and they need true weights. Until those exist, the way of carrying stays the starting value.
 
