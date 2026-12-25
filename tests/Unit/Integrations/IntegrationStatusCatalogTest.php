@@ -8,7 +8,6 @@ use CetechDeliveryEngine\Integrations\Blocks\BlocksCheckoutAdapter;
 use CetechDeliveryEngine\Integrations\Registry\IntegrationRegistry;
 use CetechDeliveryEngine\Integrations\Status\IntegrationStatus;
 use CetechDeliveryEngine\Integrations\Status\IntegrationStatusCatalog;
-use CetechDeliveryEngine\Support\Logger;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -55,7 +54,7 @@ final class IntegrationStatusCatalogTest extends TestCase {
 		$adapter = ( new ReflectionClass( BlocksCheckoutAdapter::class ) )->newInstanceWithoutConstructor();
 
 		return new IntegrationStatusCatalog(
-			new IntegrationRegistry( new Logger() ),
+			new IntegrationRegistry(),
 			new \CetechDeliveryEngine\Integrations\Blocks\BlocksUsageDetector(),
 			$adapter
 		);

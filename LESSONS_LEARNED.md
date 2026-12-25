@@ -17,7 +17,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | Theme | Lessons |
 | --- | --- |
 | [Testing](#testing) | 1 to 8, 33, 40 to 42, 50 |
-| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48 |
+| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51 |
 | [Planning and scope](#planning-and-scope) | 14 to 19 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
@@ -290,6 +290,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Orders with a coupon and with a fee go through on both checkouts. It was found by accident, while testing free delivery that is lost through a coupon.
 - **What we learned:** Hundreds of tests and several test shops had ordered goods only. "Unknown means refuse" is safe only when the list of known things is complete.
 - **Recommendation:** Test orders need a coupon, a fee, tax and two products, on both checkouts, before a package goes out.
+
+### 51. The usual counter does not see everything
+
+**Certainty:** Verified in a throwaway shop on 25 December 2026.
+
+- **Context:** WordPress can list the database queries of a page. That list showed about 47 more with the plugin than without it, most of them single switches.
+- **Challenge:** The server's own log showed about 80 further statements and 3 or 4 more connections per page that the list did not have.
+- **Root cause:** Parts of the plugin open a connection of their own, for good reasons at checkout. Start-up asked them "is this feature on?" on every page, for a feature that no shop uses, and repaired the background queue from pages that never run it.
+- **Action:** Start-up now loads its options in one read, asks a cheap question first, and leaves queue work to the admin and WP-Cron.
+- **Outcome:** 3 reads and no connection of its own on ordinary pages, before 56 to 63 reads and 3 or 4 connections.
+- **What we learned:** Measure at the database, not only in the program. A check that is right at checkout can be wrong on every other page.
+- **Recommendation:** Keep the limit in CI ([page reads](docs/engineering/TESTING_STRATEGY.md#page-reads)), and ask of every line in start-up whether a visitor who only reads a page needs it.
 
 ## Planning and scope
 

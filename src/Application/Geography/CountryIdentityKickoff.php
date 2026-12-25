@@ -34,6 +34,11 @@ final class CountryIdentityKickoff {
 	}
 
 	public function run(): void {
+		// Every page passes here for the life of the shop: once done, look at nothing else.
+		if ( $this->reconciler->is_repaired() ) {
+			return;
+		}
+
 		if ( ! ConfigurationTables::exists( GeographySchema::LOCATIONS_SUFFIX ) ) {
 			return;
 		}

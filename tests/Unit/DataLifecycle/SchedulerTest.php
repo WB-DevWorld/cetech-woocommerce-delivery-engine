@@ -20,7 +20,7 @@ final class SchedulerTest extends DataLifecycleWorkerTestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		require_once dirname( __DIR__, 2 ) . '/Support/action-scheduler-test-functions.php';
-		foreach ( [ 'blog_id', 'wp_actions', 'cetech_de_as_store', 'cetech_de_test_actions' ] as $key ) {
+		foreach ( [ 'blog_id', 'wp_actions', 'cetech_de_as_store', 'cetech_de_test_actions', 'cetech_de_test_is_admin' ] as $key ) {
 			$this->saved_globals[$key] = [ array_key_exists( $key, $GLOBALS ), $GLOBALS[$key] ?? null ];
 		}
 		$GLOBALS['blog_id'] = 1;
@@ -28,6 +28,7 @@ final class SchedulerTest extends DataLifecycleWorkerTestCase {
 		$this->actions = new SchedulerActionStore();
 		$GLOBALS['cetech_de_as_store'] = $this->actions;
 		$GLOBALS['cetech_de_test_actions'] = [];
+		$GLOBALS['cetech_de_test_is_admin'] = true;
 	}
 
 	protected function tearDown(): void {
@@ -52,6 +53,18 @@ final class SchedulerTest extends DataLifecycleWorkerTestCase {
 		self::assertSame( [], $this->actions->scheduled );
 		self::assertSame( 3, $GLOBALS['cetech_de_test_actions'][DataLifecycleScheduler::HOOK][0]['args'] );
 		self::assertSame( 0, $GLOBALS['cetech_de_test_actions']['action_scheduler_init'][0]['args'] );
+	}
+
+	public function test_a_shoppers_page_does_not_check_the_queue(): void {
+		[ $service, $stats ] = $this->fixture();
+		$GLOBALS['cetech_de_test_is_admin'] = false;
+		( new DataLifecycleScheduler( $service, static fn (): int => 1000 ) )->register();
+		self::assertSame( 0, $stats->opens );
+		self::assertSame( [], $this->actions->scheduled );
+		$GLOBALS['cetech_de_test_is_admin'] = true;
+		( new DataLifecycleScheduler( $service, static fn (): int => 1000 ) )->register();
+		self::assertGreaterThan( 0, $stats->opens );
+		self::assertCount( 1, $this->actions->scheduled );
 	}
 
 	public function test_storage_refusal_is_not_absence_and_never_starts_a_replacement_run(): void {

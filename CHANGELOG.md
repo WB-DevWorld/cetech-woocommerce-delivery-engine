@@ -19,6 +19,12 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 - **Added:** Today's Deliveries, a staff page to run a day from: late, today's and undated deliveries by area, with address, call and WhatsApp buttons, items, what is still to be paid, one status change for up to 50 deliveries, and a list to print. It appears when shipment records are on. No database change ([how to use it](docs/training/11-STAGE-14-SHIPMENTS.md#todays-deliveries)).
 - **Added:** a shipment's own page shows the delivery address, the phone number with call and WhatsApp buttons, and the customer's note.
+- **Changed:** pages that show no delivery are lighter. In a test shop the plugin's own database reads went from 56 to 3 on the home and account pages and from 63 to 3 on the shop page, and it no longer opens 3 or 4 database connections of its own there. Saved switches are untouched: each keeps its own row, they are only read together.
+- **Changed:** the script and styles for the Cart and Checkout blocks load only where those blocks are shown. Before, a shop that uses the blocks sent them with every page.
+- **Changed:** a page view no longer writes "Optional integration detection completed" to the log. What was detected is on the System Status page.
+- **Changed:** the background queue is checked and repaired from the admin, WP-Cron and WP-CLI, where it also runs, and no longer from shoppers' pages.
+- **Fixed:** the form for choosing a delivery option again has its style in the classic mini-cart on every page.
+- **Tests:** CI fails when the plugin makes 10 or more database reads, or opens a connection of its own, on the home, account or shop page with an empty cart.
 
 ## 1.0.0-m3.0-dev.12, 25 December 2026 (development, database 14)
 

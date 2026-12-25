@@ -163,6 +163,7 @@ use CetechDeliveryEngine\Core\Capabilities\Capabilities;
 use CetechDeliveryEngine\Core\Capabilities\RoleAccessService;
 use CetechDeliveryEngine\Presentation\Admin\AdministratorAccessRecovery;
 use CetechDeliveryEngine\Core\FeaturesCompatibility;
+use CetechDeliveryEngine\Infrastructure\WordPress\QuoteAdoptionHint;
 use CetechDeliveryEngine\Core\Health\HealthCheckRegistry;
 use CetechDeliveryEngine\Core\Requirements;
 use CetechDeliveryEngine\Core\Versioning\MigrationDiscovery;
@@ -359,6 +360,7 @@ final class Plugin {
 			return;
 		}
 
+		BootOptions::prime();
 		$this->register_services();
 		// Trusted server composition only, before any service or owned unit opens.
 		if ( function_exists( 'do_action' ) ) { do_action( 'cetech_de_services_registered', $this->container ); }
@@ -454,10 +456,6 @@ final class Plugin {
 		$integrations = $this->container->get( IntegrationRegistry::class );
 		$integrations->detect();
 
-		/** @var HealthCheckRegistry $health */
-		$health = $this->container->get( HealthCheckRegistry::class );
-		$health->run();
-
 		$this->container->get( EmergencyCheckoutHooks::class )->register();
 		$this->container->get( QuotePlacementRuntime::class )->register();
 		$this->container->get( QuoteReviewRuntime::class )->register();
@@ -531,11 +529,13 @@ final class Plugin {
 			return new CartQuoteService( $environment, new QuotePreparationGate( $factory, $authorize ), $c->get( NativeCartQuoteSessionStore::class ), $factory );
 		} );
 		$this->container->singleton( DeliveryQuoteSnapshotReader::class, static fn(): DeliveryQuoteSnapshotReader => new DeliveryQuoteSnapshotReader() );
+		$this->container->singleton( QuoteAdoptionHint::class, static fn(): QuoteAdoptionHint => new QuoteAdoptionHint( [ QuotePlacementActivation::OPTION, PromiseQuotePlacementActivation::OPTION ] ) );
 		$this->container->singleton( QuotePlacementActivation::class, static fn( ServiceContainer $c ) => new QuotePlacementActivation(
 			$c->get( \CetechDeliveryEngine\Domain\Operation\OperationConnectionFactory::class ), static function () use ( $c ): bool {
 				return $c->get( ClassicCheckoutRuntimeActivation::class )->is_active() && $c->get( FeatureFlags::class )->is_enabled( 'enable_blocks_adapter' )
 					&& $c->get( WooCommerceShippingReadiness::class )->is_ready() && ( new \CetechDeliveryEngine\Infrastructure\Persistence\DeliveryQuoteReadiness() )->get_status()['ready'];
-			}
+			},
+			hint: static fn(): bool => $c->get( QuoteAdoptionHint::class )->may_be_active( QuotePlacementActivation::OPTION )
 		) );
 		$this->container->singleton( PromiseQuotePlacementActivation::class, static fn( ServiceContainer $c ) => new PromiseQuotePlacementActivation(
 			$c->get( OperationConnectionFactory::class ),
@@ -547,7 +547,8 @@ final class Plugin {
 				&& 'service_promise.settings' === $actor->authority && 'user:' . get_current_user_id() === $actor->principal
 				&& 'service_promise.adoption' === $actor->operation && 1 === $actor->operation_version
 				&& 'promise-adoption:' . $binding->site_key() === $actor->target_key && $revision >= 0
-				&& is_admin() && ! AdminPageAccess::current_user_is_restricted() && current_user_can( 'manage_delivery_settings' )
+				&& is_admin() && ! AdminPageAccess::current_user_is_restricted() && current_user_can( 'manage_delivery_settings' ),
+			hint: static fn(): bool => $c->get( QuoteAdoptionHint::class )->may_be_active( PromiseQuotePlacementActivation::OPTION )
 		) );
 		$this->container->singleton( QuoteCartPlacementEvidenceReader::class, static fn( ServiceContainer $c ) => new QuoteCartPlacementEvidenceReader( $c->get( NativeCartQuoteEnvironment::class ), $c->get( NativeCartQuoteSessionStore::class ), $c->get( \CetechDeliveryEngine\Domain\Operation\OperationConnectionFactory::class ) ) );
 		$this->container->singleton( QuoteNativeOrderStager::class, static fn( ServiceContainer $c ) => new QuoteNativeOrderStager( $c->get( \CetechDeliveryEngine\Domain\Operation\OperationConnectionFactory::class ) ) );
@@ -753,9 +754,7 @@ final class Plugin {
 		$this->container->singleton(
 			IntegrationRegistry::class,
 			static function ( ServiceContainer $container ): IntegrationRegistry {
-				$registry = new IntegrationRegistry(
-					$container->get( Logger::class )
-				);
+				$registry = new IntegrationRegistry();
 				$registry->register( $container->get( BlocksCheckoutAdapter::class ) );
 
 				return $registry;

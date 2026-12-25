@@ -229,6 +229,10 @@ final class Schema6CoverageUpgradeService {
 		return is_array( $raw ) ? $raw : [ 'status' => self::STATUS_PENDING ];
 	}
 
+	public function is_completed(): bool {
+		return self::STATUS_COMPLETED === (string) ( $this->current_state()['status'] ?? '' );
+	}
+
 	/**
 	 * @return array<string, mixed>
 	 */

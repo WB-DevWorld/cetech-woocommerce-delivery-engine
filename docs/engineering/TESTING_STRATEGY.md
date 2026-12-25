@@ -50,12 +50,18 @@ Test data must look like real data: ids that contain `|`, empty strings, long na
 1. Give it a group and list the group in `phpunit.real-db.xml`, and as excluded in `phpunit.xml`.
 2. Add its minimum number of tests in **two** places in `ci.yml`: the MariaDB 11.4 step and the `PROOFS` list of `php85-more-databases`. The minimum makes a silently skipped class fail.
 
+## Page reads
+
+`scripts/qualification/page-read-budget.php` runs in the WordPress job. It turns the checkout switches on, opens the home, account and shop pages with an empty cart, and fails when the plugin makes 10 or more database reads or opens a database connection of its own. It lists the reads it found. By hand, on a disposable site: `wp eval-file scripts/qualification/page-read-budget.php http://localhost:8080 --use-include`.
+
+WordPress's own query count misses the plugin's separate connections, so the check asks the database server for those.
+
 ## Known gaps
 
 | Gap | Effect | Suggested action |
 | --- | --- | --- |
 | No complete purchase in a browser in CI | The worst checkout faults were found by hand | Ten purchases on each package |
-| No test measures speed or number of queries | Slow pages were found by staff | A large made-up catalogue with query limits |
+| Nothing measures time, or the number of queries in the admin, on product pages, or with goods in the cart | Slow pages were found by staff | A large made-up catalogue with query limits |
 | No automated accessibility test | Keyboard and screen reader use rests on review | Add axe checks to the browser tests |
 | Coverage is not measured | Nobody knows what is never run | Measure once, then decide |
 | WoodMart, WP Rocket, WOOCS, B2BKing and Paystack are not in any test | Only staging has them | Staging checks in [RUN-STATE.md](../m3-m8/RUN-STATE.md#checks-to-include-in-the-staging-test) |
