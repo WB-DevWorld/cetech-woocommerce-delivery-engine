@@ -33,6 +33,7 @@ BACKUPS_DIR="$DEPLOY_ROOT/backups"
 PACKAGES_DIR="$DEPLOY_ROOT/packages"
 RESTORE_DIR="$DEPLOY_ROOT/restore"
 SCHEMA_OPTION="cetech_de_db_version"
+LOCATION_FILES="cetech-delivery-engine"
 
 die() { echo "::error::$*" >&2; exit 1; }
 section() { printf '\n== %s ==\n' "$1"; }
@@ -47,6 +48,8 @@ command -v wp >/dev/null || die "wp-cli not found on PATH"
 plugin_version() { wp_site plugin get "$PLUGIN_SLUG" --field=version 2>/dev/null || echo "not-installed"; }
 plugin_status() { wp_site plugin get "$PLUGIN_SLUG" --field=status 2>/dev/null || echo "not-installed"; }
 schema_version() { wp_site option get "$SCHEMA_OPTION" 2>/dev/null || echo "unset"; }
+# Where the plugin keeps downloaded location packs. Empty when the site cannot say.
+uploads_dir() { wp_site eval 'echo wp_upload_dir( null, false )["basedir"];' 2>/dev/null || true; }
 main_file_sha() { if [[ -f "$MAIN_FILE" ]]; then sha256sum "$MAIN_FILE" | awk '{print $1}'; else echo "missing"; fi; }
 
 print_identity() {
@@ -130,7 +133,7 @@ do_inspect() {
 
 LAST_BACKUP_ID=""
 do_backup() {
-	local id dir
+	local id dir uploads files=(db.sql.gz plugin.tar.gz manifest.txt)
 	id="$(date -u +%Y%m%dT%H%M%SZ)"
 	dir="$BACKUPS_DIR/$id"
 	[[ ! -e "$dir" ]] || die "backup folder already exists: $dir"
@@ -140,6 +143,11 @@ do_backup() {
 	wp_site db export "$dir/db.sql" >/dev/null
 	gzip -9 "$dir/db.sql"
 	tar -C "$PLUGINS_DIR" -czf "$dir/plugin.tar.gz" "$PLUGIN_SLUG"
+	uploads="$(uploads_dir)"
+	if [[ -n "$uploads" && -d "$uploads/$LOCATION_FILES" ]]; then
+		tar -C "$uploads" -czf "$dir/packs.tar.gz" "$LOCATION_FILES"
+		files+=(packs.tar.gz)
+	fi
 	{
 		echo "backup_id=$id"
 		echo "site_path=$WP_PATH"
@@ -150,11 +158,11 @@ do_backup() {
 		echo "wordpress=$(wp_site core version)"
 		echo "woocommerce=$(wp_site plugin get woocommerce --field=version 2>/dev/null || echo not-installed)"
 	} > "$dir/manifest.txt"
-	( cd "$dir" && sha256sum db.sql.gz plugin.tar.gz manifest.txt > SHA256SUMS )
+	( cd "$dir" && sha256sum "${files[@]}" > SHA256SUMS )
 
 	echo "backup_id=$id"
 	echo "backup_dir=$dir"
-	( cd "$dir" && stat -c '%s %n' db.sql.gz plugin.tar.gz manifest.txt | awk '{printf "%s bytes  %s\n", $1, $2}' )
+	( cd "$dir" && stat -c '%s %n' "${files[@]}" | awk '{printf "%s bytes  %s\n", $1, $2}' )
 	cat "$dir/SHA256SUMS"
 	LAST_BACKUP_ID="$id"
 }
@@ -184,8 +192,54 @@ do_install() {
 	print_identity
 }
 
+# Checks a database backup before anything on the site is changed.
+check_dump() {
+	local dump="$1" prefix
+	prefix="$(wp_site config get table_prefix)"
+	# grep reads to the end, so that gunzip is not cut off (pipefail).
+	gunzip -c "$dump" | grep -c "^CREATE TABLE \`${prefix}options\`" >/dev/null || die "the backup does not hold this site's tables; nothing was changed"
+	gunzip -c "$dump" | tail -n 3 | grep -c -- "-- Dump completed" >/dev/null || die "the database backup is not complete; nothing was changed"
+}
+
+# Like `wp db clean`, which cannot run once WordPress has lost its own tables.
+drop_site_tables() {
+	local prefix like tables
+	prefix="$(wp_site config get table_prefix)" || return 1
+	[[ "$prefix" =~ ^[A-Za-z0-9_]+$ ]] || return 1
+	like="${prefix//_/\\_}"
+	tables="$(wp_site db query "SELECT CONCAT('DROP TABLE \`', TABLE_NAME, '\`;') FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME LIKE '${like}%'" --skip-column-names)" || return 1
+	{ echo "SET foreign_key_checks = 0;"; echo "$tables"; } | wp_site db query >/dev/null
+}
+
+# An import leaves tables that are not in the backup as they were, and after the next upgrade the
+# plugin would use their old rows. So this site's tables are removed first.
+# `wp db import` reports success when the SQL fails halfway, so the file goes through `wp db query`.
+# On an error the database client prints the failing rows: its output stays on the server.
+load_dump() {
+	local dump="$1" log="$RESTORE_DIR/${2:-last-import}.log"
+	mkdir -p "$RESTORE_DIR"
+	gunzip -c "$dump" > "$RESTORE_DIR/restore.sql"
+	if drop_site_tables && wp_site db query < "$RESTORE_DIR/restore.sql" > "$log" 2>&1 && ! grep -q '^ERROR ' "$log"; then
+		rm -f "$RESTORE_DIR/restore.sql" "$log"
+		return 0
+	fi
+	rm -f "$RESTORE_DIR/restore.sql"
+	return 1
+}
+
+restore_plugin_folder() {
+	local archive="$1" stage
+	stage="$RESTORE_DIR/plugin-$(date -u +%Y%m%dT%H%M%SZ)-$$"
+	mkdir -p "$stage"
+	tar -C "$stage" -xzf "$archive"
+	[[ -f "$stage/$PLUGIN_SLUG/$PLUGIN_SLUG.php" ]] || die "backup archive does not contain $PLUGIN_SLUG/$PLUGIN_SLUG.php"
+	rm -rf "$PLUGIN_DIR"
+	mv "$stage/$PLUGIN_SLUG" "$PLUGIN_DIR"
+	rmdir "$stage"
+}
+
 do_rollback() {
-	local id="$ARG5" restore_db="$ARG6" dir stage sqlfile
+	local id="$ARG5" restore_db="$ARG6" dir safety uploads
 	[[ "$id" =~ ^[0-9]{8}T[0-9]{6}Z$ ]] || die "backup_id must look like 20261028T143000Z"
 	dir="$BACKUPS_DIR/$id"
 	[[ -d "$dir" ]] || die "backup not found: $dir"
@@ -194,6 +248,7 @@ do_rollback() {
 	section "Backup integrity ($id)"
 	( cd "$dir" && sha256sum -c SHA256SUMS )
 	cat "$dir/manifest.txt"
+	if [[ "$restore_db" == "true" ]]; then check_dump "$dir/db.sql.gz"; fi
 
 	section "Pre-rollback state"
 	print_identity
@@ -201,24 +256,36 @@ do_rollback() {
 	section "Safety backup before rollback"
 	do_backup
 
+	# Asked for while the site is still whole.
+	uploads="$(uploads_dir)"
+
 	section "Restore plugin folder"
-	stage="$RESTORE_DIR/$id-$(date -u +%Y%m%dT%H%M%SZ)"
-	mkdir -p "$stage"
-	tar -C "$stage" -xzf "$dir/plugin.tar.gz"
-	[[ -f "$stage/$PLUGIN_SLUG/$PLUGIN_SLUG.php" ]] || die "backup archive does not contain $PLUGIN_SLUG/$PLUGIN_SLUG.php"
-	rm -rf "$PLUGIN_DIR"
-	mv "$stage/$PLUGIN_SLUG" "$PLUGIN_DIR"
-	rmdir "$stage"
+	restore_plugin_folder "$dir/plugin.tar.gz"
 	echo "plugin_folder_restored_from=$id"
 
 	if [[ "$restore_db" == "true" ]]; then
 		section "Restore database"
-		sqlfile="$RESTORE_DIR/$id.sql"
-		gunzip -c "$dir/db.sql.gz" > "$sqlfile"
-		wp_site db import "$sqlfile"
-		rm -f "$sqlfile"
+		if ! load_dump "$dir/db.sql.gz"; then
+			echo "::error::restoring the database failed; putting back the state from before the rollback"
+			safety="$BACKUPS_DIR/$LAST_BACKUP_ID"
+			restore_plugin_folder "$safety/plugin.tar.gz"
+			load_dump "$safety/db.sql.gz" last-import-way-back || die "that failed too: import $safety/db.sql.gz by hand"
+			wp_site cache flush >/dev/null || true
+			die "rollback not done; the site is as it was before. Details: $RESTORE_DIR/last-import.log on the server"
+		fi
 		wp_site cache flush || true
 		echo "database_restored_from=$id"
+
+		if [[ ! -f "$dir/packs.tar.gz" ]]; then
+			echo "location_files_restored=no (not in this backup)"
+		elif [[ -z "$uploads" || ! -d "$uploads" ]]; then
+			echo "::warning::uploads folder not found; location files were not restored"
+			echo "location_files_restored=no"
+		else
+			rm -rf "${uploads:?}/$LOCATION_FILES"
+			tar -C "$uploads" -xzf "$dir/packs.tar.gz"
+			echo "location_files_restored_from=$id"
+		fi
 	else
 		echo "database_restored=no (restore_db=false)"
 	fi
