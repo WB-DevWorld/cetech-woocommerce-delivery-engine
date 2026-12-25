@@ -1,0 +1,31 @@
+Local test, 25 Dec 2026 02:50 UTC, on throwaway databases on this PC (not staging).
+CETECH_Medusa PR 85 (CM-045, limits on manual Mobile Money) at cf4cb13, with Matlao (ContentDomains) PR 308 at 4eab989. Fake Paystack; nothing paid.
+
+== Checkout with Matlao (harness): 29 passed, 0 failed
+== MoMo check (check-momo.mjs, PROOF=yes): steps 1 to 6 ok, "MoMo check passed"
+== MoMo with promotions: 36 ok, All promotion checks passed (each buyer with its own phone, since one person may now have one unpaid MoMo order)
+== Matlao test/shop-delivery-momo.test.ts on PR 308: ℹ pass 37 ℹ fail 0 
+
+== Limits (21 checks)
+ok    11 pieces of one size: MoMo refused when payment starts (400, "An order paid by Mobile Money can have at most 10 pieces of one product. Lower the number, or choose another way to pay.")
+ok    the same basket can still start Paystack (200)
+ok    6 + 5 of the same size on two lines counts as 11: refused (400, "An order paid by Mobile Money can have at most 10 pieces of one product. Lower the number, or choose another way to pay.")
+ok    10 of each of two sizes: MoMo starts and the order is placed (200, order, GHS 200)
+ok    5 pieces: MoMo starts (200)
+ok    raised to 11 after the payment started: the order is not placed, basket not completed (400, "Payment sessions are required to complete cart")
+ok    starting MoMo again for the 11: refused (400, "An order paid by Mobile Money can have at most 10 pieces of one product. Lower the number, or choose another way to pay.")
+ok    while A's order waits, the same email in capitals, another phone: refused (400, "You already have a Mobile Money order that is waiting for its payment or for our check. Finish that one first, or choose another way to pay.")
+ok    while A's order waits, another email, the same phone written +233 …: refused (400, "You already have a Mobile Money order that is waiting for its payment or for our check. Finish that one first, or choose another way to pay.")
+ok    someone else: MoMo starts (200)
+ok    A can still pay a new basket with Paystack (200)
+ok    two baskets of one person can both start MoMo while neither is an order (200, 200)
+ok    the first is placed (order), the second is refused when placed and stays a basket (400, "You already have a Mobile Money order that is waiting for its payment or for our check. Finish that one first, or choose another way to pay.")
+ok    the refused basket can switch to Paystack (200)
+ok    A sends proof (200)
+ok    with proof sent and not yet decided, A is still refused (400, "You already have a Mobile Money order that is waiting for its payment or for our check. Finish that one first, or choose another way to pay.")
+ok    staff reject A's order (200)
+ok    after the rejection, A can start MoMo again (200)
+ok    staff confirm G's order (200)
+ok    after the confirmation, G's other basket can start MoMo again (200)
+ok    and be placed (order)
+All limit checks passed
