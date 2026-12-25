@@ -104,6 +104,8 @@ final class DeliveryDetailsEraserTest extends TestCase {
 			self::assertFalse( $retention->save( $refused ) );
 		}
 		self::assertSame( 24, $retention->months() );
+		self::assertTrue( $retention->save( '63' ) );
+		self::assertSame( '2021-09-25', $retention->cutoff( new \DateTimeImmutable( '2026-12-25' ) )?->format( 'Y-m-d' ), 'Five years and three months.' );
 		self::assertTrue( $retention->save( '0' ) );
 		self::assertNull( $retention->cutoff( new \DateTimeImmutable() ) );
 	}
