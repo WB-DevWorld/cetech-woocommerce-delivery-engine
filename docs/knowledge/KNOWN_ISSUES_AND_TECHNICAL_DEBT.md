@@ -63,7 +63,8 @@ All open decisions are in the [roadmap](ROADMAP_AND_BACKLOG.md#decisions-the-own
 | Delivery settings are read again for every check of a cart line | About 18 times 6 reads for one line in a test shop with block pages, on any page that shows the mini-cart (measured 25 December 2026) | Slower pages for shoppers with goods in the cart | Keep what was read for the length of one request. Prove first that a pause and a changed price are still noticed at checkout |
 | Large admin pages (setup, bulk tools, health check) | Nearly 80 KB each | Slow to change safely | Split when next changed |
 | Lines over 400 characters | 396 lines in 135 files | Unreadable changes | Reformat a file when it is next changed |
-| 36 feature switches | | Many combinations are never tested together | Remove each switch once its feature is accepted |
+| Old findings of the static check | [The list](../../scripts/phpstan/baseline.neon) | Unused methods and conditions that never change hide real faults | Correct a file's findings when it is next changed, then [make the list shorter](../engineering/TESTING_STRATEGY.md#static-check-phpstan) |
+| 37 feature switches | | Many combinations are never tested together | Remove each switch once its feature is accepted |
 | Exact totals in tests, such as `DataLifecycleRegistryTest` | | Parallel work collides | Check for required items instead |
 | Two lines of code (M2 and batch) | | Every fix made twice | Retire M2 after go-live |
 | WordPress CI job of 30 to 57 minutes | One job, 90-minute limit | Slow merges. A new push cancels the older run | It cannot simply be split: each proof checks the receipts of the ones before it. [#251](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/251) already skips it for documents |

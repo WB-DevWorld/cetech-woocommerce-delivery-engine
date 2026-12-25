@@ -53,6 +53,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Added:** staff can add local names to a place. Shoppers find the place by that name, and typed addresses match it. Updates of the list keep the names.
 - **Fixed:** a second install or update of a GeoNames pack could make a second, empty copy of a region, such as Greater Accra, and give it the region's WooCommerce code.
 - **Fixed:** the tables on Location Packs scroll sideways on a phone.
+- **Tests:** CI looks for faults in the PHP code without running it (PHPStan) and refuses new ones. See [the static check](docs/engineering/TESTING_STRATEGY.md#static-check-phpstan).
 
 ## 1.0.0-m3.0-dev.12, 25 December 2026 (development, database 14)
 

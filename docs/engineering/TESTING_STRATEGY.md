@@ -7,6 +7,7 @@ What is tested, where, and what green does not prove. Counts and results are fro
 | Level | Tool and place | Runs | What it proves |
 | --- | --- | --- | --- |
 | Rules and use cases | PHPUnit, `tests/Unit` | Every pull request, PHP 8.3, 8.4, 8.5 | Logic. Database and WordPress are stand-ins |
+| Static check | PHPStan, `scripts/phpstan` | Every pull request | Calls, names and types fit together. Runs no code |
 | Browser scripts | Vitest, `tests/js` | Every pull request | Script behaviour in a simulated page |
 | Real database | PHPUnit with `phpunit.real-db.xml` | MariaDB 11.4, 11.8, MySQL 8.4 | Queries, locks, races, migrations |
 | Real WordPress and WooCommerce | `scripts/ci-*.sh`, `scripts/qualification` | Every pull request that changes code | Install, upgrade, checkout through HTTP, order storage |
@@ -27,6 +28,7 @@ vendor/bin/phpunit --filter DeliveryPriceConfirmationTest # one class
 vendor/bin/phpunit -c phpunit.real-db.xml       # needs the CETECH_DE_REAL_DB_* variables
 npx vitest run
 bash scripts/ci-lint-php.sh .
+composer -d scripts/phpstan install && composer -d scripts/phpstan check
 php scripts/verify-control-plane.php            # rules, records and documentation
 node scripts/verify-product-control-plane.mjs --self-test
 ```
@@ -74,6 +76,17 @@ It does not cover online payment, signed-in shoppers, other themes or mixed cart
 | REST or events | The contract file, which a test compares with the code |
 
 Test data must look like real data: ids that contain `|`, empty strings, long names, and invented people.
+
+## Static check (PHPStan)
+
+[PHPStan](https://phpstan.org/) reads the PHP code without running it. It finds calls to functions that do not exist, missing arguments, wrong types and conditions that can never be true. It covers the main file, `uninstall.php`, `src`, `database` and `hq`, for PHP 8.3 to 8.5, at level 5 of 10. It does not read `tests` or `scripts`.
+
+- **Old findings do not fail the check.** They are listed in [baseline.neon](../../scripts/phpstan/baseline.neon). Most are unused methods and conditions that are always true. Only new findings fail.
+- **When it fails**, correct the code. Do not add a finding to the list to get a green check. If PHPStan is wrong, say why in the pull request and add one `ignoreErrors` entry with that reason to [phpstan.neon](../../scripts/phpstan/phpstan.neon).
+- **When you removed old findings**, run `composer -d scripts/phpstan baseline` and check that the list only got shorter.
+- **An old finding can come back as new** when its file is renamed, its message changes, or the same one is added again in the same file.
+- Its tools have their own `composer.json` and a lock file, so a new PHPStan version cannot change the result by itself. After an update, make the list again in that pull request.
+- WordPress, WooCommerce and WP-CLI come from published lists of their functions, not from the installed versions. A function that only newer versions have is not reported.
 
 ## Adding a real-database test class
 

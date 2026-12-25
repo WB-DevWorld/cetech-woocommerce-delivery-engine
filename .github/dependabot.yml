@@ -1,0 +1,33 @@
+# Dependabot reads this file on the default branch only.
+# Security fixes come as one pull request per tool, because each one runs the whole CI.
+# No pull requests for ordinary new versions (limit 0): update those by hand.
+# Alerts themselves are a repository setting: docs/engineering/DEVELOPMENT_GUIDE.md#dependencies
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    groups:
+      npm-security:
+        applies-to: security-updates
+        patterns: ['*']
+  - package-ecosystem: composer
+    directories: ['/', '/scripts/phpstan']
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    groups:
+      composer-security:
+        applies-to: security-updates
+        patterns: ['*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    groups:
+      actions-security:
+        applies-to: security-updates
+        patterns: ['*']
