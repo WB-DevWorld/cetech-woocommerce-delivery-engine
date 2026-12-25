@@ -4,8 +4,6 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
 Stable tag: 1.0.0-m3.0-dev.24
-
-Stable tag: 1.0.0-m3.0-dev.19
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -70,6 +68,9 @@ Restore the database backup and the older plugin folder together. An older versi
 * Returns: an administrator edits the reasons for a return and the ways goods come back: rename them, take them out of use, or add your own.
 * Returns: customers can read the shop's own sentence for a way back, and WPML can translate it and the texts of the returns policy.
 * No database change. Returns stay off until an administrator turns them on.
+
+= 1.0.0-m3.0-dev.21 =
+* Added: short messages with products, such as "Pre-order - Ready in 2 to 3 weeks", on product pages, in lists, in the cart and on orders, with a start and end. Off by default: Settings, Advanced settings, "Messages with products".
 
 = 1.0.0-m3.0-dev.20 =
 * Added: staff can record goods that come back, and the customer sees where the return stands. It is off until staff turn on "Returns" in Settings. Refunds are still made in WooCommerce.

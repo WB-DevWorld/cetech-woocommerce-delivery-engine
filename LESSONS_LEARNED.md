@@ -812,3 +812,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Orders pass with and without the Paystack plugin. A browser order with a stand-in payment plugin is now in CI.
 - **What we learned:** "Nobody else may be here" looks safe, but on a real shop it means "nobody can buy". See also lesson 60.
 - **Recommendation:** Let a check say what must be true, not who may be present. Try each release on a shop with the live shop's payment plugin active.
+
+### 67. Count reads with a full page, not with two products
+
+**Certainty:** Verified on a throwaway shop, 25 December 2026.
+
+- **Context:** Product messages appear in product lists. The check that counts our database reads passed, with 8 reads against a limit of 10.
+- **Challenge:** The shop in that check had only two products. With 16 products there was one extra read for each.
+- **Root cause:** WordPress had already loaded the data of all listed products together. WooCommerce's `get_meta()` on a product object does not use that and asks the database again.
+- **Action:** The code reads with `get_post_meta()`, and the check now also opens a shop page with 12 products that each show a message.
+- **Outcome:** One extra read for the whole page, whatever the number of products.
+- **What we learned:** The number stayed under the limit, so only the growth from 4 to 8 gave it away.
+- **Recommendation:** Compare the count with the feature off and on, and again with many more products. A limit on a small shop hides a cost per product.

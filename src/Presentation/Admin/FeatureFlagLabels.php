@@ -122,6 +122,10 @@ final class FeatureFlagLabels {
 				'label'       => __( 'Returns', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Adds Delivery Engine → Returns. Staff record goods that come back after a delivery or pickup, or because a delivery failed: why, which items, how they come back, whether they arrived and how it ended. The customer sees where the return stands with their order. Refunds are still made in WooCommerce. Needs shipment records.', 'cetech-woocommerce-delivery-engine' ),
 			],
+			'enable_product_messages' => [
+				'label'       => __( 'Messages with products', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Shows short messages with products, such as “Pre-order – Ready in 2 to 3 weeks”, on product pages, in lists, in the cart and on orders. Write them under Delivery Engine → Product Messages; until you do, nothing changes. They inform only: prices, stock and delivery stay as they are.', 'cetech-woocommerce-delivery-engine' ),
+			],
 			'enable_delivery_status_page' => [
 				'label'       => __( 'Delivery status page', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Adds a page where a customer sees each delivery or pickup step without signing in, with the order number and the email address or phone number on the order. Shows no name, address or price. Needs shipment records.', 'cetech-woocommerce-delivery-engine' ),

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Integrations\WPML;
 
+use CetechDeliveryEngine\Application\ProductMessage\ProductMessageStore;
 use CetechDeliveryEngine\Application\Translation\StorefrontLanguage;
 use CetechDeliveryEngine\Domain\Configuration\CatalogReadinessSignal;
 use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
@@ -46,6 +47,7 @@ final class WpmlTextRegistration {
 	public function register(): void {
 		add_action( CatalogReadinessSignal::ACTION, [ $this, 'mark_changed' ] );
 		add_action( StorefrontLanguage::CHANGED_ACTION, [ $this, 'mark_changed' ] );
+		add_action( ProductMessageStore::CHANGED_ACTION, [ $this, 'mark_changed' ] );
 		add_action( 'admin_init', [ $this, 'update_when_changed' ], 20 );
 	}
 
@@ -91,6 +93,9 @@ final class WpmlTextRegistration {
 		}
 		foreach ( ( $this->returns )() as $text ) {
 			$texts[ StorefrontLanguage::return_name( $text ) ] = $text;
+		}
+		foreach ( ( new ProductMessageStore() )->all() as $message ) {
+			$texts[ StorefrontLanguage::product_message_name( $message->id ) ] = $message->text;
 		}
 
 		return array_filter( array_map( static fn ( mixed $text ): string => trim( (string) $text ), $texts ), static fn ( string $text ): bool => '' !== $text );

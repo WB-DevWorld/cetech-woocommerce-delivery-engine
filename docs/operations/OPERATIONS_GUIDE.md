@@ -40,7 +40,7 @@ Then:
 7. Before customers order: set the keep time for delivery details to 5 years and 3 months, the owner's choice, and tick WooCommerce's setting for erase requests ([personal data](SECURITY_AND_PRIVACY.md#erase-export-and-keep-times)).
 8. If the site has French pages: have a French speaker read the texts customers see first. The French that comes with the plugin is machine-made.
 
-On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-32).
+On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-33).
 
 **Delivery details for search engines** is one of these switches. The Activate button leaves it off. Before ticking it:
 
@@ -104,6 +104,10 @@ The switch `enable_returns` ("Returns", under Advanced settings) is off, and the
 - Texts typed in the policy, and your own sentences for the ways back, are translated in [WPML](#translate-what-staff-typed-wpml). Without a translation they are shown as typed.
 - Switching it off hides the pages and the customer's view. Returns and the policy stay.
 - To go back to a version before database 16, use the backup from before the update, as for every database change.
+
+## Product messages
+
+The switch `enable_product_messages` ("Messages with products", under Advanced settings) is off, and the Activate button leaves it off. It adds no table. Writing messages, page caches, themes and limits are in [Product messages](PRODUCT_MESSAGES.md). WordPress's scheduled tasks must run, or a message with a start appears late on cached pages.
 
 ## Delivery status page
 

@@ -40,7 +40,8 @@ Use PASS, FAIL, BLOCKED or NOT TESTED.
 | 13. Settings keep their ticks | | none | |
 | 14. Parcel labels | | | |
 | 15. Returns | | | |
-| 16. An order in French | | | Wrong or English texts: |
+| 16. Product messages | | | |
+| 17. An order in French | | | Wrong or English texts: |
 
 ## Faults
 

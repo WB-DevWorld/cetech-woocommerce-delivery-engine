@@ -2415,6 +2415,7 @@ msgstr "Veuillez actualiser la page et réessayer."
 #: src/Application/Geography/GeographyAdminLabels.php
 #: src/Presentation/Admin/EmergencyPause/EmergencyPauseControlScreen.php
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 msgid "State"
 msgstr "État"
@@ -2570,6 +2571,69 @@ msgstr "Tous les jours de retrait de « %s » sont pris pour le moment."
 #, php-format
 msgid "%s is closed for collection at the moment."
 msgstr "%s est fermé aux retraits pour le moment."
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+msgid "Pre-order"
+msgstr "Précommande"
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+msgid "Made to order"
+msgstr "Fabriqué sur commande"
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+msgid "Comes from abroad"
+msgstr "Vient de l’étranger"
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+msgid "Back in stock soon"
+msgstr "Bientôt de retour en stock"
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+msgid "Good news"
+msgstr "Bonne nouvelle"
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+msgid "Notice"
+msgstr "À savoir"
+
+#. translators: %s: date
+#: src/Application/ProductMessage/ProductMessageTexts.php
+#, php-format
+msgid "Available from %s"
+msgstr "Disponible à partir du %s"
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+#, php-format
+msgid "Ready in %d week"
+msgid_plural "Ready in %d weeks"
+msgstr[0] "Disponible sous %d semaine"
+msgstr[1] "Disponible sous %d semaines"
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+#, php-format
+msgid "Ready in %d day"
+msgid_plural "Ready in %d days"
+msgstr[0] "Disponible sous %d jour"
+msgstr[1] "Disponible sous %d jours"
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+#, php-format
+msgid "Ready in %1$d to %2$d weeks"
+msgstr "Disponible sous %1$d à %2$d semaines"
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+#, php-format
+msgid "Ready in %1$d to %2$d days"
+msgstr "Disponible sous %1$d à %2$d jours"
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+#, php-format
+msgid "%1$s – %2$s"
+msgstr "%1$s – %2$s"
+
+#: src/Application/ProductMessage/ProductMessageTexts.php
+msgid "Please note"
+msgstr "À noter"
 
 #: src/Application/ProductRule/ProductDeliveryRuleResolver.php
 msgid "Invalid target type."
@@ -4093,6 +4157,7 @@ msgstr "Rétablir l’accès administrateur"
 #: src/Presentation/Admin/PickupLocationsPage.php
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
 #: src/Presentation/Admin/ProductExceptionsPage.php
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
 #: src/Presentation/Admin/PromiseConfigurationPage.php
 #: src/Presentation/Admin/RateCardsPage.php
 #: src/Presentation/Admin/Returns/ReturnsPage.php
@@ -5478,6 +5543,7 @@ msgstr "Tous les produits (confirmation nécessaire)"
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 #: src/Presentation/Admin/NeedsAttentionPage.php
 #: src/Presentation/Admin/OrderDeliverySnapshotAdminDisplay.php
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
 msgid "Products"
 msgstr "Produits"
 
@@ -5997,6 +6063,7 @@ msgid "Stock status"
 msgstr "État du stock"
 
 #: src/Presentation/Admin/BulkToolsPage.php
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
 msgid "In stock"
 msgstr "En stock"
 
@@ -7761,6 +7828,16 @@ msgid "Adds Delivery Engine → Returns. Staff record goods that come back after
 msgstr "Ajoute Delivery Engine → Retours. L’équipe enregistre les articles qui reviennent après une livraison ou un retrait, ou parce qu’une livraison a échoué : pourquoi, quels articles, comment ils reviennent, s’ils sont arrivés et comment cela s’est terminé. Le client voit où en est le retour avec sa commande. Les remboursements se font toujours dans WooCommerce. Demande les fiches d’expédition."
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Messages with products"
+msgstr "Messages sur les produits"
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Shows short messages with products, such as “Pre-order – Ready in 2 to 3 weeks”, on product pages, in lists, in the cart and on orders. Write them under Delivery Engine → Product Messages; until you do, nothing changes. They inform only: prices, stock and delivery stay as they are."
+msgstr "Affiche de courts messages avec les produits, par exemple « Précommande – Disponible sous 2 à 3 semaines », sur les pages produit, dans les listes, dans le panier et sur les commandes. Rédigez-les dans Delivery Engine → Messages produit ; tant qu’il n’y en a pas, rien ne change. Ils informent seulement : les prix, le stock et la livraison restent tels quels."
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Let customers follow their delivery"
 msgstr "Permettre aux clients de suivre leur livraison"
 
@@ -8786,6 +8863,7 @@ msgstr "Aucune suspension n’a encore été enregistrée."
 
 #: src/Presentation/Admin/EmergencyPause/EmergencyPauseControlScreen.php
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
 msgid "When"
@@ -11577,6 +11655,336 @@ msgstr "Exception"
 #: src/Presentation/Admin/ProductExceptionsPage.php
 msgid "Customized"
 msgstr "Personnalisé"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessageChoiceFields.php
+msgid "Product messages: this translation shows the messages of the original product."
+msgstr "Messages produit : cette traduction affiche les messages du produit d’origine."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessageChoiceFields.php
+msgid "Same as the product"
+msgstr "Comme le produit"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessageChoiceFields.php
+msgid "Automatic: messages that fit this product"
+msgstr "Automatique : les messages qui conviennent à ce produit"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessageChoiceFields.php
+msgid "Automatic, and the ones ticked below"
+msgstr "Automatique, plus ceux cochés ci-dessous"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessageChoiceFields.php
+msgid "Only the ones ticked below"
+msgstr "Seulement ceux cochés ci-dessous"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessageChoiceFields.php
+msgid "No messages"
+msgstr "Aucun message"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessageChoiceFields.php
+msgid "Automatic: messages that fit this variation"
+msgstr "Automatique : les messages qui conviennent à cette variation"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessageChoiceFields.php
+msgid "Product messages"
+msgstr "Messages produit"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessageChoiceFields.php
+msgid "Add the first message"
+msgstr "Ajouter le premier message"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessageChoiceFields.php
+msgid "Messages to tick"
+msgstr "Messages à cocher"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessageChoiceFields.php
+msgid "off"
+msgstr "désactivé"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Product Messages"
+msgstr "Messages produit"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "That message no longer exists."
+msgstr "Ce message n’existe plus."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "The message was deleted. Orders keep the messages they were placed with."
+msgstr "Le message a été supprimé. Les commandes gardent les messages avec lesquels elles ont été passées."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "The message was not deleted. Please try again."
+msgstr "Le message n’a pas été supprimé. Veuillez réessayer."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+#, php-format
+msgid "There can be at most %d messages. Delete one you no longer need."
+msgstr "Il peut y avoir au plus %d messages. Supprimez-en un dont vous n’avez plus besoin."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Not saved: someone else changed this message while you had it open. Check it and save again."
+msgstr "Non enregistré : une autre personne a modifié ce message pendant que vous l’aviez ouvert. Vérifiez-le et enregistrez à nouveau."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "The message was saved."
+msgstr "Le message a été enregistré."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Choose what the message is about."
+msgstr "Choisissez le sujet du message."
+
+#. translators: %d: number of characters
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+#, php-format
+msgid "Keep the message under %d characters."
+msgstr "Le message doit compter moins de %d caractères."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Type the message."
+msgstr "Saisissez le message."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Fill in the waiting time: a number of days or weeks, or a date."
+msgstr "Indiquez le délai d’attente : un nombre de jours ou de semaines, ou une date."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Say how long the customer waits. This kind of message needs it."
+msgstr "Indiquez combien de temps le client attend. Ce type de message l’exige."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Check the start and end: use a date and a time."
+msgstr "Vérifiez le début et la fin : indiquez une date et une heure."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "The end must be after the start."
+msgstr "La fin doit être après le début."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Tick at least one place where customers see the message."
+msgstr "Cochez au moins un endroit où les clients voient le message."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Short messages that customers see with a product, such as “Pre-order – Ready in 2 to 3 weeks”. They inform only: prices, stock and delivery do not change."
+msgstr "De courts messages que les clients voient avec un produit, par exemple « Précommande – Disponible sous 2 à 3 semaines ». Ils informent seulement : les prix, le stock et la livraison ne changent pas."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Add a message"
+msgstr "Ajouter un message"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "No messages yet"
+msgstr "Aucun message pour l’instant"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Customers see nothing until you add one."
+msgstr "Les clients ne voient rien tant que vous n’en ajoutez pas."
+
+#. translators: %d: highest number of messages on one product
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+#, php-format
+msgid "A product shows at most %d, in this order."
+msgstr "Un produit en affiche au plus %d, dans cet ordre."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Your messages"
+msgstr "Vos messages"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+#: src/Presentation/Admin/SystemStatusPage.php
+msgid "Message"
+msgstr "Message"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Where"
+msgstr "Où"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Off"
+msgstr "Désactivé"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "On"
+msgstr "Activé"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+#, php-format
+msgid "On until %s"
+msgstr "Activé jusqu’au %s"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Ended"
+msgstr "Terminé"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+#, php-format
+msgid "Starts %s"
+msgstr "Commence le %s"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Only where you choose it"
+msgstr "Seulement là où vous le choisissez"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "All products"
+msgstr "Tous les produits"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Change a message"
+msgstr "Modifier un message"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Say only what is true for every product the message is shown on."
+msgstr "Ne dites que ce qui est vrai pour chaque produit où le message s’affiche."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "All messages"
+msgstr "Tous les messages"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "The message"
+msgstr "Le message"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Good news, in your own words"
+msgstr "Bonne nouvelle, avec vos propres mots"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Something to know, in your own words"
+msgstr "Information utile, avec vos propres mots"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "About"
+msgstr "Sujet"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Text"
+msgstr "Texte"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Leave it empty to use the words above, which French customers then read in French. Good news and something to know need your own text."
+msgstr "Laissez vide pour utiliser les mots ci-dessus, que les clients francophones lisent alors en français. « Bonne nouvelle » et « Information utile » exigent votre propre texte."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Waiting time"
+msgstr "Délai d’attente"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Ready in"
+msgstr "Disponible sous"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "At least"
+msgstr "Au moins"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "At most"
+msgstr "Au plus"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Days or weeks"
+msgstr "Jours ou semaines"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "days"
+msgstr "jours"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "weeks"
+msgstr "semaines"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Available from"
+msgstr "Disponible à partir du"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "No waiting time (only for good news and something to know)"
+msgstr "Pas de délai (seulement pour « Bonne nouvelle » et « Information utile »)"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "A message with a date stops by itself at the start of that day. The delivery estimate and price stay as they are, so check that they agree."
+msgstr "Un message avec une date s’arrête de lui-même au début de ce jour. Le délai de livraison estimé et le prix restent tels quels : vérifiez qu’ils concordent."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Show this message"
+msgstr "Afficher ce message"
+
+#. translators: %s: time zone such as Africa/Accra
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+#, php-format
+msgid "Leave it empty for no limit. Time zone of the shop: %s."
+msgstr "Laissez vide pour ne pas fixer de limite. Fuseau horaire de la boutique : %s."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "From"
+msgstr "Du"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Until"
+msgstr "Jusqu’au"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Every new order keeps its messages for staff, also when customers don’t see them there."
+msgstr "Chaque nouvelle commande garde ses messages pour l’équipe, même quand les clients ne les y voient pas."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Only products where I choose it, on the product’s own page"
+msgstr "Seulement les produits où je le choisis, sur la page du produit"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Every product that fits all of these. Tick nothing in a group to leave it open:"
+msgstr "Chaque produit qui remplit toutes ces conditions. Ne cochez rien dans un groupe pour ne pas en tenir compte :"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Availability type, from your delivery settings"
+msgstr "Type de disponibilité, d’après vos réglages de livraison"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Stock"
+msgstr "Stock"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Category, with its subcategories"
+msgstr "Catégorie, avec ses sous-catégories"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "A single product can add messages, use only its own, or show none."
+msgstr "Un produit peut ajouter des messages, n’utiliser que les siens ou n’en afficher aucun."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Save message"
+msgstr "Enregistrer le message"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Delete this message"
+msgstr "Supprimer ce message"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Delete this message? Customers stop seeing it at once."
+msgstr "Supprimer ce message ? Les clients cessent aussitôt de le voir."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Product page"
+msgstr "Page produit"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Shop and category pages"
+msgstr "Pages boutique et catégories"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Cart and checkout"
+msgstr "Panier et validation de commande"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Order page and order emails"
+msgstr "Page de commande et e-mails de commande"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Not in stock, can be ordered"
+msgstr "Pas en stock, peut être commandé"
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Sold out"
+msgstr "Épuisé"
 
 #: src/Presentation/Admin/ProductTargetResolver.php
 msgid "Enter a valid WooCommerce item ID."
@@ -16014,10 +16422,6 @@ msgstr "Gravité"
 #: src/Presentation/Admin/SystemStatusPage.php
 msgid "Title"
 msgstr "Titre"
-
-#: src/Presentation/Admin/SystemStatusPage.php
-msgid "Message"
-msgstr "Message"
 
 #: src/Presentation/Admin/SystemStatusPage.php
 msgid "Related entity"

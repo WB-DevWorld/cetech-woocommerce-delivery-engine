@@ -30,6 +30,7 @@ final class PluginModules {
 			new SearchDataModule(),
 			new FeeAfterOrderModule(),
 			new RiderPageModule(),
+			new ProductMessagesModule(),
 			new DeliveryLabelsModule(),
 			new ReturnsModule(),
 			new TranslationModule(),
