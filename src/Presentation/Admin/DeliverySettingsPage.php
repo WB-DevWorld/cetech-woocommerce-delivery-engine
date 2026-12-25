@@ -208,7 +208,6 @@ final class DeliverySettingsPage {
 			$this->render_setting_checkbox( $setting, $flags );
 		}
 		$this->render_contact_number();
-		$this->delivery_status->render_rows();
 		AdminPageLayout::close_form_panel();
 
 		AdminPageLayout::open_form_panel(
@@ -237,6 +236,7 @@ final class DeliverySettingsPage {
 		foreach ( $this->advanced_order_settings() as $setting ) {
 			$this->render_setting_checkbox( $setting, $flags );
 		}
+		$this->delivery_status->render_rows();
 		AdminPageLayout::close_form_panel();
 
 		$this->render_access_section();
@@ -745,16 +745,6 @@ final class DeliverySettingsPage {
 				'label'       => __( 'Show tracking links to customers', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Shows a “Track shipment” button when staff have added a tracking link to the shipment. Needs shipment records. It does not contact the carrier or update by itself.', 'cetech-woocommerce-delivery-engine' ),
 			],
-			[
-				'flag'        => 'enable_search_delivery_details',
-				'label'       => __( 'Delivery details for search engines', 'cetech-woocommerce-delivery-engine' ),
-				'description' => __( 'Adds the delivery price and the number of days to the product data that WooCommerce prints for search engines, which may show them in results. A country is included only when every address in it can get the product delivered. Where areas have different prices it says “at most”. Delivery Options with an estimate typed as text are left out, so fill in their days. Nothing changes for shoppers on the page.', 'cetech-woocommerce-delivery-engine' ),
-			],
-			[
-				'flag'        => 'enable_delivery_fee_after_order',
-				'label'       => __( 'Agree the delivery fee after the order', 'cetech-woocommerce-delivery-engine' ),
-				'description' => __( 'For places without a delivery price: the customer orders and pays for the products, you send a delivery fee, and the customer accepts it or collects the goods. Then choose the Delivery Options under Delivery Engine → Delivery Fees; until you do, nothing changes. Needs delivery details saved on orders.', 'cetech-woocommerce-delivery-engine' ),
-			],
 		];
 	}
 
@@ -805,6 +795,16 @@ final class DeliverySettingsPage {
 				'flag'        => 'enable_whatsapp_updates',
 				'label'       => __( 'WhatsApp messages about shipment status', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Lets a customer ask for WhatsApp messages on the delivery status page, and stop them there. Each message costs money, paid to WhatsApp. Does nothing until the page above is on and the connection below is complete.', 'cetech-woocommerce-delivery-engine' ),
+			],
+			[
+				'flag'        => 'enable_search_delivery_details',
+				'label'       => __( 'Delivery details for search engines', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Adds the delivery price and the number of days to the product data that WooCommerce prints for search engines, which may show them in results. A country is included only when every address in it can get the product delivered. Where areas have different prices it says “at most”. Delivery Options with an estimate typed as text are left out, so fill in their days. Nothing changes for shoppers on the page.', 'cetech-woocommerce-delivery-engine' ),
+			],
+			[
+				'flag'        => 'enable_delivery_fee_after_order',
+				'label'       => __( 'Agree the delivery fee after the order', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'For places without a delivery price: the customer orders and pays for the products, you send a delivery fee, and the customer accepts it or collects the goods. Then choose the Delivery Options under Delivery Engine → Delivery Fees; until you do, nothing changes. Needs delivery details saved on orders.', 'cetech-woocommerce-delivery-engine' ),
 			],
 		];
 	}

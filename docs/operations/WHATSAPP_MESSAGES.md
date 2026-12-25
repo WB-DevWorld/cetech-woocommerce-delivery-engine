@@ -13,7 +13,7 @@ The shop's owner has to do these. They need a business identity and a payment ca
 3. Add a payment method. [WhatsApp charges for each delivered message](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing), at the rate for the customer's country. Ghana is in "Rest of Africa". Since 1 October 2026 these messages are charged even when the customer wrote to the shop first.
 4. Submit the six texts below as [message templates](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/overview) in WhatsApp Manager and wait for approval.
 5. Create a system user with the permission `whatsapp_business_messaging` only, and a permanent access token for it.
-6. In **Delivery Engine → Settings → Shipments**, enter the *phone number ID* and the access token, and switch on "Let customers follow their delivery" and "WhatsApp messages about shipment status". Type the token there yourself. Never send it by email or chat.
+6. In **Delivery Engine → Settings**, open **Advanced settings** and enter the *phone number ID* and the access token, and switch on "Let customers follow their delivery" and "WhatsApp messages about shipment status". Type the token there yourself. Never send it by email or chat.
 7. Place a test order with your own phone number, ask for messages on the delivery status page, and record "Dispatched".
 
 ## The texts to submit

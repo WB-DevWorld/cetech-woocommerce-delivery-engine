@@ -20,6 +20,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * The Settings page opens on the few settings most shops need, and every box says what it is.
  */
+require_once dirname( __DIR__, 3 ) . '/Support/delivery-status-wordpress-stubs.php';
+
 final class DeliverySettingsLayoutTest extends TestCase {
 
 	private DOMXPath $page;

@@ -182,8 +182,8 @@ final class AdminFormHelper {
 		foreach ( $options as $value => $option_label ) {
 			printf(
 				'<option value="%1$s" %2$s>%3$s</option>',
-				esc_attr( $value ),
-				selected( $selected, $value, false ),
+				esc_attr( (string) $value ),
+				selected( $selected, (string) $value, false ),
 				esc_html( $option_label )
 			);
 		}
