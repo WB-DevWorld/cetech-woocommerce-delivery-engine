@@ -54,7 +54,7 @@ Ghana is the training/reference market, not a product limitation.
 **Delivery Engine → Location Packs**
 
 1. **Country:** choose Ghana.
-2. Leave **Download the country’s town list for me, free, from GeoNames** ticked. A file is only needed when the download does not work.
+2. **Town list:** **Download the CETECH town list (Ghana)** for Ghana, **Download from GeoNames** for another country. A file is only needed when the download does not work.
 3. **What to do:** **Load the list, or continue loading** (first time).
 4. Click **Load town list**.
 5. Wait. Import continues in the background.

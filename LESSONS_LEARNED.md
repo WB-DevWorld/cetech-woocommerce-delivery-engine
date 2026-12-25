@@ -21,7 +21,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | [Planning and scope](#planning-and-scope) | 14 to 19 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
-| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45, 52, 53, 54, 55, 57 |
+| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45, 52, 53, 54, 55, 57, 58 |
 
 ## Testing
 
@@ -704,3 +704,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Action:** A charge of 0 passes when no tax is stored for it. The test holds both forms.
 - **What we learned:** Free delivery, tax and the two order storages were each fine alone. Only the combination failed.
 - **Recommendation:** Try a new checkout step with a charge of 0, with tax on, and in both order storages.
+
+### 58. Find a record by its fixed code, not by a name that an import may change
+
+**Certainty:** Verified with the real Ghana files on a throwaway database, 25 December 2026.
+
+- **Context:** The plugin takes regions from WooCommerce first, then fills in towns from a place list.
+- **Challenge:** The first import renamed "Greater Accra" to "Greater Accra Region". The next install or update looked for the old name, found nothing, and made a second, empty region that took over the WooCommerce code.
+- **Root cause:** The region was looked up by name, although its WooCommerce code was already stored. Tests used one import, or files with matching names.
+- **Action:** The code is looked up first. Tests import twice, with a list that renames regions.
+- **Outcome:** The real upgrade from GeoNames to CETECH's list keeps every identity and makes no duplicate region.
+- **What we learned:** The fault only shows on the second run with real names. The same check corrected a wrong belief: the old region Brong-Ahafo comes from WooCommerce, not from GeoNames.
+- **Recommendation:** Test every import twice in a row, with the real file. Compare identities before and after, not only counts.

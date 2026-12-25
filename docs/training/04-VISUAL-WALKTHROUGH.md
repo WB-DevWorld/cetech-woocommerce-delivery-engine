@@ -93,7 +93,7 @@ Assigned products/defaults can show the new label.
 ## 4A. Location Packs
 
 **What you are looking at**  
-**Delivery Engine → Location Packs**. Heading **Location Packs**. Sections **Get a town list**, **Your town lists**, **Match older Delivery Areas to the town list**.
+**Delivery Engine → Location Packs**. Heading **Location Packs**. Sections **Get a town list**, **Your town lists**, **Local names**, **Match older Delivery Areas to the town list**.
 
 **What matters**  
 This is a directory of places, not a price. Status **Ready** means usable live geography. **Continue or try again** resumes a list that is not **Ready** yet. Button **Match older areas now** revisits migration leftovers only.
@@ -102,7 +102,7 @@ This is a directory of places, not a price. Status **Ready** means usable live g
 Install/update packs for countries you serve. Wait for background import.
 
 **Leave alone**  
-Database status, rapid clicking, treating GeoNames license as a shipping contract.
+Database status, rapid clicking, treating the list's licence as a shipping contract.
 
 **After Save**  
 Import continues in the background. Locality search works after **Ready**.

@@ -50,7 +50,7 @@ Customer addresses and phone numbers, prices at checkout, supplier and cost info
 | Network address | Counters that limit requests | 60 seconds |
 | Delivery details of orders removed by a [clean start](CLEAN_START.md) | A file in `uploads/cetech-delivery-engine/clean-start/` (encrypted) | 30 days, or until an administrator deletes it on the Clean Start page |
 
-The plugin sends nothing to CETECH. If the shop connects [WhatsApp](WHATSAPP_MESSAGES.md) and a customer asks for messages, WhatsApp receives the phone number, the order number and the link to the delivery status page. The shop's privacy notice must say so. GeoNames sees only the server that downloads a country file. Webhooks go only to addresses that staff add.
+The plugin sends nothing to CETECH. If the shop connects [WhatsApp](WHATSAPP_MESSAGES.md) and a customer asks for messages, WhatsApp receives the phone number, the order number and the link to the delivery status page. The shop's privacy notice must say so. GitHub (for the CETECH place list) or GeoNames sees only the server that downloads a country file. Webhooks go only to addresses that staff add.
 
 **Law (UNKNOWN, ask a lawyer):** in Ghana the [Data Protection Act, 2012 (Act 843)](https://ghalii.org/akn/gh/act/2012/843/eng@2012-05-18) applies to customer data, and a new bill was introduced in 2025. We could not confirm its state. Before going live, decide and write down: how long delivery records are kept, what the shop's privacy notice says about delivery, and who answers requests for access or removal.
 

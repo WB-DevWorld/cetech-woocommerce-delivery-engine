@@ -63,12 +63,17 @@ final class WooCommerceGeographyBootstrap {
 		foreach ( $states as $code => $label ) {
 			$code  = strtoupper( (string) $code );
 			$label = (string) $label;
-			$existing = $this->locations->find_exact_child(
-				$country_code,
-				$country->id,
-				GeographyNameNormalizer::normalize( $label ),
-				GeographyLocationType::Administrative
-			);
+			// The code first: a location pack may have renamed the region ("Volta Region").
+			$mapped_id = $this->mappings->find_location_id( GeographyProvider::WooCommerce, $country_code . ':' . $code );
+			$existing  = null !== $mapped_id ? $this->locations->find_by_id( $mapped_id ) : null;
+			if ( ! $existing instanceof CanonicalLocation || ! $existing->isActive() || ! $existing->isAdministrative() ) {
+				$existing = $this->locations->find_exact_child(
+					$country_code,
+					$country->id,
+					GeographyNameNormalizer::normalize( $label ),
+					GeographyLocationType::Administrative
+				);
+			}
 			if ( ! $existing instanceof CanonicalLocation ) {
 				$existing = $this->locations->find_exact_child(
 					$country_code,

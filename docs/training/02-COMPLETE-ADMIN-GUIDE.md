@@ -200,7 +200,7 @@ The option appears where assigned and is the label customers see.
 ## PAGE: Delivery Engine → Location Packs
 
 **What this page is for**  
-Install country locality data used by Delivery Areas and the product-page city selector. Shopper requests never call GeoNames. Packs are stored in WordPress uploads, not inside the plugin.
+Install country locality data used by Delivery Areas and the product-page city selector, and add local names for places. Shoppers never contact the source of the list. Packs are stored in WordPress uploads, not inside the plugin.
 
 **Who should use it**  
 Administrators / authorised configuration staff (same access as Delivery Areas). Salespeople do not need this page daily.
@@ -212,13 +212,13 @@ When the business needs city/town directory data WooCommerce does not already pr
 Not a delivery price, Delivery Area, Delivery Option, carrier, or customer address book. Installing Ghana geography does not create GH₵30.
 
 **What you will see**  
-Heading **Location Packs**. Attribution: GeoNames gazetteer data licensed under CC BY 4.0.
+Heading **Location Packs**. Below **Your town lists** is the credit to put on a public page of the shop.
 
 **Get a town list**
 
 - **Country**: choose it by name. The WooCommerce store country is chosen for you.
-- **Download**: **Download the country’s town list for me, free, from GeoNames**. Ticked for you until you have a first list.
-- **Or upload a file**: only when the download does not work. Use the country’s `.zip` or `.txt` file from GeoNames. A chosen file is used instead of the download.
+- **Town list**: **Download the CETECH town list (Ghana)**, **Download from GeoNames (any country)** or **Use the file I choose below**.
+- **Or upload a file**: only when the download does not work. Use the country’s `.zip` or `.txt` file of either list. A chosen file is used instead of the download.
 - **What to do**: **Load the list, or continue loading** / **Replace with a newer list** / **Try the current list again**.
 - Button: **Load town list**.
 
@@ -227,6 +227,8 @@ Heading **Location Packs**. Attribution: GeoNames gazetteer data licensed under 
 Statuses: **Waiting to start**, **Loading**, **Ready**, **Needs attention**. Only a **Ready** list is used.
 
 **Continue or try again** appears until a list is **Ready**. Press it once and wait: loading goes on in the background.
+
+**Local names** — find a place and add the names people really use for it. See [14](14-LOCATION-PACKS-AND-GEOGRAPHY.md#add-a-local-name).
 
 **Match older Delivery Areas to the town list**
 

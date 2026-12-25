@@ -48,6 +48,11 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Added:** WhatsApp messages about six shipment statuses, for customers who ask for them on that page. Off by default and never used: it needs a WhatsApp Business account and approved texts first ([what is needed](docs/operations/WHATSAPP_MESSAGES.md)).
 - **Added:** the Setup Guide loads the town list of the shop's country, in the step for Delivery Areas and Delivery Charges. The step can be passed without it.
 - **Changed:** the Setup Guide uses the same plain words as the rest of the admin.
+- **Changed:** Location Packs asks for the country by name, and shows the status in words. A chosen file is used instead of the download, and a file that did not arrive gives an error.
+- **Added:** Location Packs can install CETECH's own [open place list](https://github.com/WB-DevWorld/cetech-open-places) for Ghana: 16 regions, 261 districts and about 21,000 places. It is the first choice when the shop is in Ghana. Places that Delivery Areas use keep their identity, region and district ([guide](docs/training/14-LOCATION-PACKS-AND-GEOGRAPHY.md)).
+- **Added:** staff can add local names to a place. Shoppers find the place by that name, and typed addresses match it. Updates of the list keep the names.
+- **Fixed:** a second install or update of a GeoNames pack could make a second, empty copy of a region, such as Greater Accra, and give it the region's WooCommerce code.
+- **Fixed:** the tables on Location Packs scroll sideways on a phone.
 
 ## 1.0.0-m3.0-dev.12, 25 December 2026 (development, database 14)
 

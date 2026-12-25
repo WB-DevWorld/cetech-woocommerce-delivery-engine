@@ -17,6 +17,7 @@ use CetechDeliveryEngine\Domain\Geography\GeographyPackConcurrentPromotionExcept
 use CetechDeliveryEngine\Domain\Geography\GeographyPackTokenFenceException;
 use CetechDeliveryEngine\Domain\Geography\LocationAliasRepositoryInterface;
 use CetechDeliveryEngine\Domain\Geography\LocationAncestry;
+use CetechDeliveryEngine\Domain\Geography\LocationUseReaderInterface;
 use CetechDeliveryEngine\Domain\Geography\ProviderMappingRepositoryInterface;
 
 /**
@@ -37,6 +38,9 @@ use CetechDeliveryEngine\Domain\Geography\ProviderMappingRepositoryInterface;
  * are not deleted or deactivated automatically: Delivery Areas that reference
  * the canonical ID keep working until a merchant reviews them. Deprecation is
  * a later explicit review action, not an implicit import side-effect.
+ *
+ * CETECH's open place list goes through the same importer, with its own matching
+ * rules: see upsert_cetech_row().
  */
 final class GeoNamesPackImporter {
 
@@ -55,6 +59,12 @@ final class GeoNamesPackImporter {
 	/** @var list<string> */
 	public const PHASES = [ 'admin1', 'admin2', 'admin3', 'admin4', 'locality', 'promote' ];
 
+	/** @var array<int, true> Locations the Delivery Areas point at. Read again for every batch. */
+	private array $used_ids = [];
+
+	/** @var list<CanonicalLocation> The localities among them. */
+	private array $used_localities = [];
+
 	public function __construct(
 		private CanonicalLocationRepositoryInterface $locations,
 		private LocationAliasRepositoryInterface $aliases,
@@ -62,7 +72,8 @@ final class GeoNamesPackImporter {
 		private GeographyPackRepositoryInterface $packs,
 		private WooCommerceGeographyBootstrap $woo_bootstrap,
 		private GeoNamesGazetteerParser $parser = new GeoNamesGazetteerParser(),
-		private ?CountryIdentityReconciler $country_identity = null
+		private ?CountryIdentityReconciler $country_identity = null,
+		private ?LocationUseReaderInterface $location_uses = null
 	) {
 		$this->country_identity = $country_identity ?? new CountryIdentityReconciler(
 			$locations,
@@ -74,9 +85,10 @@ final class GeoNamesPackImporter {
 		);
 	}
 
-	public function ensure_pack( string $country_code, string $source_path = '' ): GeographyPack {
+	public function ensure_pack( string $country_code, string $source_path = '', GeographyProvider $provider = GeographyProvider::GeoNames ): GeographyPack {
 		$country_code = strtoupper( trim( $country_code ) );
-		$existing     = $this->packs->find_by_country_provider( $country_code, GeographyProvider::GeoNames );
+		$source       = GeographyPackSource::for_provider( $provider );
+		$existing     = $this->packs->find_by_country_provider( $country_code, $provider );
 		if ( $existing instanceof GeographyPack ) {
 			return $existing;
 		}
@@ -84,14 +96,14 @@ final class GeoNamesPackImporter {
 		return $this->packs->save(
 			[
 				'country_code'     => $country_code,
-				'provider'         => GeographyProvider::GeoNames->value,
+				'provider'         => $provider->value,
 				'dataset_name'     => 'gazetteer',
 				'dataset_version'  => '',
-				'source_url'       => sprintf( self::SOURCE_URL_PATTERN, $country_code ),
+				'source_url'       => $source->url( $country_code ),
 				'source_reference' => $source_path,
-				'license_name'     => self::LICENSE_NAME,
-				'license_url'      => self::LICENSE_URL,
-				'attribution_text' => self::ATTRIBUTION,
+				'license_name'     => $source->license_name,
+				'license_url'      => $source->license_url,
+				'attribution_text' => $source->attribution,
 				'status'           => GeographyPackStatus::Pending->value,
 				'progress'         => $this->empty_progress(),
 			]
@@ -102,6 +114,7 @@ final class GeoNamesPackImporter {
 	 * Reset import state for a new dataset. Canonical IDs/mappings are preserved.
 	 */
 	public function begin_dataset( GeographyPack $pack, string $source_path, string $checksum, string $dataset_version, string $reuse_token = '' ): GeographyPack {
+		$source   = GeographyPackSource::for_provider( $pack->provider );
 		$progress = $this->empty_progress();
 		$active   = (int) ( $pack->progress['active_generation'] ?? 0 );
 		$prior    = max( $active, (int) ( $pack->progress['target_generation'] ?? 0 ), (int) ( $pack->progress['attempt_seq'] ?? 0 ) );
@@ -147,12 +160,12 @@ final class GeoNamesPackImporter {
 				'provider'         => $pack->provider->value,
 				'dataset_name'     => $pack->dataset_name !== '' ? $pack->dataset_name : 'gazetteer',
 				'dataset_version'  => $dataset_version,
-				'source_url'       => $pack->source_url !== '' ? $pack->source_url : sprintf( self::SOURCE_URL_PATTERN, $pack->country_code ),
+				'source_url'       => $pack->source_url !== '' ? $pack->source_url : $source->url( $pack->country_code ),
 				'source_reference' => $source_path,
 				'checksum'         => $checksum,
-				'license_name'     => $pack->license_name !== '' ? $pack->license_name : self::LICENSE_NAME,
-				'license_url'      => $pack->license_url !== '' ? $pack->license_url : self::LICENSE_URL,
-				'attribution_text' => $pack->attribution_text !== '' ? $pack->attribution_text : self::ATTRIBUTION,
+				'license_name'     => $pack->license_name !== '' ? $pack->license_name : $source->license_name,
+				'license_url'      => $pack->license_url !== '' ? $pack->license_url : $source->license_url,
+				'attribution_text' => $pack->attribution_text !== '' ? $pack->attribution_text : $source->attribution,
 				'status'           => GeographyPackStatus::Importing->value,
 				'import_cursor'    => '0',
 				'progress'         => $progress,
@@ -258,6 +271,9 @@ final class GeoNamesPackImporter {
 			return $this->promote_batch( $pack, $file_path, $batch_size, $progress, $processed, $imported, $skipped, $target, $token );
 		}
 
+		if ( GeographyProvider::CetechPlaces === $pack->provider ) {
+			$this->read_used_locations();
+		}
 		$eof     = false;
 		$scanned = 0;
 		foreach ( $this->parser->iterate_file( $file_path, $cursor, $batch_size, self::MAX_SCAN_PER_TICK, self::MAX_SECONDS_PER_TICK ) as $row ) {
@@ -564,7 +580,11 @@ final class GeoNamesPackImporter {
 			return false;
 		}
 
-		$parent = $this->resolve_parent( $country, $row, $token );
+		if ( GeographyProvider::CetechPlaces === $pack->provider ) {
+			return $this->upsert_cetech_row( $pack, $country, $row, $target, $token );
+		}
+
+		$parent = $this->resolve_parent( $pack->provider, $country, $row, $token );
 		$type   = ! empty( $row['is_admin'] ) ? GeographyLocationType::Administrative : GeographyLocationType::Locality;
 		$level  = isset( $row['admin_level'] ) ? (int) $row['admin_level'] : null;
 		if ( GeographyLocationType::Administrative === $type && ( $level ?? 0 ) <= 0 ) {
@@ -594,6 +614,154 @@ final class GeoNamesPackImporter {
 			return false;
 		}
 
+		$this->create_location( $pack, $country, $parent, $type, $level, $row, $target, $token );
+
+		return true;
+	}
+
+	/**
+	 * One row of CETECH's open place list.
+	 *
+	 * The list corrects the region and district of many places, so it may move and
+	 * rename locations that are already installed. Three things are never allowed:
+	 * - a second record for a place the shop already has: its earlier CETECH ID, its
+	 *   GeoNames IDs and WooCommerce's region code are looked up before its name;
+	 * - a place leaving a region or district that a Delivery Area points at;
+	 * - a second place with the name of a town a Delivery Area selects in that region,
+	 *   because a typed address could then no longer tell the two apart.
+	 *
+	 * @param array<string, mixed> $row
+	 */
+	private function upsert_cetech_row( GeographyPack $pack, CanonicalLocation $country, array $row, int $target, string $token ): bool {
+		$parent = $this->resolve_parent( $pack->provider, $country, $row, $token );
+		$type   = ! empty( $row['is_admin'] ) ? GeographyLocationType::Administrative : GeographyLocationType::Locality;
+		$level  = isset( $row['admin_level'] ) ? (int) $row['admin_level'] : null;
+		$name   = (string) $row['name'];
+
+		$existing = $this->find_installed_cetech_place( $pack, $row, $type, $token );
+		if ( $existing instanceof CanonicalLocation ) {
+			$name_taken = $this->is_name_of_used_town( $parent, $name, $existing->id );
+			$has_doubt  = 'needs_check' === (string) ( $row['review_status'] ?? '' );
+			if ( ! $has_doubt ) {
+				$this->apply_provider_update(
+					$existing,
+					$parent,
+					$name_taken ? array_merge( $row, [ 'name' => $existing->canonical_name, 'ascii_name' => $existing->ascii_name ] ) : $row,
+					$target,
+					$token,
+					! $name_taken && ! $this->leaves_used_area( $existing, $parent )
+				);
+			}
+			$this->store_mappings( $existing->id, $pack, $row, $level, $token );
+			$this->store_aliases( $existing->id, $row, $token );
+
+			return true;
+		}
+
+		// Districts may differ in spelling ("Accra Metropolitan"). Towns must have the same name:
+		// another town's extra name is not enough to say they are one place.
+		$same_name = GeographyLocationType::Administrative === $type
+			? $this->reconcile_canonical( $country, $parent, $name, $type, $level, $row, $target, $token )
+			: $this->locations->find_exact_child( $country->country_code, $parent->id, $name, $type, $target, $token );
+		if ( $same_name instanceof CanonicalLocation ) {
+			// Same name in the same district is one choice for a shopper. The first row, the
+			// better checked one, keeps its own position.
+			if ( GeographyLocationType::Administrative === $type ) {
+				$this->apply_provider_update( $same_name, $parent, $row, $target, $token, ! $this->leaves_used_area( $same_name, $parent ) );
+			}
+			$this->store_mappings( $same_name->id, $pack, $row, $level, $token );
+			$this->store_aliases( $same_name->id, $row, $token );
+
+			return true;
+		}
+
+		if ( GeographyLocationType::Administrative === $type
+			? $this->has_ambiguous_administrative_core( $parent, $name, $level )
+			: $this->is_name_of_used_town( $parent, $name, 0 ) ) {
+			return false;
+		}
+
+		$this->create_location( $pack, $country, $parent, $type, $level, $row, $target, $token );
+
+		return true;
+	}
+
+	/**
+	 * @param array<string, mixed> $row
+	 */
+	private function find_installed_cetech_place( GeographyPack $pack, array $row, GeographyLocationType $type, string $token ): ?CanonicalLocation {
+		$known = [ [ $pack->provider, (string) $row['geoname_id'] ] ];
+		foreach ( (array) ( $row['geonames_ids'] ?? [] ) as $geonames_id ) {
+			$known[] = [ GeographyProvider::GeoNames, (string) $geonames_id ];
+		}
+		if ( 1 === (int) ( $row['admin_level'] ?? 0 ) ) {
+			$known[] = [ GeographyProvider::WooCommerce, $pack->country_code . ':' . (string) ( $row['admin1'] ?? '' ) ];
+		}
+		foreach ( $known as [ $provider, $external_id ] ) {
+			$id       = $this->mappings->find_location_id( $provider, $external_id, $token );
+			$location = null !== $id ? $this->locations->find_by_id( $id ) : null;
+			if ( $location instanceof CanonicalLocation && $location->location_type === $type
+				&& ( $location->isActive() || $location->generation_token === $token ) ) {
+				return $location;
+			}
+		}
+
+		return null;
+	}
+
+	private function read_used_locations(): void {
+		$ids                   = $this->location_uses?->used_location_ids() ?? [];
+		$this->used_ids        = array_fill_keys( $ids, true );
+		$this->used_localities = array_values(
+			array_filter( $this->locations->find_by_ids( $ids ), static fn ( CanonicalLocation $location ): bool => $location->isLocality() )
+		);
+	}
+
+	private function leaves_used_area( CanonicalLocation $location, CanonicalLocation $new_parent ): bool {
+		foreach ( $this->ancestor_ids( $location->ancestry_path ) as $ancestor_id ) {
+			if ( $ancestor_id !== $location->id && isset( $this->used_ids[ $ancestor_id ] )
+				&& $ancestor_id !== $new_parent->id && ! LocationAncestry::path_contains( $new_parent->ancestry_path, $ancestor_id ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private function is_name_of_used_town( CanonicalLocation $parent, string $name, int $except_id ): bool {
+		$region_id  = $this->ancestor_ids( $parent->ancestry_path )[1] ?? 0;
+		$normalized = GeographyNameNormalizer::normalize( $name );
+		foreach ( $this->used_localities as $used ) {
+			if ( $used->id !== $except_id && $used->normalized_name === $normalized
+				&& $region_id > 0 && LocationAncestry::path_contains( $used->ancestry_path, $region_id ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * @return list<int> Country first.
+	 */
+	private function ancestor_ids( string $ancestry_path ): array {
+		return array_values( array_filter( array_map( 'intval', explode( '/', $ancestry_path ) ) ) );
+	}
+
+	/**
+	 * @param array<string, mixed> $row
+	 */
+	private function create_location(
+		GeographyPack $pack,
+		CanonicalLocation $country,
+		CanonicalLocation $parent,
+		GeographyLocationType $type,
+		?int $level,
+		array $row,
+		int $target,
+		string $token
+	): void {
+		$name  = (string) $row['name'];
 		$saved = $this->locations->save(
 			new CanonicalLocation(
 				0,
@@ -620,8 +788,6 @@ final class GeoNamesPackImporter {
 		);
 		$this->store_mappings( $saved->id, $pack, $row, $level, $token );
 		$this->store_aliases( $saved->id, $row, $token );
-
-		return true;
 	}
 
 	/**
@@ -918,20 +1084,21 @@ final class GeoNamesPackImporter {
 		$external = (string) ( $row['geoname_id'] ?? '' );
 		if ( '' !== $external ) {
 			$payloads[] = [
-				'provider'                  => GeographyProvider::GeoNames->value,
+				'provider'                  => $pack->provider->value,
 				'external_id'               => $external,
 				'pack_id'                   => $pack->id,
 				'dataset_version'           => (string) ( $row['modified'] ?? $pack->dataset_version ),
 				'provider_parent_reference' => (string) ( $row['admin1'] ?? '' ),
 				'feature_class'             => (string) ( $row['feature_class'] ?? '' ),
 				'feature_code'              => (string) ( $row['feature_code'] ?? '' ),
-				'metadata'                  => [ 'ascii_name' => (string) ( $row['ascii_name'] ?? '' ) ],
+				'metadata'                  => [ 'ascii_name' => (string) ( $row['ascii_name'] ?? '' ) ]
+					+ ( '' !== (string) ( $row['review_status'] ?? '' ) ? [ 'review_status' => (string) $row['review_status'] ] : [] ),
 			];
 		}
 		$code_key = $this->admin_code_key( $pack->country_code, $row, $level ?? 0 );
 		if ( '' !== $code_key ) {
 			$payloads[] = [
-				'provider'                  => GeographyProvider::GeoNames->value,
+				'provider'                  => $pack->provider->value,
 				'external_id'               => $code_key,
 				'pack_id'                   => $pack->id,
 				'dataset_version'           => (string) ( $row['modified'] ?? $pack->dataset_version ),
@@ -948,7 +1115,7 @@ final class GeoNamesPackImporter {
 			}
 			$this->mappings->upsert(
 				$location_id,
-				GeographyProvider::GeoNames,
+				$pack->provider,
 				(string) $payload['external_id'],
 				isset( $payload['pack_id'] ) ? (int) $payload['pack_id'] : null,
 				(string) $payload['dataset_version'],
@@ -966,7 +1133,7 @@ final class GeoNamesPackImporter {
 	 *
 	 * @param array<string, mixed> $row
 	 */
-	private function resolve_parent( CanonicalLocation $country, array $row, string $token ): CanonicalLocation {
+	private function resolve_parent( GeographyProvider $provider, CanonicalLocation $country, array $row, string $token ): CanonicalLocation {
 		$own_level = isset( $row['admin_level'] ) ? (int) $row['admin_level'] : 0;
 		if ( ! empty( $row['is_locality'] ) ) {
 			$own_level = 5;
@@ -980,7 +1147,7 @@ final class GeoNamesPackImporter {
 			if ( '' === $key ) {
 				continue;
 			}
-			$mapped = $this->mappings->find_location_id( GeographyProvider::GeoNames, $key, $token );
+			$mapped = $this->mappings->find_location_id( $provider, $key, $token );
 			if ( null === $mapped ) {
 				continue;
 			}

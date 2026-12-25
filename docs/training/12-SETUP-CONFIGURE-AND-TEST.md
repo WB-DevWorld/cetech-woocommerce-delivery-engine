@@ -247,13 +247,13 @@ Full guide: [14](14-LOCATION-PACKS-AND-GEOGRAPHY.md).
 
 1. Open **Delivery Engine → Location Packs**.  
 2. **Country:** choose Ghana.  
-3. Leave **Download the country’s town list for me, free, from GeoNames** ticked. If the download does not work, choose a file instead.  
+3. **Town list:** **Download the CETECH town list (Ghana)**. If the download does not work, choose a file instead.  
 4. **What to do:** **Load the list, or continue loading**.  
 5. Click **Load town list**.  
 6. Wait for **Status** **Ready**. **Waiting to start** / **Loading** means work is still processing. Use **Continue or try again** once to resume — do not click rapidly.  
 7. If **Needs attention**, read the error under the row. Do not edit the database.
 
-**Provider** / **License** / **Checksum**, under **Technical details**, identify the dataset (GeoNames, CC BY 4.0). Shoppers never call GeoNames.
+**Provider** / **License** / **Checksum**, under **Technical details**, identify the dataset (CETECH town list, ODbL 1.0, or GeoNames, CC BY 4.0). Shoppers never contact the source.
 
 ## How to reconcile after an upgrade
 

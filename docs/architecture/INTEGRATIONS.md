@@ -10,6 +10,7 @@ What the plugin connects to, how, and how well each connection is proven. State 
 | --- | --- | --- | --- |
 | WooCommerce | Hooks, a shipping method, Store API, order data functions | **VERIFIED** on 11.3.1 and 11.4.1, classic and block checkout | [regression record](../../scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.7-source-wp72.md) |
 | Action Scheduler | Background jobs, inside WooCommerce | **VERIFIED** in CI | |
+| CETECH open places | Ghana file from the public repository [cetech-open-places](https://github.com/WB-DevWorld/cetech-open-places), downloaded when staff ask, or uploaded | **VERIFIED** on a throwaway shop, 25 December 2026. Not on staging | Data under ODbL 1.0: credit on a public page |
 | GeoNames | Country files, downloaded when staff ask, or uploaded | **VERIFIED** for Ghana | Data under CC BY 4.0: name the source when showing it |
 | Page caches | Pages with personal values are kept out | **VERIFIED** with WP Super Cache. **UNKNOWN** with WP Rocket on this version | [#268](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/268) |
 | Redis object cache | Through WordPress only | **HISTORICAL**: used on test sites with older versions | |
