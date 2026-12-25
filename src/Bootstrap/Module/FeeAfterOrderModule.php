@@ -72,7 +72,8 @@ final class FeeAfterOrderModule implements PluginModule {
 		FeeAfterOrder::install(
 			static function ( int $offer_id, array $destination ): bool {
 				return FeeAfterOrderSettings::load()->covers( $offer_id, $destination, (string) WC()->countries->get_base_country() );
-			}
+			},
+			static fn (): array => FeeAfterOrderSettings::load()->active_countries( (string) WC()->countries->get_base_country() )
 		);
 		( new BlocksFeeWording() )->register();
 	}

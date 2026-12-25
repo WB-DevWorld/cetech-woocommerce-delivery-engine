@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Privacy;
 
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrderService;
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeArrangementStore;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
 use CetechDeliveryEngine\Application\Privacy\DeliveryDetailsEraser;
 use CetechDeliveryEngine\Application\WhatsApp\WhatsAppConsent;
@@ -111,6 +113,22 @@ final class PersonalDataHooks {
 					$data[] = [
 						'name'  => $name,
 						'value' => (string) $value,
+					];
+				}
+			}
+		}
+
+		$fee = FeeArrangementStore::read( $order );
+		if ( null !== $fee ) {
+			foreach ( [
+				[ __( 'Delivery fee agreed after the order', 'cetech-woocommerce-delivery-engine' ), null === $fee->amount ? '' : FeeAfterOrderService::price( $order, $fee->amount ) ],
+				[ __( 'Note about the delivery fee', 'cetech-woocommerce-delivery-engine' ), $fee->note ],
+				[ __( 'Collected at', 'cetech-woocommerce-delivery-engine' ), implode( ', ', array_filter( [ $fee->pickup['name'] ?? '', $fee->pickup['address'] ?? '' ] ) ) ],
+			] as [ $name, $value ] ) {
+				if ( '' !== trim( $value ) ) {
+					$data[] = [
+						'name'  => $name,
+						'value' => $value,
 					];
 				}
 			}

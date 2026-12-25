@@ -21,12 +21,24 @@ final class FeeAfterOrder {
 	/** @var (\Closure(int, array<string, mixed>): bool)|null */
 	private static ?\Closure $rule = null;
 
+	/** @var (\Closure(): list<string>)|null */
+	private static ?\Closure $countries = null;
+
 	private function __construct() {
 	}
 
-	/** @param (callable(int, array<string, mixed>): bool)|null $rule Null turns it off everywhere. */
-	public static function install( ?callable $rule ): void {
-		self::$rule = null === $rule ? null : \Closure::fromCallable( $rule );
+	/**
+	 * @param (callable(int, array<string, mixed>): bool)|null $rule      Null turns it off everywhere.
+	 * @param (callable(): list<string>)|null                  $countries Where the rule can say yes.
+	 */
+	public static function install( ?callable $rule, ?callable $countries = null ): void {
+		self::$rule      = null === $rule ? null : \Closure::fromCallable( $rule );
+		self::$countries = null === $rule || null === $countries ? null : \Closure::fromCallable( $countries );
+	}
+
+	/** @return list<string> ISO-2 codes where a place without a price can be ordered for. */
+	public static function countries(): array {
+		return null === self::$countries ? [] : ( self::$countries )();
 	}
 
 	public static function active(): bool {
@@ -46,6 +58,13 @@ final class FeeAfterOrder {
 	/** @param object $shipping_line A WooCommerce order shipping item. */
 	public static function is_marked( object $shipping_line ): bool {
 		return method_exists( $shipping_line, 'get_meta' ) && self::RATE_META_VALUE === $shipping_line->get_meta( self::RATE_META_KEY, true );
+	}
+
+	/** @param object $rate A WooCommerce shipping rate, before there is an order. */
+	public static function is_marked_rate( object $rate ): bool {
+		$meta = method_exists( $rate, 'get_meta_data' ) ? $rate->get_meta_data() : [];
+
+		return is_array( $meta ) && self::RATE_META_VALUE === ( $meta[ self::RATE_META_KEY ] ?? null );
 	}
 
 	/** Stands where the price of a delivery option stands. */

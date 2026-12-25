@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Checkout;
 
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
 use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
 use CetechDeliveryEngine\Application\Shipping\ShippingRateCalculationGate;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
@@ -88,7 +89,7 @@ final class DeliveryPriceConfirmation {
 
 		$shown = $this->shown();
 
-		if ( [] !== $shown && [] !== array_diff_key( $current, $shown ) && $this->follows_checkout_address() && $this->total( $shown, 'cost' ) !== $this->total( $current, 'cost' ) ) {
+		if ( [] !== $shown && [] !== array_diff_key( $current, $shown ) && $this->follows_checkout_address() && ! $this->same_terms( $shown, $current ) ) {
 			return;
 		}
 
@@ -169,6 +170,8 @@ final class DeliveryPriceConfirmation {
 		foreach ( $current as $key => $line ) {
 			if ( ! isset( $shown[ $key ] ) ) {
 				$unseen = true;
+			} elseif ( $line['fee_later'] !== $shown[ $key ]['fee_later'] ) {
+				$changes[] = $line['fee_later'] ? $this->fee_later_text( $shown[ $key ]['label'] ) : $this->has_price_text( $line );
 			} elseif ( $shown[ $key ]['cost'] !== $line['cost'] ) {
 				$changes[] = sprintf(
 					/* translators: 1: delivery name, such as "Delivery to Accra", 2: old price, 3: new price */
@@ -182,14 +185,7 @@ final class DeliveryPriceConfirmation {
 
 		// A cart or address edited just before the click was never priced on screen: compare the totals.
 		if ( $unseen ) {
-			$changes = $this->total( $shown, 'cost' ) === $this->total( $current, 'cost' ) ? [] : [
-				sprintf(
-					/* translators: 1: old price, 2: new price */
-					__( 'The delivery price has changed from %1$s to %2$s.', 'cetech-woocommerce-delivery-engine' ),
-					$this->price_text( $this->total( $shown, 'display' ) ),
-					$this->price_text( $this->total( $current, 'display' ) )
-				),
-			];
+			$changes = $this->same_terms( $shown, $current ) ? [] : $this->changed_terms( $shown, $current );
 		}
 
 		$session->set( self::SESSION_KEY, $current );
@@ -204,9 +200,59 @@ final class DeliveryPriceConfirmation {
 	}
 
 	/**
+	 * A fee that is agreed after the order also costs 0 here, but it is not the same as free.
+	 *
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool}> $shown
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool}> $current
+	 */
+	private function same_terms( array $shown, array $current ): bool {
+		return $this->total( $shown, 'cost' ) === $this->total( $current, 'cost' )
+			&& count( array_filter( array_column( $shown, 'fee_later' ) ) ) === count( array_filter( array_column( $current, 'fee_later' ) ) );
+	}
+
+	/**
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool}> $shown
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool}> $current
+	 *
+	 * @return list<string>
+	 */
+	private function changed_terms( array $shown, array $current ): array {
+		$later_before = array_filter( $shown, static fn ( array $line ): bool => $line['fee_later'] );
+		$later_now    = array_filter( $current, static fn ( array $line ): bool => $line['fee_later'] );
+
+		if ( count( $later_now ) > count( $later_before ) ) {
+			return [ $this->fee_later_text( (string) reset( $later_now )['label'] ) ];
+		}
+
+		if ( count( $later_now ) < count( $later_before ) ) {
+			return array_values( array_map( fn ( array $line ): string => $this->has_price_text( $line ), array_diff_key( $current, $shown, $later_now ) ) );
+		}
+
+		return [
+			sprintf(
+				/* translators: 1: old price, 2: new price */
+				__( 'The delivery price has changed from %1$s to %2$s.', 'cetech-woocommerce-delivery-engine' ),
+				$this->price_text( $this->total( $shown, 'display' ) ),
+				$this->price_text( $this->total( $current, 'display' ) )
+			),
+		];
+	}
+
+	private function fee_later_text( string $label ): string {
+		/* translators: %s: delivery name, such as "Delivery to Tamale" */
+		return sprintf( __( 'There is no delivery price yet for “%s”.', 'cetech-woocommerce-delivery-engine' ), $label ) . ' ' . FeeAfterOrder::explanation();
+	}
+
+	/** @param array{label: string, cost: string, display: string, fee_later: bool} $line */
+	private function has_price_text( array $line ): string {
+		/* translators: 1: delivery name, such as "Delivery to Accra", 2: price */
+		return sprintf( __( '“%1$s” now has a price: %2$s.', 'cetech-woocommerce-delivery-engine' ), $line['label'], $this->price_text( $line['display'] ) );
+	}
+
+	/**
 	 * The delivery prices WooCommerce has just worked out, one for each delivery group.
 	 *
-	 * @return array<string, array{label: string, cost: string, display: string}>|null Null when a group has no price.
+	 * @return array<string, array{label: string, cost: string, display: string, fee_later: bool}>|null Null when a group has no price.
 	 */
 	private function current_prices(): ?array {
 		if ( null === $this->session() || ! $this->applies() ) {
@@ -233,9 +279,10 @@ final class DeliveryPriceConfirmation {
 			$display = $with_tax ? $cost + (float) $rate->get_shipping_tax() : $cost;
 
 			$prices[ $this->selection_key( $package ) ] = [
-				'label'   => $this->label( $rate, $package ),
-				'cost'    => $this->amount( $cost ),
-				'display' => $this->amount( $display ),
+				'label'     => $this->label( $rate, $package ),
+				'cost'      => $this->amount( $cost ),
+				'display'   => $this->amount( $display ),
+				'fee_later' => FeeAfterOrder::is_marked_rate( $rate ),
 			];
 		}
 
@@ -286,21 +333,21 @@ final class DeliveryPriceConfirmation {
 		);
 	}
 
-	/** @return array<string, array{label: string, cost: string, display: string}> */
+	/** @return array<string, array{label: string, cost: string, display: string, fee_later: bool}> */
 	private function shown(): array {
 		$stored = $this->session()?->get( self::SESSION_KEY );
 		$shown  = [];
 
 		foreach ( is_array( $stored ) ? $stored : [] as $key => $line ) {
 			if ( is_array( $line ) && is_string( $line['label'] ?? null ) && is_string( $line['cost'] ?? null ) && is_string( $line['display'] ?? null ) ) {
-				$shown[ (string) $key ] = [ 'label' => $line['label'], 'cost' => $line['cost'], 'display' => $line['display'] ];
+				$shown[ (string) $key ] = [ 'label' => $line['label'], 'cost' => $line['cost'], 'display' => $line['display'], 'fee_later' => true === ( $line['fee_later'] ?? false ) ];
 			}
 		}
 
 		return $shown;
 	}
 
-	/** @param array<string, array{label: string, cost: string, display: string}> $lines */
+	/** @param array<string, array{label: string, cost: string, display: string, fee_later: bool}> $lines */
 	private function total( array $lines, string $field ): string {
 		return $this->amount( array_sum( array_map( 'floatval', array_column( $lines, $field ) ) ) );
 	}
