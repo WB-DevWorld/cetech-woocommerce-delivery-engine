@@ -307,6 +307,10 @@ final class EmergencyCheckoutQuoteValidator implements EmergencyOrderQuoteValida
 			}
 			$stored[ (string) $id ] = $decimal;
 		}
+		// WooCommerce writes no tax rows at all for a charge of nothing, whatever the tax rates are.
+		if ( 0 === self::money_units( $amount ) ) {
+			return '0' === $stored_total && [] === array_filter( $stored, static fn ( string $value ): bool => '0' !== $value );
+		}
 		if ( ! function_exists( 'wc_tax_enabled' ) || ! wc_tax_enabled() ) {
 			return '0' === $stored_total && [] === array_filter( $stored, static fn ( string $value ): bool => '0' !== $value );
 		}

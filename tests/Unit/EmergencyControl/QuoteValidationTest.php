@@ -157,7 +157,15 @@ final class QuoteValidationTest extends TestCase {
 		self::assertTrue( $this->validator()->validate_order( $order, 'order_pay' ) );
 		$shipping->tax = '0.2350'; $order->facts['shipping_tax'] = '0.2350'; self::assertFalse( $this->validator()->validate_order( $order, 'order_pay' ) );
 	}
-	public function test_refresh_happens_before_current_eligibility_and_price_read(): void { $this->source->managed = false; self::assertTrue( $this->validator( function (): void { $this->source->managed = true; } )->validate_order( $this->order(), 'classic' ) ); }
+	#[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+	#[\PHPUnit\Framework\Attributes\PreserveGlobalState( false )]
+	public function test_free_delivery_passes_in_a_shop_with_tax_although_woocommerce_writes_no_tax_rows(): void {
+		eval( 'function wc_tax_enabled():bool{return true;} function wc_round_tax_total($amount){return round((float)$amount,2);} class WC_Tax { public static function get_tax_class_slugs():array{return [];} public static function find_shipping_rates(array $location):array{return [5=>["rate"=>15]];} public static function calc_tax($amount,array $rates,bool $inclusive):array{return [5=>0.0];} }' );
+		$this->rate->amount = '0'; $order = $this->order( [ 'quoted_amount' => '0.0000' ], '0' ); $shipping = $order->get_items( 'shipping' )[0];
+		$shipping->taxes = [ 'total' => [] ]; self::assertTrue( $this->validator()->validate_order( $order, 'classic' ) );
+		$shipping->taxes = [ 'total' => [ 5 => '0' ] ]; self::assertTrue( $this->validator()->validate_order( $order, 'classic' ) );
+		$shipping->taxes = [ 'total' => [ 5 => '1' ] ]; self::assertFalse( $this->validator()->validate_order( $order, 'classic' ) );
+	}	public function test_refresh_happens_before_current_eligibility_and_price_read(): void { $this->source->managed = false; self::assertTrue( $this->validator( function (): void { $this->source->managed = true; } )->validate_order( $this->order(), 'classic' ) ); }
 	public function test_warmed_zone_match_cannot_admit_after_the_zone_is_deactivated(): void {
 		$zones = new InMemoryDestinationZoneRepository();
 		$zone = [ 'id' => 3, 'internal_name' => 'Fixture area', 'internal_code' => 'FIXTURE_AREA', 'status' => 'active', 'priority' => 100, 'is_fallback' => false ];
