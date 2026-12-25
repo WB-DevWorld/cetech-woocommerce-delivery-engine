@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Geography;
 
+use CetechDeliveryEngine\Application\Destination\ServedPlaces;
 use CetechDeliveryEngine\Domain\Enum\GeographyLocationType;
+use CetechDeliveryEngine\Domain\Geography\CanonicalLocation;
 use CetechDeliveryEngine\Domain\Geography\CanonicalLocationRepositoryInterface;
 use CetechDeliveryEngine\Domain\Geography\GeographyPackRepositoryInterface;
+use CetechDeliveryEngine\Domain\Geography\ServedPlaceScope;
 use CetechDeliveryEngine\Application\DataLifecycle\ManagedGeographyCache;
 use CetechDeliveryEngine\Domain\DataLifecycle\ManagedGeographyCacheTicket;
 use CetechDeliveryEngine\Support\ClientRequestBudget;
@@ -34,7 +37,8 @@ final class StorefrontGeographyEndpoint {
 		private GeographyPackRepositoryInterface $packs,
 		private ?\CetechDeliveryEngine\Domain\Geography\ProviderMappingRepositoryInterface $mappings = null,
 		private ?GeographyPostcodeRelevance $postcodes = null,
-		private ?ManagedGeographyCache $managed_cache = null
+		private ?ManagedGeographyCache $managed_cache = null,
+		private ?ServedPlaces $served = null
 	) {
 	}
 
@@ -68,7 +72,8 @@ final class StorefrontGeographyEndpoint {
 			wp_send_json_success( [ 'items' => [] ] );
 		}
 
-		$ticket = $this->cache_lookup( 'children', $country, $parent, $location_type->value, (string) $page, $page );
+		$served = $this->served_requested();
+		$ticket = $this->cache_lookup( 'children', $country, $parent, $location_type->value, $page . ( $served ? '|served' : '' ), $page );
 		$cached = $ticket?->payload();
 		if ( is_array( $cached ) ) {
 			wp_send_json_success( $cached );
@@ -77,7 +82,7 @@ final class StorefrontGeographyEndpoint {
 			wp_send_json_error( [ 'message' => __( 'Please wait and try again.', 'cetech-woocommerce-delivery-engine' ) ], 429 );
 		}
 
-		$payload = $this->children_result_for( $parent_location, $country, $location_type, $page );
+		$payload = $this->children_result_for( $parent_location, $country, $location_type, $page, $served );
 		$this->cache_set( $ticket, $payload );
 
 		wp_send_json_success( $payload );
@@ -89,7 +94,6 @@ final class StorefrontGeographyEndpoint {
 		$parent  = sanitize_text_field( wp_unslash( (string) ( $_REQUEST['parent_key'] ?? '' ) ) );
 		$query   = sanitize_text_field( wp_unslash( (string) ( $_REQUEST['q'] ?? '' ) ) );
 		$page    = max( 1, (int) ( $_REQUEST['page'] ?? 1 ) );
-		$limit   = 25;
 		$token   = sanitize_text_field( wp_unslash( (string) ( $_REQUEST['request_token'] ?? '' ) ) );
 
 		$parent_supplied = '' !== $parent;
@@ -107,7 +111,8 @@ final class StorefrontGeographyEndpoint {
 		}
 
 		$parent_id = $parent_location?->id;
-		$ticket = $this->cache_lookup( 'search', $country, $parent, $query, (string) $page, $page );
+		$served = $this->served_requested();
+		$ticket = $this->cache_lookup( 'search', $country, $parent, $query, $page . ( $served ? '|served' : '' ), $page );
 		$cached = $ticket?->payload();
 		if ( is_array( $cached ) ) {
 			$cached['request_token'] = $token;
@@ -117,20 +122,7 @@ final class StorefrontGeographyEndpoint {
 			wp_send_json_error( [ 'message' => __( 'Please wait and try again.', 'cetech-woocommerce-delivery-engine' ) ], 429 );
 		}
 
-		$items = [];
-		foreach ( $this->locations->search_localities( $country, $parent_id, $query, $limit, ( $page - 1 ) * $limit ) as $location ) {
-			$items[] = $this->customer_item( $location );
-		}
-		$total = $this->locations->count_localities( $country, $parent_id, $query );
-
-		$payload = [
-			'items'         => $items,
-			'page'          => $page,
-			'request_token' => $token,
-			'total'         => $total,
-			'has_more'      => ( $page * $limit ) < $total,
-			'has_pack'      => $this->country_has_locality_pack( $country ),
-		];
+		$payload = $this->locality_page( $country, $parent_id, $query, $page, $token, $served );
 		$this->cache_set( $ticket, $payload );
 
 		wp_send_json_success( $payload );
@@ -202,7 +194,7 @@ final class StorefrontGeographyEndpoint {
 	 *
 	 * @return array<string, mixed>
 	 */
-	public function children_result( string $country, string $parent = '', string $type = '', int $page = 1 ): array {
+	public function children_result( string $country, string $parent = '', string $type = '', int $page = 1, bool $served = false ): array {
 		$country       = strtoupper( trim( $country ) );
 		$location_type = GeographyLocationType::tryFrom( $type ) ?? GeographyLocationType::Administrative;
 		$parent        = trim( $parent );
@@ -219,36 +211,74 @@ final class StorefrontGeographyEndpoint {
 			];
 		}
 
-		return $this->children_result_for( $parent_location, $country, $location_type, $page );
+		return $this->children_result_for( $parent_location, $country, $location_type, $page, $served );
 	}
 
 	/**
 	 * @return array<string, mixed>
 	 */
-	private function children_result_for( \CetechDeliveryEngine\Domain\Geography\CanonicalLocation $parent_location, string $country, GeographyLocationType $location_type, int $page = 1 ): array {
+	private function children_result_for( CanonicalLocation $parent_location, string $country, GeographyLocationType $location_type, int $page = 1, bool $served = false ): array {
 		$page   = max( 1, $page );
 		$limit  = 50;
 		$offset = ( $page - 1 ) * $limit;
-		$items  = [];
-		foreach ( $this->locations->list_children( $parent_location->id, $location_type, $limit, $offset ) as $child ) {
-			$items[] = $this->customer_item( $child );
+		if ( $served ) {
+			$listed   = $this->served_children( $parent_location->id, $location_type, $country );
+			$children = array_slice( $listed, $offset, $limit );
+			$total    = count( $listed );
+		} else {
+			$children = $this->locations->list_children( $parent_location->id, $location_type, $limit, $offset );
+			$total    = $this->locations->count_children( $parent_location->id, $location_type );
 		}
-		$total = $this->locations->count_children( $parent_location->id, $location_type );
 
-		return [
-			'items'      => $items,
+		$result = [
+			'items'      => array_map( [ $this, 'customer_item' ], $children ),
 			'page'       => $page,
 			'total'      => $total,
 			'has_more'   => ( $page * $limit ) < $total,
 			'label'      => GeographyAdminLabels::administrative_area_label( $country ),
 			'skip_admin' => GeographyLocationType::Administrative === $location_type && 0 === $total,
 		];
+		if ( $served ) {
+			$result['has_pack'] = $this->country_has_locality_pack( $country );
+		}
+
+		return $result;
+	}
+
+	/**
+	 * The places a shopper may choose from. A region with no town is left out when the country's
+	 * other regions have towns: it is an old name (Brong-Ahafo), and choosing it leads nowhere.
+	 *
+	 * @return list<CanonicalLocation>
+	 */
+	private function served_children( int $parent_id, GeographyLocationType $type, string $country ): array {
+		$scope  = $this->served?->scope( $country );
+		$out    = [];
+		$offset = 0;
+		do {
+			$page = $this->locations->list_children( $parent_id, $type, 250, $offset );
+			foreach ( $page as $child ) {
+				if ( ! $scope instanceof ServedPlaceScope || $scope->touches( $child ) ) {
+					$out[] = $child;
+				}
+			}
+			$offset += 250;
+		} while ( 250 === count( $page ) );
+
+		if ( GeographyLocationType::Administrative !== $type || ! $this->country_has_locality_pack( $country ) ) {
+			return $out;
+		}
+		$with_towns = array_values(
+			array_filter( $out, fn ( CanonicalLocation $child ): bool => $this->locations->count_localities( $country, $child->id ) > 0 )
+		);
+
+		return [] === $with_towns ? $out : $with_towns;
 	}
 
 	/**
 	 * @return array<string, mixed>
 	 */
-	public function search_result( string $country, string $parent, string $query, int $page = 1, string $token = '' ): array {
+	public function search_result( string $country, string $parent, string $query, int $page = 1, string $token = '', bool $served = false ): array {
 		$country         = strtoupper( trim( $country ) );
 		$parent_supplied = '' !== trim( $parent );
 		$parent_location = $parent_supplied ? $this->resolver->require_valid_key( $parent, $country ) : null;
@@ -263,13 +293,21 @@ final class StorefrontGeographyEndpoint {
 			];
 		}
 
-		$limit     = 25;
-		$parent_id = $parent_location?->id;
-		$items     = [];
-		foreach ( $this->locations->search_localities( $country, $parent_id, $query, $limit, ( $page - 1 ) * $limit ) as $location ) {
-			$items[] = $this->customer_item( $location );
+		return $this->locality_page( $country, $parent_location?->id, $query, $page, $token, $served );
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	private function locality_page( string $country, ?int $parent_id, string $query, int $page, string $token, bool $served ): array {
+		$limit  = 25;
+		$scope  = $served ? $this->served?->scope( $country ) : null;
+		$places = $this->locations->search_localities( $country, $parent_id, $query, $limit, ( $page - 1 ) * $limit, $scope );
+		$items  = array_map( [ $this, 'customer_item' ], $places );
+		if ( $served ) {
+			$items = $this->with_regions( $items, $places );
 		}
-		$total = $this->locations->count_localities( $country, $parent_id, $query );
+		$total = $this->locations->count_localities( $country, $parent_id, $query, $scope );
 
 		return [
 			'items'         => $items,
@@ -279,6 +317,53 @@ final class StorefrontGeographyEndpoint {
 			'has_more'      => ( $page * $limit ) < $total,
 			'has_pack'      => $this->country_has_locality_pack( $country ),
 		];
+	}
+
+	/**
+	 * Names each town's region, so a shopper who starts with the town does not choose the region too.
+	 *
+	 * @param list<array<string, mixed>> $items
+	 * @param list<CanonicalLocation>    $places The same places, in the same order.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function with_regions( array $items, array $places ): array {
+		$ids = [];
+		foreach ( $places as $place ) {
+			array_push( $ids, ...self::ancestor_ids( $place ) );
+		}
+		$regions = [];
+		foreach ( [] === $ids ? [] : $this->locations->find_by_ids( array_values( array_unique( $ids ) ) ) as $ancestor ) {
+			if ( $ancestor->isActive() && $ancestor->isAdministrative() && 1 === ( $ancestor->administrative_level ?? 1 ) ) {
+				$regions[ $ancestor->id ] = [
+					'key'  => $ancestor->location_key,
+					'name' => $ancestor->canonical_name,
+					'code' => $this->public_woo_code( $ancestor ),
+				];
+			}
+		}
+		foreach ( $places as $index => $place ) {
+			foreach ( self::ancestor_ids( $place ) as $id ) {
+				if ( isset( $regions[ $id ] ) ) {
+					$items[ $index ]['region'] = $regions[ $id ];
+					break;
+				}
+			}
+		}
+
+		return $items;
+	}
+
+	/**
+	 * @return list<int>
+	 */
+	private static function ancestor_ids( CanonicalLocation $place ): array {
+		$ids = array_map( 'intval', array_filter( explode( '/', $place->ancestry_path ) ) );
+		if ( null !== $place->parent_location_id ) {
+			$ids[] = $place->parent_location_id;
+		}
+
+		return array_values( array_unique( array_diff( $ids, [ $place->id, 0 ] ) ) );
 	}
 
 	public function country_has_locality_pack( string $country_code ): bool {
@@ -298,6 +383,12 @@ final class StorefrontGeographyEndpoint {
 		}
 
 		return false;
+	}
+
+	/** The product page asks for the places served; the cart editor and other callers get every place. */
+	private function served_requested(): bool {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verify() ran first; read-only list.
+		return $this->served instanceof ServedPlaces && '1' === (string) ( $_REQUEST['served'] ?? '' );
 	}
 
 	private function allow_request(): bool {

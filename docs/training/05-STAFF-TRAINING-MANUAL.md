@@ -15,7 +15,7 @@ Screenshots and recaptured videos are deferred. For “Watch the walkthrough”,
 | Admin / configuration | All modules, plus [14](14-LOCATION-PACKS-AND-GEOGRAPHY.md) and [15](15-DELIVERY-AREAS-AND-COVERAGE-GROUPS.md) | Migration PHP classes |
 | Technical support | Admin path plus [09](09-TECHNICAL-SUPPORT-APPENDIX.md) | Do not send sales staff to 09 |
 
-Sales staff must be able to explain: customers pick Country → Region → Locality; the fee comes from Delivery Charges; **Review required** is an admin job, not “data deleted.”
+Sales staff must be able to explain: customers pick their town (the country is filled in, and the town fills in its region); the fee comes from Delivery Charges; **Review required** is an admin job, not “data deleted.”
 
 How every module works:
 

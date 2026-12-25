@@ -49,6 +49,7 @@ use CetechDeliveryEngine\Application\Cart\CartDeliveryReselectionService;
 use CetechDeliveryEngine\Application\Cart\CartCustomerContextMutationService;
 use CetechDeliveryEngine\Application\Cart\CartCustomerContextEditorService;
 use CetechDeliveryEngine\Application\Checkout\CheckoutDeliverySelectionValidator;
+use CetechDeliveryEngine\Application\Checkout\ChosenPlacePrefill;
 use CetechDeliveryEngine\Application\Checkout\DeliveryPriceConfirmation;
 use CetechDeliveryEngine\Application\Checkout\CheckoutAddressCanonicalizer;
 use CetechDeliveryEngine\Application\Checkout\CheckoutAddressFollower;
@@ -70,6 +71,7 @@ use CetechDeliveryEngine\Application\Calculator\AdminRateCardTester;
 use CetechDeliveryEngine\Application\Destination\DestinationZoneMatcher;
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolver;
 use CetechDeliveryEngine\Application\Destination\RegionCodeLabelMatcher;
+use CetechDeliveryEngine\Application\Destination\ServedPlaces;
 use CetechDeliveryEngine\Application\Destination\WooCommerceStateCatalogInterface;
 use CetechDeliveryEngine\Application\Coverage\CoverageConfigurationValidator;
 use CetechDeliveryEngine\Application\Coverage\CoverageGroupMatcher;
@@ -479,6 +481,7 @@ final class Plugin {
 		$this->container->get( DeliveryPriceConfirmation::class )->register();
 		$this->container->get( CheckoutAddressPolicy::class )->register();
 		$this->container->get( CheckoutAddressFollower::class )->register();
+		$this->container->get( ChosenPlacePrefill::class )->register();
 		$this->container->get( CheckoutDeliveryPlanRenderer::class )->register();
 		$this->container->get( ShippingPackageBuilder::class )->register();
 		$this->container->get( CartFulfilmentPackagePresentation::class )->register();
@@ -1557,7 +1560,8 @@ final class Plugin {
 				$container->get( CustomerBrowsingLocationStore::class ),
 				$container->get( LocationAwareDeliveryOptions::class ),
 				$container->get( ShopperDeliveryLocationPrecision::class ),
-				$container->get( EmergencyControlRuntime::class )
+				$container->get( EmergencyControlRuntime::class ),
+				$container->get( ServedPlaces::class )
 			)
 		);
 
@@ -2405,7 +2409,21 @@ final class Plugin {
 				$container->get( CanonicalLocationResolver::class ),
 				$container->get( GeographyPackRepositoryInterface::class ),
 				$container->get( ProviderMappingRepositoryInterface::class ),
-				$container->get( GeographyPostcodeRelevance::class )
+				$container->get( GeographyPostcodeRelevance::class ),
+				null,
+				$container->get( ServedPlaces::class )
+			)
+		);
+
+		$this->container->singleton( ChosenPlacePrefill::class, static fn (): ChosenPlacePrefill => new ChosenPlacePrefill() );
+
+		$this->container->singleton(
+			ServedPlaces::class,
+			static fn ( ServiceContainer $container ): ServedPlaces => new ServedPlaces(
+				$container->get( DestinationZoneRepositoryInterface::class ),
+				$container->get( DestinationRuleRepositoryInterface::class ),
+				$container->get( CoverageGroupRepositoryInterface::class ),
+				$container->get( CanonicalLocationRepositoryInterface::class )
 			)
 		);
 

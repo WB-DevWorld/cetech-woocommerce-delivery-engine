@@ -1655,3 +1655,150 @@ describe('Gate A 2.12: options on load while promised dates are on (refreshOnLoa
 		expect(optionRequests(bodies)).toHaveLength(0);
 	});
 });
+
+describe('Default country: only served places, and a price from the town alone', () => {
+	const REGIONS = [
+		{ key: 'gh-ah', name: 'Ashanti Region', code: 'AH' },
+		{ key: 'gh-aa', name: 'Greater Accra Region', code: 'AA' },
+	];
+	const TOWNS = [
+		{ key: 'gh-accra', name: 'Accra', label: 'Accra — Greater Accra Region', region: REGIONS[1] },
+		{ key: 'gh-kumasi', name: 'Kumasi', label: 'Kumasi — Ashanti Region', region: REGIONS[0] },
+	];
+	let bodies;
+
+	function page(panelHidden = true) {
+		return `
+			<form class="cart">
+				<input class="qty" name="quantity" value="1" />
+				<fieldset data-cetech-de-selector="1" data-product-id="16" data-cetech-de-active-choice="${panelHidden ? '' : 'delivery'}" data-cetech-de-has-delivery="1" data-cetech-de-has-pickup="${panelHidden ? '1' : '0'}">
+					${panelHidden ? `<label><input type="radio" name="cetech_de_fulfilment_ui" value="delivery" data-cetech-de-choice-switch="1" /> Delivery</label>
+					<label><input type="radio" name="cetech_de_fulfilment_ui" value="store_pickup" data-cetech-de-choice-switch="1" /> Store Pickup</label>` : ''}
+					<div data-cetech-de-location-panel="1"${panelHidden ? ' hidden' : ''}>
+						<fieldset data-cetech-de-matching-location="1" data-cetech-de-default-place="1">
+							<p><span>Country</span> <strong>Ghana</strong><input type="hidden" name="cetech_de_matching_country" value="GH" /></p>
+							<p data-cetech-de-reveal="region" hidden><label>Region<input type="text" name="cetech_de_matching_state" value="" /></label></p>
+							<p data-cetech-de-reveal="locality" hidden><label>City / Town<input type="text" name="cetech_de_matching_city" value="" /></label></p>
+							<p data-cetech-de-reveal="postcode" hidden><input type="text" name="cetech_de_matching_postcode" value="" /></p>
+							<input type="hidden" name="cetech_de_matching_location_key" data-cetech-de-location-key="1" value="" />
+							<ul class="cetech-de-locality-results" role="listbox" hidden></ul>
+						</fieldset>
+					</div>
+					<div data-cetech-de-status></div>
+					<div data-cetech-de-options></div>
+					<input type="hidden" name="cetech_de_pdp_context" data-cetech-de-pdp-context="1" value="" />
+				</fieldset>
+			</form>`;
+	}
+
+	function serve(regions = REGIONS, towns = TOWNS) {
+		window.cetechDeMatchingLocation = {
+			ajaxUrl: '/ajax',
+			action: 'options',
+			nonce: 'n',
+			productId: 16,
+			refreshOnLoad: true,
+			geography: { childrenAction: 'children', childrenNonce: 'n', searchAction: 'search', searchNonce: 'n', postcodeAction: 'postcode', postcodeNonce: 'n' },
+			i18n: { townHint: 'Start typing your town', townNotFound: 'We could not find “%s”.' },
+		};
+		window.fetch = async (_url, init) => {
+			const body = new URLSearchParams(String(init.body || ''));
+			bodies.push(body);
+			let data = {};
+			if (body.get('action') === 'children') {
+				data = { items: regions, label: 'Region', has_pack: true };
+			} else if (body.get('action') === 'search') {
+				const query = (body.get('q') || '').toLowerCase();
+				const parent = body.get('parent_key') || '';
+				data = { items: towns.filter((t) => t.name.toLowerCase().startsWith(query) && (!parent || t.region.key === parent)), has_pack: true, request_token: body.get('request_token') };
+			} else if (body.get('action') === 'options') {
+				data = { status: 'need_precision', precision: { required_level: 'region' }, options: [], has_delivery: true, has_pickup: true };
+			}
+			return { json: async () => ({ success: true, data }) };
+		};
+	}
+
+	const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+	const field = (name) => document.querySelector(`[name="cetech_de_matching_${name}"]`);
+	const of = (action) => bodies.filter((b) => b.get('action') === action);
+	async function type(town) {
+		field('city').value = town;
+		field('city').dispatchEvent(new Event('input', { bubbles: true }));
+		await wait(450);
+	}
+
+	beforeEach(() => {
+		document.body.innerHTML = '';
+		delete window.CetechDeDeliveryStore;
+		bodies = [];
+	});
+
+	it('asks nothing on load, and once for each when Delivery is chosen', async () => {
+		document.body.innerHTML = page();
+		serve();
+		loadSelector().bindAll(document);
+		await wait(20);
+		expect(bodies).toHaveLength(0);
+
+		const delivery = document.querySelector('[value="delivery"]');
+		delivery.checked = true;
+		delivery.dispatchEvent(new Event('change', { bubbles: true }));
+		await wait(20);
+		expect(of('children')).toHaveLength(1);
+		expect(of('children')[0].get('served')).toBe('1');
+		expect(of('options')).toHaveLength(1);
+		expect(Array.from(field('state').options).map((o) => o.textContent.trim()).filter(Boolean)).toContain('Greater Accra Region');
+		expect(field('city').closest('[data-cetech-de-reveal]').hidden).toBe(false);
+	});
+
+	it('gets the price from the town alone: picking it fills its region', async () => {
+		document.body.innerHTML = page(false);
+		serve();
+		loadSelector().bindAll(document);
+		await wait(20);
+		await type('Kum');
+		const town = document.querySelector('.cetech-de-locality-results [role="option"]');
+		expect(town.textContent).toContain('Kumasi');
+		town.click();
+		await wait(20);
+
+		expect(field('state').value).toBe('AH');
+		expect(field('city').value).toBe('Kumasi');
+		const asked = of('options').at(-1);
+		expect([asked.get('country'), asked.get('state'), asked.get('city'), asked.get('location_key')]).toEqual(['GH', 'AH', 'Kumasi', 'gh-kumasi']);
+	});
+
+	it('selects the region when only one is served', async () => {
+		document.body.innerHTML = page(false);
+		serve([REGIONS[1]]);
+		loadSelector().bindAll(document);
+		await wait(20);
+		expect(field('state').value).toBe('AA');
+	});
+
+	it('finds a town of another region than the one chosen', async () => {
+		document.body.innerHTML = page(false);
+		serve();
+		loadSelector().bindAll(document);
+		await wait(20);
+		field('state').value = 'AA';
+		field('state').dispatchEvent(new Event('change', { bubbles: true }));
+		await wait(20);
+		await type('Kumasi');
+		document.querySelector('.cetech-de-locality-results [role="option"]').click();
+		expect(field('state').value).toBe('AH');
+	});
+
+	it('says so when a town is not found', async () => {
+		document.body.innerHTML = page(false);
+		serve();
+		loadSelector().bindAll(document);
+		await wait(20);
+		await type('Tamale');
+		const note = document.querySelector('[data-cetech-de-town-not-found]');
+		expect(note.hidden).toBe(false);
+		expect(note.textContent).toBe('We could not find “Tamale”.');
+		await type('Accra');
+		expect(note.hidden).toBe(true);
+	});
+});

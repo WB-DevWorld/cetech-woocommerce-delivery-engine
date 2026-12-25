@@ -14,6 +14,8 @@ use CetechDeliveryEngine\Domain\Enum\GeographyProvider;
 use CetechDeliveryEngine\Domain\Enum\RecordStatus;
 use CetechDeliveryEngine\Domain\Geography\CanonicalLocation;
 use CetechDeliveryEngine\Domain\Geography\GeographyNameNormalizer;
+use CetechDeliveryEngine\Domain\Geography\LocationAncestry;
+use CetechDeliveryEngine\Domain\Geography\ServedPlaceScope;
 use CetechDeliveryEngine\Infrastructure\Persistence\CoverageSchema;
 use CetechDeliveryEngine\Infrastructure\Persistence\GeographySchema;
 use CetechDeliveryEngine\Infrastructure\Persistence\TableNames;
@@ -114,6 +116,44 @@ final class GeoCountryIdentityRealDatabaseProofTest extends TestCase {
 		self::assertSame( $ghana->id, $mappings->find_location_id( GeographyProvider::GeoNames, '2300660' ) );
 		self::assertNull( $mappings->find_location_id( GeographyProvider::GeoNames, '2302058' ) );
 		unlink( $file );
+	}
+
+	/**
+	 * @group geo-live-real-db
+	 * @group geo15-real-db
+	 */
+	public function test_town_search_can_be_limited_to_the_served_places(): void {
+		$locations = $this->stack()['locations'];
+		$add       = static function ( string $key, string $name, ?CanonicalLocation $parent, GeographyLocationType $type ) use ( $locations ): CanonicalLocation {
+			$make = static fn ( int $id, string $path ): CanonicalLocation => $locations->save(
+				new CanonicalLocation( $id, $key, 'GH', $parent?->id, $type, null, $name, GeographyNameNormalizer::normalize( $name ), $name, null, null, RecordStatus::Active, $path, 0 )
+			);
+			$id = $make( 0, '' )->id;
+
+			return $make( $id, LocationAncestry::append_path( $parent->ancestry_path ?? '', $id ) );
+		};
+		$ghana   = $add( 'c', 'Ghana', null, GeographyLocationType::Country );
+		$accra   = $add( 'ga', 'Greater Accra', $ghana, GeographyLocationType::Administrative );
+		$ashanti = $add( 'ah', 'Ashanti', $ghana, GeographyLocationType::Administrative );
+		$west    = $add( 'gw', 'Ga West', $accra, GeographyLocationType::Administrative );
+		$add( 't1', 'Tema', $accra, GeographyLocationType::Locality );
+		$add( 't2', 'Amasaman', $west, GeographyLocationType::Locality );
+		$kumasi = $add( 't3', 'Kumasi', $ashanti, GeographyLocationType::Locality );
+		$add( 't4', 'Ejisu', $ashanti, GeographyLocationType::Locality );
+		$names = static fn ( ServedPlaceScope $scope, string $query = '' ): array => array_map(
+			static fn ( CanonicalLocation $town ): string => $town->canonical_name,
+			$locations->search_localities( 'GH', null, $query, 25, 0, $scope )
+		);
+
+		$served = new ServedPlaceScope( [ [ 'include' => [ $accra, $kumasi ], 'exclude' => [] ] ] );
+		self::assertSame( [ 'Amasaman', 'Kumasi', 'Tema' ], $names( $served ) );
+		self::assertSame( 3, $locations->count_localities( 'GH', null, '', $served ) );
+		self::assertSame( [ 'Kumasi' ], $names( $served, 'kum' ) );
+		self::assertSame( [], $names( $served, 'ej' ) );
+
+		$except = new ServedPlaceScope( [ [ 'include' => [ $accra ], 'exclude' => [ $west ] ], [ 'include' => [ $kumasi ], 'exclude' => [] ] ] );
+		self::assertSame( [ 'Kumasi', 'Tema' ], $names( $except ) );
+		self::assertSame( [], $names( new ServedPlaceScope( [] ) ) );
 	}
 
 	/**

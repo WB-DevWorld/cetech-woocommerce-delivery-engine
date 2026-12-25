@@ -304,7 +304,7 @@ Not applicable; refresh after you save elsewhere.
 Cascading location + compact delivery selector.
 
 **What matters**  
-Country → Region/State → Locality (pack-backed) → Postcode when relevant. Changing a parent clears children. Delivery card: **service name → ETA/timeframe → prominent fee**. Radio + **bold public option name**. Variable products: choose the variation first. Without a pack, Country/Region can still appear while locality results are empty — expected.
+Country (filled in) → Region/State → Locality (pack-backed) → Postcode when relevant. With a pack the shopper can type the town first. Changing a parent clears children. Delivery card: **service name → ETA/timeframe → prominent fee**. Radio + **bold public option name**. Variable products: choose the variation first. Without a pack, Country/Region can still appear while locality results are empty — expected.
 
 **Safely change**  
 Nothing in admin from this screen; this is the shop.
@@ -317,7 +317,7 @@ Admin saves appear here after reload (and variation re-selection if variable).
 
 **Screenshot TODO:**
 
-- TODO-SCREENSHOT: PDP country selector (Ghana).
+- TODO-SCREENSHOT: PDP location fields (Ghana shown as text, region list, town search).
 - TODO-SCREENSHOT: PDP region (Greater Accra).
 - TODO-SCREENSHOT: PDP locality search (Accra) with pack **Ready**.
 - TODO-SCREENSHOT: delivery card showing Standard Delivery, estimate, GH₵30 (or the demo fee). Use QA product **#39705**. Redact customer account email if visible.

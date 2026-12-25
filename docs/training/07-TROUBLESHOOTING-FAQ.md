@@ -21,6 +21,12 @@ Same as above. Country-wide delivery can still work without forcing a locality. 
 
 ---
 
+## Why is a country, region or town missing on the product page?
+
+The product page lists only places in your active Delivery Areas. Check that the area is active and covers the place, and that **WooCommerce → Settings → General** ships to the country. Regions and towns follow a change within two minutes; clear the page cache for the countries. The cart's address editor lists every place. More: [what shoppers see](14-LOCATION-PACKS-AND-GEOGRAPHY.md#customer-cascading-location-what-shoppers-see).
+
+---
+
 ## Does installing a Location Pack create delivery prices?
 
 No. Packs are a directory of places. Prices live on **Delivery Engine → Delivery Charges**. Teaching example GH₵30 is a charge, not a pack.
