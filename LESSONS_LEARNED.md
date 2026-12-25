@@ -21,7 +21,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | [Planning and scope](#planning-and-scope) | 14 to 19 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
-| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45, 52, 53 |
+| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45, 52, 53, 54, 55 |
 
 ## Testing
 
@@ -657,3 +657,27 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** The unit tests pass, and the guides use the words that staff see.
 - **What we learned:** Search for a sentence before rewriting it, not only for the names around it.
 - **Recommendation:** Give a new error a code and compare that. Never compare the sentence.
+
+### 54. Importing a backup is not the same as going back
+
+**Certainty:** Verified on a throwaway shop (WordPress 7.2, WooCommerce 11.4.1), 25 December 2026.
+
+- **Context:** We timed a full restore, and the way back from the M3 line to M2 with the old files and the old database.
+- **Challenge:** The restored orders were right, but 19 tables of the newer version were still there. After the next upgrade, 12 new orders got no delivery event.
+- **Root cause:** An import replaces only the tables in the backup. The left-over rows named order numbers that new orders then used again.
+- **Action:** The [recovery steps](docs/operations/BACKUP_AND_RECOVERY.md) now empty the shop's tables first and raise the next order number.
+- **Outcome:** With the corrected steps every table had the same rows and checksum as before.
+- **What we learned:** Checking that the old rows are back does not show what should be gone.
+- **Recommendation:** After a restore, compare the whole list of tables, not only the ones you care about.
+
+### 55. A draft that is saved but never comes back
+
+**Certainty:** Verified in a real browser on a throwaway shop (WordPress 7.2, WooCommerce 11.4.1), 25 December 2026.
+
+- **Context:** The setup wizard was meant to remember a form that was refused, or left to create a pickup location.
+- **Challenge:** Choices disappeared, and a shop could switch its own delivery off without a warning.
+- **Root cause:** The page saved the unfinished form, but the class that stores the draft dropped every field it did not know. No error was raised.
+- **Action:** The draft now keeps the form, cleaned. The tests save a form and then read the page again.
+- **Outcome:** Every choice survives a refused save and each "Create" button.
+- **What we learned:** A cleaner that drops unknown fields in silence hides the fault from the code that saves them.
+- **Recommendation:** Test a draft through the page: save it, open the page again, and look at what is ticked.

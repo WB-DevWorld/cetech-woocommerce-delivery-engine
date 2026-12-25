@@ -11,7 +11,8 @@ What is tested, where, and what green does not prove. Counts and results are fro
 | Real database | PHPUnit with `phpunit.real-db.xml` | MariaDB 11.4, 11.8, MySQL 8.4 | Queries, locks, races, migrations |
 | Real WordPress and WooCommerce | `scripts/ci-*.sh`, `scripts/qualification` | Every pull request that changes code | Install, upgrade, checkout through HTTP, order storage |
 | Package | `package-on-merge.yml` | Merges to `master` and the M2 line | The ZIP installs on two empty sites |
-| Browser | Playwright, `tests/playwright` | By hand | Few cases. Not in CI |
+| Real browser orders | Playwright, `scripts/browser-orders` | Every pull request that changes code | A guest can order, delivery and pickup, on both checkouts |
+| Admin screens in a browser | Playwright, `tests/playwright` | By hand | Few cases. Not in CI |
 | Throwaway shop | By hand, in a browser | Before each package | A person can buy something |
 | Staff acceptance | [Acceptance list](../../scripts/qualification/m2/acceptance-cases.md) | On training or staging | It works for the people who use it |
 
@@ -29,6 +30,35 @@ bash scripts/ci-lint-php.sh .
 php scripts/verify-control-plane.php            # rules, records and documentation
 node scripts/verify-product-control-plane.mjs --self-test
 ```
+
+## Real browser orders
+
+The CI job **Real browser orders** builds an empty shop with fixed versions of WordPress, WooCommerce and Storefront. Then a real browser buys as a guest, at phone and desktop size.
+
+| Case | Blocks checkout | Classic checkout |
+| --- | --- | --- |
+| Delivery. Only the country is chosen on the product. The address is typed once, at checkout | Yes | Yes |
+| Store pickup | Yes | Yes |
+| Delivery of a product with sizes | Yes | No |
+| Opening the checkout shows no red delivery error | Yes | Yes |
+
+Each order is pressed through once, with no extra link. The test then reads the saved order: total, delivery charge (50, or 0 for pickup) and the typed street.
+
+**When a case fails, shoppers are being refused.** Fix the plugin. Do not add clicks to the test, skip it or loosen it. The error quotes what the checkout said, and the run keeps screenshots for 7 days.
+
+To run it by hand you need PHP, Composer, Node 22 and a MariaDB or MySQL server that you can throw away. The script deletes and rebuilds the database `cetech_de_browser_orders`.
+
+```bash
+export BROWSER_ORDERS_DB_PORT=3306 BROWSER_ORDERS_DB_USER=root BROWSER_ORDERS_DB_PASSWORD=wordpress
+cd scripts/browser-orders
+npm ci && npx playwright install chromium
+npm run setup        # again after each change in the plugin
+npm test             # or: npm test -- --project=phone -g pickup
+```
+
+`BROWSER_ORDERS_WORK` changes the work folder and `BROWSER_ORDERS_PORT` the port (8086). To raise a version, change it in `setup.sh` together with its checksum.
+
+It does not cover online payment, signed-in shoppers, other themes or mixed carts.
 
 ## What to test for which change
 
@@ -60,7 +90,7 @@ WordPress's own query count misses the plugin's separate connections, so the che
 
 | Gap | Effect | Suggested action |
 | --- | --- | --- |
-| No complete purchase in a browser in CI | The worst checkout faults were found by hand | Ten purchases on each package |
+| Browser orders in CI cover guests, cash on delivery and one product | Mixed carts, accounts and online payment are still tried by hand | Ten purchases on each package |
 | Nothing measures time, or the number of queries in the admin, on product pages, or with goods in the cart | Slow pages were found by staff | A large made-up catalogue with query limits |
 | No automated accessibility test | Keyboard and screen reader use rests on review | Add axe checks to the browser tests |
 | Coverage is not measured | Nobody knows what is never run | Measure once, then decide |

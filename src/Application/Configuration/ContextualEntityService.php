@@ -216,6 +216,15 @@ final class ContextualEntityService {
 			return [ 'id' => 0, 'errors' => [ 'Choose a delivery option for this charge.' ] ];
 		}
 
+		$charge_type = match ( $style ) {
+			'flat' => RateCardChargeType::FixedPerShipment->value,
+			'per_item' => RateCardChargeType::FixedPerItem->value,
+			default => null,
+		};
+		if ( null === $charge_type ) {
+			return [ 'id' => 0, 'errors' => [ __( 'Choose how this delivery charge works.', 'cetech-woocommerce-delivery-engine' ) ] ];
+		}
+
 		if ( $zone_id <= 0 ) {
 			$areas = $this->zones->list( [ 'limit' => 1 ] );
 			if ( isset( $areas[0]['id'] ) ) {
@@ -242,10 +251,6 @@ final class ContextualEntityService {
 			}
 		}
 
-		$charge_type = match ( $style ) {
-			'per_item' => RateCardChargeType::FixedPerItem->value,
-			default => RateCardChargeType::FixedPerShipment->value,
-		};
 
 		if ( '' === $amount || ! is_numeric( $amount ) ) {
 			return [ 'id' => 0, 'errors' => [ 'Enter a delivery amount.' ] ];

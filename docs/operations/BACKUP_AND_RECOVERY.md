@@ -11,22 +11,55 @@ How to go back after a bad update, and how to rebuild after losing a site or a c
 | Whole database | Orders, shipments and settings refer to each other | `wp db export` |
 | Plugin folder | It must match the database version | archive of `wp-content/plugins/cetech-woocommerce-delivery-engine` |
 | `uploads/cetech-delivery-engine/` | Location pack files | archive. They can also be downloaded again |
+| `wp-config.php` | Its keys and database login. With other keys, everybody is signed out and the public references of delivery groups change | copy, kept private: it holds passwords |
 | Settings alone | A readable copy, or a copy for another site | `wp cetech-de config export --file=...` This is **not** a backup: it holds no orders or shipments |
 
 The file that a [clean start](CLEAN_START.md) makes is not a backup of the shop: it holds only what that run removed.
 
 Take one before every install, and daily on a live shop. Keep a copy away from the server.
 
+A database backup holds customers' names and addresses. Never put it in a folder that the web server can show.
+
+```bash
+# In the WordPress folder. BACKUP is a new, private folder outside it.
+umask 077; mkdir -p "$BACKUP"
+wp db export "$BACKUP/db.sql"
+tar -C wp-content/plugins -czf "$BACKUP/plugin.tar.gz" cetech-woocommerce-delivery-engine
+tar -C wp-content/uploads -czf "$BACKUP/packs.tar.gz" cetech-delivery-engine   # only if the folder exists
+cp wp-config.php "$BACKUP/"
+( cd "$BACKUP" && sha256sum * > SHA256SUMS )
+```
+
 ## Go back after a bad update
 
 1. Decide: is the fault worse than losing the orders placed since the backup? If not, switch the feature off or pause checkout, and fix forward.
 2. Pause checkout or put the shop in maintenance.
-3. Save the present state too. You will need it to enter newer orders again.
-4. Restore the plugin folder **and** the whole database from the same backup.
-5. Clear all caches.
-6. Check `wp cetech-de status`, open an old order and its shipment, and place a test order.
-7. Enter orders and payments since the backup by hand, from the saved state and the payment provider.
-8. Write down what happened.
+3. Save the present state too, in another folder. You will need it to enter newer orders again. Note the highest order number.
+4. Check that the backup files are undamaged (first command below).
+5. Restore the plugin folder **and** the whole database from the same backup, with the commands below.
+6. Raise the next order number, so that new orders do not take the numbers of the orders that are gone.
+7. Clear all caches.
+8. Check `wp cetech-de status` (M2 does not have this command: use `wp option get cetech_de_db_version`), open an old order and its shipment, and place a test order.
+9. Enter orders and payments since the backup by hand, from the saved state and the payment provider.
+10. Write down what happened.
+
+```bash
+# In the WordPress folder, as the user that owns the site's files:
+( cd "$BACKUP" && sha256sum -c SHA256SUMS )
+rm -rf wp-content/plugins/cetech-woocommerce-delivery-engine
+tar -C wp-content/plugins -xzf "$BACKUP/plugin.tar.gz"
+tar -C wp-content/uploads -xzf "$BACKUP/packs.tar.gz"
+wp db clean --yes                            # removes every table of this shop
+wp db import "$BACKUP/db.sql"
+wp db query "ALTER TABLE wp_posts AUTO_INCREMENT = 5000"   # your prefix, and a number above the last order
+wp cache flush
+```
+
+**Do not leave out `wp db clean`.** An import puts back the tables that are in the backup and leaves every other table as it was. Going back from the M3 line to M2 left 19 newer tables behind. After the next upgrade the plugin used their old rows: 12 new orders got the numbers of lost orders, and no delivery event was recorded for them. `wp db clean` removes only tables with this shop's prefix. `wp db reset` removes everything in the database, also what belongs to another site.
+
+If the database itself is gone, make an empty one first (`wp db create`, or the host's panel) and leave out `wp db clean`.
+
+To prove that everything is back, run [`scripts/table-checksums.sh`](../../scripts/table-checksums.sh) just before the backup and just after the import, while orders are paused, and compare the two results with `diff`. Do it before step 6 and before anybody opens the shop.
 
 **Never** restore single tables, edit `cetech_de_db_version`, or put an older plugin on a newer database as a lasting fix.
 
@@ -36,7 +69,11 @@ Tried from version 14 to dev.2: its screens opened and it took an order, but its
 
 ### On the training site
 
-Run the [Training operations](../../scripts/training-ops/README.md) workflow with `rollback`, the backup's name, and `restore_db=true`.
+Run the [Training operations](../../scripts/training-ops/README.md) workflow with `rollback`, the backup's name, and `restore_db=true`. It does not empty the database first, so newer tables stay behind as described above. It does not save the location files either.
+
+## After an upgrade from M2
+
+Every switch that is new since M2 stays off. The upgrade does not start recording store pickups, pickup hours or shipment status emails: switch them on in Settings if the shop wants them. M2 needs a delivery method in WooCommerce's zone for places not covered by your other zones, or it refuses pickup orders.
 
 ## What has been tried
 
@@ -45,8 +82,28 @@ Run the [Training operations](../../scripts/training-ops/README.md) workflow wit
 | Upgrade dev.2 to dev.4, dev.5, dev.6, dev.6 to dev.7, and dev.7 to dev.8, on a throwaway shop | Every row kept | **VERIFIED**, [record](../m3-m8/RUN-STATE.md) |
 | Restore folder and database to dev.2 | Everything back, a new checkout worked | **VERIFIED** |
 | The same with a copy of real data | | **Not done.** Do it before going live |
+| **25 December 2026, tried on a throwaway shop**, not on staging or live: upgrade, restore and way back with about 300 orders. Details below | Everything back, nothing lost | **VERIFIED** |
 | Staging restore | | **Not done** |
 | Restore of a live shop from its host's backup | | **UNKNOWN** |
+
+### The drill of 25 December 2026
+
+WordPress 7.2, WooCommerce 11.4.1, MariaDB 10.11, PHP 8.3, order tables (HPOS), the real Ghana location pack (15,634 places), and test orders that were placed over the web through both checkouts. The database file was 10 MB.
+
+| Step | Time | Result |
+| --- | --- | --- |
+| Back up database, plugin folder and location files | under 1 second | |
+| Upgrade M2.8 to M3 dev.11 (database version 6 to 14) | under 1 second, on the first page request | 275 orders and 193 shipments unchanged, 19 new tables. Opening more pages changed nothing. Twelve first requests at once: the upgrade ran once |
+| Upgrade M3 dev.7 to dev.11 (no database change) | under 1 second | 290 orders and 252 shipments unchanged |
+| Delete the database, plugin folder and location files, then restore | 2 seconds | All 99 tables and all plugin files identical |
+| Way back from dev.11 to M2.8, files and database | 2 to 4 seconds | All 80 tables and all plugin files identical |
+| New orders after every step | | Accepted, with an address on the cart line. See below |
+
+These are machine times on a fast computer. A real restore also takes the time to decide, to find the backup, to copy it, and to enter newer orders by hand.
+
+In dev.11 a delivery order was refused until the address was also saved on the item in the cart. That is the same before and after an upgrade.
+
+Not proven: a real shop's size and data, other plugins, an object cache such as Redis, a page cache, MySQL, a backup made while customers order, and the host's own backup.
 
 No target exists for how much data may be lost or how long a restore may take. **RECOMMENDED:** the owner decides both before going live. A daily backup means up to a day of orders entered by hand.
 

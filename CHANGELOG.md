@@ -34,6 +34,10 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Fixed:** checkboxes without a name for screen readers, most of them in the Access table, have one.
 - **Changed:** the product page fills in the country and lists only the countries, regions and towns in the active Delivery Areas. The shopper can start with the town: Delivery, then the town, gives the price. Before, they went through every country, then the region, then the town. A town that is not served says so. No database change.
 - **Added:** checkout opens with the country, region and town chosen on the product, on the Classic page and the Checkout block. An address that already has a street stays, and a cart that goes to two places fills in nothing.
+- **Tests:** CI places orders in a real browser on a fresh shop, on both checkouts, on a phone and a desktop screen.
+- **Fixed:** the setup wizard keeps what was ticked and typed on the page when you create a pickup location, a Delivery Option or a Delivery Charge there. Before, "Create and select" for a pickup location could untick Delivery, and a refused form lost its entries.
+- **Fixed:** the wizard refuses Delivery Options that are ticked while Delivery is not, and says why. Before, it dropped them without a word. A type with Store Pickup only no longer needs a delivery estimate.
+- **Removed:** the wizard's "Advanced pricing rules" choice for a new Delivery Charge. It saved a charge that was not what it said.
 
 ## 1.0.0-m3.0-dev.12, 25 December 2026 (development, database 14)
 

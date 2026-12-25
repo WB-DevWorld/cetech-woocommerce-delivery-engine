@@ -34,6 +34,7 @@ Nothing installs itself on a site. That is on purpose: Git can undo code, but no
 | PHP 8.3, 8.4, 8.5 | minutes | Class loading, syntax, PHPUnit |
 | MariaDB 11.4, MariaDB 11.8, MySQL 8.4 | minutes | Real-database tests |
 | WordPress/WooCommerce on PHP 8.5 | 30 to 57 minutes, limit 90 | Skipped for drafts and for documents only |
+| Real browser orders | about 5 minutes, limit 15 | Skipped like the job above. [What it buys](TESTING_STRATEGY.md#real-browser-orders) |
 | JavaScript / Vitest | minutes | |
 | Control Plane | under a minute | Required records, the requirement register, and the documentation check |
 | CI Required Gates | seconds | Fails when any check above failed |
