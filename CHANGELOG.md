@@ -16,9 +16,9 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
-## 1.0.0-m3.0-dev.14 (development, database 15)
+## 1.0.0-m3.0-dev.14, 25 December 2026 (development, database 15)
 
-Not packaged or installed yet.
+On staging since 25 December 2026, 15:37 UTC.
 
 - **Added:** a phone page for riders, opened by a private link that ends by itself and that staff can stop. A rider sees only their own deliveries, calls the customer, and records delivered, not delivered and the cash collected. Staff give out deliveries and mark cash as received on the new Riders page. Orders and payments are not changed. Behind the switch "Riders and their phone page", which is off ([how to use it](docs/training/11-STAGE-14-SHIPMENTS.md#riders)).
 - **Added:** the keep time for delivery details can be 5 years and 3 months. The setting still starts at "Keep them".
@@ -26,7 +26,7 @@ Not packaged or installed yet.
 
 ## 1.0.0-m3.0-dev.13, 25 December 2026 (development, database 14)
 
-On staging since 25 December 2026, 07:27 UTC.
+On staging on 25 December, from 07:27 to 15:37 UTC. No staff test is recorded.
 
 - **Added:** Today's Deliveries, a staff page to run a day from: late, today's and undated deliveries by area, with address, call and WhatsApp buttons, items, what is still to be paid, one status change for up to 50 deliveries, and a list to print. It appears when shipment records are on. No database change ([how to use it](docs/training/11-STAGE-14-SHIPMENTS.md#todays-deliveries)).
 - **Added:** a shipment's own page shows the delivery address, the phone number with call and WhatsApp buttons, and the customer's note.
