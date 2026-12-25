@@ -14,7 +14,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Tests:** CI signs in to the API with a WooCommerce key over HTTP and sends every call of one delivery. The [API guide](docs/api/README.md#first-test-from-another-system) has the steps for a first test from another system.
 - **Fixed:** a rollback on the training site removes newer tables before it loads the backup, notices a backup that breaks halfway and puts the site back, and keeps the failing rows out of the public log. Training backups also hold the location pack files.
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
-- **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
+- **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 
 ## 1.0.0-m3.0-dev.17, 25 December 2026 (development, database 15)
 
