@@ -7,6 +7,7 @@ namespace CetechDeliveryEngine\Application\Diagnostics;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidator;
 use CetechDeliveryEngine\Application\Checkout\CheckoutDeliverySelectionValidator;
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\Order\CustomerOrderDeliverySummaryBuilder;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotGate;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotIntegrity;
@@ -1488,6 +1489,17 @@ final class ConfigurationHealthChecker {
 				'active_product_rules_without_active_rate_cards',
 				__( 'Active product rules without active rate cards', 'cetech-woocommerce-delivery-engine' ),
 				__( 'Active product delivery rules exist but no active rate cards are configured. Delivery cannot be priced.', 'cetech-woocommerce-delivery-engine' ),
+				'rate_card'
+			);
+		}
+
+		if ( null === ShopCurrency::switcher() && function_exists( 'has_filter' ) && false !== has_filter( 'woocommerce_currency' ) ) {
+			$this->add(
+				$diagnostics,
+				DiagnosticSeverity::Warning,
+				'currency_switcher_not_supported',
+				__( 'Another plugin changes the shop’s currency', 'cetech-woocommerce-delivery-engine' ),
+				__( 'Delivery Engine doesn’t know this currency switcher, so it can’t convert delivery prices or order amounts such as “free delivery from”. Place a test order in every currency you sell in, and compare the delivery price with the Delivery Charge.', 'cetech-woocommerce-delivery-engine' ),
 				'rate_card'
 			);
 		}

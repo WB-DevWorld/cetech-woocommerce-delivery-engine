@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\CustomerContext;
 
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\Selector\CustomerVisibleDeliveryOptionGate;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
@@ -37,7 +38,7 @@ final class LocationAwareDeliveryOptions {
 		?ProductPageQuoteContext $quote_context = null
 	): array {
 		if ( '' === $currency_code ) {
-			$currency_code = function_exists( 'get_woocommerce_currency' ) ? (string) get_woocommerce_currency() : 'USD';
+			$currency_code = ShopCurrency::of_cart( 'USD' );
 		}
 
 		$filtered = [];

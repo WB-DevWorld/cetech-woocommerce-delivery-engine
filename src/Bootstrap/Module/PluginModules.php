@@ -17,6 +17,7 @@ final class PluginModules {
 	 */
 	public static function all(): array {
 		return [
+			new CurrencyModule(),
 			new PromiseRulesModule(),
 			new PromiseDatesModule(),
 			new EmergencyPauseModule(),

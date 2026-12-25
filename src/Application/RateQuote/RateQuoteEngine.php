@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\RateQuote;
 
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Domain\Enum\RateCardChargeType;
 use CetechDeliveryEngine\Domain\RateCard\PriceRules;
 use CetechDeliveryEngine\Domain\RateCard\RateCardRepositoryInterface;
@@ -43,41 +44,17 @@ final class RateQuoteEngine {
 	}
 
 	public function quote( RateQuoteRequest $request ): RateQuoteResult {
-		$now        = gmdate( 'Y-m-d H:i:s' );
-		$candidates = [];
+		$currency   = $request->currency->value();
+		$candidates = $this->candidates( $request, $currency );
 
-		foreach (
-			$this->rate_card_repository->listActiveForQuoteMatch(
-				$request->delivery_offer_id,
-				$request->destination_zone_id,
-				$request->currency->value()
-			) as $card
-		) {
-			if ( ! $this->is_effective( $card, $now ) ) {
-				continue;
+		// No charge in the shopper's currency: one in another currency is converted, once, below.
+		foreach ( [] === $candidates ? ShopCurrency::convertible_to( $currency ) : [] as $other ) {
+			$candidates = $this->candidates( $request, $other );
+
+			if ( [] !== $candidates ) {
+				$currency = $other;
+				break;
 			}
-
-			if ( ! $this->optional_dimension_matches( $request->logistics_profile_id, $card['logistics_profile_id'] ?? null ) ) {
-				continue;
-			}
-
-			if ( ! $this->optional_dimension_matches( $request->supplier_id, $card['supplier_id'] ?? null ) ) {
-				continue;
-			}
-
-			if ( ! $this->optional_dimension_matches( $request->origin_id, $card['origin_id'] ?? null ) ) {
-				continue;
-			}
-
-			$candidates[] = [
-				'card'        => $card,
-				'specificity' => $this->specificity_score(
-					$card,
-					$request->logistics_profile_id,
-					$request->supplier_id,
-					$request->origin_id
-				),
-			];
 		}
 
 		if ( [] === $candidates ) {
@@ -149,10 +126,17 @@ final class RateQuoteEngine {
 		$context = $request->price_rules ?? PriceRuleContext::for_order( null );
 
 		try {
-			$rules = $context->applies ? PriceRules::from_row( $winner ) : PriceRules::none();
+			$charge_rules = $context->applies ? PriceRules::from_row( $winner ) : PriceRules::none();
 		} catch ( \InvalidArgumentException $exception ) {
 			return RateQuoteResult::failure( self::ERROR_INVALID_PRICE_RULES, $exception->getMessage() );
 		}
+
+		$requested = $request->currency->value();
+		$to_price  = static fn ( string $amount ): string => $currency === $requested ? $amount : (string) ShopCurrency::convert_price( $amount, $currency, $requested );
+		$to_limit  = static fn ( string $amount ): string => $currency === $requested ? $amount : (string) ShopCurrency::convert_limit( $amount, $currency, $requested );
+
+		// The order amount is in the currency of the request, so the rules must be too.
+		$rules = $charge_rules->in_currency( $to_price, $to_limit );
 
 		$at   = $context->at ?? PriceRuleContext::request_time();
 		$time = $rules->is_empty() ? '' : $at->format( 'H:i' );
@@ -185,7 +169,7 @@ final class RateQuoteEngine {
 		$explanation = $this->build_explanation( $winner, (int) $candidates[0]['specificity'], count( $candidates ) );
 
 		if ( $late ) {
-			$base_amount  = (string) $rules->late_amount;
+			$base_amount  = (string) $charge_rules->late_amount;
 			$explanation .= ' ' . __( 'The fee after the order-by time applies.', 'cetech-woocommerce-delivery-engine' );
 		}
 
@@ -194,7 +178,7 @@ final class RateQuoteEngine {
 			$explanation .= ' ' . __( 'Free because of the order amount.', 'cetech-woocommerce-delivery-engine' );
 		}
 
-		$quoted_amount = $this->calculate_amount( $charge_type, $base_amount, $request->quantity );
+		$quoted_amount = $to_price( $this->calculate_amount( $charge_type, $base_amount, $request->quantity ) );
 		$money         = new Money( $quoted_amount, $request->currency );
 		$line          = new RateQuoteLine( $charge_type, $money, $request->quantity );
 
@@ -207,6 +191,30 @@ final class RateQuoteEngine {
 			$explanation,
 			$rules
 		);
+	}
+
+	/** @return list<array{card: array<string, mixed>, specificity: int}> Charges in this currency that fit the request. */
+	private function candidates( RateQuoteRequest $request, string $currency ): array {
+		$now        = gmdate( 'Y-m-d H:i:s' );
+		$candidates = [];
+
+		foreach ( $this->rate_card_repository->listActiveForQuoteMatch( $request->delivery_offer_id, $request->destination_zone_id, $currency ) as $card ) {
+			if (
+				! $this->is_effective( $card, $now )
+				|| ! $this->optional_dimension_matches( $request->logistics_profile_id, $card['logistics_profile_id'] ?? null )
+				|| ! $this->optional_dimension_matches( $request->supplier_id, $card['supplier_id'] ?? null )
+				|| ! $this->optional_dimension_matches( $request->origin_id, $card['origin_id'] ?? null )
+			) {
+				continue;
+			}
+
+			$candidates[] = [
+				'card'        => $card,
+				'specificity' => $this->specificity_score( $card, $request->logistics_profile_id, $request->supplier_id, $request->origin_id ),
+			];
+		}
+
+		return $candidates;
 	}
 
 	/**

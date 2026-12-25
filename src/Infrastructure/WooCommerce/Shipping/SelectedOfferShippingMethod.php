@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Infrastructure\WooCommerce\Shipping;
 
+use CetechDeliveryEngine\Application\Currency\ConvertedShippingRates;
 use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
 use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
 use CetechDeliveryEngine\Application\Shipping\SelectedOfferShippingMethodLabel;
@@ -103,7 +104,7 @@ final class SelectedOfferShippingMethod extends WC_Shipping_Method {
 			[
 				'id'    => $this->get_rate_id( $suffix ),
 				'label' => $result->fee_after_order ? FeeAfterOrder::rate_label( $label ) : $label,
-				'cost'  => max( 0, (float) $result->total_amount ),
+				'cost'  => max( 0, (float) ConvertedShippingRates::hand_over( $this->get_rate_id( $suffix ), $result->total_amount ) ),
 				'meta_data' => [
 					'cetech_de_group_id' => is_array( $meta ) ? (string) ( $meta['group_id'] ?? '' ) : '',
 				] + ( $result->fee_after_order ? [ FeeAfterOrder::RATE_META_KEY => FeeAfterOrder::RATE_META_VALUE ] : [] ),

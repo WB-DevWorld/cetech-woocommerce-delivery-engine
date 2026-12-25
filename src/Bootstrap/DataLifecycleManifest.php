@@ -185,6 +185,7 @@ final class DataLifecycleManifest {
 		'cetech_de_delivery_prices_shown',
 		// Delivery prices on screen now (DeliveryPriceConfirmation::ON_SCREEN_SESSION_KEY).
 		'cetech_de_delivery_prices_on_screen',
+		'cetech_de_delivery_prices_currency',
 		// Marks a cart line that uses the checkout address (CustomerCartContext::FOLLOWS_CHECKOUT_KEY).
 		'cetech_de_follows_checkout_address',
 	];

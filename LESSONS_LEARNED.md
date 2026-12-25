@@ -836,3 +836,14 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Product pages, cart, both checkouts, the order page and emails were searched for the sentence. It is left only with the bus station.
 - **What we learned:** The fault showed only on the second product page, once a place was remembered. One page visit per test had missed it.
 - **Recommendation:** After changing a text, search all pages of a whole visit for it, also with the place already known.
+
+### 76. Two plugins that both convert a price convert it twice
+
+**Certainty:** Verified on a throwaway shop with orders in a browser, 25 December 2026. Not on staging, and not with other switchers.
+
+- **Challenge:** Beside a currency switcher, a delivery fee was right on the product page and more than eleven times too high in the cart. The order was then refused.
+- **Root cause:** The plugin gave WooCommerce a fee in the shopper's currency. The switcher converts every shipping price and could not know that this one was done. The project had listed the switcher as "never tested" for months.
+- **Action:** One class converts, once, and puts the exact price back after the other plugins. Every place that compares or prints money was checked, not only the cart.
+- **Outcome:** Orders in two currencies pass on both checkouts, also when the currency changes half way, with limits, tax, coupons, emails and refunds.
+- **What we learned:** The last check at checkout kept shoppers from being overcharged. Limits hid a second fault: a converted limit rounded to the nearest cent let an order through just below it. Test shoppers shared one address, and the switcher remembered the currency per address, so parallel tests disturbed each other. Real shoppers can do the same.
+- **Recommendation:** Give an amount and its currency together, and convert in one place. Try each plugin the shop really uses on a throwaway shop before staging. Give each test shopper an address of its own.

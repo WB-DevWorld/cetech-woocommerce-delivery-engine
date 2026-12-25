@@ -335,7 +335,7 @@ Administrators / authorised staff.
 Pricing changes; new area + option combinations.
 
 **Key fields**  
-Delivery Area, Delivery Option, charge type (plain language: flat / per item / advanced), amount in the store currency. Internal charge-type codes are not the everyday label.
+Delivery Area, Delivery Option, charge type (plain language: flat / per item / advanced), amount in the currency of the charge. That is the store currency, unless your shop has a supported currency switcher: then you choose it for a new charge, and shoppers who pay in another currency see the price converted. It can't be changed after saving. Internal charge-type codes are not the everyday label.
 
 **Recommended**  
 Every sellable area + option pair has an explicit charge. Never rely on silent $0. A configured numeric **0.00** is allowed only when you intentionally priced it that way.

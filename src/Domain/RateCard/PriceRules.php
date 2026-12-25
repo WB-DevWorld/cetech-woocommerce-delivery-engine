@@ -8,7 +8,7 @@ namespace CetechDeliveryEngine\Domain\RateCard;
  * Everyday rules on one Delivery Charge: free delivery from an order amount, an order-by time and
  * a minimum order, and whether the option closes on days on which it cannot arrive the same day.
  *
- * Amounts are in the currency of the Delivery Charge. Times are shop local times. An amount counts
+ * Amounts are in the currency of the Delivery Charge; a quote carries them in the currency of the quote. Times are shop local times. An amount counts
  * from exactly that amount; a time counts until just before that time, so with 15:00 an order at
  * 14:59:59 is in time and one at 15:00:00 is not.
  */
@@ -80,6 +80,25 @@ final class PriceRules {
 		}
 
 		return self::from_array( $value );
+	}
+
+	/**
+	 * The same rules in another currency.
+	 *
+	 * @param callable(string): string $price Converts what the customer pays.
+	 * @param callable(string): string $limit Converts an amount that the order has to reach.
+	 */
+	public function in_currency( callable $price, callable $limit ): self {
+		$convert = static fn ( ?string $value, callable $converter ): ?string => null === $value ? null : $converter( $value );
+
+		return new self(
+			$convert( $this->free_from_amount, $limit ),
+			$this->free_until_time,
+			$this->order_by_time,
+			$convert( $this->late_amount, $price ),
+			$convert( $this->minimum_amount, $limit ),
+			$this->same_day_only
+		);
 	}
 
 	public function is_empty(): bool {

@@ -7,6 +7,7 @@ namespace CetechDeliveryEngine\Presentation\Admin;
 use CetechDeliveryEngine\Application\Calculator\AdminRateCardTester;
 use CetechDeliveryEngine\Application\Configuration\Admin\AdminMoneyFormatter;
 use CetechDeliveryEngine\Application\Configuration\Admin\StoreAwareExamples;
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteRequest;
 use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
@@ -419,20 +420,21 @@ final class RateCardsPage {
 			__( 'Delivery fee', 'cetech-woocommerce-delivery-engine' ),
 			__( 'The amount customers pay when this area and option match at checkout.', 'cetech-woocommerce-delivery-engine' )
 		);
-		$store_currency = $this->store_currency();
-		$currency       = strtoupper( trim( (string) ( $record['currency_code'] ?? '' ) ) );
+		$currency = strtoupper( trim( (string) ( $record['currency_code'] ?? '' ) ) );
 		if ( '' === $currency ) {
-			$currency = $store_currency;
+			$currency = $this->store_currency();
 		}
+		$others = empty( $record['id'] ) ? ShopCurrency::convertible_to( $currency ) : [];
+		// While the currency can still be chosen, no amount may carry the sign of one of them.
+		$shown = [] === $others ? $currency : '';
 		echo '<tr><th scope="row">' . esc_html__( 'Delivery fee', 'cetech-woocommerce-delivery-engine' ) . '</th><td>';
-		echo '<span class="cetech-de-currency-prefix">' . esc_html( $store_currency ) . '</span> ';
+		echo '<span class="cetech-de-currency-prefix">' . esc_html( $shown ) . '</span> ';
 		echo '<input type="text" class="regular-text" id="base_amount" name="base_amount" value="' . esc_attr( AdminMoneyFormatter::input_amount( (string) ( $record['base_amount'] ?? '' ) ) ) . '" required />';
-		echo '<input type="hidden" name="currency_code" value="' . esc_attr( $store_currency ) . '" />';
-		echo '<p class="description">' . esc_html__( 'Currency: ', 'cetech-woocommerce-delivery-engine' ) . esc_html( $store_currency ) . ' — ' . esc_html__( 'From WooCommerce', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		$this->render_currency( $currency, $others );
 		echo '</td></tr>';
 		AdminPageLayout::close_form_panel();
 
-		$this->render_price_rules( is_array( $record[ PriceRules::KEY ] ?? null ) ? $record[ PriceRules::KEY ] : [], $store_currency );
+		$this->render_price_rules( is_array( $record[ PriceRules::KEY ] ?? null ) ? $record[ PriceRules::KEY ] : [], $shown );
 
 		AdminPageLayout::open_advanced( __( 'Advanced Details', 'cetech-woocommerce-delivery-engine' ) );
 		echo '<table class="form-table cetech-de-form-table" role="presentation"><tbody>';
@@ -1348,6 +1350,28 @@ final class RateCardsPage {
 		}
 
 		return $area . ' — ' . $option;
+	}
+
+	/**
+	 * An amount keeps its currency when it is edited: 50 cedis must not become 50 dollars.
+	 *
+	 * @param list<string> $others Other currencies that a new charge can use.
+	 */
+	private function render_currency( string $currency, array $others ): void {
+		if ( [] === $others ) {
+			$origin = $currency === $this->store_currency()
+				? __( 'From WooCommerce', 'cetech-woocommerce-delivery-engine' )
+				: __( 'Set when this charge was made', 'cetech-woocommerce-delivery-engine' );
+			echo '<input type="hidden" name="currency_code" value="' . esc_attr( $currency ) . '" />';
+			echo '<p class="description">' . esc_html__( 'Currency: ', 'cetech-woocommerce-delivery-engine' ) . esc_html( $currency ) . ' — ' . esc_html( $origin ) . '</p>';
+			return;
+		}
+
+		echo '<p><label for="currency_code">' . esc_html__( 'Currency', 'cetech-woocommerce-delivery-engine' ) . '</label> <select id="currency_code" name="currency_code">';
+		foreach ( [ $currency, ...$others ] as $code ) {
+			echo '<option value="' . esc_attr( $code ) . '"' . selected( $code, $currency, false ) . '>' . esc_html( $code ) . '</option>';
+		}
+		echo '</select></p><p class="description">' . esc_html__( 'All amounts of this charge are in this currency. Shoppers who pay in another one see the price converted. The currency can’t be changed after saving.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 	}
 
 	private function store_currency(): string {
