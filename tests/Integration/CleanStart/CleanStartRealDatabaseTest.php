@@ -328,7 +328,7 @@ final class CleanStartRealDatabaseTest extends TestCase {
 		$site->method( 'event_worker_is_running' )->willReturn( $this->site['event_worker_is_running'] ?? false );
 		$site->method( 'coverage_update_is_running' )->willReturn( $this->site['coverage_update_is_running'] ?? false );
 		$site->method( 'database_is_current' )->willReturn( ! ( $this->site['database_is_old'] ?? false ) );
-		$site->method( 'identity' )->willReturn( [ 'url' => 'https://shop.example.test', 'environment' => 'local', 'plugin' => 'test', 'database' => '15' ] );
+		$site->method( 'identity' )->willReturn( [ 'url' => 'https://shop.example.test', 'environment' => 'local', 'plugin' => 'test', 'database' => '16' ] );
 		$site->method( 'forget' )->willReturnCallback( function ( array $touched ): void { $this->forgotten[] = $touched; } );
 		$this->store = new CleanStartStore();
 
@@ -424,7 +424,7 @@ final class CleanStartRealDatabaseTest extends TestCase {
 	private function create_tables(): void {
 		$prefix = self::PREFIX . 'delivery_engine_';
 		$all    = [];
-		foreach ( [ Tables\ScopedConfigurationSchema::class, Tables\ShipmentSchema::class, Tables\BulkJobSchema::class, Tables\GeographySchema::class, Tables\CoverageSchema::class, Tables\OperationStoreSchema::class, Tables\RuleLifecycleSchema::class, Tables\DeliveryQuoteSchema::class, Tables\PromiseStorageSchema::class, Tables\ShipmentPromiseSchema::class, Tables\FixedPromotionBudgetSchema::class, Tables\EventOutboxSchema::class, Tables\PickupScheduleSchema::class, Tables\RiderSchema::class ] as $schema ) {
+		foreach ( [ Tables\ScopedConfigurationSchema::class, Tables\ShipmentSchema::class, Tables\BulkJobSchema::class, Tables\GeographySchema::class, Tables\CoverageSchema::class, Tables\OperationStoreSchema::class, Tables\RuleLifecycleSchema::class, Tables\DeliveryQuoteSchema::class, Tables\PromiseStorageSchema::class, Tables\ShipmentPromiseSchema::class, Tables\FixedPromotionBudgetSchema::class, Tables\EventOutboxSchema::class, Tables\PickupScheduleSchema::class, Tables\RiderSchema::class, Tables\ReturnSchema::class ] as $schema ) {
 			$all = [ ...$all, ...array_values( $schema::create_table_statements( self::CHARSET, $prefix ) ) ];
 		}
 		// The first two migrations hold their SQL themselves and need WordPress to run.

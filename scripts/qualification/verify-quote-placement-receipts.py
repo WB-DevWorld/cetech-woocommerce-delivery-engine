@@ -263,7 +263,7 @@ def report_common(report, expected, kind):
         require(environment.get(key) == value, "Pinned native runtime differs")
     require(isinstance(environment.get("database_version"), str) and re.fullmatch(r"11\.4\.13-MariaDB(?:-[A-Za-z0-9_.]+)*", environment["database_version"]), "Pinned database runtime differs")
     if kind != "cpt":
-        require(environment.get("schema" if kind == "http" else "schema_before") == "15", "Installed schema differs")
+        require(environment.get("schema" if kind == "http" else "schema_before") == "16", "Installed schema differs")
     if kind != "http":
         require(report["limits"] == (CPT_LIMITS if kind == "cpt" else NATIVE_LIMITS), "Invalid native scope")
     return cases
@@ -282,7 +282,7 @@ def baseline(cases, prefix, count, digest):
             require(facts["cleanup_restored"] is True, "Retained fixture cleanup failed")
     for case in retained:
         if case["id"] == "NATIVE-FIXTURE-SCHEMA-RESTORED":
-            require(case["evidence"] == {"schema_after": "15"}, "Retained schema cleanup differs")
+            require(case["evidence"] == {"schema_after": "16"}, "Retained schema cleanup differs")
         if case["id"] == "HTTP-FIXTURE-MU-AND-CREDENTIAL-FILES-REMOVED":
             require(case["evidence"] == {"fixture_mu_removed": True, "private_directory_removed": True}, "Retained HTTP cleanup differs")
 
@@ -410,7 +410,7 @@ def http_completion(report, expected):
     stack_evidence(crash["synthetic_core_validation"], "symbols_captured")
     diagnostic = report["fixture_diagnostic"]
     closed(diagnostic, {"stage", "command_log_present", "command_log_sha256", "allowlisted_error_codes", "allowlisted_error_classes", "raw_output_retained", "listener_exit_before_cleanup", "listener_signal_before_cleanup", "owned_listener_wait_exit", "owned_listener_wait_signal", "listener_cleanup_requested_sigterm", "server_log_present", "server_log_sha256", "database_connect_before_cleanup", "database_connect_wait_ms"}, "Unknown HTTP fixture diagnostic")
-    require(diagnostic["stage"] == "complete" and diagnostic["allowlisted_error_codes"] == [] and diagnostic["allowlisted_error_classes"] == [] and diagnostic["raw_output_retained"] is False and diagnostic["owned_listener_wait_signal"] == "15" and diagnostic["owned_listener_wait_exit"] == "143" and diagnostic["listener_cleanup_requested_sigterm"] is True and diagnostic["listener_exit_before_cleanup"] == "running" and diagnostic["listener_signal_before_cleanup"] is None and diagnostic["database_connect_before_cleanup"] == "connected" and integer(diagnostic["database_connect_wait_ms"], 10000), "HTTP completion or listener retirement differs")
+    require(diagnostic["stage"] == "complete" and diagnostic["allowlisted_error_codes"] == [] and diagnostic["allowlisted_error_classes"] == [] and diagnostic["raw_output_retained"] is False and diagnostic["owned_listener_wait_signal"] == "16" and diagnostic["owned_listener_wait_exit"] == "143" and diagnostic["listener_cleanup_requested_sigterm"] is True and diagnostic["listener_exit_before_cleanup"] == "running" and diagnostic["listener_signal_before_cleanup"] is None and diagnostic["database_connect_before_cleanup"] == "connected" and integer(diagnostic["database_connect_wait_ms"], 10000), "HTTP completion or listener retirement differs")
     require(all(type(diagnostic[key]) is bool for key in ("command_log_present", "server_log_present")) and diagnostic["server_log_present"] is True and all(diagnostic[key] is None or sha256(diagnostic[key]) for key in ("command_log_sha256", "server_log_sha256")) and sha256(diagnostic["server_log_sha256"]), "Malformed HTTP fixture log fingerprints")
     lifecycle = report["fixture_lifecycle"]
     booleans = {"listener_started", "owned_listener_attested", "listener_stopped", "fixture_mu_removed", "private_files_removed", "tracked_cleanup_command_success"}

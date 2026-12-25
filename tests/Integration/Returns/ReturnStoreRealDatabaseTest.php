@@ -1,0 +1,136 @@
+<?php
+
+declare(strict_types=1);
+
+namespace CetechDeliveryEngine\Tests\Integration\Returns;
+
+use CetechDeliveryEngine\Core\Versioning\SchemaVersion;
+use CetechDeliveryEngine\Domain\Returns\GoodsReturn;
+use CetechDeliveryEngine\Domain\Returns\ItemCondition;
+use CetechDeliveryEngine\Domain\Returns\ReturnItem;
+use CetechDeliveryEngine\Domain\Returns\ReturnMethod;
+use CetechDeliveryEngine\Domain\Returns\ReturnOutcome;
+use CetechDeliveryEngine\Domain\Returns\ReturnPayer;
+use CetechDeliveryEngine\Domain\Returns\ReturnReason;
+use CetechDeliveryEngine\Domain\Returns\ReturnStatus;
+use CetechDeliveryEngine\Infrastructure\Persistence\ReturnSchema;
+use CetechDeliveryEngine\Infrastructure\Persistence\WpdbReturnStore;
+use CetechDeliveryEngine\Tests\Support\RealMysqliWpdb;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Migration 16 and the returns with their items on a real database.
+ *
+ * @group returns-real-db
+ */
+final class ReturnStoreRealDatabaseTest extends TestCase {
+
+	private const PREFIX = 'returns_';
+	private const TABLE  = self::PREFIX . 'delivery_engine_';
+
+	private RealMysqliWpdb $wpdb;
+
+	private WpdbReturnStore $store;
+
+	protected function setUp(): void {
+		parent::setUp();
+		$connection = RealMysqliWpdb::try_connect();
+		if ( null === $connection ) {
+			self::markTestSkipped( 'BLOCKED BY TEST DEPENDENCY: isolated MySQL/MariaDB is not reachable.' );
+		}
+		$this->wpdb                        = new RealMysqliWpdb( $connection->pdo(), self::PREFIX );
+		$GLOBALS['wpdb']                   = $this->wpdb;
+		$GLOBALS['cetech_de_test_options'] = [ SchemaVersion::OPTION_NAME => ReturnSchema::VERSION ];
+		$this->drop();
+		foreach ( ReturnSchema::create_table_statements( $this->wpdb->get_charset_collate(), self::TABLE ) as $sql ) {
+			self::assertNotFalse( $this->wpdb->query( $sql ), $this->wpdb->last_error );
+		}
+		// The store only locks the shipment's row.
+		$this->wpdb->query( 'CREATE TABLE `' . self::TABLE . 'shipments` (id bigint unsigned NOT NULL PRIMARY KEY) ENGINE=InnoDB' );
+		$this->wpdb->query( 'INSERT INTO `' . self::TABLE . 'shipments` VALUES (5)' );
+		$this->store = new WpdbReturnStore();
+	}
+
+	protected function tearDown(): void {
+		if ( isset( $this->wpdb ) ) {
+			$this->drop();
+		}
+		$GLOBALS['cetech_de_test_options'] = [];
+		unset( $GLOBALS['wpdb'] );
+		parent::tearDown();
+	}
+
+	private function drop(): void {
+		foreach ( [ ...ReturnSchema::SUFFIXES, 'shipments' ] as $suffix ) {
+			$this->wpdb->query( 'DROP TABLE IF EXISTS `' . self::TABLE . $suffix . '`' );
+		}
+	}
+
+	private function draft( ReturnItem ...$items ): GoodsReturn {
+		return new GoodsReturn( 0, 7, 5, 1, ReturnStatus::Expected, ReturnReason::Damaged, ReturnMethod::ShopCollects, ReturnPayer::Undecided, null, null, 'Lundi – “ok” 📦', '', 9, '2026-12-25 09:00:00', null, null, $items );
+	}
+
+	/** @param array<string, mixed> $changes */
+	private function changed( int $id, array $changes ): GoodsReturn {
+		$return = $this->store->find( $id );
+		self::assertNotNull( $return );
+
+		return new GoodsReturn( ...array_merge( get_object_vars( $return ), $changes ) );
+	}
+
+	public function test_the_migration_check_accepts_the_tables_and_notices_a_missing_index(): void {
+		$migration = require dirname( __DIR__, 3 ) . '/database/migrations/' . ReturnSchema::MIGRATION_ID . '.php';
+		self::assertSame( [ ReturnSchema::MIGRATION_ID, '16' ], [ $migration->get_id(), $migration->get_version() ] );
+		$migration->verify();
+		$this->wpdb->query( 'ALTER TABLE `' . self::TABLE . 'return_items` DROP INDEX `return_line`' );
+		$this->expectExceptionMessage( 'return_items is missing return_line' );
+		$migration->verify();
+	}
+
+	public function test_a_return_is_read_back_as_it_was_saved(): void {
+		$draft = $this->draft( new ReturnItem( 71, 'Drill – “X” 🔧', 2 ), new ReturnItem( 72, 'Ladder', 1 ) );
+		$id    = $this->store->add( $draft, [ 71 => 2, 72 => 1 ] );
+		self::assertNotNull( $id );
+		self::assertEquals( new GoodsReturn( ...array_merge( get_object_vars( $draft ), [ 'id' => $id ] ) ), $this->store->find( $id ) );
+
+		$items = [ new ReturnItem( 71, 'Drill – “X” 🔧', 2, 1, ItemCondition::Used ), new ReturnItem( 72, 'Ladder', 1, 0 ) ];
+		$done  = $this->changed( $id, [ 'status' => ReturnStatus::Completed, 'payer' => ReturnPayer::Shop, 'outcome' => ReturnOutcome::Refunded, 'refund_id' => 55, 'customer_note' => '', 'staff_note' => "O'Neil 100%", 'received_at' => '2026-12-26 10:00:00', 'closed_at' => '2026-12-27 10:00:00', 'items' => $items ] );
+		self::assertTrue( $this->store->save( $done ) );
+		self::assertEquals( new GoodsReturn( ...array_merge( get_object_vars( $done ), [ 'revision' => 2 ] ) ), $this->store->find( $id ) );
+
+		self::assertSame( [ [ $id ], [ $id ], [ $id ], [], [] ], array_map( static fn ( array $rows ): array => array_column( $rows, 'id' ), [ $this->store->for_order( 7 ), $this->store->for_shipment( 5 ), $this->store->with_status( [ ReturnStatus::Completed ], 5 ), $this->store->with_status( ReturnStatus::open(), 5 ), $this->store->for_order( 8 ) ] ) );
+		self::assertNull( $this->store->find( 99 ) );
+	}
+
+	public function test_only_the_newest_page_can_save(): void {
+		$id    = (int) $this->store->add( $this->draft( new ReturnItem( 71, 'Drill', 1 ) ), [ 71 => 1 ] );
+		$first = $this->changed( $id, [ 'status' => ReturnStatus::OnTheWay ] );
+		$other = $this->changed( $id, [ 'status' => ReturnStatus::Cancelled, 'items' => [ new ReturnItem( 71, 'Drill', 1, 1, ItemCondition::Good ) ] ] );
+		self::assertTrue( $this->store->save( $first ) );
+		self::assertFalse( $this->store->save( $other ) );
+		self::assertSame( [ ReturnStatus::OnTheWay, null ], [ $this->store->find( $id )?->status, $this->store->find( $id )?->items[0]->received ] );
+	}
+
+	public function test_never_more_comes_back_than_was_sent(): void {
+		self::assertNull( $this->store->add( $this->draft( new ReturnItem( 71, 'Drill', 3 ) ), [ 71 => 2 ] ) );
+		self::assertNull( $this->store->add( $this->draft( new ReturnItem( 73, 'Saw', 1 ) ), [ 71 => 2 ] ) );
+		$id = (int) $this->store->add( $this->draft( new ReturnItem( 71, 'Drill', 2 ) ), [ 71 => 2 ] );
+		self::assertNull( $this->store->add( $this->draft( new ReturnItem( 71, 'Drill', 1 ) ), [ 71 => 2 ] ) );
+		self::assertCount( 1, $this->store->for_order( 7 ), 'A refused return leaves nothing behind.' );
+
+		$this->store->save( $this->changed( $id, [ 'items' => [ new ReturnItem( 71, 'Drill', 2, 1, ItemCondition::Good ) ] ] ) );
+		self::assertNotNull( $second = $this->store->add( $this->draft( new ReturnItem( 71, 'Drill', 1 ) ), [ 71 => 2 ] ) );
+		$this->store->save( $this->changed( $second, [ 'status' => ReturnStatus::Cancelled ] ) );
+		self::assertNotNull( $this->store->add( $this->draft( new ReturnItem( 71, 'Drill', 1 ) ), [ 71 => 2 ] ) );
+	}
+
+	public function test_a_failed_write_is_reported_and_leaves_no_half_return(): void {
+		$this->wpdb->query( 'ALTER TABLE `' . self::TABLE . 'return_items` DROP COLUMN `product_name`' );
+		try {
+			$this->store->add( $this->draft( new ReturnItem( 71, 'Drill', 1 ) ), [ 71 => 1 ] );
+			self::fail( 'The failure was hidden.' );
+		} catch ( \RuntimeException ) {
+			self::assertSame( '0', (string) $this->wpdb->get_var( 'SELECT COUNT(*) FROM `' . self::TABLE . 'returns`' ) );
+		}
+	}
+}

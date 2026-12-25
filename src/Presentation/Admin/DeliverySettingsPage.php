@@ -59,6 +59,7 @@ final class DeliverySettingsPage {
 		'enable_search_delivery_details',
 		'enable_delivery_fee_after_order',
 		'enable_rider_page',
+		'enable_returns',
 	];
 
 	public function __construct(
@@ -725,6 +726,11 @@ final class DeliverySettingsPage {
 				'flag'        => 'enable_rider_page',
 				'label'       => __( 'Riders and their phone page', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Adds Delivery Engine → Riders. Staff give deliveries to a rider and send them a private link. The rider sees addresses and phone numbers on their phone, and records what was delivered and the cash collected. Turning this off closes every rider link. Needs shipment records.', 'cetech-woocommerce-delivery-engine' ),
+			],
+			[
+				'flag'        => 'enable_returns',
+				'label'       => __( 'Returns', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Adds Delivery Engine → Returns. Staff record goods that come back after a delivery or pickup, or because a delivery failed: why, which items, how they come back, whether they arrived and how it ended. The customer sees where the return stands with their order. Refunds are still made in WooCommerce. Needs shipment records.', 'cetech-woocommerce-delivery-engine' ),
 			],
 			[
 				'flag'        => 'enable_delivery_status_page',

@@ -56,6 +56,10 @@ final class DataLifecycleRegistryTest extends TestCase {
 		self::assertSame( \CetechDeliveryEngine\Infrastructure\Persistence\RiderSchema::SUFFIXES, DataLifecycleManifest::RIDER_TABLE_SUFFIXES );
 		$expected = [ ...$expected, ...DataLifecycleManifest::RIDER_TABLE_SUFFIXES ];
 		self::assertCount( 48, $expected );
+		self::assertSame( $this->sorted( $expected ), $this->sorted( DataLifecycleManifest::RETAINED_RIDER_DOMAIN_TABLE_SUFFIXES ) );
+		self::assertSame( \CetechDeliveryEngine\Infrastructure\Persistence\ReturnSchema::SUFFIXES, DataLifecycleManifest::RETURN_TABLE_SUFFIXES );
+		$expected = [ ...$expected, ...DataLifecycleManifest::RETURN_TABLE_SUFFIXES ];
+		self::assertCount( 50, $expected );
 		self::assertSame( $this->sorted( $expected ), $this->sorted( array_column( $tables, 'storage_key' ) ) );
 		foreach ( $tables as $class ) {
 			self::assertSame( [ DataLifecyclePolicy::Preserve, DataLifecyclePolicy::Preserve, DataLifecyclePolicy::Preserve, null ],
@@ -293,6 +297,8 @@ final class DataLifecycleRegistryTest extends TestCase {
 					self::assertSame( 'L6-01', $case );
 				} elseif ( in_array( $class->storage_key, DataLifecycleManifest::RIDER_TABLE_SUFFIXES, true ) && 'plugin_table' === $class->storage_adapter ) {
 					self::assertSame( 'RIDER-01', $case );
+				} elseif ( in_array( $class->storage_key, DataLifecycleManifest::RETURN_TABLE_SUFFIXES, true ) && 'plugin_table' === $class->storage_adapter ) {
+					self::assertSame( 'RETURN-01', $case );
 				} elseif ( in_array( $class->storage_key, DataLifecycleManifest::EVENT_TABLE_SUFFIXES, true ) && 'plugin_table' === $class->storage_adapter ) {
 					self::assertSame( 'L8-01', $case );
 				} else {

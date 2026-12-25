@@ -15,7 +15,7 @@ use CetechDeliveryEngine\Bootstrap\DataLifecycleManifest;
  */
 final class CleanStartPolicy {
 
-	public const VERSION = 2;
+	public const VERSION = 3;
 
 	/** The only mode so far: everything the plugin holds goes, installed locations stay. */
 	public const MODE = 'keep_location_packs';
@@ -35,7 +35,7 @@ final class CleanStartPolicy {
 		'promotion_budget_accounts', 'promotion_budget_reservations',
 		// Deliveries, collection days and saved prices.
 		'shipments', 'shipment_items', 'shipment_events', 'shipment_promises', 'pickup_reservations',
-		'riders', 'rider_deliveries',
+		'riders', 'rider_deliveries', 'returns', 'return_items',
 		'delivery_quotes', 'delivery_quote_bindings', 'delivery_quote_budget_windows',
 		// Bulk work, history, and messages about any of the above.
 		'bulk_jobs', 'bulk_job_items', 'bulk_recipes', 'audit_log', 'operation_records', 'operation_changes',
@@ -73,6 +73,8 @@ final class CleanStartPolicy {
 		'cetech_de_delivery_status_page_id', 'cetech_de_whatsapp_connection',
 		// A decision about customers' data, not delivery setup.
 		'cetech_de_delivery_details_retention_months',
+		// What the shop promised customers about returns, and since when.
+		'cetech_de_returns_policy',
 		// A confirmed wish to delete everything runs out by itself; a clean start neither grants nor cancels it.
 		'cetech_de_full_delete_request',
 		// The number of the counted Needs Attention list, and its lock. The list itself goes, see CLEARED_OTHER.

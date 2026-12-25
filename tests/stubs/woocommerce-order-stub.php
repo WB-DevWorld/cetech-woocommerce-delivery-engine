@@ -247,6 +247,10 @@ if ( ! class_exists( 'WC_Order_Refund', false ) ) {
 			return $this->data['items'];
 		}
 
+		public function get_id(): int {
+			return (int) ( $this->data['id'] ?? 0 );
+		}
+
 		public function get_amount(): string {
 			return (string) ( $this->data['amount'] ?? '0' );
 		}

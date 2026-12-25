@@ -66,7 +66,10 @@ final class DataLifecycleManifest {
 	public const RETAINED_PICKUP_DOMAIN_TABLE_SUFFIXES = [ ...self::RETAINED_EVENT_DOMAIN_TABLE_SUFFIXES, ...self::PICKUP_SCHEDULE_TABLE_SUFFIXES ];
 	/** Preservation only: no rider, assignment or cash record is cleaned up. */
 	public const RIDER_TABLE_SUFFIXES = [ 'riders', 'rider_deliveries' ];
-	public const DOMAIN_TABLE_SUFFIXES = [ ...self::RETAINED_PICKUP_DOMAIN_TABLE_SUFFIXES, ...self::RIDER_TABLE_SUFFIXES ];
+	public const RETAINED_RIDER_DOMAIN_TABLE_SUFFIXES = [ ...self::RETAINED_PICKUP_DOMAIN_TABLE_SUFFIXES, ...self::RIDER_TABLE_SUFFIXES ];
+	/** Preservation only: no return is cleaned up. */
+	public const RETURN_TABLE_SUFFIXES = [ 'returns', 'return_items' ];
+	public const DOMAIN_TABLE_SUFFIXES = [ ...self::RETAINED_RIDER_DOMAIN_TABLE_SUFFIXES, ...self::RETURN_TABLE_SUFFIXES ];
 
 	public const CAPABILITIES = [
 		'view_delivery_engine', 'manage_delivery_settings', 'manage_site_wide_defaults',
@@ -101,7 +104,7 @@ final class DataLifecycleManifest {
 		'cetech_de_enable_shipment_status_emails', 'cetech_de_enable_complete_order_on_delivery', 'cetech_de_enable_clean_start', 'cetech_de_enable_search_delivery_details',
 		'cetech_de_enable_delivery_fee_after_order',
 		'cetech_de_enable_delivery_status_page', 'cetech_de_enable_whatsapp_updates',
-		'cetech_de_enable_rider_page',
+		'cetech_de_enable_rider_page', 'cetech_de_enable_returns',
 	];
 
 	/** Original value/autoload disposition survives ordinary and explicit maintenance. */
@@ -126,6 +129,8 @@ final class DataLifecycleManifest {
 		'cetech_de_clean_start_receipts',
 		// Where a delivery fee may be agreed after the order (FeeAfterOrderSettings::OPTION).
 		'cetech_de_fee_after_order',
+		// What the shop promised about returns, and since when (ReturnPolicyHistory::OPTION).
+		'cetech_de_returns_policy',
 		self::FULL_DELETE_REQUEST,
 		// Whether WPML lists the current texts (WpmlTextRegistration::OPTION).
 		'cetech_de_wpml_texts',
@@ -200,6 +205,7 @@ final class DataLifecycleManifest {
 		'event_outbox' => 'events', 'webhook_subscriptions' => 'events', 'webhook_deliveries' => 'events',
 		'pickup_schedules' => 'pickup_schedule', 'pickup_reservations' => 'pickup_schedule',
 		'riders' => 'rider', 'rider_deliveries' => 'rider',
+		'returns' => 'return', 'return_items' => 'return',
 	];
 
 	private function __construct() {
@@ -222,9 +228,10 @@ final class DataLifecycleManifest {
 			$events = in_array( $suffix, self::EVENT_TABLE_SUFFIXES, true );
 			$pickup = in_array( $suffix, self::PICKUP_SCHEDULE_TABLE_SUFFIXES, true );
 			$rider = in_array( $suffix, self::RIDER_TABLE_SUFFIXES, true );
-			$entries[] = self::entry( 'table.' . $suffix, $owner, 'plugin_table', $suffix, 'observe_domain_table_v1', $rider ? 'schema15' : ( $pickup ? 'schema14' : ( $events ? 'schema13' : ( $promotion_budget ? 'schema12' : ( $shipment_promise ? 'schema11' : ( $promise ? 'schema10' : ( $quote ? 'schema9' : 'schema8' ) ) ) ) ) ),
+			$return = in_array( $suffix, self::RETURN_TABLE_SUFFIXES, true );
+			$entries[] = self::entry( 'table.' . $suffix, $owner, 'plugin_table', $suffix, 'observe_domain_table_v1', $return ? 'schema16' : ( $rider ? 'schema15' : ( $pickup ? 'schema14' : ( $events ? 'schema13' : ( $promotion_budget ? 'schema12' : ( $shipment_promise ? 'schema11' : ( $promise ? 'schema10' : ( $quote ? 'schema9' : 'schema8' ) ) ) ) ) ) ),
 				protections: self::table_protections( $suffix ),
-				sources: [ self::table_source( $owner, $suffix ) ], proofs: $rider ? [ 'RIDER-01' ] : ( $pickup ? [ 'L6-01' ] : ( $events ? [ 'L8-01' ] : ( $promotion_budget ? [ 'E08-01', 'E08-02', 'E08-03' ] : ( $shipment_promise ? [ 'W2P-28', 'W2P-32' ] : ( $promise ? [ 'W2P-18', 'W2P-32' ] : ( $quote ? [ 'W2Q-09', 'W2Q-39' ] : [ 'C06-01', 'C06-02', 'C06-24' ] ) ) ) ) ) ) );
+				sources: [ self::table_source( $owner, $suffix ) ], proofs: $return ? [ 'RETURN-01' ] : ( $rider ? [ 'RIDER-01' ] : ( $pickup ? [ 'L6-01' ] : ( $events ? [ 'L8-01' ] : ( $promotion_budget ? [ 'E08-01', 'E08-02', 'E08-03' ] : ( $shipment_promise ? [ 'W2P-28', 'W2P-32' ] : ( $promise ? [ 'W2P-18', 'W2P-32' ] : ( $quote ? [ 'W2Q-09', 'W2Q-39' ] : [ 'C06-01', 'C06-02', 'C06-24' ] ) ) ) ) ) ) ) );
 		}
 		foreach ( self::OPTIONS as $name ) {
 			$policy = match ( $name ) {
@@ -370,6 +377,7 @@ final class DataLifecycleManifest {
 			'events' => 'src/Infrastructure/Persistence/EventOutboxSchema.php',
 			'pickup_schedule' => 'src/Infrastructure/Persistence/PickupScheduleSchema.php',
 			'rider' => 'src/Infrastructure/Persistence/RiderSchema.php',
+			'return' => 'src/Infrastructure/Persistence/ReturnSchema.php',
 			default => 'database/migrations/20260705160000_create_configuration_tables.php',
 		};
 	}
@@ -459,6 +467,7 @@ final class DataLifecycleManifest {
 			'cetech_de_checkout_refusal_alerts' => 'src/Application/Checkout/CheckoutRefusalAlerts.php',
 			'cetech_de_delivery_details_retention_months' => 'src/Application/Privacy/DeliveryDetailsRetention.php',
 			'cetech_de_clean_start_receipts' => 'src/Domain/CleanStart/CleanStartPolicy.php',
+			'cetech_de_returns_policy' => 'src/Application/Returns/ReturnPolicyHistory.php',
 			'cetech_de_fee_after_order' => 'src/Application/FeeAfterOrder/FeeAfterOrderSettings.php',
 			'cetech_de_event_cursors' => 'src/Infrastructure/Events/OptionEventCursorStore.php',
 			'cetech_de_geography_revision' => 'src/Application/Geography/GeographyPackService.php',

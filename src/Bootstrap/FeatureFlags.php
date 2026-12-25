@@ -44,6 +44,7 @@ final class FeatureFlags {
 		'enable_search_delivery_details'   => false,
 		'enable_delivery_fee_after_order'  => false,
 		'enable_rider_page'                => false,
+		'enable_returns'                   => false,
 	];
 
 	/** @var array<string, bool>|null */
