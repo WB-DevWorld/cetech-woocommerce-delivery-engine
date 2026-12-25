@@ -383,8 +383,8 @@ final class OrderDeliverySnapshotPersisterStoreApiTest extends TestCase {
 		self::assertSame( '', $item->get_meta( OrderDeliverySnapshot::META_LINE_SNAPSHOT, true ) );
 	}
 
-	public function test_current_schema_target_is_fourteen(): void {
-		self::assertSame( '14', SchemaVersion::TARGET );
+	public function test_current_schema_target_is_fifteen(): void {
+		self::assertSame( '15', SchemaVersion::TARGET );
 	}
 
 	public function test_two_same_product_lines_with_different_destinations_keep_correct_v2_snapshots(): void {

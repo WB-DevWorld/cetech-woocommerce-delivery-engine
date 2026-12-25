@@ -9,13 +9,13 @@ Built from the source by `php scripts/verify-docs.php --write`. CI fails when th
 | Item | Value |
 | --- | --- |
 | Plugin version | `1.0.0-m3.0-dev.11` |
-| Database (schema) version | `14` |
+| Database (schema) version | `15` |
 | WordPress, at least | 6.5 |
 | PHP, at least | 8.3 |
 | WooCommerce, at least | 8.0 |
 | Text domain | `cetech-woocommerce-delivery-engine` |
 
-## Feature switches (33)
+## Feature switches (34)
 
 Each switch is a WordPress option named `cetech_de_` plus the name below. The texts are the ones staff see.
 
@@ -54,8 +54,9 @@ Each switch is a WordPress option named `cetech_de_` plus the name below. The te
 | `enable_shipment_status_emails` | off | Shipment status emails | Emails the customer when staff record that an order is dispatched, out for delivery, delivered, not delivered, delayed or ready for collection. Needs shipment records. Each email can be switched off or reworded in WooCommerce → Settings → Emails. |
 | `enable_complete_order_on_delivery` | off | Delivered completes the order | Sets a paid order from Processing to Completed when staff record that everything in it was delivered or collected. WooCommerce then sends its own “order completed” email. An order whose payment is not confirmed, such as cash on delivery, stays open for staff. Needs shipment records. |
 | `enable_clean_start` | off | Clean start tool | Shows Delivery Engine → Clean Start to administrators. That page removes all delivery settings, shipments and history, and keeps the installed locations. Turning this on removes nothing. |
+| `enable_rider_page` | off | Riders and their phone page | Adds Delivery Engine → Riders. Staff give deliveries to a rider and send them a private link. The rider sees addresses and phone numbers on their phone, and records what was delivered and the cash collected. Turning this off closes every rider link. Needs shipment records. |
 
-## Migrations (14)
+## Migrations (15)
 
 | Database version | Migration |
 | --- | --- |
@@ -73,8 +74,9 @@ Each switch is a WordPress option named `cetech_de_` plus the name below. The te
 | 12 | `20261021213000_create_promotion_budget_tables` |
 | 13 | `20261222130000_create_event_outbox_tables` |
 | 14 | `20261222140000_create_pickup_schedule_tables` |
+| 15 | `20261225030000_create_rider_tables` |
 
-## Database tables (46)
+## Database tables (48)
 
 Full names are the WordPress table prefix, then `delivery_engine_`, then the name below.
 
@@ -95,6 +97,7 @@ Full names are the WordPress table prefix, then `delivery_engine_`, then the nam
 | promotion_budget | 2 | `promotion_budget_accounts`, `promotion_budget_reservations` |
 | events | 3 | `event_outbox`, `webhook_subscriptions`, `webhook_deliveries` |
 | pickup_schedule | 2 | `pickup_schedules`, `pickup_reservations` |
+| rider | 2 | `riders`, `rider_deliveries` |
 
 ## Other stored data and scheduled work
 

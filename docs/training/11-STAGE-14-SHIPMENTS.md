@@ -94,6 +94,38 @@ Good to know:
 
 ---
 
+## Riders
+
+**Delivery Engine → Riders** gives each rider their own list on their phone. The page is there only after an Administrator turns on **Riders and their phone page** in Settings. It needs **Manage shipments**, and is not in versions up to `1.0.0-m3.0-dev.11`.
+
+1. **Add rider**: name and phone number. A rider needs no login.
+2. Open the rider and press **Make a link**. Choose 1 day unless there is a reason for longer. Press **Send on WhatsApp** and send it to that rider only.
+3. Under **Deliveries without a rider**, tick the deliveries, choose the rider and press **Give to this rider**. You can also do it on the shipment's own page.
+4. When the goods leave, change the status to **Dispatched** or **Out for delivery**. Only then does the rider see the address and phone number. Before that they see the order number.
+5. When the rider comes back, open them, count the money and press **I received …**. If the amount is wrong, press **Correct** first.
+
+What the rider can do on the phone:
+
+| Button | What happens |
+|--------|--------------|
+| Call, WhatsApp | Opens a call or chat with the customer. |
+| I am on my way | The status becomes **Out for delivery**. |
+| Delivered | The status becomes **Delivered**. For cash on delivery the rider first says how much cash they got: all, less or nothing. |
+| Could not deliver | The status becomes **Delivery attempt failed**, with the reason in the shipment's history. |
+
+Good to know:
+
+- These changes send the same customer emails as when staff make them.
+- The cash is what the rider **says**. It never marks an order as paid or completed. Do that yourself, as you do now.
+- An order that is not paid and is not cash on delivery shows "Payment is not confirmed", without a Delivered button. The rider calls you.
+- If an order was cancelled while the rider is out, their page says **Do not deliver**.
+- A delivery moves to another rider until cash is recorded for it. After that it stays with the rider who has the money.
+- A delivery you set to **Delayed** hides the address again until you change it back.
+- **Phone lost, or link sent to the wrong person: press Stop this link at once.** A new link also ends the old one.
+- When a rider leaves, untick **Delivers for the shop**. To remove their details, also replace the name and clear the number.
+
+---
+
 ## Needs Attention
 
 **Needs Attention** is the operational inbox. Opening it does **not** clear a task.
@@ -373,7 +405,7 @@ Administrators keep full access.
 
 Other roles are granted in **Settings → Access**:
 
-- **Manage shipments** — open Shipments and Today's Deliveries, see customers' addresses and phone numbers, view detail, save tracking, create a shipment from an order
+- **Manage shipments** — open Shipments, Today's Deliveries and Riders, see customers' addresses and phone numbers, view detail, save tracking, create a shipment from an order
 - **Update shipment status** — change status, for one or many, corrections, current ETA
 
 A person who can view shipments must not change status unless update permission is granted. Hiding a menu item is not security; the server still checks permission.

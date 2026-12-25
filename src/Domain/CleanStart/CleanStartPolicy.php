@@ -15,7 +15,7 @@ use CetechDeliveryEngine\Bootstrap\DataLifecycleManifest;
  */
 final class CleanStartPolicy {
 
-	public const VERSION = 1;
+	public const VERSION = 2;
 
 	/** The only mode so far: everything the plugin holds goes, installed locations stay. */
 	public const MODE = 'keep_location_packs';
@@ -35,6 +35,7 @@ final class CleanStartPolicy {
 		'promotion_budget_accounts', 'promotion_budget_reservations',
 		// Deliveries, collection days and saved prices.
 		'shipments', 'shipment_items', 'shipment_events', 'shipment_promises', 'pickup_reservations',
+		'riders', 'rider_deliveries',
 		'delivery_quotes', 'delivery_quote_bindings', 'delivery_quote_budget_windows',
 		// Bulk work, history, and messages about any of the above.
 		'bulk_jobs', 'bulk_job_items', 'bulk_recipes', 'audit_log', 'operation_records', 'operation_changes',

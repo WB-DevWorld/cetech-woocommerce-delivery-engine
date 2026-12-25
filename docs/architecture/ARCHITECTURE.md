@@ -65,7 +65,7 @@ Dotted lines are off by default. The integrations are described in [INTEGRATIONS
 2. `Plugin::boot` checks requirements. Without WooCommerce it shows a notice and stops.
 3. Pending migrations run, one request at a time, under a database lock. See [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
 4. Services are registered in the container, and the action `cetech_de_services_registered` fires.
-5. `src/Bootstrap/Module/PluginModules.php` starts the optional modules in a fixed order: promise rules, promised dates, emergency pause, embeds, REST API, events, pickup schedule, commands. A module that throws is recorded by `ModuleFailures` and does not stop the others.
+5. `src/Bootstrap/Module/PluginModules.php` starts the optional modules in a fixed order: promise rules, promised dates, emergency pause, embeds, REST API, events, pickup schedule, clean start, rider page, commands. A module that throws is recorded by `ModuleFailures` and does not stop the others.
 
 **To add a feature**, add a module to that list. Do not add more to `Plugin.php`.
 
@@ -126,7 +126,7 @@ These come from the constitution and the [governing rules](../DELIVERY-ENGINE-GO
 | Saved delivery quote (`DeliveryQuote` folders, tables of versions 9) | Complete, switched off. Superseded by "show the new price" | [decision 7](../knowledge/TECHNICAL_DECISIONS.md) |
 | Promotion, economics and currency rules (`DeliveryPromotion`, `DeliveryEconomics`, `DeliveryCurrency`) | Private engine, no screen | [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227) |
 | Return and refund policies | Not in the code. Branches only | [#228](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/228) |
-| Switches for WPML, WCML, WoodMart, WCFM, VitePOS, timeline, bulk import, blocks, demo data | Stored names without a function | [switch table](../reference/CODE_REFERENCE.md#feature-switches-33) |
+| Switches for WPML, WCML, WoodMart, WCFM, VitePOS, timeline, bulk import, blocks, demo data | Stored names without a function | [switch table](../reference/CODE_REFERENCE.md#feature-switches-34) |
 
 ## Known weak points
 

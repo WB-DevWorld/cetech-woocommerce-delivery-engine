@@ -6,7 +6,7 @@ Last updated: 2026-12-24, from live GitHub and the batch source, together with t
 
 ## What the batch contains
 
-Source identity `1.0.0-m3.0-dev.11`, schema target 14. `master` has all of this except #292, #293, #295, #303, #309, working API writes (`dev.9`) and everything new in `dev.11`, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events and 14 for pickup hours and capacity. It holds `1.0.0-m2.6` and these additions:
+Source identity `1.0.0-m3.0-dev.11`, schema target 15. `master` has all of this except #292, #293, #295, #303, #309, working API writes (`dev.9`) and everything new in `dev.11`, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events, 14 for pickup hours and capacity, and 15 (after `dev.11`) for riders. It holds `1.0.0-m2.6` and these additions:
 
 | Area | Built | Switch (default off) | Pull requests |
 |---|---|---|---|
@@ -20,6 +20,7 @@ Source identity `1.0.0-m3.0-dev.11`, schema target 14. `master` has all of this 
 | Cash on Delivery | Staff can name other pay-on-delivery methods, not only WooCommerce's own | none | #253 |
 | Shipments | Every write moves `updated_at`, stamped from the database clock | none | #213, #248 |
 | Today's Deliveries | Staff page for a day: address, call and WhatsApp buttons, area, one status change for many, printed list. After `dev.11` | `enable_shipment_records` | see [CHANGELOG](../../CHANGELOG.md) |
+| Riders | A private, expiring link opens a phone page with one rider's own deliveries: address, call and WhatsApp, delivered or not, and the cash collected. Staff give out deliveries, stop links and mark cash as received. No payment or order is changed. Not in the Activate button. Adds two tables. After `dev.11` | `enable_rider_page` (needs `enable_shipment_records`) | see [CHANGELOG](../../CHANGELOG.md) |
 | MySQL 8 | Guarded checkout writes read the isolation level on MySQL 8 as well as MariaDB | none | #234 |
 | M2 line fixes | Rate-card delete guard, transactions that join an open one, one migration run at a time (#233 on the M2 line) | none | #248 |
 | Checkout connection | Works on sites with a `db.php` drop-in; an emergency-pause read no longer takes a lock | none | #238 |
@@ -79,7 +80,7 @@ Finished work is collected in `batch/m3-m8-2026-11`, one tested merge at a time.
 
 ## Migration numbers
 
-`master` and the batch are at schema 14: 13 is delivery events and webhooks (#242), 14 is pickup opening hours, closures and capacity (#258). The next free version is 15. The runner skips a migration at or below the stored version, so numbers must reach the batch in order.
+`master` is at schema 14 and the batch at 15: 13 is delivery events and webhooks (#242), 14 is pickup opening hours, closures and capacity (#258), 15 is riders and their deliveries. The next free version is 16. The runner skips a migration at or below the stored version, so numbers must reach the batch in order.
 
 ## Checks to include in the staging test
 

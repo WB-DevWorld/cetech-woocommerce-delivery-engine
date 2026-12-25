@@ -19,6 +19,8 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 - **Added:** Today's Deliveries, a staff page to run a day from: late, today's and undated deliveries by area, with address, call and WhatsApp buttons, items, what is still to be paid, one status change for up to 50 deliveries, and a list to print. It appears when shipment records are on. No database change ([how to use it](docs/training/11-STAGE-14-SHIPMENTS.md#todays-deliveries)).
 - **Added:** a shipment's own page shows the delivery address, the phone number with call and WhatsApp buttons, and the customer's note.
+- **Added:** a phone page for riders, opened by a private link that ends by itself and that staff can stop. A rider sees only their own deliveries, calls the customer, and records delivered, not delivered and the cash collected. Staff give out deliveries and mark cash as received on the new Riders page. Orders and payments are not changed. Behind the switch "Riders and their phone page", which is off ([how to use it](docs/training/11-STAGE-14-SHIPMENTS.md#riders)).
+- **Database:** version 15 adds two tables, for riders and their deliveries. No existing table changes.
 
 ## 1.0.0-m3.0-dev.11, 25 December 2026 (development, database 14)
 

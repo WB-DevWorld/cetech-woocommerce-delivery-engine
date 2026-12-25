@@ -35,6 +35,9 @@ final class ShipmentsPage {
 
 	public const SLUG = 'cetech-delivery-engine-shipments';
 
+	/** Fires on a shipment's own page, after its status controls: ( Shipment $shipment ). */
+	public const DETAIL_PANELS_ACTION = 'cetech_de_shipment_detail_panels';
+
 	public const ACTION_SAVE_TRACKING          = 'cetech_de_save_shipment_tracking';
 	public const ACTION_CHANGE_STATUS          = 'cetech_de_change_shipment_status';
 	public const ACTION_CORRECT_STATUS         = 'cetech_de_correct_shipment_status';
@@ -510,6 +513,8 @@ final class ShipmentsPage {
 		if ( $this->can_change_status() ) {
 			$this->render_status_controls( $shipment );
 		}
+
+		do_action( self::DETAIL_PANELS_ACTION, $shipment );
 
 		if ( $this->can_update_eta() ) {
 			$this->render_eta_form( $shipment );

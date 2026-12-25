@@ -17,6 +17,8 @@ Customer addresses and phone numbers, prices at checkout, supplier and cost info
 | Private supplier and cost data leaks | Left out of shopper pages, API, commands and logs. A guard checks API answers | **VERIFIED** in tests |
 | Repeated or racing requests | Unique keys, row locks, idempotency keys | **VERIFIED**, race tests |
 | Flooding public requests | 30 a minute for options over the API, 300 new place searches a minute per address | **VERIFIED** in code |
+| A rider's link is guessed, changed or used too long | The link is signed with the site's own key, ends after 1, 7 or 30 days, and stops at once when staff stop or replace it or the rider leaves. After 30 wrong links in a minute, an address has to wait | **VERIFIED** in tests and on a throwaway shop |
+| A rider sees or changes another rider's delivery | Every read and every button checks that the delivery is theirs. The answer is the same as for one that does not exist | **VERIFIED** in tests and on a throwaway shop |
 | Forged webhooks | Signature and time on each message. Secrets are stored encrypted | **VERIFIED** in tests, not with a real receiver |
 | SQL injection | Prepared statements, and a guard on the checkout connection that refuses unknown functions | **VERIFIED** in code |
 | Secrets in the repository | GitGuardian on pull requests, `.gitignore`, and the documentation check | **VERIFIED**. A search of the current files on 24 December found no key or password |
@@ -28,6 +30,7 @@ Customer addresses and phone numbers, prices at checkout, supplier and cost info
 | --- | --- | --- | --- |
 | No outside security review | Unknown faults | One review of checkout, API and webhooks before switching the last two on | High |
 | Dependabot alerts are off, Actions pinned by tag | A changed tool could reach the build | Turn alerts on. Pin Actions by commit | Medium |
+| A rider's link works for whoever has it, and it is in the web server's access log | Someone else sees that rider's open deliveries until the link ends | Use one-day links. Stop the link when a phone is lost. Keep access logs private | Medium |
 | Security scan of code (such as CodeQL for JavaScript, or a PHP scanner) is not run | Known patterns are missed | Add one in CI | Medium |
 | The package carries most of `docs/` and `scripts/` to the shop | Shows internal records | Exclude them from the build | Medium |
 | Old commits and early records hold a few server details | They help an attacker a little | Removed from current files. The owner decides about the rest | Low |
@@ -39,6 +42,8 @@ Customer addresses and phone numbers, prices at checkout, supplier and cost info
 | --- | --- | --- |
 | Name, address, phone | WooCommerce order. A copy of the delivery address in the order's delivery record | With the order |
 | The same name, address and phone on the staff pages Today's Deliveries and Shipment | Read from the order each time and not stored again. Seen by staff with **Manage shipments** | A printed list lasts until the shop destroys it. **WhatsApp** gives the number to WhatsApp when staff press it |
+| The same name, address, phone and note on a rider's phone page, when `enable_rider_page` is on | Read from the order each time. Only the rider's own deliveries, and only from Dispatched until delivered | Not stored by the page, and browsers are told not to keep it |
+| Riders: name, phone, their deliveries and the cash they report | Two tables of the plugin. The rider's name and message are also in the shipment history, which only staff see | No limit, and no WordPress tool covers it. When a rider leaves, untick them, replace the name and clear the number on the Riders page. The history keeps the name |
 | Town and area | Session, order, delivery record | Session: until it ends. Order: with it |
 | Saved shopping destination of a signed-in customer | User profile | Until removed. WordPress's export and erase tools cover it |
 | Staff name on changes | Shipment history, audit log | No limit |

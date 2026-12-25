@@ -22,6 +22,8 @@ Frank (`wbdevworld`) said on 2026-12-20 that the original M3–M8 scope is no lo
 
 - **Cross-workstream reassignment (Frank, 2026-12-25, this work only).** The staff page Today's Deliveries is built by Claude, from `claude/project-thread-l174g5` into the batch. It adds files to `src/Application/Shipment` (WS2, Emmanuel) and `src/Presentation/Admin`, and two read methods to the shipment repository. Other work in those folders stays with its owners. No database change.
 
+- **Cross-workstream reassignment (Frank, 2026-12-25, this work only).** The riders' phone page and the staff page Riders are built by Claude, from `claude/project-thread-bso5gz` into the batch, on top of Today's Deliveries. It adds new files, one hook on the shipment's page and database version 15. It stops at a pull request, because the database change needs Frank's approval.
+
 # Historical: M3–M8 batch — `batch/m3-m8-2026-11` — 2026-11-28
 
 Frank (`wbdevworld`, WS3 owner and integration authority) approved the M3–M8 authorization and starter prompt on 2026-11-28. Its scope is to bring M3 (promised dates, emergency pause), M4 (quote held at checkout), M7 (embeds, mobile, pickup hours and capacity) and M8 (API, CLI, webhooks, certification, rename preparation) to production readiness, switched on and accepted on staging. M5 and M6 are out: the promotion, economics, currency, return, refund and label code stays in the tree, switched off and untouched. The run state is `docs/m3-m8/RUN-STATE.md`; the lane plan and file leases are `docs/m3-m8/LANE-PLAN.md`.

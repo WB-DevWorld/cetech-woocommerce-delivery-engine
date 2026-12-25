@@ -47,6 +47,7 @@ final class FeatureFlags {
 		'enable_shipment_status_emails'    => false,
 		'enable_complete_order_on_delivery' => false,
 		'enable_clean_start'               => false,
+		'enable_rider_page'                => false,
 	];
 
 	/** @var array<string, bool>|null */
