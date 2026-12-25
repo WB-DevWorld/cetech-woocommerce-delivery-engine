@@ -63,6 +63,10 @@ Restore the database backup and the older plugin folder together. An older versi
 
 == Changelog ==
 
+= 1.0.0-m3.0-dev.22 =
+* Added: a Delivery Charge can be for the same day only. The option is then hidden on days without delivery, such as Sundays and holidays. Off by default.
+* Added: when the promised date moves during checkout, the customer sees the new date and confirms it before the order is placed.
+
 = 1.0.0-m3.0-dev.19 =
 * Fixed: with a payment plugin such as Paystack active, the block checkout refused orders that need a delivery or pickup choice, whichever payment method the customer picked.
 

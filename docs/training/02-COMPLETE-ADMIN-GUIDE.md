@@ -348,12 +348,13 @@ Each charge can have its own rules. Leave a box blank to switch that rule off.
 | Free delivery from | An order of this amount or more is delivered free. Exactly this amount counts |
 | Free delivery only for orders before | Limits the free delivery to earlier orders. Later ones pay the normal fee |
 | Order before | From this time until midnight, the option is hidden, or keeps working at the other fee you give |
+| Only the same day | Hides the option when it cannot arrive on the day of the order, such as on Sundays and holidays. It follows the working days, closures and cut-off under **Delivery promises**, and needs promised dates to be on |
 | Minimum order | Smaller orders cannot use the option. The customer is told how much is missing |
 
 - The **order amount** is the price of all goods in the order after discounts, without delivery and fees. It includes tax if the shop shows cart prices with tax.
 - **Times** are shop time and the same every day. With 15:00, an order at 14:59 is in time and an order at 15:00 is not. What counts is when the order is placed, not when a payment is confirmed.
 - If every option for an area is hidden after its time, nobody there can order delivery until midnight. Leave **Order before** blank on at least one option, or give it a later fee. To move only the promised date, use the cut-off time under **Delivery promises**.
-- A coupon, another quantity or the clock can change the price while a customer is paying. The new price is shown first, and the order is placed only when the customer confirms it.
+- A coupon, another quantity or the clock can change the price while a customer is paying. The new price is shown first, and the order is placed only when the customer confirms it. The same happens when the promised date moves while the checkout page is open.
 - An order that was placed earlier and is still unpaid keeps its price.
 - "Over 10,000" means more than 10,000, so enter 10000.01. The settings for the terms in Ghana are in the [operations guide](../operations/OPERATIONS_GUIDE.md#delivery-terms-for-ghana).
 

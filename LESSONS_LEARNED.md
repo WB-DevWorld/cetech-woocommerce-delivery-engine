@@ -800,3 +800,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Orders pass with and without the Paystack plugin. A browser order with a stand-in payment plugin is now in CI.
 - **What we learned:** "Nobody else may be here" looks safe, but on a real shop it means "nobody can buy". See also lesson 60.
 - **Recommendation:** Let a check say what must be true, not who may be present. Try each release on a shop with the live shop's payment plugin active.
+
+### 68. A text that several choices share must be true for each of them
+
+**Certainty:** Verified on a throwaway shop with orders in a browser, 25 December 2026.
+
+- **Context:** The delivery terms for Ghana were set up with settings alone. The bus station needed a sentence about the station's call, and the shared "Estimated delivery" text seemed the right place, because the other options showed a date.
+- **Challenge:** Shoppers in Accra could read "The station calls you with the price for the rest of the way" beside "Next day delivery".
+- **Root cause:** Product pages can be stored by a page cache, so their HTML never holds a date and shows the shared text. Our tests chose a place first. Then the page asks the server again and does show the date.
+- **Action:** The shared text is now true for every option. What belongs to one option is in its name.
+- **Outcome:** Product pages, cart, both checkouts, the order page and emails were searched for the sentence. It is left only with the bus station.
+- **What we learned:** The fault showed only on the second product page, once a place was remembered. One page visit per test had missed it.
+- **Recommendation:** After changing a text, search all pages of a whole visit for it, also with the place already known.
