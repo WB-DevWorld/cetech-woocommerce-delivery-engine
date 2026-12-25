@@ -21,6 +21,7 @@ use CetechDeliveryEngine\Domain\LogisticsProfile\LogisticsProfileRepositoryInter
 use CetechDeliveryEngine\Domain\Pickup\PickupLocationRepositoryInterface;
 use CetechDeliveryEngine\Domain\Pickup\PickupScheduleStore;
 use CetechDeliveryEngine\Domain\ProductRule\ProductDeliveryRuleRepositoryInterface;
+use CetechDeliveryEngine\Domain\RateCard\PriceRules;
 use CetechDeliveryEngine\Domain\RateCard\RateCardRepositoryInterface;
 use CetechDeliveryEngine\Domain\Supplier\OriginRepositoryInterface;
 use CetechDeliveryEngine\Domain\Supplier\SupplierRepositoryInterface;
@@ -301,6 +302,10 @@ final class ConfigurationImporter {
 		if ( ! empty( $row['origin_code'] ) ) {
 			$origin = $this->origins->findByCode( (string) $row['origin_code'] );
 			$row['origin_id'] = is_array( $origin ) ? (int) ( $origin['id'] ?? 0 ) : null;
+		}
+		if ( array_key_exists( PriceRules::KEY, $row ) ) {
+			// Checked here so that the preview reports wrong rules as well.
+			$row[ PriceRules::KEY ] = PriceRules::from_row( $row )->to_array();
 		}
 		unset( $row['delivery_offer_code'], $row['destination_zone_code'], $row['logistics_profile_code'], $row['supplier_code'], $row['origin_code'] );
 

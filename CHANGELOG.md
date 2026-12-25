@@ -38,6 +38,9 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Fixed:** the setup wizard keeps what was ticked and typed on the page when you create a pickup location, a Delivery Option or a Delivery Charge there. Before, "Create and select" for a pickup location could untick Delivery, and a refused form lost its entries.
 - **Fixed:** the wizard refuses Delivery Options that are ticked while Delivery is not, and says why. Before, it dropped them without a word. A type with Store Pickup only no longer needs a delivery estimate.
 - **Removed:** the wizard's "Advanced pricing rules" choice for a new Delivery Charge. It saved a charge that was not what it said.
+- **Added:** everyday price rules on each Delivery Charge: free delivery from an order amount, if wanted only before a time of day; an order-by time, after which the option is hidden or costs another fee; and a minimum order. All are blank, so nothing changes until staff fill them in ([guide](docs/training/02-COMPLETE-ADMIN-GUIDE.md#page-delivery-charges)).
+- **Added:** `wp cetech-de simulate price` takes `--order-amount` and `--at`, to see the price at an exact amount and time.
+- **Changed:** the saved price quote, which is switched off, refuses to work while any price rule exists. It does not know them.
 
 ## 1.0.0-m3.0-dev.12, 25 December 2026 (development, database 14)
 

@@ -9,6 +9,8 @@ use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidationResul
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidator;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolver;
+use CetechDeliveryEngine\Application\RateQuote\OrderGoodsAmount;
+use CetechDeliveryEngine\Application\RateQuote\PriceRuleContext;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
 use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionIntent;
 use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
@@ -94,12 +96,14 @@ class OrderDeliverySnapshotBuilder {
 			}
 
 			// The same way through the matching areas as the price at checkout: a wider area may hold the price.
+			$rule_context = PriceRuleContext::for_order( OrderGoodsAmount::in_cart() );
 			foreach ( $this->line_destination_zone_ids( $order, $context ) as $zone_id ) {
 				$request = $this->shipping_rate_calculator->build_quote_request(
 					$cart_item_values,
 					$intent,
 					$zone_id,
-					strtoupper( $currency_code )
+					strtoupper( $currency_code ),
+					$rule_context
 				);
 
 				if ( null === $request ) {

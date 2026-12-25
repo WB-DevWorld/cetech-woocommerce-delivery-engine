@@ -39,7 +39,7 @@ final class QuoteValidationTest extends TestCase {
 		$offers = $this->createMock( DeliveryOfferRepositoryInterface::class ); $offers->method( 'findById' )->willReturn( [ 'id' => 21, 'status' => 'active', 'route' => 'local_delivery', 'public_label' => 'Delivery' ] );
 		$pickups = $this->createMock( PickupLocationRepositoryInterface::class ); $pickups->method( 'findById' )->willReturn( [ 'id' => 55, 'status' => 'active', 'location_name' => 'Pickup' ] );
 		$cards = $this->createMock( RateCardRepositoryInterface::class ); $state = $this->rate;
-		$cards->method( 'listActiveForQuoteMatch' )->willReturnCallback( static function ( int $offer, int $zone, string $currency ) use ( $state ): array { $state->zone_calls[] = $zone; return [ [ 'id' => 9, 'internal_code' => 'PRIVATE_RATE', 'base_amount' => $state->amount, 'charge_type' => $state->type, 'priority' => 100 ] ]; } );
+		$cards->method( 'listActiveForQuoteMatch' )->willReturnCallback( static function ( int $offer, int $zone, string $currency ) use ( $state ): array { $state->zone_calls[] = $zone; return [ [ 'id' => 9, 'internal_code' => 'PRIVATE_RATE', 'base_amount' => $state->amount, 'charge_type' => $state->type, 'priority' => 100, 'price_rules' => $state->rules ?? [] ] ]; } );
 		return new EmergencyCheckoutQuoteValidator( $this->source, new ProductDeliveryOptionsBuilder( $offers, $pickups ), $this->destination, new RateQuoteEngine( $cards ), null, $refresh );
 	}
 	private function line_snapshot( array $changes = [] ): array {
@@ -200,5 +200,14 @@ final class QuoteValidationTest extends TestCase {
 		self::assertSame( $before, $order->get_items()[0]->get_meta( OrderDeliverySnapshot::META_LINE_SNAPSHOT, true ) );
 	}
 	public function test_fingerprint_binds_actual_context_money_and_private_bytes_without_exposing_them(): void { $order = $this->order(); $before = EmergencyCheckoutFacts::order_fingerprint( $order ); self::assertMatchesRegularExpression( '/^[a-f0-9]{64}$/', $before ); $order->facts['city'] = 'Kumasi'; self::assertNotSame( $before, EmergencyCheckoutFacts::order_fingerprint( $order ) ); }
+	/** Everyday price rules: a new order is checked against its own goods amount, an older unpaid one is not refused by them. */
+	public function test_price_rules_are_checked_on_new_orders_and_not_when_paying_an_older_one(): void {
+		$this->rate->rules = [ 'minimum_amount' => '500' ]; $order = $this->order();
+		$goods = static function ( string $total ) use ( $order ): void { $item = $order->get_items()[0]; ( function () use ( $total ): void { $this->data['total'] = $total; } )->call( $item ); };
+		$goods( '499.99' ); self::assertFalse( $this->validator()->validate_order( $order, 'classic' ) ); self::assertTrue( $this->validator()->validate_order( $order, 'order_pay' ) );
+		$goods( '500.00' ); self::assertTrue( $this->validator()->validate_order( $order, 'classic' ) );
+		$this->rate->rules = [ 'free_from_amount' => '500' ]; self::assertFalse( $this->validator()->validate_order( $order, 'classic' ) );
+		$goods( '499.99' ); self::assertTrue( $this->validator()->validate_order( $order, 'classic' ) );
+	}
 	public function test_money_equality_is_strict_and_does_not_lose_four_decimal_precision(): void { self::assertSame( 100001, EmergencyCheckoutQuoteValidator::money_units( '10.0001' ) ); self::assertSame( 100000, EmergencyCheckoutQuoteValidator::money_units( '10.00' ) ); foreach ( [ '1e2', '-1', '1.00001', '10 trailing', 10.0, '99999999999999' ] as $bad ) { self::assertNull( EmergencyCheckoutQuoteValidator::money_units( $bad ) ); } }
 }

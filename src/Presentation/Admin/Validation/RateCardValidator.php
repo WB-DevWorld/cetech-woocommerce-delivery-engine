@@ -8,6 +8,7 @@ use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
 use CetechDeliveryEngine\Domain\Enum\RateCardChargeType;
 use CetechDeliveryEngine\Domain\Enum\RecordStatus;
 use CetechDeliveryEngine\Domain\LogisticsProfile\LogisticsProfileRepositoryInterface;
+use CetechDeliveryEngine\Domain\RateCard\PriceRules;
 use CetechDeliveryEngine\Domain\Supplier\OriginRepositoryInterface;
 use CetechDeliveryEngine\Domain\Supplier\SupplierRepositoryInterface;
 use CetechDeliveryEngine\Domain\Zone\DestinationZoneRepositoryInterface;
@@ -131,6 +132,12 @@ final class RateCardValidator {
 
 		if ( null !== $effective_from && null !== $effective_to && $effective_from > $effective_to ) {
 			$errors['effective_from'] = __( 'Effective from must not be after effective to.', 'cetech-woocommerce-delivery-engine' );
+		}
+
+		try {
+			PriceRules::from_array( is_array( $input[ PriceRules::KEY ] ?? null ) ? $input[ PriceRules::KEY ] : [] );
+		} catch ( \InvalidArgumentException $exception ) {
+			$errors[ PriceRules::KEY ] = $exception->getMessage();
 		}
 
 		return $errors;

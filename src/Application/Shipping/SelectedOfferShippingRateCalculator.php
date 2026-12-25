@@ -7,6 +7,9 @@ namespace CetechDeliveryEngine\Application\Shipping;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
 
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolverInterface;
+use CetechDeliveryEngine\Application\RateQuote\OrderGoodsAmount;
+use CetechDeliveryEngine\Application\RateQuote\PriceRuleCartState;
+use CetechDeliveryEngine\Application\RateQuote\PriceRuleContext;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteRequest;
 use CetechDeliveryEngine\Application\Runtime\ProductDeliveryConfigurationSourceInterface;
@@ -38,6 +41,10 @@ final class SelectedOfferShippingRateCalculator {
 	public const BLOCK_GROUP_MISMATCH = 'group_mismatch';
 
 	public const BLOCK_RUNTIME_INACTIVE = 'runtime_inactive';
+
+	public const BLOCK_ORDER_BY_PASSED = 'order_by_passed';
+
+	public const BLOCK_BELOW_MINIMUM_ORDER = 'below_minimum_order';
 
 	public function __construct(
 		private ShippingRateCalculationGate $gate,
@@ -115,11 +122,14 @@ final class SelectedOfferShippingRateCalculator {
 			return SelectedOfferShippingRateResult::blocked( self::BLOCK_QUOTE_FAILED );
 		}
 
+		$state = $package[ PriceRuleCartState::PACKAGE_KEY ] ?? null;
+		$rules = PriceRuleContext::for_order( is_array( $state ) ? $state['order_amount'] : OrderGoodsAmount::in_cart() );
+
 		if ( is_array( $meta ) && ! empty( $meta['managed'] ) ) {
-			return $this->calculate_managed_group( $contents, $meta, $zone_ids, $currency_code );
+			return $this->calculate_managed_group( $contents, $meta, $zone_ids, $currency_code, $rules );
 		}
 
-		return $this->calculate_legacy_sum( $contents, $zone_ids, $currency_code );
+		return $this->calculate_legacy_sum( $contents, $zone_ids, $currency_code, $rules );
 	}
 
 	/**
@@ -131,7 +141,8 @@ final class SelectedOfferShippingRateCalculator {
 		array $contents,
 		array $meta,
 		array $zone_ids,
-		string $currency_code
+		string $currency_code,
+		PriceRuleContext $price_rules
 	): SelectedOfferShippingRateResult {
 		$expected_group = isset( $meta['group_id'] ) ? (string) $meta['group_id'] : '';
 		$quotable       = [];
@@ -194,7 +205,8 @@ final class SelectedOfferShippingRateCalculator {
 			$representative['intent'],
 			$zone_ids,
 			$currency_code,
-			'Selected-offer shipping quote blocked for delivery group.'
+			'Selected-offer shipping quote blocked for delivery group.',
+			$price_rules
 		);
 	}
 
@@ -205,7 +217,8 @@ final class SelectedOfferShippingRateCalculator {
 	private function calculate_legacy_sum(
 		array $contents,
 		array $zone_ids,
-		string $currency_code
+		string $currency_code,
+		PriceRuleContext $price_rules
 	): SelectedOfferShippingRateResult {
 		$total_amount = '0.0000';
 		$quoted_lines = 0;
@@ -236,7 +249,8 @@ final class SelectedOfferShippingRateCalculator {
 				$intent,
 				$zone_ids,
 				$currency_code,
-				'Selected-offer shipping quote blocked for package line.'
+				'Selected-offer shipping quote blocked for package line.',
+				$price_rules
 			);
 
 			if ( ! $line_quote->success || null === $line_quote->total_amount ) {
@@ -272,13 +286,14 @@ final class SelectedOfferShippingRateCalculator {
 		array $intent,
 		array $zone_ids,
 		string $currency_code,
-		string $log_message
+		string $log_message,
+		?PriceRuleContext $price_rules
 	): SelectedOfferShippingRateResult {
 		$last_error = RateQuoteEngine::ERROR_NO_MATCHING_RATE_CARD;
 		$attempted  = false;
 
 		foreach ( $zone_ids as $zone_id ) {
-			$request = $this->build_quote_request( $cart_item, $intent, $zone_id, $currency_code );
+			$request = $this->build_quote_request( $cart_item, $intent, $zone_id, $currency_code, $price_rules );
 
 			if ( null === $request ) {
 				continue;
@@ -291,11 +306,20 @@ final class SelectedOfferShippingRateCalculator {
 				return SelectedOfferShippingRateResult::quoted(
 					$quote_result->amount->amount(),
 					$currency_code,
-					$quote_result->charge_type
+					$quote_result->charge_type,
+					$quote_result->price_rules
 				);
 			}
 
 			$last_error = (string) ( $quote_result->error_code ?? self::BLOCK_QUOTE_FAILED );
+
+			// The shop's own rules, not a fault. A broader area must not sell what this one has closed.
+			if ( in_array( $last_error, [ RateQuoteEngine::ERROR_ORDER_BY_PASSED, RateQuoteEngine::ERROR_BELOW_MINIMUM_ORDER ], true ) ) {
+				return SelectedOfferShippingRateResult::blocked(
+					RateQuoteEngine::ERROR_ORDER_BY_PASSED === $last_error ? self::BLOCK_ORDER_BY_PASSED : self::BLOCK_BELOW_MINIMUM_ORDER,
+					$quote_result->price_rules
+				);
+			}
 
 			if ( RateQuoteEngine::ERROR_NO_MATCHING_RATE_CARD !== $last_error ) {
 				$this->logger->info(
@@ -338,7 +362,8 @@ final class SelectedOfferShippingRateCalculator {
 		array $cart_item,
 		array $intent,
 		array $destination,
-		string $currency_code
+		string $currency_code,
+		?PriceRuleContext $price_rules = null
 	): SelectedOfferShippingRateResult {
 		$decision = $this->emergency_control?->line_decision( 'quote', $cart_item );
 		if ( null !== $decision && ! $decision->allowed ) { return SelectedOfferShippingRateResult::blocked( $decision->code ); }
@@ -357,7 +382,8 @@ final class SelectedOfferShippingRateCalculator {
 			$intent,
 			$zone_ids,
 			$currency_code,
-			'Selected-offer shipping quote blocked for PDP selection.'
+			'Selected-offer shipping quote blocked for PDP selection.',
+			$price_rules
 		);
 	}
 
@@ -369,7 +395,8 @@ final class SelectedOfferShippingRateCalculator {
 		array $cart_item,
 		array $intent,
 		int $destination_zone_id,
-		string $currency_code
+		string $currency_code,
+		?PriceRuleContext $price_rules = null
 	): ?RateQuoteRequest {
 		$delivery_offer_id = isset( $intent['delivery_offer_id'] ) ? (int) $intent['delivery_offer_id'] : 0;
 
@@ -402,6 +429,7 @@ final class SelectedOfferShippingRateCalculator {
 					'origin_id'               => $rule_dimensions['origin_id'],
 					'fulfilment_availability' => $intent['fulfilment_availability'] ?? null,
 					'fulfilment_choice'       => $intent['fulfilment_choice'] ?? null,
+					'price_rules'             => $price_rules,
 				]
 			);
 		} catch ( \InvalidArgumentException ) {

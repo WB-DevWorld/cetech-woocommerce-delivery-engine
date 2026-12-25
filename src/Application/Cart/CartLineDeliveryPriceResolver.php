@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Application\Cart;
 
 use CetechDeliveryEngine\Application\CustomerContext\LocationAwareDeliveryOptions;
 use CetechDeliveryEngine\Application\CustomerContext\ProductPageQuoteContext;
+use CetechDeliveryEngine\Application\RateQuote\OrderGoodsAmount;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
 use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
@@ -75,7 +76,7 @@ final class CartLineDeliveryPriceResolver {
 				$available,
 				$matching,
 				$currency,
-				ProductPageQuoteContext::from_request( $product_id, $variation_id, $quantity )
+				ProductPageQuoteContext::from_request( $product_id, $variation_id, $quantity, OrderGoodsAmount::in_cart() )
 			);
 		}
 
