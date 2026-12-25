@@ -756,7 +756,15 @@ jobs:
       # In this job because it is short: a job of its own would take one more of the shared runners.
       - name: Install the static check
         if: ${{ !cancelled() }}
-        run: composer install --working-dir=scripts/phpstan --no-interaction --prefer-dist --no-progress
+        # GitHub sometimes refuses this one download with "429 too many requests". Wait and ask again.
+        run: |
+          for wait in 0 20 60 120; do
+            sleep "${wait}"
+            if composer install --working-dir=scripts/phpstan --no-interaction --prefer-dist --no-progress; then
+              exit 0
+            fi
+          done
+          exit 1
       - name: Static check (PHPStan)
         if: ${{ !cancelled() }}
         run: composer --working-dir=scripts/phpstan check
