@@ -90,6 +90,7 @@ The plugin is written in English. `languages/cetech-woocommerce-delivery-engine.
 - **To bring a language up to date** after a new template: `wp i18n update-po languages/cetech-woocommerce-delivery-engine.pot languages`, translate what is empty in the `.po` file, then `wp i18n make-mo languages` and, for the block editor, `wp i18n make-json languages`. Commit all four files. A text without a translation shows in English and fails no check. `TranslationFilesTest` checks that placeholders match and that the `.mo` file was made from the `.po` file.
 - **To add a language**, start with a copy of the template named after it, such as `cetech-woocommerce-delivery-engine-de_DE.po`, and do the same.
 - **To correct a text in one shop**, put your own files in `wp-content/languages/plugins`. They win over the ones in the plugin.
+- **Never ask for a text before `init`.** WordPress then logs a notice on each page. A notice made while the plugin starts gets a function instead of a text, see `AdminNotice`. `EarlyTextsTest` starts the plugin and checks this.
 - **Never compare a translated text in code.** Compare a code, or the same translated text from one method, such as `ScopedConfigurationNotices::stale_message()`.
 - WordPress finds the folder by itself [from 6.8](https://make.wordpress.org/core/2025/03/12/i18n-improvements-6-8/). The plugin supports 6.5, so the main file loads it on `init`.
 

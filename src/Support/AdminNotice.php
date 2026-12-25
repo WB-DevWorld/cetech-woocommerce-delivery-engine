@@ -9,9 +9,10 @@ namespace CetechDeliveryEngine\Support;
  */
 final class AdminNotice {
 
+	/** @param string|\Closure(): string $message A function when the notice is made before init, because WordPress has no translations yet at that point. */
 	public function __construct(
 		private string $type,
-		private string $message,
+		private string|\Closure $message,
 		private string $id,
 		private bool $dismissible = true
 	) {
@@ -22,7 +23,7 @@ final class AdminNotice {
 	}
 
 	public function message(): string {
-		return $this->message;
+		return $this->message instanceof \Closure ? ( $this->message )() : $this->message;
 	}
 
 	public function id(): string {

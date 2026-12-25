@@ -360,7 +360,7 @@ final class Plugin {
 			$notices->register(
 				new AdminNotice(
 					'error',
-					$requirements->php_version_notice_message(),
+					static fn (): string => $requirements->php_version_notice_message(),
 					'cetech-de-php-version',
 					false
 				)
@@ -454,7 +454,7 @@ final class Plugin {
 			$this->container->get( AdminNoticeManager::class )->register(
 				new AdminNotice(
 					'error',
-					$requirements->woocommerce_missing_notice_message(),
+					static fn (): string => $requirements->woocommerce_missing_notice_message(),
 					'cetech-de-woocommerce-missing',
 					false
 				)
@@ -2763,7 +2763,7 @@ final class Plugin {
 		$this->container->get( AdminNoticeManager::class )->register(
 			new AdminNotice(
 				'success',
-				__(
+				static fn (): string => __(
 					'CETECH WooCommerce Delivery Engine core foundation is active. Delivery features are not enabled yet.',
 					'cetech-woocommerce-delivery-engine'
 				),
