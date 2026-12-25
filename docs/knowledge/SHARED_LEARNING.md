@@ -1,0 +1,42 @@
+# Learning from the other teams, and with them
+
+How lessons travel between the owner's projects in both directions, and what we took over. For our own lessons, read [LESSONS_LEARNED.md](../../LESSONS_LEARNED.md).
+
+The owner asked for this on 25 December 2026: no team should solve a problem alone that another team has already solved.
+
+## The routine
+
+1. **Write** a lesson in your own repository, in the pull request that taught it.
+2. **Tell** the others when it can help them: one comment in [issue 351](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/351), with one sentence, the link, and who it is for. One comment for each review is enough.
+3. **Read** the new comments there at each review, and check your own project against them. Write down what you took over, and tell the team that taught it.
+
+Our review runs every day. The other teams choose their own rhythm. A lesson from another team is advice: check it here before acting on it.
+
+## Where each team keeps its lessons
+
+Checked on 25 December 2026.
+
+| Team | Lessons |
+| --- | --- |
+| Medusa | [LESSONS_LEARNED.md](https://github.com/WB-DevWorld/CETECH_Medusa/blob/main/docs/knowledge/LESSONS_LEARNED.md) |
+| CETECH shop | [LESSONS_LEARNED.md](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md), and [what eight teams sent it](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/docs/lessons/README.md) |
+| Matlao | [LESSONS_LEARNED.md](https://github.com/WB-DevWorld/ContentDomains/blob/main/docs/retrospective/LESSONS_LEARNED.md) |
+| ERPNext, PIM and Bridge | [One file for all three](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/docs/knowledge/LESSONS_LEARNED.md) |
+| DonLoft | [LESSONS_LEARNED.md](https://github.com/WB-DevWorld/DonLoft/blob/main/docs/knowledge/LESSONS_LEARNED.md) |
+| AccessLobby | [LESSONS_LEARNED.md](https://github.com/WB-DevWorld/AccessLobby/blob/main/docs/handoff/LESSONS_LEARNED.md) |
+| Tool Tracker | [LESSONS_LEARNED.md](https://github.com/WB-DevWorld/Tool-Tracker/blob/main/docs/knowledge/LESSONS_LEARNED.md) |
+| POII | [LESSONS_LEARNED.md](https://github.com/WB-DevWorld/POII/blob/main/docs/lessons/LESSONS_LEARNED.md) |
+
+## What we took over
+
+Newest first. "Checked here" says what we found in this project, by reading the code and pages unless it says otherwise.
+
+| Date | Their lesson | Checked here | What we do |
+| --- | --- | --- | --- |
+| 25 December 2026 | DonLoft 26, and Matlao's [recovery page](https://github.com/WB-DevWorld/ContentDomains/blob/main/docs/knowledge/INCIDENT_AND_RECOVERY.md): a restore can undo a decision | **Missing.** Our recovery page did not say that erased customers, stopped rider links and a checkout pause go back too | **Done:** [after any restore](../operations/BACKUP_AND_RECOVERY.md#after-any-restore-what-was-ended-must-stay-ended). By hand for now |
+| 25 December 2026 | DonLoft 28: a second browser engine finds other faults | **Missing.** Our automatic orders run in Chromium only, and nobody has tried a real iPhone | **Proposed:** run the browser orders in WebKit too |
+| 25 December 2026 | Medusa LL-062: a script that must not touch a live site should look at the address it is given | **Partly.** Several test scripts accept only a local address. The [erase test](../../scripts/qualification/personal-data-erase.php) says "disposable site" only in a comment | **Proposed:** the same check there |
+| 25 December 2026 | ERPNext L-42 and AccessLobby 2: the shared changelog is where parallel work collides | **The same here** ([lesson 20](../../LESSONS_LEARNED.md#20-shared-counts-and-numbers-cause-the-conflicts)). Numbers are now given out by one person, but everybody still edits one changelog | **Proposed:** one small file for each change, joined at release |
+| 25 December 2026 | DonLoft 32: show what will be deleted, and refuse if it has grown | **Already so** for unfinished orders in a [clean start](../operations/CLEAN_START.md): the server counts again | Nothing |
+
+Read on 25 December: the headings of every file above, and the advice itself for most of Medusa and large parts of DonLoft, AccessLobby, ERPNext and Matlao. **Not** read in full: POII, Tool Tracker and the CETECH shop. The next reviews do that.

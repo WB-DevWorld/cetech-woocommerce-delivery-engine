@@ -39,9 +39,10 @@ cp wp-config.php "$BACKUP/"
 5. Restore the plugin folder **and** the whole database from the same backup, with the commands below.
 6. Raise the next order number, so that new orders do not take the numbers of the orders that are gone.
 7. Clear all caches.
-8. Check `wp cetech-de status` (M2 does not have this command: use `wp option get cetech_de_db_version`), open an old order and its shipment, and place a test order.
-9. Enter orders and payments since the backup by hand, from the saved state and the payment provider.
-10. Write down what happened.
+8. End again what was ended after the backup: [the list](#after-any-restore-what-was-ended-must-stay-ended).
+9. Check `wp cetech-de status` (M2 does not have this command: use `wp option get cetech_de_db_version`), open an old order and its shipment, and place a test order.
+10. Enter orders and payments since the backup by hand, from the saved state and the payment provider.
+11. Write down what happened.
 
 ```bash
 # In the WordPress folder, as the user that owns the site's files:
@@ -64,6 +65,20 @@ If the database itself is gone, make an empty one first (`wp db create`, or the 
 To prove that everything is back, run [`scripts/table-checksums.sh`](../../scripts/table-checksums.sh) just before the backup and just after the import, while orders are paused, and compare the two results with `diff`. Do it before step 6 and before anybody opens the shop.
 
 **Never** restore single tables, edit `cetech_de_db_version`, or put an older plugin on a newer database as a lasting fix.
+
+### After any restore: what was ended must stay ended
+
+A backup is a picture of its moment. It brings back everything that somebody ended, erased or stopped since then. Compare with the saved present state (step 3), and do this **before the shop opens again**:
+
+| Ended after the backup | What the restore does | Do |
+| --- | --- | --- |
+| A customer was erased | Their details are back | Erase them again under Tools > Erase Personal Data. Keep the list of erase requests outside the database |
+| A rider's link was stopped, or a rider left | The old link opens again until its own end time | Press **Stop this link**, and untick **Delivers for the shop** if they left |
+| Checkout was paused | It is open again | Pause it again if the reason still holds |
+| A switch was turned off, or a price or rule was changed | The old one counts again | Set it again |
+| A WooCommerce API key or a user was removed | It works again | Remove it again |
+
+If the database itself was lost, there is no present state to compare with. Then only notes kept elsewhere can tell. **Read from the code on 25 December 2026, not tried in a drill.** We took the idea from the DonLoft and Matlao teams.
 
 ### If only the code must go back
 

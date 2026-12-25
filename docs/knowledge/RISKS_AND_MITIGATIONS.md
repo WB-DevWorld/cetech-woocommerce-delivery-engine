@@ -17,7 +17,7 @@ What could go wrong from here. Likelihood and impact are our judgement on 24 Dec
 | 11 | Delivery tables grow without limit | M | M | None. The keep time empties customer details, it does not remove rows | A clean-up job for old rows, if the size ever matters |
 | 12 | Personal data is kept longer than the law allows | M | H | Erase requests and a keep time cover [all delivery details](../operations/SECURITY_AND_PRIVACY.md#erase-export-and-keep-times). The keep time removes nothing until it is set on the shop; the owner chose 5 years and 3 months | Legal advice, and WooCommerce's own settings |
 | 13 | Unused engines confuse people and slow every change | H | M | Labels in these pages | Remove or archive after going live |
-| 14 | Documents drift from the code again | M | M | Generated reference and CI check | Reviews every three days |
+| 14 | Documents drift from the code again | M | M | Generated reference and CI check | Daily reviews |
 | 15 | Parallel AI work collides or repeats itself | M | M | One keeper for numbers, one status page | Issues for every fault |
 | 16 | The only full copy of the private archive is lost | M | M | Pushed work is safe on GitHub | A second copy on another device |
 

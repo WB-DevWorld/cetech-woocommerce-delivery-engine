@@ -34,11 +34,12 @@ Batch branch at `77e9b423`.
 
 ## Keeping it current
 
-Reviewed about every three days, from 23 December 2026. Each review:
+Reviewed every day since 25 December 2026, and about every three days before that. Each review:
 
 1. Reads what changed since the last one: commits, pull requests, issues and conversations.
 2. Adds or corrects entries **in place**. A lesson that turned out wrong is corrected, not contradicted further down.
-3. Adds a line below, also when nothing worth recording was found.
+3. Reads what the other teams learned and tells them what is new here: [the routine](SHARED_LEARNING.md#the-routine).
+4. Adds a line below when something was recorded, and at least once a week.
 
 | Review | Covered | Result |
 | --- | --- | --- |
@@ -55,5 +56,6 @@ Reviewed about every three days, from 23 December 2026. Each review:
 | 25 December 2026 | Personal data, browser order tests, agreed delivery fee, delivery status page | Lessons 52, 54, 55 and 57 and decisions 29 and 32 to 34 added |
 | 25 December 2026 | Delivery details for search engines | Lesson 56 and decision 31 added; a row in [integrations](../architecture/INTEGRATIONS.md) and [known limits](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#known-limits) |
 | 25 December 2026 | Joining five pull requests, and a wrong number in a check | Lesson 77 added |
+| 25 December 2026, night | The lessons of the ten other teams | [Shared learning](SHARED_LEARNING.md), lesson 78, and the step [after any restore](../operations/BACKUP_AND_RECOVERY.md#after-any-restore-what-was-ended-must-stay-ended) added |
 
 Lessons that also help the team building the shared storefront are sent to [Complicated-Storefront](https://github.com/WB-DevWorld/Complicated-Storefront), rewritten for that project.
