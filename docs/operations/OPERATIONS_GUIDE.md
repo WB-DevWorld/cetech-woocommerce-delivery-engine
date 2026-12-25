@@ -91,6 +91,7 @@ What to know:
 | --- | --- | --- |
 | Needs Attention | Daily | Refused checkouts, products without a usable option, orders without a shipment, late pickups |
 | Today's Deliveries, when shipment records are on | Daily | What goes out today, what is late, and what has no fixed day |
+| Delivery Report, when shipment records are on | Monthly | Orders, late and failed deliveries, delivery income. [How it counts](DELIVERY_REPORT.md) |
 | Riders, when the rider page is on | Daily | Deliveries without a rider, and the cash each rider still has to hand in |
 | WooCommerce, Status, Logs, `cetech-delivery-engine` | After an install, and when something is reported | Refused checkouts with their reference, failed background work |
 | WooCommerce, Status, Scheduled Actions, search `cetech` | Weekly | Failed or stuck background jobs |

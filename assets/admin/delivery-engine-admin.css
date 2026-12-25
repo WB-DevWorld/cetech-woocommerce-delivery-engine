@@ -1613,6 +1613,57 @@
 	min-width: 0;
 }
 
+/* Delivery report. */
+.cetech-de-report-choices,
+.cetech-de-report-downloads {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 16px 0;
+}
+
+.cetech-de-report-table {
+	table-layout: fixed;
+	margin: 0 0 28px;
+}
+
+.cetech-de-report-table caption {
+	padding: 0 0 8px;
+	font-size: 1.2em;
+	font-weight: 600;
+	text-align: start;
+}
+
+.cetech-de-report-table :is(td, th) {
+	width: 24%;
+	overflow-wrap: break-word;
+	vertical-align: top;
+}
+
+.cetech-de-report-table :is(td, th):last-child {
+	width: auto;
+}
+
+.cetech-de-report-table tbody th {
+	font-weight: 400;
+}
+
+.cetech-de-report-table .is-main :is(th, td:nth-child(2)) {
+	font-weight: 600;
+}
+
+@media screen and (max-width: 782px) {
+	.cetech-de-report-table :is(thead, tr, th, td) {
+		display: block;
+		width: auto;
+	}
+
+	.cetech-de-report-table thead {
+		display: none;
+	}
+}
+
 /* Today's deliveries. */
 .cetech-de-day .cetech-de-day-screen-only {
 	margin-bottom: 16px;

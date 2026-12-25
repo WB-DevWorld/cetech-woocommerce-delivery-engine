@@ -24,7 +24,7 @@ These things are normal on staging:
 
 - Visitors who aren't logged in see "Coming soon" or a shop with "No products", and guests can't check out. Log in before you look for a product, and stay logged in for every step.
 - In a list of products, the button says "Select options" and opens the product. You choose the delivery there.
-- The shop is also in French and Spanish. Do tests 1 to 17 in **English**.
+- The shop is also in French and Spanish. Do tests 1 to 19 in **English**.
 - No email leaves the site. An empty inbox is not a fault. Test 2 shows where to look instead.
 - A Cash on Delivery order does **not** get its shipment by itself. Staff create it.
 
@@ -142,7 +142,8 @@ Do these only after tests 1 to 4. Each needs a new Cash on Delivery order with a
 | 16. Product messages, new in dev.21. An administrator first turns on **Messages with products** under Settings, Advanced settings | Open **Delivery Engine → Product Messages** and add a **Pre-order** message, ready in 2 to 3 weeks, only for products where you choose it. Open one test product, **General** tab, and set **Product messages** to "Only the ones ticked below" with that message ticked. Look at the product page, the shop page and the **quick view**, on a computer and on a phone. Buy the product with Cash on Delivery. Then switch the message off | "Pre-order" and "Ready in 2 to 3 weeks" appear once in each place, and nowhere on other products. The cart, the checkout and the order show "Please note". After switching it off, the product page no longer shows it, and the order still does |
 | 17. Price by weight, new in dev.26. Only for someone who looks after Delivery Charges | Give one test product a weight of 30 on its **Shipping** tab. Edit the Delivery Charge you use for tests, and under **Price by weight** enter from 20, with a price above the normal fee. Look at the unit beside the box. Order that product, and then a light one. **Then clear the row and put the old weight back** | The heavy product shows the higher price on its page, in the cart, at the checkout and on the order. The light one keeps the normal fee |
 | 18. Email about refused checkouts, new in dev.27. Only for an administrator | Under **Settings**, **Advanced settings**, **Refused checkouts**, enter your own address and save. Press **Send a test email**. Open **Read the last email** | The page says the test was handed over, and shows its text. Staging blocks email, so nothing arrives there unless technical support has allowed it |
-| 19. An order in French. Only for someone who reads French | Switch the shop to French and do test 2 up to placing the order. The French was written by machine | The order is placed, and the delivery option, place and fee are the same on every page. Write down each text that is wrong, odd or still in English, with the page |
+| 19. Delivery Report, new in dev.28 | Open **Delivery Engine → Delivery Report** and choose a period with a few test orders. Press **Download the orders behind them**. Count the same orders by hand under WooCommerce, Orders, and under Shipments | Orders, late and failed deliveries and delivery income are the same as your count. Without test orders in the period it says "No data yet" |
+| 20. An order in French. Only for someone who reads French | Switch the shop to French and do test 2 up to placing the order. The French was written by machine | The order is placed, and the delivery option, place and fee are the same on every page. Write down each text that is wrong, odd or still in English, with the page |
 
 ## Results and faults
 
