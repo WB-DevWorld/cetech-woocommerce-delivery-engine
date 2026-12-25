@@ -22,17 +22,18 @@ final class CartCustomerContextMutationService {
 	 * Move all quantity on a line onto a new customer context.
 	 *
 	 * @param array<string, array<string, mixed>> $contents
+	 * @param array<string, string>|null           $follows_checkout The place chosen before, when the address comes from the checkout form.
 	 *
 	 * @return CartMutationResult
 	 */
-	public function updateWholeLine( array $contents, string $source_key, CustomerCartContext $context ): CartMutationResult {
+	public function updateWholeLine( array $contents, string $source_key, CustomerCartContext $context, ?array $follows_checkout = null ): CartMutationResult {
 		$item = $contents[ $source_key ] ?? null;
 
 		if ( ! is_array( $item ) ) {
 			return CartMutationResult::fail( CartMutationResult::CODE_MISSING_LINE, $contents );
 		}
 
-		return $this->moveQuantity( $contents, $source_key, (int) ( $item['quantity'] ?? 0 ), $context );
+		return $this->moveQuantity( $contents, $source_key, (int) ( $item['quantity'] ?? 0 ), $context, $follows_checkout );
 	}
 
 	/**
@@ -48,12 +49,14 @@ final class CartCustomerContextMutationService {
 
 	/**
 	 * @param array<string, array<string, mixed>> $contents
+	 * @param array<string, string>|null           $follows_checkout
 	 */
 	public function moveQuantity(
 		array $contents,
 		string $source_key,
 		int $quantity,
-		CustomerCartContext $context
+		CustomerCartContext $context,
+		?array $follows_checkout = null
 	): CartMutationResult {
 		$source = $contents[ $source_key ] ?? null;
 
@@ -68,7 +71,7 @@ final class CartCustomerContextMutationService {
 		}
 
 		$working = $contents;
-		$moved   = $this->clone_line_with_context( $source, $quantity, $context );
+		$moved   = $this->clone_line_with_context( $source, $quantity, $context, $follows_checkout );
 		$moved   = $this->refresh_admin_derived( $moved );
 		$new_key = CartLineCustomerIdentity::cartIdFromItem( $moved );
 
@@ -136,15 +139,20 @@ final class CartCustomerContextMutationService {
 	}
 
 	/**
-	 * @param array<string, mixed> $source
+	 * @param array<string, mixed>       $source
+	 * @param array<string, string>|null $follows_checkout
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function clone_line_with_context( array $source, int $quantity, CustomerCartContext $context ): array {
+	private function clone_line_with_context( array $source, int $quantity, CustomerCartContext $context, ?array $follows_checkout ): array {
 		$clone             = $source;
 		$clone['quantity']  = $quantity;
 		$clone             = $context->applyToCartItem( $clone );
-		unset( $clone[ CartDeliverySelectionCapture::CART_NEEDS_RESELECTION_KEY ] );
+		unset( $clone[ CartDeliverySelectionCapture::CART_NEEDS_RESELECTION_KEY ], $clone[ CustomerCartContext::FOLLOWS_CHECKOUT_KEY ] );
+
+		if ( null !== $follows_checkout ) {
+			$clone[ CustomerCartContext::FOLLOWS_CHECKOUT_KEY ] = $follows_checkout;
+		}
 
 		$intent = CartDeliverySelectionSessionData::normalizeIntent(
 			$clone[ CartDeliverySelectionCapture::CART_SELECTION_KEY ] ?? null

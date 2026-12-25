@@ -81,6 +81,49 @@ final class MatchingLocation {
 	}
 
 	/**
+	 * This chosen place with the details of an address inside it, or null when the address is
+	 * somewhere else. "Ghana" with an address in Accra gives Accra; "Accra" with one in Kumasi
+	 * gives null. A field that is empty on one side is no contradiction.
+	 */
+	public function narrowedTo( self $address ): ?self {
+		if ( ! $this->isPresent() ) {
+			return $address->isPresent() ? $address : null;
+		}
+		if ( $this->country_identity !== $address->country_identity ) {
+			return null;
+		}
+
+		$keys_known = '' !== $this->canonical_location_key && '' !== $address->canonical_location_key;
+		$same_key   = $keys_known && $this->canonical_location_key === $address->canonical_location_key;
+		$differ     = static fn ( string $chosen, string $typed ): bool => '' !== $chosen && '' !== $typed && $chosen !== $typed;
+
+		if ( $differ( $this->postcode_identity, $address->postcode_identity ) ) {
+			return null;
+		}
+		if ( ! $same_key ) {
+			if ( $differ( $this->state_identity, $address->state_identity ) || $differ( $this->city_identity, $address->city_identity ) ) {
+				return null;
+			}
+			// Two towns can share a name; their keys tell them apart.
+			if ( $keys_known && '' !== $this->city_identity && '' !== $address->city_identity ) {
+				return null;
+			}
+		}
+
+		return self::fromInput(
+			[
+				'country'                => $this->country,
+				'state'                  => '' !== $this->state ? $this->state : $address->state,
+				'city'                   => '' !== $this->city ? $this->city : $address->city,
+				'postcode'               => '' !== $this->postcode ? $this->postcode : $address->postcode,
+				'canonical_location_key' => '' !== $this->canonical_location_key && ( '' !== $this->city || '' === $address->city )
+					? $this->canonical_location_key
+					: $address->canonical_location_key,
+			]
+		);
+	}
+
+	/**
 	 * @param list<self> $locations
 	 */
 	public static function countDistinctPlaces( array $locations ): int {

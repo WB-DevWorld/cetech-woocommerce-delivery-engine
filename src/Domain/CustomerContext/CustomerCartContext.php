@@ -16,6 +16,13 @@ final class CustomerCartContext {
 
 	public const CART_KEY = 'cetech_de_customer_context';
 
+	/**
+	 * Set on a cart line whose address was taken from the checkout form. Holds the place the
+	 * customer had chosen before, so the line keeps following the form until the order is placed.
+	 * A line without it has an address of its own, which the checkout form never changes.
+	 */
+	public const FOLLOWS_CHECKOUT_KEY = 'cetech_de_follows_checkout_address';
+
 	private function __construct(
 		public readonly int $contract_version,
 		public readonly string $fulfilment_choice,

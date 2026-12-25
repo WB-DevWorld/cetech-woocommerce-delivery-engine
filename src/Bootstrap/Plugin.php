@@ -51,6 +51,7 @@ use CetechDeliveryEngine\Application\Cart\CartCustomerContextEditorService;
 use CetechDeliveryEngine\Application\Checkout\CheckoutDeliverySelectionValidator;
 use CetechDeliveryEngine\Application\Checkout\DeliveryPriceConfirmation;
 use CetechDeliveryEngine\Application\Checkout\CheckoutAddressCanonicalizer;
+use CetechDeliveryEngine\Application\Checkout\CheckoutAddressFollower;
 use CetechDeliveryEngine\Application\Checkout\CheckoutAddressPolicy;
 use CetechDeliveryEngine\Application\CustomerContext\ApplyCustomerContextToEligibleLinesService;
 use CetechDeliveryEngine\Application\CustomerContext\CustomerBrowsingLocationStore;
@@ -475,6 +476,7 @@ final class Plugin {
 		$this->container->get( CheckoutDeliverySelectionValidator::class )->register();
 		$this->container->get( DeliveryPriceConfirmation::class )->register();
 		$this->container->get( CheckoutAddressPolicy::class )->register();
+		$this->container->get( CheckoutAddressFollower::class )->register();
 		$this->container->get( CheckoutDeliveryPlanRenderer::class )->register();
 		$this->container->get( ShippingPackageBuilder::class )->register();
 		$this->container->get( CartFulfilmentPackagePresentation::class )->register();
@@ -704,7 +706,8 @@ final class Plugin {
 				$container->get( CartDeliverySelectionRevalidator::class ),
 				$container->get( ShippingRateCalculationGate::class ),
 				$container->get( CheckoutAddressPolicy::class ),
-				$container->get( CartLineDeliveryPriceResolver::class )
+				$container->get( CartLineDeliveryPriceResolver::class ),
+				$container->get( CheckoutAddressFollower::class )
 			)
 		);
 
@@ -1161,7 +1164,18 @@ final class Plugin {
 				$container->get( CartDeliverySelectionCapture::class ),
 				$container->get( CartDeliverySelectionRevalidator::class ),
 				$container->get( LocationOfferQuoteProbe::class ),
-				$container->get( EmergencyControlRuntime::class )
+				$container->get( EmergencyControlRuntime::class ),
+				$container->get( CheckoutAddressFollower::class )
+			)
+		);
+
+		$this->container->singleton(
+			CheckoutAddressFollower::class,
+			static fn ( ServiceContainer $container ): CheckoutAddressFollower => new CheckoutAddressFollower(
+				$container->get( CheckoutAddressPolicy::class ),
+				$container->get( ApplyCustomerContextToEligibleLinesService::class ),
+				$container->get( CartCustomerContextMutationService::class ),
+				$container->get( EmergencyControlRuntime::class )->follow_moved_lines( ... )
 			)
 		);
 

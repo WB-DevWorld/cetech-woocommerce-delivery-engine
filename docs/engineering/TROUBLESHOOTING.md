@@ -13,6 +13,7 @@ Start with **Delivery Engine, Needs Attention**, then `wp cetech-de doctor`, the
 | Choices are missing only for visitors | A stored page from before the update | Clear page, minified file and object caches. After an install this is required, not optional |
 | Order refused with a "Reference" | A check failed on purpose | Needs Attention shows the reason and how often. Search the reference in the WooCommerce log |
 | "The delivery price has changed" | The rate changed since the shopper last saw it | Normal. Placing the order again confirms it |
+| Orders with a coupon or an extra fee are refused with "Your delivery choices need to be checked again" | A fault up to `1.0.0-m3.0-dev.11`: the last check knew no coupon or fee lines | Install a newer package. Until then, no coupons on delivery orders |
 | Every checkout is refused | Checkout is paused, or the pause cannot be read | `wp cetech-de pause status` |
 | A new switch does nothing after an update | On a site that is already active, the Activate button changes nothing | Tick it in Settings |
 | Paid order without a shipment | Shipment records were off, creating it failed, or the order was set to Completed first, which starts none | Needs Attention, then the order's delivery box. For a completed order, create it from the Order ID if the goods still have to go out |

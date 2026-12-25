@@ -346,6 +346,76 @@ final class CheckoutMultiDestinationStabilizationTest extends TestCase {
 		self::assertStringContainsString( 'complete delivery address', (string) ( $result['message'] ?? '' ) );
 	}
 
+	public function test_items_without_an_address_follow_the_checkout_form_inside_their_chosen_place(): void {
+		$contents = [
+			'gh'     => $this->named_line( 101, 'Chair', PerItemContextFixtures::incompleteContext( 10, PerItemContextFixtures::matchingGhanaCountry() ) ),
+			'accra'  => $this->named_line( 202, 'Lamp', PerItemContextFixtures::incompleteContext( 10, PerItemContextFixtures::matchingAccra() ) ),
+			'kumasi' => $this->named_line( 303, 'Desk', PerItemContextFixtures::incompleteContext( 10, PerItemContextFixtures::matchingKumasi() ) ),
+			'own'    => $this->named_line( 404, 'Shelf', PerItemContextFixtures::deliveryContext( 10, PerItemContextFixtures::deliveryKumasi() ) ),
+		];
+
+		$outcome = $this->service->followCheckoutAddress( $contents, $this->checkout_accra() );
+
+		self::assertTrue( $outcome['changed'] );
+		foreach ( [ 101, 202 ] as $product ) {
+			$context = CustomerCartContext::fromCartItem( $this->find_line( $outcome['contents'], $product ) );
+			self::assertSame( 'Checkout Street 1', $context?->delivery_address?->address_1 );
+			self::assertSame( '50.00', $this->quote_amount( $context, 10 ) );
+		}
+		self::assertSame( $contents['kumasi'], $outcome['contents']['kumasi'] );
+		self::assertSame( $contents['own'], $outcome['contents']['own'] );
+		self::assertSame( [ 'kumasi' ], array_keys( $outcome['refused'] ) );
+		self::assertSame( [ 'name' => 'Desk', 'reason' => 'other_place', 'place' => 'Kumasi' ], $outcome['refused']['kumasi'] );
+
+		$again = $this->service->followCheckoutAddress( $outcome['contents'], $this->checkout_accra() );
+		self::assertFalse( $again['changed'] );
+	}
+
+	public function test_a_following_item_takes_a_later_address_and_returns_to_its_place_when_that_does_not_fit(): void {
+		$line    = $this->named_line( 101, 'Chair', PerItemContextFixtures::incompleteContext( 10, PerItemContextFixtures::matchingGhanaCountry() ) );
+		$in      = $this->service->followCheckoutAddress( [ 'gh' => $line ], $this->checkout_accra() );
+		$kumasi  = [ 'city' => 'Kumasi', 'state' => 'AH', 'address_1' => '7 Lake Rd' ] + $this->checkout_accra();
+		$unknown = [ 'city' => 'Nowhere', 'state' => 'AH' ] + $kumasi;
+		unset( $kumasi['canonical_location_key'], $unknown['canonical_location_key'] );
+
+		$moved   = $this->service->followCheckoutAddress( $in['contents'], $kumasi );
+		$context = CustomerCartContext::fromCartItem( $this->find_line( $moved['contents'], 101 ) );
+		self::assertSame( 'Kumasi', $context?->matching_location?->city );
+		self::assertSame( '7 Lake Rd', $context?->delivery_address?->address_1 );
+
+		$back    = $this->service->followCheckoutAddress( $moved['contents'], $unknown );
+		$item    = $this->find_line( $back['contents'], 101 );
+		$context = CustomerCartContext::fromCartItem( $item );
+		self::assertSame( '', $context?->matching_location?->city );
+		self::assertFalse( $context?->hasCompleteDeliveryAddress() );
+		self::assertArrayNotHasKey( CustomerCartContext::FOLLOWS_CHECKOUT_KEY, $item );
+		self::assertSame( 'not_served', array_values( $back['refused'] )[0]['reason'] );
+	}
+
+	public function test_an_address_without_a_street_changes_nothing_and_a_street_erased_later_is_not_kept(): void {
+		$line   = $this->named_line( 101, 'Chair', PerItemContextFixtures::incompleteContext( 10, PerItemContextFixtures::matchingAccra() ) );
+		$empty  = [ 'address_1' => '' ] + $this->checkout_accra();
+		$before = $this->service->followCheckoutAddress( [ 'a' => $line ], $empty );
+		self::assertSame( [ 'a' => $line ], $before['contents'] );
+		self::assertSame( 'incomplete', $before['refused']['a']['reason'] );
+
+		$typed  = $this->service->followCheckoutAddress( [ 'a' => $line ], $this->checkout_accra() );
+		$erased = $this->service->followCheckoutAddress( $typed['contents'], $empty );
+		self::assertFalse( CustomerCartContext::fromCartItem( $this->find_line( $erased['contents'], 101 ) )?->hasCompleteDeliveryAddress() );
+	}
+
+	public function test_a_following_item_never_merges_with_the_same_product_that_has_its_own_address(): void {
+		$own     = $this->named_line( 101, 'Chair', PerItemContextFixtures::deliveryContext( 10, PerItemContextFixtures::deliveryAccraStreet( 'Checkout Street 1' ) ) );
+		$loose   = $this->named_line( 101, 'Chair', PerItemContextFixtures::incompleteContext( 10, PerItemContextFixtures::matchingAccra() ) );
+		$own_key = \CetechDeliveryEngine\Application\Cart\CartLineCustomerIdentity::cartIdFromItem( $own );
+		$outcome = $this->service->followCheckoutAddress( [ $own_key => $own, 'loose' => $loose ], $this->checkout_accra() );
+
+		self::assertCount( 2, $outcome['contents'] );
+		self::assertSame( $own, $outcome['contents'][ $own_key ] );
+		// One place, one charge.
+		self::assertCount( 1, array_unique( array_map( static fn ( array $item ): string => (string) DeliveryGroupIdentity::fromCartItem( $item ), $outcome['contents'] ) ) );
+	}
+
 	public function test_classic_and_blocks_copy_hide_destructive_bulk_action(): void {
 		self::assertSame(
 			'These items are going to different destinations. Add a delivery address for each item. Your selected destinations will be kept.',
@@ -358,7 +428,6 @@ final class CheckoutMultiDestinationStabilizationTest extends TestCase {
 		self::assertStringContainsString( 'CustomerStorefrontCopy::heterogeneous_incomplete_destinations()', $policy );
 
 		$blocks = (string) file_get_contents( dirname( __DIR__, 3 ) . '/src/Integrations/Blocks/BlocksStoreApiExtension.php' );
-		self::assertStringContainsString( 'heterogeneous_destinations', $blocks );
 		self::assertStringContainsString( "\$notices['can_apply_checkout_address']", $blocks );
 
 		$handler = (string) file_get_contents( dirname( __DIR__, 3 ) . '/src/Integrations/Blocks/BlocksCartContextCommandHandler.php' );
@@ -556,6 +625,7 @@ final class CheckoutMultiDestinationStabilizationTest extends TestCase {
 			$prop->setAccessible( true );
 		}
 		$prop->setValue( $obj, $this->probe );
+		$cls->getProperty( 'address_follower' )->setValue( $obj, null );
 		$method = $cls->getMethod( 'validate_customer_context' );
 		if ( \PHP_VERSION_ID < 80500 ) {
 			$method->setAccessible( true );

@@ -15,9 +15,20 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
-## 1.0.0-m3.0-dev.11, 25 December 2026 (development, database 14)
+## 1.0.0-m3.0-dev.12, 25 December 2026 (development, database 14)
 
 Not installed anywhere yet.
+
+- **Fixed:** a shopper who chose only a country, region or town on the product could not order: both checkouts refused the full address typed there. Now every delivery item without an address of its own takes the address typed at checkout, if it lies in the place chosen for that item. An address elsewhere, or one the chosen option does not serve, is explained by product name, and can be corrected on the same page.
+- **Changed:** the red "add an address" message no longer greets shoppers who have only just opened the checkout, and the button "Use my checkout address" is gone. If the typed address changes the delivery price, the shopper sees the new price and confirms it.
+- **Fixed:** an order was refused at the last check when the chosen option had no price for the shopper's own delivery area and checkout charged the price of a wider one, such as all of Ghana. The order now records that price.
+- **Fixed:** free delivery was refused at the last check in a shop that charges tax.
+- **Fixed:** the block checkout said an item "was removed from your cart" when only its delivery address had changed.
+- **Fixed:** an order with a coupon or an extra fee was refused at the last check of the checkout, on both checkout types, with "Your delivery choices need to be checked again". Trying again did not help.
+
+## 1.0.0-m3.0-dev.11, 25 December 2026 (development, database 14)
+
+On staging since 25 December. Not accepted by staff yet.
 
 - **Changed:** the package leaves out `docs/`, `scripts/`, `hq/` and the project's own records. A shop needs none of them.
 - **Fixed:** an order set to Completed before it had a delivery shipment no longer gets one that says "Awaiting fulfilment". It was most visible with cash on delivery. Pickups already worked this way. When the payment itself completes the order, the shipment is still created.

@@ -1,6 +1,6 @@
 # Lessons learned
 
-The one list of lessons for this project. Each entry gives the context, the challenge, the root cause, what we did, the outcome, what we learned and what we recommend. Newest review: 24 December 2026.
+The one list of lessons for this project. Each entry gives the context, the challenge, the root cause, what we did, the outcome, what we learned and what we recommend. Newest review: 25 December 2026.
 
 If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2](#2-place-an-order-in-a-real-shop-before-calling-anything-done), [9](#9-hooks-pass-whatever-they-like), [14](#14-put-something-in-front-of-people-before-building-the-engine) and [21](#21-look-at-the-live-source-not-at-notes).
 
@@ -16,8 +16,8 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 | Theme | Lessons |
 | --- | --- |
-| [Testing](#testing) | 1 to 8, 33, 40 to 42 |
-| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 |
+| [Testing](#testing) | 1 to 8, 33, 40 to 42, 50 |
+| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48 |
 | [Planning and scope](#planning-and-scope) | 14 to 19 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
@@ -169,6 +169,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **What we learned:** A list of every kind of product finds faults that a list of features does not.
 - **Recommendation:** Test each rule for the whole shop with a product that it should leave alone, and follow the order to the last check.
 
+### 50. Test the shopper's plain path, with no help
+
+**Certainty:** Verified on a throwaway shop (WordPress 7.2, WooCommerce 11.4.1), 25 December 2026.
+
+- **Context:** The product page asks for a place. The checkout asks for the full address.
+- **Challenge:** A shopper who did just that could not order, on either checkout. Our order tests had passed.
+- **Root cause:** Our test script knew the plugin. It saved the address on the cart item or pressed a small link before ordering, as no shopper would. Unit tests confirmed that a refusal was given, and nobody asked whether it should be.
+- **Action:** An audit placed orders like a stranger and found it at once. The checkout now uses the typed address, and the tests type an address and press *Place order*, nothing else.
+- **Outcome:** Testing this way then found a second fault in the first repair: signed-in customers with a saved address were refused once on the block checkout. It found an older one too: an option priced only for a wider area was shown and then refused.
+- **What we learned:** A test written by someone who knows the workaround tests the workaround.
+- **Recommendation:** Keep order tests for each checkout that do only what the page asks for: a guest, a signed-in customer, the chosen place, another place, a changed price.
+
 ## WordPress, WooCommerce and databases
 
 ### 9. Hooks pass whatever they like
@@ -266,6 +278,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** In the same test the shopper no longer waits, and a payment made meanwhile is kept while the clean start puts everything back.
 - **What we learned:** A long transaction has to be tested with somebody else on the shop.
 - **Recommendation:** Hold the transaction open on purpose, use the shop as a customer, and read the database's list of waiting queries.
+
+### 48. Order with everything a real cart can hold
+
+**Certainty:** Verified on a throwaway shop (WordPress 7.2, WooCommerce 11.4.1), 25 December 2026.
+
+- **Context:** Just before payment, the checkout freezes a private picture of the order and compares it, so nothing can change in between.
+- **Challenge:** Every order with a coupon was refused, on both checkout types, however often the customer tried. An extra fee did the same.
+- **Root cause:** The picture knew goods, delivery and tax, and refused every other kind of order line. The rule was written for the saved quote, which allows no coupons, and then guarded every order.
+- **Action:** Coupon and fee lines are part of the picture now. A later change to them, or to the delivery total, is still refused.
+- **Outcome:** Orders with a coupon and with a fee go through on both checkouts. It was found by accident, while testing free delivery that is lost through a coupon.
+- **What we learned:** Hundreds of tests and several test shops had ordered goods only. "Unknown means refuse" is safe only when the list of known things is complete.
+- **Recommendation:** Test orders need a coupon, a fee, tax and two products, on both checkouts, before a package goes out.
 
 ## Planning and scope
 

@@ -137,6 +137,8 @@ final class DataLifecycleManifest {
 		'cetech_de_shopping_destination',
 		// Delivery prices the customer was last shown (DeliveryPriceConfirmation::SESSION_KEY).
 		'cetech_de_delivery_prices_shown',
+		// Marks a cart line that uses the checkout address (CustomerCartContext::FOLLOWS_CHECKOUT_KEY).
+		'cetech_de_follows_checkout_address',
 	];
 
 	private const TABLE_OWNERS = [
