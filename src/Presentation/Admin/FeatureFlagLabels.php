@@ -46,37 +46,9 @@ final class FeatureFlagLabels {
 				'label'       => 'Enable shipment records',
 				'description' => 'Turns on shipment creation and the staff Shipments workspace for eligible paid Delivery Engine orders.',
 			],
-			'enable_customer_timeline' => [
-				'label'       => 'Customer delivery timeline (future feature)',
-				'description' => 'Reserved for a future customer-facing tracking timeline. Not part of this release.',
-			],
 			'enable_tracking_links' => [
 				'label'       => 'Enable customer tracking links',
 				'description' => 'Allows customers to use Track shipment when a shipment has a valid tracking URL. This does not contact carriers or update tracking automatically.',
-			],
-			'enable_wpml_adapter' => [
-				'label'       => 'WPML language adapter',
-				'description' => 'Optional WPML compatibility. No adapter is implemented in this release.',
-			],
-			'enable_wcml_adapter' => [
-				'label'       => 'WooCommerce Multilingual adapter',
-				'description' => 'Optional WCML compatibility. No adapter is implemented in this release.',
-			],
-			'enable_woodmart_adapter' => [
-				'label'       => 'WoodMart theme adapter',
-				'description' => 'No dedicated WoodMart adapter. Core delivery uses generic WooCommerce hooks.',
-			],
-			'enable_wcfm_adapter' => [
-				'label'       => 'WCFM marketplace adapter',
-				'description' => 'Reserved stored key. WCFM administrative isolation is automatic when WCFM is present and cannot be turned off. Vendor fulfilment screens are not provided.',
-			],
-			'enable_vitepos_adapter' => [
-				'label'       => 'Vitepos adapter',
-				'description' => 'Optional Vitepos compatibility. No adapter is implemented in this release.',
-			],
-			'enable_bulk_import' => [
-				'label'       => 'Bulk import tools',
-				'description' => 'Bulk Tools are available from the Delivery Engine menu when the user has the required capability. This stored key is unused.',
 			],
 			'enable_classic_checkout_adapter' => [
 				'label'       => 'Classic checkout support',
@@ -141,10 +113,6 @@ final class FeatureFlagLabels {
 			'enable_clean_start' => [
 				'label'       => 'Clean start tool',
 				'description' => 'Shows Delivery Engine → Clean Start to administrators. That page removes all delivery settings, shipments and history, and keeps the installed locations. Turning this on removes nothing.',
-			],
-			'demo_data_on_activation' => [
-				'label'       => 'Demo data on activation',
-				'description' => 'Not used. This release does not seed demo Delivery Areas, Delivery Options, or Delivery Charges.',
 			],
 			default => [
 				'label'       => $flag,

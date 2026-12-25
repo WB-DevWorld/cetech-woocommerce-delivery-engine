@@ -51,11 +51,11 @@ final class SettingsHonestyTest extends TestCase {
 		self::assertStringNotContainsString( "'enable_checkout_delivery_selection_validation'", $source );
 		self::assertStringNotContainsString( "'enable_woocommerce_shipping_rate_calculation'", $source );
 		self::assertStringContainsString( 'ADMINISTRATOR_EDITABLE_FLAGS', $source );
-		self::assertStringContainsString( 'Future / unavailable', $source );
-		self::assertStringContainsString( "'enable_customer_timeline'", $source );
+		self::assertStringNotContainsString( 'Future / unavailable', $source );
+		self::assertStringNotContainsString( "'enable_customer_timeline'", $source );
 		self::assertStringContainsString( 'WooCommerce Cart & Checkout Blocks', $source );
 		self::assertStringContainsString( 'Automatically available', $source );
-		self::assertStringContainsString( 'does not create demo Delivery Areas', $source );
+		self::assertStringNotContainsString( 'demo Delivery Areas', $source );
 	}
 
 	public function test_settings_save_does_not_disable_internal_runtime_flags(): void {
@@ -100,7 +100,6 @@ final class SettingsHonestyTest extends TestCase {
 		self::assertTrue( $flags->is_enabled( 'enable_classic_checkout_adapter' ) );
 		self::assertTrue( $flags->is_enabled( 'enable_product_delivery_selector' ) );
 		self::assertFalse( $flags->is_enabled( 'enable_blocks_adapter' ) );
-		self::assertFalse( $flags->is_enabled( 'enable_bulk_import' ) );
-		self::assertFalse( $flags->is_enabled( 'enable_customer_timeline' ) );
+		self::assertArrayNotHasKey( 'cetech_de_enable_bulk_import', $GLOBALS['cetech_de_test_options'] );
 	}
 }

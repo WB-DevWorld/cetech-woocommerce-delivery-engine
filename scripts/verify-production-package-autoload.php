@@ -449,7 +449,7 @@ if ( class_exists( 'CetechDeliveryEngine\\Bootstrap\\FeatureFlags' ) ) {
 		$failures[] = 'enable_variable_product_ecr_runtime default must be false.';
 	}
 
-	foreach ( [ 'enable_shipment_records', 'enable_tracking_links', 'enable_customer_timeline' ] as $shipment_flag ) {
+	foreach ( [ 'enable_shipment_records', 'enable_tracking_links' ] as $shipment_flag ) {
 		if ( ! is_array( $defaults ) || ! array_key_exists( $shipment_flag, $defaults ) ) {
 			$failures[] = "FeatureFlags missing {$shipment_flag} default.";
 		} elseif ( true === $defaults[ $shipment_flag ] ) {

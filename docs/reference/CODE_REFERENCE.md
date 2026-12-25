@@ -15,7 +15,7 @@ Built from the source by `php scripts/verify-docs.php --write`. CI fails when th
 | WooCommerce, at least | 8.0 |
 | Text domain | `cetech-woocommerce-delivery-engine` |
 
-## Feature switches (33)
+## Feature switches (25)
 
 Each switch is a WordPress option named `cetech_de_` plus the name below. The texts are the ones staff see.
 
@@ -29,21 +29,13 @@ Each switch is a WordPress option named `cetech_de_` plus the name below. The te
 | `enable_customer_order_delivery_summary` | off | Show delivery details on customer order pages | Displays the saved delivery summary on the customer’s order screen. |
 | `enable_customer_email_delivery_summary` | off | Include delivery details in order emails | Adds the saved delivery summary to WooCommerce customer emails. |
 | `enable_shipment_records` | off | Enable shipment records | Turns on shipment creation and the staff Shipments workspace for eligible paid Delivery Engine orders. |
-| `enable_customer_timeline` | off | Customer delivery timeline (future feature) | Reserved for a future customer-facing tracking timeline. Not part of this release. |
 | `enable_tracking_links` | off | Enable customer tracking links | Allows customers to use Track shipment when a shipment has a valid tracking URL. This does not contact carriers or update tracking automatically. |
-| `enable_wpml_adapter` | off | WPML language adapter | Optional WPML compatibility. No adapter is implemented in this release. |
-| `enable_wcml_adapter` | off | WooCommerce Multilingual adapter | Optional WCML compatibility. No adapter is implemented in this release. |
-| `enable_woodmart_adapter` | off | WoodMart theme adapter | No dedicated WoodMart adapter. Core delivery uses generic WooCommerce hooks. |
-| `enable_wcfm_adapter` | off | WCFM marketplace adapter | Reserved stored key. WCFM administrative isolation is automatic when WCFM is present and cannot be turned off. Vendor fulfilment screens are not provided. |
-| `enable_vitepos_adapter` | off | Vitepos adapter | Optional Vitepos compatibility. No adapter is implemented in this release. |
-| `enable_bulk_import` | off | Bulk import tools | Bulk Tools are available from the Delivery Engine menu when the user has the required capability. This stored key is unused. |
 | `enable_classic_checkout_adapter` | **on** | Classic checkout support | Classic WooCommerce checkout remains automatically available. |
 | `enable_blocks_adapter` | off | WooCommerce Cart and Checkout Blocks | Blocks support is automatic when WooCommerce Cart or Checkout Blocks are present. This stored key is not an operator switch. |
 | `enable_category_rules` | off | Category-based product rules | Allows legacy delivery rules to target product categories. |
 | `enable_site_fallback_rule` | off | Site-wide fallback product rule | Uses a fallback legacy rule when no product-specific rule matches. |
 | `enable_effective_configuration_runtime` | off | Use Site-wide Defaults at checkout | When active, eligible products use Site-wide Defaults and Product Exceptions for live checkout. Activated with the Delivery Engine; not an ordinary Settings switch. |
 | `enable_variable_product_ecr_runtime` | off | Use Site-wide Defaults for product variations | Variation inheritance and overrides follow Site-wide Defaults when that runtime is active. |
-| `demo_data_on_activation` | off | Demo data on activation | Not used. This release does not seed demo Delivery Areas, Delivery Options, or Delivery Charges. |
 | `enable_promised_dates` | off | Show promised delivery dates | Shows a delivery date range from the published delivery promise rules instead of a duration. Where no rule applies, customers keep seeing the duration. |
 | `enable_emergency_pause_control` | off | Emergency pause control | Lets administrators pause and resume delivery checkout, with a reason and an optional end time. |
 | `enable_delivery_embeds` | off | Delivery shortcodes and blocks | Makes the delivery selector and delivery information available as shortcodes and blocks. |
