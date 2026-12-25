@@ -334,6 +334,7 @@ msgstr "Toute la boutique"
 #: src/Presentation/Admin/NeedsAttentionPage.php
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
 #: src/Presentation/Admin/ProductExceptionsPage.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Shared/DeliveryPresentationLabels.php
 msgid "Product"
@@ -2736,6 +2737,52 @@ msgstr "Gratuit en raison du montant de la commande."
 msgid "Selected from wildcard optional dimensions."
 msgstr "Retenue grâce à des critères facultatifs laissés ouverts."
 
+#. translators: %d: number of days
+#: src/Application/Returns/ReturnPolicy.php
+#, php-format
+msgid "You can return goods within %d day after you receive them."
+msgid_plural "You can return goods within %d days after you receive them."
+msgstr[0] "Vous pouvez retourner les articles dans un délai de %d jour après leur réception."
+msgstr[1] "Vous pouvez retourner les articles dans un délai de %d jours après leur réception."
+
+#. translators: %d: number of days
+#: src/Application/Returns/ReturnPolicy.php
+#, php-format
+msgid "You can return goods that are wrong, damaged or faulty within %d day after you receive them."
+msgid_plural "You can return goods that are wrong, damaged or faulty within %d days after you receive them."
+msgstr[0] "Vous pouvez retourner les articles erronés, endommagés ou défectueux dans un délai de %d jour après leur réception."
+msgstr[1] "Vous pouvez retourner les articles erronés, endommagés ou défectueux dans un délai de %d jours après leur réception."
+
+#: src/Application/Returns/ReturnPolicy.php
+msgid "We pay for the return when the goods are wrong, damaged or faulty. Otherwise you pay for it."
+msgstr "Nous payons le retour si les articles sont erronés, endommagés ou défectueux. Sinon, il est à votre charge."
+
+#: src/Application/Returns/ReturnPolicy.php
+msgid "We pay for the return."
+msgstr "Nous payons le retour."
+
+#: src/Application/Returns/ReturnPolicy.php
+msgid "You pay for the return."
+msgstr "Le retour est à votre charge."
+
+#. translators: %s: the goods, in the shop's own words
+#: src/Application/Returns/ReturnPolicy.php
+#, php-format
+msgid "These goods can’t be returned: %s"
+msgstr "Ces articles ne peuvent pas être retournés : %s"
+
+#. translators: 1: return number, 2: reason
+#: src/Application/Returns/ReturnService.php
+#, php-format
+msgid "Return %1$s recorded: %2$s."
+msgstr "Retour %1$s enregistré : %2$s."
+
+#. translators: 1: return number, 2: what happened
+#: src/Application/Returns/ReturnService.php
+#, php-format
+msgid "Return %1$s: %2$s."
+msgstr "Retour %1$s : %2$s."
+
 #: src/Application/Rider/RiderDeliveryService.php
 msgid "on the way to the customer"
 msgstr "en route vers le client"
@@ -3522,6 +3569,127 @@ msgstr "« %s » doit être un montant supérieur à zéro, comme 500 ou 500.0
 msgid "“%s” must be a time of day after midnight, such as 15:00."
 msgstr "« %s » doit être une heure de la journée après minuit, comme 15:00."
 
+#: src/Domain/Returns/ItemCondition.php
+msgid "Good, can be sold again"
+msgstr "Bon état, peut être revendu"
+
+#: src/Domain/Returns/ItemCondition.php
+msgid "Used or opened"
+msgstr "Utilisé ou ouvert"
+
+#: src/Domain/Returns/ItemCondition.php
+msgid "Damaged or faulty"
+msgstr "Endommagé ou défectueux"
+
+#: src/Domain/Returns/ItemCondition.php
+msgid "Parts missing"
+msgstr "Pièces manquantes"
+
+#: src/Domain/Returns/ReturnMethod.php
+msgid "The customer brings it to the shop"
+msgstr "Le client le rapporte au magasin"
+
+#: src/Domain/Returns/ReturnMethod.php
+msgid "The shop collects it from the customer"
+msgstr "Le magasin va le chercher chez le client"
+
+#: src/Domain/Returns/ReturnMethod.php
+msgid "The customer sends it with a courier, bus or station"
+msgstr "Le client l’envoie par coursier, par bus ou par une gare"
+
+#: src/Domain/Returns/ReturnMethod.php
+msgid "The rider, courier or station brings it back"
+msgstr "Le livreur, le transporteur ou la gare le rapporte"
+
+#: src/Domain/Returns/ReturnOutcome.php
+msgid "Money given back"
+msgstr "Remboursé"
+
+#: src/Domain/Returns/ReturnOutcome.php
+msgid "Replaced with another item"
+msgstr "Remplacé par un autre article"
+
+#: src/Domain/Returns/ReturnOutcome.php
+msgid "Repaired"
+msgstr "Réparé"
+
+#: src/Domain/Returns/ReturnOutcome.php
+msgid "Delivered again"
+msgstr "Livré de nouveau"
+
+#: src/Domain/Returns/ReturnOutcome.php
+msgid "Goods given back to the customer"
+msgstr "Articles rendus au client"
+
+#: src/Domain/Returns/ReturnOutcome.php
+msgid "Closed without a refund"
+msgstr "Clos sans remboursement"
+
+#: src/Domain/Returns/ReturnPayer.php
+msgid "Not decided yet"
+msgstr "Pas encore décidé"
+
+#: src/Domain/Returns/ReturnPayer.php
+msgid "The shop pays"
+msgstr "Le magasin paie"
+
+#: src/Domain/Returns/ReturnPayer.php
+msgid "The customer pays"
+msgstr "Le client paie"
+
+#: src/Domain/Returns/ReturnReason.php
+msgid "Wrong item sent"
+msgstr "Mauvais article envoyé"
+
+#: src/Domain/Returns/ReturnReason.php
+msgid "Arrived damaged"
+msgstr "Arrivé endommagé"
+
+#: src/Domain/Returns/ReturnReason.php
+msgid "Does not work"
+msgstr "Ne fonctionne pas"
+
+#: src/Domain/Returns/ReturnReason.php
+msgid "Customer changed their mind"
+msgstr "Le client a changé d’avis"
+
+#: src/Domain/Returns/ReturnReason.php
+msgid "Could not be delivered"
+msgstr "N’a pas pu être livré"
+
+#: src/Domain/Returns/ReturnReason.php
+msgid "Customer refused the delivery"
+msgstr "Le client a refusé la livraison"
+
+#: src/Domain/Returns/ReturnReason.php
+msgid "Customer refused the onward delivery price at the station"
+msgstr "Le client a refusé, à la gare, le prix de la suite de la livraison"
+
+#: src/Domain/Returns/ReturnReason.php
+msgid "Other reason"
+msgstr "Autre raison"
+
+#: src/Domain/Returns/ReturnStatus.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Waiting for the goods"
+msgstr "En attente des articles"
+
+#: src/Domain/Returns/ReturnStatus.php
+msgid "On the way back"
+msgstr "En cours de retour"
+
+#: src/Domain/Returns/ReturnStatus.php
+msgid "Arrived at the shop"
+msgstr "Arrivé au magasin"
+
+#: src/Domain/Returns/ReturnStatus.php
+msgid "Return finished"
+msgstr "Retour terminé"
+
+#: src/Domain/Returns/ReturnStatus.php
+msgid "Return cancelled"
+msgstr "Retour annulé"
+
 #: src/Infrastructure/WooCommerce/Shipping/SelectedOfferShippingMethod.php
 msgid "Uses the customer’s selected delivery option and configured rate cards."
 msgstr "Utilise le mode de livraison choisi par le client et les grilles tarifaires configurées."
@@ -3796,6 +3964,18 @@ msgid "WPML"
 msgstr "WPML"
 
 #: src/Integrations/Status/IntegrationStatusCatalog.php
+msgid "Translate the names, descriptions and instructions you wrote under WPML → String Translation, in the group “CETECH Delivery Engine”. A text without a translation is shown as you wrote it. A translated product uses the delivery settings of the original product."
+msgstr "Traduisez les noms, descriptions et instructions que vous avez écrits dans WPML → Traduction de chaînes, dans le groupe « CETECH Delivery Engine ». Un texte sans traduction s’affiche tel que vous l’avez écrit. Un produit traduit utilise les réglages de livraison du produit d’origine."
+
+#: src/Integrations/Status/IntegrationStatusCatalog.php
+msgid "Delivery texts can be translated"
+msgstr "Les textes de livraison peuvent être traduits"
+
+#: src/Integrations/Status/IntegrationStatusCatalog.php
+msgid "Turn on WPML’s String Translation add-on to translate delivery texts"
+msgstr "Activez le module Traduction de chaînes de WPML pour traduire les textes de livraison"
+
+#: src/Integrations/Status/IntegrationStatusCatalog.php
 msgid "WooCommerce Multilingual"
 msgstr "WooCommerce Multilingual"
 
@@ -3928,6 +4108,7 @@ msgstr "Rétablir l’accès administrateur"
 #: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
 #: src/Presentation/Admin/PromiseConfigurationPage.php
 #: src/Presentation/Admin/RateCardsPage.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/Rider/RidersPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
@@ -4011,6 +4192,7 @@ msgstr "Exceptions produit"
 #: src/Presentation/Admin/AdminLanguage.php
 #: src/Presentation/Admin/AdminMenu.php
 #: src/Presentation/Admin/CleanStart/CleanStartPage.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Shipments"
 msgstr "Expéditions"
@@ -5576,11 +5758,13 @@ msgstr "Type"
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
 #: src/Presentation/Admin/ProductExceptionsPage.php
 #: src/Presentation/Admin/RateCardsPage.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/Rider/RidersPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Admin/SuppliersOriginsPage.php
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
 #: src/Presentation/Frontend/CustomerShipmentRenderer.php
 #: src/Presentation/Shared/DeliveryPresentationLabels.php
 msgid "Status"
@@ -6379,6 +6563,161 @@ msgstr "Les jours de préparation, de transport et de livraison finale sont addi
 #: src/Presentation/Admin/DeliveryEstimateHelpText.php
 msgid "Shown to customers for every Delivery Option ticked above, in place of each option’s own day counts. Store Pickup uses the Pickup Location’s readiness instead."
 msgstr "Affichée aux clients pour chaque mode de livraison coché ci-dessus, à la place du nombre de jours de chaque mode. Le retrait en magasin utilise plutôt le délai du point de retrait."
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Print labels"
+msgstr "Imprimer les étiquettes"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Parcel label"
+msgstr "Étiquette de colis"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Print label"
+msgstr "Imprimer l’étiquette"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Opens a page with the label. There you choose the paper and the number of parcels."
+msgstr "Ouvre une page avec l’étiquette. Vous y choisissez le papier et le nombre de colis."
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Parcel labels"
+msgstr "Étiquettes de colis"
+
+#. translators: %d: number of deliveries
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#, php-format
+msgid "Only the first %d are here. Print the rest separately."
+msgstr "Seules les %d premières sont ici. Imprimez les autres séparément."
+
+#. translators: %s: shipment references, separated by commas
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#, php-format
+msgid "No label for %s: the shipment or its order was cancelled, refunded or removed."
+msgstr "Pas d’étiquette pour %s : l’expédition ou sa commande a été annulée, remboursée ou supprimée."
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Not everything fits on every label. Leave out the customer’s note or what is inside."
+msgstr "Tout ne tient pas sur chaque étiquette. N’imprimez pas la note du client ou le contenu."
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "There is nothing to print."
+msgstr "Il n’y a rien à imprimer."
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Paper"
+msgstr "Papier"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "A4, four labels on a sheet"
+msgstr "A4, quatre étiquettes par feuille"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Label printer, 100 × 150 mm"
+msgstr "Imprimante d’étiquettes, 100 × 150 mm"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Number of parcels"
+msgstr "Nombre de colis"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Print what is inside"
+msgstr "Imprimer le contenu"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Print the customer’s note"
+msgstr "Imprimer la note du client"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Update"
+msgstr "Mettre à jour"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Print"
+msgstr "Imprimer"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "In the print window, choose the same paper, 100% size and no margins. A label shows a customer’s name, address and phone number: destroy the ones you don’t use."
+msgstr "Dans la fenêtre d’impression, choisissez le même papier, une taille de 100 % et aucune marge. Une étiquette montre le nom, l’adresse et le numéro de téléphone d’un client : détruisez celles que vous n’utilisez pas."
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
+#: src/Presentation/Embeds/EmbedCopy.php
+msgid "Deliver to"
+msgstr "Livrer à"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#: src/Presentation/Admin/ShipmentPresentation.php
+msgid "No phone number on the order"
+msgstr "Aucun numéro de téléphone dans la commande"
+
+#. translators: %s: phone number
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#, php-format
+msgid "Phone: %s"
+msgstr "Téléphone : %s"
+
+#. translators: %s: amount of money
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+#, php-format
+msgid "Not paid yet: %s for the whole order"
+msgstr "Pas encore payé : %s pour toute la commande"
+
+#. translators: %s: carrier name and tracking number
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#, php-format
+msgid "Carrier: %s"
+msgstr "Transporteur : %s"
+
+#. translators: %s: what the customer wrote at checkout
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+#, php-format
+msgid "Customer: %s"
+msgstr "Client : %s"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/NeedsAttentionPage.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
+#: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
+#: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
+msgid "Order"
+msgstr "Commande"
+
+#. translators: 1: number of this parcel, 2: how many parcels there are
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#, php-format
+msgid "Parcel %1$d of %2$d"
+msgstr "Colis %1$d sur %2$d"
+
+#. translators: %s: date
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#, php-format
+msgid "Printed %s"
+msgstr "Imprimé le %s"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "For shop staff"
+msgstr "Pour le personnel"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Item unavailable"
+msgstr "Article indisponible"
+
+#. translators: %d: number of products
+#. translators: %d: number of deliveries
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+#, php-format
+msgid "And %d more."
+msgstr "Et %d de plus."
 
 #: src/Presentation/Admin/DeliveryOffersPage.php
 msgid "Create and manage the delivery choices customers can select."
@@ -7417,6 +7756,28 @@ msgid "Adds Delivery Engine → Riders. Staff give deliveries to a rider and sen
 msgstr "Ajoute Delivery Engine → Livreurs. L’équipe confie des livraisons à un livreur et lui envoie un lien privé. Le livreur voit les adresses et les numéros de téléphone sur son téléphone, et enregistre ce qui est livré et les espèces encaissées. Désactiver ce réglage ferme tous les liens des livreurs. Demande les fiches d’expédition."
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Printed parcel labels"
+msgstr "Étiquettes de colis imprimées"
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Adds a “Print labels” button to Today’s deliveries, to a rider’s page and to each shipment. Staff print a label with the customer’s name, address and phone number, the order number, what is still to be paid and a code that opens the shipment for staff. On A4 paper or on a label printer. Needs shipment records."
+msgstr "Ajoute un bouton « Imprimer les étiquettes » aux livraisons du jour, à la page d’un livreur et à chaque expédition. Le personnel imprime une étiquette avec le nom, l’adresse et le numéro de téléphone du client, le numéro de commande, ce qui reste à payer et un code qui ouvre l’expédition pour le personnel. Sur papier A4 ou sur une imprimante d’étiquettes. Nécessite les fiches d’expédition."
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "Returns"
+msgstr "Retours"
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Adds Delivery Engine → Returns. Staff record goods that come back after a delivery or pickup, or because a delivery failed: why, which items, how they come back, whether they arrived and how it ended. The customer sees where the return stands with their order. Refunds are still made in WooCommerce. Needs shipment records."
+msgstr "Ajoute Delivery Engine → Retours. L’équipe enregistre les articles qui reviennent après une livraison ou un retrait, ou parce qu’une livraison a échoué : pourquoi, quels articles, comment ils reviennent, s’ils sont arrivés et comment cela s’est terminé. Le client voit où en est le retour avec sa commande. Les remboursements se font toujours dans WooCommerce. Demande les fiches d’expédition."
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Let customers follow their delivery"
 msgstr "Permettre aux clients de suivre leur livraison"
 
@@ -8220,6 +8581,7 @@ msgstr "Commandes suspendues (arrête aussi le paiement des commandes avec livra
 
 #: src/Presentation/Admin/EmergencyControlSettings.php
 #: src/Presentation/Admin/EmergencyPause/EmergencyPauseControlScreen.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Reason"
 msgstr "Raison"
 
@@ -8778,23 +9140,6 @@ msgstr "Seules les %d premières commandes sont affichées. D’autres apparaiss
 msgid "No order is waiting."
 msgstr "Aucune commande en attente."
 
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
-#: src/Presentation/Admin/NeedsAttentionPage.php
-#: src/Presentation/Admin/Rider/RidersPage.php
-#: src/Presentation/Admin/ShipmentsPage.php
-#: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
-#: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
-msgid "Order"
-msgstr "Commande"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
-#: src/Presentation/Admin/Rider/RidersPage.php
-#: src/Presentation/Embeds/EmbedCopy.php
-msgid "Deliver to"
-msgstr "Livrer à"
-
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 msgid "Ordered"
 msgstr "Commandé"
@@ -8850,6 +9195,7 @@ msgid "Collected at"
 msgstr "Retrait à"
 
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Open the order"
 msgstr "Ouvrir la commande"
 
@@ -9021,6 +9367,7 @@ msgstr "Vient plutôt retirer"
 
 #: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
 #: src/Presentation/Admin/Pickup/PickupScheduleSection.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Closed"
 msgstr "Fermé"
 
@@ -9824,6 +10171,7 @@ msgid "Review shipment"
 msgstr "Vérifier l’expédition"
 
 #: src/Presentation/Admin/NeedsAttentionPage.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Shipment"
 msgstr "Expédition"
@@ -10527,6 +10875,14 @@ msgstr "Le contrôle de sécurité a échoué."
 #: src/Presentation/Admin/PreviewVariationsEndpoint.php
 msgid "You are not allowed to preview delivery settings."
 msgstr "Vous n’avez pas l’autorisation de prévisualiser les réglages de livraison."
+
+#: src/Presentation/Admin/ProductDeliveryPanel.php
+msgid "This is a translation. It uses the delivery settings of the original product."
+msgstr "Ceci est une traduction. Elle utilise les réglages de livraison du produit d’origine."
+
+#: src/Presentation/Admin/ProductDeliveryPanel.php
+msgid "Open the original product"
+msgstr "Ouvrir le produit d’origine"
 
 #: src/Presentation/Admin/ProductDeliveryPanel.php
 #: src/Presentation/Admin/ScopedConfigurationPage.php
@@ -12878,6 +13234,360 @@ msgstr "Commande minimale %s"
 msgid "Another way of charging"
 msgstr "Autre mode de calcul"
 
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The return was recorded. Come back here when the goods arrive."
+msgstr "Le retour a été enregistré. Revenez ici à l’arrivée des articles."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The return was saved."
+msgstr "Le retour a été enregistré."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The returns policy was saved. It applies to orders placed from now on."
+msgstr "La politique de retour a été enregistrée. Elle s’applique aux commandes passées à partir de maintenant."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Goods that come back after a delivery or pickup, or because a delivery failed. To record one, open the shipment and choose “Record a return”."
+msgstr "Articles qui reviennent après une livraison ou un retrait, ou parce qu’une livraison a échoué. Pour en enregistrer un, ouvrez l’expédition et choisissez « Enregistrer un retour »."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Arrived: decide what happens"
+msgstr "Arrivés : décidez de la suite"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The goods are here. Check them, refund or replace, and finish the return."
+msgstr "Les articles sont là. Vérifiez-les, remboursez ou remplacez, puis terminez le retour."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Oldest first."
+msgstr "Les plus anciens d’abord."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Finished and cancelled"
+msgstr "Terminés et annulés"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Newest first."
+msgstr "Les plus récents d’abord."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "None."
+msgstr "Aucune."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Return"
+msgstr "Retour"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "Goods"
+msgstr "Articles"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Recorded"
+msgstr "Enregistré"
+
+#. translators: %d: number of returns
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "Only %d returns are shown."
+msgstr "Seuls %d retours sont affichés."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Your returns policy"
+msgstr "Votre politique de retour"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Customers read this with their order. While everything is empty, the shop promises nothing and customers see no policy. An order keeps the policy it was placed under."
+msgstr "Les clients la lisent avec leur commande. Tant que tout est vide, le magasin ne promet rien et les clients ne voient aucune politique. Une commande garde la politique en vigueur au moment où elle a été passée."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "No returns policy is shown to customers."
+msgstr "Aucune politique de retour n’est affichée aux clients."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Customers read now:"
+msgstr "Les clients lisent actuellement :"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Days to return goods"
+msgstr "Jours pour retourner les articles"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Counted from the day the customer gets the goods. 0 promises no number of days."
+msgstr "Comptés à partir du jour où le client reçoit les articles. 0 ne promet aucun nombre de jours."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Also when the customer only changed their mind"
+msgstr "Aussi quand le client a simplement changé d’avis"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Who pays for the return"
+msgstr "Qui paie le retour"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Say nothing about it"
+msgstr "Ne rien en dire"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The shop for wrong, damaged or faulty goods, otherwise the customer"
+msgstr "Le magasin pour les articles erronés, endommagés ou défectueux, sinon le client"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Shown only with a number of days."
+msgstr "Affiché seulement avec un nombre de jours."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Goods that can’t come back"
+msgstr "Articles qui ne peuvent pas être retournés"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "For example cut cable or opened paint. Staff check this themselves: the plugin does not stop a return."
+msgstr "Par exemple du câble coupé ou de la peinture ouverte. L’équipe le vérifie elle-même : l’extension n’empêche aucun retour."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Anything else customers should read"
+msgstr "Autres informations à lire par les clients"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "For staff only"
+msgstr "Pour l’équipe uniquement"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "When a customer refuses the onward delivery price at a station, tell staff to give back everything the customer paid, the delivery included"
+msgstr "Quand un client refuse, à une gare, le prix de la suite de la livraison, dire à l’équipe de rembourser tout ce que le client a payé, livraison comprise"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Save returns policy"
+msgstr "Enregistrer la politique de retour"
+
+#. translators: %s: order number
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "Record a return for order %s"
+msgstr "Enregistrer un retour pour la commande %s"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "This changes no order, stock or payment. The customer sees the return with their order."
+msgstr "Cela ne modifie ni commande, ni stock, ni paiement. Le client voit le retour avec sa commande."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Back to the shipment"
+msgstr "Retour à l’expédition"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Everything in this shipment is already in a return."
+msgstr "Tout le contenu de cette expédition fait déjà l’objet d’un retour."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "What comes back"
+msgstr "Ce qui revient"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "How many come back"
+msgstr "Quantité retournée"
+
+#. translators: %s: product name
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "How many of %s come back"
+msgstr "Quantité retournée de %s"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Choose…"
+msgstr "Choisissez…"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "How it comes back"
+msgstr "Mode de retour"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "As your returns policy says"
+msgstr "Selon votre politique de retour"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Record the return"
+msgstr "Enregistrer le retour"
+
+#. translators: %s: date
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "The days to return this order ended on %s. You can still accept it."
+msgstr "Le délai de retour de cette commande a pris fin le %s. Vous pouvez quand même accepter le retour."
+
+#. translators: %s: date
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "The customer may return this order until %s."
+msgstr "Le client peut retourner cette commande jusqu’au %s."
+
+#. translators: %s: the goods, in the shop's own words
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "Can’t come back, by the policy of this order: %s"
+msgstr "Ne peuvent pas être retournés, selon la politique de cette commande : %s"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "All returns"
+msgstr "Tous les retours"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The customer refused the onward price. Your rule: give back everything they paid, the delivery included. Make the refund in WooCommerce."
+msgstr "Le client a refusé le prix de la suite de la livraison. Votre règle : rembourser tout ce qu’il a payé, livraison comprise. Faites le remboursement dans WooCommerce."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
+msgid "Details"
+msgstr "Informations"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "Arrived"
+msgstr "Reçu"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Refund in WooCommerce"
+msgstr "Remboursement dans WooCommerce"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Agreed"
+msgstr "Prévu"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Condition"
+msgstr "État"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Notes and cost"
+msgstr "Notes et frais"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
+#: src/Presentation/Embeds/EmbedCopy.php
+msgid "Save"
+msgstr "Enregistrer"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "When the goods arrive"
+msgstr "À l’arrivée des articles"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Count and check them first. Enter 0 for a product that did not arrive."
+msgstr "Comptez-les et vérifiez-les d’abord. Saisissez 0 pour un produit qui n’est pas arrivé."
+
+#. translators: %s: product name
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "How many of %s arrived"
+msgstr "Quantité reçue de %s"
+
+#. translators: %s: product name
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "Condition of %s"
+msgstr "État de %s"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The goods arrived"
+msgstr "Les articles sont arrivés"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "They are on the way back"
+msgstr "Ils sont en cours de retour"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Cancel this return"
+msgstr "Annuler ce retour"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Decide what happens"
+msgstr "Décidez de la suite"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The shipment is still open. Set it to “Returned to store” too."
+msgstr "L’expédition est encore ouverte. Passez-la aussi à « Retournée au magasin »."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Nothing is refunded and no stock changes here. To give money back, first make the refund on the WooCommerce order, where you also choose whether the goods go back into stock. Then choose that refund below."
+msgstr "Rien n’est remboursé et aucun stock ne change ici. Pour rembourser, faites d’abord le remboursement sur la commande WooCommerce, où vous choisissez aussi si les articles sont remis en stock. Choisissez ensuite ce remboursement ci-dessous."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "No refund"
+msgstr "Aucun remboursement"
+
+#. translators: 1: refund number, 2: amount of money, 3: currency
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "Refund #%1$d: %2$s %3$s"
+msgstr "Remboursement n° %1$d : %2$s %3$s"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "How it ended"
+msgstr "Résultat"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Finish the return"
+msgstr "Terminer le retour"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Marked by mistake: the goods are not here"
+msgstr "Marqué par erreur : les articles ne sont pas là"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Record a return"
+msgstr "Enregistrer un retour"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "That return or shipment could not be found."
+msgstr "Ce retour ou cette expédition est introuvable."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "These goods have not left the shop yet, so nothing can come back. Cancel the shipment instead."
+msgstr "Ces articles n’ont pas encore quitté le magasin, rien ne peut donc revenir. Annulez plutôt l’expédition."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Not saved. Enter how many come back for at least one product."
+msgstr "Non enregistré. Saisissez la quantité retournée pour au moins un produit."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Not saved. More would come back than was sent. Check the other returns of this shipment."
+msgstr "Non enregistré. Il reviendrait plus d’articles qu’il n’en a été envoyé. Vérifiez les autres retours de cette expédition."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Not saved. Something is not filled in: choose an answer in every list, and enter how many arrived."
+msgstr "Non enregistré. Il manque une information : choisissez une réponse dans chaque liste et saisissez la quantité reçue."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Not saved. Someone else changed this return while the page was open. Look at it again."
+msgstr "Non enregistré. Une autre personne a modifié ce retour pendant que la page était ouverte. Vérifiez-le de nouveau."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Not saved. Make the refund on the WooCommerce order first, then choose it here."
+msgstr "Non enregistré. Faites d’abord le remboursement sur la commande WooCommerce, puis choisissez-le ici."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Not saved. This step is not possible for this return now."
+msgstr "Non enregistré. Cette étape n’est pas possible pour ce retour actuellement."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Message to the customer"
+msgstr "Message au client"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Optional. The customer sees it with the return."
+msgstr "Facultatif. Le client le voit avec le retour."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Note for staff"
+msgstr "Note pour l’équipe"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Optional. The customer never sees it."
+msgstr "Facultatif. Le client ne la voit jamais."
+
 #: src/Presentation/Admin/Rider/RidersPage.php
 msgid "Riders"
 msgstr "Livreurs"
@@ -13022,17 +13732,8 @@ msgid "All riders"
 msgstr "Tous les livreurs"
 
 #: src/Presentation/Admin/Rider/RidersPage.php
-msgid "Details"
-msgstr "Informations"
-
-#: src/Presentation/Admin/Rider/RidersPage.php
 msgid "Delivers for the shop. Untick this when the rider leaves: their link stops at once."
 msgstr "Livre pour la boutique. Décochez cette case lorsque le livreur s’en va : son lien s’arrête immédiatement."
-
-#: src/Presentation/Admin/Rider/RidersPage.php
-#: src/Presentation/Embeds/EmbedCopy.php
-msgid "Save"
-msgstr "Enregistrer"
 
 #: src/Presentation/Admin/Rider/RidersPage.php
 msgid "Private link"
@@ -13081,10 +13782,6 @@ msgid "Open deliveries"
 msgstr "Livraisons en cours"
 
 #: src/Presentation/Admin/Rider/RidersPage.php
-msgid "None."
-msgstr "Aucune."
-
-#: src/Presentation/Admin/Rider/RidersPage.php
 msgid "Take back"
 msgstr "Reprendre"
 
@@ -13095,10 +13792,6 @@ msgstr "Ce que le livreur dit avoir encaissé. Comptez l’argent avant de le ma
 #: src/Presentation/Admin/Rider/RidersPage.php
 msgid "Had to pay"
 msgstr "Devait payer"
-
-#: src/Presentation/Admin/Rider/RidersPage.php
-msgid "Recorded"
-msgstr "Enregistré"
 
 #: src/Presentation/Admin/Rider/RidersPage.php
 msgid "Correct the amount"
@@ -13153,10 +13846,6 @@ msgstr "Aucun lien"
 #: src/Presentation/Admin/Rider/RidersPage.php
 msgid "Phone or WhatsApp number"
 msgstr "Numéro de téléphone ou WhatsApp"
-
-#: src/Presentation/Admin/Rider/RidersPage.php
-msgid "Choose…"
-msgstr "Choisissez…"
 
 #: src/Presentation/Admin/ScopedConfigurationPage.php
 msgid "Choose what to set up: the whole shop, a product or a variation."
@@ -13861,11 +14550,6 @@ msgstr "Une expédition de cette commande payée n’a été enregistrée qu’e
 msgid "Store pickup: %s"
 msgstr "Retrait en magasin : %s"
 
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#: src/Presentation/Admin/ShipmentPresentation.php
-msgid "No phone number on the order"
-msgstr "Aucun numéro de téléphone dans la commande"
-
 #. translators: 1: store name, 2: order number
 #: src/Presentation/Admin/ShipmentPresentation.php
 #, php-format
@@ -14169,12 +14853,6 @@ msgstr "Aucun article n’est enregistré dans cette expédition."
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "SKU"
 msgstr "UGS"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#: src/Presentation/Admin/ShipmentsPage.php
-#: src/Presentation/Admin/TodaysDeliveriesPage.php
-msgid "Item unavailable"
-msgstr "Article indisponible"
 
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "No shipment history has been recorded yet."
@@ -15519,14 +16197,6 @@ msgid_plural "%d deliveries were not changed."
 msgstr[0] "%d livraison n’a pas été modifiée."
 msgstr[1] "%d livraisons n’ont pas été modifiées."
 
-#. translators: %d: number of products
-#. translators: %d: number of deliveries
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#: src/Presentation/Admin/TodaysDeliveriesPage.php
-#, php-format
-msgid "And %d more."
-msgstr "Et %d de plus."
-
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
 msgid "All shipments"
 msgstr "Toutes les expéditions"
@@ -15540,6 +16210,10 @@ msgstr "Cette liste n’est pas complète"
 #, php-format
 msgid "Only the newest %d deliveries were looked at. Record what was delivered, so finished work leaves this list, and look for older ones under Shipments."
 msgstr "Seules les %d livraisons les plus récentes ont été examinées. Enregistrez ce qui a été livré, pour que le travail terminé quitte cette liste, et cherchez les plus anciennes dans Expéditions."
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Prints a label for each ticked delivery, or for all of them when none is ticked."
+msgstr "Imprime une étiquette pour chaque livraison cochée, ou pour toutes si aucune n’est cochée."
 
 #. translators: %d: number of orders
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
@@ -15661,20 +16335,6 @@ msgstr "Tout cocher : %s"
 #, php-format
 msgid "Tick delivery %s"
 msgstr "Cocher la livraison %s"
-
-#. translators: %s: amount of money
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#: src/Presentation/Admin/TodaysDeliveriesPage.php
-#, php-format
-msgid "Not paid yet: %s for the whole order"
-msgstr "Pas encore payé : %s pour toute la commande"
-
-#. translators: %s: what the customer wrote at checkout
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#: src/Presentation/Admin/TodaysDeliveriesPage.php
-#, php-format
-msgid "Customer: %s"
-msgstr "Client : %s"
 
 #. translators: %s: date of the order
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
@@ -16225,6 +16885,83 @@ msgstr "La livraison est actuellement indisponible pour ce produit. Veuillez con
 #: src/Presentation/Frontend/CartDeliveryReselectionRenderer.php
 msgid "Delivery options for this item have changed. Choose an option to continue."
 msgstr "Les modes de livraison de cet article ont changé. Choisissez-en un pour continuer."
+
+#. translators: %s: the store's phone number
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+#, php-format
+msgid "To ask for a return, call us on %s."
+msgstr "Pour demander un retour, appelez-nous au %s."
+
+#. translators: %s: return number
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+#: src/Presentation/Privacy/PersonalDataHooks.php
+#, php-format
+msgid "Return %s"
+msgstr "Retour %s"
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "What arrived"
+msgstr "Ce que nous avons reçu"
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "Cost of the return"
+msgstr "Frais de retour"
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "We pay for it."
+msgstr "Nous les prenons en charge."
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "You pay for it."
+msgstr "Ils sont à votre charge."
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "Please bring the goods to our shop."
+msgstr "Veuillez rapporter les articles à notre magasin."
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "We will collect the goods from you."
+msgstr "Nous viendrons chercher les articles chez vous."
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "Please send the goods to us."
+msgstr "Veuillez nous envoyer les articles."
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "The goods are coming back to our shop."
+msgstr "Les articles reviennent à notre magasin."
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "The goods are on their way back to our shop."
+msgstr "Les articles sont en route vers notre magasin."
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "We have the goods and are checking them."
+msgstr "Nous avons reçu les articles et nous les vérifions."
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "We made a refund for this return. How soon you see the money depends on how you paid."
+msgstr "Nous avons effectué un remboursement pour ce retour. Le délai de réception de l’argent dépend de votre mode de paiement."
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "We replaced the goods."
+msgstr "Nous avons remplacé les articles."
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "We repaired the goods."
+msgstr "Nous avons réparé les articles."
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "We delivered the goods again."
+msgstr "Nous avons livré les articles de nouveau."
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "We gave the goods back to you."
+msgstr "Nous vous avons rendu les articles."
+
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "Contact us if you have a question about it."
+msgstr "Contactez-nous si vous avez une question à ce sujet."
 
 #: src/Presentation/Frontend/CustomerShipmentRenderer.php
 msgid "Delivery shipments"
@@ -17196,144 +17933,6 @@ msgctxt "block keyword"
 msgid "deliver to"
 msgstr "livrer à"
 
-#: src/Presentation/Admin/ProductDeliveryPanel.php
-msgid "This is a translation. It uses the delivery settings of the original product."
-msgstr "Ceci est une traduction. Elle utilise les réglages de livraison du produit d’origine."
-
-#: src/Presentation/Admin/ProductDeliveryPanel.php
-msgid "Open the original product"
-msgstr "Ouvrir le produit d’origine"
-
-#: src/Integrations/Status/IntegrationStatusCatalog.php
-msgid "Translate the names, descriptions and instructions you wrote under WPML → String Translation, in the group “CETECH Delivery Engine”. A text without a translation is shown as you wrote it. A translated product uses the delivery settings of the original product."
-msgstr "Traduisez les noms, descriptions et instructions que vous avez écrits dans WPML → Traduction de chaînes, dans le groupe « CETECH Delivery Engine ». Un texte sans traduction s’affiche tel que vous l’avez écrit. Un produit traduit utilise les réglages de livraison du produit d’origine."
-
-#: src/Integrations/Status/IntegrationStatusCatalog.php
-msgid "Delivery texts can be translated"
-msgstr "Les textes de livraison peuvent être traduits"
-
-#: src/Integrations/Status/IntegrationStatusCatalog.php
-msgid "Turn on WPML’s String Translation add-on to translate delivery texts"
-msgstr "Activez le module Traduction de chaînes de WPML pour traduire les textes de livraison"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Print labels"
-msgstr "Imprimer les étiquettes"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Parcel label"
-msgstr "Étiquette de colis"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Print label"
-msgstr "Imprimer l’étiquette"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Opens a page with the label. There you choose the paper and the number of parcels."
-msgstr "Ouvre une page avec l’étiquette. Vous y choisissez le papier et le nombre de colis."
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Parcel labels"
-msgstr "Étiquettes de colis"
-
-#. translators: %d: number of deliveries
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#, php-format
-msgid "Only the first %d are here. Print the rest separately."
-msgstr "Seules les %d premières sont ici. Imprimez les autres séparément."
-
-#. translators: %s: shipment references, separated by commas
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#, php-format
-msgid "No label for %s: the shipment or its order was cancelled, refunded or removed."
-msgstr "Pas d’étiquette pour %s : l’expédition ou sa commande a été annulée, remboursée ou supprimée."
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "There is nothing to print."
-msgstr "Il n’y a rien à imprimer."
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Paper"
-msgstr "Papier"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "A4, four labels on a sheet"
-msgstr "A4, quatre étiquettes par feuille"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Label printer, 100 × 150 mm"
-msgstr "Imprimante d’étiquettes, 100 × 150 mm"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Number of parcels"
-msgstr "Nombre de colis"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Print what is inside"
-msgstr "Imprimer le contenu"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Print the customer’s note"
-msgstr "Imprimer la note du client"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Update"
-msgstr "Mettre à jour"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Print"
-msgstr "Imprimer"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "In the print window, choose the same paper, 100% size and no margins. A label shows a customer’s name, address and phone number: destroy the ones you don’t use."
-msgstr "Dans la fenêtre d’impression, choisissez le même papier, une taille de 100 % et aucune marge. Une étiquette montre le nom, l’adresse et le numéro de téléphone d’un client : détruisez celles que vous n’utilisez pas."
-
-#. translators: %s: phone number
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#, php-format
-msgid "Phone: %s"
-msgstr "Téléphone : %s"
-
-#. translators: %s: carrier name and tracking number
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#, php-format
-msgid "Carrier: %s"
-msgstr "Transporteur : %s"
-
-#. translators: 1: number of this parcel, 2: how many parcels there are
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#, php-format
-msgid "Parcel %1$d of %2$d"
-msgstr "Colis %1$d sur %2$d"
-
-#. translators: %s: date
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#, php-format
-msgid "Printed %s"
-msgstr "Imprimé le %s"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "For shop staff"
-msgstr "Pour le personnel"
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-#: src/Presentation/Admin/FeatureFlagLabels.php
-msgid "Printed parcel labels"
-msgstr "Étiquettes de colis imprimées"
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-#: src/Presentation/Admin/FeatureFlagLabels.php
-msgid "Adds a “Print labels” button to Today’s deliveries, to a rider’s page and to each shipment. Staff print a label with the customer’s name, address and phone number, the order number, what is still to be paid and a code that opens the shipment for staff. On A4 paper or on a label printer. Needs shipment records."
-msgstr "Ajoute un bouton « Imprimer les étiquettes » aux livraisons du jour, à la page d’un livreur et à chaque expédition. Le personnel imprime une étiquette avec le nom, l’adresse et le numéro de téléphone du client, le numéro de commande, ce qui reste à payer et un code qui ouvre l’expédition pour le personnel. Sur papier A4 ou sur une imprimante d’étiquettes. Nécessite les fiches d’expédition."
-
-#: src/Presentation/Admin/TodaysDeliveriesPage.php
-msgid "Prints a label for each ticked delivery, or for all of them when none is ticked."
-msgstr "Imprime une étiquette pour chaque livraison cochée, ou pour toutes si aucune n’est cochée."
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Not everything fits on every label. Leave out the customer’s note or what is inside."
-msgstr "Tout ne tient pas sur chaque étiquette. N’imprimez pas la note du client ou le contenu."
-
 #: src/Application/ProductMessage/ProductMessageTexts.php
 msgid "Pre-order"
 msgstr "Précommande"
@@ -17536,15 +18135,15 @@ msgstr "Aucun message pour l’instant"
 msgid "Customers see nothing until you add one."
 msgstr "Les clients ne voient rien tant que vous n’en ajoutez pas."
 
-#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
-msgid "Your messages"
-msgstr "Vos messages"
-
 #. translators: %d: highest number of messages on one product
 #: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
 #, php-format
 msgid "A product shows at most %d, in this order."
 msgstr "Un produit en affiche au plus %d, dans cet ordre."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Your messages"
+msgstr "Vos messages"
 
 #: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
 msgid "Where"

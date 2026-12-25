@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Tests\Unit\ProductMessage;
 
 use CetechDeliveryEngine\Application\ProductMessage\OrderProductMessages;
+use CetechDeliveryEngine\Application\ProductMessage\ProductMessageFactsReader;
 use CetechDeliveryEngine\Application\ProductMessage\ProductMessages;
 use CetechDeliveryEngine\Application\ProductMessage\ProductMessageStore;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
@@ -16,7 +17,9 @@ use CetechDeliveryEngine\Domain\ProductMessage\ProductMessageWait;
 use CetechDeliveryEngine\Presentation\Admin\ProductMessages\ProductMessagesPage;
 use CetechDeliveryEngine\Presentation\Frontend\ProductMessages\ProductMessageHooks;
 use CetechDeliveryEngine\Presentation\Frontend\ProductMessages\ProductMessageView;
+use CetechDeliveryEngine\Support\Logger;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 final class ProductMessagePlacesTest extends ProductMessageTestCase {
 
@@ -46,6 +49,49 @@ final class ProductMessagePlacesTest extends ProductMessageTestCase {
 		$store->delete( 'aaaaaaaa' );
 		( new OrderProductMessages( new ProductMessages( $store, $this->reader() ) ) )->keep_on_order( $order );
 		self::assertSame( '', $item->get_meta( OrderProductMessages::META ) );
+	}
+
+	#[RunInSeparateProcess]
+	public function test_a_fault_never_stops_an_order_and_is_logged_once(): void {
+		$GLOBALS['cetech_de_log'] = [];
+		eval( 'function wc_get_logger(): object { return new class() { public function log( string $level, string $message, array $context ): void { $GLOBALS["cetech_de_log"][] = $level . " " . $context["error"]; throw new \RuntimeException( "disk full" ); } }; }' ); // phpcs:ignore Squiz.PHP.Eval -- this test's own process only.
+		$broken   = static fn (): never => throw new \RuntimeException( 'database gone' );
+		$store    = self::save( self::message( 'a', [ 'types' => [ 'in_store' ] ] ) );
+		$messages = new ProductMessages( $store, new ProductMessageFactsReader( $broken, $broken, new FeatureFlags() ), null, new Logger() );
+		$orders   = new OrderProductMessages( $messages );
+		$item     = new \WC_Order_Item_Product( [ 'product' => self::product( 1 ) ] );
+		$orders->keep_on_line( $item );
+		$orders->keep_on_order( new \WC_Order( [ 'items' => [ $item ] ] ) );
+
+		self::assertSame( '', $item->get_meta( OrderProductMessages::META ) );
+		self::assertSame( [], ( new ProductMessageHooks( $messages ) )->in_cart( [], [ 'data' => self::product( 1 ) ] ) );
+		self::assertSame( [ 'warning RuntimeException: database gone' ], $GLOBALS['cetech_de_log'] );
+	}
+
+	public function test_messages_that_cannot_be_read_are_left_out(): void {
+		$messages = new ProductMessages( self::save( self::message( 'a' ) ), $this->reader(), static fn (): never => throw new \RuntimeException( 'fault' ) );
+
+		self::assertFalse( $messages->anything_to_show() );
+		self::assertSame( [], $messages->for_product( self::product( 1 ) ) );
+	}
+
+	public function test_a_line_that_cannot_be_read_or_saved_never_stops_an_order(): void {
+		$unreadable = new class() extends \WC_Order_Item_Product {
+			public function get_product(): mixed {
+				throw new \RuntimeException( 'no product' );
+			}
+		};
+		$unsavable = new class( [ 'product' => self::product( 1 ) ] ) extends \WC_Order_Item_Product {
+			public function save(): void {
+				throw new \RuntimeException( 'not saved' );
+			}
+		};
+		$good   = new \WC_Order_Item_Product( [ 'product' => self::product( 1 ) ] );
+		$orders = new OrderProductMessages( $this->messages( self::message( 'a' ) ) );
+		$orders->keep_on_line( $unreadable );
+		$orders->keep_on_order( new \WC_Order( [ 'items' => [ $unreadable, $unsavable, $good ] ] ) );
+
+		self::assertSame( [ 'Message a' ], OrderProductMessages::lines( $good, true ) );
 	}
 
 	public function test_broken_order_data_prints_nothing(): void {

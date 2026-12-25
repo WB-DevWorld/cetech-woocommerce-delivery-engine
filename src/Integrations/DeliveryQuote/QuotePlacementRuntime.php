@@ -285,15 +285,32 @@ final class QuotePlacementRuntime implements EmergencyFinalPlacementGuard, Emerg
 		if ( null === $this->pay_continuation ) { return; }
 		if ( ! $this->store_payment_hook_supported() || ! is_object( $context ) || 'Automattic\\WooCommerce\\StoreApi\\Payments\\PaymentContext' !== get_class( $context ) || ! $context->order instanceof \WC_Order || $context->order->get_id() !== $this->pay_continuation->order_id() || $context->payment_method !== $this->pay_continuation->method() || ! $this->pay_continuation->verify() ) { throw new \RuntimeException( EmergencyControlResponse::message() ); }
 	}
+	/**
+	 * The guard must be the first callback and WooCommerce's own handler must still be
+	 * there, once. Other plugins may listen between or after them: payment plugins
+	 * (Paystack, Stripe and others) do so for every order, whichever method the
+	 * customer picks. They run after the guard, and the gateway wrapper checks the
+	 * order again just before WooCommerce asks the gateway for payment.
+	 */
 	private function store_payment_hook_supported(): bool {
 		$hook = $GLOBALS['wp_filter']['woocommerce_rest_checkout_process_payment_with_context'] ?? null;
-		if ( ! $hook instanceof \WP_Hook || ! is_array( $hook->callbacks ) ) { return false; } $ours = 0; $native = 0;
-		foreach ( $hook->callbacks as $priority => $callbacks ) { foreach ( $callbacks as $callback ) {
-			$fn = $callback['function'] ?? null; if ( ( $callback['accepted_args'] ?? null ) !== 2 || ! is_array( $fn ) ) { return false; }
-			if ( $fn === [ $this, 'guard_store_payment_context' ] && -PHP_INT_MAX === $priority ) { ++$ours; continue; }
-			if ( is_object( $fn[0] ?? null ) && 'Automattic\\WooCommerce\\StoreApi\\Legacy' === get_class( $fn[0] ) && 'process_legacy_payment' === ( $fn[1] ?? null ) && 999 === $priority ) { ++$native; continue; }
-			return false;
-		} } return 1 === $ours && 1 === $native;
+		if ( ! $hook instanceof \WP_Hook || ! is_array( $hook->callbacks ) ) { return false; }
+		$ordered = $hook->callbacks; ksort( $ordered, SORT_NUMERIC );
+		$position = 0; $guard = []; $native = 0;
+		foreach ( $ordered as $priority => $callbacks ) {
+			foreach ( $callbacks as $callback ) {
+				$fn = $callback['function'] ?? null; $two = 2 === ( $callback['accepted_args'] ?? null );
+				if ( $fn === [ $this, 'guard_store_payment_context' ] ) {
+					if ( ! $two ) { return false; }
+					$guard[] = $position;
+				} elseif ( is_array( $fn ) && is_object( $fn[0] ?? null ) && 'Automattic\\WooCommerce\\StoreApi\\Legacy' === get_class( $fn[0] ) && 'process_legacy_payment' === ( $fn[1] ?? null ) ) {
+					if ( ! $two || 999 !== $priority ) { return false; }
+					++$native;
+				}
+				++$position;
+			}
+		}
+		return [ 0 ] === $guard && 1 === $native;
 	}
 
 	/** Native order-pay authorization, before any private quote/binding lookup. */

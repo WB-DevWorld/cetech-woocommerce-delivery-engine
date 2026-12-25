@@ -12,6 +12,8 @@ use WC_Product;
 /**
  * Keeps the messages an order was placed with on its lines: the words the customer read, and which
  * version of which message they came from. Later changes do not reach an order.
+ *
+ * This runs while an order is being placed. Whatever goes wrong here is logged, and the order goes on.
  */
 final class OrderProductMessages {
 
@@ -31,14 +33,22 @@ final class OrderProductMessages {
 			return;
 		}
 		foreach ( $order->get_items() as $item ) {
-			if ( $this->update( $item ) ) {
-				$item->save();
+			try {
+				if ( $this->update( $item ) ) {
+					$item->save();
+				}
+			} catch ( \Throwable $error ) {
+				$this->messages->report( $error );
 			}
 		}
 	}
 
 	public function keep_on_line( mixed $item ): void {
-		$this->update( $item );
+		try {
+			$this->update( $item );
+		} catch ( \Throwable $error ) {
+			$this->messages->report( $error );
+		}
 	}
 
 	/** True when the line changed and still has to be saved. */

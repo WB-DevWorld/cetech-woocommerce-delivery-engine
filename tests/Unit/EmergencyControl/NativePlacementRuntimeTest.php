@@ -98,6 +98,32 @@ final class NativePlacementRuntimeTest extends TestCase {
 		$order = new PlacementPayOrderFixture( 9 ); self::assertFalse( $runtime->authorize_saved_order( $order ) );
 		$_GET['key'] = 'retained-native-order-key'; self::assertTrue( $runtime->authorize_saved_order( $order ) );
 	}
+	/** @dataProvider store_payment_listeners */
+	public function test_blocks_payment_hook_allows_other_plugins_after_the_guard( array $listeners, bool $accepted ): void {
+		if ( ! class_exists( '\WP_Hook', false ) ) { eval( 'class WP_Hook { public array $callbacks = []; }' ); }
+		if ( ! class_exists( '\Automattic\WooCommerce\StoreApi\Legacy', false ) ) { eval( 'namespace Automattic\WooCommerce\StoreApi; class Legacy { public function process_legacy_payment(): void {} }' ); }
+		$runtime = $this->runtime( true, true );
+		$known = [ 'guard' => [ $runtime, 'guard_store_payment_context' ], 'native' => [ new \Automattic\WooCommerce\StoreApi\Legacy(), 'process_legacy_payment' ], 'other' => [ new \ArrayObject(), 'count' ], 'closure' => static function (): void {}, 'function' => 'strlen' ];
+		$hook = ( new \ReflectionClass( \WP_Hook::class ) )->newInstanceWithoutConstructor(); $hook->callbacks = [];
+		foreach ( $listeners as [ $name, $priority, $args ] ) { $hook->callbacks[ $priority ][] = [ 'function' => $known[ $name ], 'accepted_args' => $args ]; }
+		$before = $GLOBALS['wp_filter'] ?? null; $GLOBALS['wp_filter'] = [ 'woocommerce_rest_checkout_process_payment_with_context' => $hook ];
+		try { self::assertSame( $accepted, ( new \ReflectionMethod( $runtime, 'store_payment_hook_supported' ) )->invoke( $runtime ) ); }
+		finally { if ( null === $before ) { unset( $GLOBALS['wp_filter'] ); } else { $GLOBALS['wp_filter'] = $before; } }
+	}
+	public static function store_payment_listeners(): array {
+		$guard = [ 'guard', -PHP_INT_MAX, 2 ]; $native = [ 'native', 999, 2 ];
+		return [
+			'WooCommerce alone'                    => [ [ $guard, $native ], true ],
+			'a payment plugin before WooCommerce'  => [ [ $native, [ 'other', 8, 2 ], $guard ], true ],
+			'several, of every kind of callback'   => [ [ $guard, [ 'closure', 8, 1 ], [ 'function', 9, 2 ], $native, [ 'other', 9999, 2 ] ], true ],
+			'a listener that runs before the guard' => [ [ [ 'other', PHP_INT_MIN, 2 ], $guard, $native ], false ],
+			'same priority, but ahead of the guard' => [ [ [ 'other', -PHP_INT_MAX, 2 ], $guard, $native ], false ],
+			'the guard was removed'                => [ [ [ 'other', 8, 2 ], $native ], false ],
+			'the guard twice'                      => [ [ $guard, $guard, $native ], false ],
+			'WooCommerce was removed'              => [ [ $guard, [ 'other', 8, 2 ] ], false ],
+			'WooCommerce was moved'                => [ [ $guard, [ 'native', 5, 2 ] ], false ],
+		];
+	}
 }
 
 final class PlacementPayOrderFixture extends \WC_Order {

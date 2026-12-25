@@ -9,7 +9,10 @@ use CetechDeliveryEngine\Application\FeeAfterOrder\FeeArrangementStore;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
 use CetechDeliveryEngine\Application\Privacy\DeliveryDetailsEraser;
 use CetechDeliveryEngine\Application\WhatsApp\WhatsAppConsent;
+use CetechDeliveryEngine\Domain\Returns\ReturnStore;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
+use CetechDeliveryEngine\Infrastructure\Persistence\ReturnSchema;
+use CetechDeliveryEngine\Infrastructure\Persistence\WpdbReturnStore;
 
 /**
  * Answers WooCommerce's personal data tools for orders and customers.
@@ -26,7 +29,8 @@ final class PersonalDataHooks {
 	public function __construct(
 		private readonly DeliveryDetailsEraser $eraser,
 		private readonly ShipmentRepositoryInterface $shipments,
-		private readonly OrderDeliverySnapshotReader $snapshots
+		private readonly OrderDeliverySnapshotReader $snapshots,
+		private readonly ReturnStore $returns = new WpdbReturnStore()
 	) {
 	}
 
@@ -146,6 +150,14 @@ final class PersonalDataHooks {
 						: __( 'Stopped on %s (UTC)', 'cetech-woocommerce-delivery-engine' ),
 					(string) ( $consent['at'] ?? '' )
 				),
+			];
+		}
+
+		foreach ( ReturnSchema::is_ready() ? $this->returns->for_order( $order->get_id() ) : [] as $return ) {
+			$data[] = [
+				/* translators: %s: return number */
+				'name'  => sprintf( __( 'Return %s', 'cetech-woocommerce-delivery-engine' ), $return->reference() ),
+				'value' => implode( ', ', array_filter( [ $return->reason->label(), $return->status->label(), $return->outcome?->label(), $return->customer_note ] ) ),
 			];
 		}
 

@@ -32,6 +32,7 @@ final class PluginModules {
 			new RiderPageModule(),
 			new ProductMessagesModule(),
 			new DeliveryLabelsModule(),
+			new ReturnsModule(),
 			new TranslationModule(),
 			new CliModule(),
 		];

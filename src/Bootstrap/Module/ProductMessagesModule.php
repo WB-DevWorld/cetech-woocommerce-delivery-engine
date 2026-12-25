@@ -21,6 +21,7 @@ use CetechDeliveryEngine\Presentation\Admin\ProductMessages\ProductMessageChoice
 use CetechDeliveryEngine\Presentation\Admin\ProductMessages\ProductMessagesPage;
 use CetechDeliveryEngine\Presentation\Frontend\ProductMessages\ProductMessageHooks;
 use CetechDeliveryEngine\Presentation\Frontend\ProductMessages\ProductMessageView;
+use CetechDeliveryEngine\Support\Logger;
 
 /**
  * Short messages with a product, such as "Pre-order"; see docs/operations/PRODUCT_MESSAGES.md.
@@ -46,7 +47,7 @@ final class ProductMessagesModule implements PluginModule {
 				$c->get( FeatureFlags::class )
 			)
 		);
-		$container->singleton( ProductMessages::class, static fn ( ServiceContainer $c ): ProductMessages => new ProductMessages( $c->get( ProductMessageStore::class ), $c->get( ProductMessageFactsReader::class ) ) );
+		$container->singleton( ProductMessages::class, static fn ( ServiceContainer $c ): ProductMessages => new ProductMessages( $c->get( ProductMessageStore::class ), $c->get( ProductMessageFactsReader::class ), null, $c->get( Logger::class ) ) );
 		$container->singleton( ProductMessageHooks::class, static fn ( ServiceContainer $c ): ProductMessageHooks => new ProductMessageHooks( $c->get( ProductMessages::class ) ) );
 	}
 

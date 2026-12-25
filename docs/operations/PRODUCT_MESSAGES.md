@@ -6,7 +6,7 @@ A message only informs. It never changes a price, the stock, the delivery option
 
 ## Switch it on
 
-Tick **Messages with products** in Settings, under Advanced settings (`enable_product_messages`). It is off, and the Activate button leaves it off. There is no database change. Until staff write a message, nothing changes for customers.
+Tick **Messages with products** in Settings, under Advanced settings (`enable_product_messages`). It is off, and the Activate button leaves it off. It adds no table and needs no upgrade of the database. Until staff write a message, nothing changes for customers.
 
 ## Write a message
 
@@ -32,6 +32,8 @@ In the product's **General** tab, and in each variation, **Product messages** ha
 ## Orders
 
 An order keeps the words its customer was told, in their language, and which version of which message they came from. Later changes and deletions do not reach it. Staff see all of them on the order page. Customers see those that have **Order page and order emails** ticked. Orders placed while the switch was off have none.
+
+An error while working out a message never stops a page, a cart or an order. The message is left out, and WooCommerce's log `cetech-delivery-engine` has a warning.
 
 ## Page caches
 

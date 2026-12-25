@@ -8,6 +8,7 @@ use CetechDeliveryEngine\Application\Translation\StorefrontLanguage;
 use CetechDeliveryEngine\Domain\ProductMessage\ProductMessage;
 use CetechDeliveryEngine\Domain\ProductMessage\ProductMessageChoice;
 use CetechDeliveryEngine\Domain\ProductMessage\ProductMessageFacts;
+use CetechDeliveryEngine\Support\Logger;
 use WC_Product;
 
 /** Which messages belong to a product now. */
@@ -27,17 +28,44 @@ final class ProductMessages {
 
 	private \Closure $clock;
 
+	private bool $failure_logged = false;
+
 	/** @param (callable(): int)|null $clock */
-	public function __construct( private ProductMessageStore $store, private ProductMessageFactsReader $reader, ?callable $clock = null ) {
+	public function __construct( private ProductMessageStore $store, private ProductMessageFactsReader $reader, ?callable $clock = null, private ?Logger $logger = null ) {
 		$this->clock = null === $clock ? time( ... ) : \Closure::fromCallable( $clock );
 	}
 
 	/**
+	 * Never fails: a message only informs, so a fault here must not stop a page, a cart or an order.
+	 *
 	 * @param string|null $place One of ProductMessage::PLACES, or null for every message of the product.
 	 *
 	 * @return list<ShownProductMessage>
 	 */
 	public function for_product( WC_Product $product, ?string $place = null ): array {
+		try {
+			return $this->find( $product, $place );
+		} catch ( \Throwable $error ) {
+			$this->report( $error );
+
+			return [];
+		}
+	}
+
+	/** Once per page is enough. */
+	public function report( \Throwable $error ): void {
+		if ( $this->failure_logged ) {
+			return;
+		}
+		$this->failure_logged = true;
+		try {
+			$this->logger?->warning( 'Product messages were left out because of an error.', [ 'error' => $error::class . ': ' . $error->getMessage(), 'at' => basename( $error->getFile() ) . ':' . $error->getLine() ] );
+		} catch ( \Throwable ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- a full disk must not stop an order either.
+		}
+	}
+
+	/** @return list<ShownProductMessage> */
+	private function find( WC_Product $product, ?string $place ): array {
 		$messages = $this->current();
 		if ( [] === $messages ) {
 			return [];
@@ -131,6 +159,15 @@ final class ProductMessages {
 
 	/** @return array<string, ProductMessage> */
 	private function current(): array {
-		return $this->current ??= array_filter( $this->store->all(), $this->is_shown_now( ... ) );
+		if ( null === $this->current ) {
+			$this->current = [];
+			try {
+				$this->current = array_filter( $this->store->all(), $this->is_shown_now( ... ) );
+			} catch ( \Throwable $error ) {
+				$this->report( $error );
+			}
+		}
+
+		return $this->current;
 	}
 }
