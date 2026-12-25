@@ -57,7 +57,7 @@ Customer addresses and phone numbers, prices at checkout, supplier and cost info
 
 The plugin sends nothing to CETECH. If the shop connects [WhatsApp](WHATSAPP_MESSAGES.md) and a customer asks for messages, WhatsApp receives the phone number, the order number and the link to the delivery status page. The shop's privacy notice must say so. GitHub (for the CETECH place list) or GeoNames sees only the server that downloads a country file. Webhooks go only to addresses that staff add.
 
-**Law (UNKNOWN, ask a lawyer):** in Ghana the [Data Protection Act, 2012 (Act 843)](https://ghalii.org/akn/gh/act/2012/843/eng@2012-05-18) applies to customer data, and a new bill was introduced in 2025. We could not confirm its state. Before going live, decide and write down: how long delivery records are kept, what the shop's privacy notice says about delivery, and who answers requests for access or removal.
+**Law (UNKNOWN, ask a lawyer):** in Ghana the [Data Protection Act, 2012 (Act 843)](https://ghalii.org/akn/gh/act/2012/843/eng@2012-05-18) applies to customer data, and a new bill was introduced in 2025. We could not confirm its state. Before going live, decide and write down: what the shop's privacy notice says about delivery, and who answers requests for access or removal.
 
 ### The delivery status page
 
@@ -78,7 +78,7 @@ It is public, so it is built as if the link may be passed on:
 | Tools > Erase Personal Data | The address, recipient, tracking details and notes go, and the saved cart and destination. The option, price, dates and status stay. **Orders are included only when WooCommerce > Settings > Accounts & Privacy > "Remove personal data from orders on request" is ticked.** It is off in a new WooCommerce |
 | WooCommerce removes or anonymizes old orders (its own keep times, same page) | The same |
 | An order is deleted for good | Tracking details and notes of its shipments go. The shipment row stays, without them |
-| The keep time in Delivery Engine > Settings > Advanced > Data tools is over | The same details go, and the order keeps its own address. It counts from the last change to the order and its shipments, and skips an order with an unfinished shipment. **It starts at "Keep them", which removes nothing.** Only administrators can change it. It runs with WooCommerce's daily clean-up |
+| The keep time in Delivery Engine > Settings > Advanced > Data tools is over | The same details go, and the order keeps its own address. It counts from the last change to the order and its shipments, and skips an order with an unfinished shipment. **It starts at "Keep them", which removes nothing.** The owner chose 5 years and 3 months for the CETECH shop. Only administrators can change it. It runs with WooCommerce's daily clean-up |
 | Tools > Export Personal Data | WooCommerce's order export also has the delivery address and recipient, tracking and the customer note. Staff notes are left out |
 
 What stays, on purpose:

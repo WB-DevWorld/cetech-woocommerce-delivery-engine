@@ -740,3 +740,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** The refusal is gone on the throwaway shop, and the hook was the only difference.
 - **What we learned:** Both parts passed their own tests. The clash appeared only when they ran together.
 - **Recommendation:** Before you attach to a hook, search the source for checks that list hooks. `LegacyQuoteSourceLocalBinding` is one.
+
+### 61. Try the way back with a backup that is broken
+
+**Certainty:** Verified on a throwaway shop, 25 December 2026. Not yet run on the training site.
+
+- **Context:** The training site has a script that installs a package and can go back to a backup.
+- **Challenge:** It left newer tables behind. While that was being corrected, a deliberately broken backup was reported as restored, and half of the tables were missing.
+- **Root cause:** `wp db import` reports success when the SQL breaks halfway. The database client also printed the failing rows, and the logs of that workflow are public.
+- **Action:** The script checks the backup before it changes anything, loads it in a way that reports errors, puts the site back when loading fails, and keeps the client's output on the server.
+- **Outcome:** A good backup restores all 99 tables. A broken one ends with an error and the site as it was. A backup of another site is refused at the start.
+- **What we learned:** `wp db clean` cannot run on a half-restored site, because WordPress no longer starts. The first version of the way back failed for that reason.
+- **Recommendation:** Test a restore with a good, a broken and a wrong backup, and check the result in the database, not in the message.

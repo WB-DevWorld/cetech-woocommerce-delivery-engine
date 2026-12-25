@@ -509,6 +509,7 @@ jobs:
           name: store-smoke-diagnostic
           path: ${{ runner.temp }}/cetech-de-php85-wp/store-smoke-diagnostic.json
           if-no-files-found: warn
+          retention-days: 14
       - name: Retain targeted native opening qualification receipt
         if: always()
         uses: actions/upload-artifact@v4
@@ -516,6 +517,7 @@ jobs:
           name: opening-native-qualification
           path: ${{ runner.temp }}/cetech-de-php85-wp/opening-qualification-results.json
           if-no-files-found: warn
+          retention-days: 14
 
       - name: Retain fresh-process CPT quote placement qualification receipt
         if: always()
@@ -524,6 +526,7 @@ jobs:
           name: opening-quote-placement-cpt-qualification
           path: ${{ runner.temp }}/cetech-de-php85-wp/opening-quote-placement-cpt-results.json
           if-no-files-found: warn
+          retention-days: 14
 
       - name: Retain authenticated HTTP opening qualification receipt
         if: always()
@@ -532,6 +535,7 @@ jobs:
           name: opening-http-qualification
           path: ${{ runner.temp }}/cetech-de-php85-wp/opening-http-qualification-results.json
           if-no-files-found: warn
+          retention-days: 14
 
       - name: Retain separate immutable promise storage qualification receipt
         if: always()
@@ -540,6 +544,7 @@ jobs:
           name: opening-promise-storage-qualification
           path: ${{ runner.temp }}/cetech-de-php85-wp/opening-promise-storage-results.json
           if-no-files-found: warn
+          retention-days: 14
 
       - name: Retain separate pure promise calculation qualification receipt
         if: always()
@@ -548,6 +553,7 @@ jobs:
           name: opening-promise-calculation-qualification
           path: ${{ runner.temp }}/cetech-de-php85-wp/opening-promise-calculation-results.json
           if-no-files-found: warn
+          retention-days: 14
 
       - name: Retain native promise handoff HPOS receipt
         if: always()
@@ -556,6 +562,7 @@ jobs:
           name: opening-promise-handoff-qualification
           path: ${{ runner.temp }}/cetech-de-php85-wp/opening-promise-handoff-results.json
           if-no-files-found: warn
+          retention-days: 14
 
       - name: Retain fresh-process promise handoff CPT receipt
         if: always()
@@ -564,6 +571,7 @@ jobs:
           name: opening-promise-handoff-cpt-qualification
           path: ${{ runner.temp }}/cetech-de-php85-wp/opening-promise-handoff-cpt-results.json
           if-no-files-found: warn
+          retention-days: 14
 
       - name: Retain authenticated promise handoff HTTP and browser receipt
         if: always()
@@ -572,6 +580,7 @@ jobs:
           name: opening-promise-handoff-http-qualification
           path: ${{ runner.temp }}/cetech-de-php85-wp/opening-http-promise-handoff-results.json
           if-no-files-found: warn
+          retention-days: 14
 
       - name: Retain native promise configuration and shipment HPOS receipt
         if: always()
@@ -580,6 +589,7 @@ jobs:
           name: opening-promise-native-configuration-qualification
           path: ${{ runner.temp }}/cetech-de-php85-wp/opening-promise-native-configuration-results.json
           if-no-files-found: warn
+          retention-days: 14
 
       - name: Retain fresh-process promise configuration and shipment CPT receipt
         if: always()
@@ -588,6 +598,7 @@ jobs:
           name: opening-promise-native-configuration-cpt-qualification
           path: ${{ runner.temp }}/cetech-de-php85-wp/opening-promise-native-configuration-cpt-results.json
           if-no-files-found: warn
+          retention-days: 14
 
       - name: Retain authenticated promise configuration HTTP and browser receipt
         if: always()
@@ -596,6 +607,7 @@ jobs:
           name: opening-promise-native-configuration-http-qualification
           path: ${{ runner.temp }}/cetech-de-php85-wp/opening-http-promise-native-configuration-results.json
           if-no-files-found: warn
+          retention-days: 14
 
       - name: Retain independent P06 opening-promise-qualification-bounds receipt
         if: always()
@@ -604,6 +616,7 @@ jobs:
           name: opening-promise-qualification-bounds
           path: ${{ runner.temp }}/cetech-de-php85-wp/opening-promise-qualification-bounds-results.json
           if-no-files-found: warn
+          retention-days: 14
 
       - name: Retain independent P06 opening-promise-qualification-native-bounds receipt
         if: always()
@@ -612,6 +625,7 @@ jobs:
           name: opening-promise-qualification-native-bounds
           path: ${{ runner.temp }}/cetech-de-php85-wp/opening-promise-qualification-native-bounds-results.json
           if-no-files-found: warn
+          retention-days: 14
 
       - name: Retain independent P06 opening-promise-qualification-native-bounds-cpt receipt
         if: always()
@@ -620,6 +634,7 @@ jobs:
           name: opening-promise-qualification-native-bounds-cpt
           path: ${{ runner.temp }}/cetech-de-php85-wp/opening-promise-qualification-native-bounds-cpt-results.json
           if-no-files-found: warn
+          retention-days: 14
 
       - name: Retain independent P06 opening-promise-operational-lifecycle receipt
         if: always()
@@ -628,6 +643,7 @@ jobs:
           name: opening-promise-operational-lifecycle
           path: ${{ runner.temp }}/cetech-de-php85-wp/opening-promise-operational-lifecycle-results.json
           if-no-files-found: warn
+          retention-days: 14
 
       - name: Retain independent P06 opening-promise-operational-lifecycle-cpt receipt
         if: always()
@@ -636,6 +652,7 @@ jobs:
           name: opening-promise-operational-lifecycle-cpt
           path: ${{ runner.temp }}/cetech-de-php85-wp/opening-promise-operational-lifecycle-cpt-results.json
           if-no-files-found: warn
+          retention-days: 14
 
       - name: Retain original P06 current, predecessor and reader packages
         if: always()
@@ -646,6 +663,7 @@ jobs:
             ${{ runner.temp }}/cetech-de-p06-packages/*.zip
             ${{ runner.temp }}/cetech-de-p06-packages/*.json
           if-no-files-found: warn
+          retention-days: 14
 
   browser-orders:
     # A guest buys in a real browser, with Blocks and Classic checkout, on a phone and a desktop.

@@ -12,6 +12,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Added:** Delivery HQ can deliver free from an order value, and says which company books a delivery charge when an order has several sellers. No amount or company is set ([#313](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/313)).
 - **Changed:** Delivery HQ refuses a product it can't read on its own and takes the rest of the set. Its answer lists what was refused ([#307](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/307)).
 - **Tests:** CI signs in to the API with a WooCommerce key over HTTP and sends every call of one delivery. The [API guide](docs/api/README.md#first-test-from-another-system) has the steps for a first test from another system.
+- **Fixed:** a rollback on the training site removes newer tables before it loads the backup, notices a backup that breaks halfway and puts the site back, and keeps the failing rows out of the public log. Training backups also hold the location pack files.
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
@@ -20,11 +21,12 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 Not packaged or installed yet.
 
 - **Added:** a phone page for riders, opened by a private link that ends by itself and that staff can stop. A rider sees only their own deliveries, calls the customer, and records delivered, not delivered and the cash collected. Staff give out deliveries and mark cash as received on the new Riders page. Orders and payments are not changed. Behind the switch "Riders and their phone page", which is off ([how to use it](docs/training/11-STAGE-14-SHIPMENTS.md#riders)).
+- **Added:** the keep time for delivery details can be 5 years and 3 months. The setting still starts at "Keep them".
 - **Database:** version 15 adds two tables, for riders and their deliveries. No existing table changes.
 
 ## 1.0.0-m3.0-dev.13, 25 December 2026 (development, database 14)
 
-Not installed anywhere yet.
+On staging since 25 December 2026, 07:27 UTC.
 
 - **Added:** Today's Deliveries, a staff page to run a day from: late, today's and undated deliveries by area, with address, call and WhatsApp buttons, items, what is still to be paid, one status change for up to 50 deliveries, and a list to print. It appears when shipment records are on. No database change ([how to use it](docs/training/11-STAGE-14-SHIPMENTS.md#todays-deliveries)).
 - **Added:** a shipment's own page shows the delivery address, the phone number with call and WhatsApp buttons, and the customer's note.
@@ -69,7 +71,7 @@ Not installed anywhere yet.
 
 ## 1.0.0-m3.0-dev.12, 25 December 2026 (development, database 14)
 
-Not installed anywhere yet.
+Never installed on staging: `dev.13` replaced it.
 
 - **Fixed:** a shopper who chose only a country, region or town on the product could not order: both checkouts refused the full address typed there. Now every delivery item without an address of its own takes the address typed at checkout, if it lies in the place chosen for that item. An address elsewhere, or one the chosen option does not serve, is explained by product name, and can be corrected on the same page.
 - **Changed:** the red "add an address" message no longer greets shoppers who have only just opened the checkout, and the button "Use my checkout address" is gone. If the typed address changes the delivery price, the shopper sees the new price and confirms it.
@@ -80,7 +82,7 @@ Not installed anywhere yet.
 
 ## 1.0.0-m3.0-dev.11, 25 December 2026 (development, database 14)
 
-On staging since 25 December. Not accepted by staff yet.
+On staging on 25 December until `dev.13`. Staff did not test it.
 
 - **Changed:** the package leaves out `docs/`, `scripts/`, `hq/` and the project's own records. A shop needs none of them.
 - **Fixed:** an order set to Completed before it had a delivery shipment no longer gets one that says "Awaiting fulfilment". It was most visible with cash on delivery. Pickups already worked this way. When the payment itself completes the order, the shipment is still created.
