@@ -14,15 +14,19 @@ use WP_Error;
 /**
  * Shows a changed delivery price before the customer pays it (Classic and Blocks checkout).
  *
- * The session remembers the delivery prices the customer was last shown. Placing an order works the
- * prices out again, ignoring WooCommerce's saved rates. If one differs, the order is refused once,
- * the new price is shown, and placing the order again confirms it. No price is held.
+ * The session remembers the delivery prices the customer was shown: the earlier price of the same
+ * selection, and the price on screen now. Placing an order works the prices out again, ignoring
+ * WooCommerce's saved rates. If one differs from either, the order is refused once, the new price
+ * is shown, and placing the order again confirms it. No price is held.
  *
  * Paying for an existing order does not pass through here.
  */
 final class DeliveryPriceConfirmation {
 
 	public const SESSION_KEY = 'cetech_de_delivery_prices_shown';
+
+	/** The prices on screen now. SESSION_KEY can hold older ones that still need confirming. */
+	public const ON_SCREEN_SESSION_KEY = 'cetech_de_delivery_prices_on_screen';
 
 	public const ERROR_CODE = 'cetech_de_delivery_price_changed';
 
@@ -87,9 +91,14 @@ final class DeliveryPriceConfirmation {
 			return;
 		}
 
-		$shown = $this->shown();
+		$shown     = $this->remembered( self::SESSION_KEY );
+		$on_screen = $this->remembered( self::ON_SCREEN_SESSION_KEY );
 
-		if ( [] !== $shown && [] !== array_diff_key( $current, $shown ) && $this->follows_checkout_address() && ! $this->same_terms( $shown, $current ) ) {
+		if ( $current !== $on_screen ) {
+			$session->set( self::ON_SCREEN_SESSION_KEY, $current );
+		}
+
+		if ( $this->moved_with_typed_address( $shown, $on_screen, $current ) ) {
 			return;
 		}
 
@@ -104,6 +113,7 @@ final class DeliveryPriceConfirmation {
 
 	public function forget_shown(): void {
 		$this->session()?->set( self::SESSION_KEY, null );
+		$this->session()?->set( self::ON_SCREEN_SESSION_KEY, null );
 	}
 
 	public function check_classic( mixed $data, mixed $errors ): void {
@@ -157,37 +167,18 @@ final class DeliveryPriceConfirmation {
 	private function confirm_or_explain(): ?string {
 		$session = $this->session();
 		$current = $this->current_prices();
-		$shown   = $this->shown();
+		$shown   = $this->remembered( self::SESSION_KEY );
 
 		// Without a current price the other checkout checks refuse the order. Without an earlier one nothing changed.
 		if ( null === $session || null === $current || [] === $current || [] === $shown ) {
 			return null;
 		}
 
-		$changes = [];
-		$unseen  = false;
+		// The price on screen comes first: a price that moved away and back equals the earlier one.
+		$changes = $this->changes( $this->remembered( self::ON_SCREEN_SESSION_KEY ), $current );
+		$changes = [] === $changes ? $this->changes( $shown, $current ) : $changes;
 
-		foreach ( $current as $key => $line ) {
-			if ( ! isset( $shown[ $key ] ) ) {
-				$unseen = true;
-			} elseif ( $line['fee_later'] !== $shown[ $key ]['fee_later'] ) {
-				$changes[] = $line['fee_later'] ? $this->fee_later_text( $shown[ $key ]['label'] ) : $this->has_price_text( $line );
-			} elseif ( $shown[ $key ]['cost'] !== $line['cost'] ) {
-				$changes[] = sprintf(
-					/* translators: 1: delivery name, such as "Delivery to Accra", 2: old price, 3: new price */
-					__( 'The price of “%1$s” has changed from %2$s to %3$s.', 'cetech-woocommerce-delivery-engine' ),
-					$line['label'],
-					$this->price_text( $shown[ $key ]['display'] ),
-					$this->price_text( $line['display'] )
-				);
-			}
-		}
-
-		// A cart or address edited just before the click was never priced on screen: compare the totals.
-		if ( $unseen ) {
-			$changes = $this->same_terms( $shown, $current ) ? [] : $this->changed_terms( $shown, $current );
-		}
-
+		$session->set( self::ON_SCREEN_SESSION_KEY, $current );
 		$session->set( self::SESSION_KEY, $current );
 
 		if ( [] === $changes ) {
@@ -197,6 +188,58 @@ final class DeliveryPriceConfirmation {
 		$changes[] = __( 'Your order has not been placed. Check the new total, then place your order again to confirm.', 'cetech-woocommerce-delivery-engine' );
 
 		return implode( ' ', $changes );
+	}
+
+	/**
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool}> $before
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool}> $current
+	 * @return list<string> One sentence for each price that differs.
+	 */
+	private function changes( array $before, array $current ): array {
+		if ( [] === $before ) {
+			return [];
+		}
+
+		// A cart or address edited just before the click was never priced on screen: compare the whole.
+		if ( [] !== array_diff_key( $current, $before ) ) {
+			return $this->same_terms( $before, $current ) ? [] : $this->changed_terms( $before, $current );
+		}
+
+		$changes = [];
+
+		foreach ( $current as $key => $line ) {
+			if ( $before[ $key ]['fee_later'] !== $line['fee_later'] ) {
+				$changes[] = $line['fee_later'] ? $this->fee_later_text( $before[ $key ]['label'] ) : $this->has_price_text( $line );
+			} elseif ( $before[ $key ]['cost'] !== $line['cost'] ) {
+				$changes[] = sprintf(
+					/* translators: 1: delivery name, such as "Delivery to Accra", 2: old price, 3: new price */
+					__( 'The price of “%1$s” has changed from %2$s to %3$s.', 'cetech-woocommerce-delivery-engine' ),
+					$line['label'],
+					$this->price_text( $before[ $key ]['display'] ),
+					$this->price_text( $line['display'] )
+				);
+			}
+		}
+
+		return $changes;
+	}
+
+	/**
+	 * Whether the typed address moved the price. If the price was already on screen before the
+	 * address changed, something else moved it, such as a coupon.
+	 *
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool}> $shown
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool}> $on_screen
+	 * @param array<string, array{label: string, cost: string, display: string, fee_later: bool}> $current
+	 */
+	private function moved_with_typed_address( array $shown, array $on_screen, array $current ): bool {
+		if ( [] === $shown || [] === array_diff_key( $current, $shown ) || ! $this->follows_checkout_address() ) {
+			return false;
+		}
+
+		$moved_before = [] !== $on_screen && [] === array_diff_key( $on_screen, $shown ) && $this->same_terms( $on_screen, $current );
+
+		return ! $moved_before && ! $this->same_terms( $shown, $current );
 	}
 
 	/**
@@ -334,8 +377,8 @@ final class DeliveryPriceConfirmation {
 	}
 
 	/** @return array<string, array{label: string, cost: string, display: string, fee_later: bool}> */
-	private function shown(): array {
-		$stored = $this->session()?->get( self::SESSION_KEY );
+	private function remembered( string $session_key ): array {
+		$stored = $this->session()?->get( $session_key );
 		$shown  = [];
 
 		foreach ( is_array( $stored ) ? $stored : [] as $key => $line ) {

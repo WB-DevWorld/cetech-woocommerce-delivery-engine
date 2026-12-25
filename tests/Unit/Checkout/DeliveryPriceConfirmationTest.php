@@ -170,6 +170,46 @@ final class DeliveryPriceConfirmationTest extends TestCase {
 		self::assertNull( $this->place_classic() );
 	}
 
+	public function test_a_price_that_moved_away_and_back_is_compared_with_the_one_on_screen(): void {
+		$this->price( [ self::SAME_DAY => 80 ] );
+		$this->prices->remember_shown();
+		$this->price( [ self::SAME_DAY => 0 ] );
+		$this->prices->remember_shown();
+		$this->price( [ self::SAME_DAY => 80 ] );
+
+		self::assertStringContainsString( 'from 0.00 to 80.00', (string) $this->place_classic() );
+		self::assertNull( $this->place_classic() );
+	}
+
+	public function test_a_typed_address_price_still_needs_confirming_after_more_refreshes(): void {
+		$this->price( [ self::NEXT_DAY => 30 ] );
+		$this->prices->remember_shown();
+		$this->follow_checkout_address();
+		$this->price( [ 'in_warehouse|delivery|1|typed' => 50 ] );
+		$this->prices->remember_shown();
+		$this->prices->remember_shown();
+		$this->price( [ 'in_warehouse|delivery|1|typed-more' => 50 ] );
+		$this->prices->remember_shown();
+
+		self::assertStringContainsString( 'from 30.00 to 50.00', (string) $this->place_blocks() );
+		self::assertNull( $this->read_store_cart() );
+		self::assertNull( $this->place_blocks() );
+	}
+
+	public function test_a_price_a_coupon_moved_before_the_address_was_typed_is_not_asked_about(): void {
+		$this->show_a_coupon_price_and_then_type_the_address();
+
+		self::assertNull( $this->place_classic() );
+	}
+
+	public function test_a_coupon_removed_after_the_address_was_typed_is_asked_about(): void {
+		$this->show_a_coupon_price_and_then_type_the_address();
+		$this->price( [ 'in_warehouse|delivery|1|typed' => 0 ] );
+		$this->prices->remember_shown();
+
+		self::assertStringContainsString( 'from 80.00 to 0.00', (string) $this->place_blocks() );
+	}
+
 	public function test_a_typed_address_with_the_same_price_is_not_asked_about(): void {
 		$this->price( [ self::NEXT_DAY => 30 ] );
 		$this->prices->remember_shown();
@@ -336,6 +376,20 @@ final class DeliveryPriceConfirmationTest extends TestCase {
 				],
 			];
 		}
+	}
+
+	private function follow_checkout_address(): void {
+		$this->cart->lines = [ 'a2' => [ 'cetech_de_follows_checkout_address' => [ 'country' => 'GH' ] ] ];
+	}
+
+	private function show_a_coupon_price_and_then_type_the_address(): void {
+		$this->follow_checkout_address();
+		$this->price( [ self::SAME_DAY => 0 ] );
+		$this->prices->remember_shown();
+		$this->price( [ self::SAME_DAY => 80 ] );
+		$this->prices->remember_shown();
+		$this->price( [ 'in_warehouse|delivery|1|typed' => 80 ] );
+		$this->prices->remember_shown();
 	}
 
 	private function rate( int $cost, string $method = SelectedOfferShippingMethod::METHOD_ID, bool $fee_later = false ): object {

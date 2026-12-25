@@ -170,6 +170,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | woo_session | `cetech_de_customer_location` | customer_context |  |
 | woo_session | `cetech_de_shopping_destination` | customer_context |  |
 | woo_session | `cetech_de_delivery_prices_shown` | customer_context |  |
+| woo_session | `cetech_de_delivery_prices_on_screen` | customer_context |  |
 | woo_session | `cetech_de_follows_checkout_address` | customer_context |  |
 | woo_session | `cetech_de` | shared_external |  |
 | woo_session | `shipping_for_package_0` | shared_external |  |
