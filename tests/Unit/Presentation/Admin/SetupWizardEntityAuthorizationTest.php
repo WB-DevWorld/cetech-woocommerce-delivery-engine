@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Tests\Unit\Presentation\Admin;
 
+use CetechDeliveryEngine\Application\Geography\GeographyPackService;
+use CetechDeliveryEngine\Application\Geography\GeoNamesPackImporter;
+use CetechDeliveryEngine\Application\Geography\WooCommerceGeographyBootstrap;
+use CetechDeliveryEngine\Tests\Support\InMemoryGeographyPackRepository;
+use CetechDeliveryEngine\Tests\Support\InMemoryCanonicalLocationRepository;
+use CetechDeliveryEngine\Domain\Enum\GeographyPackStatus;
 use CetechDeliveryEngine\Application\Configuration\Catalog\CatalogInheritanceClassifier;
 use CetechDeliveryEngine\Application\Configuration\Catalog\InMemoryCatalogIndex;
 use CetechDeliveryEngine\Application\Configuration\Catalog\NeedsAttentionQuery;
@@ -57,6 +63,7 @@ final class SetupWizardEntityAuthorizationTest extends TestCase {
 	use \CetechDeliveryEngine\Tests\Support\RestoresWordPressFixtureGlobals;
 
 	private SetupWizardPage $page;
+	private InMemoryGeographyPackRepository $packs;
 	private InMemoryDeliveryOfferRepository $offers;
 	private InMemoryDestinationZoneRepository $zones;
 	private InMemoryDestinationRuleRepository $rules;
@@ -128,8 +135,16 @@ final class SetupWizardEntityAuthorizationTest extends TestCase {
 			$this->offers, $this->zones, $rates, $this->pickups,
 			new NeedsAttentionQuery( $catalog, new OperationalReadinessAssessor( $resolver ), $operational, $classifier, $this->scopes ),
 			new AdminActionHandler( new AdminNoticeService() ), $runtime,
-			new WooCommerceShippingReadiness( new Requirements() ), $operational
+			new WooCommerceShippingReadiness( new Requirements() ), $operational, null, $this->pack_service()
 		);
+	}
+
+	private function pack_service(): GeographyPackService {
+		$this->packs = new InMemoryGeographyPackRepository();
+		$locations   = new InMemoryCanonicalLocationRepository();
+		$bootstrap   = new WooCommerceGeographyBootstrap( $locations, $locations, $locations );
+
+		return new GeographyPackService( $this->packs, new GeoNamesPackImporter( $locations, $locations, $locations, $this->packs, $bootstrap ), $bootstrap );
 	}
 
 	protected function tearDown(): void {
@@ -149,6 +164,7 @@ final class SetupWizardEntityAuthorizationTest extends TestCase {
 			'charge' => [ SetupWizardPage::ACTION_CREATE_CHARGE, 'manage_delivery_rate_cards' ],
 			'area' => [ SetupWizardPage::ACTION_CREATE_AREA, 'manage_delivery_zones' ],
 			'pickup' => [ SetupWizardPage::ACTION_CREATE_PICKUP, Capabilities::PICKUP ],
+			'towns' => [ SetupWizardPage::ACTION_LOAD_TOWNS, 'manage_delivery_zones' ],
 		];
 	}
 
@@ -196,7 +212,65 @@ final class SetupWizardEntityAuthorizationTest extends TestCase {
 				self::assertSame( 1, $this->pickups->count_all() );
 				self::assertSame( 1, $this->progress->read()['draft']['pickup_location_ids']['in_store'] );
 				break;
+			case SetupWizardPage::ACTION_LOAD_TOWNS:
+				self::assertSame( [ [ 'GH', 'pending' ] ], $this->pack_states() );
+				break;
 		}
+	}
+
+	public function test_a_second_click_does_not_start_the_town_list_again(): void {
+		$this->allow_setup();
+		$_POST = $this->post_for( SetupWizardPage::ACTION_LOAD_TOWNS );
+		$this->dispatch();
+		$first = $this->packs->list_all()[0]->target_token();
+		$this->dispatch();
+		self::assertSame( $first, $this->packs->list_all()[0]->target_token() );
+	}
+
+	/** @dataProvider town_list_states */
+	public function test_areas_step_says_how_the_town_list_is_doing( ?GeographyPackStatus $status, string $expected, bool $button ): void {
+		$this->allow_setup();
+		if ( null !== $status ) {
+			$this->packs->save( [ 'country_code' => 'GH', 'provider' => 'geonames', 'dataset_name' => 'gazetteer', 'dataset_version' => '1', 'status' => $status->value, 'progress' => [ 'imported' => 16250 ] ] );
+		}
+		$html = $this->areas_html();
+		self::assertStringContainsString( $expected, $html );
+		self::assertSame( $button, str_contains( $html, SetupWizardPage::ACTION_LOAD_TOWNS ) );
+		self::assertStringContainsString( 'Continue', $html );
+	}
+
+	/** @return array<string, array{?GeographyPackStatus, string, bool}> */
+	public static function town_list_states(): array {
+		return [
+			'none' => [ null, 'Load the town list for GH', true ],
+			'waiting' => [ GeographyPackStatus::Pending, 'is loading in the background', false ],
+			'loading' => [ GeographyPackStatus::Importing, 'is loading in the background', false ],
+			'ready' => [ GeographyPackStatus::Ready, '16,250 places loaded', false ],
+			'failed' => [ GeographyPackStatus::Failed, 'was not loaded', true ],
+		];
+	}
+
+	public function test_town_list_button_needs_the_delivery_area_permission(): void {
+		$GLOBALS['cetech_de_test_caps'] = [ 'manage_delivery_settings' => true ];
+		$html = $this->areas_html();
+		self::assertStringNotContainsString( SetupWizardPage::ACTION_LOAD_TOWNS, $html );
+		self::assertStringContainsString( 'Ask an administrator', $html );
+	}
+
+	private function areas_html(): string {
+		ob_start();
+		try {
+			( new \ReflectionMethod( $this->page, 'render_town_list_panel' ) )->invoke( $this->page );
+			( new \ReflectionMethod( $this->page, 'render_standalone_footer' ) )->invoke( $this->page, [ 'step' => 3 ], '#' );
+			return (string) ob_get_contents();
+		} finally {
+			ob_end_clean();
+		}
+	}
+
+	/** @return list<array{string, string}> */
+	private function pack_states(): array {
+		return array_map( static fn ( $pack ): array => [ $pack->country_code, $pack->status->value ], $this->packs->list_all() );
 	}
 
 	/** @dataProvider entity_actions */
@@ -435,7 +509,7 @@ final class SetupWizardEntityAuthorizationTest extends TestCase {
 	private function snapshot(): array {
 		return [
 			'offers' => $this->offers->list(), 'zones' => $this->zones->list(), 'rules' => $this->rules->list(),
-			'pickups' => $this->pickups->list(), 'rates' => $this->rate_rows,
+			'pickups' => $this->pickups->list(), 'rates' => $this->rate_rows, 'packs' => $this->pack_states(),
 			'scope_writes' => $this->scopes->getWriteCalls(),
 			'progress' => get_option( SetupWizardProgress::OPTION_NAME, [] ),
 		];

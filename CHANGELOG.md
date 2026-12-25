@@ -46,6 +46,8 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Fixed:** checkout refused every free delivery in a shop that charges tax.
 - **Added:** a delivery status page. A customer sees each recorded step of a delivery or pickup without signing in, through the link in the order's emails or with the order number and the email address or phone number on the order. It shows no name, address or price. Off by default, no database change ([how it works](docs/operations/OPERATIONS_GUIDE.md#delivery-status-page)).
 - **Added:** WhatsApp messages about six shipment statuses, for customers who ask for them on that page. Off by default and never used: it needs a WhatsApp Business account and approved texts first ([what is needed](docs/operations/WHATSAPP_MESSAGES.md)).
+- **Added:** the Setup Guide loads the town list of the shop's country, in the step for Delivery Areas and Delivery Charges. The step can be passed without it.
+- **Changed:** the Setup Guide uses the same plain words as the rest of the admin.
 
 ## 1.0.0-m3.0-dev.12, 25 December 2026 (development, database 14)
 

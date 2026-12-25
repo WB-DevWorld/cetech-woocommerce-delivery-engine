@@ -232,7 +232,7 @@ final class Stage13DAdminSimplificationTest extends TestCase {
 		self::assertStringContainsString( 'International shipping options', $home );
 		self::assertStringContainsString( 'Available fulfilment methods', $home );
 		self::assertStringContainsString( 'DeliveryOptionCompatibility::', $home );
-		self::assertStringContainsString( 'Existing delivery configuration is still serving customers while you finish Delivery Engine setup.', $wizard );
+		self::assertStringContainsString( 'Customers keep the current delivery settings while you finish the setup.', $wizard );
 		self::assertStringNotContainsString( 'activate the new runtime', $wizard );
 	}
 
