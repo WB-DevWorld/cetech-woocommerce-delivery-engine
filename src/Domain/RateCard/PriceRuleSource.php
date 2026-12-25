@@ -9,7 +9,7 @@ interface PriceRuleSource {
 	/**
 	 * Stored rules by rate card ID. False marks rules that cannot be read.
 	 *
-	 * @return array<int, array<string, string>|false>
+	 * @return array<int, array<string, mixed>|false>
 	 */
 	public function all(): array;
 

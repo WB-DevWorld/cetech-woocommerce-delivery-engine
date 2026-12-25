@@ -33,7 +33,7 @@ function useCheckout( slug ) {
 	wp( 'eval', `update_option( 'woocommerce_checkout_page_id', get_page_by_path( '${ slug }' )->ID );` );
 }
 
-async function addToCart( page, { product = 'test-blanket', size, choice } ) {
+async function addToCart( page, { product = 'test-blanket', size, choice, price = '50.00' } ) {
 	await page.goto( `/product/${ product }/` );
 	if ( size ) {
 		await page.getByLabel( 'Size', { exact: true } ).selectOption( size );
@@ -41,7 +41,7 @@ async function addToCart( page, { product = 'test-blanket', size, choice } ) {
 	await page.getByRole( 'radio', { name: choice } ).check();
 	// The shop delivers to one country at one price, so the page asks for no place.
 	// The panel closes into one line once the choice is saved.
-	const line = choice === 'Delivery' ? /Standard Delivery.*50\.00/ : /Store Pickup.*Test Pickup Point/;
+	const line = choice === 'Delivery' ? new RegExp( `Standard Delivery.*${ price.replace( '.', '\\.' ) }` ) : /Store Pickup.*Test Pickup Point/;
 	await expect( page.locator( 'form.cart' ).getByText( line ).first() ).toBeVisible();
 	// WooCommerce keeps the button off for a moment after a size is chosen.
 	const button = page.getByRole( 'button', { name: 'Add to cart', exact: true } );
@@ -122,6 +122,22 @@ for ( const [ name, slug ] of [ [ 'Blocks', BLOCKS ], [ 'Classic', CLASSIC ] ] )
 				method: 'Store Pickup',
 				billing: STREET,
 			} );
+		} );
+
+		test( 'a heavy product has its own delivery price', async ( { page } ) => {
+			await addToCart( page, { product: 'test-generator', choice: 'Delivery', price: '150.00' } );
+			await openCheckout( page, slug );
+			await typeAddress( page, slug );
+			expect( await placeOrder( page ) ).toMatchObject( { products: [ 'Test Generator' ], total: 250, delivery: 150, shipping: STREET } );
+		} );
+
+		test( 'light products that are heavy together', async ( { page } ) => {
+			await addToCart( page, { product: 'test-toolbox', choice: 'Delivery' } );
+			await addToCart( page, { product: 'test-toolbox', choice: 'Delivery' } );
+			await addToCart( page, { choice: 'Delivery' } );
+			await openCheckout( page, slug );
+			await typeAddress( page, slug );
+			expect( await placeOrder( page ) ).toMatchObject( { total: 450, delivery: 150, shipping: STREET } );
 		} );
 
 		test( 'opening the checkout shows no delivery error', async ( { page } ) => {

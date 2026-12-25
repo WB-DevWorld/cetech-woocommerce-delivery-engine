@@ -24,7 +24,9 @@ final class RateQuoteRequest {
 		public readonly ?int $origin_id = null,
 		public readonly ?string $fulfilment_availability = null,
 		public readonly ?string $fulfilment_choice = null,
-		public readonly ?PriceRuleContext $price_rules = null
+		public readonly ?PriceRuleContext $price_rules = null,
+		/** What travels together. Null: the product and quantity above. */
+		public readonly ?ParcelContents $contents = null
 	) {
 		if ( $delivery_offer_id <= 0 ) {
 			throw new \InvalidArgumentException( 'Delivery offer ID must be positive.' );
@@ -37,6 +39,10 @@ final class RateQuoteRequest {
 		if ( $quantity <= 0 ) {
 			throw new \InvalidArgumentException( 'Quantity must be a positive integer.' );
 		}
+	}
+
+	public function parcel(): ParcelContents {
+		return $this->contents ?? ParcelContents::of_product( $this->product_id, $this->variation_id, $this->quantity );
 	}
 
 	/**
@@ -56,7 +62,8 @@ final class RateQuoteRequest {
 			isset( $data['origin_id'] ) && (int) $data['origin_id'] > 0 ? (int) $data['origin_id'] : null,
 			isset( $data['fulfilment_availability'] ) ? sanitize_key( (string) $data['fulfilment_availability'] ) : null,
 			isset( $data['fulfilment_choice'] ) ? sanitize_key( (string) $data['fulfilment_choice'] ) : null,
-			( $data['price_rules'] ?? null ) instanceof PriceRuleContext ? $data['price_rules'] : null
+			( $data['price_rules'] ?? null ) instanceof PriceRuleContext ? $data['price_rules'] : null,
+			( $data['contents'] ?? null ) instanceof ParcelContents ? $data['contents'] : null
 		);
 	}
 }

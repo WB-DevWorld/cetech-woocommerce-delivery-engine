@@ -192,9 +192,22 @@ final class RateQuoteEngine {
 		if ( $rules->is_free( $context->order_amount, $time ) ) {
 			$base_amount  = '0';
 			$explanation .= ' ' . __( 'Free because of the order amount.', 'cetech-woocommerce-delivery-engine' );
+			$steps        = null !== $rules->steps_when_free;
+		} else {
+			$steps = $rules->has_steps();
 		}
 
 		$quoted_amount = $this->calculate_amount( $charge_type, $base_amount, $request->quantity );
+
+		if ( $steps ) {
+			$plain_amount  = $quoted_amount;
+			$quoted_amount = $this->amount_with_steps( $charge_type, $base_amount, $rules, $request->parcel() );
+
+			if ( $quoted_amount !== $plain_amount ) {
+				$explanation .= ' ' . __( 'The price for this weight or size applies.', 'cetech-woocommerce-delivery-engine' );
+			}
+		}
+
 		$money         = new Money( $quoted_amount, $request->currency );
 		$line          = new RateQuoteLine( $charge_type, $money, $request->quantity );
 
@@ -282,6 +295,22 @@ final class RateQuoteEngine {
 		}
 
 		return $score;
+	}
+
+	/** A fee per shipment looks at the whole parcel, a fee per item at each piece by itself. */
+	private function amount_with_steps( string $charge_type, string $base_amount, PriceRules $rules, ParcelContents $parcel ): string {
+		if ( RateCardChargeType::FixedPerItem->value !== $charge_type ) {
+			return $this->calculate_amount( $charge_type, $rules->fee( $base_amount, $parcel->together() ), 1 );
+		}
+
+		$total = '0.0000';
+
+		foreach ( $parcel->pieces() as [ $piece, $quantity ] ) {
+			$amount = $this->calculate_amount( $charge_type, $rules->fee( $base_amount, $piece ), $quantity );
+			$total  = function_exists( 'bcadd' ) ? bcadd( $total, $amount, 4 ) : number_format( (float) $total + (float) $amount, 4, '.', '' );
+		}
+
+		return $total;
 	}
 
 	private function calculate_amount( string $charge_type, string $base_amount, int $quantity ): string {
