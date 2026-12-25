@@ -1,7 +1,7 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 25 Dec 2026, 11:27 Ghana time (UTC)
-**Last checked other teams:** 25 Dec 2026, 11:12
+**Last updated:** 25 Dec 2026, 11:44 Ghana time (UTC)
+**Last checked other teams:** 25 Dec 2026, 11:44
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
 **Shared staging outage, 24 Dec 20:01 to about 20:37 (resolved):** most apps on the shared staging server stopped when a read-only command crashed Docker there (cause named by Tool Tracker and confirmed in the server's log, AccessLobby issue 367). Every team started its own existing containers, with no rebuilds; by 20:37 all 71 stopped containers ran again, and the teams that have checked found no data lost. Medusa staging has run since 20:15 (same version, products, delivery options and test orders checked by its team). The CETECH shop's staging page still answered "not found" at 22:55; its team stopped tonight's release and will not release before the nightly clean-up. Tonight's automatic clean-up was switched off with the owner's yes, and switched back on at 23:15 once every app ran again. It ran at 23:50 and every app still runs. Production was not affected, and WooCommerce staging (with dev.9) is on another server and kept running. The owner added extra storage to the shared server for every team; backups move there first, by agreed rules.
@@ -179,6 +179,7 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 
 ## Update log
 
+- 25 Dec 11:44: no change on our side. The ERPNext team recorded our answer on calling back a batch of goods (its record 0044), for after the opening; nothing new is asked of us.
 - 25 Dec 11:27: no change on our side.
 - 25 Dec 11:12: no change on our side. Signing in to the shared staging server still waits for the owner's look at its access settings.
 - 25 Dec 10:55: no change on our side.
