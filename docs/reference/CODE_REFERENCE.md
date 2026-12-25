@@ -8,7 +8,7 @@ Built from the source by `php scripts/verify-docs.php --write`. CI fails when th
 
 | Item | Value |
 | --- | --- |
-| Plugin version | `1.0.0-m3.0-dev.20` |
+| Plugin version | `1.0.0-m3.0-dev.24` |
 | Database (schema) version | `16` |
 | WordPress, at least | 6.5 |
 | PHP, at least | 8.3 |
@@ -135,6 +135,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | wp_option | `cetech_de_clean_start_receipts` | data_lifecycle |  |
 | wp_option | `cetech_de_fee_after_order` | configuration |  |
 | wp_option | `cetech_de_returns_policy` | configuration |  |
+| wp_option | `cetech_de_return_choices` | configuration |  |
 | wp_option | `cetech_de_full_delete_request` | data_lifecycle |  |
 | wp_option | `cetech_de_wpml_texts` | configuration |  |
 | wp_option | `cetech_de_capabilities_version` | bootstrap |  |

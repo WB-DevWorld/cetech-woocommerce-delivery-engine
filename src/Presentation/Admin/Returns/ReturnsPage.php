@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Admin\Returns;
 
+use CetechDeliveryEngine\Application\Returns\ReturnChoices;
 use CetechDeliveryEngine\Application\Returns\ReturnPolicy;
 use CetechDeliveryEngine\Application\Returns\ReturnPolicyHistory;
 use CetechDeliveryEngine\Application\Returns\ReturnRefused;
@@ -13,6 +14,7 @@ use CetechDeliveryEngine\Application\Shipment\ShipmentWorkspaceQuery;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Returns\GoodsReturn;
 use CetechDeliveryEngine\Domain\Returns\ItemCondition;
+use CetechDeliveryEngine\Domain\Returns\ReturnChoice;
 use CetechDeliveryEngine\Domain\Returns\ReturnItem;
 use CetechDeliveryEngine\Domain\Returns\ReturnMethod;
 use CetechDeliveryEngine\Domain\Returns\ReturnOutcome;
@@ -43,6 +45,11 @@ final class ReturnsPage {
 	private const ACTION        = 'cetech_de_returns';
 	private const ACTION_POLICY = 'cetech_de_returns_policy';
 
+	private const ACTION_CHOICES = 'cetech_de_return_choices';
+
+	/** Empty lines for new entries in each list. */
+	private const NEW_LINES = 2;
+
 	private const OPEN_LIMIT   = 200;
 	private const CLOSED_LIMIT = 30;
 
@@ -52,7 +59,8 @@ final class ReturnsPage {
 		private readonly ReturnPolicyHistory $policies,
 		private readonly ShipmentRepositoryInterface $shipments,
 		private readonly ShipmentWorkspaceQuery $workspace,
-		private readonly AdminActionHandler $actions
+		private readonly AdminActionHandler $actions,
+		private readonly ReturnChoices $choices = new ReturnChoices()
 	) {
 	}
 
@@ -81,6 +89,10 @@ final class ReturnsPage {
 		if ( $this->actions->verify_post( self::ACTION_POLICY, self::ACTION_POLICY, self::SETTINGS_CAPABILITY, self::SLUG ) ) {
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified by AdminActionHandler::verify_post().
 			$this->save_policy( wp_unslash( $_POST ) );
+		}
+		if ( $this->actions->verify_post( self::ACTION_CHOICES, self::ACTION_CHOICES, self::SETTINGS_CAPABILITY, self::SLUG ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified by AdminActionHandler::verify_post().
+			$this->save_choices( wp_unslash( $_POST ) );
 		}
 		if ( ! $this->actions->verify_post( self::ACTION, self::ACTION, self::CAPABILITY, self::SLUG ) ) {
 			return;
@@ -115,19 +127,15 @@ final class ReturnsPage {
 
 	/** @param array<string, mixed> $post */
 	private function record( array $post ): GoodsReturn {
-		$reason = ReturnReason::tryFrom( self::text( $post, 'reason' ) );
-		$method = ReturnMethod::tryFrom( self::text( $post, 'method' ) );
-		if ( null === $reason || null === $method ) {
-			throw new ReturnRefused( ReturnRefused::INCOMPLETE );
-		}
+		$reason      = self::text( $post, 'reason' );
 		$shipment_id = absint( self::text( $post, 'shipment_id' ) );
 		$payer       = self::text( $post, 'payer' );
 		if ( 'policy' === $payer ) {
 			$order = wc_get_order( (int) $this->shipments->findById( $shipment_id )?->order_id );
-			$payer = $order instanceof \WC_Order ? $this->policies->for_order( $order )->payer_for( $reason )->value : '';
+			$payer = $order instanceof \WC_Order ? $this->policies->for_order( $order )->payer_for( $this->choices->reason_kind( $reason ) )->value : '';
 		}
 
-		return $this->service->record( $shipment_id, $reason, $method, ReturnPayer::tryFrom( $payer ) ?? ReturnPayer::Undecided, self::quantities( $post, 'items' ), self::long_text( $post, 'customer_note' ), self::long_text( $post, 'staff_note' ), get_current_user_id() );
+		return $this->service->record( $shipment_id, $reason, self::text( $post, 'method' ), ReturnPayer::tryFrom( $payer ) ?? ReturnPayer::Undecided, self::quantities( $post, 'items' ), self::long_text( $post, 'customer_note' ), self::long_text( $post, 'staff_note' ), get_current_user_id() );
 	}
 
 	/** @param array<string, mixed> $post */
@@ -180,6 +188,7 @@ final class ReturnsPage {
 		}
 		if ( current_user_can( self::SETTINGS_CAPABILITY ) ) {
 			$this->render_policy();
+			$this->render_choices();
 		}
 	}
 
@@ -198,7 +207,7 @@ final class ReturnsPage {
 		foreach ( $returns as $return ) {
 			$shipment = $shipments[ $return->shipment_id ] ?? null;
 			$number   = null === $shipment ? '#' . $return->order_id : $this->workspace->order_number( $shipment, $orders[ $return->order_id ] ?? null );
-			echo '<tr><td><a href="' . esc_url( self::url( [ 'return' => $return->id ] ) ) . '"><strong>' . esc_html( $return->reference() ) . '</strong></a></td><td>' . esc_html( $number ) . '</td><td>' . esc_html( self::goods( $return ) ) . '</td><td>' . esc_html( $return->reason->label() ) . '</td><td>' . esc_html( self::state( $return ) ) . '</td><td>' . esc_html( ShipmentDispatchDate::to_display( $return->created_at ) ) . '</td></tr>';
+			echo '<tr><td><a href="' . esc_url( self::url( [ 'return' => $return->id ] ) ) . '"><strong>' . esc_html( $return->reference() ) . '</strong></a></td><td>' . esc_html( $number ) . '</td><td>' . esc_html( self::goods( $return ) ) . '</td><td>' . esc_html( $this->choices->reason_name( $return ) ) . '</td><td>' . esc_html( self::state( $return ) ) . '</td><td>' . esc_html( ShipmentDispatchDate::to_display( $return->created_at ) ) . '</td></tr>';
 		}
 		self::close_table();
 		if ( count( $returns ) === $limit ) {
@@ -248,6 +257,83 @@ final class ReturnsPage {
 		AdminPageLayout::close_section();
 	}
 
+	private function render_choices(): void {
+		AdminPageLayout::open_section( __( 'Reasons and ways back', 'cetech-woocommerce-delivery-engine' ), __( 'What staff can choose when they record a return. Rename an entry, take it out of use, or add your own.', 'cetech-woocommerce-delivery-engine' ) );
+		echo '<details><summary>' . esc_html__( 'Edit the lists', 'cetech-woocommerce-delivery-engine' ) . '</summary>';
+		$this->open_form( self::ACTION_CHOICES );
+		$this->render_choice_table( ReturnChoices::REASONS, __( 'Reasons', 'cetech-woocommerce-delivery-engine' ), __( 'Name of the reason', 'cetech-woocommerce-delivery-engine' ), $this->choices->reasons() );
+		$this->render_choice_table( ReturnChoices::METHODS, __( 'Ways back', 'cetech-woocommerce-delivery-engine' ), __( 'Name of the way back', 'cetech-woocommerce-delivery-engine' ), $this->choices->methods() );
+		echo '<p class="description">' . esc_html__( '“Works like” decides who pays under your policy, what the customer reads and which rules apply. It can’t be changed later. A new name also shows on earlier returns. Entries can’t be deleted, because earlier returns name them: untick “In use” instead.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		submit_button( __( 'Save the lists', 'cetech-woocommerce-delivery-engine' ) );
+		echo '</form></details>';
+		AdminPageLayout::close_section();
+	}
+
+	/** @param array<string, ReturnChoice> $choices */
+	private function render_choice_table( string $list, string $title, string $name_label, array $choices ): void {
+		$methods = ReturnChoices::METHODS === $list;
+		$kinds   = ReturnChoices::kinds( $list );
+		echo '<h3>' . esc_html( $title ) . '</h3>';
+		$headers = [ __( 'In use', 'cetech-woocommerce-delivery-engine' ), __( 'Name', 'cetech-woocommerce-delivery-engine' ), __( 'Works like', 'cetech-woocommerce-delivery-engine' ) ];
+		self::open_table( $methods ? [ ...$headers, __( 'What the customer reads', 'cetech-woocommerce-delivery-engine' ) ] : $headers );
+		for ( $line = 0, $rows = [ ...array_values( $choices ), ...array_fill( 0, self::NEW_LINES, null ) ]; $line < count( $rows ); $line++ ) {
+			$choice = $rows[ $line ];
+			$field  = "{$list}[{$line}]";
+			$name   = null === $choice ? __( 'New entry', 'cetech-woocommerce-delivery-engine' ) : ReturnChoices::name( $list, $choice );
+			/* translators: %s: name of a reason or of a way back */
+			$in_use = sprintf( __( 'In use: %s', 'cetech-woocommerce-delivery-engine' ), $name );
+			echo '<tr><td><input type="hidden" name="' . esc_attr( $field . '[key]' ) . '" value="' . esc_attr( $choice->key ?? '' ) . '" /><input type="checkbox" name="' . esc_attr( $field . '[offered]' ) . '" value="1" ' . checked( $choice->offered ?? true, true, false ) . ' aria-label="' . esc_attr( $in_use ) . '" /></td>';
+			echo '<td><input type="text" class="regular-text" style="max-width:100%" maxlength="' . esc_attr( (string) ReturnChoices::NAME_MAX ) . '" name="' . esc_attr( $field . '[words]' ) . '" value="' . esc_attr( null === $choice ? '' : $name ) . '" aria-label="' . esc_attr( $name_label . ': ' . $name ) . '"' . ( null === $choice ? ' placeholder="' . esc_attr( $name ) . '"' : '' ) . ' /></td><td>';
+			if ( null === $choice ) {
+				/* translators: %s: name of a reason or of a way back */
+				self::select( '', $field . '[kind]', [ '' => __( 'Choose…', 'cetech-woocommerce-delivery-engine' ) ] + $kinds, '', false, sprintf( __( 'Works like: %s', 'cetech-woocommerce-delivery-engine' ), $name ) );
+			} else {
+				echo $choice->is_own() ? esc_html( $kinds[ $choice->kind ] ) : '—';
+			}
+			echo '</td>';
+			if ( $methods ) {
+				/* translators: %s: name of a way back */
+				$label = sprintf( __( 'What the customer reads: %s', 'cetech-woocommerce-delivery-engine' ), $name );
+				echo '<td><textarea rows="2" style="width:100%;min-width:14em" maxlength="' . esc_attr( (string) ReturnChoices::SENTENCE_MAX ) . '" name="' . esc_attr( $field . '[customer_words]' ) . '" placeholder="' . esc_attr__( 'Empty: the plugin’s own sentence', 'cetech-woocommerce-delivery-engine' ) . '" aria-label="' . esc_attr( $label ) . '">' . esc_textarea( $choice->customer_words ?? '' ) . '</textarea></td>';
+			}
+			echo '</tr>';
+		}
+		self::close_table();
+	}
+
+	/** @param array<string, mixed> $post */
+	private function save_choices( array $post ): never {
+		$lists = [];
+		foreach ( [ ReturnChoices::REASONS, ReturnChoices::METHODS ] as $list ) {
+			$lists[ $list ] = [];
+			foreach ( is_array( $post[ $list ] ?? null ) ? $post[ $list ] : [] as $row ) {
+				if ( is_array( $row ) ) {
+					$lists[ $list ][] = [
+						'key'            => self::text( $row, 'key' ),
+						'kind'           => self::text( $row, 'kind' ),
+						'words'          => sanitize_text_field( self::text( $row, 'words' ) ),
+						'customer_words' => sanitize_text_field( self::text( $row, 'customer_words' ) ),
+						'offered'        => '1' === self::text( $row, 'offered' ),
+					];
+				}
+			}
+		}
+		$problem = $this->choices->save( $lists );
+		if ( '' === $problem ) {
+			$this->actions->notices()->flash_success( __( 'The lists were saved.', 'cetech-woocommerce-delivery-engine' ) );
+		} else {
+			$this->actions->notices()->flash_error(
+				match ( $problem ) {
+					'name'         => __( 'Not saved. Each of your own entries needs a name. To stop using one, untick “In use”.', 'cetech-woocommerce-delivery-engine' ),
+					'kind'         => __( 'Not saved. Choose what the new entry works like.', 'cetech-woocommerce-delivery-engine' ),
+					'none_offered' => __( 'Not saved. Keep at least one entry of each list in use.', 'cetech-woocommerce-delivery-engine' ),
+					default        => __( 'Not saved. The list is full. Rename an entry that is not in use instead.', 'cetech-woocommerce-delivery-engine' ),
+				}
+			);
+		}
+		$this->actions->redirect( self::SLUG );
+	}
+
 	private function render_new( Shipment $shipment ): void {
 		$order = $this->workspace->orders_for( [ $shipment ] )[ $shipment->order_id ] ?? null;
 		AdminPageLayout::render_page_header(
@@ -283,9 +369,9 @@ final class ReturnsPage {
 		}
 		self::close_table();
 		echo '<table class="form-table" role="presentation"><tr><th scope="row"><label for="cetech-de-return-reason">' . esc_html__( 'Reason', 'cetech-woocommerce-delivery-engine' ) . '</label></th><td>';
-		self::select( 'cetech-de-return-reason', 'reason', [ '' => __( 'Choose…', 'cetech-woocommerce-delivery-engine' ) ] + self::labels( ReturnReason::cases() ), $undelivered ? ReturnReason::DeliveryFailed->value : '', true );
+		self::select( 'cetech-de-return-reason', 'reason', [ '' => __( 'Choose…', 'cetech-woocommerce-delivery-engine' ) ] + $this->choices->offered( ReturnChoices::REASONS ), $undelivered ? ReturnReason::DeliveryFailed->value : '', true );
 		echo '</td></tr><tr><th scope="row"><label for="cetech-de-return-method">' . esc_html__( 'How it comes back', 'cetech-woocommerce-delivery-engine' ) . '</label></th><td>';
-		self::select( 'cetech-de-return-method', 'method', [ '' => __( 'Choose…', 'cetech-woocommerce-delivery-engine' ) ] + self::labels( ReturnMethod::cases() ), $undelivered ? ReturnMethod::Undelivered->value : '', true );
+		self::select( 'cetech-de-return-method', 'method', [ '' => __( 'Choose…', 'cetech-woocommerce-delivery-engine' ) ] + $this->choices->offered( ReturnChoices::METHODS ), $undelivered ? ReturnMethod::Undelivered->value : '', true );
 		echo '</td></tr><tr><th scope="row"><label for="cetech-de-return-payer">' . esc_html__( 'Who pays for the return', 'cetech-woocommerce-delivery-engine' ) . '</label></th><td>';
 		self::select( 'cetech-de-return-payer', 'payer', [ 'policy' => __( 'As your returns policy says', 'cetech-woocommerce-delivery-engine' ) ] + self::labels( ReturnPayer::cases() ), 'policy' );
 		echo '</td></tr>';
@@ -341,8 +427,8 @@ final class ReturnsPage {
 		if ( null !== $shipment ) {
 			self::fact( __( 'Shipment', 'cetech-woocommerce-delivery-engine' ), $shipment->shipment_number, self::shipment_url( $shipment->id ) );
 		}
-		self::fact( __( 'Reason', 'cetech-woocommerce-delivery-engine' ), $return->reason->label() );
-		self::fact( __( 'How it comes back', 'cetech-woocommerce-delivery-engine' ), $return->method->label() );
+		self::fact( __( 'Reason', 'cetech-woocommerce-delivery-engine' ), $this->choices->reason_name( $return ) );
+		self::fact( __( 'How it comes back', 'cetech-woocommerce-delivery-engine' ), $this->choices->method_name( $return ) );
 		self::fact( __( 'Recorded', 'cetech-woocommerce-delivery-engine' ), ShipmentDispatchDate::to_display_with_time( $return->created_at ) );
 		self::fact( __( 'Arrived', 'cetech-woocommerce-delivery-engine' ), ShipmentDispatchDate::to_display_with_time( $return->received_at ) );
 		self::fact( __( 'Closed', 'cetech-woocommerce-delivery-engine' ), ShipmentDispatchDate::to_display_with_time( $return->closed_at ) );
@@ -511,7 +597,7 @@ final class ReturnsPage {
 	}
 
 	/**
-	 * @param array<ReturnReason|ReturnMethod|ReturnPayer|ReturnOutcome|ItemCondition> $cases
+	 * @param array<ReturnPayer|ReturnOutcome|ItemCondition> $cases
 	 * @return array<string, string>
 	 */
 	private static function labels( array $cases ): array {

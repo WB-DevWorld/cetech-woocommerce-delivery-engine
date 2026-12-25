@@ -15,6 +15,8 @@ final class GoodsReturn {
 	 * @param string           $staff_note    Never shown to the customer.
 	 * @param int|null         $refund_id     The WooCommerce refund staff made for it. Never made by this plugin.
 	 * @param list<ReturnItem> $items
+	 * @param string           $reason_key    The entry of the shop's list of reasons, which works like $reason.
+	 * @param string           $method_key    The entry of the shop's list of ways back, which works like $method.
 	 */
 	public function __construct(
 		public readonly int $id,
@@ -33,7 +35,9 @@ final class GoodsReturn {
 		public readonly string $created_at,
 		public readonly ?string $received_at,
 		public readonly ?string $closed_at,
-		public readonly array $items
+		public readonly array $items,
+		public readonly string $reason_key = '',
+		public readonly string $method_key = ''
 	) {
 	}
 

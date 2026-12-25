@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.20
+Stable tag: 1.0.0-m3.0-dev.24
 
 Stable tag: 1.0.0-m3.0-dev.19
 License: Proprietary
@@ -65,6 +65,11 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.24 =
+* Returns: an administrator edits the reasons for a return and the ways goods come back: rename them, take them out of use, or add your own.
+* Returns: customers can read the shop's own sentence for a way back, and WPML can translate it and the texts of the returns policy.
+* No database change. Returns stay off until an administrator turns them on.
 
 = 1.0.0-m3.0-dev.20 =
 * Added: staff can record goods that come back, and the customer sees where the return stands. It is off until staff turn on "Returns" in Settings. Refunds are still made in WooCommerce.

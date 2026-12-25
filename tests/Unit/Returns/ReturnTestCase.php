@@ -77,7 +77,7 @@ abstract class ReturnTestCase extends TestCase {
 
 	/** @param array<int, int> $quantities */
 	protected function record( Shipment $shipment, array $quantities = [ self::DRILL => 1 ], ReturnReason $reason = ReturnReason::Damaged, ReturnMethod $method = ReturnMethod::CustomerBrings, string $to_customer = '', string $to_staff = '', ReturnPayer $payer = ReturnPayer::Shop ): GoodsReturn {
-		return $this->service->record( $shipment->id, $reason, $method, $payer, $quantities, $to_customer, $to_staff, 9 );
+		return $this->service->record( $shipment->id, $reason->value, $method->value, $payer, $quantities, $to_customer, $to_staff, 9 );
 	}
 
 	protected function assert_refused( string $reason, callable $step ): void {

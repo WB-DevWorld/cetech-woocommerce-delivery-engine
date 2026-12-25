@@ -19,6 +19,9 @@ final class StorefrontLanguage {
 	public const CATEGORY_IDS_FILTER = 'cetech_de_delivery_settings_category_ids';
 	public const AJAX_URL_FILTER = 'cetech_de_storefront_ajax_url';
 
+	/** Fired after staff changed a text whose save does not announce itself in another way. */
+	public const CHANGED_ACTION = 'cetech_de_staff_texts_changed';
+
 	public const OFFER_LABEL = 'public_label';
 	public const OFFER_DESCRIPTION = 'public_description';
 	public const PICKUP_NAME = 'location_name';
@@ -51,6 +54,15 @@ final class StorefrontLanguage {
 	/** Thousands of products share a few of these texts, so the text itself is the identity. */
 	public static function estimate_name( string $text ): string {
 		return 'estimated_delivery.' . md5( trim( $text ) );
+	}
+
+	/** A text about returns. Orders keep older policies, so here too the text itself is the identity. */
+	public static function return_text( string $text ): string {
+		return self::staff_text( self::return_name( $text ), $text );
+	}
+
+	public static function return_name( string $text ): string {
+		return 'returns.' . md5( trim( $text ) );
 	}
 
 	/** @param string $target_type 'product' or 'variation'. */

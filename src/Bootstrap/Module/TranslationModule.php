@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Bootstrap\Module;
 
+use CetechDeliveryEngine\Application\Returns\ReturnChoices;
+use CetechDeliveryEngine\Application\Returns\ReturnPolicyHistory;
 use CetechDeliveryEngine\Bootstrap\ServiceContainer;
 use CetechDeliveryEngine\Domain\Configuration\ConfigurationFieldKey;
 use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
@@ -31,7 +33,8 @@ final class TranslationModule implements PluginModule {
 			static fn ( ServiceContainer $c ): WpmlTextRegistration => new WpmlTextRegistration(
 				$c->get( DeliveryOfferRepositoryInterface::class ),
 				$c->get( PickupLocationRepositoryInterface::class ),
-				self::estimates( ... )
+				self::estimates( ... ),
+				static fn (): array => [ ...( new ReturnPolicyHistory() )->texts(), ...( new ReturnChoices() )->texts() ]
 			)
 		);
 	}

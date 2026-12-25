@@ -96,9 +96,12 @@ The switch `enable_returns` ("Returns", under Advanced settings) is off, and the
 1. Turn the switch on and save.
 2. Open **Delivery Engine → Returns** and fill in **Your returns policy** with what the owner decided. "Customers read now" shows the exact words. Leave it empty to promise nothing.
 3. Fill in the contact phone number in Settings. Customers are told to call it to ask for a return.
+4. If you like, open **Edit the lists** under **Reasons and ways back**, on the same page. It needs the right to change delivery settings. Rename an entry, untick **In use** to stop offering it, or add your own. For your own entry, choose what it **works like**: that decides who pays under the policy, what the customer reads and which rules apply. It can't be changed later.
 
+- A new name also shows on earlier returns. If the meaning changes, take the old entry out of use and add a new one.
+- Entries can't be deleted, because earlier returns name them.
 - A new policy applies to orders placed after it was saved. Older orders keep the one they were placed under, or none.
-- Texts typed in the policy are shown as typed, in every language. The other sentences are translated.
+- Texts typed in the policy, and your own sentences for the ways back, are translated in [WPML](#translate-what-staff-typed-wpml). Without a translation they are shown as typed.
 - Switching it off hides the pages and the customer's view. Returns and the policy stay.
 - To go back to a version before database 16, use the backup from before the update, as for every database change.
 
@@ -119,7 +122,7 @@ What it shows, who can open it and for how long: [security and privacy](SECURITY
 The plugin brings its own words in each language it ships. What staff type, such as the name of a Delivery Option, is translated in WPML. You need WPML with its String Translation add-on, and WooCommerce Multilingual (WCML) for translated products.
 
 1. Save the delivery options, pickup locations and products in the shop's default language, then open any page of the WordPress admin.
-2. Open WPML → String Translation and choose the group "CETECH Delivery Engine". It lists the names and descriptions of Delivery Options, the name, instructions and ready time of pickup locations, and each different "Estimated delivery" text.
+2. Open WPML → String Translation and choose the group "CETECH Delivery Engine". It lists the names and descriptions of Delivery Options, the name, instructions and ready time of pickup locations, each different "Estimated delivery" text, and what the shop wrote for customers about returns.
 3. Translate them. A text without a translation is shown as staff typed it. After you change a text, translate it again.
 
 - **Set delivery on the original product only.** A translated product uses the same settings. Its Delivery panel says so and links to the original.

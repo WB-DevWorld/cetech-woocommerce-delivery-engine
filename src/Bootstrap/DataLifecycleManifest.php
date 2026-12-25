@@ -131,6 +131,8 @@ final class DataLifecycleManifest {
 		'cetech_de_fee_after_order',
 		// What the shop promised about returns, and since when (ReturnPolicyHistory::OPTION).
 		'cetech_de_returns_policy',
+		// The shop's reasons for returns and ways back (ReturnChoices::OPTION).
+		'cetech_de_return_choices',
 		self::FULL_DELETE_REQUEST,
 		// Whether WPML lists the current texts (WpmlTextRegistration::OPTION).
 		'cetech_de_wpml_texts',
@@ -468,6 +470,7 @@ final class DataLifecycleManifest {
 			'cetech_de_delivery_details_retention_months' => 'src/Application/Privacy/DeliveryDetailsRetention.php',
 			'cetech_de_clean_start_receipts' => 'src/Domain/CleanStart/CleanStartPolicy.php',
 			'cetech_de_returns_policy' => 'src/Application/Returns/ReturnPolicyHistory.php',
+			'cetech_de_return_choices' => 'src/Application/Returns/ReturnChoices.php',
 			'cetech_de_fee_after_order' => 'src/Application/FeeAfterOrder/FeeAfterOrderSettings.php',
 			'cetech_de_event_cursors' => 'src/Infrastructure/Events/OptionEventCursorStore.php',
 			'cetech_de_geography_revision' => 'src/Application/Geography/GeographyPackService.php',

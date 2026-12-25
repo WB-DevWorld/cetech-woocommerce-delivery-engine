@@ -6,7 +6,7 @@ Last updated: 2026-12-24, from live GitHub and the batch source, together with t
 
 ## What the batch contains
 
-Source identity `1.0.0-m3.0-dev.20`, schema target 16. `master` has all of this except #292, #293, #295, #303, #309, working API writes (`dev.9`) and everything new from `dev.11` to `dev.20`, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events, 14 for pickup hours and capacity, 15 (`dev.14`) for riders, and 16 (`dev.20`) for returns. It holds `1.0.0-m2.6` and these additions:
+Source identity `1.0.0-m3.0-dev.24`, schema target 16. `master` has all of this except #292, #293, #295, #303, #309, working API writes (`dev.9`) and everything new from `dev.11` to `dev.24`, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events, 14 for pickup hours and capacity, 15 (`dev.14`) for riders, and 16 (`dev.20`) for returns. It holds `1.0.0-m2.6` and these additions:
 
 | Area | Built | Switch (default off) | Pull requests |
 |---|---|---|---|
@@ -22,7 +22,7 @@ Source identity `1.0.0-m3.0-dev.20`, schema target 16. `master` has all of this 
 | Today's Deliveries | Staff page for a day: address, call and WhatsApp buttons, area, one status change for many, printed list. After `dev.11` | `enable_shipment_records` | see [CHANGELOG](../../CHANGELOG.md) |
 | Riders | A private, expiring link opens a phone page with one rider's own deliveries: address, call and WhatsApp, delivered or not, and the cash collected. Staff give out deliveries, stop links and mark cash as received. No payment or order is changed. Not in the Activate button. Adds two tables. New in `dev.14` | `enable_rider_page` (needs `enable_shipment_records`) | see [CHANGELOG](../../CHANGELOG.md) |
 | Parcel labels | Staff print a label for a delivery or pickup, on A4 or on a label printer, with a QR code that opens the shipment for signed-in staff. Nothing is stored. Not in the Activate button. New in `dev.18` | `enable_delivery_labels` (needs `enable_shipment_records`) | see [CHANGELOG](../../CHANGELOG.md) |
-| Returns | Staff record goods that come back, and the customer sees where the return stands. The shop's returns policy is a setting that starts empty. No refund, stock, order or shipment is changed. Not in the Activate button. Adds two tables. New in `dev.20` | `enable_returns` (needs `enable_shipment_records`) | see [CHANGELOG](../../CHANGELOG.md) |
+| Returns | Staff record goods that come back, and the customer sees where the return stands. The shop's returns policy is a setting that starts empty. No refund, stock, order or shipment is changed. Not in the Activate button. Adds two tables. New in `dev.20`. From `dev.24` an administrator edits the reasons and ways back | `enable_returns` (needs `enable_shipment_records`) | see [CHANGELOG](../../CHANGELOG.md) |
 | Delete all data | An administrator types a confirmation in Settings; if the plugin is deleted within 24 hours, its data goes too. WooCommerce orders stay. New in `dev.15` | none, confirmed each time | see [CHANGELOG](../../CHANGELOG.md) |
 | MySQL 8 | Guarded checkout writes read the isolation level on MySQL 8 as well as MariaDB | none | #234 |
 | M2 line fixes | Rate-card delete guard, transactions that join an open one, one migration run at a time (#233 on the M2 line) | none | #248 |

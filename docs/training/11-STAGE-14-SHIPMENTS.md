@@ -165,7 +165,7 @@ Good to know:
 - You can record a return after the last day, or for goods that the policy leaves out. The page warns you, and the decision is yours.
 - A finished or cancelled return can't be opened again. Its notes can still be corrected. A cancelled one frees its items for a new return.
 - Marked as arrived by mistake? Press **Marked by mistake: the goods are not here**. It is refused when the goods that had not arrived are in another return by now. Cancel that one first.
-- The policy that customers read is on the same page. Only people with the right to change delivery settings can change it.
+- The policy that customers read is on the same page, and so are the lists of reasons and ways back, from `1.0.0-m3.0-dev.24` on. Only people with the right to change delivery settings can change them ([how](../operations/OPERATIONS_GUIDE.md#returns)).
 
 ---
 

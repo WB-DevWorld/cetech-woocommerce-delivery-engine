@@ -8,10 +8,8 @@ use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Returns\GoodsReturn;
 use CetechDeliveryEngine\Domain\Returns\ItemCondition;
 use CetechDeliveryEngine\Domain\Returns\ReturnItem;
-use CetechDeliveryEngine\Domain\Returns\ReturnMethod;
 use CetechDeliveryEngine\Domain\Returns\ReturnOutcome;
 use CetechDeliveryEngine\Domain\Returns\ReturnPayer;
-use CetechDeliveryEngine\Domain\Returns\ReturnReason;
 use CetechDeliveryEngine\Domain\Returns\ReturnStatus;
 use CetechDeliveryEngine\Domain\Returns\ReturnStore;
 use CetechDeliveryEngine\Domain\Shipment\Shipment;
@@ -36,7 +34,8 @@ final class ReturnService {
 	public function __construct(
 		private readonly ReturnStore $returns,
 		private readonly ShipmentRepositoryInterface $shipments,
-		private readonly \Closure $clock
+		private readonly \Closure $clock,
+		private readonly ReturnChoices $choices = new ReturnChoices()
 	) {
 	}
 
@@ -64,12 +63,17 @@ final class ReturnService {
 	}
 
 	/**
+	 * @param string          $reason     Key of a reason that is offered (ReturnChoices).
+	 * @param string          $method     Key of a way back that is offered.
 	 * @param array<int, int> $quantities Order item id => how many come back.
 	 */
-	public function record( int $shipment_id, ReturnReason $reason, ReturnMethod $method, ReturnPayer $payer, array $quantities, string $customer_note, string $staff_note, int $user_id ): GoodsReturn {
+	public function record( int $shipment_id, string $reason, string $method, ReturnPayer $payer, array $quantities, string $customer_note, string $staff_note, int $user_id ): GoodsReturn {
 		$shipment = $this->shipments->findById( $shipment_id ) ?? throw new ReturnRefused( ReturnRefused::NOT_FOUND );
 		if ( ! self::may_return( $shipment ) ) {
 			throw new ReturnRefused( ReturnRefused::NOT_SENT_YET );
+		}
+		if ( ! isset( $this->choices->offered( ReturnChoices::REASONS )[ $reason ], $this->choices->offered( ReturnChoices::METHODS )[ $method ] ) ) {
+			throw new ReturnRefused( ReturnRefused::INCOMPLETE );
 		}
 		$quantities = array_filter( $quantities, static fn ( int $quantity ): bool => $quantity > 0 );
 		$sent       = [];
@@ -83,11 +87,11 @@ final class ReturnService {
 		if ( [] === $items || count( $items ) !== count( $quantities ) ) {
 			throw new ReturnRefused( ReturnRefused::NO_ITEMS );
 		}
-		$draft = new GoodsReturn( 0, $shipment->order_id, $shipment->id, 1, ReturnStatus::Expected, $reason, $method, $payer, null, null, self::note( $customer_note ), self::note( $staff_note ), $user_id > 0 ? $user_id : null, $this->now(), null, null, $items );
+		$draft = new GoodsReturn( 0, $shipment->order_id, $shipment->id, 1, ReturnStatus::Expected, $this->choices->reason_kind( $reason ), $this->choices->method_kind( $method ), $payer, null, null, self::note( $customer_note ), self::note( $staff_note ), $user_id > 0 ? $user_id : null, $this->now(), null, null, $items, $reason, $method );
 		$id    = $this->returns->add( $draft, $sent ) ?? throw new ReturnRefused( ReturnRefused::TOO_MANY );
 		$saved = $this->get( $id );
 		/* translators: 1: return number, 2: reason */
-		$this->log( $saved, sprintf( __( 'Return %1$s recorded: %2$s.', 'cetech-woocommerce-delivery-engine' ), $saved->reference(), $reason->label() ) );
+		$this->log( $saved, sprintf( __( 'Return %1$s recorded: %2$s.', 'cetech-woocommerce-delivery-engine' ), $saved->reference(), $this->choices->reason_name( $saved ) ) );
 
 		return $saved;
 	}
