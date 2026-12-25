@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 25 Dec 2026, 17:04 Ghana time (UTC)
+**Last updated:** 25 Dec 2026, 17:19 Ghana time (UTC)
 **Last checked other teams:** 25 Dec 2026, 17:04
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 
 ## Update log
 
+- 25 Dec 17:19: the French translation of the plugin's own texts is in PR 340, open, checks running. It is machine-made; a French speaker still has to read the customer texts. PR 339 has one check left, none failed.
 - 25 Dec 17:04: PR 338 (smaller repairs) merged into the batch at 16:48, every check passed. dev.15 waits for one more small pull request (339, open); staging stays on dev.14. Work on French and on the plugin's page editor blocks is under way. The Bridge team will read its connection's access later, at the latest with its 0.28.0 work, and changes no key.
 - 25 Dec 16:47: the owner chose French at 16:42 as the plugin's first extra language; work has started, nothing merged yet. Every check of PR 338 (smaller repairs for dev.15) passed; not merged yet.
 - 25 Dec 16:32: PR 338 (smaller repairs for dev.15) has one check left, none failed. We still wait for the Bridge team's reply. Signing in to the shared staging server still waits for the owner's look at its access settings.
