@@ -9,6 +9,7 @@ echo wp_json_encode(
 	[
 		'guest'    => 0 === $order->get_customer_id(),
 		'payment'  => $order->get_payment_method(),
+		'note'     => $order->get_customer_note(),
 		'total'    => (float) $order->get_total(),
 		'delivery' => (float) $order->get_shipping_total(),
 		'method'   => $order->get_shipping_method(),

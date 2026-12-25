@@ -11,6 +11,7 @@ use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshot;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
 use CetechDeliveryEngine\Application\Privacy\DeliveryDetailsEraser;
 use CetechDeliveryEngine\Application\Privacy\DeliveryDetailsRetention;
+use CetechDeliveryEngine\Application\WhatsApp\OrderConfirmationNote;
 use CetechDeliveryEngine\Application\WhatsApp\WhatsAppConsent;
 use CetechDeliveryEngine\Bootstrap\Plugin;
 use CetechDeliveryEngine\Domain\CustomerContext\DeliveryAddress;
@@ -89,6 +90,7 @@ $cetech_make = static function ( string $tag, string $email ) use ( $cetech_ship
 	$item->save();
 	$order->update_meta_data( OrderDeliverySnapshot::META_ORDER_SNAPSHOT_VERSION, '2' );
 	$order->update_meta_data( WhatsAppConsent::META_KEY, [ 'agreed' => true, 'at' => gmdate( 'Y-m-d H:i:s' ), 'wording' => 1, 'phone' => "Consent{$tag}" ] );
+	OrderConfirmationNote::add( $order, "Gatenote{$tag}" );
 	$order->set_status( 'completed' );
 	$order->save();
 	$cetech_check( null !== ( new OrderDeliverySnapshotReader() )->read_line( $item )->snapshot?->delivery_address, 'the test order has no readable delivery record' );
@@ -104,7 +106,7 @@ $cetech_make = static function ( string $tag, string $email ) use ( $cetech_ship
 	$answer = [ 'request' => 'x', 'status' => 200, 'body' => [ 'order_id' => $order->get_id(), 'status' => 'delivered', 'tracking_number' => "TRACK{$tag}", 'tracking_url' => "https://example.com/t/TRACK{$tag}", 'carrier' => "Rider{$tag}" ] ];
 	( new WpdbIdempotencyStore() )->claim( "privacy{$tag}", sprintf( '%012d', time() + 600 ) . '|' . json_encode( $answer ) );
 
-	return [ $order->get_id(), $shipment->id, [ "Efua{$tag}", "Testperson{$tag}", "02000{$tag}77", "Zzton{$tag}", "Quuxroad{$tag}", "Flat{$tag}zz", "TRACK{$tag}", "Rider{$tag}", "Consent{$tag}", $address->identity(), $email ] ];
+	return [ $order->get_id(), $shipment->id, [ "Efua{$tag}", "Testperson{$tag}", "02000{$tag}77", "Zzton{$tag}", "Quuxroad{$tag}", "Flat{$tag}zz", "TRACK{$tag}", "Rider{$tag}", "Consent{$tag}", "Gatenote{$tag}", $address->identity(), $email ] ];
 };
 
 /** Tools > Erase (or Export) Personal Data, without the confirmation email. */
@@ -128,6 +130,7 @@ $cetech_email                                 = 'efua41@example.com';
 [ $cetech_other, , $cetech_other_words ]     = $cetech_make( '52', 'other52@example.com' );
 $cetech_check( count( $cetech_search( $cetech_words ) ) > 15, 'the search does not find the test customer before the erase' );
 $cetech_check( str_contains( (string) json_encode( $cetech_run( 'exporters', $cetech_email ) ), 'TRACK41' ), 'the export has no tracking number' );
+$cetech_check( str_contains( (string) json_encode( $cetech_run( 'exporters', $cetech_email ) ), 'Gatenote41' ), 'the export has no message to the fulfilment team' );
 
 $cetech_before = $cetech_search( $cetech_other_words );
 $cetech_run( 'erasers', $cetech_email );
@@ -161,7 +164,7 @@ delete_option( DeliveryDetailsRetention::OPTION_NAME );
 $cetech_check( 0 === $cetech_eraser->erase_expired(), 'details were removed without a chosen time' );
 ( new DeliveryDetailsRetention() )->save( 12 );
 $cetech_check( 1 === $cetech_eraser->erase_expired(), 'the one finished old order was not the one removed' );
-$cetech_check( [] === $cetech_search( [ 'TRACK52' ] ) && [] !== $cetech_search( [ 'TRACK63' ] ) && [] !== $cetech_search( [ 'TRACK74' ] ), 'the wrong order was cleaned by age' );
+$cetech_check( [] === $cetech_search( [ 'TRACK52', 'Gatenote52' ] ) && [] !== $cetech_search( [ 'TRACK63' ] ) && [] !== $cetech_search( [ 'TRACK74' ] ), 'the wrong order was cleaned by age' );
 $cetech_check( 'Efua52' === wc_get_order( $cetech_other )->get_shipping_first_name(), "the order's own address was removed by age" );
 $cetech_check( 0 === $cetech_eraser->erase_expired(), 'a cleaned order was cleaned again' );
 delete_option( DeliveryDetailsRetention::OPTION_NAME );

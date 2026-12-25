@@ -23,6 +23,7 @@ What the plugin connects to, how, and how well each connection is proven. State 
 | Cities Shipping Zones | None | Reported as clashing. Do not run it beside this plugin | Reported, not tested again |
 | Search engines | schema.org `OfferShippingDetails`, added to the product data that WooCommerce prints. Switch `enable_search_delivery_details` | **VERIFIED** on a throwaway shop with WooCommerce 11.4.1: the published price and days are those of the cart. **UNKNOWN** in Google itself and with SEO plugins | [Google's rules](https://developers.google.com/search/docs/appearance/structured-data/merchant-listing), read in December 2026 |
 | WhatsApp (Meta's Cloud API) | The plugin posts one approved text per shipment status, for orders whose customer asked. Off by default | **UNKNOWN**: tried against a simulated answer only, no real message was ever sent | [what is needed](../operations/WHATSAPP_MESSAGES.md) |
+| WhatsApp (a link the customer opens) | After an order, a button opens `wa.me` with a ready-written message to the shop. The plugin sends nothing and learns nothing back. Off by default | **VERIFIED** on a throwaway shop up to the link. **UNKNOWN** on a real phone | [the guide](../operations/WHATSAPP_ORDER_CONFIRMATION.md) |
 | Carriers | None. Staff type tracking details | By design | constitution, section 10 |
 
 ## Interfaces that others can use

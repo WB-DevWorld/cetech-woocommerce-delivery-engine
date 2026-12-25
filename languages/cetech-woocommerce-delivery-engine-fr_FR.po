@@ -7,8 +7,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T18:48:41+00:00\n"
-"PO-Revision-Date: 2026-12-25T18:48:41+00:00\n"
+"POT-Creation-Date: 2026-12-25T19:25:48+00:00\n"
+"PO-Revision-Date: 2026-12-25T19:25:48+00:00\n"
 "Language: fr_FR\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -3291,6 +3291,45 @@ msgstr "WooCommerce doit être actif avant que les frais de livraison puissent s
 msgid "Add the CETECH Delivery shipping method to a WooCommerce shipping zone so customers can see delivery fees at checkout. In Add shipping method, choose Delivery. It is listed there while WooCommerce and this plugin are active, including before checkout is activated."
 msgstr "Ajoutez le mode d’expédition CETECH Delivery à une zone d’expédition WooCommerce pour que les clients voient les frais de livraison à la validation de la commande. Dans « Ajouter un mode d’expédition », choisissez Livraison. Il y figure tant que WooCommerce et cette extension sont actifs, même avant l’activation des commandes."
 
+#. translators: %d: number of products not listed
+#: src/Application/WhatsApp/OrderConfirmationMessage.php
+#, php-format
+msgid "and %d more product"
+msgid_plural "and %d more products"
+msgstr[0] "et %d autre produit"
+msgstr[1] "et %d autres produits"
+
+#: src/Application/WhatsApp/OrderConfirmationMessage.php
+msgid "paid"
+msgstr "payé"
+
+#: src/Application/WhatsApp/OrderConfirmationMessage.php
+msgid "payment not confirmed yet"
+msgstr "paiement pas encore confirmé"
+
+#: src/Application/WhatsApp/OrderConfirmationSettings.php
+msgid "Help us start on your order sooner"
+msgstr "Aidez-nous à préparer votre commande plus vite"
+
+#: src/Application/WhatsApp/OrderConfirmationSettings.php
+msgid "Send this confirmation to our fulfilment team on WhatsApp, so they can start preparing your order sooner."
+msgstr "Envoyez cette confirmation à notre équipe de préparation sur WhatsApp, pour qu’elle commence plus vite à préparer votre commande."
+
+#: src/Application/WhatsApp/OrderConfirmationSettings.php
+msgid "Send Order Confirmation to Fulfilment via WhatsApp"
+msgstr "Envoyer la confirmation de commande à l’équipe de préparation via WhatsApp"
+
+#. translators: Keep the words in {braces} exactly as they are, each on the same line.
+#: src/Application/WhatsApp/OrderConfirmationSettings.php
+msgid ""
+"Hello, I have placed order {order_number}.\n"
+"Name: {name}\n"
+"Items: {items}\n"
+"Total: {total}\n"
+"Payment: {payment}\n"
+"Delivery: {delivery}"
+msgstr "Bonjour, j’ai passé la commande {order_number}.\nNom : {name}\nArticles : {items}\nTotal : {total}\nPaiement : {payment}\nLivraison : {delivery}"
+
 #. translators: %s: shipment status, for example "Out for delivery"
 #: src/Application/WhatsApp/WhatsAppSender.php
 #, php-format
@@ -3793,6 +3832,18 @@ msgstr "Détectée"
 #: src/Integrations/Status/IntegrationStatusCatalog.php
 msgid "WPML"
 msgstr "WPML"
+
+#: src/Integrations/Status/IntegrationStatusCatalog.php
+msgid "Translate the names, descriptions and instructions you wrote under WPML → String Translation, in the group “CETECH Delivery Engine”. A text without a translation is shown as you wrote it. A translated product uses the delivery settings of the original product."
+msgstr "Traduisez les noms, descriptions et instructions que vous avez écrits dans WPML → Traduction de chaînes, dans le groupe « CETECH Delivery Engine ». Un texte sans traduction s’affiche tel que vous l’avez écrit. Un produit traduit utilise les réglages de livraison du produit d’origine."
+
+#: src/Integrations/Status/IntegrationStatusCatalog.php
+msgid "Delivery texts can be translated"
+msgstr "Les textes de livraison peuvent être traduits"
+
+#: src/Integrations/Status/IntegrationStatusCatalog.php
+msgid "Turn on WPML’s String Translation add-on to translate delivery texts"
+msgstr "Activez le module Traduction de chaînes de WPML pour traduire les textes de livraison"
 
 #: src/Integrations/Status/IntegrationStatusCatalog.php
 msgid "WooCommerce Multilingual"
@@ -6376,6 +6427,160 @@ msgstr "Les jours de préparation, de transport et de livraison finale sont addi
 msgid "Shown to customers for every Delivery Option ticked above, in place of each option’s own day counts. Store Pickup uses the Pickup Location’s readiness instead."
 msgstr "Affichée aux clients pour chaque mode de livraison coché ci-dessus, à la place du nombre de jours de chaque mode. Le retrait en magasin utilise plutôt le délai du point de retrait."
 
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Print labels"
+msgstr "Imprimer les étiquettes"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Parcel label"
+msgstr "Étiquette de colis"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Print label"
+msgstr "Imprimer l’étiquette"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Opens a page with the label. There you choose the paper and the number of parcels."
+msgstr "Ouvre une page avec l’étiquette. Vous y choisissez le papier et le nombre de colis."
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Parcel labels"
+msgstr "Étiquettes de colis"
+
+#. translators: %d: number of deliveries
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#, php-format
+msgid "Only the first %d are here. Print the rest separately."
+msgstr "Seules les %d premières sont ici. Imprimez les autres séparément."
+
+#. translators: %s: shipment references, separated by commas
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#, php-format
+msgid "No label for %s: the shipment or its order was cancelled, refunded or removed."
+msgstr "Pas d’étiquette pour %s : l’expédition ou sa commande a été annulée, remboursée ou supprimée."
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Not everything fits on every label. Leave out the customer’s note or what is inside."
+msgstr "Tout ne tient pas sur chaque étiquette. N’imprimez pas la note du client ou le contenu."
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "There is nothing to print."
+msgstr "Il n’y a rien à imprimer."
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Paper"
+msgstr "Papier"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "A4, four labels on a sheet"
+msgstr "A4, quatre étiquettes par feuille"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Label printer, 100 × 150 mm"
+msgstr "Imprimante d’étiquettes, 100 × 150 mm"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Number of parcels"
+msgstr "Nombre de colis"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Print what is inside"
+msgstr "Imprimer le contenu"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Print the customer’s note"
+msgstr "Imprimer la note du client"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Update"
+msgstr "Mettre à jour"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "Print"
+msgstr "Imprimer"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "In the print window, choose the same paper, 100% size and no margins. A label shows a customer’s name, address and phone number: destroy the ones you don’t use."
+msgstr "Dans la fenêtre d’impression, choisissez le même papier, une taille de 100 % et aucune marge. Une étiquette montre le nom, l’adresse et le numéro de téléphone d’un client : détruisez celles que vous n’utilisez pas."
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
+#: src/Presentation/Embeds/EmbedCopy.php
+msgid "Deliver to"
+msgstr "Livrer à"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#: src/Presentation/Admin/ShipmentPresentation.php
+msgid "No phone number on the order"
+msgstr "Aucun numéro de téléphone dans la commande"
+
+#. translators: %s: phone number
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#, php-format
+msgid "Phone: %s"
+msgstr "Téléphone : %s"
+
+#. translators: %s: amount of money
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+#, php-format
+msgid "Not paid yet: %s for the whole order"
+msgstr "Pas encore payé : %s pour toute la commande"
+
+#. translators: %s: carrier name and tracking number
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#, php-format
+msgid "Carrier: %s"
+msgstr "Transporteur : %s"
+
+#. translators: %s: what the customer wrote at checkout
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+#, php-format
+msgid "Customer: %s"
+msgstr "Client : %s"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/NeedsAttentionPage.php
+#: src/Presentation/Admin/Rider/RidersPage.php
+#: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
+#: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
+msgid "Order"
+msgstr "Commande"
+
+#. translators: 1: number of this parcel, 2: how many parcels there are
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#, php-format
+msgid "Parcel %1$d of %2$d"
+msgstr "Colis %1$d sur %2$d"
+
+#. translators: %s: date
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#, php-format
+msgid "Printed %s"
+msgstr "Imprimé le %s"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+msgid "For shop staff"
+msgstr "Pour le personnel"
+
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Item unavailable"
+msgstr "Article indisponible"
+
+#. translators: %d: number of products
+#. translators: %d: number of deliveries
+#: src/Presentation/Admin/DeliveryLabelPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+#, php-format
+msgid "And %d more."
+msgstr "Et %d de plus."
+
 #: src/Presentation/Admin/DeliveryOffersPage.php
 msgid "Create and manage the delivery choices customers can select."
 msgstr "Créez et gérez les choix de livraison que les clients peuvent sélectionner."
@@ -7085,6 +7290,15 @@ msgid "Order details"
 msgstr "Détails de la commande"
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Order confirmation by WhatsApp"
+msgstr "Confirmation de commande par WhatsApp"
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Customers send you their order confirmation from their own WhatsApp after they order. Always check the payment on the order itself, because a customer can change the message before sending it."
+msgstr "Les clients vous envoient la confirmation depuis leur propre WhatsApp après leur commande. Vérifiez toujours le paiement dans la commande elle-même, car un client peut modifier le message avant de l’envoyer."
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Data tools"
 msgstr "Outils de données"
 
@@ -7411,6 +7625,16 @@ msgstr "Les livreurs et leur page sur téléphone"
 #: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Adds Delivery Engine → Riders. Staff give deliveries to a rider and send them a private link. The rider sees addresses and phone numbers on their phone, and records what was delivered and the cash collected. Turning this off closes every rider link. Needs shipment records."
 msgstr "Ajoute Delivery Engine → Livreurs. L’équipe confie des livraisons à un livreur et lui envoie un lien privé. Le livreur voit les adresses et les numéros de téléphone sur son téléphone, et enregistre ce qui est livré et les espèces encaissées. Désactiver ce réglage ferme tous les liens des livreurs. Demande les fiches d’expédition."
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Printed parcel labels"
+msgstr "Étiquettes de colis imprimées"
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Adds a “Print labels” button to Today’s deliveries, to a rider’s page and to each shipment. Staff print a label with the customer’s name, address and phone number, the order number, what is still to be paid and a code that opens the shipment for staff. On A4 paper or on a label printer. Needs shipment records."
+msgstr "Ajoute un bouton « Imprimer les étiquettes » aux livraisons du jour, à la page d’un livreur et à chaque expédition. Le personnel imprime une étiquette avec le nom, l’adresse et le numéro de téléphone du client, le numéro de commande, ce qui reste à payer et un code qui ouvre l’expédition pour le personnel. Sur papier A4 ou sur une imprimante d’étiquettes. Nécessite les fiches d’expédition."
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Let customers follow their delivery"
@@ -8703,6 +8927,10 @@ msgid "Sends WhatsApp messages to customers who asked for them on the delivery s
 msgstr "Envoie des messages WhatsApp aux clients qui les ont demandés sur la page de suivi de la livraison. Chaque message coûte de l’argent, payé à WhatsApp. Demande la page de suivi de la livraison et une connexion WhatsApp Business."
 
 #: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "After ordering, customers can send you their order confirmation from their own WhatsApp, with a text they add themselves. It is a normal WhatsApp link: free, and no WhatsApp Business account is needed. Enter your WhatsApp number to start."
+msgstr "Après leur commande, les clients peuvent vous envoyer la confirmation depuis leur propre WhatsApp, avec un texte de leur choix. C’est un lien WhatsApp ordinaire : gratuit et sans compte WhatsApp Business. Saisissez votre numéro WhatsApp pour commencer."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "For places without a delivery price: the customer orders and pays for the products, staff send a delivery fee, and the customer accepts it or collects the goods. Choose which Delivery Options under Delivery Engine → Delivery Fees. Needs “Save delivery details on the order”."
 msgstr "Pour les lieux sans prix de livraison : le client commande et paie les produits, l’équipe envoie des frais de livraison, et le client les accepte ou vient retirer les marchandises. Choisissez les modes de livraison concernés dans Delivery Engine → Frais de livraison. Demande « Enregistrer les informations de livraison dans les commandes »."
 
@@ -8772,23 +9000,6 @@ msgstr "Seules les %d premières commandes sont affichées. D’autres apparaiss
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 msgid "No order is waiting."
 msgstr "Aucune commande en attente."
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
-#: src/Presentation/Admin/NeedsAttentionPage.php
-#: src/Presentation/Admin/Rider/RidersPage.php
-#: src/Presentation/Admin/ShipmentsPage.php
-#: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
-#: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
-msgid "Order"
-msgstr "Commande"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
-#: src/Presentation/Admin/Rider/RidersPage.php
-#: src/Presentation/Embeds/EmbedCopy.php
-msgid "Deliver to"
-msgstr "Livrer à"
 
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 msgid "Ordered"
@@ -9823,6 +10034,56 @@ msgstr "Vérifier l’expédition"
 msgid "Shipment"
 msgstr "Expédition"
 
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "WhatsApp number for order confirmations"
+msgstr "Numéro WhatsApp pour les confirmations de commande"
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Customers see nothing until you enter a number."
+msgstr "Les clients ne voient rien tant que vous n’avez pas saisi de numéro."
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Open this number in WhatsApp to check it."
+msgstr "Ouvrez ce numéro dans WhatsApp pour le vérifier."
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "With the country code, such as +233 20 000 0000. It must be a number that your team reads in WhatsApp."
+msgstr "Avec l’indicatif du pays, par exemple +233 20 000 0000. Votre équipe doit lire les messages WhatsApp de ce numéro."
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Text field at checkout for that message"
+msgstr "Champ de texte pour ce message lors de la commande"
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Customers can write something for your team before they place the order. It is saved with the order as the customer’s note and added to the WhatsApp message."
+msgstr "Les clients peuvent écrire quelque chose à votre équipe avant de passer la commande. Le texte est enregistré avec la commande comme note du client et ajouté au message WhatsApp."
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Title above the message"
+msgstr "Titre au-dessus du message"
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Text above the message"
+msgstr "Texte au-dessus du message"
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Text on the WhatsApp button"
+msgstr "Texte du bouton WhatsApp"
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "WhatsApp message"
+msgstr "Message WhatsApp"
+
+#. translators: %s: list of words in braces, such as {order_number}
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+#, php-format
+msgid "These words are replaced with the details of the order: %s. A line without details is left out. Empty any text to get the standard one back."
+msgstr "Ces mots sont remplacés par les détails de la commande : %s. Une ligne sans détails est omise. Videz un texte pour retrouver le texte standard."
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "The WhatsApp number was not saved. Enter one number with its country code, such as +233 20 000 0000."
+msgstr "Le numéro WhatsApp n’a pas été enregistré. Saisissez un seul numéro avec l’indicatif du pays, par exemple +233 20 000 0000."
+
 #: src/Presentation/Admin/OrderDeliverySnapshotAdminDisplay.php
 msgid "Delivery information"
 msgstr "Informations de livraison"
@@ -10522,6 +10783,14 @@ msgstr "Le contrôle de sécurité a échoué."
 #: src/Presentation/Admin/PreviewVariationsEndpoint.php
 msgid "You are not allowed to preview delivery settings."
 msgstr "Vous n’avez pas l’autorisation de prévisualiser les réglages de livraison."
+
+#: src/Presentation/Admin/ProductDeliveryPanel.php
+msgid "This is a translation. It uses the delivery settings of the original product."
+msgstr "Ceci est une traduction. Elle utilise les réglages de livraison du produit d’origine."
+
+#: src/Presentation/Admin/ProductDeliveryPanel.php
+msgid "Open the original product"
+msgstr "Ouvrir le produit d’origine"
 
 #: src/Presentation/Admin/ProductDeliveryPanel.php
 #: src/Presentation/Admin/ScopedConfigurationPage.php
@@ -13856,11 +14125,6 @@ msgstr "Une expédition de cette commande payée n’a été enregistrée qu’e
 msgid "Store pickup: %s"
 msgstr "Retrait en magasin : %s"
 
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#: src/Presentation/Admin/ShipmentPresentation.php
-msgid "No phone number on the order"
-msgstr "Aucun numéro de téléphone dans la commande"
-
 #. translators: 1: store name, 2: order number
 #: src/Presentation/Admin/ShipmentPresentation.php
 #, php-format
@@ -14164,12 +14428,6 @@ msgstr "Aucun article n’est enregistré dans cette expédition."
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "SKU"
 msgstr "UGS"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#: src/Presentation/Admin/ShipmentsPage.php
-#: src/Presentation/Admin/TodaysDeliveriesPage.php
-msgid "Item unavailable"
-msgstr "Article indisponible"
 
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "No shipment history has been recorded yet."
@@ -15513,14 +15771,6 @@ msgid_plural "%d deliveries were not changed."
 msgstr[0] "%d livraison n’a pas été modifiée."
 msgstr[1] "%d livraisons n’ont pas été modifiées."
 
-#. translators: %d: number of products
-#. translators: %d: number of deliveries
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#: src/Presentation/Admin/TodaysDeliveriesPage.php
-#, php-format
-msgid "And %d more."
-msgstr "Et %d de plus."
-
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
 msgid "All shipments"
 msgstr "Toutes les expéditions"
@@ -15534,6 +15784,10 @@ msgstr "Cette liste n’est pas complète"
 #, php-format
 msgid "Only the newest %d deliveries were looked at. Record what was delivered, so finished work leaves this list, and look for older ones under Shipments."
 msgstr "Seules les %d livraisons les plus récentes ont été examinées. Enregistrez ce qui a été livré, pour que le travail terminé quitte cette liste, et cherchez les plus anciennes dans Expéditions."
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Prints a label for each ticked delivery, or for all of them when none is ticked."
+msgstr "Imprime une étiquette pour chaque livraison cochée, ou pour toutes si aucune n’est cochée."
 
 #. translators: %d: number of orders
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
@@ -15655,20 +15909,6 @@ msgstr "Tout cocher : %s"
 #, php-format
 msgid "Tick delivery %s"
 msgstr "Cocher la livraison %s"
-
-#. translators: %s: amount of money
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#: src/Presentation/Admin/TodaysDeliveriesPage.php
-#, php-format
-msgid "Not paid yet: %s for the whole order"
-msgstr "Pas encore payé : %s pour toute la commande"
-
-#. translators: %s: what the customer wrote at checkout
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#: src/Presentation/Admin/TodaysDeliveriesPage.php
-#, php-format
-msgid "Customer: %s"
-msgstr "Client : %s"
 
 #. translators: %s: date of the order
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
@@ -16604,6 +16844,26 @@ msgstr "Prêt à être retiré"
 msgid "Pickup address"
 msgstr "Adresse de retrait"
 
+#: src/Presentation/Frontend/WhatsAppOrderConfirmation.php
+msgid "Your message"
+msgstr "Votre message"
+
+#: src/Presentation/Frontend/WhatsAppOrderConfirmation.php
+msgid "WhatsApp opens with your message filled in. Press Send there. Your order is already placed, also when you don’t send it."
+msgstr "WhatsApp s’ouvre avec votre message déjà rempli. Appuyez-y sur Envoyer. Votre commande est déjà enregistrée, même si vous ne l’envoyez pas."
+
+#: src/Presentation/Frontend/WhatsAppOrderConfirmation.php
+msgid "Your message to our fulfilment team"
+msgstr "Votre message à notre équipe de préparation"
+
+#: src/Presentation/Frontend/WhatsAppOrderConfirmation.php
+msgid "After you place your order, you can send us the confirmation on WhatsApp so we can start preparing it sooner."
+msgstr "Après avoir passé votre commande, vous pourrez nous envoyer la confirmation sur WhatsApp pour que nous commencions plus vite à la préparer."
+
+#: src/Presentation/Frontend/WhatsAppOrderConfirmation.php
+msgid "Anything to add? (optional)"
+msgstr "Quelque chose à ajouter ? (facultatif)"
+
 #: src/Presentation/Privacy/PersonalDataHooks.php
 msgid "The saved cart could not be removed. Please try again."
 msgstr "Le panier enregistré n’a pas pu être supprimé. Veuillez réessayer."
@@ -16635,6 +16895,10 @@ msgstr "Frais de livraison convenus après la commande"
 #: src/Presentation/Privacy/PersonalDataHooks.php
 msgid "Note about the delivery fee"
 msgstr "Note sur les frais de livraison"
+
+#: src/Presentation/Privacy/PersonalDataHooks.php
+msgid "Text for the order confirmation by WhatsApp"
+msgstr "Texte pour la confirmation de commande par WhatsApp"
 
 #: src/Presentation/Privacy/PersonalDataHooks.php
 msgid "WhatsApp messages about this order"
@@ -17189,141 +17453,3 @@ msgstr "lieu"
 msgctxt "block keyword"
 msgid "deliver to"
 msgstr "livrer à"
-
-#: src/Presentation/Admin/ProductDeliveryPanel.php
-msgid "This is a translation. It uses the delivery settings of the original product."
-msgstr "Ceci est une traduction. Elle utilise les réglages de livraison du produit d’origine."
-
-#: src/Presentation/Admin/ProductDeliveryPanel.php
-msgid "Open the original product"
-msgstr "Ouvrir le produit d’origine"
-
-#: src/Integrations/Status/IntegrationStatusCatalog.php
-msgid "Translate the names, descriptions and instructions you wrote under WPML → String Translation, in the group “CETECH Delivery Engine”. A text without a translation is shown as you wrote it. A translated product uses the delivery settings of the original product."
-msgstr "Traduisez les noms, descriptions et instructions que vous avez écrits dans WPML → Traduction de chaînes, dans le groupe « CETECH Delivery Engine ». Un texte sans traduction s’affiche tel que vous l’avez écrit. Un produit traduit utilise les réglages de livraison du produit d’origine."
-
-#: src/Integrations/Status/IntegrationStatusCatalog.php
-msgid "Delivery texts can be translated"
-msgstr "Les textes de livraison peuvent être traduits"
-
-#: src/Integrations/Status/IntegrationStatusCatalog.php
-msgid "Turn on WPML’s String Translation add-on to translate delivery texts"
-msgstr "Activez le module Traduction de chaînes de WPML pour traduire les textes de livraison"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Print labels"
-msgstr "Imprimer les étiquettes"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Parcel label"
-msgstr "Étiquette de colis"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Print label"
-msgstr "Imprimer l’étiquette"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Opens a page with the label. There you choose the paper and the number of parcels."
-msgstr "Ouvre une page avec l’étiquette. Vous y choisissez le papier et le nombre de colis."
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Parcel labels"
-msgstr "Étiquettes de colis"
-
-#. translators: %d: number of deliveries
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#, php-format
-msgid "Only the first %d are here. Print the rest separately."
-msgstr "Seules les %d premières sont ici. Imprimez les autres séparément."
-
-#. translators: %s: shipment references, separated by commas
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#, php-format
-msgid "No label for %s: the shipment or its order was cancelled, refunded or removed."
-msgstr "Pas d’étiquette pour %s : l’expédition ou sa commande a été annulée, remboursée ou supprimée."
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "There is nothing to print."
-msgstr "Il n’y a rien à imprimer."
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Paper"
-msgstr "Papier"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "A4, four labels on a sheet"
-msgstr "A4, quatre étiquettes par feuille"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Label printer, 100 × 150 mm"
-msgstr "Imprimante d’étiquettes, 100 × 150 mm"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Number of parcels"
-msgstr "Nombre de colis"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Print what is inside"
-msgstr "Imprimer le contenu"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Print the customer’s note"
-msgstr "Imprimer la note du client"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Update"
-msgstr "Mettre à jour"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Print"
-msgstr "Imprimer"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "In the print window, choose the same paper, 100% size and no margins. A label shows a customer’s name, address and phone number: destroy the ones you don’t use."
-msgstr "Dans la fenêtre d’impression, choisissez le même papier, une taille de 100 % et aucune marge. Une étiquette montre le nom, l’adresse et le numéro de téléphone d’un client : détruisez celles que vous n’utilisez pas."
-
-#. translators: %s: phone number
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#, php-format
-msgid "Phone: %s"
-msgstr "Téléphone : %s"
-
-#. translators: %s: carrier name and tracking number
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#, php-format
-msgid "Carrier: %s"
-msgstr "Transporteur : %s"
-
-#. translators: 1: number of this parcel, 2: how many parcels there are
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#, php-format
-msgid "Parcel %1$d of %2$d"
-msgstr "Colis %1$d sur %2$d"
-
-#. translators: %s: date
-#: src/Presentation/Admin/DeliveryLabelPage.php
-#, php-format
-msgid "Printed %s"
-msgstr "Imprimé le %s"
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "For shop staff"
-msgstr "Pour le personnel"
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-#: src/Presentation/Admin/FeatureFlagLabels.php
-msgid "Printed parcel labels"
-msgstr "Étiquettes de colis imprimées"
-
-#: src/Presentation/Admin/DeliverySettingsPage.php
-#: src/Presentation/Admin/FeatureFlagLabels.php
-msgid "Adds a “Print labels” button to Today’s deliveries, to a rider’s page and to each shipment. Staff print a label with the customer’s name, address and phone number, the order number, what is still to be paid and a code that opens the shipment for staff. On A4 paper or on a label printer. Needs shipment records."
-msgstr "Ajoute un bouton « Imprimer les étiquettes » aux livraisons du jour, à la page d’un livreur et à chaque expédition. Le personnel imprime une étiquette avec le nom, l’adresse et le numéro de téléphone du client, le numéro de commande, ce qui reste à payer et un code qui ouvre l’expédition pour le personnel. Sur papier A4 ou sur une imprimante d’étiquettes. Nécessite les fiches d’expédition."
-
-#: src/Presentation/Admin/TodaysDeliveriesPage.php
-msgid "Prints a label for each ticked delivery, or for all of them when none is ticked."
-msgstr "Imprime une étiquette pour chaque livraison cochée, ou pour toutes si aucune n’est cochée."
-
-#: src/Presentation/Admin/DeliveryLabelPage.php
-msgid "Not everything fits on every label. Leave out the customer’s note or what is inside."
-msgstr "Tout ne tient pas sur chaque étiquette. N’imprimez pas la note du client ou le contenu."

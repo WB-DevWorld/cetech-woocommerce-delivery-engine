@@ -126,6 +126,10 @@ final class FeatureFlagLabels {
 				'label'       => __( 'WhatsApp messages about shipment status', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Sends WhatsApp messages to customers who asked for them on the delivery status page. Each message costs money, paid to WhatsApp. Needs the delivery status page and a WhatsApp Business connection.', 'cetech-woocommerce-delivery-engine' ),
 			],
+			'enable_whatsapp_order_confirmation' => [
+				'label'       => __( 'Order confirmation by WhatsApp', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'After ordering, customers can send you their order confirmation from their own WhatsApp, with a text they add themselves. It is a normal WhatsApp link: free, and no WhatsApp Business account is needed. Enter your WhatsApp number to start.', 'cetech-woocommerce-delivery-engine' ),
+			],
 			'enable_clean_start' => [
 				'label'       => __( 'Clean start tool', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Shows Delivery Engine → Clean Start to administrators. That page removes all delivery settings, shipments and history, and keeps the installed locations. Turning this on removes nothing.', 'cetech-woocommerce-delivery-engine' ),

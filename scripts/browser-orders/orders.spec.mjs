@@ -130,6 +130,24 @@ for ( const [ name, slug ] of [ [ 'Blocks', BLOCKS ], [ 'Classic', CLASSIC ] ] )
 			expect( await visibleTexts( page, RED_MESSAGES ) ).toEqual( [] );
 		} );
 
+		// A field that shows is not a field that saves (LESSONS_LEARNED.md, lesson 69).
+		test( 'the message to the fulfilment team reaches the order and the WhatsApp button', async ( { page } ) => {
+			wp( 'option', 'update', 'cetech_de_whatsapp_order_confirmation', '{"number":"447700900123"}', '--format=json' );
+			wp( 'option', 'update', 'cetech_de_enable_whatsapp_order_confirmation', '1' );
+			try {
+				await addToCart( page, { choice: 'Delivery' } );
+				await openCheckout( page, slug );
+				await typeAddress( page, slug );
+				await page.getByLabel( 'Anything to add?' ).fill( 'Call at the gate' );
+				expect( await placeOrder( page ) ).toMatchObject( { total: 150, note: 'Call at the gate' } );
+				const link = page.getByRole( 'link', { name: 'Send Order Confirmation to Fulfilment via WhatsApp' } );
+				await expect( link ).toHaveCount( 1 );
+				await expect( link ).toHaveAttribute( 'href', /^https:\/\/wa\.me\/447700900123\?text=.*Test%20Blanket.*Call%20at%20the%20gate$/ );
+			} finally {
+				wp( 'option', 'update', 'cetech_de_enable_whatsapp_order_confirmation', '0' );
+			}
+		} );
+
 		if ( slug === BLOCKS ) {
 			test( 'delivery of a product with sizes', async ( { page } ) => {
 				await addToCart( page, { product: 'test-shirt', size: 'Large', choice: 'Delivery' } );

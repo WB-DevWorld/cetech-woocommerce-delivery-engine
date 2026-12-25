@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.19
+Stable tag: 1.0.0-m3.0-dev.23
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -62,6 +62,9 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.23 =
+* Added: after an order, customers can send a ready-written confirmation to the shop on WhatsApp with one button, and write something for it at checkout. Off by default: Settings, Advanced settings.
 
 = 1.0.0-m3.0-dev.19 =
 * Fixed: with a payment plugin such as Paystack active, the block checkout refused orders that need a delivery or pickup choice, whichever payment method the customer picked.

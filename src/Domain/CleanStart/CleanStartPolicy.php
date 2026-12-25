@@ -51,6 +51,7 @@ final class CleanStartPolicy {
 		'cetech_de_global_configuration_version', // Written again as 1, with the empty site-wide scope.
 		'cetech_de_v3_config_migration_report', 'cetech_de_coverage_migration_report',
 		'cetech_de_sitewide_defaults', 'cetech_de_setup_wizard', 'cetech_de_cash_on_delivery_gateways', 'cetech_de_contact_number',
+		'cetech_de_whatsapp_order_confirmation',
 		'cetech_de_shipment_creation_failure_order_ids', 'cetech_de_cod_awaiting_shipment_order_ids', 'cetech_de_shipment_ops_issues', 'cetech_de_checkout_refusal_alerts',
 		'cetech_de_fee_after_order', // Lists Delivery Options by id.
 		'cetech_de_service_promise_adoption', // Lists Delivery Options by id.
@@ -88,7 +89,7 @@ final class CleanStartPolicy {
 		'_cetech_de_delivery_snapshot', '_cetech_de_delivery_snapshot_version', '_cetech_de_delivery_quote_snapshot',
 		'_cetech_de_order_delivery_snapshot_version', '_cetech_de_cart_item_key', 'cetech_de_group_id',
 		'_cetech_de_shipment_creation_state', '_cetech_de_shipment_creation_error_code', '_cetech_de_shipment_creation_attempted_at',
-		'_cetech_de_cod_awaiting_shipment', '_cetech_de_promise_snapshot', '_cetech_de_pickup_collection', '_cetech_de_whatsapp_consent',
+		'_cetech_de_cod_awaiting_shipment', '_cetech_de_promise_snapshot', '_cetech_de_pickup_collection', '_cetech_de_whatsapp_consent', '_cetech_de_whatsapp_note',
 		'_cetech_de_delivery_details_erased',
 		'_cetech_de_fee_arrangement', '_cetech_de_fee_status', '_cetech_de_fee_for_order', 'cetech_de_fee_after_order',
 	];

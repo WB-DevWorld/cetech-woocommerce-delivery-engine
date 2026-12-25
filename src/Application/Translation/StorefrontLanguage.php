@@ -40,6 +40,15 @@ final class StorefrontLanguage {
 		return null === $text ? null : self::staff_text( self::estimate_name( $text ), $text );
 	}
 
+	/** @param string $field One of OrderConfirmationSettings::TEXTS. */
+	public static function whatsapp_text( string $field, string $text ): string {
+		return self::staff_text( self::whatsapp_name( $field ), $text );
+	}
+
+	public static function whatsapp_name( string $field ): string {
+		return 'whatsapp_order.' . $field;
+	}
+
 	public static function offer_name( int $offer_id, string $field ): string {
 		return 'delivery_offer.' . $offer_id . '.' . $field;
 	}
