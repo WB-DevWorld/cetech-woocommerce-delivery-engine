@@ -19,6 +19,7 @@ What the plugin connects to, how, and how well each connection is proven. State 
 | Currency switchers (WOOCS) | None. Rates are read in the order's currency and never converted | **UNKNOWN**, never tested | [known limit](../knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#known-limits) |
 | Payment plugins (Paystack and others) | Through WooCommerce order statuses | **UNKNOWN** for the batch | |
 | Cities Shipping Zones | None | Reported as clashing. Do not run it beside this plugin | Reported, not tested again |
+| Search engines | schema.org `OfferShippingDetails`, added to the product data that WooCommerce prints. Switch `enable_search_delivery_details` | **VERIFIED** on a throwaway shop with WooCommerce 11.4.1: the published price and days are those of the cart. **UNKNOWN** in Google itself and with SEO plugins | [Google's rules](https://developers.google.com/search/docs/appearance/structured-data/merchant-listing), read in December 2026 |
 | Carriers | None. Staff type tracking details | By design | constitution, section 10 |
 
 ## Interfaces that others can use

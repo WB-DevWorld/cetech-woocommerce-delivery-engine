@@ -23,6 +23,7 @@ Only the first of these is known to stop an order on the current version.
 ## Known limits
 
 - **More than one currency.** Delivery rates are read in the order's currency and never converted. A shop that switches currency needs rates in each one. This has not been tested with a currency-switching plugin.
+- **Delivery details for search engines.** One price and one range of days per country, because Google reads regions only for the United States, Australia and Japan. In Ghana that means "at most" the dearest area. Left out: a product with options until one is named in the page's address, estimates typed as text, shops that tax delivery, countries beyond ten, and countries reached only through "Everywhere else", except the shop's own. A new location pack or a pause of checkout counts after at most an hour, later where a page cache keeps the page.
 
 ## Versions not to use
 
@@ -41,6 +42,7 @@ Written and passing automated tests, but not confirmed where it counts:
 - WoodMart, WP Rocket, Redis, WOOCS, B2BKing and Paystack together with the batch. Throwaway shops do not have them.
 - A real iPhone. Mobile work was checked in a browser at phone width.
 - Delivery emails in a real inbox.
+- Delivery details for search engines in Google's Rich Results Test, which needs a public page, and next to an SEO plugin.
 - A webhook caused by a real checkout.
 - API sign-in with WooCommerce keys on staging or the live shop, with their other plugins. It works on a clean shop, and CI checks it there. The steps for the first test are in the [API guide](../api/README.md#first-test-from-another-system).
 - An upgrade with a copy of real shop data. The trials used sample data.
@@ -60,7 +62,7 @@ All open decisions are in the [roadmap](ROADMAP_AND_BACKLOG.md#decisions-the-own
 | `src/Bootstrap/Plugin.php` | 2,656 lines | Most conflicts and the hardest file to review | Move groups into modules as in [#206](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/206) |
 | Large admin pages (setup, bulk tools, health check) | Nearly 80 KB each | Slow to change safely | Split when next changed |
 | Lines over 400 characters | 396 lines in 135 files | Unreadable changes | Reformat a file when it is next changed |
-| 33 feature switches | | Many combinations are never tested together | Remove each switch once its feature is accepted |
+| 34 feature switches | | Many combinations are never tested together | Remove each switch once its feature is accepted |
 | Exact totals in tests, such as `DataLifecycleRegistryTest` | | Parallel work collides | Check for required items instead |
 | Two lines of code (M2 and batch) | | Every fix made twice | Retire M2 after go-live |
 | WordPress CI job of 30 to 57 minutes | One job, 90-minute limit | Slow merges. A new push cancels the older run | It cannot simply be split: each proof checks the receipts of the ones before it. [#251](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/251) already skips it for documents |

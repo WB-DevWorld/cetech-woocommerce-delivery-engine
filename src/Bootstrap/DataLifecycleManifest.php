@@ -85,7 +85,7 @@ final class DataLifecycleManifest {
 		'cetech_de_demo_data_on_activation',
 		'cetech_de_enable_promised_dates', 'cetech_de_enable_emergency_pause_control', 'cetech_de_enable_delivery_embeds',
 		'cetech_de_enable_rest_api', 'cetech_de_enable_webhooks', 'cetech_de_enable_pickup_schedule', 'cetech_de_enable_pickup_collection',
-		'cetech_de_enable_shipment_status_emails', 'cetech_de_enable_complete_order_on_delivery', 'cetech_de_enable_clean_start',
+		'cetech_de_enable_shipment_status_emails', 'cetech_de_enable_complete_order_on_delivery', 'cetech_de_enable_clean_start', 'cetech_de_enable_search_delivery_details',
 	];
 
 	/** Original value/autoload disposition survives ordinary and explicit maintenance. */
@@ -221,12 +221,13 @@ final class DataLifecycleManifest {
 			'geography_rate_bucket' => [ 'cetech_de_geo_rl_', 60, 'preserve' ],
 			'embed_rate_bucket' => [ 'cetech_de_embed_rl_', 60, 'preserve' ],
 			'api_rate_bucket' => [ 'cetech_de_api_rl_', 60, 'preserve' ],
+			'search_terms' => [ 'cetech_de_search_terms_', 3600, 'preserve' ],
 			'legacy_geography_response' => [ 'cetech_de_geo_', 120, 'preserve' ],
 		] as $id => [ $key, $ttl, $explicit ] ) {
 			$entries[] = self::entry( 'transient.' . $id, 'legacy_ephemeral', 'wp_transient', $key, 'observe_legacy_transient_v1', 'wordpress_transient_pair',
 				normal: 'owner_expiry_only', explicit: $explicit, ttl: $ttl,
 				protections: [ 'unfenced_pair_not_worker_eligible', 'existing_owner_expiry_and_consumption' ],
-				sources: [ 'src/Presentation/Admin/AdminNoticeService.php', 'src/Presentation/Admin/ScopedConfigurationPage.php', 'src/Application/Geography/StorefrontGeographyEndpoint.php', 'src/Presentation/Embeds/DeliveryEmbedOptionsEndpoint.php', 'src/Presentation/Rest/RateLimit/PublicRateLimiter.php' ],
+				sources: [ 'src/Presentation/Admin/AdminNoticeService.php', 'src/Presentation/Admin/ScopedConfigurationPage.php', 'src/Application/Geography/StorefrontGeographyEndpoint.php', 'src/Presentation/Embeds/DeliveryEmbedOptionsEndpoint.php', 'src/Presentation/Rest/RateLimit/PublicRateLimiter.php', 'src/Integrations/SearchData/ProductOfferShippingData.php' ],
 				proofs: [ 'C06-01', 'C06-06', 'C06-23', 'C06-24' ] );
 		}
 		$entries[] = self::entry( self::CACHE_CLASS, 'geography_cache', 'native_options_envelope_v1', self::CACHE_PREFIX,

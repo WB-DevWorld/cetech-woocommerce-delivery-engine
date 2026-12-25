@@ -15,6 +15,10 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
+## After dev.11, not in a package yet
+
+- **Added:** a setting "Delivery details for search engines", off by default and not part of the Activate button. The product data that WooCommerce prints then holds the delivery price and days, taken from the shop's own Delivery Options and Charges. A country is named only when every address in it can get the product. Where areas differ, it gives the highest price. A product that can only be collected no longer claims to be delivered. No database change ([limits](docs/knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#known-limits)).
+
 ## 1.0.0-m3.0-dev.11, 25 December 2026 (development, database 14)
 
 Not installed anywhere yet.

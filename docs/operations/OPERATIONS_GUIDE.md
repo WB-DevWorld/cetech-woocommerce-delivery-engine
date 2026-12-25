@@ -38,7 +38,15 @@ Then:
 5. Press **Activate Delivery Engine**. This switches on the shopper-facing features together.
 6. Turn on the rest one at a time in Settings, and write down when and with what result.
 
-On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-33).
+On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-34).
+
+**Delivery details for search engines** is one of these switches. The Activate button leaves it off. Before ticking it:
+
+1. Give each Delivery Option its days as numbers. An option with an estimate typed as text is left out.
+2. Check that the Delivery Areas together cover the whole country. If one region has no option for a product, nothing about that product's delivery is published.
+3. Tick it, open a simple product, and test the page's public address in Google's [Rich Results Test](https://search.google.com/test/rich-results). Google decides whether to show the details, and it can take days.
+
+If an SEO plugin prints its own product data in place of WooCommerce's, the details do not appear.
 
 To copy a setup to another site, use `wp cetech-de config export` and `config import`. Try it with `config validate` first.
 

@@ -17,7 +17,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | Theme | Lessons |
 | --- | --- |
 | [Testing](#testing) | 1 to 8, 33, 40 to 42 |
-| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 |
+| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46, 49 |
 | [Planning and scope](#planning-and-scope) | 14 to 19 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
@@ -266,6 +266,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** In the same test the shopper no longer waits, and a payment made meanwhile is kept while the clean start puts everything back.
 - **What we learned:** A long transaction has to be tested with somebody else on the shop.
 - **Recommendation:** Hold the transaction open on purpose, use the shop as a customer, and read the database's list of waiting queries.
+
+### 49. Look at what the platform already prints
+
+**Certainty:** Verified on a throwaway shop (WordPress 7.2, WooCommerce 11.4.1), 25 December 2026.
+
+- **Context:** Product pages were to tell search engines what delivery costs and how long it takes.
+- **Challenge:** The first version added its own entry only where it had a price. The page of a product that can only be collected still said that it is delivered to Ghana.
+- **Root cause:** Since 11.4 WooCommerce prints a delivery entry itself, from its own shipping zones. It does not know the plugin's rules. We had planned from Google's rules, not from the page.
+- **Action:** The plugin now replaces that entry when it knows better, removes it for a product that is only collected, and otherwise leaves it alone.
+- **Outcome:** One entry per page, and none that contradicts the cart.
+- **What we learned:** Adding data can leave a contradiction beside it.
+- **Recommendation:** Before adding to a page, an email or an answer, print what is there now, on the newest WooCommerce. Check it again when WooCommerce is updated.
 
 ## Planning and scope
 
