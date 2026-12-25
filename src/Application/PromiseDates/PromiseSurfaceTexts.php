@@ -115,6 +115,31 @@ final class PromiseSurfaceTexts {
 	}
 
 	/**
+	 * The promised windows of cart lines, to tell whether a date moved: `from/to` => customer text.
+	 *
+	 * @param array<mixed> $cart_items
+	 *
+	 * @return array<string, string>
+	 */
+	public function dates_for_cart_items( array $cart_items ): array {
+		$dates = [];
+
+		foreach ( $this->enabled() ? $cart_items : [] as $cart_item ) {
+			$request = is_array( $cart_item ) ? $this->requests->for_cart_item( $cart_item, $this->at() ) : null;
+			$promise = null === $request ? null : $this->promise_for( $request );
+			$text    = null === $promise ? null : $this->format( $promise );
+
+			if ( null !== $text ) {
+				$dates[ $promise->from_date . '/' . $promise->to_date ] = $text;
+			}
+		}
+
+		ksort( $dates, SORT_STRING );
+
+		return $dates;
+	}
+
+	/**
 	 * Cart and checkout "Change" panel: the promised window for one alternative Delivery Option of
 	 * a captured line, or null (the caller then keeps the alternative's M2 text). The alternative
 	 * that is the line's current choice resolves to the same request, so it reads exactly like the

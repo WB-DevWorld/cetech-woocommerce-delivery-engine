@@ -98,6 +98,35 @@ final class PriceRulesTest extends TestCase {
 		self::assertTrue( $result->price_rules?->is_below_minimum( '150' ) );
 	}
 
+	/** @dataProvider arrivals */
+	public function test_a_same_day_charge_closes_when_an_order_cannot_arrive_today( ?bool $arrives, bool $open ): void {
+		$asked   = [];
+		$arrival = static function ( RateQuoteRequest $request, \DateTimeImmutable $at ) use ( $arrives, &$asked ): ?bool {
+			$asked[] = $request->delivery_offer_id . ' ' . $at->format( 'Y-m-d H:i' );
+			return $arrives;
+		};
+		$at      = new \DateTimeImmutable( '2027-01-17 10:00', new \DateTimeZone( 'UTC' ) );
+		$quote   = fn ( array $rules, PriceRuleContext $context ): RateQuoteResult => $this->engine( $rules, 'fixed_per_shipment', $arrival )->quote( $this->request( $context ) );
+
+		$result = $quote( [ 'same_day_only' => '1' ], PriceRuleContext::for_order( '100', $at ) );
+		self::assertSame( $open ? null : RateQuoteEngine::ERROR_NOT_SAME_DAY, $result->error_code );
+		self::assertSame( [ '2 2027-01-17 10:00' ], $asked );
+
+		self::assertTrue( $quote( [ 'same_day_only' => '1' ], PriceRuleContext::on_any_day( '100', $at ) )->success );
+		self::assertTrue( $quote( [ 'same_day_only' => '1' ], PriceRuleContext::ignored() )->success );
+		self::assertTrue( $quote( [ 'free_from_amount' => '500' ], PriceRuleContext::for_order( '100', $at ) )->success );
+		self::assertCount( 1, $asked, 'other charges never ask for a date' );
+	}
+
+	/** @return array<string, array{?bool, bool}> */
+	public static function arrivals(): array {
+		return [
+			'today'            => [ true, true ],
+			'a later day'      => [ false, false ],
+			'no date is known' => [ null, true ],
+		];
+	}
+
 	public function test_a_place_check_ignores_the_rules(): void {
 		$engine = $this->engine( [ 'order_by_time' => '00:01', 'minimum_amount' => '200' ] );
 
@@ -135,12 +164,13 @@ final class PriceRulesTest extends TestCase {
 			'impossible time'            => [ [ 'order_by_time' => '24:00' ] ],
 			'free time without amount'   => [ [ 'free_until_time' => '13:00' ] ],
 			'late fee without a time'    => [ [ 'late_amount' => '50' ] ],
+			'same day as a word'         => [ [ 'same_day_only' => 'yes' ] ],
 			'list in place of an amount' => [ [ 'minimum_amount' => [ '5' ] ] ],
 		];
 	}
 
 	public function test_blank_settings_mean_no_rules(): void {
-		self::assertTrue( PriceRules::from_array( [ 'free_from_amount' => ' ', 'order_by_time' => '', 'late_amount' => null ] )->is_empty() );
+		self::assertTrue( PriceRules::from_array( [ 'free_from_amount' => ' ', 'order_by_time' => '', 'late_amount' => null, 'same_day_only' => '' ] )->is_empty() );
 		self::assertTrue( PriceRules::from_row( [ 'id' => 1 ] )->is_empty() );
 	}
 
@@ -175,6 +205,9 @@ final class PriceRulesTest extends TestCase {
 				$_SERVER['REQUEST_TIME'] = strtotime( '2027-01-15 ' . $time . ' UTC' );
 				self::assertSame( [ 'order_amount' => '100.00', 'times_passed' => $passed ], $state->package_state(), $time );
 			}
+
+			$source->rules = [ 1 => [ 'same_day_only' => '1' ] ];
+			self::assertSame( [ 'order_amount' => '100.00', 'times_passed' => 0, 'day' => '2027-01-15' ], $state->package_state(), 'rates of yesterday are not reused' );
 		} finally {
 			$_SERVER['REQUEST_TIME'] = $started;
 		}
@@ -206,7 +239,7 @@ final class PriceRulesTest extends TestCase {
 		);
 	}
 
-	private function engine( mixed $rules, string $charge_type = 'fixed_per_shipment' ): RateQuoteEngine {
+	private function engine( mixed $rules, string $charge_type = 'fixed_per_shipment', ?\Closure $arrives_same_day = null ): RateQuoteEngine {
 		return new RateQuoteEngine(
 			new InMemoryQuoteRateCardRepository(
 				[
@@ -222,7 +255,8 @@ final class PriceRulesTest extends TestCase {
 						PriceRules::KEY       => $rules,
 					],
 				]
-			)
+			),
+			$arrives_same_day
 		);
 	}
 

@@ -943,7 +943,7 @@ final class RateCardsPage {
 	private function read_price_rules(): array {
 		$rules = [];
 
-		foreach ( [ 'free_from_amount', 'free_until_time', 'order_by_time', 'late_amount', 'minimum_amount' ] as $field ) {
+		foreach ( [ 'free_from_amount', 'free_until_time', 'order_by_time', 'late_amount', 'minimum_amount', 'same_day_only' ] as $field ) {
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing
 			$rules[ $field ] = isset( $_POST[ $field ] ) && is_scalar( $_POST[ $field ] ) ? sanitize_text_field( wp_unslash( (string) $_POST[ $field ] ) ) : '';
 		}
@@ -997,6 +997,12 @@ final class RateCardsPage {
 			__( 'With 15:00, an order at 14:59 is in time and an order at 15:00 is not.', 'cetech-woocommerce-delivery-engine' ) . ' ' . $time_note
 		);
 		$this->price_rule_row(
+			__( 'Only the same day', 'cetech-woocommerce-delivery-engine' ),
+			'<label><input type="checkbox" name="same_day_only" id="same_day_only" value="1" ' . checked( '1' === ( $rules['same_day_only'] ?? '' ), true, false ) . ' /> '
+				. esc_html__( 'Hide this option when it cannot arrive on the day of the order', 'cetech-woocommerce-delivery-engine' ) . '</label>',
+			__( 'For “Same day”: customers do not see it on Sundays, holidays or other days without delivery. This follows the working days, closures and cut-off under Delivery promises, and works only while promised dates are on.', 'cetech-woocommerce-delivery-engine' )
+		);
+		$this->price_rule_row(
 			__( 'Minimum order', 'cetech-woocommerce-delivery-engine' ),
 			$this->rule_amount_input( 'minimum_amount', $rules, $currency, __( 'Minimum order', 'cetech-woocommerce-delivery-engine' ) ),
 			__( 'Smaller orders cannot use this option. The customer is told how much is missing.', 'cetech-woocommerce-delivery-engine' )
@@ -1048,6 +1054,10 @@ final class RateCardsPage {
 				? sprintf( __( 'Hidden from %s', 'cetech-woocommerce-delivery-engine' ), $rules->order_by_time )
 				/* translators: 1: fee, 2: time of day */
 				: sprintf( __( '%1$s from %2$s', 'cetech-woocommerce-delivery-engine' ), AdminMoneyFormatter::display( $rules->late_amount, $currency ), $rules->order_by_time );
+		}
+
+		if ( null !== $rules->same_day_only ) {
+			$parts[] = __( 'Only when it arrives the same day', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		if ( null !== $rules->minimum_amount ) {

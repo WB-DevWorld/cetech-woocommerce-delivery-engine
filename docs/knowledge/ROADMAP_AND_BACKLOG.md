@@ -70,7 +70,8 @@ The full list of wishes is the [requirement register](../product/CAPABILITY-REGI
 | --- | --- | --- |
 | Before live | Set the keep time to 5 years and 3 months (chosen by the owner on 25 December), and tick WooCommerce's setting for orders | [How it works](../operations/SECURITY_AND_PRIVACY.md#erase-export-and-keep-times) |
 | Before live | Have a French speaker check the texts customers see, or leave the French files out of the package | The translation is machine-made. [State](../m3-m8/RUN-STATE.md) |
-| Soon after | Retire the M2 line, host pinned tools, remove or archive unused engines | [Recommendations](RECOMMENDATIONS.md) |
+| Soon after | Remove the saved-quote (price hold) code. The owner decided this on 25 December 2026. Until go-live it stays switched off | [What depends on it](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#technical-debt) |
+| Soon after | Retire the M2 line, host pinned tools, archive other unused code | [Recommendations](RECOMMENDATIONS.md) |
 | Later | Split `Plugin.php` and large admin pages, one editor for all four screens, code style checks | [Technical debt](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#technical-debt) |
 
 ## Decisions the owner still has to make

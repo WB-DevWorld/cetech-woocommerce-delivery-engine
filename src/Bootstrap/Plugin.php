@@ -67,6 +67,7 @@ use CetechDeliveryEngine\Application\CustomerContext\ProductPageQuoteContext;
 use CetechDeliveryEngine\Application\CustomerContext\ShopperDeliveryLocationPrecision;
 use CetechDeliveryEngine\Application\ProductRule\ProductDeliveryRuleResolver;
 use CetechDeliveryEngine\Application\PromiseRules\FrozenShipmentEstimate;
+use CetechDeliveryEngine\Application\PromiseRules\SameDayArrival;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOptionsBuilder;
 use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionValidator;
 use CetechDeliveryEngine\Application\Calculator\AdminRateCardTester;
@@ -107,6 +108,7 @@ use CetechDeliveryEngine\Infrastructure\Persistence\WpdbProviderMappingRepositor
 use CetechDeliveryEngine\Infrastructure\WooCommerce\Destination\WooCommerceStateCatalog;
 use CetechDeliveryEngine\Application\RateQuote\PriceRuleCartState;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
+use CetechDeliveryEngine\Application\RateQuote\RateQuoteRequest;
 use CetechDeliveryEngine\Application\Order\CustomerOrderDeliverySummaryBuilder;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotBuilder;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotGate;
@@ -302,6 +304,7 @@ use CetechDeliveryEngine\Application\Shipment\ShipmentStatusEmailContent;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentTrackingService;
 use CetechDeliveryEngine\Application\PromiseDates\FrozenOrderPromiseReader;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateProvider;
 use CetechDeliveryEngine\Application\Shipment\DayDeliveriesQuery;
 use CetechDeliveryEngine\Application\Shipment\ShipmentBulkStatusService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentWorkspaceQuery;
@@ -936,7 +939,11 @@ final class Plugin {
 		$this->container->singleton(
 			RateQuoteEngine::class,
 			static fn ( ServiceContainer $container ): RateQuoteEngine => new RateQuoteEngine(
-				$container->get( RateCardRepositoryInterface::class )
+				$container->get( RateCardRepositoryInterface::class ),
+				// The dates are looked up only for a charge that is closed on days without delivery.
+				static fn ( RateQuoteRequest $request, \DateTimeImmutable $at ): ?bool => $container->has( PromiseDateProvider::class )
+					? ( new SameDayArrival( $container->get( PromiseDateProvider::class ) ) )( $request, $at )
+					: null
 			)
 		);
 

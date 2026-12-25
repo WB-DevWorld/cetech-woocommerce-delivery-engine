@@ -16,6 +16,14 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 
+## 1.0.0-m3.0-dev.22, 25 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** "Only the same day", a tick on a Delivery Charge. The option is hidden when it cannot arrive on the day of the order, so "Same day" is no longer sold on a Sunday or a holiday with the date of the next delivery day. Off by default. It works only while promised dates are on.
+- **Added:** when the promised date moves while a customer is at the checkout, for example just after the cut-off, the order stops once and names the old and the new date. Placing it again confirms the new date. A price and a date that both change are shown together. Paying for an older order is not stopped.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.21, 25 December 2026 (development, database 16)
 
 Not on staging yet.

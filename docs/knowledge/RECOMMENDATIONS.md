@@ -19,7 +19,7 @@ Advice, not decisions. Anything that touches checkout, prices, payments, permiss
 | # | Do | Why |
 | --- | --- | --- |
 | 8 | Retire the M2 line | It doubles every fix |
-| 9 | Decide about the saved-quote and promotion code | About 950 KB serves nobody |
+| 9 | Remove the saved-quote code and the rest of the promotion code. Decided by the owner on 25 December 2026; it stays switched off until go-live | About 950 KB serves nobody |
 | 10 | Host our own copy of pinned PHP and tools | The outside archive broke CI at least three times |
 | 11 | Split the WordPress CI job and replace exact totals in tests | This is where parallel work loses the most time |
 | 12 | Archive old documents and mark stale ones | New people and agents are sent the wrong way |

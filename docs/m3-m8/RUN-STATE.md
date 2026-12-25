@@ -6,7 +6,7 @@ Last updated: 2026-12-24, from live GitHub and the batch source, together with t
 
 ## What the batch contains
 
-Source identity `1.0.0-m3.0-dev.21`, schema target 16. `master` has all of this except #292, #293, #295, #303, #309, working API writes (`dev.9`) and everything new from `dev.11` to `dev.21`, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events, 14 for pickup hours and capacity, 15 (`dev.14`) for riders, and 16 (`dev.20`) for returns. It holds `1.0.0-m2.6` and these additions:
+Source identity `1.0.0-m3.0-dev.22`, schema target 16. `master` has all of this except #292, #293, #295, #303, #309, working API writes (`dev.9`) and everything new from `dev.11` to `dev.22`, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events, 14 for pickup hours and capacity, 15 (`dev.14`) for riders, and 16 (`dev.20`) for returns. It holds `1.0.0-m2.6` and these additions:
 
 | Area | Built | Switch (default off) | Pull requests |
 |---|---|---|---|
@@ -55,7 +55,7 @@ Source identity `1.0.0-m3.0-dev.21`, schema target 16. `master` has all of this 
 | Delivery status page and WhatsApp messages | Customers follow a delivery without signing in, and can ask for WhatsApp messages. No real WhatsApp message was ever sent. New in `dev.13` | `enable_delivery_status_page`, `enable_whatsapp_updates` | #328 |
 | Ghana place list | CETECH's own list in Location Packs and the Setup Guide, and local names added by staff. New in `dev.13` | none | #326 |
 | Price from the town alone | The product page lists only served places and shows the price once a town is chosen. Checkout opens with that town. New in `dev.13` | none | #324 |
-| Translations | `languages/` holds a template with every text. No translation yet. Not in `dev.10` | none | this version's pull request |
+| Translations | `languages/` holds a template with every text, and French since `dev.17`, machine-made and not yet read by a French speaker | none | this version's pull request |
 | Central delivery service (Delivery HQ) | The first part of a separate WordPress plugin in `hq/`, for a site that is not a shop. It is not in the plugin package, changes no plugin code or table, and answers nothing until it is switched on. Not deployed anywhere. See `hq/README.md` | its own | #288 |
 | CI and records | Checks on pull requests into `batch/**` and `fix/m2-2026-10`, WP-CLI pin, PHP 8.5.13 pin, regression records, project history and lessons, README and navigation | none | #204, #212, #216, #222, #224, #231, #235, #241, #249, #251, #259, #279, #283 |
 

@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.21
+Stable tag: 1.0.0-m3.0-dev.22
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -63,6 +63,10 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.22 =
+* Added: a Delivery Charge can be for the same day only. The option is then hidden on days without delivery, such as Sundays and holidays. Off by default.
+* Added: when the promised date moves during checkout, the customer sees the new date and confirms it before the order is placed.
 
 = 1.0.0-m3.0-dev.21 =
 * Added: short messages with products, such as "Pre-order - Ready in 2 to 3 weeks", on product pages, in lists, in the cart and on orders, with a start and end. Off by default: Settings, Advanced settings, "Messages with products".
