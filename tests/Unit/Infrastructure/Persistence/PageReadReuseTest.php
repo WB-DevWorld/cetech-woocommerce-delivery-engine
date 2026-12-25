@@ -1,0 +1,159 @@
+<?php
+
+declare(strict_types=1);
+
+namespace CetechDeliveryEngine\Tests\Unit\Infrastructure\Persistence;
+
+use CetechDeliveryEngine\Application\EmergencyControl\EmergencyOwnership;
+use CetechDeliveryEngine\Application\EmergencyControl\WpdbEmergencyConfigurationOwnershipProbe;
+use CetechDeliveryEngine\Infrastructure\Persistence\PageReadReuse;
+use CetechDeliveryEngine\Infrastructure\WordPress\PageReadReuseWindow;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+require_once __DIR__ . '/../../../Support/Rest/wordpress-rest-stubs.php';
+
+final class PageReadReuseTest extends TestCase {
+
+	private mixed $wpdb = null;
+
+	protected function setUp(): void {
+		$this->wpdb = $GLOBALS['wpdb'] ?? null;
+		PageReadReuse::close();
+	}
+
+	protected function tearDown(): void {
+		PageReadReuse::close();
+		$GLOBALS['wpdb'] = $this->wpdb;
+	}
+
+	public function test_every_question_reaches_the_database_unless_a_page_view_opened_the_reuse(): void {
+		$db = $this->database();
+		PageReadReuse::results( 'SELECT 1' );
+		PageReadReuse::results( 'SELECT 1' );
+		self::assertSame( 2, $db->reads );
+	}
+
+	public function test_a_page_view_asks_each_question_once(): void {
+		$db = $this->database();
+		PageReadReuse::open();
+		self::assertSame( [ [ 'v' => 'first' ] ], PageReadReuse::results( 'SELECT 1' ) );
+		$db->rows = [ [ 'v' => 'second' ] ];
+		self::assertSame( [ [ 'v' => 'first' ] ], PageReadReuse::results( 'SELECT 1' ) );
+		self::assertSame( [ [ 'v' => 'second' ] ], PageReadReuse::results( 'SELECT 2' ), 'Another question gets its own answer.' );
+		self::assertSame( 2, $db->reads );
+	}
+
+	public function test_an_empty_answer_is_kept_and_a_failed_one_is_not(): void {
+		$db       = $this->database();
+		$db->rows = [];
+		PageReadReuse::open();
+		PageReadReuse::results( 'SELECT 1' );
+		PageReadReuse::results( 'SELECT 1' );
+		self::assertSame( 1, $db->reads );
+
+		$db->error = 'Lost connection';
+		PageReadReuse::results( 'SELECT 2' );
+		$db->error = '';
+		$db->rows  = [ [ 'v' => 'back' ] ];
+		self::assertSame( [ [ 'v' => 'back' ] ], PageReadReuse::results( 'SELECT 2' ) );
+	}
+
+	public function test_a_write_to_the_plugins_tables_empties_it_and_other_statements_do_not(): void {
+		$db     = $this->database();
+		$window = new PageReadReuseWindow();
+		PageReadReuse::open();
+		PageReadReuse::results( 'SELECT 1' );
+		foreach ( [ 'SELECT * FROM wp_delivery_engine_configuration_scopes', 'UPDATE wp_options SET option_value = 1' ] as $sql ) {
+			self::assertSame( $sql, $window->forget_on_write( $sql ) );
+		}
+		PageReadReuse::results( 'SELECT 1' );
+		self::assertSame( 1, $db->reads );
+
+		$window->forget_on_write( 'UPDATE `wp_delivery_engine_configuration_scopes` SET status = 1' );
+		PageReadReuse::results( 'SELECT 1' );
+		self::assertSame( 2, $db->reads );
+		self::assertTrue( PageReadReuse::is_open(), 'The new answer may be reused again.' );
+	}
+
+	public function test_a_decision_closes_it_and_leaves_the_filtered_value_alone(): void {
+		$db = $this->database();
+		PageReadReuse::open();
+		PageReadReuse::results( 'SELECT 1' );
+		self::assertFalse( ( new PageReadReuseWindow() )->close( false ) );
+		PageReadReuse::results( 'SELECT 1' );
+		PageReadReuse::results( 'SELECT 1' );
+		self::assertSame( 3, $db->reads );
+	}
+
+	public function test_a_failed_ownership_check_stays_unresolved_and_is_asked_again(): void {
+		$db        = $this->database();
+		$db->error = 'Lost connection';
+		PageReadReuse::open();
+		$probe = new WpdbEmergencyConfigurationOwnershipProbe();
+		self::assertSame( EmergencyOwnership::Unresolved, $probe->ownership( 10, null ) );
+
+		$db->error = '';
+		$db->rows  = [ [ 'id' => '1', 'scope_type' => 'global' ] ];
+		self::assertSame( EmergencyOwnership::Managed, $probe->ownership( 10, null ) );
+		$db->rows = [];
+		self::assertSame( EmergencyOwnership::Managed, $probe->ownership( 10, null ) );
+		self::assertSame( EmergencyOwnership::Unmanaged, $probe->ownership( 11, null ) );
+	}
+
+	/** @return iterable<string, array{0: string, 1: string, 2: array<string, string>, 3: bool, 4: bool}> */
+	public static function requests(): iterable {
+		yield 'a page' => [ 'GET', '/shop/', [], false, true ];
+		yield 'a search' => [ 'GET', '/?s=drill&post_type=product', [ 's' => 'drill' ], false, true ];
+		yield 'a form or order' => [ 'POST', '/checkout/', [], false, false ];
+		yield 'admin, cron, ajax or the command line' => [ 'GET', '/shop/', [], true, false ];
+		yield 'the API' => [ 'GET', '/wp-json/wc/store/v1/checkout', [], false, false ];
+		foreach ( [ 'add-to-cart', 'remove_item', 'undo_item', 'order_again', 'cancel_order', 'pay_for_order', 'wc-ajax', 'wc-api', 'rest_route' ] as $argument ) {
+			yield $argument => [ 'GET', '/?' . $argument . '=1', [ $argument => '1' ], false, false ];
+		}
+	}
+
+	/** @param array<string, string> $query */
+	#[DataProvider( 'requests' )]
+	public function test_only_looking_at_a_page_may_reuse( string $method, string $uri, array $query, bool $background, bool $expected ): void {
+		self::assertSame( $expected, PageReadReuseWindow::allows_page( [ 'REQUEST_METHOD' => $method, 'REQUEST_URI' => $uri ], $query, $background ) );
+	}
+
+	public function test_only_the_cart_question_of_the_api_opens_it_and_never_after_a_decision(): void {
+		$window = new PageReadReuseWindow();
+		foreach ( [ [ 'GET', '/wc/store/v1/checkout' ], [ 'POST', '/wc/store/v1/cart' ], [ 'GET', '/wc/store/v1/cart/items' ] ] as [ $method, $route ] ) {
+			self::assertSame( 'as is', $window->open_for_cart_request( 'as is', null, new \WP_REST_Request( $method, $route ) ) );
+			self::assertFalse( PageReadReuse::is_open(), $method . ' ' . $route );
+		}
+
+		$cart = new \WP_REST_Request( 'GET', '/wc/store/v1/cart' );
+		$window->open_for_cart_request( null, null, $cart );
+		self::assertTrue( PageReadReuse::is_open() );
+		$window->close();
+		$window->open_for_cart_request( null, null, $cart );
+		self::assertFalse( PageReadReuse::is_open() );
+	}
+
+	private function database(): object {
+		return $GLOBALS['wpdb'] = new class() {
+			public string $prefix     = 'wp_';
+			public string $last_error = '';
+			public string $error      = '';
+			public int $reads         = 0;
+			/** @var list<array<string, string>> */
+			public array $rows = [ [ 'v' => 'first' ] ];
+
+			public function prepare( string $sql, mixed ...$args ): string {
+				return vsprintf( $sql, $args );
+			}
+
+			public function get_results( string $sql, string $output ): array {
+				unset( $sql, $output );
+				++$this->reads;
+				$this->last_error = $this->error;
+
+				return '' === $this->error ? $this->rows : [];
+			}
+		};
+	}
+}

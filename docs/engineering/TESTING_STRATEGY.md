@@ -95,7 +95,7 @@ Test data must look like real data: ids that contain `|`, empty strings, long na
 
 ## Page reads
 
-`scripts/qualification/page-read-budget.php` runs in the WordPress job. It turns the checkout switches on, opens the home, account and shop pages with an empty cart, and fails when the plugin makes 10 or more database reads or opens a database connection of its own. It lists the reads it found. By hand, on a disposable site: `wp eval-file scripts/qualification/page-read-budget.php http://localhost:8080 --use-include`.
+`scripts/qualification/page-read-budget.php` runs in the WordPress job. It turns the checkout switches on, opens the home, account and shop pages with an empty cart, and fails when the plugin makes 10 or more database reads or opens a database connection of its own. Then it puts one product in the cart, opens these pages, the cart and the checkout, and fails when a page asks the database for the same delivery setting twice. It lists the reads it found. By hand, on a disposable site: `wp eval-file scripts/qualification/page-read-budget.php http://localhost:8080 --use-include`.
 
 WordPress's own query count misses the plugin's separate connections, so the check asks the database server for those.
 
