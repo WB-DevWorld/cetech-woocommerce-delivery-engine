@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 25 Dec 2026, 16:32 Ghana time (UTC)
+**Last updated:** 25 Dec 2026, 16:47 Ghana time (UTC)
 **Last checked other teams:** 25 Dec 2026, 16:32
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 
 ## Update log
 
+- 25 Dec 16:47: the owner chose French at 16:42 as the plugin's first extra language; work has started, nothing merged yet. Every check of PR 338 (smaller repairs for dev.15) passed; not merged yet.
 - 25 Dec 16:32: PR 338 (smaller repairs for dev.15) has one check left, none failed. We still wait for the Bridge team's reply. Signing in to the shared staging server still waits for the owner's look at its access settings.
 - 25 Dec 16:15: the Bridge team's question about its access was answered on its issue; we wait for its reply. The pull request with smaller repairs for dev.15 is open (PR 338), checks running.
 - 25 Dec 16:00: the plugin's API is on on WooCommerce staging since 15:44, with the owner's approval; callers without a key are refused and webhooks stay off. PR 337 (records and staff test guide for dev.14) merged at 15:50. A pull request with smaller repairs for dev.15 is being built. The Bridge team plans its 0.28.0 for 26 December, after signing in to the shared staging server works again.
