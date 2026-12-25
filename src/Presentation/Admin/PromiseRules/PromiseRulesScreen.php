@@ -553,7 +553,7 @@ final class PromiseRulesScreen {
 				: sprintf( __( 'Rules apply to: %s.', 'cetech-woocommerce-delivery-engine' ), implode( ', ', $this->option_labels( $covered ) ) )
 		) . '</p>';
 		if ( $setup->checkout_adoption_on ) {
-			echo '<p><strong>' . esc_html__( 'Note:', 'cetech-woocommerce-delivery-engine' ) . '</strong> ' . esc_html__( 'checkout promise adoption is on now. Saving this list switches it off until it is switched on again in the technical editor below.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			echo '<p><strong>' . esc_html__( 'Note:', 'cetech-woocommerce-delivery-engine' ) . '</strong> ' . esc_html__( 'delivery promises are in use at checkout now. Saving this list turns them off, until support turns them on again in the technical editor below.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		}
 		if ( [] === $options ) {
 			echo '<p>' . esc_html__( 'There is no active Delivery Option for delivery yet. Create one under Delivery Options first.', 'cetech-woocommerce-delivery-engine' ) . '</p></section>';

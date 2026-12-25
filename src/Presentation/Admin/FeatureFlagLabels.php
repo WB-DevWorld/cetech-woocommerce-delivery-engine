@@ -31,52 +31,52 @@ final class FeatureFlagLabels {
 				'description' => 'Adds the selected delivery option’s fee as a WooCommerce shipping rate.',
 			],
 			'enable_order_delivery_snapshot_persistence' => [
-				'label'       => 'Save delivery details on the order',
+				'label'       => 'Save delivery details on orders',
 				'description' => 'Stores a locked copy of the chosen delivery option on the order after checkout.',
 			],
 			'enable_customer_order_delivery_summary' => [
-				'label'       => 'Show delivery details on customer order pages',
+				'label'       => 'Show delivery details on the customer’s order page',
 				'description' => 'Displays the saved delivery summary on the customer’s order screen.',
 			],
 			'enable_customer_email_delivery_summary' => [
-				'label'       => 'Include delivery details in order emails',
+				'label'       => 'Show delivery details in order emails',
 				'description' => 'Adds the saved delivery summary to WooCommerce customer emails.',
 			],
 			'enable_shipment_records' => [
-				'label'       => 'Enable shipment records',
-				'description' => 'Turns on shipment creation and the staff Shipments workspace for eligible paid Delivery Engine orders.',
+				'label'       => 'Keep shipment records',
+				'description' => 'Creates a shipment for each paid delivery order and shows the Shipments page to staff.',
 			],
 			'enable_customer_timeline' => [
 				'label'       => 'Customer delivery timeline (future feature)',
 				'description' => 'Reserved for a future customer-facing tracking timeline. Not part of this release.',
 			],
 			'enable_tracking_links' => [
-				'label'       => 'Enable customer tracking links',
-				'description' => 'Allows customers to use Track shipment when a shipment has a valid tracking URL. This does not contact carriers or update tracking automatically.',
+				'label'       => 'Show tracking links to customers',
+				'description' => 'Shows customers a “Track shipment” button when staff have added a tracking link. It does not contact the carrier or update by itself.',
 			],
 			'enable_wpml_adapter' => [
-				'label'       => 'WPML language adapter',
-				'description' => 'Optional WPML compatibility. No adapter is implemented in this release.',
+				'label'       => 'WPML translation support',
+				'description' => 'Not available in this release.',
 			],
 			'enable_wcml_adapter' => [
-				'label'       => 'WooCommerce Multilingual adapter',
-				'description' => 'Optional WCML compatibility. No adapter is implemented in this release.',
+				'label'       => 'WooCommerce Multilingual support',
+				'description' => 'Not available in this release.',
 			],
 			'enable_woodmart_adapter' => [
-				'label'       => 'WoodMart theme adapter',
-				'description' => 'No dedicated WoodMart adapter. Core delivery uses generic WooCommerce hooks.',
+				'label'       => 'WoodMart theme support',
+				'description' => 'Nothing to turn on. Delivery choices work in WoodMart as in any WooCommerce theme.',
 			],
 			'enable_wcfm_adapter' => [
-				'label'       => 'WCFM marketplace adapter',
-				'description' => 'Reserved stored key. WCFM administrative isolation is automatic when WCFM is present and cannot be turned off. Vendor fulfilment screens are not provided.',
+				'label'       => 'WCFM marketplace support',
+				'description' => 'Nothing to turn on. When WCFM is installed, vendors are always kept out of the delivery settings. There are no delivery screens for vendors.',
 			],
 			'enable_vitepos_adapter' => [
-				'label'       => 'Vitepos adapter',
-				'description' => 'Optional Vitepos compatibility. No adapter is implemented in this release.',
+				'label'       => 'Vitepos support',
+				'description' => 'Not available in this release.',
 			],
 			'enable_bulk_import' => [
 				'label'       => 'Bulk import tools',
-				'description' => 'Bulk Tools are available from the Delivery Engine menu when the user has the required capability. This stored key is unused.',
+				'description' => 'Nothing to turn on. Bulk Tools are in the Delivery Engine menu for everyone who has permission.',
 			],
 			'enable_classic_checkout_adapter' => [
 				'label'       => 'Classic checkout support',
@@ -84,23 +84,23 @@ final class FeatureFlagLabels {
 			],
 			'enable_blocks_adapter' => [
 				'label'       => 'WooCommerce Cart and Checkout Blocks',
-				'description' => 'Blocks support is automatic when WooCommerce Cart or Checkout Blocks are present. This stored key is not an operator switch.',
+				'description' => 'Nothing to turn on. It works automatically when your shop uses the Cart or Checkout blocks.',
 			],
 			'enable_category_rules' => [
 				'label'       => 'Category-based product rules',
-				'description' => 'Allows legacy delivery rules to target product categories.',
+				'description' => 'Lets older delivery rules apply to a whole product category.',
 			],
 			'enable_site_fallback_rule' => [
-				'label'       => 'Site-wide fallback product rule',
-				'description' => 'Uses a fallback legacy rule when no product-specific rule matches.',
+				'label'       => 'Older rule for all other products',
+				'description' => 'Uses one older rule for every product that has no rule of its own.',
 			],
 			'enable_effective_configuration_runtime' => [
 				'label'       => 'Use Site-wide Defaults at checkout',
-				'description' => 'When active, eligible products use Site-wide Defaults and Product Exceptions for live checkout. Activated with the Delivery Engine; not an ordinary Settings switch.',
+				'description' => 'Checkout uses your Site-wide Defaults and Product Exceptions. The “Activate Delivery Engine” button turns this on.',
 			],
 			'enable_variable_product_ecr_runtime' => [
 				'label'       => 'Use Site-wide Defaults for product variations',
-				'description' => 'Variation inheritance and overrides follow Site-wide Defaults when that runtime is active.',
+				'description' => 'Product variations use your Site-wide Defaults too, unless a variation has its own settings.',
 			],
 			'enable_promised_dates' => [
 				'label'       => 'Show promised delivery dates',
@@ -112,7 +112,7 @@ final class FeatureFlagLabels {
 			],
 			'enable_delivery_embeds' => [
 				'label'       => 'Delivery shortcodes and blocks',
-				'description' => 'Makes the delivery selector and delivery information available as shortcodes and blocks.',
+				'description' => 'Lets you put the delivery choice and delivery information on any page, with a shortcode or a block.',
 			],
 			'enable_rest_api' => [
 				'label'       => 'Delivery Engine REST API',
@@ -123,15 +123,15 @@ final class FeatureFlagLabels {
 				'description' => 'Records delivery events and sends them, signed, to the webhook addresses that have been added. Nothing is sent until an address is added.',
 			],
 			'enable_pickup_schedule' => [
-				'label'       => 'Pickup hours, closures and capacity',
-				'description' => 'Uses the opening hours, closed days and daily capacity set on each Pickup Location: customers see their planned collection day, and cannot choose a location that is closed or fully booked. Locations with nothing set work as before. Needs “Save delivery details on the order”.',
+				'label'       => 'Use pickup hours, closed days and daily limits',
+				'description' => 'Uses the opening hours, closed days and daily capacity set on each Pickup Location: customers see their planned collection day, and cannot choose a location that is closed or fully booked. Locations with nothing set work as before. Needs “Save delivery details on orders”.',
 			],
 			'enable_pickup_collection' => [
 				'label'       => 'Record store pickups',
 				'description' => 'Lets staff mark store pickups as ready for collection and collected. Needs shipment records. Orders made while this is off get no pickup record automatically.',
 			],
 			'enable_shipment_status_emails' => [
-				'label'       => 'Shipment status emails',
+				'label'       => 'Email customers about their delivery',
 				'description' => 'Emails the customer when staff record that an order is dispatched, out for delivery, delivered, not delivered, delayed or ready for collection. Needs shipment records. Each email can be switched off or reworded in WooCommerce → Settings → Emails.',
 			],
 			'enable_complete_order_on_delivery' => [
@@ -144,7 +144,7 @@ final class FeatureFlagLabels {
 			],
 			'demo_data_on_activation' => [
 				'label'       => 'Demo data on activation',
-				'description' => 'Not used. This release does not seed demo Delivery Areas, Delivery Options, or Delivery Charges.',
+				'description' => 'Not used. The plugin never adds example Delivery Areas, Delivery Options or Delivery Charges.',
 			],
 			default => [
 				'label'       => $flag,

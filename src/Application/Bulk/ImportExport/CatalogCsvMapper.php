@@ -250,7 +250,7 @@ final class CatalogCsvMapper {
 			return;
 		}
 		if ( '' === $value ) {
-			$errors[] = sprintf( 'Line %d: override for %s requires a value. Blank does not mean inherit.', $line, $field_key );
+			$errors[] = sprintf( 'Line %d: %s is set to “override” but has no value. Enter a value.', $line, $field_key );
 			return;
 		}
 		$actions[] = [

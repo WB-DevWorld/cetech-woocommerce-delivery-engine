@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Configuration;
 
+use CetechDeliveryEngine\Application\Configuration\Admin\ConfigurationFieldCatalog;
 use CetechDeliveryEngine\Application\Configuration\Catalog\CatalogIndexInterface;
 use CetechDeliveryEngine\Application\Configuration\Catalog\CatalogInheritanceClassifier;
 use CetechDeliveryEngine\Application\Configuration\Catalog\CatalogInheritancePreview;
@@ -100,9 +101,9 @@ final class SiteWideDefaultsService {
 				// Same rule as the product form and the CSV import: a blank override is not inherit.
 				throw new \InvalidArgumentException(
 					sprintf(
-						/* translators: %s: configuration field key */
-						__( 'Override for %s requires a value. Blank does not mean inherit.', 'cetech-woocommerce-delivery-engine' ),
-						$field_key
+						/* translators: %s: name of the setting, such as Estimated delivery */
+						__( '“%s” is empty. Enter a value.', 'cetech-woocommerce-delivery-engine' ),
+						ConfigurationFieldCatalog::label( $field_key )
 					)
 				);
 			}
@@ -168,13 +169,13 @@ final class SiteWideDefaultsService {
 
 		$errors = [];
 		if ( $no_options ) {
-			$errors[] = __( 'Select at least one Delivery Option. Products inheriting these defaults would otherwise have no delivery option.', 'cetech-woocommerce-delivery-engine' );
+			$errors[] = __( 'Select at least one Delivery Option. Without one, products that use these defaults could not be delivered.', 'cetech-woocommerce-delivery-engine' );
 		}
 		if ( ! $has_estimate ) {
 			$errors[] = sprintf(
-				/* translators: %s: configuration field key */
-				__( 'Override for %s requires a value. Blank does not mean inherit.', 'cetech-woocommerce-delivery-engine' ),
-				ConfigurationFieldKey::ESTIMATED_DELIVERY
+				/* translators: %s: name of the setting, such as Estimated delivery */
+				__( '“%s” is empty. Enter a value.', 'cetech-woocommerce-delivery-engine' ),
+				ConfigurationFieldCatalog::label( ConfigurationFieldKey::ESTIMATED_DELIVERY )
 			);
 		}
 

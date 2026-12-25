@@ -18,16 +18,16 @@ final class BulkJobAdminCopy {
 
 	public static function operation_label( BulkOperationType $type ): string {
 		return match ( $type ) {
-			BulkOperationType::CatalogUpdate => __( 'Catalog update', 'cetech-woocommerce-delivery-engine' ),
-			BulkOperationType::CatalogCsvImport => __( 'Catalog CSV import', 'cetech-woocommerce-delivery-engine' ),
-			BulkOperationType::CatalogCsvExport => __( 'Catalog CSV export', 'cetech-woocommerce-delivery-engine' ),
+			BulkOperationType::CatalogUpdate => __( 'Product update', 'cetech-woocommerce-delivery-engine' ),
+			BulkOperationType::CatalogCsvImport => __( 'Product CSV import', 'cetech-woocommerce-delivery-engine' ),
+			BulkOperationType::CatalogCsvExport => __( 'Product CSV export', 'cetech-woocommerce-delivery-engine' ),
 			BulkOperationType::ConfigExport => __( 'Configuration export', 'cetech-woocommerce-delivery-engine' ),
 			BulkOperationType::ConfigImport => __( 'Configuration import', 'cetech-woocommerce-delivery-engine' ),
 			BulkOperationType::RateCardUpdate => __( 'Delivery Charge update', 'cetech-woocommerce-delivery-engine' ),
 			BulkOperationType::EntityUpdate => __( 'Setup update', 'cetech-woocommerce-delivery-engine' ),
-			BulkOperationType::ValidationScan => __( 'Validation scan', 'cetech-woocommerce-delivery-engine' ),
+			BulkOperationType::ValidationScan => __( 'Settings check', 'cetech-woocommerce-delivery-engine' ),
 			BulkOperationType::Cleanup => __( 'Cleanup', 'cetech-woocommerce-delivery-engine' ),
-			BulkOperationType::Rollback => __( 'Rollback', 'cetech-woocommerce-delivery-engine' ),
+			BulkOperationType::Rollback => __( 'Undo', 'cetech-woocommerce-delivery-engine' ),
 		};
 	}
 
@@ -45,8 +45,8 @@ final class BulkJobAdminCopy {
 			BulkJobStatus::Failed => __( 'Failed', 'cetech-woocommerce-delivery-engine' ),
 			BulkJobStatus::RollbackQueued => __( 'Queued', 'cetech-woocommerce-delivery-engine' ),
 			BulkJobStatus::RollingBack => __( 'Processing', 'cetech-woocommerce-delivery-engine' ),
-			BulkJobStatus::RolledBack => __( 'Rolled back', 'cetech-woocommerce-delivery-engine' ),
-			BulkJobStatus::PartiallyRolledBack => __( 'Partially rolled back', 'cetech-woocommerce-delivery-engine' ),
+			BulkJobStatus::RolledBack => __( 'Undone', 'cetech-woocommerce-delivery-engine' ),
+			BulkJobStatus::PartiallyRolledBack => __( 'Partly undone', 'cetech-woocommerce-delivery-engine' ),
 		};
 	}
 
@@ -144,9 +144,9 @@ final class BulkJobAdminCopy {
 				BulkJobItemStatus::Pending => __( 'Waiting', 'cetech-woocommerce-delivery-engine' ),
 				BulkJobItemStatus::Claimed => __( 'In progress', 'cetech-woocommerce-delivery-engine' ),
 				BulkJobItemStatus::Cancelled => __( 'Cancelled', 'cetech-woocommerce-delivery-engine' ),
-				BulkJobItemStatus::RolledBack => __( 'Rolled back', 'cetech-woocommerce-delivery-engine' ),
-				BulkJobItemStatus::RollbackSkipped => __( 'Rollback skipped', 'cetech-woocommerce-delivery-engine' ),
-				BulkJobItemStatus::RollbackFailed => __( 'Rollback failed', 'cetech-woocommerce-delivery-engine' ),
+				BulkJobItemStatus::RolledBack => __( 'Undone', 'cetech-woocommerce-delivery-engine' ),
+				BulkJobItemStatus::RollbackSkipped => __( 'Undo skipped', 'cetech-woocommerce-delivery-engine' ),
+				BulkJobItemStatus::RollbackFailed => __( 'Undo failed', 'cetech-woocommerce-delivery-engine' ),
 			};
 		}
 
@@ -157,9 +157,9 @@ final class BulkJobAdminCopy {
 			BulkJobItemStatus::Pending => __( 'Waiting', 'cetech-woocommerce-delivery-engine' ),
 			BulkJobItemStatus::Claimed => __( 'In progress', 'cetech-woocommerce-delivery-engine' ),
 			BulkJobItemStatus::Cancelled => __( 'Cancelled', 'cetech-woocommerce-delivery-engine' ),
-			BulkJobItemStatus::RolledBack => __( 'Rolled back', 'cetech-woocommerce-delivery-engine' ),
-			BulkJobItemStatus::RollbackSkipped => __( 'Rollback skipped', 'cetech-woocommerce-delivery-engine' ),
-			BulkJobItemStatus::RollbackFailed => __( 'Rollback failed', 'cetech-woocommerce-delivery-engine' ),
+			BulkJobItemStatus::RolledBack => __( 'Undone', 'cetech-woocommerce-delivery-engine' ),
+			BulkJobItemStatus::RollbackSkipped => __( 'Undo skipped', 'cetech-woocommerce-delivery-engine' ),
+			BulkJobItemStatus::RollbackFailed => __( 'Undo failed', 'cetech-woocommerce-delivery-engine' ),
 		};
 	}
 
@@ -245,7 +245,7 @@ final class BulkJobAdminCopy {
 
 	public static function job_result_heading( BulkJob $job ): string {
 		if ( BulkOperationType::Rollback === $job->operation_type ) {
-			return __( 'Rollback result', 'cetech-woocommerce-delivery-engine' );
+			return __( 'Undo result', 'cetech-woocommerce-delivery-engine' );
 		}
 		if ( BulkOperationType::ValidationScan === $job->operation_type ) {
 			return __( 'Scan result', 'cetech-woocommerce-delivery-engine' );
@@ -314,7 +314,7 @@ final class BulkJobAdminCopy {
 	}
 
 	public static function empty_jobs_text(): string {
-		return __( 'Preview a Catalog change to create the first job. Apply runs afterwards as a separate background job.', 'cetech-woocommerce-delivery-engine' );
+		return __( 'Preview a product change to create the first job. Applying it runs afterwards in the background.', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function empty_job_items_text(): string {
@@ -334,7 +334,7 @@ final class BulkJobAdminCopy {
 	}
 
 	public static function scan_only_notice(): string {
-		return __( 'Read-only validation scan — no Delivery Engine settings were changed.', 'cetech-woocommerce-delivery-engine' );
+		return __( 'This was only a check. No Delivery Engine settings were changed.', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function apply_help(): string {
@@ -342,36 +342,36 @@ final class BulkJobAdminCopy {
 	}
 
 	public static function applied_notice(): string {
-		return __( 'These counters are the actual applied result.', 'cetech-woocommerce-delivery-engine' );
+		return __( 'These numbers show what was changed.', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function rollback_notice( bool $completed ): string {
 		return $completed
-			? __( 'These counters are the rollback result. Restored items returned to their previous Delivery Engine settings.', 'cetech-woocommerce-delivery-engine' )
-			: __( 'Rollback is queued. Settings have not been restored yet.', 'cetech-woocommerce-delivery-engine' );
+			? __( 'These numbers show what was undone. Restored items have their earlier Delivery Engine settings again.', 'cetech-woocommerce-delivery-engine' )
+			: __( 'Undo is waiting to start. Settings have not been restored yet.', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function variation_policy_notice( BulkVariationPolicy $policy, string $phase = 'preview' ): string {
 		if ( 'rollback' === $phase ) {
-			return __( 'Existing variation overrides were preserved. The Product configuration was restored to its previous inheritance state. Inheriting Variations again resolve through the restored Product/Site-wide configuration.', 'cetech-woocommerce-delivery-engine' );
+			return __( 'The product has its earlier settings again. Variations with their own settings were not changed. All other variations follow the product again.', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		if ( 'applied' === $phase ) {
 			return match ( $policy ) {
-				BulkVariationPolicy::PreserveOverrides => __( 'Existing variation overrides were preserved. Variations that inherit this Product now use the updated Product settings through inheritance. No Variation override rows were created unless a Variation was directly targeted.', 'cetech-woocommerce-delivery-engine' ),
-				BulkVariationPolicy::ParentOnly => __( 'Only parent product settings were targeted. Variation-specific settings were not written by this job.', 'cetech-woocommerce-delivery-engine' ),
-				BulkVariationPolicy::ResetVariationsToParent => __( 'After the parent change, variations were restored to inherit from the product. That is inheritance, not copying today’s product values into each variation.', 'cetech-woocommerce-delivery-engine' ),
-				BulkVariationPolicy::ParentAndInheriting => __( 'The parent product and variations that inherit it were affected. Variations with their own override stayed unchanged unless they were direct targets.', 'cetech-woocommerce-delivery-engine' ),
-				BulkVariationPolicy::SelectedVariations => __( 'Only the selected variations were targeted.', 'cetech-woocommerce-delivery-engine' ),
+				BulkVariationPolicy::PreserveOverrides => __( 'Variations with their own settings were not changed. Variations that follow this product now use its new settings.', 'cetech-woocommerce-delivery-engine' ),
+				BulkVariationPolicy::ParentOnly => __( 'Only the settings of the main product were changed. Settings made on a variation were not changed.', 'cetech-woocommerce-delivery-engine' ),
+				BulkVariationPolicy::ResetVariationsToParent => __( 'After the product was changed, its variations were set to follow it. They will also follow later changes to the product.', 'cetech-woocommerce-delivery-engine' ),
+				BulkVariationPolicy::ParentAndInheriting => __( 'The product and the variations that follow it were changed. Variations with their own settings were not changed, unless you selected them.', 'cetech-woocommerce-delivery-engine' ),
+				BulkVariationPolicy::SelectedVariations => __( 'Only the selected variations were changed.', 'cetech-woocommerce-delivery-engine' ),
 			};
 		}
 
 		return match ( $policy ) {
-			BulkVariationPolicy::PreserveOverrides => __( 'Existing variation overrides will be preserved. Variations that inherit this product would use the proposed Product settings. This preview does not write variation rows.', 'cetech-woocommerce-delivery-engine' ),
-			BulkVariationPolicy::ParentOnly => __( 'Only parent product settings are targeted. Variation-specific settings are not written by this job.', 'cetech-woocommerce-delivery-engine' ),
-			BulkVariationPolicy::ResetVariationsToParent => __( 'After the parent change, variations would be restored to inherit from the product. That is inheritance, not copying today’s product values into each variation.', 'cetech-woocommerce-delivery-engine' ),
-			BulkVariationPolicy::ParentAndInheriting => __( 'The parent product and variations that inherit it would be affected. Variations with their own override stay unchanged unless they are direct targets.', 'cetech-woocommerce-delivery-engine' ),
-			BulkVariationPolicy::SelectedVariations => __( 'Only the selected variations are targeted.', 'cetech-woocommerce-delivery-engine' ),
+			BulkVariationPolicy::PreserveOverrides => __( 'Variations with their own settings will not change. Variations that follow this product would use its new settings. This preview changes nothing.', 'cetech-woocommerce-delivery-engine' ),
+			BulkVariationPolicy::ParentOnly => __( 'Only the settings of the main product will change. Settings made on a variation will not change.', 'cetech-woocommerce-delivery-engine' ),
+			BulkVariationPolicy::ResetVariationsToParent => __( 'After the product is changed, its variations would be set to follow it. They would also follow later changes to the product.', 'cetech-woocommerce-delivery-engine' ),
+			BulkVariationPolicy::ParentAndInheriting => __( 'The product and the variations that follow it would change. Variations with their own settings will not change, unless you selected them.', 'cetech-woocommerce-delivery-engine' ),
+			BulkVariationPolicy::SelectedVariations => __( 'Only the selected variations will change.', 'cetech-woocommerce-delivery-engine' ),
 		};
 	}
 
@@ -382,8 +382,8 @@ final class BulkJobAdminCopy {
 				'applied' => sprintf(
 					/* translators: %d: variation count */
 					_n(
-						'%d variation inherits this product and now uses the updated product settings through inheritance.',
-						'%d variations inherit this product and now use the updated product settings through inheritance.',
+						'%d variation follows this product and now uses its new settings.',
+						'%d variations follow this product and now use its new settings.',
 						$inherit,
 						'cetech-woocommerce-delivery-engine'
 					),
@@ -392,8 +392,8 @@ final class BulkJobAdminCopy {
 				'rollback' => sprintf(
 					/* translators: %d: variation count */
 					_n(
-						'%d inheriting variation again resolves through the restored Product or Site-wide configuration.',
-						'%d inheriting variations again resolve through the restored Product or Site-wide configuration.',
+						'%d variation follows the restored product settings or the Site-wide Defaults again.',
+						'%d variations follow the restored product settings or the Site-wide Defaults again.',
 						$inherit,
 						'cetech-woocommerce-delivery-engine'
 					),
@@ -402,8 +402,8 @@ final class BulkJobAdminCopy {
 				default => sprintf(
 					/* translators: %d: variation count */
 					_n(
-						'%d variation inherits this product and would therefore be affected through inheritance.',
-						'%d variations inherit this product and would therefore be affected through inheritance.',
+						'%d variation follows this product, so it would change too.',
+						'%d variations follow this product, so they would change too.',
 						$inherit,
 						'cetech-woocommerce-delivery-engine'
 					),
@@ -416,8 +416,8 @@ final class BulkJobAdminCopy {
 				'applied', 'rollback' => sprintf(
 					/* translators: %d: variation count */
 					_n(
-						'%d variation has its own override and remained unchanged.',
-						'%d variations have their own override and remained unchanged.',
+						'%d variation has its own settings and was not changed.',
+						'%d variations have their own settings and were not changed.',
 						$override,
 						'cetech-woocommerce-delivery-engine'
 					),
@@ -426,8 +426,8 @@ final class BulkJobAdminCopy {
 				default => sprintf(
 					/* translators: %d: variation count */
 					_n(
-						'%d variation has its own override and will remain unchanged.',
-						'%d variations have their own override and will remain unchanged.',
+						'%d variation has its own settings and will not change.',
+						'%d variations have their own settings and will not change.',
 						$override,
 						'cetech-woocommerce-delivery-engine'
 					),

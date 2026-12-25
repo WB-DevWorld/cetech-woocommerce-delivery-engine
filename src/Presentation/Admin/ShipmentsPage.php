@@ -1278,7 +1278,7 @@ final class ShipmentsPage {
 			__( 'Tracking number', 'cetech-woocommerce-delivery-engine' ),
 			(string) $shipment->tracking_number,
 			false,
-			__( 'The identifier supplied by the carrier. This is not the shipment reference.', 'cetech-woocommerce-delivery-engine' )
+			__( 'The tracking number from the carrier. This is not the shipment reference.', 'cetech-woocommerce-delivery-engine' )
 		);
 		AdminFormHelper::url_field(
 			'tracking_url',

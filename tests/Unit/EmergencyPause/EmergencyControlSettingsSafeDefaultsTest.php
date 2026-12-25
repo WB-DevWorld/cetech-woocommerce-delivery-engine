@@ -139,9 +139,9 @@ final class EmergencyControlSettingsSafeDefaultsTest extends TestCase {
 		$html = $this->render();
 		self::assertStringContainsString( 'Checkouts are enabled.', $html );
 		self::assertStringContainsString( 'id="cetech-de-emergency-control"', $html, 'The earlier form is still offered with the switch off.' );
-		self::assertStringContainsString( '<option value="enabled" selected="selected">Enable checkouts</option>', $html );
-		self::assertStringContainsString( '<option value="checkout_suspended">Pause checkouts and unpaid delivery-order payments</option>', $html );
-		self::assertStringContainsString( '<option value="resume_verified" selected="selected">Resume after verification</option>', $html );
+		self::assertStringContainsString( '<option value="enabled" selected="selected">Checkout open</option>', $html );
+		self::assertStringContainsString( '<option value="checkout_suspended">Checkout paused (also stops payment of unpaid delivery orders)</option>', $html );
+		self::assertStringContainsString( '<option value="resume_verified" selected="selected">Checked and ready to open again</option>', $html );
 		self::assertSame( 2, substr_count( $html, 'selected="selected"' ) );
 		self::assertStringContainsString( 'Save checkout control', $html );
 	}
@@ -197,14 +197,14 @@ final class EmergencyControlSettingsSafeDefaultsTest extends TestCase {
 		$this->state = EmergencyControlState::from_physical( 1, 9, EmergencyPauseFixture::legacy( 'checkout_suspended', 3, 'incident_pause' ) );
 		$html        = $this->render( false );
 		self::assertStringContainsString( 'New delivery and pickup checkouts are paused.', $html );
-		self::assertStringContainsString( 'The recorded state is preserved.', $html );
+		self::assertStringContainsString( 'Checkout stays as it is.', $html );
 		self::assertStringNotContainsString( '<form', $html );
 	}
 
 	public function test_an_unreadable_state_offers_nothing_to_change(): void {
 		$this->state = null;
 		$html        = $this->render();
-		self::assertStringContainsString( 'Controls are unavailable. The recorded state is preserved.', $html );
+		self::assertStringContainsString( 'You can’t change this right now. Checkout stays as it is.', $html );
 		self::assertStringNotContainsString( '<form', $html );
 	}
 
@@ -220,7 +220,7 @@ final class EmergencyControlSettingsSafeDefaultsTest extends TestCase {
 			}
 			$flash = $GLOBALS['cetech_de_test_transients'][ 'cetech_de_admin_notice_' . EmergencyPauseFixture::ADMIN ];
 			self::assertSame( 'error', $flash['type'] );
-			self::assertSame( 'Choose a pause reason to pause checkouts, or "Resume after verification" to enable them. Nothing changed.', $flash['message'] );
+			self::assertSame( 'Choose a pause reason to pause checkouts, or "Checked and ready to open again" to open them. Nothing changed.', $flash['message'] );
 		}
 		self::assertSame( 0, $this->writer_opened );
 		self::assertTrue( $this->state?->enabled() );
@@ -235,6 +235,6 @@ final class EmergencyControlSettingsSafeDefaultsTest extends TestCase {
 			self::assertSame( 'cetech_de_test_redirect', $redirect->getMessage() );
 		}
 		$flash = $GLOBALS['cetech_de_test_transients'][ 'cetech_de_admin_notice_' . EmergencyPauseFixture::ADMIN ];
-		self::assertSame( 'The checkout-control form is invalid. Reload the current state and try again.', $flash['message'] );
+		self::assertSame( 'The form was not complete. Reload the page and try again.', $flash['message'] );
 	}
 }

@@ -143,7 +143,7 @@ final class LogisticsProfilesPage {
 		} else {
 			AdminPageLayout::open_section(
 				__( 'All logistics profiles', 'cetech-woocommerce-delivery-engine' ),
-				__( 'Link profiles to product rules and rate cards when products need different handling or pricing.', 'cetech-woocommerce-delivery-engine' )
+				__( 'Link profiles to product rules and Delivery Charges when products need different handling or pricing.', 'cetech-woocommerce-delivery-engine' )
 			);
 
 			$rows = [];
@@ -165,7 +165,7 @@ final class LogisticsProfilesPage {
 					__( 'Profile name', 'cetech-woocommerce-delivery-engine' ),
 					__( 'Code / reference', 'cetech-woocommerce-delivery-engine' ),
 					__( 'Handling purpose', 'cetech-woocommerce-delivery-engine' ),
-					__( 'Eligible delivery routes', 'cetech-woocommerce-delivery-engine' ),
+					__( 'Delivery routes that can be used', 'cetech-woocommerce-delivery-engine' ),
 					__( 'Status', 'cetech-woocommerce-delivery-engine' ),
 					__( 'Actions', 'cetech-woocommerce-delivery-engine' ),
 				],
@@ -260,10 +260,10 @@ final class LogisticsProfilesPage {
 		echo '<li>' . esc_html__( 'Fragile items', 'cetech-woocommerce-delivery-engine' ) . '</li>';
 		echo '<li>' . esc_html__( 'Pickup only', 'cetech-woocommerce-delivery-engine' ) . '</li>';
 		echo '<li>' . esc_html__( 'Supplier-dispatched items', 'cetech-woocommerce-delivery-engine' ) . '</li>';
-		echo '<li>' . esc_html__( 'Same-day eligible items', 'cetech-woocommerce-delivery-engine' ) . '</li>';
+		echo '<li>' . esc_html__( 'Items that can go the same day', 'cetech-woocommerce-delivery-engine' ) . '</li>';
 		echo '</ul>';
 		echo '<p>' . esc_html__(
-			'After creating a profile, connect it to product rules and rate cards so the right products use the right handling and pricing.',
+			'After creating a profile, connect it to product rules and Delivery Charges so the right products use the right handling and pricing.',
 			'cetech-woocommerce-delivery-engine'
 		) . '</p>';
 		printf(
@@ -274,7 +274,7 @@ final class LogisticsProfilesPage {
 		printf(
 			'<a class="button button-secondary" href="%1$s">%2$s</a></p>',
 			esc_url( AdminPageRenderer::list_url( RateCardsPage::SLUG ) ),
-			esc_html__( 'Manage rate cards', 'cetech-woocommerce-delivery-engine' )
+			esc_html__( 'Manage Delivery Charges', 'cetech-woocommerce-delivery-engine' )
 		);
 		echo '</div>';
 		AdminPageLayout::close_section();
@@ -297,7 +297,7 @@ final class LogisticsProfilesPage {
 		AdminPageLayout::render_page_header(
 			__( 'Delivery configuration', 'cetech-woocommerce-delivery-engine' ),
 			$title,
-			__( 'Describe how products with similar delivery needs should be handled, then link the profile to product rules and rate cards.', 'cetech-woocommerce-delivery-engine' ),
+			__( 'Describe how products with similar delivery needs should be handled, then link the profile to product rules and Delivery Charges.', 'cetech-woocommerce-delivery-engine' ),
 			[
 				'label' => __( 'Back to profiles', 'cetech-woocommerce-delivery-engine' ),
 				'url'   => AdminPageRenderer::list_url( self::SLUG ),
@@ -391,7 +391,7 @@ final class LogisticsProfilesPage {
 		echo '<tr><th scope="row"></th><td><p class="description cetech-de-setting-code">parcel_size_class</p></td></tr>';
 		AdminFormHelper::checkbox_group_field(
 			'route_eligibility',
-			__( 'Eligible delivery routes', 'cetech-woocommerce-delivery-engine' ),
+			__( 'Delivery routes that can be used', 'cetech-woocommerce-delivery-engine' ),
 			$this->friendly_route_options(),
 			$routes,
 			__( 'Limit which delivery routes can use this profile. Leave all unchecked if any route may apply.', 'cetech-woocommerce-delivery-engine' )
@@ -492,8 +492,8 @@ final class LogisticsProfilesPage {
 		} else {
 			$this->action_handler->notices()->flash_warning(
 				$id > 0
-					? __( 'Logistics profile updated, but audit logging failed.', 'cetech-woocommerce-delivery-engine' )
-					: __( 'Logistics profile created, but audit logging failed.', 'cetech-woocommerce-delivery-engine' )
+					? __( 'Logistics profile updated, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' )
+					: __( 'Logistics profile created, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' )
 			);
 		}
 		$this->action_handler->redirect( self::SLUG );
@@ -538,7 +538,7 @@ final class LogisticsProfilesPage {
 		if ( $audit_logged ) {
 			$this->action_handler->notices()->flash_success( __( 'Logistics profile deactivated.', 'cetech-woocommerce-delivery-engine' ) );
 		} else {
-			$this->action_handler->notices()->flash_warning( __( 'Logistics profile deactivated, but audit logging failed.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_warning( __( 'Logistics profile deactivated, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 		$this->action_handler->redirect( self::SLUG );
 	}
@@ -576,7 +576,7 @@ final class LogisticsProfilesPage {
 		if ( $audit_logged ) {
 			$this->action_handler->notices()->flash_success( __( 'Logistics profile permanently deleted.', 'cetech-woocommerce-delivery-engine' ) );
 		} else {
-			$this->action_handler->notices()->flash_warning( __( 'Logistics profile deleted, but audit logging failed.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_warning( __( 'Logistics profile deleted, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 
 		$this->action_handler->redirect( self::SLUG );

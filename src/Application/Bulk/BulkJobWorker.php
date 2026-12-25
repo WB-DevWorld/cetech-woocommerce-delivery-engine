@@ -139,11 +139,11 @@ final class BulkJobWorker {
 		try {
 			$definition = CatalogTargetDefinition::from_array( $job->target_definition );
 		} catch ( \InvalidArgumentException $exception ) {
-			if ( 'Unsupported catalog filter.' !== $exception->getMessage() ) {
+			if ( 'This filter is not supported.' !== $exception->getMessage() ) {
 				throw $exception;
 			}
 			$this->jobs->save_job(
-				$job->with_status( BulkJobStatus::Failed )->with_error( 'unsupported_catalog_filter', 'Unsupported catalog filter.' )
+				$job->with_status( BulkJobStatus::Failed )->with_error( 'unsupported_catalog_filter', 'This filter is not supported.' )
 			);
 			$this->queue->cancel_job_ticks( (int) $job->id );
 

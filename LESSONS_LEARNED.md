@@ -21,7 +21,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | [Planning and scope](#planning-and-scope) | 14 to 19 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
-| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45 |
+| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45, 48 |
 
 ## Testing
 
@@ -610,3 +610,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** The real upgrade from GeoNames to CETECH's list keeps every identity and makes no duplicate region.
 - **What we learned:** The fault only shows on the second run with real names. The same check corrected a wrong belief: the old region Brong-Ahafo comes from WooCommerce, not from GeoNames.
 - **Recommendation:** Test every import twice in a row, with the real file. Compare identities before and after, not only counts.
+
+### 48. A sentence on the screen can be part of the code
+
+**Certainty:** Verified in the code, 25 December 2026.
+
+- **Context:** About 300 admin texts were rewritten in plain words.
+- **Challenge:** A rewrite of texts looks harmless, but the bulk tools compare one error sentence word for word to decide what to do next.
+- **Root cause:** The sentence was used as a signal, because the error had no code of its own.
+- **Action:** Each old sentence was searched for in the code, the tests and the staff guides before it was changed. The one that is compared was changed in both places.
+- **Outcome:** The unit tests pass, and the guides use the words that staff see.
+- **What we learned:** Search for a sentence before rewriting it, not only for the names around it.
+- **Recommendation:** Give a new error a code and compare that. Never compare the sentence.

@@ -58,7 +58,7 @@ final class CatalogTargetIdentityTest extends TestCase {
 	public function test_unknown_only_filter_is_rejected_before_any_target_is_selected(): void {
 		$query = $this->populated_query();
 		$this->expectException( \InvalidArgumentException::class );
-		$this->expectExceptionMessage( 'Unsupported catalog filter.' );
+		$this->expectExceptionMessage( 'This filter is not supported.' );
 		$definition = CatalogTargetDefinition::from_array(
 			[
 				'scope'   => BulkTargetScope::MatchingFilters->value,
@@ -83,7 +83,7 @@ final class CatalogTargetIdentityTest extends TestCase {
 
 	public function test_nonscalar_unsupported_filter_is_not_erased_before_validation(): void {
 		$this->expectException( \InvalidArgumentException::class );
-		$this->expectExceptionMessage( 'Unsupported catalog filter.' );
+		$this->expectExceptionMessage( 'This filter is not supported.' );
 		CatalogTargetDefinition::from_array(
 			[
 				'scope'   => BulkTargetScope::MatchingFilters->value,
@@ -207,7 +207,7 @@ final class CatalogTargetIdentityTest extends TestCase {
 				[
 					'status'        => BulkJobStatus::Failed,
 					'error_code'    => 'unsupported_catalog_filter',
-					'error_summary' => 'Unsupported catalog filter.',
+					'error_summary' => 'This filter is not supported.',
 				]
 			)
 		);
@@ -221,7 +221,7 @@ final class CatalogTargetIdentityTest extends TestCase {
 			ob_end_clean();
 		}
 
-		self::assertStringContainsString( 'Unsupported catalog filter.', $html );
+		self::assertStringContainsString( 'This filter is not supported.', $html );
 		self::assertStringContainsString( $job->job_code, $html );
 		self::assertStringNotContainsString( 'Apply these changes', $html );
 		self::assertSame( $stored, $jobs->find_job( (int) $job->id )->target_definition );

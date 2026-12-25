@@ -64,7 +64,7 @@ Under **Locations & delivery options** you build **Coverage groups** (RC.12 live
 Under **Advanced details**:
 
 - **Priority** — “Lower numbers are checked first when more than one delivery area could match.”
-- **Use as fallback for unmatched addresses**
+- **Use for addresses no other area covers**
 - **Remote area** — staff marker for hard-to-reach areas
 
 ### Fallback (plain English)
@@ -80,7 +80,7 @@ Under **Advanced details**:
 
 The live help text on the editor:
 
-> Coverage groups describe the destinations that share this Delivery Area. Different levels inside a group combine with AND. Multiple places at the same level combine with OR. Additional groups combine with OR.
+> A coverage group is a set of places in this Delivery Area. Choose a country, then a region, then all of it or only some towns. An address is covered when it fits any one of the groups.
 
 You add groups with **+ Add another coverage group**. Remove one with **Remove coverage group**.
 
@@ -96,11 +96,11 @@ A **Coverage member** is one included or excluded place inside the group.
 
 If an area has no coverage group yet, the screen says you should add one to use canonical geography, and that legacy location conditions stay available only until coverage is active.
 
-When canonical coverage is active, leftover old conditions appear under **Legacy location conditions (compatibility evidence only)**. Do not treat that disclosure as the live editor.
+When canonical coverage is active, leftover old conditions appear under **Older list of places (for reference only)**. Do not treat that disclosure as the live editor.
 
 Do not silently fall back to hidden legacy conditions. If you remove every coverage group, you must tick:
 
-**If I remove every coverage group, stop using canonical coverage for this Delivery Area. Do not silently fall back to hidden legacy conditions.**
+**If I remove every coverage group, this Delivery Area covers no places until I add new ones. Its older list of places is not used again.**
 
 ---
 
@@ -236,7 +236,7 @@ If the more-specific area has an **invalid** charge for that option, checkout fa
 On the list you may see:
 
 - **Some delivery areas overlap.** Nested city-in-region is normal.
-- **Some delivery-area overlap could not be fully proven.** Test specific addresses instead of treating those areas as uncovered.
+- **Some Delivery Areas could not be fully checked for overlap.** Test specific addresses instead of treating those areas as uncovered.
 - **Some delivery areas have no delivery charges.** Customers may not see prices until you add matching charges.
 
 Do not treat overlap itself as an error.
@@ -251,7 +251,7 @@ It means the upgrade could not **safely prove** the mapping from old text-based 
 
 The live warning:
 
-> Review required: this group was converted from legacy rules or could not be mapped with full confidence. Saving other fields will not clear this warning.
+> Please check this group. It was made from older rules, and we are not sure that the places are right. This message stays until you confirm it below.
 
 ### Training-site example
 
@@ -259,16 +259,16 @@ Training upgraded **RC.11 / schema 5 → RC.12 / schema 6**. Migration converted
 
 The plugin keeps the legacy information (you may see previous scope such as Ghana > Greater Accra > Accra) and asks a person to confirm.
 
-If mapping the old city onto **Entire selected area** would **widen** coverage, the screen says so and asks you to tick **Confirm replacement with entire selected area**. Do not tick that unless you really intend broader coverage.
+If mapping the old city onto **Entire selected area** would **widen** coverage, the screen says so and asks you to tick **Yes, cover the entire selected area**. Do not tick that unless you really intend broader coverage.
 
 ### Staff workflow
 
-1. Install / verify the Location Pack for that country ([14](14-LOCATION-PACKS-AND-GEOGRAPHY.md)). Wait until status is **ready**.
+1. Install / verify the Location Pack for that country ([14](14-LOCATION-PACKS-AND-GEOGRAPHY.md)). Wait until status is **Ready**.
 2. Stay on **Location Packs**.
-3. Click **Run safe legacy reconciliation** where appropriate.
+3. Click **Match older areas now** where appropriate.
 4. Open the affected **Delivery Area**.
 5. Confirm the intended canonical geography (Selected locations vs entire area vs except).
-6. Tick **I reviewed this migrated coverage** when the group is correct. Activate or correct deliberately.
+6. Tick **I checked these places and they are right** when the group is correct. Activate or correct deliberately.
 7. **Test an address**, then test a QA product page, cart, and checkout.
 
 Saving unrelated fields **will not** clear the warning. You must review.
@@ -281,9 +281,9 @@ Do **not** delete and recreate business data just because a group says review re
 
 The button lives on **Location Packs**, not on each area:
 
-**Run safe legacy reconciliation**
+**Match older areas now**
 
-Use it after a pack is **ready** so old city names can be mapped with confidence.
+Use it after a pack is **Ready** so old city names can be mapped with confidence.
 
 It will **not**:
 
@@ -315,7 +315,7 @@ This is the safest way to see which area the engine considers first **before** c
 | Broader area “winning” | Its priority number is lower, or the special area is inactive/review-required | Check **Priority** and whether the special area is usable |
 | Excluded town still gets a service | Another Delivery Area still matches that town | Inspect **Also matches**; exclusions apply inside that group only |
 | Two services both available | Two options are assigned and both have charges | That can be correct (Standard and Same Day) |
-| Locality search empty in the coverage builder | Pack not **ready** | Install/wait for the pack |
+| Locality search empty in the coverage builder | Pack not **Ready** | Install/wait for the pack |
 | No fee at checkout | Coverage matches but no Delivery Charge for that option | Add the charge; never assume GH₵0 |
 | Postcode hidden | Not relevant for that destination | Expected |
 
@@ -326,7 +326,7 @@ This is the safest way to see which area the engine considers first **before** c
 - Do not create one Delivery Area per city when one **Selected locations** group is the business rule.
 - Do not invent “smallest area always wins.” Set **Priority** for the preferred rule.
 - Do not delete review-required areas to “clean up” an upgrade.
-- Do not tick **Confirm replacement with entire selected area** unless wider coverage is intended.
+- Do not tick **Yes, cover the entire selected area** unless wider coverage is intended.
 - Do not confuse Coverage Groups with Site-wide → Product → Variation inheritance.
 - Do not edit coverage tables in the database.
 
@@ -336,7 +336,7 @@ This is the safest way to see which area the engine considers first **before** c
 
 Using the teaching example:
 
-1. Location Pack for Ghana is **ready**.
+1. Location Pack for Ghana is **Ready**.
 2. Delivery Area **Greater Accra Selected Cities** exists and is **Active**.
 3. Coverage group uses **Selected locations**: Accra, Tema, Madina, Adenta.
 4. Standard Delivery + GH₵30 Delivery Charge exist.

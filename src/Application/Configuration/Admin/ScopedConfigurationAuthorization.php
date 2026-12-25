@@ -48,7 +48,7 @@ final class ScopedConfigurationAuthorization {
 		}
 
 		if ( ! $this->can( $capability ) ) {
-			$errors[] = 'Insufficient capability to modify scoped configuration.';
+			$errors[] = 'You don’t have permission to change these delivery settings.';
 		}
 
 		if ( ! $this->verify_nonce( $nonce_action ) ) {
@@ -63,7 +63,7 @@ final class ScopedConfigurationAuthorization {
 			return [];
 		}
 
-		return [ 'Insufficient capability to preview effective configuration.' ];
+		return [ 'You don’t have permission to preview delivery settings.' ];
 	}
 
 	/**
@@ -72,7 +72,7 @@ final class ScopedConfigurationAuthorization {
 	public function verify_scope_access( ConfigurationScopeType $scope_type, int $scope_id, ?int $parent_product_id, bool $picker = false ): array {
 		$capability = ConfigurationScopeType::Global === $scope_type ? self::CAPABILITY_GLOBAL : self::CAPABILITY_PRODUCT;
 		if ( ! $this->can( $capability ) ) {
-			return [ 'Insufficient capability to access this configuration scope.' ];
+			return [ 'You don’t have permission to open these delivery settings.' ];
 		}
 		if ( ConfigurationScopeType::Global === $scope_type || $picker ) {
 			return [];

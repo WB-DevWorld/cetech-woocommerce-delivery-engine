@@ -73,17 +73,17 @@ final class GeographyPackService {
 	public function source_problem( string $country_code, GeographyProvider $provider ): string {
 		$country_code = strtoupper( trim( $country_code ) );
 		if ( ! GeographyPackSource::for_provider( $provider )->covers( $country_code ) ) {
-			return __( 'The CETECH place list has no places for this country yet. Use GeoNames.', 'cetech-woocommerce-delivery-engine' );
+			return __( 'The CETECH town list has no places for this country yet. Use GeoNames.', 'cetech-woocommerce-delivery-engine' );
 		}
 		foreach ( $this->packs->list_all() as $pack ) {
 			if ( $pack->country_code !== $country_code || $pack->provider === $provider ) {
 				continue;
 			}
 			if ( GeographyPackStatus::Importing === $pack->status || GeographyPackStatus::Pending === $pack->status ) {
-				return __( 'Another place list for this country is still being installed. Wait until it is ready, then try again.', 'cetech-woocommerce-delivery-engine' );
+				return __( 'Another town list for this country is still being loaded. Wait until it is ready, then try again.', 'cetech-woocommerce-delivery-engine' );
 			}
 			if ( GeographyProvider::CetechPlaces === $pack->provider && $pack->has_usable_dataset() ) {
-				return __( 'This country uses the CETECH place list. GeoNames would undo its corrections, so it was not installed.', 'cetech-woocommerce-delivery-engine' );
+				return __( 'This country uses the CETECH town list. GeoNames would undo its corrections, so it was not loaded.', 'cetech-woocommerce-delivery-engine' );
 			}
 		}
 
@@ -147,7 +147,7 @@ final class GeographyPackService {
 				GeographyPackStatus::Failed,
 				'0',
 				$pack->progress,
-				'Gazetteer file is not readable.'
+				'The town list file could not be read.'
 			);
 
 			return $this->packs->find_by_id( $pack->id ) ?? $pack;
@@ -284,7 +284,7 @@ final class GeographyPackService {
 					GeographyPackStatus::Failed,
 					$pack->import_cursor,
 					$pack->progress,
-					'The download address of this place list is not allowed.'
+					'The download address of this town list is not allowed.'
 				);
 
 				return $this->packs->find_by_id( $pack->id ) ?? $pack;
@@ -415,12 +415,12 @@ final class GeographyPackService {
 				return [ 'status' => 'noop', 'reason' => 'stale_generation' ];
 			}
 			if ( ! $fetched ) {
-				$this->packs->update_progress( $fresh->id, GeographyPackStatus::Failed, '0', $fresh->progress, 'The place list could not be downloaded.', null, $generation_token );
+				$this->packs->update_progress( $fresh->id, GeographyPackStatus::Failed, '0', $fresh->progress, 'The town list could not be downloaded. Try again later, or upload the file.', null, $generation_token );
 
 				return [ 'status' => GeographyPackStatus::Failed->value, 'error' => 'download_failed' ];
 			}
 			if ( '' === $txt || ! is_readable( $txt ) ) {
-				$this->packs->update_progress( $fresh->id, GeographyPackStatus::Failed, '0', $fresh->progress, 'The downloaded archive did not contain a place list for this country.', null, $generation_token );
+				$this->packs->update_progress( $fresh->id, GeographyPackStatus::Failed, '0', $fresh->progress, 'The zip file has no country list in it.', null, $generation_token );
 
 				return [ 'status' => GeographyPackStatus::Failed->value, 'error' => 'extract_failed' ];
 			}
@@ -580,7 +580,7 @@ final class GeographyPackService {
 				GeographyPackStatus::Failed,
 				$pack->import_cursor,
 				$pack->progress,
-				'Gazetteer file is not readable. Upload a pack or download the place list again.',
+				'The town list file could not be read. Download the list again, or upload the file.',
 				null,
 				$generation_token
 			);
@@ -617,7 +617,7 @@ final class GeographyPackService {
 					GeographyPackStatus::Failed,
 					$pack->import_cursor,
 					$pack->progress,
-					'The gazetteer file checksum does not match the current target. Retry the import or upload the correct file.',
+					'This is not the file that was being loaded before. Try again, or upload the right file.',
 					null,
 					$generation_token
 				);
@@ -1071,13 +1071,13 @@ final class GeographyPackService {
 
 	private function preflight_error_message( string $code ): string {
 		return match ( $code ) {
-			'empty' => 'The geography pack file is empty.',
-			'corrupt' => 'The geography pack file is not a valid place list.',
-			'wrong_country' => 'The geography pack does not contain rows for the selected country.',
-			'zero_relevant_geography' => 'The geography pack has no usable geography rows.',
-			'minimum_hierarchy_missing' => 'The geography pack is missing a minimum viable administrative hierarchy.',
-			'unreadable' => 'The geography pack file is not readable.',
-			default => 'The geography pack failed preflight validation.',
+			'empty' => 'The town list file is empty.',
+			'corrupt' => 'This file is not a country file from CETECH or GeoNames.',
+			'wrong_country' => 'This file is for another country.',
+			'zero_relevant_geography' => 'No towns were found in this file.',
+			'minimum_hierarchy_missing' => 'This file has no regions, so towns can’t be placed in one.',
+			'unreadable' => 'The town list file could not be read.',
+			default => 'This town list file can’t be used.',
 		};
 	}
 

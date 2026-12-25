@@ -15,8 +15,12 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
-## Next development version (not built yet, database 14)
+## After 1.0.0-m3.0-dev.11 (not packaged yet)
 
+- **Changed:** about 300 admin texts are in plain words. The new words are in the [language guide](docs/ADMIN-UI-LANGUAGE-GUIDE.md#words-to-use). Error messages name a field by its label, not by its internal key.
+- **Changed:** Settings shows ten basic settings. The rest, with Access, is in a closed "Advanced settings" section, and status information is in a closed section of its own. No setting was removed, and saved values stay as they are.
+- **Changed:** Location Packs asks for the country by name, and shows the status in words. A chosen file is used instead of the download, and a file that did not arrive gives an error.
+- **Fixed:** checkboxes without a name for screen readers, most of them in the Access table, have one.
 - **Added:** Location Packs can install CETECH's own [open place list](https://github.com/WB-DevWorld/cetech-open-places) for Ghana: 16 regions, 261 districts and about 21,000 places. It is the first choice when the shop is in Ghana. Places that Delivery Areas use keep their identity, region and district ([guide](docs/training/14-LOCATION-PACKS-AND-GEOGRAPHY.md)).
 - **Added:** staff can add local names to a place. Shoppers find the place by that name, and typed addresses match it. Updates of the list keep the names.
 - **Fixed:** a second install or update of a GeoNames pack could make a second, empty copy of a region, such as Greater Accra, and give it the region's WooCommerce code.

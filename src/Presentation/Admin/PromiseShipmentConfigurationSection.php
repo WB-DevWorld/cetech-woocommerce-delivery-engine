@@ -34,14 +34,14 @@ final class PromiseShipmentConfigurationSection {
 				if ( null !== $this->service->original_envelope() ) { $this->input['original_envelope'] = $this->service->original_envelope(); }
 				$this->uncertain = 'unconfirmed' === $result->outcome->state;
 				$this->type = 'accepted' === $result->outcome->state ? 'success' : ( $this->uncertain ? 'warning' : 'error' );
-				$this->message = match ( $result->outcome->state ) { 'accepted' => __( 'The separate current estimate was saved. The original recorded delivery estimate is unchanged.', 'cetech-woocommerce-delivery-engine' ), 'unconfirmed' => __( 'This estimate change is uncertain. Reconcile the original request below before starting another update.', 'cetech-woocommerce-delivery-engine' ), default => __( 'The current estimate was not changed. Open its latest revision before another update.', 'cetech-woocommerce-delivery-engine' ) };
+				$this->message = match ( $result->outcome->state ) { 'accepted' => __( 'The separate current estimate was saved. The original recorded delivery estimate is unchanged.', 'cetech-woocommerce-delivery-engine' ), 'unconfirmed' => __( 'We could not confirm this change. Use the button below to check it before you make another one.', 'cetech-woocommerce-delivery-engine' ), default => __( 'The current estimate was not changed. Open the shipment again before you try another change.', 'cetech-woocommerce-delivery-engine' ) };
 			}
 		} catch ( \Throwable ) { $this->opened = null; $this->type = 'error'; $this->message = __( 'This shipment estimate request could not be confirmed. Check your order permission and the original request; no private shipment result is disclosed.', 'cetech-woocommerce-delivery-engine' ); }
 	}
 	public function render(): void {
 		if ( ! $this->can_access() ) { return; }
 		if ( null !== $this->opened && ! $this->service->can_disclose( $this->opened['shipment_id'], $this->opened['order_id'] ) ) { $this->opened = null; }
-		AdminPageLayout::open_section( __( 'Original recorded delivery estimate and current shipment estimate', 'cetech-woocommerce-delivery-engine' ), __( 'Read the original recorded delivery estimate alongside the separately audited current estimate. An operational change requires its own reason and exact saved revision.', 'cetech-woocommerce-delivery-engine' ) );
+		AdminPageLayout::open_section( __( 'Original recorded delivery estimate and current shipment estimate', 'cetech-woocommerce-delivery-engine' ), __( 'Compare the estimate the customer was given when they ordered with the current one. Every change needs a reason.', 'cetech-woocommerce-delivery-engine' ) );
 		if ( '' !== $this->message ) { echo '<p role="status" class="notice notice-' . esc_attr( $this->type ) . '">' . esc_html( $this->message ) . '</p>'; }
 		$this->start( 'read' ); $this->field( 'shipment_id', 'Shipment ID', $this->input['shipment_id'] ?? '', 'number' ); $this->submit( 'Open original and current estimate' );
 		if ( null !== $this->opened ) {
@@ -53,7 +53,7 @@ final class PromiseShipmentConfigurationSection {
 			if ( null !== $this->opened['current_reason'] ) { echo '<p>' . esc_html__( 'Internal update reason:', 'cetech-woocommerce-delivery-engine' ) . ' ' . esc_html( $this->opened['current_reason'] ) . '</p>'; }
 		}
 		if ( null !== $this->opened || ( '' !== ( $this->input['request_token'] ?? '' ) && '' !== ( $this->input['expected_revision'] ?? '' ) ) ) {
-			if ( $this->uncertain ) { $this->start( 'reconcile' ); foreach ( $this->input as $key => $value ) { $this->hidden( $key, $value ); } $this->submit( 'Reconcile original estimate request' ); }
+			if ( $this->uncertain ) { $this->start( 'reconcile' ); foreach ( $this->input as $key => $value ) { $this->hidden( $key, $value ); } $this->submit( 'Check my earlier change' ); }
 			else {
 				$first = $this->opened['original']['views'][0] ?? []; $this->start( 'update' );
 				$this->hidden( 'shipment_id', (string) ( $this->opened['shipment_id'] ?? $this->input['shipment_id'] ) ); $this->hidden( 'expected_revision', (string) ( $this->opened['revision'] ?? $this->input['expected_revision'] ) );

@@ -16,15 +16,15 @@ final class QuotePlacementSettings {
 		$saved = $valid && $this->activation->change( '1' === $enabled, (int) $revision );
 		AdminPageAccess::require_capability( 'manage_delivery_settings' );
 		if ( $saved ) { $this->actions->notices()->flash_success( __( 'Delivery price review was saved.', 'cetech-woocommerce-delivery-engine' ) ); }
-		else { $this->actions->notices()->flash_error( __( 'The change could not be confirmed. Reload the current setting before trying again.', 'cetech-woocommerce-delivery-engine' ) ); }
+		else { $this->actions->notices()->flash_error( __( 'We could not confirm the change. Reload the page and look at the current setting before you try again.', 'cetech-woocommerce-delivery-engine' ) ); }
 		$this->actions->redirect( DeliverySettingsPage::SLUG );
 	}
 	public function render(): void {
 		AdminPageAccess::require_capability( 'manage_delivery_settings' ); $state = $this->activation->status();
-		AdminPageLayout::open_section( __( 'Delivery price review', 'cetech-woocommerce-delivery-engine' ), __( 'Require customers to review and confirm their delivery price before placing an order.', 'cetech-woocommerce-delivery-engine' ) );
+		AdminPageLayout::open_section( __( 'Delivery price review', 'cetech-woocommerce-delivery-engine' ), __( 'If the delivery price changes during checkout, customers see the new price and must confirm it before they order.', 'cetech-woocommerce-delivery-engine' ) );
 		echo '<p role="status">' . esc_html( $state['active'] ? __( 'Enabled', 'cetech-woocommerce-delivery-engine' ) : __( 'Disabled', 'cetech-woocommerce-delivery-engine' ) ) . '</p>';
-		echo '<p class="description">' . esc_html__( 'This setting applies to Classic checkout and Blocks together. Turning it off preserves saved order details and their payment checks.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
-		if ( ! $state['available'] || ( ! $state['enabled'] && ! $state['ready'] ) ) { echo '<p>' . esc_html__( 'Complete checkout setup for Classic and Blocks, including the Delivery shipping method, before enabling price review.', 'cetech-woocommerce-delivery-engine' ) . '</p>'; }
+		echo '<p class="description">' . esc_html__( 'This applies to every kind of checkout page. Turning it off does not change orders that were already placed.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		if ( ! $state['available'] || ( ! $state['enabled'] && ! $state['ready'] ) ) { echo '<p>' . esc_html__( 'Finish the setup first: activate the Delivery Engine and add the Delivery method in WooCommerce Shipping. Then you can turn this on.', 'cetech-woocommerce-delivery-engine' ) . '</p>'; }
 		else {
 			echo '<form method="post" action="">'; AdminFormHelper::nonce_field( self::ACTION );
 			echo '<input type="hidden" name="cetech_de_action" value="' . esc_attr( self::ACTION ) . '" /><input type="hidden" name="quote_adoption_revision" value="' . esc_attr( (string) $state['revision'] ) . '" /><input type="hidden" name="quote_adoption_enabled" value="' . ( $state['enabled'] ? '0' : '1' ) . '" />';

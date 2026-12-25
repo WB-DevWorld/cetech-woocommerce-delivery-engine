@@ -195,7 +195,7 @@ final class CetechPlacesRealDatabaseTest extends TestCase {
 	public function test_geonames_cannot_undo_the_list(): void {
 		self::assertSame( '', $this->service->source_problem( 'GH', GeographyProvider::CetechPlaces ) );
 		$this->import_cetech();
-		self::assertStringContainsString( 'CETECH place list', $this->service->source_problem( 'GH', GeographyProvider::GeoNames ) );
+		self::assertStringContainsString( 'CETECH town list', $this->service->source_problem( 'GH', GeographyProvider::GeoNames ) );
 		self::assertSame( '', $this->service->source_problem( 'NG', GeographyProvider::GeoNames ) );
 		self::assertSame( '', $this->service->source_problem( 'GH', GeographyProvider::CetechPlaces ) );
 	}

@@ -956,7 +956,7 @@
 				}
 				var remaining = root.querySelectorAll('.cetech-de-coverage-group').length;
 				if (remaining <= 1) {
-					if (!window.confirm('This is the last canonical coverage group. Removing it stops canonical coverage. Hidden legacy conditions will not be used automatically.')) {
+					if (!window.confirm('This is the last coverage group. Without it, this Delivery Area covers no places. Its older list of places will not be used again.')) {
 						return;
 					}
 					var form = root.closest('form') || document;

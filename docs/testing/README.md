@@ -31,10 +31,10 @@ Three things are normal on staging:
 1. Log in to staging. If the WP Rocket menu is in the bar at the top, use it to clear the cache.
 2. Open **Delivery Engine → Settings**. The line near the top must read `Delivery Engine 1.0.0-m3.0-dev.10 · schema 14`. Can't open Settings? Ask an administrator to read the line to you. Another version? Stop, and tell the coordinator.
 3. On the same page, an administrator checks that these are ticked:
-   - Show delivery summary on customer order pages
-   - Enable shipment records
+   - Show delivery details on the customer’s order page
+   - Keep shipment records
    - Record store pickups
-   - Email customers about shipment status
+   - Email customers about their delivery
 4. Check that **Shipments** and **Needs Attention** are in the Delivery Engine menu. Open Needs Attention and write down what is already there.
 5. In the shop, find one product that offers **Delivery** and one that offers **Store Pickup**. It can be the same product.
 

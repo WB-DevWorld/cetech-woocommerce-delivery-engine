@@ -48,7 +48,7 @@ WooCommerce also needs this plugin’s shipping method, named **Delivery**, on a
 1. Confirm WooCommerce store country and currency. The Delivery Engine does not replace them.  
 2. Decide whether you need **city/town** directory data WooCommerce does not already provide. You do **not** install every country’s Location Pack. Country/region coverage can use WooCommerce administrative geography without a pack.
 3. Understand the pieces: Location Pack = directory of places; Delivery Area = business grouping; Coverage Group = which places qualify; Delivery Option = service; Delivery Charge = money.  
-4. If this store upgraded from RC.11, expect some city rules to say **Review required** until a pack is **ready** and you reconcile. Data was not destroyed.
+4. If this store upgraded from RC.11, expect some city rules to say **Review required** until a pack is **Ready** and you reconcile. Data was not destroyed.
 
 Ghana is the training/reference market, not a product limitation.
 
@@ -238,25 +238,25 @@ Full guide: [14](14-LOCATION-PACKS-AND-GEOGRAPHY.md).
 ## How to install a Ghana pack
 
 1. Open **Delivery Engine → Location Packs**.  
-2. **Country:** `GH`.  
-3. **Place list:** **CETECH place list (Ghana)**.  
-4. **Operation:** **Install or continue**.  
-5. Click **Install / update pack**.  
-6. Wait for **Status** **ready**. **pending** / **importing** means work is still processing. Use **Continue / retry** once to resume — do not click rapidly.  
-7. If **failed**, read the error under the row. Do not edit the database.
+2. **Country:** choose Ghana.  
+3. **Town list:** **Download the CETECH town list (Ghana)**. If the download does not work, choose a file instead.  
+4. **What to do:** **Load the list, or continue loading**.  
+5. Click **Load town list**.  
+6. Wait for **Status** **Ready**. **Waiting to start** / **Loading** means work is still processing. Use **Continue or try again** once to resume — do not click rapidly.  
+7. If **Needs attention**, read the error under the row. Do not edit the database.
 
-**Provider** / **License** / **Checksum** identify the dataset (CETECH place list, ODbL 1.0, or GeoNames, CC BY 4.0). Shoppers never contact the source.
+**Provider** / **License** / **Checksum**, under **Technical details**, identify the dataset (CETECH town list, ODbL 1.0, or GeoNames, CC BY 4.0). Shoppers never contact the source.
 
 ## How to reconcile after an upgrade
 
-1. Pack must be **ready**.  
-2. Click **Run safe legacy reconciliation**.  
-3. Read the counts (scanned, skipped manual, reconciled, still review required, activated).  
-4. Open affected Delivery Areas. Confirm geography. Tick **I reviewed this migrated coverage** when correct.
+1. Pack must be **Ready**.  
+2. Click **Match older areas now**.  
+3. Read the counts (checked, left alone, matched, still need your check, now in use).  
+4. Open affected Delivery Areas. Confirm geography. Tick **I checked these places and they are right** when correct.
 
 This button does not reset all areas and does not overwrite valid manual canonical coverage.
 
-**Check:** Installed packs shows **ready** for GH. Product-page locality search can find Accra after coverage exists. Prices still come from Delivery Charges.
+**Check:** **Your town lists** shows **Ready** for GH. Product-page locality search can find Accra after coverage exists. Prices still come from Delivery Charges.
 
 ---
 
@@ -283,7 +283,7 @@ Full guide: [15](15-DELIVERY-AREAS-AND-COVERAGE-GROUPS.md).
 10. Under **Include locations**, search and add Accra, Tema, Madina, Adenta.  
 11. Leave postcode rows empty unless you need them.  
 12. Under **Advanced details**, set **Priority** if this area must be preferred over a broader area (**lower numbers are checked first**). Example: Accra special service **8**, Greater Accra general **25**. Do not assume smallest area automatically wins.  
-13. **Use as fallback for unmatched addresses** — leave unticked for this example.  
+13. **Use for addresses no other area covers** — leave unticked for this example.  
 14. Click **Create Delivery Area** (or **Save Delivery Area**).
 
 Other modes:
@@ -293,7 +293,7 @@ Other modes:
 
 Different levels = **AND**. Several places at the same level = **OR**. Extra groups = **OR**.
 
-If a group says **Review required**, data was not destroyed. Install the pack, run **Run safe legacy reconciliation**, confirm places, tick **I reviewed this migrated coverage**. Do not delete the area.
+If a group says **Review required**, data was not destroyed. Install the pack, run **Match older areas now**, confirm places, tick **I checked these places and they are right**. Do not delete the area.
 
 If you remove every coverage group, tick the confirmation that you will not silently fall back to hidden legacy conditions.
 
@@ -424,7 +424,7 @@ Only if you understand the catalogue. On Site-wide Defaults, set which type ordi
 **What it is for**  
 Store-wide switches. Not for editing one product.
 
-Scroll to the bottom of the Settings form and click **Save Changes** after you tick boxes (except **Activate Delivery Engine**, which is its own button).
+**Basic settings** holds the ones most shops need. Open **Advanced settings** for the rest. Click **Save Changes** below them after you tick boxes (except **Activate Delivery Engine**, which is its own button).
 
 ## How to read General
 
@@ -436,20 +436,20 @@ Scroll to the bottom of the Settings form and click **Save Changes** after you t
 ## How to turn on customer order and email details
 
 1. Under **Customer experience**, tick:  
-   - **Show delivery summary on customer order pages**  
-   - **Include delivery summary in customer emails**  
+   - **Show delivery details on the customer’s order page**  
+   - **Show delivery details in order emails**  
 2. Save Settings.
 
 ## How to leave order saving on
 
-Under **Orders**, **Save delivery details on orders** should already be on after Activate. Leave it on.
+Under **Advanced settings → Order details**, **Save delivery details on orders** should already be on after Activate. Leave it on.
 
 ## How to turn shipments on (later)
 
 Only after checkout already works.
 
-1. Under **Shipments**, tick **Enable shipment records**.  
-2. Optionally tick **Enable customer tracking links** if customers should get **Track shipment** when a safe `http`/`https` URL is saved.  
+1. Under **Basic settings → Orders**, tick **Keep shipment records**.  
+2. Optionally, under **Customer experience**, tick **Show tracking links to customers** if customers should get **Track shipment** when a safe `http`/`https` URL is saved.  
 3. Save Settings.  
 4. **Delivery Engine → Shipments** appears for authorised staff.
 
@@ -678,7 +678,7 @@ Rows can include: Cash on Delivery waiting for a shipment, delayed shipment, can
 # 13. Shipments
 
 **Menu:** **Delivery Engine → Shipments**  
-Shows only after **Settings → Enable shipment records**.
+Shows only after **Settings → Keep shipment records**.
 
 **What it is for**  
 The work record for a delivery group already saved on the order. Not a new order. Not a carrier login.
@@ -774,7 +774,7 @@ Administrators and authorised catalog staff.
 
 1. Open **Charges**.  
 2. Preview an amount change on QA only.  
-3. Apply and, if needed, **rollback** from Jobs / History only with authorisation.
+3. Apply and, if needed, **Undo** from Jobs / History only with authorisation.
 
 **Do not** import a configuration package onto production without a change window. **Do not** Apply a failed preview.
 
@@ -802,7 +802,7 @@ Customers must not see “In Warehouse”, supplier names, or internal codes.
 # Done checklist
 
 - [ ] WooCommerce store country/currency confirmed  
-- [ ] Location Packs needed by the business are **ready** (you did not install every country)  
+- [ ] Location Packs needed by the business are **Ready** (you did not install every country)  
 - [ ] You can add a Delivery Option, Area with Coverage Group, and Charge and save them  
 - [ ] Teaching example works: Greater Accra Selected Cities + Accra/Tema/Madina/Adenta + Standard Delivery + GH₵30  
 - [ ] Test an address Primary match / Also matches make sense. Priority is understood (lower number first; not “smallest always wins”)  
@@ -829,7 +829,7 @@ If something fails: [07 — Troubleshooting FAQ](07-TROUBLESHOOTING-FAQ.md). Sta
 ## New-store example
 
 1. WooCommerce store = Ghana, currency = GHS.  
-2. Install Ghana Location Pack; wait until **ready**.  
+2. Install Ghana Location Pack; wait until **Ready**.  
 3. Create Delivery Option **Standard Delivery**.  
 4. Create Delivery Area **Greater Accra Selected Cities** with Coverage **Selected locations**: Accra, Tema, Madina, Adenta.  
 5. Create Delivery Charge **GH₵30** for that area + option.  
@@ -850,9 +850,9 @@ Staff path:
 1. Backup (human-controlled).  
 2. Let the normal plugin upgrade finish. Do not invoke migration classes. Do not downgrade schema.  
 3. Confirm version **1.0.0-rc.12** / schema **6**.  
-4. Install Ghana Location Pack; wait for **ready**.  
-5. **Run safe legacy reconciliation**.  
-6. Open Accra/Kumasi areas; confirm canonical geography; tick **I reviewed this migrated coverage**.  
+4. Install Ghana Location Pack; wait for **Ready**.  
+5. **Match older areas now**.  
+6. Open Accra/Kumasi areas; confirm canonical geography; tick **I checked these places and they are right**.  
 7. Test an address, PDP, cart, checkout.  
 8. Keep Delivery Areas, charges, and rules. Do not delete them to “start clean.”
 

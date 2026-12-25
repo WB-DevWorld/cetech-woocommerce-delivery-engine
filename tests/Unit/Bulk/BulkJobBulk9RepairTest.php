@@ -376,7 +376,7 @@ final class BulkJobBulk9RepairTest extends TestCase {
 					'entity_type'      => 'delivery_options',
 					'entity_label'     => 'Standard Delivery',
 					'current_summary'  => 'Already present',
-					'proposed_summary' => 'An entity with this code already exists.',
+					'proposed_summary' => 'A record with this code already exists.',
 				],
 			]
 		);

@@ -86,7 +86,7 @@ final class PickupScheduleSection {
 			);
 		}
 
-		return $logged ? null : __( 'Collection days were saved, but audit logging failed.', 'cetech-woocommerce-delivery-engine' );
+		return $logged ? null : __( 'Collection days were saved, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	/** Short text for the list of locations; null when nothing is set. */
@@ -190,7 +190,7 @@ final class PickupScheduleSection {
 			default                                    => __( 'Customers can choose this location. No planned day is shown, because the preparation time is not set.', 'cetech-woocommerce-delivery-engine' ),
 		};
 		if ( ! ( $this->switched_on )() ) {
-			$text .= ' ' . __( 'Customers do not see this yet: “Pickup hours, closures and capacity” is off in Settings.', 'cetech-woocommerce-delivery-engine' );
+			$text .= ' ' . __( 'Customers do not see this yet: “Use pickup hours, closed days and daily limits” is off in Settings.', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		echo '<tr><th scope="row">' . esc_html__( 'With the saved settings', 'cetech-woocommerce-delivery-engine' ) . '</th><td><p>' . esc_html( $text ) . '</p>';
