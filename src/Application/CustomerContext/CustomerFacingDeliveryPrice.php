@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\CustomerContext;
 
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
 use CetechDeliveryEngine\Domain\Enum\RateCardChargeType;
 
 /**
@@ -12,6 +13,8 @@ use CetechDeliveryEngine\Domain\Enum\RateCardChargeType;
 final class CustomerFacingDeliveryPrice {
 
 	public const BASIS_FREE = 'free';
+
+	public const BASIS_AFTER_ORDER = 'after_order';
 
 	public const BASIS_PER_ITEM = 'per_item';
 
@@ -34,6 +37,11 @@ final class CustomerFacingDeliveryPrice {
 			self::free_label(),
 			self::BASIS_FREE
 		);
+	}
+
+	/** The fee is not known yet. The amount stays empty so that nothing can take it for free delivery. */
+	public static function after_order( string $currency ): self {
+		return new self( '', strtoupper( $currency ), FeeAfterOrder::price_text(), self::BASIS_AFTER_ORDER );
 	}
 
 	public static function from_quoted_amount( string $amount, string $currency, ?string $charge_type ): self {

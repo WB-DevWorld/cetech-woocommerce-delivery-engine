@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Application\EmergencyControl;
 
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolverInterface;
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
 use CetechDeliveryEngine\Application\Order\OrderDeliveryLineReadResult;
 use CetechDeliveryEngine\Application\Order\OrderDeliveryLineSnapshot;
 use CetechDeliveryEngine\Application\Order\OrderDeliveryPackageReadResult;
@@ -111,15 +112,16 @@ final class EmergencyCheckoutQuoteValidator implements EmergencyOrderQuoteValida
 				$group_id = $expected_group;
 				$destination = $context?->toWcPackageDestination() ?? $this->order_destination( $order );
 				$dimensions = $runtime->quote_dimensions_for( $line->fulfilment_availability );
+				$no_price = self::has_no_price( $line );
 				if ( FulfilmentChoice::StorePickup->value === $line->fulfilment_choice ) {
 					if ( OrderDeliverySnapshot::QUOTE_STATUS_SELECTION_ONLY !== $line->quote_status || null !== $line->quoted_amount ) {
 						return false;
 					}
-				} elseif ( OrderDeliverySnapshot::QUOTE_STATUS_QUOTED !== $line->quote_status || null === self::money_units( $line->quoted_amount )
-					|| ! $this->price_accepted( $this->quote_group( $line, $line->quantity, $destination, $currency, $dimensions, $price_rules ), $line->quoted_amount, $keeps_price ) ) {
+				} elseif ( ( ! $no_price && ( OrderDeliverySnapshot::QUOTE_STATUS_QUOTED !== $line->quote_status || null === self::money_units( $line->quoted_amount ) ) )
+					|| ! $this->price_accepted( $this->quote_group( $line, $line->quantity, $destination, $currency, $dimensions, $price_rules, $keeps_price ), $no_price ? '0' : $line->quoted_amount, $keeps_price ) ) {
 					return false;
 				}
-				$dimension_hash = EmergencyCheckoutFacts::bounded_hash( [ $line->fulfilment_availability, $line->fulfilment_choice, $line->delivery_offer_id, $line->pickup_location_id, $destination, $dimensions ] );
+				$dimension_hash = EmergencyCheckoutFacts::bounded_hash( [ $line->fulfilment_availability, $line->fulfilment_choice, $line->delivery_offer_id, $line->pickup_location_id, $destination, $dimensions, $no_price ] );
 				if ( null === $dimension_hash || ( isset( $groups[ $group_id ] ) && $groups[ $group_id ]['dimensions'] !== $dimension_hash ) ) {
 					return false;
 				}
@@ -189,10 +191,10 @@ final class EmergencyCheckoutQuoteValidator implements EmergencyOrderQuoteValida
 			$total = 0;
 			foreach ( $groups as $id => $group ) {
 				$line = $group['line'];
-				$amount = $this->quote_group( $line, $group['quantity'], $group['destination'], $currency, $group['quote_dimensions'], $price_rules );
+				$amount = $this->quote_group( $line, $group['quantity'], $group['destination'], $currency, $group['quote_dimensions'], $price_rules, $keeps_price );
 				$shipping = $shipping_groups[ $id ];
 				$charged = $shipping->get_total( 'edit' );
-				if ( ! $this->price_accepted( $amount, $charged, $keeps_price ) ) {
+				if ( ! $this->price_accepted( $amount, $charged, $keeps_price ) || FeeAfterOrder::is_marked( $shipping ) !== self::has_no_price( $line ) ) {
 					return false;
 				}
 				$units = self::money_units( $charged );
@@ -247,12 +249,22 @@ final class EmergencyCheckoutQuoteValidator implements EmergencyOrderQuoteValida
 		return null !== $fresh_units && null !== $saved_units && ( $keeps_price || $fresh_units === $saved_units );
 	}
 
-	private function quote_group( OrderDeliveryLineSnapshot $line, int $quantity, array $destination, string $currency, array $dimensions, PriceRuleContext $price_rules ): ?string {
+	/** The delivery fee is agreed after the order, so the line keeps the choice without a price. */
+	private static function has_no_price( OrderDeliveryLineSnapshot $line ): bool {
+		return OrderDeliverySnapshot::QUOTE_STATUS_SELECTION_ONLY === $line->quote_status && null === $line->quoted_amount
+			&& FulfilmentChoice::StorePickup->value !== $line->fulfilment_choice;
+	}
+
+	private function quote_group( OrderDeliveryLineSnapshot $line, int $quantity, array $destination, string $currency, array $dimensions, PriceRuleContext $price_rules, bool $keeps_price ): ?string {
 		if ( FulfilmentChoice::StorePickup->value === $line->fulfilment_choice ) {
 			return '0.0000';
 		}
 		if ( null === $line->delivery_offer_id ) {
 			return null;
+		}
+		$no_price = self::has_no_price( $line );
+		if ( $no_price && $keeps_price ) {
+			return '0.0000'; // Agreed when the order was placed. A price made since then does not change that.
 		}
 		$zones = $this->destinations->resolve_zone_ids( $destination );
 		if ( count( $zones ) > 200 ) {
@@ -265,13 +277,13 @@ final class EmergencyCheckoutQuoteValidator implements EmergencyOrderQuoteValida
 			$request = new RateQuoteRequest( $line->delivery_offer_id, $zone, $quantity, new CurrencyCode( $currency ), $line->product_id, $line->variation_id, $line->rule_id, $dimensions['logistics_profile_id'], $dimensions['supplier_id'], $dimensions['origin_id'], $line->fulfilment_availability, $line->fulfilment_choice, $price_rules );
 			$result = $this->quotes->quote( $request );
 			if ( $result->success && null !== $result->amount ) {
-				return $result->amount->amount();
+				return $no_price ? null : $result->amount->amount();
 			}
 			if ( RateQuoteEngine::ERROR_NO_MATCHING_RATE_CARD !== $result->error_code ) {
 				return null;
 			}
 		}
-		return null;
+		return $no_price && FeeAfterOrder::covers( $line->delivery_offer_id, $destination ) ? '0.0000' : null;
 	}
 
 	private function context( OrderDeliveryLineSnapshot $line ): ?CustomerCartContext {

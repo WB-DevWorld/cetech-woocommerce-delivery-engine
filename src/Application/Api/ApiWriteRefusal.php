@@ -46,6 +46,8 @@ final class ApiWriteRefusal extends \RuntimeException {
 
 	public const STAFF_CREATION_REQUIRED = 'cetech_de_rest_staff_creation_required';
 
+	public const DELIVERY_FEE_NOT_AGREED = 'cetech_de_rest_delivery_fee_not_agreed';
+
 	/** @var list<string> */
 	public const CODES = [
 		self::INVALID_IDEMPOTENCY_KEY,
@@ -66,6 +68,7 @@ final class ApiWriteRefusal extends \RuntimeException {
 		self::ORDER_NOT_ELIGIBLE,
 		self::NO_DELIVERY_RECORD,
 		self::STAFF_CREATION_REQUIRED,
+		self::DELIVERY_FEE_NOT_AGREED,
 	];
 
 	/**

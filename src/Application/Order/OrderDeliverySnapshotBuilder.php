@@ -9,6 +9,7 @@ use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidationResul
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidator;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolver;
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
 use CetechDeliveryEngine\Application\RateQuote\OrderGoodsAmount;
 use CetechDeliveryEngine\Application\RateQuote\PriceRuleContext;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
@@ -91,14 +92,17 @@ class OrderDeliverySnapshotBuilder {
 		$choice            = sanitize_key( (string) ( $intent['fulfilment_choice'] ?? '' ) );
 
 		if ( $delivery_offer_id > 0 && FulfilmentChoice::StorePickup->value !== $choice ) {
-			if ( null === $destination_zone_id ) {
+			$fee_after_order = $this->fee_after_order( $cart_item_values, $intent, $order, $context, strtoupper( $currency_code ) );
+
+			if ( null === $destination_zone_id && ! $fee_after_order ) {
 				return null;
 			}
 
-			$request = $this->shipping_rate_calculator->build_quote_request(
+			// No price was promised, so the line records the choice only.
+			$request = $fee_after_order ? null : $this->shipping_rate_calculator->build_quote_request(
 				$cart_item_values,
 				$intent,
-				$destination_zone_id,
+				(int) $destination_zone_id,
 				strtoupper( $currency_code ),
 				PriceRuleContext::for_order( OrderGoodsAmount::in_cart() )
 			);
@@ -299,15 +303,32 @@ class OrderDeliverySnapshotBuilder {
 		return $this->resolve_order_destination_zone_id( $order );
 	}
 
+	/**
+	 * @param array<string, mixed> $cart_item
+	 * @param array<string, mixed> $intent
+	 */
+	private function fee_after_order( array $cart_item, array $intent, WC_Order $order, ?CustomerCartContext $context, string $currency_code ): bool {
+		return FeeAfterOrder::active() && $this->shipping_rate_calculator->quote_for_selection(
+			$cart_item,
+			$intent,
+			$context instanceof CustomerCartContext && $context->hasMatchingLocation() ? $context->toWcPackageDestination() : $this->order_destination( $order ),
+			$currency_code,
+			PriceRuleContext::for_order( OrderGoodsAmount::in_cart() )
+		)->fee_after_order;
+	}
+
 	private function resolve_order_destination_zone_id( WC_Order $order ): ?int {
-		return $this->destination_resolver->resolve_zone_id(
-			[
-				'country'  => (string) $order->get_shipping_country(),
-				'state'    => (string) $order->get_shipping_state(),
-				'city'     => (string) $order->get_shipping_city(),
-				'postcode' => (string) $order->get_shipping_postcode(),
-			]
-		);
+		return $this->destination_resolver->resolve_zone_id( $this->order_destination( $order ) );
+	}
+
+	/** @return array<string, string> */
+	private function order_destination( WC_Order $order ): array {
+		return [
+			'country'  => (string) $order->get_shipping_country(),
+			'state'    => (string) $order->get_shipping_state(),
+			'city'     => (string) $order->get_shipping_city(),
+			'postcode' => (string) $order->get_shipping_postcode(),
+		];
 	}
 
 	private function public_description( ?int $delivery_offer_id ): ?string {

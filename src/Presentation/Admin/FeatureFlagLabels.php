@@ -142,6 +142,10 @@ final class FeatureFlagLabels {
 				'label'       => 'Clean start tool',
 				'description' => 'Shows Delivery Engine → Clean Start to administrators. That page removes all delivery settings, shipments and history, and keeps the installed locations. Turning this on removes nothing.',
 			],
+			'enable_delivery_fee_after_order' => [
+				'label'       => 'Agree the delivery fee after the order',
+				'description' => 'For places without a delivery price: the customer orders and pays for the products, staff send a delivery fee, and the customer accepts it or collects the goods. Choose which Delivery Options under Delivery Engine → Delivery Fees. Needs “Save delivery details on the order”.',
+			],
 			'demo_data_on_activation' => [
 				'label'       => 'Demo data on activation',
 				'description' => 'Not used. This release does not seed demo Delivery Areas, Delivery Options, or Delivery Charges.',

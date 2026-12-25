@@ -86,6 +86,7 @@ final class DataLifecycleManifest {
 		'cetech_de_enable_promised_dates', 'cetech_de_enable_emergency_pause_control', 'cetech_de_enable_delivery_embeds',
 		'cetech_de_enable_rest_api', 'cetech_de_enable_webhooks', 'cetech_de_enable_pickup_schedule', 'cetech_de_enable_pickup_collection',
 		'cetech_de_enable_shipment_status_emails', 'cetech_de_enable_complete_order_on_delivery', 'cetech_de_enable_clean_start',
+		'cetech_de_enable_delivery_fee_after_order',
 	];
 
 	/** Original value/autoload disposition survives ordinary and explicit maintenance. */
@@ -104,6 +105,8 @@ final class DataLifecycleManifest {
 		'cetech_de_checkout_refusal_alerts',
 		// Receipts of clean starts (CleanStartPolicy::RECEIPTS_OPTION).
 		'cetech_de_clean_start_receipts',
+		// Where a delivery fee may be agreed after the order (FeeAfterOrderSettings::OPTION).
+		'cetech_de_fee_after_order',
 	];
 	public const CONDITIONAL_OPTIONS = [ self::CAPABILITIES_MARKER, self::UNINSTALL_INTENT ];
 	public const OPTIONS = [ ...self::PRESERVED_OPTIONS, ...self::CONDITIONAL_OPTIONS ];
@@ -122,6 +125,8 @@ final class DataLifecycleManifest {
 		'_cetech_de_promise_snapshot',
 		// Collection days the order holds (OrderCollectionDays::META_KEY).
 		'_cetech_de_pickup_collection',
+		// Delivery fee agreed after the order (FeeArrangementStore), and its mark on the shipping line (FeeAfterOrder).
+		'_cetech_de_fee_arrangement', '_cetech_de_fee_status', '_cetech_de_fee_for_order', 'cetech_de_fee_after_order',
 	];
 	public const USER_KEYS = [
 		'cetech_de_dismissed_notices', '_cetech_de_shipments_reviewed_event_id', 'cetech_de_bulk_list_per_page',
@@ -364,6 +369,8 @@ final class DataLifecycleManifest {
 		if ( 'cetech_de_group_id' === $name ) { return 'src/Presentation/Admin/OrderShippingItemPresentationGuard.php'; }
 		if ( '_cetech_de_pickup_collection' === $name ) { return 'src/Application/Pickup/OrderCollectionDays.php'; }
 		if ( '_cetech_de_promise_snapshot' === $name ) { return 'src/Application/PromiseDates/FrozenOrderPromiseReader.php'; }
+		if ( 'cetech_de_fee_after_order' === $name ) { return 'src/Application/FeeAfterOrder/FeeAfterOrder.php'; }
+		if ( str_starts_with( $name, '_cetech_de_fee_' ) ) { return 'src/Application/FeeAfterOrder/FeeArrangementStore.php'; }
 		return 'src/Application/Order/OrderDeliverySnapshot.php';
 	}
 
@@ -401,6 +408,7 @@ final class DataLifecycleManifest {
 			'cetech_de_coverage_migration_report' => 'src/Application/Geography/LegacyDestinationCoverageMigrator.php',
 			'cetech_de_checkout_refusal_alerts' => 'src/Application/Checkout/CheckoutRefusalAlerts.php',
 			'cetech_de_clean_start_receipts' => 'src/Domain/CleanStart/CleanStartPolicy.php',
+			'cetech_de_fee_after_order' => 'src/Application/FeeAfterOrder/FeeAfterOrderSettings.php',
 			'cetech_de_event_cursors' => 'src/Infrastructure/Events/OptionEventCursorStore.php',
 			'cetech_de_geography_revision' => 'src/Application/Geography/GeographyPackService.php',
 			default => 'src/Bootstrap/DataLifecycleManifest.php',

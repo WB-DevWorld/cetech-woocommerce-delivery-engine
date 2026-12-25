@@ -58,6 +58,7 @@ final class DeliverySettingsPage {
 		'enable_shipment_status_emails',
 		'enable_complete_order_on_delivery',
 		'enable_clean_start',
+		'enable_delivery_fee_after_order',
 	];
 
 	public function __construct(
@@ -738,6 +739,11 @@ final class DeliverySettingsPage {
 				'flag'        => 'enable_pickup_schedule',
 				'label'       => __( 'Pickup hours, closures and capacity', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Shows customers their planned collection day, and stops them choosing a Pickup Location that is closed or fully booked. Locations with nothing set work as before. Needs delivery details saved on orders.', 'cetech-woocommerce-delivery-engine' ),
+			],
+			[
+				'flag'        => 'enable_delivery_fee_after_order',
+				'label'       => __( 'Agree the delivery fee after the order', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'For places without a delivery price: the customer orders and pays for the products, you send a delivery fee, and the customer accepts it or collects the goods. Then choose the Delivery Options under Delivery Engine → Delivery Fees; until you do, nothing changes. Needs delivery details saved on orders.', 'cetech-woocommerce-delivery-engine' ),
 			],
 		];
 	}

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Shipment;
 
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeArrangementStore;
 use CetechDeliveryEngine\Application\Order\OrderDeliveryLineReadResult;
 use CetechDeliveryEngine\Application\Order\OrderDeliveryPackageReadResult;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
@@ -73,7 +75,7 @@ final class HistoricalOrderShipmentContextFactory {
 			$total  = method_exists( $shipping_item, 'get_total' ) ? (string) $shipping_item->get_total() : '0';
 			$method = method_exists( $shipping_item, 'get_method_id' ) ? (string) $shipping_item->get_method_id() : '';
 
-			$shipping_lines[] = new HistoricalShippingLineContext( $group_id, $total, $method );
+			$shipping_lines[] = new HistoricalShippingLineContext( $group_id, $total, $method, FeeAfterOrder::is_marked( $shipping_item ) );
 		}
 
 		return new HistoricalOrderShipmentContext(
@@ -84,7 +86,8 @@ final class HistoricalOrderShipmentContextFactory {
 			$package_unreadable,
 			$lines,
 			$shipping_lines,
-			true === $this->flags?->is_enabled( 'enable_pickup_collection' )
+			true === $this->flags?->is_enabled( 'enable_pickup_collection' ),
+			FeeArrangementStore::read( $order )
 		);
 	}
 }

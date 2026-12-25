@@ -15,7 +15,7 @@ use CetechDeliveryEngine\Bootstrap\DataLifecycleManifest;
  */
 final class CleanStartPolicy {
 
-	public const VERSION = 1;
+	public const VERSION = 2;
 
 	/** The only mode so far: everything the plugin holds goes, installed locations stay. */
 	public const MODE = 'keep_location_packs';
@@ -51,6 +51,7 @@ final class CleanStartPolicy {
 		'cetech_de_v3_config_migration_report', 'cetech_de_coverage_migration_report',
 		'cetech_de_sitewide_defaults', 'cetech_de_setup_wizard', 'cetech_de_cash_on_delivery_gateways', 'cetech_de_contact_number',
 		'cetech_de_shipment_creation_failure_order_ids', 'cetech_de_cod_awaiting_shipment_order_ids', 'cetech_de_shipment_ops_issues', 'cetech_de_checkout_refusal_alerts',
+		'cetech_de_fee_after_order', // Lists Delivery Options by id.
 		'cetech_de_service_promise_adoption', // Lists Delivery Options by id.
 	];
 
@@ -78,6 +79,7 @@ final class CleanStartPolicy {
 		'_cetech_de_order_delivery_snapshot_version', '_cetech_de_cart_item_key', 'cetech_de_group_id',
 		'_cetech_de_shipment_creation_state', '_cetech_de_shipment_creation_error_code', '_cetech_de_shipment_creation_attempted_at',
 		'_cetech_de_cod_awaiting_shipment', '_cetech_de_promise_snapshot', '_cetech_de_pickup_collection',
+		'_cetech_de_fee_arrangement', '_cetech_de_fee_status', '_cetech_de_fee_for_order', 'cetech_de_fee_after_order',
 	];
 
 	public const CLEARED_USER_META = [

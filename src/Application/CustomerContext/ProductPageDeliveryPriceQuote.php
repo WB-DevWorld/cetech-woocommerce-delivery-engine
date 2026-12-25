@@ -92,6 +92,10 @@ final class ProductPageDeliveryPriceQuote {
 			return null;
 		}
 
+		if ( $result->fee_after_order ) {
+			return CustomerFacingDeliveryPrice::after_order( $result->currency );
+		}
+
 		$price = CustomerFacingDeliveryPrice::from_quoted_amount(
 			$result->total_amount,
 			$result->currency,

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Shipment;
 
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeArrangementStore;
 use CetechDeliveryEngine\Application\Order\CustomerOrderDeliveryLineSummary;
 use CetechDeliveryEngine\Application\Order\CustomerOrderDeliverySummaryBuilder;
+use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Shipment\Shipment;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentItem;
@@ -122,6 +124,8 @@ final class ShipmentStatusEmailContent {
 	 */
 	private function collection_rows( WC_Order $order, Shipment $shipment, array $items ): array {
 		$line  = $this->pickup_line( $order, $items );
+		// Goods ordered for delivery and collected after all: the place is on the shipment, not on the order line.
+		$line  = FulfilmentChoice::Delivery->value === $line?->fulfilment_choice ? null : $line;
 		$place = array_filter(
 			[
 				trim( (string) ( $line?->pickup_location_label ?? $shipment->delivery_offer_public_label ) ),
@@ -171,7 +175,7 @@ final class ShipmentStatusEmailContent {
 			}
 		}
 
-		$amount = (float) $order->get_total() - (float) $order->get_total_refunded();
+		$amount = (float) $order->get_total() - (float) $order->get_total_refunded() + FeeArrangementStore::fee_to_collect( $order );
 
 		if ( $amount <= 0 ) {
 			return '';

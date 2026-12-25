@@ -25,6 +25,7 @@ final class PluginModules {
 			new EventsModule(),
 			new PickupScheduleModule(),
 			new CleanStartModule(),
+			new FeeAfterOrderModule(),
 			new CliModule(),
 		];
 	}
