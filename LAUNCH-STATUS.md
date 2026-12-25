@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 25 Dec 2026, 02:08 Ghana time (UTC)
+**Last updated:** 25 Dec 2026, 02:23 Ghana time (UTC)
 **Last checked other teams:** 25 Dec 2026, 02:08
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 
 ## Update log
 
+- 25 Dec 02:23: no change on our side; dev.11 and the audit roadmap both wait for the owner.
 - 25 Dec 02:08: the product audit is finished, its roadmap waits for the owner's approval. dev.11 still waits for the owner's go-ahead. Signing in to the shared staging server still fails, probably because the address the teams sign in from changed; its websites and apps are not affected, and WooCommerce staging is a separate server. Medusa staging runs its new release of 01:38, with no change to delivery or MoMo.
 - 25 Dec 01:52: WooCommerce staging is not affected by the sign-in problem on the shared server; it accepted a sign-in at 01:37 and still runs dev.10. dev.11 waits for the owner's go-ahead.
 - 25 Dec 01:36: a full product audit of the Delivery Engine has started; no code changes from it yet. The shared monitoring's new alerts are live and healthy. Tonight's builds on the shared staging server go on one at a time; signing in to the server itself fails for every team since about 00:59, while the websites and apps answer, and AccessLobby tries once more at 02:00. The Medusa team is merging its project record, storage report and restart setting; none touches delivery or MoMo. The Bridge team keeps its code as it is after our answer on keys, and writes when its 0.28.0 is on its staging.
