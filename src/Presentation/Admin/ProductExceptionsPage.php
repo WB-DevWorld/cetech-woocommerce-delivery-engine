@@ -91,7 +91,7 @@ final class ProductExceptionsPage {
 					: __( 'This product now uses Site-wide Defaults again.', 'cetech-woocommerce-delivery-engine' )
 			);
 		} else {
-			$this->action_handler->notices()->flash_error( __( 'Nothing was reset. The item may already be using inherited settings.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Nothing was reset. This item may already use the settings of the level above.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 
 		$this->action_handler->redirect( self::SLUG, $return_filters );

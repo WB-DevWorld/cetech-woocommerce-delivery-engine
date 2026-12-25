@@ -124,6 +124,9 @@ if ( ! class_exists( 'WC_Order', false ) ) {
 			unset( $this->data['meta'][ $key ] );
 		}
 
+		public function save_meta_data(): void {
+		}
+
 		public function get_qty_refunded_for_item( int $item_id ): float {
 			$map = is_array( $this->data['refunded_qty'] ?? null ) ? $this->data['refunded_qty'] : [];
 
@@ -202,6 +205,12 @@ if ( ! class_exists( 'WC_Order', false ) ) {
 			return (string) ( $this->data['billing_email'] ?? '' );
 		}
 
+		public function get_date_modified( $context = 'view' ): mixed {
+			unset( $context );
+
+			return $this->data['date_modified'] ?? null;
+		}
+
 		public function get_currency(): string {
 			return (string) ( $this->data['currency'] ?? '' );
 		}
@@ -275,6 +284,18 @@ if ( ! class_exists( 'WC_Order_Item_Product', false ) ) {
 			return (int) ( $this->data['quantity'] ?? 1 );
 		}
 
+		public function get_total( string $context = 'view' ): string {
+			unset( $context );
+
+			return (string) ( $this->data['total'] ?? '0' );
+		}
+
+		public function get_total_tax( string $context = 'view' ): string {
+			unset( $context );
+
+			return (string) ( $this->data['total_tax'] ?? '0' );
+		}
+
 		public function meta_exists( string $key ): bool {
 			return array_key_exists( $key, $this->data['meta'] );
 		}
@@ -300,6 +321,9 @@ if ( ! class_exists( 'WC_Order_Item_Product', false ) ) {
 
 		public function save(): void {
 		}
+
+		public function save_meta_data(): void {
+		}
 	}
 }
 
@@ -323,6 +347,30 @@ if ( ! class_exists( 'WC_Order_Item_Shipping', false ) ) {
 
 		public function get_method_id(): string {
 			return (string) ( $this->data['method_id'] ?? '' );
+		}
+	}
+}
+
+if ( ! class_exists( 'WC_Order_Item_Coupon', false ) ) {
+	class WC_Order_Item_Coupon {
+
+		/** @param array<string, mixed> $data */
+		public function __construct( private array $data = [] ) {}
+
+		public function set_discount( string $discount ): void {
+			$this->data['discount'] = $discount;
+		}
+	}
+}
+
+if ( ! class_exists( 'WC_Order_Item_Fee', false ) ) {
+	class WC_Order_Item_Fee {
+
+		/** @param array<string, mixed> $data */
+		public function __construct( private array $data = [] ) {}
+
+		public function set_total( string $total ): void {
+			$this->data['total'] = $total;
 		}
 	}
 }

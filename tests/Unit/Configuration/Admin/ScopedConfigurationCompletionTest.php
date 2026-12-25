@@ -76,7 +76,7 @@ final class ScopedConfigurationCompletionTest extends TestCase {
 
 		$mismatch = $service->save( $this->command( '9', 'accepted-request', $first->version_before ) );
 		self::assertFalse( $mismatch->success );
-		self::assertStringContainsString( 'does not match the saved operation', implode( ' ', $mismatch->errors ) );
+		self::assertStringContainsString( 'already used for another change', implode( ' ', $mismatch->errors ) );
 		self::assertSame( 5, $repository->getGlobalConfiguration()->scalars[ ConfigurationFieldKey::PRIORITY ]->value );
 
 		$replay = $service->save( $this->command( '5', 'accepted-request', $first->version_before ) );

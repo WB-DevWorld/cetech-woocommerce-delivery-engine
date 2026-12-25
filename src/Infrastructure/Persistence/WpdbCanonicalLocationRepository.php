@@ -12,6 +12,7 @@ use CetechDeliveryEngine\Domain\Geography\CanonicalLocationRepositoryInterface;
 use CetechDeliveryEngine\Domain\Geography\GeographyNameNormalizer;
 use CetechDeliveryEngine\Domain\Geography\GeographyPackIncompletePreparationException;
 use CetechDeliveryEngine\Domain\Geography\LocationAncestry;
+use CetechDeliveryEngine\Domain\Geography\ServedPlaceScope;
 
 final class WpdbCanonicalLocationRepository extends AbstractWpdbRepository implements CanonicalLocationRepositoryInterface {
 
@@ -262,12 +263,13 @@ final class WpdbCanonicalLocationRepository extends AbstractWpdbRepository imple
 		return (int) $count;
 	}
 
-	public function count_localities( string $country_code, ?int $parent_id, string $query = '' ): int {
+	public function count_localities( string $country_code, ?int $parent_id, string $query = '', ?ServedPlaceScope $scope = null ): int {
 		$country_code = strtoupper( trim( $country_code ) );
 		if ( '' === $country_code ) {
 			return 0;
 		}
-		if ( null !== $parent_id && $parent_id > 0 ) {
+		$within_parent = null !== $parent_id && $parent_id > 0;
+		if ( $within_parent && ! $scope instanceof ServedPlaceScope ) {
 			return $this->count_descendants( $parent_id, GeographyLocationType::Locality, $query );
 		}
 
@@ -276,6 +278,11 @@ final class WpdbCanonicalLocationRepository extends AbstractWpdbRepository imple
 		$search = GeographyNameNormalizer::normalize( $query );
 		$args   = [ $country_code, GeographyLocationType::Locality->value, RecordStatus::Active->value ];
 		$sql    = "SELECT COUNT(*) FROM `{$table}` WHERE country_code = %s AND location_type = %s AND status = %s";
+		if ( $within_parent ) {
+			$sql   .= ' AND id != %d AND (parent_location_id = %d OR ancestry_path LIKE %s)';
+			array_push( $args, $parent_id, $parent_id, $this->descendant_prefix( $parent_id ) );
+		}
+		$this->limit_to_scope( $sql, $args, $scope );
 		if ( '' !== $search ) {
 			$like    = $wpdb->esc_like( $search ) . '%';
 			$aliases = TableNames::for( GeographySchema::ALIASES_SUFFIX );
@@ -292,7 +299,7 @@ final class WpdbCanonicalLocationRepository extends AbstractWpdbRepository imple
 		return (int) $count;
 	}
 
-	public function search_localities( string $country_code, ?int $parent_id, string $query, int $limit = 25, int $offset = 0 ): array {
+	public function search_localities( string $country_code, ?int $parent_id, string $query, int $limit = 25, int $offset = 0, ?ServedPlaceScope $scope = null ): array {
 		$country_code = strtoupper( trim( $country_code ) );
 		$query        = GeographyNameNormalizer::normalize( $query );
 		$limit        = max( 1, min( 50, $limit ) );
@@ -312,6 +319,7 @@ final class WpdbCanonicalLocationRepository extends AbstractWpdbRepository imple
 			$args[] = $parent_id;
 			$args[] = $path;
 		}
+		$this->limit_to_scope( $sql, $args, $scope );
 		if ( '' !== $query ) {
 			$like    = $wpdb->esc_like( $query ) . '%';
 			$aliases = TableNames::for( GeographySchema::ALIASES_SUFFIX );
@@ -333,6 +341,48 @@ final class WpdbCanonicalLocationRepository extends AbstractWpdbRepository imple
 		}
 
 		return $out;
+	}
+
+	/**
+	 * Adds the condition "covered by a Delivery Area" to a locality query.
+	 *
+	 * @param list<int|string> $args
+	 */
+	private function limit_to_scope( string &$sql, array &$args, ?ServedPlaceScope $scope ): void {
+		if ( ! $scope instanceof ServedPlaceScope ) {
+			return;
+		}
+
+		$parts = [];
+		foreach ( $scope->parts as $part ) {
+			$included = $this->within_places_sql( $part['include'], $args );
+			$parts[]  = [] === $part['exclude']
+				? $included
+				: '(' . $included . ' AND NOT ' . $this->within_places_sql( $part['exclude'], $args ) . ')';
+		}
+		$sql .= ' AND ' . ( [] === $parts ? '1 = 0' : '(' . implode( ' OR ', $parts ) . ')' );
+	}
+
+	/**
+	 * @param list<CanonicalLocation> $places
+	 * @param list<int|string>        $args
+	 */
+	private function within_places_sql( array $places, array &$args ): string {
+		global $wpdb;
+		$ids      = array_map( static fn ( CanonicalLocation $place ): int => $place->id, $places );
+		$marks    = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$any      = [ "id IN ({$marks})", "COALESCE(parent_location_id, 0) IN ({$marks})" ];
+		$prefixes = [];
+		foreach ( $places as $place ) {
+			// Towns have no deeper levels worth a path search; their direct children are covered above.
+			if ( ! $place->isLocality() ) {
+				$any[]      = 'ancestry_path LIKE %s';
+				$prefixes[] = $wpdb->esc_like( LocationAncestry::descendant_like_prefix( $place->ancestry_path, $place->id ) ) . '%';
+			}
+		}
+		array_push( $args, ...$ids, ...$ids, ...$prefixes );
+
+		return '(' . implode( ' OR ', $any ) . ')';
 	}
 
 	public function list_by_country( string $country_code, ?GeographyLocationType $type = null, int $limit = 500 ): array {
@@ -1317,8 +1367,8 @@ final class WpdbCanonicalLocationRepository extends AbstractWpdbRepository imple
 			AND live.`normalized_alias` = staged.`normalized_alias`
 			AND live.`generation_token` = ''
 			AND staged.`generation_token` = %s
-			SET live.`alias` = staged.`alias`,
-				live.`alias_type` = staged.`alias_type`,
+			SET live.`alias` = IF(live.`alias_type` = 'staff', live.`alias`, staged.`alias`),
+				live.`alias_type` = IF(live.`alias_type` = 'staff', live.`alias_type`, staged.`alias_type`),
 				live.`status` = %s,
 				live.`updated_at` = %s";
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared

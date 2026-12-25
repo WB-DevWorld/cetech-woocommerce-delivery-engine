@@ -122,7 +122,11 @@ final class AdminGeographyEndpoint {
 			wp_send_json_success( $result );
 		}
 		if ( 'retry' === $op && $pack_id > 0 ) {
-			$pack = $this->packs->retry( $pack_id );
+			try {
+				$pack = $this->packs->retry( $pack_id );
+			} catch ( GeographyPackSourceException $exception ) {
+				wp_send_json_error( [ 'message' => $exception->getMessage() ], 409 );
+			}
 			wp_send_json_success( [ 'pack' => $pack->publicAdminRow() ] );
 		}
 

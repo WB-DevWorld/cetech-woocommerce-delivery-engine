@@ -33,8 +33,8 @@ The shipment is built from the **historical delivery details already saved on th
 Shipment records stay **off** after upgrade until an Administrator turns them on.
 
 1. Open **Delivery Engine → Settings**.
-2. Turn on **Enable shipment records**. That creates eligible shipments and shows the **Shipments** menu.
-3. Optionally turn on **Enable customer tracking links**. Customers then see **Track shipment** only when a shipment has a safe `http` or `https` tracking URL.
+2. Turn on **Keep shipment records**. That creates eligible shipments and shows the **Shipments** menu.
+3. Optionally turn on **Show tracking links to customers**. Customers then see **Track shipment** only when a shipment has a safe `http` or `https` tracking URL.
 
 Customer timeline is **not** in this release.
 
@@ -96,7 +96,7 @@ Good to know:
 
 ## Riders
 
-**Delivery Engine → Riders** gives each rider their own list on their phone. The page is there only after an Administrator turns on **Riders and their phone page** in Settings. It needs **Manage shipments**, and is not in versions up to `1.0.0-m3.0-dev.11`.
+**Delivery Engine → Riders** gives each rider their own list on their phone. The page is there only after an Administrator turns on **Riders and their phone page** in Settings. It needs **Manage shipments**, and is not in versions up to `1.0.0-m3.0-dev.13`.
 
 1. **Add rider**: name and phone number. A rider needs no login.
 2. Open the rider and press **Make a link**. Choose 1 day unless there is a reason for longer. Press **Send on WhatsApp** and send it to that rider only.
@@ -195,7 +195,7 @@ Marking **Dispatched** does not invent a dispatch date. A shipment may be dispat
 
 ## Emails to the customer
 
-If an Administrator turns on **Email customers about shipment status** in Settings, the customer gets an email when staff record Dispatched, Out for delivery, Delivered, Delivery attempt failed, Delayed or Ready for collection. In transit, Collected, Cancelled and corrections send nothing.
+If an Administrator turns on **Email customers about their delivery** in Settings, the customer gets an email when staff record Dispatched, Out for delivery, Delivered, Delivery attempt failed, Delayed or Ready for collection. In transit, Collected, Cancelled and corrections send nothing.
 
 Record a status only when it has really happened: the email goes out straight away and cannot be taken back. The internal reason is never in the email. The public note is shown in the Delayed and Delivery attempt failed emails, so check it before you save the status.
 
@@ -452,6 +452,12 @@ They must **not** see:
 - delivery group ids or other technical identifiers
 
 WooCommerce **Order Again** is a separate store action. The Delivery shipments section sits below it and must not be confused with it.
+
+### Following a delivery without signing in
+
+If **Settings → Delivery status page** is on, customers can also open **Follow your delivery** from their emails, or type their order number with the email address or phone number on the order. They see the same cards and each recorded step with its time. A step you correct is no longer shown.
+
+If a customer says the page does not find their order, check the order number and the email address or phone number **on the order**. The page closes 90 days after the last change. Never send one customer's link to another person.
 
 ---
 

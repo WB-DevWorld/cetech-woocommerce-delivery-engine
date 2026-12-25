@@ -125,7 +125,7 @@ final class AdministratorAccessRecovery {
 		echo '<div class="notice notice-warning cetech-de-admin-access-recovery"><p>';
 		echo '<strong>' . esc_html__( 'Delivery Engine administrator access needs repair.', 'cetech-woocommerce-delivery-engine' ) . '</strong> ';
 		echo esc_html__(
-			'Required Delivery Engine capabilities are missing from the WordPress Administrator role.',
+			'The WordPress Administrator role is missing some Delivery Engine permissions.',
 			'cetech-woocommerce-delivery-engine'
 		);
 		echo '</p><p>';

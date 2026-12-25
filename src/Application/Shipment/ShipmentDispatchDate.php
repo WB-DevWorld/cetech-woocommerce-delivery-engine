@@ -54,6 +54,16 @@ final class ShipmentDispatchDate {
 	}
 
 	public static function to_display( ?string $stored ): string {
+		return self::format_for_site( $stored, '' );
+	}
+
+	public static function to_display_with_time( ?string $stored ): string {
+		$time = function_exists( 'get_option' ) ? (string) get_option( 'time_format', 'H:i' ) : 'H:i';
+
+		return self::format_for_site( $stored, ', ' . ( '' === $time ? 'H:i' : $time ) );
+	}
+
+	private static function format_for_site( ?string $stored, string $time_format ): string {
 		$utc = self::as_utc( $stored );
 
 		if ( null === $utc ) {
@@ -65,6 +75,8 @@ final class ShipmentDispatchDate {
 		if ( '' === $format ) {
 			$format = 'Y-m-d';
 		}
+
+		$format .= $time_format;
 
 		if ( function_exists( 'wp_date' ) ) {
 			$display = wp_date( $format, $utc->getTimestamp(), self::site_timezone() );
@@ -80,7 +92,7 @@ final class ShipmentDispatchDate {
 			return date_i18n( $format, $local->getTimestamp() );
 		}
 
-		return $local->format( 'Y-m-d' );
+		return $local->format( 'Y-m-d' . $time_format );
 	}
 
 	private static function as_utc( ?string $stored ): ?\DateTimeImmutable {

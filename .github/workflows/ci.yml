@@ -36,8 +36,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Decides whether the 30-minute WordPress/WooCommerce job runs. It always runs on
-  # pushes. On pull requests it is skipped only while the PR is a draft (a draft can't
+  # Decides whether the 30-minute WordPress/WooCommerce job and the browser orders run. They always run on
+  # pushes. On pull requests they are skipped only while the PR is a draft (a draft can't
   # be merged; marking it ready re-runs the whole workflow on the merge result) or when
   # the PR changes documentation only. Every other job runs on every event.
   changes:
@@ -241,14 +241,8 @@ jobs:
             export "CETECH_DE_COR${n}_DB_HOST=${CETECH_DE_REAL_DB_HOST}" "CETECH_DE_COR${n}_DB_PORT=${CETECH_DE_REAL_DB_PORT}"
             export "CETECH_DE_COR${n}_DB_USER=${CETECH_DE_REAL_DB_USER}" "CETECH_DE_COR${n}_DB_PASSWORD=${CETECH_DE_REAL_DB_PASSWORD}"
           done
-          # Exercise the repaired exact-lock-wait proof before the longer retained SQL suite.
-          vendor/bin/phpunit -c phpunit.real-db.xml \
-            tests/Integration/DeliveryPromotion/PromotionBudgetRealDatabaseTest.php \
-            --filter test_two_actual_processes_compete_for_last_funds_without_overspend
           vendor/bin/phpunit -c phpunit.real-db.xml \
             tests/Integration/DeliveryPromotion/PromotionBudgetInstallationRealDatabaseTest.php
-          vendor/bin/phpunit -c phpunit.real-db.xml \
-            tests/Integration/DeliveryPromotion/PromotionBudgetAllocationRealDatabaseTest.php
           vendor/bin/phpunit \
             -c phpunit.real-db.xml \
             --log-junit "${RUNNER_TEMP}/cetech-de-real-db.junit.xml"
@@ -285,13 +279,7 @@ jobs:
             'CetechDeliveryEngine\Tests\Integration\ServicePromise\PromiseQualificationBoundsRealDatabaseTest' 3
 
           php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
-            'CetechDeliveryEngine\Tests\Integration\DeliveryPromotion\PromotionBudgetRealDatabaseTest' 9
-          php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
-            'CetechDeliveryEngine\Tests\Integration\DeliveryPromotion\PromotionRuleEligibilityRealDatabaseTest' 6
-          php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
             'CetechDeliveryEngine\Tests\Integration\DeliveryPromotion\PromotionBudgetInstallationRealDatabaseTest' 12
-          php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
-            'CetechDeliveryEngine\Tests\Integration\DeliveryPromotion\PromotionBudgetAllocationRealDatabaseTest' 10
           php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
             'CetechDeliveryEngine\Tests\Integration\ServicePromise\PromiseRulesGatewayRealDatabaseTest' 3
           php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
@@ -312,6 +300,12 @@ jobs:
             'CetechDeliveryEngine\Tests\Integration\Versioning\MigrationRecoveryRealDatabaseTest' 9
           php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
             'CetechDeliveryEngine\Tests\Integration\CleanStart\CleanStartRealDatabaseTest' 23
+          php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
+            'CetechDeliveryEngine\Tests\Integration\PriceRules\PriceRuleStoreRealDatabaseTest' 5
+          php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
+            'CetechDeliveryEngine\Tests\Integration\SearchData\DeliverySettingsStateRealDatabaseTest' 3
+          php scripts/ci-assert-junit-counts.php "${RUNNER_TEMP}/cetech-de-real-db.junit.xml" 5 \
+            'CetechDeliveryEngine\Tests\Integration\CetechPlacesRealDatabaseTest' 7
 
   php85-more-databases:
     # The MariaDB 11.4 job's proofs again on the other servers shops run. MySQL 8.4 is
@@ -408,10 +402,7 @@ jobs:
           ServicePromise\PromiseHandoffSourcesRealDatabaseTest 16
           ServicePromise\PromisePrimedSourceLifetimeRealDatabaseTest 4
           ServicePromise\PromiseQualificationBoundsRealDatabaseTest 3
-          DeliveryPromotion\PromotionBudgetRealDatabaseTest 9
-          DeliveryPromotion\PromotionRuleEligibilityRealDatabaseTest 6
           DeliveryPromotion\PromotionBudgetInstallationRealDatabaseTest 12
-          DeliveryPromotion\PromotionBudgetAllocationRealDatabaseTest 10
           ServicePromise\PromiseRulesGatewayRealDatabaseTest 3
           Events\EventOutboxRealDatabaseTest 9
           Pickup\PickupScheduleRealDatabaseTest 7
@@ -422,6 +413,9 @@ jobs:
           ScopedConfigurationCompletionSqlTest 12
           Versioning\MigrationRecoveryRealDatabaseTest 9
           CleanStart\CleanStartRealDatabaseTest 23
+          PriceRules\PriceRuleStoreRealDatabaseTest 5
+          SearchData\DeliverySettingsStateRealDatabaseTest 3
+          CetechPlacesRealDatabaseTest 7
           PROOFS
 
   php85-wordpress:
@@ -653,6 +647,58 @@ jobs:
             ${{ runner.temp }}/cetech-de-p06-packages/*.json
           if-no-files-found: warn
 
+  browser-orders:
+    # A guest buys in a real browser, with Blocks and Classic checkout, on a phone and a desktop.
+    # Setup, cases and how to run it by hand: docs/engineering/TESTING_STRATEGY.md.
+    name: Real browser orders
+    needs: changes
+    if: ${{ needs.changes.outputs.wordpress == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      mariadb:
+        image: mariadb:11.4.13
+        env:
+          MARIADB_ROOT_PASSWORD: wordpress
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+          extensions: mysqli, zip, mbstring, intl, xml, curl, gd
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: scripts/browser-orders/package-lock.json
+      - name: Install the browser
+        working-directory: scripts/browser-orders
+        run: |
+          npm ci
+          npx playwright install --with-deps --only-shell chromium
+      - name: Build the throwaway shop
+        run: bash scripts/browser-orders/setup.sh
+      - name: Place the orders
+        working-directory: scripts/browser-orders
+        run: npm test
+      - name: Keep screenshots of failed orders
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-orders-screenshots
+          path: ${{ runner.temp }}/cetech-de-browser-orders/test-results/**/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+
   javascript-tests:
     name: JavaScript / Vitest
     runs-on: ubuntu-latest
@@ -671,12 +717,13 @@ jobs:
   control-plane:
     name: Control Plane
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
+          tools: composer:v2
           coverage: none
       - uses: actions/setup-node@v4
         with:
@@ -685,6 +732,13 @@ jobs:
         run: php scripts/verify-control-plane.php
       - name: Verify product control plane
         run: node scripts/verify-product-control-plane.mjs --self-test
+      # In this job because it is short: a job of its own would take one more of the shared runners.
+      - name: Install the static check
+        if: ${{ !cancelled() }}
+        run: composer install --working-dir=scripts/phpstan --no-interaction --prefer-dist --no-progress
+      - name: Static check (PHPStan)
+        if: ${{ !cancelled() }}
+        run: composer --working-dir=scripts/phpstan check
 
   ci-required-gates:
     name: CI Required Gates
@@ -699,6 +753,7 @@ jobs:
       - php85-mariadb
       - php85-more-databases
       - php85-wordpress
+      - browser-orders
       - javascript-tests
       - control-plane
     steps:
@@ -711,6 +766,7 @@ jobs:
           echo "php85-mariadb=${{ needs.php85-mariadb.result }}"
           echo "php85-more-databases=${{ needs.php85-more-databases.result }}"
           echo "php85-wordpress=${{ needs.php85-wordpress.result }}"
+          echo "browser-orders=${{ needs.browser-orders.result }}"
           echo "javascript=${{ needs.javascript-tests.result }}"
           echo "control-plane=${{ needs.control-plane.result }}"
           test "${{ needs.php83-min.result }}" = "success"
@@ -723,8 +779,10 @@ jobs:
           # Skipped is accepted only when the decision job chose to skip (draft or docs only).
           if [[ "${{ needs.changes.outputs.wordpress }}" == "false" ]]; then
             test "${{ needs.php85-wordpress.result }}" = "skipped"
+            test "${{ needs.browser-orders.result }}" = "skipped"
           else
             test "${{ needs.php85-wordpress.result }}" = "success"
+            test "${{ needs.browser-orders.result }}" = "success"
           fi
           test "${{ needs.javascript-tests.result }}" = "success"
           test "${{ needs.control-plane.result }}" = "success"

@@ -66,7 +66,7 @@ final class StaffDeliveryCustomizeRefinementTest extends TestCase {
 		self::assertSame( 'Use Site-wide Default', trim( $inherit->parentNode->textContent ) );
 		self::assertSame( 2, $xpath->query( '//p[contains(@class,"cetech-de-compatible-option")][not(@hidden)]' )->length );
 		self::assertSame( 0, $xpath->query( '//fieldset[@data-field="pickup_location_id"]' )->length );
-		self::assertStringContainsString( 'Inherited delivery and pickup details are confirmed after saving.', $xpath->query( '//body' )->item( 0 )->textContent );
+		self::assertStringContainsString( 'Delivery and pickup details from the level above are shown after you save.', $xpath->query( '//body' )->item( 0 )->textContent );
 	}
 
 	/** @param array<string, mixed> $draft */

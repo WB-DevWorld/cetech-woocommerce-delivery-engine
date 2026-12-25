@@ -32,12 +32,12 @@ From talks on 4 and 5 December 2026. The build order made then was withdrawn on 
 | Admin controls towns: own spellings, served towns, requests from shoppers | Yes | | No |
 | Admin chooses the countries served | Yes | | No |
 | Price by weight and size before 1.0 | Yes | The list of methods | No |
-| "Delivery arranged after the order", for places that cannot be priced ahead. If the customer refuses the fee, the order becomes a pickup, or is cancelled and refunded | Yes | That the customer chooses between the two, and how the money goes back | No |
+| "Delivery arranged after the order", for places that cannot be priced ahead. If the customer refuses the fee, the order becomes a pickup, or is cancelled and refunded | Yes | What the shop promises a customer who refuses | Built, behind a switch: [how it works](../operations/DELIVERY_FEE_AFTER_ORDER.md). To do: try it on staging with the real payment provider. Refunds stay a step for staff |
 | Deposits and later delivery fees, through linked orders | The need | The way to build it | No |
 | Staff confirm manual payments in WordPress | Yes | Transaction number, second person | No |
 | Admin decides whether the last delivery completes the order | Yes | Off by default | Yes: the setting "Delivered completes the order", off by default |
 | A code to prove handover | The idea | How it is checked | No |
-| WhatsApp beside email, with consent set per country | Yes | How it is built | No |
+| WhatsApp beside email, with consent set per country | Yes | How it is built | Built, off and never used: it needs a [WhatsApp Business account](../operations/WHATSAPP_MESSAGES.md). Consent is per order, the same in every country |
 | Origin of imported goods hidden from customers by default | Yes | | Origin is private: yes. Import milestones: no |
 | Ready-made defaults and a guided setup that can be opened again | Yes | A tour | The Setup Guide: yes |
 | Cater for sellers who ship straight from a supplier | Yes | The features | Partly: suppliers and origins |
@@ -56,7 +56,7 @@ From talks on 4 and 5 December 2026. The build order made then was withdrawn on 
 | Clean start for an administrator that keeps location packs | Built, behind a switch: [CLEAN_START.md](../operations/CLEAN_START.md). To do: try it on staging, with the owner's yes | [#50](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/50) |
 | Ease-of-use lessons from a sister project | Use at acceptance | [#273](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/273) |
 | Pricing methods | Weight bands, first plus additional, volume weight, per vehicle, distance, surcharges, size limits. Save the inputs of each price on the order | no issue |
-| Geography | One list of served countries, staff spellings that survive a new import, demand from towns not served, postcode ranges, minimum order per area | no issue |
+| Geography | One list of served countries, staff spellings that survive a new import, demand from towns not served, postcode ranges, one minimum order for a whole area (each Delivery Charge can have its own) | no issue |
 | Languages | The first translation, and right-to-left layout. The template exists: [translations](../engineering/DEVELOPMENT_GUIDE.md#translations) | no issue |
 | Marketplaces | One shared joint, then WCFM, Dokan and others. Sellers never get the plugin's own rights | no issue |
 | Central delivery service | A test server, answers from the other teams | [hq/README.md](../../hq/README.md) |
@@ -68,9 +68,9 @@ The full list of wishes is the [requirement register](../product/CAPABILITY-REGI
 
 | Priority | Work | Why |
 | --- | --- | --- |
-| Before live | Erase or keep the address in delivery records, on purpose | [Personal data](../operations/SECURITY_AND_PRIVACY.md#personal-data) |
+| Before live | Choose how long delivery details are kept, and tick WooCommerce's setting for orders | [How it works](../operations/SECURITY_AND_PRIVACY.md#erase-export-and-keep-times) |
 | Soon after | Retire the M2 line, host pinned tools, remove or archive unused engines | [Recommendations](RECOMMENDATIONS.md) |
-| Later | Split `Plugin.php` and large admin pages, one editor for all four screens, style and static checks | [Technical debt](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#technical-debt) |
+| Later | Split `Plugin.php` and large admin pages, one editor for all four screens, code style checks | [Technical debt](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#technical-debt) |
 
 ## Decisions the owner still has to make
 
@@ -79,5 +79,5 @@ The full list of wishes is the [requirement register](../product/CAPABILITY-REGI
 3. Whether a customer who refuses a later delivery fee chooses between pickup and cancelling, or the shop does.
 4. How long delivery records are kept, and how much data loss and downtime is acceptable.
 5. Who may pause checkout without asking.
-6. Whether to turn on Dependabot alerts.
+6. Turning on Dependabot alerts, a setting only an administrator can change ([how](../engineering/DEVELOPMENT_GUIDE.md#dependencies)).
 7. When tax falls due on prepaid, pay-on-delivery and deposit orders. This needs an accountant.

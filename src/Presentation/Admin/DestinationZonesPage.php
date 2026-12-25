@@ -185,7 +185,7 @@ final class DestinationZonesPage {
 
 		if ( $coverage->has_nested_overlaps() ) {
 			AdminPageLayout::render_info_notice(
-				__( 'Some delivery areas overlap. Matching uses configured priority first (lower number first), then geographic specificity when priority is equal, then a stable tie-break. If the primary area has no charge for the selected Delivery Option, pricing can use a broader matching area. A different Delivery Option is never substituted.', 'cetech-woocommerce-delivery-engine' )
+				__( 'Some Delivery Areas overlap. The area with the lowest priority number is used first. If the numbers are the same, the smaller, more exact area is used. If that area has no charge for the chosen Delivery Option, the price can come from a larger area that also covers the address. The customer’s Delivery Option is never swapped for another one.', 'cetech-woocommerce-delivery-engine' )
 			);
 		}
 
@@ -200,8 +200,8 @@ final class DestinationZonesPage {
 
 		if ( [] !== $unproven || $coverage->analysis_incomplete() ) {
 			AdminPageLayout::render_warning(
-				__( 'Some delivery-area overlap could not be fully proven', 'cetech-woocommerce-delivery-engine' ),
-				__( 'Canonical coverage fallback was not exhaustively proven for every area. Test specific addresses instead of treating those areas as uncovered.', 'cetech-woocommerce-delivery-engine' ),
+				__( 'Some Delivery Areas could not be fully checked for overlap', 'cetech-woocommerce-delivery-engine' ),
+				__( 'We could not check every place in these areas. They may still have a price. Test a few addresses below to be sure.', 'cetech-woocommerce-delivery-engine' ),
 				__( 'Manage delivery charges', 'cetech-woocommerce-delivery-engine' ),
 				AdminPageRenderer::list_url( RateCardsPage::SLUG )
 			);
@@ -348,19 +348,19 @@ final class DestinationZonesPage {
 				echo esc_html( (string) $draft['test_also'] );
 				echo '</p>';
 				echo '<p class="description">' . esc_html__(
-					'Pricing can use a charge from a broader matching Delivery Area when the selected Delivery Option has no charge in the more-specific area. A different Delivery Option is never substituted.',
+					'If the smaller area has no charge for the chosen Delivery Option, the price can come from a larger area that also covers the address. The customer’s Delivery Option is never swapped for another one.',
 					'cetech-woocommerce-delivery-engine'
 				) . '</p>';
 			}
 
 			if ( ! empty( $draft['test_global_fallback'] ) ) {
 				echo '<p class="description">' . esc_html__(
-					'This is the global fallback (Everywhere else). It was used because no other Delivery Area matched this address.',
+					'This is your “Everywhere else” area. It was used because no other Delivery Area covers this address.',
 					'cetech-woocommerce-delivery-engine'
 				) . '</p>';
 			} elseif ( ! empty( $draft['test_constrained_fallback'] ) ) {
 				echo '<p class="description">' . esc_html__(
-					'This match is a constrained fallback. Location rules still apply, so this area cannot be used for a country or region it does not cover.',
+					'This is a backup area with its own list of places. It is only used for addresses inside those places.',
 					'cetech-woocommerce-delivery-engine'
 				) . '</p>';
 			}
@@ -466,9 +466,9 @@ final class DestinationZonesPage {
 		);
 		AdminFormHelper::checkbox_field(
 			'is_fallback',
-			__( 'Use as fallback for unmatched addresses', 'cetech-woocommerce-delivery-engine' ),
+			__( 'Use for addresses no other area covers', 'cetech-woocommerce-delivery-engine' ),
 			! empty( $record['is_fallback'] ),
-			__( 'If this area has no location rules, it is a global fallback: a true Everywhere else area used only when no other Delivery Area matches. If this area also has location rules, those rules still apply — for example a Greater Accra fallback with Ghana + Greater Accra never matches the United States. Native WooCommerce shipping is never used as a fallback.', 'cetech-woocommerce-delivery-engine' )
+			__( 'If this area has no places, it covers everywhere else: any address that no other Delivery Area covers. If it has places, it is only used inside them. For example, a backup area for Greater Accra is never used for an address in the United States. WooCommerce’s own shipping prices are never used instead.', 'cetech-woocommerce-delivery-engine' )
 		);
 		AdminFormHelper::checkbox_field(
 			'is_remote_area',
@@ -503,9 +503,9 @@ final class DestinationZonesPage {
 
 		$countries = WooCommerceCountryCatalog::options();
 		echo '<div class="cetech-de-coverage-builder" data-cetech-de-coverage-builder data-countries="' . esc_attr( (string) wp_json_encode( $countries ) ) . '">';
-		echo '<p>' . esc_html__( 'Coverage groups describe the destinations that share this Delivery Area. Different levels inside a group combine with AND. Multiple places at the same level combine with OR. Additional groups combine with OR.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p>' . esc_html__( 'A coverage group is a set of places in this Delivery Area. Choose a country, then a region, then all of it or only some towns. An address is covered when it fits any one of the groups.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		if ( [] === $groups ) {
-			echo '<p class="description">' . esc_html__( 'Add a coverage group to use canonical geography. Legacy location conditions stay available only until coverage is active.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'Add a coverage group to choose places from the town list. Until you do, this area keeps using its older list of places below.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		}
 
 		$index = 0;
@@ -515,7 +515,7 @@ final class DestinationZonesPage {
 		}
 		echo '<div data-cetech-de-coverage-groups></div>';
 		echo '<p><button type="button" class="button" data-cetech-de-add-coverage-group>' . esc_html__( '+ Add another coverage group', 'cetech-woocommerce-delivery-engine' ) . '</button></p>';
-		echo '<p><label><input type="checkbox" name="confirm_drop_canonical" value="1" /> ' . esc_html__( 'If I remove every coverage group, stop using canonical coverage for this Delivery Area. Do not silently fall back to hidden legacy conditions.', 'cetech-woocommerce-delivery-engine' ) . '</label></p>';
+		echo '<p><label><input type="checkbox" name="confirm_drop_canonical" value="1" /> ' . esc_html__( 'If I remove every coverage group, this Delivery Area covers no places until I add new ones. Its older list of places is not used again.', 'cetech-woocommerce-delivery-engine' ) . '</label></p>';
 		echo '</div>';
 	}
 
@@ -554,7 +554,7 @@ final class DestinationZonesPage {
 			echo '<input type="hidden" name="' . esc_attr( $prefix ) . '[id]" value="' . esc_attr( (string) $group->id ) . '" />';
 		}
 		if ( $group->review_required ) {
-			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Review required: this group was converted from legacy rules or could not be mapped with full confidence. Saving other fields will not clear this warning.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Please check this group. It was made from older rules, and we are not sure that the places are right. This message stays until you confirm it below.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 			$unmapped_city = 'unmapped_city' === (string) ( $group->legacy_migration['reason'] ?? '' )
 				|| ( isset( $group->legacy_migration['unmapped_cities'] ) && is_array( $group->legacy_migration['unmapped_cities'] ) && [] !== $group->legacy_migration['unmapped_cities'] );
 			if ( $unmapped_city ) {
@@ -563,15 +563,15 @@ final class DestinationZonesPage {
 				echo '<p>' . esc_html(
 					sprintf(
 						/* translators: 1: country, 2: region, 3: city */
-						__( 'Previous legacy scope: %1$s > %2$s > %3$s. Mapping this to the entire selected area is broader coverage.', 'cetech-woocommerce-delivery-engine' ),
+						__( 'Before, this covered only: %1$s > %2$s > %3$s. Choosing the entire area covers more places than before.', 'cetech-woocommerce-delivery-engine' ),
 						(string) ( $group->legacy_migration['countries'][0] ?? ( $root?->country_code ?: __( 'unknown country', 'cetech-woocommerce-delivery-engine' ) ) ),
 						$region,
 						$legacy_city
 					)
 				) . '</p>';
-				echo '<p><label><input type="checkbox" name="' . esc_attr( $prefix ) . '[confirm_scope_replacement]" value="1" /> ' . esc_html__( 'Confirm replacement with entire selected area', 'cetech-woocommerce-delivery-engine' ) . '</label></p>';
+				echo '<p><label><input type="checkbox" name="' . esc_attr( $prefix ) . '[confirm_scope_replacement]" value="1" /> ' . esc_html__( 'Yes, cover the entire selected area', 'cetech-woocommerce-delivery-engine' ) . '</label></p>';
 			}
-			echo '<p><label><input type="checkbox" name="' . esc_attr( $prefix ) . '[resolve_review]" value="1" /> ' . esc_html__( 'I reviewed this migrated coverage', 'cetech-woocommerce-delivery-engine' ) . '</label></p></div>';
+			echo '<p><label><input type="checkbox" name="' . esc_attr( $prefix ) . '[resolve_review]" value="1" /> ' . esc_html__( 'I checked these places and they are right', 'cetech-woocommerce-delivery-engine' ) . '</label></p></div>';
 			echo '<input type="hidden" name="' . esc_attr( $prefix ) . '[review_required]" value="1" />';
 		}
 
@@ -613,7 +613,7 @@ final class DestinationZonesPage {
 		$include_hidden = CoverageMode::SelectedDescendants === $group->mode ? '' : ' hidden';
 		echo '<div data-cetech-de-include-panel' . $include_hidden . '>';
 		echo '<p><label>' . esc_html__( 'Include locations', 'cetech-woocommerce-delivery-engine' ) . '<br />';
-		echo '<input type="search" class="regular-text" data-cetech-de-locality-search data-cetech-de-search-target="include" placeholder="' . esc_attr__( 'Search…', 'cetech-woocommerce-delivery-engine' ) . '" aria-label="' . esc_attr__( 'Search localities to include', 'cetech-woocommerce-delivery-engine' ) . '" autocomplete="off" /></label></p>';
+		echo '<input type="search" class="regular-text" data-cetech-de-locality-search data-cetech-de-search-target="include" placeholder="' . esc_attr__( 'Search…', 'cetech-woocommerce-delivery-engine' ) . '" aria-label="' . esc_attr__( 'Search towns to include', 'cetech-woocommerce-delivery-engine' ) . '" autocomplete="off" /></label></p>';
 		echo '<ul class="cetech-de-coverage-results" data-cetech-de-search-results="include" role="listbox" hidden></ul>';
 		echo '<ul class="cetech-de-coverage-chips" data-cetech-de-chips="include">';
 		foreach ( $includes as $chip ) {
@@ -629,7 +629,7 @@ final class DestinationZonesPage {
 		$exclude_hidden = CoverageMode::EntireExcept === $group->mode ? '' : ' hidden';
 		echo '<div data-cetech-de-exclude-panel' . $exclude_hidden . '>';
 		echo '<p><label>' . esc_html__( 'Excluded locations', 'cetech-woocommerce-delivery-engine' ) . '<br />';
-		echo '<input type="search" class="regular-text" data-cetech-de-locality-search data-cetech-de-search-target="exclude" placeholder="' . esc_attr__( 'Search locations to exclude…', 'cetech-woocommerce-delivery-engine' ) . '" aria-label="' . esc_attr__( 'Search localities to exclude', 'cetech-woocommerce-delivery-engine' ) . '" autocomplete="off" /></label></p>';
+		echo '<input type="search" class="regular-text" data-cetech-de-locality-search data-cetech-de-search-target="exclude" placeholder="' . esc_attr__( 'Search locations to exclude…', 'cetech-woocommerce-delivery-engine' ) . '" aria-label="' . esc_attr__( 'Search towns to exclude', 'cetech-woocommerce-delivery-engine' ) . '" autocomplete="off" /></label></p>';
 		echo '<ul class="cetech-de-coverage-results" data-cetech-de-search-results="exclude" role="listbox" hidden></ul>';
 		echo '<ul class="cetech-de-coverage-chips" data-cetech-de-chips="exclude">';
 		foreach ( $excludes as $chip ) {
@@ -641,8 +641,8 @@ final class DestinationZonesPage {
 		echo '</div>';
 
 		echo '<div data-cetech-de-postcode-panel>';
-		echo '<p><strong>' . esc_html__( 'Postcode constraints', 'cetech-woocommerce-delivery-engine' ) . '</strong></p>';
-		echo '<p class="description">' . esc_html__( 'Optional. Multiple values are OR. Leave empty for no postcode restriction.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p><strong>' . esc_html__( 'Postcodes', 'cetech-woocommerce-delivery-engine' ) . '</strong></p>';
+		echo '<p class="description">' . esc_html__( 'Optional. An address needs to fit only one of them. Leave empty if postcodes don’t matter.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		echo '<table class="widefat striped" data-cetech-de-postcode-table><tbody>';
 		if ( [] === $group->postcodes ) {
 			echo $this->postcode_row_html( $index, 0, '', DestinationRuleMatchMode::Exact->value );
@@ -677,8 +677,8 @@ final class DestinationZonesPage {
 	private function render_rules_section( array $rules, int $zone_id = 0 ): void {
 		$coverage_active = $this->zone_has_active_coverage( $zone_id );
 		if ( $coverage_active ) {
-			echo '<details class="cetech-de-legacy-coverage-evidence"><summary>' . esc_html__( 'Legacy location conditions (compatibility evidence only)', 'cetech-woocommerce-delivery-engine' ) . '</summary>';
-			echo '<p class="description">' . esc_html__( 'Canonical coverage groups above are the live Delivery Area configuration. These legacy conditions are kept as a migration record and are not edited independently while coverage is active.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			echo '<details class="cetech-de-legacy-coverage-evidence"><summary>' . esc_html__( 'Older list of places (for reference only)', 'cetech-woocommerce-delivery-engine' ) . '</summary>';
+			echo '<p class="description">' . esc_html__( 'The coverage groups above are the ones in use. This older list is kept as a record and changes nothing.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 			echo '<ul>';
 			foreach ( $rules as $rule ) {
 				$type  = (string) ( $rule['rule_type'] ?? '' );
@@ -853,7 +853,7 @@ final class DestinationZonesPage {
 
 		if ( null !== $existing_by_code && (int) ( $existing_by_code['id'] ?? 0 ) !== $id ) {
 			$this->action_handler->notices()->stash_form_draft( self::SLUG, $input );
-			$this->action_handler->notices()->flash_error( __( 'A destination zone with this code already exists.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'A Delivery Area with this code already exists.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->redirect_to_form( $input );
 		}
 
@@ -874,7 +874,7 @@ final class DestinationZonesPage {
 		$saved_id = $this->zone_repository->save( $payload );
 
 		if ( $saved_id <= 0 ) {
-			$this->action_handler->notices()->flash_error( __( 'Unable to save destination zone.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Unable to save Delivery Area.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
@@ -883,7 +883,7 @@ final class DestinationZonesPage {
 			// Schema-6 coverage is exclusive authority. Keep any prior destination_rules as evidence.
 		} elseif ( ! $this->rule_repository->replaceForZone( $saved_id, $rule_result['rules'] ) ) {
 			$this->action_handler->notices()->stash_form_draft( self::SLUG, array_merge( $input, [ 'id' => $saved_id ] ) );
-			$this->action_handler->notices()->flash_error( __( 'Destination zone saved, but destination rules could not be updated.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Delivery Area saved, but its places could not be updated.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG, [ 'action' => 'edit', 'id' => $saved_id ] );
 		}
 
@@ -891,7 +891,7 @@ final class DestinationZonesPage {
 		if ( is_array( $coverage_posted ) || $this->posted_confirm_drop_canonical() ) {
 			$validated_groups = is_array( $coverage_valid['groups'] ?? null ) ? $coverage_valid['groups'] : [];
 			if ( [] === $validated_groups && $this->zone_has_active_coverage( $saved_id ) && ! $this->posted_confirm_drop_canonical() ) {
-				$this->action_handler->notices()->flash_error( __( 'Removing the last canonical coverage group requires an explicit confirmation. Hidden legacy conditions will not be used automatically.', 'cetech-woocommerce-delivery-engine' ) );
+				$this->action_handler->notices()->flash_error( __( 'You removed the last coverage group. Tick the box to confirm that this area should cover no places. Its older list of places will not be used again.', 'cetech-woocommerce-delivery-engine' ) );
 				$coverage_persisted = false;
 			} else {
 				$coverage_persisted = $this->persist_posted_coverage( $saved_id, $validated_groups );
@@ -921,13 +921,13 @@ final class DestinationZonesPage {
 		if ( $zone_audit && $rules_audit ) {
 			$this->action_handler->notices()->flash_success(
 				$id > 0
-					? __( 'Destination zone updated.', 'cetech-woocommerce-delivery-engine' )
-					: __( 'Destination zone created.', 'cetech-woocommerce-delivery-engine' )
+					? __( 'Delivery Area updated.', 'cetech-woocommerce-delivery-engine' )
+					: __( 'Delivery Area created.', 'cetech-woocommerce-delivery-engine' )
 			);
 		} elseif ( $zone_audit ) {
-			$this->action_handler->notices()->flash_warning( __( 'Destination zone saved, but audit logging failed for rules.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_warning( __( 'Delivery Area saved, but the change to its places could not be written to the change history.', 'cetech-woocommerce-delivery-engine' ) );
 		} else {
-			$this->action_handler->notices()->flash_warning( __( 'Destination zone saved, but audit logging failed.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_warning( __( 'Delivery Area saved, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 
 		$this->action_handler->redirect( self::SLUG );
@@ -938,26 +938,26 @@ final class DestinationZonesPage {
 		$id = isset( $_POST['id'] ) ? (int) $_POST['id'] : 0;
 
 		if ( $id <= 0 ) {
-			$this->action_handler->notices()->flash_error( __( 'Invalid destination zone.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Invalid Delivery Area.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
 		$previous = $this->zone_repository->findById( $id );
 
 		if ( null === $previous ) {
-			$this->action_handler->notices()->flash_error( __( 'Destination zone not found.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Delivery Area not found.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
 		$was_already_inactive = RecordStatus::Inactive->value === (string) ( $previous['status'] ?? '' );
 
 		if ( ! $this->zone_repository->softDelete( $id ) ) {
-			$this->action_handler->notices()->flash_error( __( 'Unable to deactivate destination zone.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Unable to deactivate Delivery Area.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
 		if ( $was_already_inactive ) {
-			$this->action_handler->notices()->flash_success( __( 'Destination zone is already inactive.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_success( __( 'Delivery Area is already inactive.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
@@ -970,9 +970,9 @@ final class DestinationZonesPage {
 		);
 
 		if ( $audit_logged ) {
-			$this->action_handler->notices()->flash_success( __( 'Destination zone deactivated.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_success( __( 'Delivery Area deactivated.', 'cetech-woocommerce-delivery-engine' ) );
 		} else {
-			$this->action_handler->notices()->flash_warning( __( 'Destination zone deactivated, but audit logging failed.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_warning( __( 'Delivery Area deactivated, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 
 		$this->action_handler->redirect( self::SLUG );
@@ -983,14 +983,14 @@ final class DestinationZonesPage {
 		$id = isset( $_POST['id'] ) ? (int) $_POST['id'] : 0;
 
 		if ( $id <= 0 ) {
-			$this->action_handler->notices()->flash_error( __( 'Invalid destination zone.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Invalid Delivery Area.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
 		$previous = $this->zone_repository->findById( $id );
 
 		if ( null === $previous ) {
-			$this->action_handler->notices()->flash_error( __( 'Destination zone not found.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Delivery Area not found.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
@@ -1015,16 +1015,16 @@ final class DestinationZonesPage {
 		}
 
 		if ( ! $deleted ) {
-			$this->action_handler->notices()->flash_error( __( 'Unable to delete destination zone. The previous record was kept.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Unable to delete Delivery Area. The previous record was kept.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG );
 		}
 
 		$audit_logged = $this->audit_logger->log( 'deleted', 'destination_zone', $id, $previous, null );
 
 		if ( $audit_logged ) {
-			$this->action_handler->notices()->flash_success( __( 'Destination zone permanently deleted.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_success( __( 'Delivery Area permanently deleted.', 'cetech-woocommerce-delivery-engine' ) );
 		} else {
-			$this->action_handler->notices()->flash_warning( __( 'Destination zone deleted, but audit logging failed.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_warning( __( 'Delivery Area deleted, but the change could not be written to the change history.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 
 		$this->action_handler->redirect( self::SLUG );
@@ -1044,7 +1044,7 @@ final class DestinationZonesPage {
 		$record = $this->zone_repository->findById( $id );
 
 		if ( null === $record ) {
-			wp_die( esc_html__( 'Destination zone not found.', 'cetech-woocommerce-delivery-engine' ) );
+			wp_die( esc_html__( 'Delivery Area not found.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 
 		AdminPermanentDeleteFlow::render_confirmation_screen(
@@ -1249,7 +1249,7 @@ final class DestinationZonesPage {
 
 		$existing = $this->coverage_groups->list_by_zone( $zone_id );
 		if ( [] === $validated_groups && $this->zone_has_usable_groups( $existing ) && ! $this->posted_confirm_drop_canonical() ) {
-			$this->action_handler->notices()->flash_error( __( 'Removing the last canonical coverage group requires an explicit confirmation. Hidden legacy conditions will not be used automatically.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'You removed the last coverage group. Tick the box to confirm that this area should cover no places. Its older list of places will not be used again.', 'cetech-woocommerce-delivery-engine' ) );
 
 			return false;
 		}
@@ -1388,7 +1388,7 @@ final class DestinationZonesPage {
 		}
 		if ( [] === $parts ) {
 			if ( ! empty( $zone['is_fallback'] ) ) {
-				return __( 'Everywhere else (global fallback)', 'cetech-woocommerce-delivery-engine' );
+				return __( 'Everywhere else', 'cetech-woocommerce-delivery-engine' );
 			}
 			if ( str_contains( strtolower( $label ), 'international' ) ) {
 				return __( 'International', 'cetech-woocommerce-delivery-engine' );
@@ -1405,7 +1405,7 @@ final class DestinationZonesPage {
 		if ( ! empty( $zone['is_fallback'] ) ) {
 			return sprintf(
 				/* translators: %s: country, region, or city summary */
-				__( '%s (fallback only inside this area)', 'cetech-woocommerce-delivery-engine' ),
+				__( '%s (backup, only inside this area)', 'cetech-woocommerce-delivery-engine' ),
 				$location
 			);
 		}

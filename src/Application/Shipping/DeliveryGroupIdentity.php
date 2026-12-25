@@ -265,6 +265,14 @@ final class DeliveryGroupIdentity {
 		return sanitize_key( $availability ) . '|' . sanitize_key( $choice ) . '|' . sanitize_key( $offer_segment );
 	}
 
+	/**
+	 * The group of goods that were ordered for delivery and are collected after all. The last part
+	 * names the original group, so two such groups at one place stay apart.
+	 */
+	public static function collected_instead( string $delivery_group_id, string $availability, int $pickup_location_id ): string {
+		return self::compose( $availability, FulfilmentChoice::StorePickup->value, 'p' . $pickup_location_id ) . '|fee-' . substr( hash( 'sha256', $delivery_group_id ), 0, 8 );
+	}
+
 	public static function is_pickup_group( string $group_id ): bool {
 		$parsed = self::parse( $group_id );
 

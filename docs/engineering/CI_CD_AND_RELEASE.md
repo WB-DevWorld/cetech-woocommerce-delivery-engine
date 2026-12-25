@@ -34,8 +34,9 @@ Nothing installs itself on a site. That is on purpose: Git can undo code, but no
 | PHP 8.3, 8.4, 8.5 | minutes | Class loading, syntax, PHPUnit |
 | MariaDB 11.4, MariaDB 11.8, MySQL 8.4 | minutes | Real-database tests |
 | WordPress/WooCommerce on PHP 8.5 | 30 to 57 minutes, limit 90 | Skipped for drafts and for documents only |
+| Real browser orders | about 5 minutes, limit 15 | Skipped like the job above. [What it buys](TESTING_STRATEGY.md#real-browser-orders) |
 | JavaScript / Vitest | minutes | |
-| Control Plane | under a minute | Required records, the requirement register, and the documentation check |
+| Control Plane | about a minute | Required records, the requirement register, the documentation check, and the [static check](TESTING_STRATEGY.md#static-check-phpstan) of the PHP code |
 | CI Required Gates | seconds | Fails when any check above failed |
 
 - "Documents only" means that every changed file is under `docs/`, is a `.md` file or is an issue template.
@@ -69,4 +70,4 @@ On Windows the same build is `scripts/build-v1-rc-package.ps1 -Version <version>
 
 - **Packages up to `dev.10` hold `hq/`** (from `dev.8`) **and most of `docs/` and `scripts/`.** The build script now leaves these folders and the records in the root folder out, and the package check refuses a package that has them. The first smaller package is the one after `dev.10`.
 - One job depends on a PHP archive that we do not control. It broke at least three times ([lesson 27](../../LESSONS_LEARNED.md#27-things-you-download-will-change-or-vanish)).
-- Dependabot alerts are off, and Actions are mostly pinned by tag. Both are settings for the owner to decide.
+- Dependabot alerts are off until the owner turns them on ([how](DEVELOPMENT_GUIDE.md#dependencies)). Actions are mostly pinned by tag.

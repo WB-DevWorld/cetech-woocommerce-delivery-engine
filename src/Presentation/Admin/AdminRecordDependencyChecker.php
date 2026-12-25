@@ -28,8 +28,8 @@ final class AdminRecordDependencyChecker {
 			$reasons[] = sprintf(
 				/* translators: %d: number of rate cards */
 				_n(
-					'%d rate card still references this delivery offer.',
-					'%d rate cards still reference this delivery offer.',
+					'%d Delivery Charge still uses this Delivery Option.',
+					'%d Delivery Charges still use this Delivery Option.',
 					$count,
 					'cetech-woocommerce-delivery-engine'
 				),
@@ -48,8 +48,8 @@ final class AdminRecordDependencyChecker {
 			$reasons[] = sprintf(
 				/* translators: %d: number of rate cards */
 				_n(
-					'%d rate card still references this destination zone.',
-					'%d rate cards still reference this destination zone.',
+					'%d Delivery Charge still uses this Delivery Area.',
+					'%d Delivery Charges still use this Delivery Area.',
 					$count,
 					'cetech-woocommerce-delivery-engine'
 				),
@@ -138,8 +138,8 @@ final class AdminRecordDependencyChecker {
 			$reasons[] = sprintf(
 				/* translators: %d: number of rate cards */
 				_n(
-					'%d rate card still references this logistics profile.',
-					'%d rate cards still reference this logistics profile.',
+					'%d Delivery Charge still uses this logistics profile.',
+					'%d Delivery Charges still use this logistics profile.',
 					$rate_cards,
 					'cetech-woocommerce-delivery-engine'
 				),
@@ -170,8 +170,8 @@ final class AdminRecordDependencyChecker {
 			$reasons[] = sprintf(
 				/* translators: %d: number of order snapshots */
 				_n(
-					'%d order delivery snapshot still references this rate card.',
-					'%d order delivery snapshots still reference this rate card.',
+					'%d order still uses this Delivery Charge in its saved delivery details.',
+					'%d orders still use this Delivery Charge in their saved delivery details.',
 					$snapshots,
 					'cetech-woocommerce-delivery-engine'
 				),

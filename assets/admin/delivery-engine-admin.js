@@ -42,6 +42,29 @@
 
 
 
+	// Setup Guide: "Create ..." reloads the page. Send the choices already made in the step's
+	// own form with it, so none of them is lost.
+	document.addEventListener('submit', function (event) {
+		var main = document.getElementById('cetech-de-wizard-defaults');
+		var form = event.target;
+		if (!main || !form || form === main || !form.closest('.cetech-de-inline-create')) {
+			return;
+		}
+		Array.prototype.forEach.call(form.querySelectorAll('[data-cetech-de-carried]'), function (node) {
+			node.remove();
+		});
+		['defaults_form', 'default_customer_choice', 'available_methods[]', 'delivery_option_ids[]', 'estimated_delivery', 'pickup_location_id'].forEach(function (name) {
+			new window.FormData(main).getAll(name).forEach(function (value) {
+				var field = document.createElement('input');
+				field.type = 'hidden';
+				field.name = name;
+				field.value = String(value);
+				field.setAttribute('data-cetech-de-carried', '1');
+				form.appendChild(field);
+			});
+		});
+	});
+
 	function syncDeliveryTabLayout() {
 
 		var panel = document.getElementById('cetech_de_delivery_product_data');
@@ -956,7 +979,7 @@
 				}
 				var remaining = root.querySelectorAll('.cetech-de-coverage-group').length;
 				if (remaining <= 1) {
-					if (!window.confirm('This is the last canonical coverage group. Removing it stops canonical coverage. Hidden legacy conditions will not be used automatically.')) {
+					if (!window.confirm('This is the last coverage group. Without it, this Delivery Area covers no places. Its older list of places will not be used again.')) {
 						return;
 					}
 					var form = root.closest('form') || document;

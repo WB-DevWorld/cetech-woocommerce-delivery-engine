@@ -49,7 +49,7 @@ final class BulkJobPreviewPresentationTest extends TestCase {
 
 	public function test_catalog_update_is_humanised(): void {
 		self::assertSame( 'catalog_update', BulkOperationType::CatalogUpdate->value );
-		self::assertSame( 'Catalog update', BulkJobAdminCopy::operation_label( BulkOperationType::CatalogUpdate ) );
+		self::assertSame( 'Product update', BulkJobAdminCopy::operation_label( BulkOperationType::CatalogUpdate ) );
 	}
 
 	public function test_product_target_shows_product_name_not_raw_id_as_primary(): void {
@@ -163,7 +163,7 @@ final class BulkJobPreviewPresentationTest extends TestCase {
 		self::assertSame( 'Add Air Shipping', $add[0]['proposed'] );
 		self::assertSame( 'Remove Sea Shipping', $remove[0]['proposed'] );
 		self::assertSame( 'Replace with Standard Delivery', $replace[0]['proposed'] );
-		self::assertSame( 'Restore inherited Delivery Options', $inherit[0]['proposed'] );
+		self::assertSame( 'Use the Delivery Options of the level above again', $inherit[0]['proposed'] );
 		self::assertStringNotContainsString( 'COLLECTION_', $inherit[0]['proposed'] );
 		self::assertStringNotContainsString( 'copy', strtolower( $inherit[0]['proposed'] ) );
 	}
@@ -187,21 +187,21 @@ final class BulkJobPreviewPresentationTest extends TestCase {
 		$blocks   = ( new BulkJobItemResultPresenter() )->blocks( $item, new CatalogActionManifest( [], true ) );
 		$proposed = $blocks[0]['proposed'];
 
-		self::assertSame( 'Restore Site-wide inheritance', $proposed );
+		self::assertSame( 'Use Site-wide Defaults again', $proposed );
 		self::assertNotSame( 'In Warehouse', $proposed );
 		self::assertStringNotContainsString( 'copy', strtolower( $proposed ) );
 		$reset_notice = strtolower( BulkJobAdminCopy::variation_policy_notice( BulkVariationPolicy::ResetVariationsToParent ) );
-		self::assertStringContainsString( 'inheritance', $reset_notice );
-		self::assertStringContainsString( 'not copying', $reset_notice );
+		self::assertStringContainsString( 'set to follow it', $reset_notice );
+		self::assertStringContainsString( 'later changes to the product', $reset_notice );
 	}
 
 	public function test_completed_preview_hides_cancel_remaining_while_engine_still_allows_cancel(): void {
 		self::assertFalse( BulkJobAdminCopy::shows_cancel_remaining( BulkJobStatus::Ready ) );
 		self::assertTrue( BulkJobStatus::Ready->allows_cancel() );
 		self::assertTrue( BulkJobStatus::Ready->allows_apply() );
-		self::assertStringContainsString( 'preserved', strtolower( BulkJobAdminCopy::variation_policy_notice( BulkVariationPolicy::PreserveOverrides ) ) );
-		self::assertStringContainsString( 'this preview does not write variation rows', strtolower( BulkJobAdminCopy::variation_policy_notice( BulkVariationPolicy::PreserveOverrides ) ) );
-		self::assertStringNotContainsString( 'now use the updated', strtolower( BulkJobAdminCopy::variation_policy_notice( BulkVariationPolicy::PreserveOverrides ) ) );
+		self::assertStringContainsString( 'variations with their own settings will not change', strtolower( BulkJobAdminCopy::variation_policy_notice( BulkVariationPolicy::PreserveOverrides ) ) );
+		self::assertStringContainsString( 'this preview changes nothing', strtolower( BulkJobAdminCopy::variation_policy_notice( BulkVariationPolicy::PreserveOverrides ) ) );
+		self::assertStringNotContainsString( 'now use its new settings', strtolower( BulkJobAdminCopy::variation_policy_notice( BulkVariationPolicy::PreserveOverrides ) ) );
 	}
 
 	public function test_running_job_still_permits_cancel(): void {
@@ -229,9 +229,9 @@ final class BulkJobPreviewPresentationTest extends TestCase {
 	public function test_variation_impact_counts_distinguish_inheritance_from_overrides(): void {
 		$note = BulkJobAdminCopy::variation_inherit_count_note( 3, 1 );
 
-		self::assertStringContainsString( '3 variations inherit this product', $note );
-		self::assertStringContainsString( 'through inheritance', $note );
-		self::assertStringContainsString( '1 variation has its own override and will remain unchanged', $note );
+		self::assertStringContainsString( '3 variations follow this product', $note );
+		self::assertStringContainsString( 'so they would change too', $note );
+		self::assertStringContainsString( '1 variation has its own settings and will not change', $note );
 	}
 
 	public function test_preview_and_apply_notices_are_explicit(): void {

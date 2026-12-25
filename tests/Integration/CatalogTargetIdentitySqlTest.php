@@ -113,7 +113,7 @@ final class CatalogTargetIdentitySqlTest extends TestCase {
 			);
 			self::fail( 'Unsupported filters must be rejected.' );
 		} catch ( \InvalidArgumentException $exception ) {
-			self::assertSame( 'Unsupported catalog filter.', $exception->getMessage() );
+			self::assertSame( 'This filter is not supported.', $exception->getMessage() );
 		}
 		self::assertSame( [], $this->wpdb->sql_log );
 		$this->assert_unchanged();

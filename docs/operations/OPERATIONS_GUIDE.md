@@ -2,7 +2,7 @@
 
 Installing, setting up, watching and updating the plugin on a real site. For staff at work the [training guides](../training/README.md) are the place to go, though they describe rc.12 and lack everything newer.
 
-**State on 24 December 2026:** the live shop does not run the plugin. Staging runs dev.10. What is installed where is in [STATUS_CURRENT.md](../STATUS_CURRENT.md).
+**State on 25 December 2026:** the live shop does not run the plugin. Staging runs dev.11. What is installed where is in [STATUS_CURRENT.md](../STATUS_CURRENT.md).
 
 ## Before any install
 
@@ -37,10 +37,21 @@ Then:
 4. Fix what Needs Attention lists.
 5. Press **Activate Delivery Engine**. This switches on the shopper-facing features together.
 6. Turn on the rest one at a time in Settings, and write down when and with what result.
+7. Before customers order: decide the keep time and tick WooCommerce's setting for erase requests ([personal data](SECURITY_AND_PRIVACY.md#erase-export-and-keep-times)).
 
-On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-34).
+On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-30).
+
+**Delivery details for search engines** is one of these switches. The Activate button leaves it off. Before ticking it:
+
+1. Give each Delivery Option its days as numbers. An option with an estimate typed as text is left out.
+2. Check that the Delivery Areas together cover the whole country. If one region has no option for a product, nothing about that product's delivery is published.
+3. Tick it, open a simple product, and test the page's public address in Google's [Rich Results Test](https://search.google.com/test/rich-results). Google decides whether to show the details, and it can take days.
+
+If an SEO plugin prints its own product data in place of WooCommerce's, the details do not appear.
 
 To copy a setup to another site, use `wp cetech-de config export` and `config import`. Try it with `config validate` first.
+
+To let customers order for places that have no delivery price yet, see [Delivery fee after the order](DELIVERY_FEE_AFTER_ORDER.md).
 
 To empty a test shop and set it up again without installing its locations again, use [Clean start](CLEAN_START.md). It deletes data, so never use it on staging or a live shop without the owner's yes.
 
@@ -67,6 +78,18 @@ The switch `enable_rider_page` is off, and the Activate button leaves it off. It
 - Links use the site's own key. When the keys in `wp-config.php` change, every link stops and staff make new ones.
 - Switching it off stops every link at once and removes the staff screen. Riders and cash records stay.
 - A page cache or firewall must not store `/?cetech_de_rider=...`. The page tells them so. Check it once on a site with a new cache.
+
+## Delivery status page
+
+A page where a customer follows an order without signing in.
+
+1. Turn on shipment records first (and pickup records, if the shop has store pickup). Without them the page only says that nothing is recorded yet.
+2. In Settings, turn on the delivery status page and save. The plugin creates a page called "Follow your delivery", or you choose an existing page. It needs the shortcode `[cetech_de_delivery_status]`.
+3. Add the page to the shop's menu, so customers without their email can find the form.
+
+The link then appears on the order-received page, in WooCommerce's order emails for new orders, and in the shipment status emails. Orders with nothing to deliver get no link. The Activate button does not turn this on, because the page has to be chosen.
+
+What it shows, who can open it and for how long: [security and privacy](SECURITY_AND_PRIVACY.md#the-delivery-status-page). Messages by WhatsApp: [WHATSAPP_MESSAGES.md](WHATSAPP_MESSAGES.md).
 
 ## Pause checkout
 

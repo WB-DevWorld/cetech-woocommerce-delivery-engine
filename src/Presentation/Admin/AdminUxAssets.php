@@ -98,7 +98,7 @@ final class AdminUxAssets {
 					'packNonce'    => wp_create_nonce( \CetechDeliveryEngine\Application\Geography\AdminGeographyEndpoint::PACK_ACTION ),
 					'i18n'         => [
 						'search'     => __( 'Search…', 'cetech-woocommerce-delivery-engine' ),
-						'included'   => __( 'localities included', 'cetech-woocommerce-delivery-engine' ),
+						'included'   => __( 'towns included', 'cetech-woocommerce-delivery-engine' ),
 						'selectAll'  => __( 'Select all', 'cetech-woocommerce-delivery-engine' ),
 						'clear'      => __( 'Clear', 'cetech-woocommerce-delivery-engine' ),
 					],

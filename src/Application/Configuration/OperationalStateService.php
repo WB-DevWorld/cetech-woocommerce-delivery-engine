@@ -126,7 +126,7 @@ final class OperationalStateService {
 
 	private function overview_text( string $customer_runtime, bool $setup_complete, bool $prior_install ): string {
 		if ( OperationalState::CUSTOMER_RUNTIME_ECR === $customer_runtime && $setup_complete ) {
-			return __( 'Site-wide Defaults are applied and the supported checkout runtime is active.', 'cetech-woocommerce-delivery-engine' );
+			return __( 'Your Site-wide Defaults are in use at checkout.', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		if ( OperationalState::CUSTOMER_RUNTIME_LEGACY === $customer_runtime || $prior_install ) {
@@ -151,14 +151,14 @@ final class OperationalStateService {
 	private function settings_status_detail( string $customer_runtime, bool $setup_complete ): string {
 		unset( $setup_complete );
 		if ( OperationalState::CUSTOMER_RUNTIME_ECR === $customer_runtime ) {
-			return __( 'Customers use Site-wide Defaults through the supported checkout runtime.', 'cetech-woocommerce-delivery-engine' );
+			return __( 'Customers see your Site-wide Defaults at checkout.', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		if ( OperationalState::CUSTOMER_RUNTIME_LEGACY === $customer_runtime ) {
 			return __( 'Existing delivery configuration is still serving customers while you finish Delivery Engine setup.', 'cetech-woocommerce-delivery-engine' );
 		}
 
-		return __( 'No supported Delivery Engine runtime is currently serving customers.', 'cetech-woocommerce-delivery-engine' );
+		return __( 'Customers do not see Delivery Engine choices at checkout yet.', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	private function products_defaults_label( bool $defaults_applied ): string {

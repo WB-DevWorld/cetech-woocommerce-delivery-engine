@@ -273,7 +273,7 @@ final class ConfigurationHealthChecker {
 						DiagnosticSeverity::Warning,
 						'active_zone_without_rules',
 						__( 'Active zone without rules', 'cetech-woocommerce-delivery-engine' ),
-						__( 'An active destination zone has no rules and is not marked as fallback.', 'cetech-woocommerce-delivery-engine' ),
+						__( 'An active Delivery Area has no places and is not your “Everywhere else” area.', 'cetech-woocommerce-delivery-engine' ),
 						'destination_zone',
 						$zone_id,
 						$this->entity_code_detail( $zone, 'internal_code' )
@@ -316,10 +316,10 @@ final class ConfigurationHealthChecker {
 				$diagnostics,
 				DiagnosticSeverity::Warning,
 				'multiple_active_fallback_zones',
-				__( 'More than one Everywhere else fallback', 'cetech-woocommerce-delivery-engine' ),
+				__( 'More than one “Everywhere else” area', 'cetech-woocommerce-delivery-engine' ),
 				sprintf(
 					/* translators: %d: number of unrestricted fallback delivery areas */
-					__( '%d active Delivery Areas have no location rules and are marked as fallback. Keep only one true Everywhere else area.', 'cetech-woocommerce-delivery-engine' ),
+					__( '%d active Delivery Areas have no places and are used for all other addresses. Keep only one of them.', 'cetech-woocommerce-delivery-engine' ),
 					$unrestricted_fallback_count
 				),
 				'destination_zone'
@@ -352,7 +352,7 @@ final class ConfigurationHealthChecker {
 				DiagnosticSeverity::Info,
 				'destination_coverage_unproven',
 				__( 'Delivery area coverage not fully proven', 'cetech-woocommerce-delivery-engine' ),
-				__( 'Canonical overlap/fallback could not be proven cheaply for this area. Test a specific address instead of treating it as uncovered.', 'cetech-woocommerce-delivery-engine' ),
+				__( 'We could not fully check if this area overlaps with another one. It may still have a price. Test an address to be sure.', 'cetech-woocommerce-delivery-engine' ),
 				'destination_zone',
 				$unproven_id,
 				'needs_test'

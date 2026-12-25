@@ -121,6 +121,12 @@ abstract class ShipmentStatusEmail extends WC_Email {
 			echo '</ul>';
 		}
 
+		$link = $this->status_link();
+
+		if ( '' !== $link ) {
+			echo '<p><a href="' . esc_url( $link ) . '">' . esc_html( $this->link_label() ) . '</a></p>';
+		}
+
 		$additional = (string) $this->get_additional_content();
 
 		if ( '' !== $additional ) {
@@ -140,6 +146,12 @@ abstract class ShipmentStatusEmail extends WC_Email {
 			$parts[] = implode( "\n", $rows );
 		}
 
+		$link = $this->status_link();
+
+		if ( '' !== $link ) {
+			$parts[] = $this->link_label() . ': ' . esc_url_raw( $link );
+		}
+
 		$parts[] = (string) $this->get_additional_content();
 		$parts[] = (string) apply_filters( 'woocommerce_email_footer_text', get_option( 'woocommerce_email_footer_text' ), $this );
 
@@ -155,6 +167,14 @@ abstract class ShipmentStatusEmail extends WC_Email {
 		return null !== $this->shipment && $this->object instanceof WC_Order
 			? $this->details->rows( $this->object, $this->shipment )
 			: [];
+	}
+
+	private function status_link(): string {
+		return null !== $this->shipment && $this->object instanceof WC_Order ? $this->details->status_link( $this->object ) : '';
+	}
+
+	private function link_label(): string {
+		return __( 'Follow your delivery or pickup', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	protected function has_contact_number(): bool {

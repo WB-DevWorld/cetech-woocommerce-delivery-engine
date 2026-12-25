@@ -12,7 +12,8 @@ final class HistoricalShippingLineContext {
 	public function __construct(
 		public readonly string $group_id,
 		public readonly string $total,
-		public readonly string $method_id
+		public readonly string $method_id,
+		public readonly bool $fee_after_order = false
 	) {
 	}
 }

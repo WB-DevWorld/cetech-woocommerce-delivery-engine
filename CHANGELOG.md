@@ -15,16 +15,68 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
 
-## After 1.0.0-m3.0-dev.11 (not packaged yet)
+## After 1.0.0-m3.0-dev.13 (not packaged yet)
 
-- **Added:** Today's Deliveries, a staff page to run a day from: late, today's and undated deliveries by area, with address, call and WhatsApp buttons, items, what is still to be paid, one status change for up to 50 deliveries, and a list to print. It appears when shipment records are on. No database change ([how to use it](docs/training/11-STAGE-14-SHIPMENTS.md#todays-deliveries)).
-- **Added:** a shipment's own page shows the delivery address, the phone number with call and WhatsApp buttons, and the customer's note.
 - **Added:** a phone page for riders, opened by a private link that ends by itself and that staff can stop. A rider sees only their own deliveries, calls the customer, and records delivered, not delivered and the cash collected. Staff give out deliveries and mark cash as received on the new Riders page. Orders and payments are not changed. Behind the switch "Riders and their phone page", which is off ([how to use it](docs/training/11-STAGE-14-SHIPMENTS.md#riders)).
 - **Database:** version 15 adds two tables, for riders and their deliveries. No existing table changes.
 
-## 1.0.0-m3.0-dev.11, 25 December 2026 (development, database 14)
+## 1.0.0-m3.0-dev.13, 25 December 2026 (development, database 14)
 
 Not installed anywhere yet.
+
+- **Added:** Today's Deliveries, a staff page to run a day from: late, today's and undated deliveries by area, with address, call and WhatsApp buttons, items, what is still to be paid, one status change for up to 50 deliveries, and a list to print. It appears when shipment records are on. No database change ([how to use it](docs/training/11-STAGE-14-SHIPMENTS.md#todays-deliveries)).
+- **Added:** a shipment's own page shows the delivery address, the phone number with call and WhatsApp buttons, and the customer's note.
+- **Changed:** pages that show no delivery are lighter. In a test shop the plugin's own database reads went from 56 to 3 on the home and account pages and from 63 to 3 on the shop page, and it no longer opens 3 or 4 database connections of its own there. Saved switches are untouched: each keeps its own row, they are only read together.
+- **Changed:** the script and styles for the Cart and Checkout blocks load only where those blocks are shown. Before, a shop that uses the blocks sent them with every page.
+- **Changed:** a page view no longer writes "Optional integration detection completed" to the log. What was detected is on the System Status page.
+- **Changed:** the background queue is checked and repaired from the admin, WP-Cron and WP-CLI, where it also runs, and no longer from shoppers' pages.
+- **Fixed:** the form for choosing a delivery option again has its style in the classic mini-cart on every page.
+- **Tests:** CI fails when the plugin makes 10 or more database reads, or opens a connection of its own, on the home, account or shop page with an empty cart.
+- **Added:** WordPress's erase and export tools cover the delivery details of orders, shipments and saved carts. For orders, WooCommerce's setting "Remove personal data from orders on request" decides ([how it works](docs/operations/SECURITY_AND_PRIVACY.md#erase-export-and-keep-times)).
+- **Added:** a setting for how long the delivery details of finished orders are kept. It starts at "Keep them", which removes nothing. No database change.
+- **Added:** the delivery option answers for product and cart pages have a request limit per address, like place search. They answer for published products only, except to staff who may see the draft.
+- **Changed:** about 300 admin texts are in plain words. The new words are in the [language guide](docs/ADMIN-UI-LANGUAGE-GUIDE.md#words-to-use). Error messages name a field by its label, not by its internal key.
+- **Changed:** Settings shows ten basic settings. The rest, with Access, is in a closed "Advanced settings" section, and status information is in a closed section of its own. No setting was removed, and saved values stay as they are.
+- **Fixed:** checkboxes without a name for screen readers, most of them in the Access table, have one.
+- **Changed:** the product page fills in the country and lists only the countries, regions and towns in the active Delivery Areas. The shopper can start with the town: Delivery, then the town, gives the price. Before, they went through every country, then the region, then the town. A town that is not served says so. No database change.
+- **Added:** checkout opens with the country, region and town chosen on the product, on the Classic page and the Checkout block. An address that already has a street stays, and a cart that goes to two places fills in nothing.
+- **Tests:** CI places orders in a real browser on a fresh shop, on both checkouts, on a phone and a desktop screen.
+- **Fixed:** the setup wizard keeps what was ticked and typed on the page when you create a pickup location, a Delivery Option or a Delivery Charge there. Before, "Create and select" for a pickup location could untick Delivery, and a refused form lost its entries.
+- **Fixed:** the wizard refuses Delivery Options that are ticked while Delivery is not, and says why. Before, it dropped them without a word. A type with Store Pickup only no longer needs a delivery estimate.
+- **Removed:** the wizard's "Advanced pricing rules" choice for a new Delivery Charge. It saved a charge that was not what it said.
+- **Added:** everyday price rules on each Delivery Charge: free delivery from an order amount, if wanted only before a time of day; an order-by time, after which the option is hidden or costs another fee; and a minimum order. All are blank, so nothing changes until staff fill them in ([guide](docs/training/02-COMPLETE-ADMIN-GUIDE.md#page-delivery-charges)).
+- **Added:** `wp cetech-de simulate price` takes `--order-amount` and `--at`, to see the price at an exact amount and time.
+- **Changed:** the saved price quote, which is switched off, refuses to work while any price rule exists. It does not know them.
+- **Added:** a setting "Delivery details for search engines", off by default and not part of the Activate button. The product data that WooCommerce prints then holds the delivery price and days, taken from the shop's own Delivery Options and Charges. A country is named only when every address in it can get the product. Where areas differ, it gives the highest price. A product that can only be collected no longer claims to be delivered. No database change ([limits](docs/knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#known-limits)).
+- **Added:** delivery fee agreed after the order. For a place without a delivery price the customer can order first; staff send a fee under Delivery Engine, Delivery Fees, and the customer accepts it or collects the goods. The fee is a separate WooCommerce order. The plugin never refunds. Behind the switch "Agree the delivery fee after the order", which is off. No database change. See [the guide](docs/operations/DELIVERY_FEE_AFTER_ORDER.md).
+- **Added:** a delivery status page. A customer sees each recorded step of a delivery or pickup without signing in, through the link in the order's emails or with the order number and the email address or phone number on the order. It shows no name, address or price. Off by default, no database change ([how it works](docs/operations/OPERATIONS_GUIDE.md#delivery-status-page)).
+- **Added:** WhatsApp messages about six shipment statuses, for customers who ask for them on that page. Off by default and never used: it needs a WhatsApp Business account and approved texts first ([what is needed](docs/operations/WHATSAPP_MESSAGES.md)).
+- **Added:** the Setup Guide loads the town list of the shop's country, CETECH's own list for Ghana, in the step for Delivery Areas and Delivery Charges. The step can be passed without it.
+- **Changed:** the Setup Guide uses the same plain words as the rest of the admin.
+- **Changed:** Location Packs asks for the country by name, and shows the status in words. A chosen file is used instead of the download, and a file that did not arrive gives an error.
+- **Added:** Location Packs can install CETECH's own [open place list](https://github.com/WB-DevWorld/cetech-open-places) for Ghana: 16 regions, 261 districts and about 21,000 places. It is the first choice when the shop is in Ghana. Places that Delivery Areas use keep their identity, region and district ([guide](docs/training/14-LOCATION-PACKS-AND-GEOGRAPHY.md)).
+- **Added:** staff can add local names to a place. Shoppers find the place by that name, and typed addresses match it. Updates of the list keep the names.
+- **Fixed:** a second install or update of a GeoNames pack could make a second, empty copy of a region, such as Greater Accra, and give it the region's WooCommerce code.
+- **Fixed:** the tables on Location Packs scroll sideways on a phone.
+- **Tests:** CI looks for faults in the PHP code without running it (PHPStan) and refuses new ones. See [the static check](docs/engineering/TESTING_STRATEGY.md#static-check-phpstan).
+- **Removed:** eight switches that never did anything: WPML, WCML, WoodMart, WCFM and Vitepos adapters, customer timeline, bulk import and demo data. Bulk Tools, WCFM isolation and the detection of those plugins work as before. Saved rows stay in the database. Settings → Advanced no longer shows the two panels that only said "not available".
+- **Removed:** the unused promotion engine: 23 files that nothing called. Prices, checkout and orders are not affected. The two promotion tables, and any rows in them, stay.
+- **Removed:** ten unused files around the saved delivery price: economics records, currency conversion, and a lifecycle class that a later one replaced. The saved price itself is unchanged and stays switched off.
+
+## 1.0.0-m3.0-dev.12, 25 December 2026 (development, database 14)
+
+Not installed anywhere yet.
+
+- **Fixed:** a shopper who chose only a country, region or town on the product could not order: both checkouts refused the full address typed there. Now every delivery item without an address of its own takes the address typed at checkout, if it lies in the place chosen for that item. An address elsewhere, or one the chosen option does not serve, is explained by product name, and can be corrected on the same page.
+- **Changed:** the red "add an address" message no longer greets shoppers who have only just opened the checkout, and the button "Use my checkout address" is gone. If the typed address changes the delivery price, the shopper sees the new price and confirms it.
+- **Fixed:** an order was refused at the last check when the chosen option had no price for the shopper's own delivery area and checkout charged the price of a wider one, such as all of Ghana. The order now records that price.
+- **Fixed:** free delivery was refused at the last check in a shop that charges tax.
+- **Fixed:** the block checkout said an item "was removed from your cart" when only its delivery address had changed.
+- **Fixed:** an order with a coupon or an extra fee was refused at the last check of the checkout, on both checkout types, with "Your delivery choices need to be checked again". Trying again did not help.
+
+## 1.0.0-m3.0-dev.11, 25 December 2026 (development, database 14)
+
+On staging since 25 December. Not accepted by staff yet.
 
 - **Changed:** the package leaves out `docs/`, `scripts/`, `hq/` and the project's own records. A shop needs none of them.
 - **Fixed:** an order set to Completed before it had a delivery shipment no longer gets one that says "Awaiting fulfilment". It was most visible with cash on delivery. Pickups already worked this way. When the payment itself completes the order, the shipment is still created.

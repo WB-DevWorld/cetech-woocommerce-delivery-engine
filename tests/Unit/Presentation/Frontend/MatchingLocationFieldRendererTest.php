@@ -32,6 +32,25 @@ final class MatchingLocationFieldRendererTest extends TestCase {
 		self::assertMatchesRegularExpression( '/<option value="GH"[^>]*selected="selected"/', $html );
 	}
 
+	public function test_the_only_offered_country_is_text_with_its_value(): void {
+		$this->stub_store_country( 'GH' );
+
+		$html = MatchingLocationFieldRenderer::render( null, 'cetech-de-matching', false, true, false, offered_countries: [ 'GH' ], default_country: 'GH' );
+
+		self::assertStringNotContainsString( '<option value="GH"', $html );
+		self::assertMatchesRegularExpression( '/<input type="hidden"[^>]*name="cetech_de_matching_country"[^>]*value="GH"/', $html );
+		self::assertStringContainsString( 'data-cetech-de-default-place="1"', $html );
+	}
+
+	public function test_a_country_the_shopper_chose_is_not_a_default(): void {
+		$this->stub_store_country( 'GH' );
+		$chosen = MatchingLocation::fromInput( [ 'country' => 'GH', 'state' => 'AA' ] );
+
+		$html = MatchingLocationFieldRenderer::render( $chosen, 'cetech-de-matching', false, true, false, offered_countries: [ 'GH' ], default_country: 'GH' );
+
+		self::assertStringNotContainsString( 'data-cetech-de-default-place', $html );
+	}
+
 	public function test_optional_form_owner_is_applied_only_when_supplied(): void {
 		$owned = MatchingLocationFieldRenderer::render( null, 'cetech-de-matching', false, false, false, false, 'cetech-de-delivery-abc123-form' );
 		$pdp   = MatchingLocationFieldRenderer::render( null, 'cetech-de-matching', false, false, false );

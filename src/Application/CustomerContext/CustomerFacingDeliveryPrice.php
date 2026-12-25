@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\CustomerContext;
 
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
 use CetechDeliveryEngine\Domain\Enum\RateCardChargeType;
 
 /**
@@ -12,6 +13,8 @@ use CetechDeliveryEngine\Domain\Enum\RateCardChargeType;
 final class CustomerFacingDeliveryPrice {
 
 	public const BASIS_FREE = 'free';
+
+	public const BASIS_AFTER_ORDER = 'after_order';
 
 	public const BASIS_PER_ITEM = 'per_item';
 
@@ -36,6 +39,11 @@ final class CustomerFacingDeliveryPrice {
 		);
 	}
 
+	/** The fee is not known yet. The amount stays empty so that nothing can take it for free delivery. */
+	public static function after_order( string $currency ): self {
+		return new self( '', strtoupper( $currency ), FeeAfterOrder::price_text(), self::BASIS_AFTER_ORDER );
+	}
+
 	public static function from_quoted_amount( string $amount, string $currency, ?string $charge_type ): self {
 		$currency = strtoupper( $currency );
 		$basis    = self::basis_from_charge_type( $charge_type );
@@ -49,6 +57,21 @@ final class CustomerFacingDeliveryPrice {
 			$currency,
 			self::format_amount( $amount, $currency ),
 			$basis
+		);
+	}
+
+	/** Tells the customer before checkout that this option needs a larger order. */
+	public function with_minimum_order( string $minimum_amount ): self {
+		return new self(
+			$this->amount,
+			$this->currency,
+			sprintf(
+				/* translators: 1: delivery price, 2: order amount */
+				__( '%1$s (minimum order %2$s)', 'cetech-woocommerce-delivery-engine' ),
+				$this->text,
+				self::format_amount( $minimum_amount, $this->currency )
+			),
+			$this->basis
 		);
 	}
 
@@ -93,7 +116,7 @@ final class CustomerFacingDeliveryPrice {
 		return number_format( (float) $amount, 4, '.', '' );
 	}
 
-	private static function format_amount( string $amount, string $currency ): string {
+	public static function format_amount( string $amount, string $currency ): string {
 		if ( function_exists( 'wc_price' ) ) {
 			$formatted = (string) wc_price(
 				(float) $amount,

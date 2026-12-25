@@ -89,6 +89,19 @@ final class MatchingLocationOptionsPrecisionTest extends TestCase {
 		self::assertNotSame( '50.0000', (string) ( $delivery[0]['price_amount'] ?? '' ) );
 	}
 
+	public function test_an_unpublished_product_gets_no_answer_about_delivery(): void {
+		$GLOBALS['cetech_de_test_wc_products'][ PdpPrecisionTestKit::PRODUCT_ID ] = new class( [ 'id' => PdpPrecisionTestKit::PRODUCT_ID, 'type' => 'simple' ] ) extends \WC_Product {
+			public function get_status(): string {
+				return 'draft';
+			}
+		};
+		$fx = $this->accra_fixture();
+
+		$payload = $this->endpoint( $fx )->build_payload( PdpPrecisionTestKit::PRODUCT_ID, 0, $fx->matching_accra() );
+
+		self::assertSame( [ 'unavailable', [] ], [ $payload['status'], $payload['options'] ] );
+	}
+
 	private function accra_fixture(): ShopperLocationPrecisionFixture {
 		$fx = ( new ShopperLocationPrecisionFixture() )->with_usable_gh_pack();
 		$fx->add_greater_accra_entire_area();

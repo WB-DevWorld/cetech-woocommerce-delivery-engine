@@ -341,6 +341,7 @@ final class ShipmentsPage {
 
 		$message = match ( $outcome ) {
 			\CetechDeliveryEngine\Domain\Enum\ShipmentCreationOutcome::ZeroShipmentsPickupOnly => ManualShipmentCreationMessages::for_preview_code( ManualShipmentCreationPreview::CODE_PICKUP_ONLY ),
+			\CetechDeliveryEngine\Domain\Enum\ShipmentCreationOutcome::WaitingForDeliveryFee => ManualShipmentCreationMessages::for_preview_code( ManualShipmentCreationPreview::CODE_WAITING_FOR_FEE ),
 			\CetechDeliveryEngine\Domain\Enum\ShipmentCreationOutcome::NotDeliveryEngineOrder => ManualShipmentCreationMessages::for_preview_code( ManualShipmentCreationPreview::CODE_NO_SNAPSHOT ),
 			\CetechDeliveryEngine\Domain\Enum\ShipmentCreationOutcome::Ineligible => ManualShipmentCreationMessages::for_preview_code( ManualShipmentCreationPreview::CODE_INELIGIBLE ),
 			\CetechDeliveryEngine\Domain\Enum\ShipmentCreationOutcome::FeatureDisabled => ManualShipmentCreationMessages::for_preview_code( ManualShipmentCreationPreview::CODE_FEATURE_DISABLED ),
@@ -1298,7 +1299,7 @@ final class ShipmentsPage {
 			__( 'Tracking number', 'cetech-woocommerce-delivery-engine' ),
 			(string) $shipment->tracking_number,
 			false,
-			__( 'The identifier supplied by the carrier. This is not the shipment reference.', 'cetech-woocommerce-delivery-engine' )
+			__( 'The tracking number from the carrier. This is not the shipment reference.', 'cetech-woocommerce-delivery-engine' )
 		);
 		AdminFormHelper::url_field(
 			'tracking_url',

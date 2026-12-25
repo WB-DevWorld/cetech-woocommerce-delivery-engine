@@ -258,7 +258,7 @@ def run_configuration(client, state, bridge, recorder, Page, login):
                     "saved_synthetic_estimate": "Opening HTTP after save", "new_audit_ids": [a["id"] for a in new_audits]})
     landing = follow(response)
     customize_posted = scalar(saved_fields.get("customize")) == "1"
-    successful_notice = "Delivery settings saved" if customize_posted else "Scoped configuration saved. Version is now"
+    successful_notice = "Delivery settings saved" if customize_posted else "Delivery settings saved (version"
     redirect_parameters = parse_qs(urlsplit(client.location(response)).query)
     recorder.check(prefix + "REAL-SAVE-REDIRECT-AND-NOTICE",
                    landing.status == 200

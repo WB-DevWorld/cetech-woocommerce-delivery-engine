@@ -1,0 +1,12 @@
+{
+  "name": "cetech-de-browser-orders",
+  "private": true,
+  "description": "Development-only: places real orders in a real browser. Not part of a release package.",
+  "scripts": {
+    "setup": "bash setup.sh",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

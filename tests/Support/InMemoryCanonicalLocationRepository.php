@@ -14,6 +14,7 @@ use CetechDeliveryEngine\Domain\Geography\GeographyPackIncompletePreparationExce
 use CetechDeliveryEngine\Domain\Geography\LocationAliasRepositoryInterface;
 use CetechDeliveryEngine\Domain\Geography\LocationAncestry;
 use CetechDeliveryEngine\Domain\Geography\ProviderMappingRepositoryInterface;
+use CetechDeliveryEngine\Domain\Geography\ServedPlaceScope;
 
 final class InMemoryCanonicalLocationRepository implements CanonicalLocationRepositoryInterface, LocationAliasRepositoryInterface, ProviderMappingRepositoryInterface {
 
@@ -274,11 +275,11 @@ final class InMemoryCanonicalLocationRepository implements CanonicalLocationRepo
 		return $count;
 	}
 
-	public function count_localities( string $country_code, ?int $parent_id, string $query = '' ): int {
-		return count( $this->search_localities( $country_code, $parent_id, $query, 100000, 0 ) );
+	public function count_localities( string $country_code, ?int $parent_id, string $query = '', ?ServedPlaceScope $scope = null ): int {
+		return count( $this->search_localities( $country_code, $parent_id, $query, 100000, 0, $scope ) );
 	}
 
-	public function search_localities( string $country_code, ?int $parent_id, string $query, int $limit = 25, int $offset = 0 ): array {
+	public function search_localities( string $country_code, ?int $parent_id, string $query, int $limit = 25, int $offset = 0, ?ServedPlaceScope $scope = null ): array {
 		++$this->search_localities_calls;
 		$country_code = strtoupper( trim( $country_code ) );
 		$query        = GeographyNameNormalizer::normalize( $query );
@@ -292,6 +293,9 @@ final class InMemoryCanonicalLocationRepository implements CanonicalLocationRepo
 				continue;
 			}
 			if ( '' !== $query && ! str_starts_with( $location->normalized_name, $query ) && ! str_starts_with( GeographyNameNormalizer::normalize( $location->ascii_name ), $query ) && ! $this->alias_contains( $location->id, $query ) ) {
+				continue;
+			}
+			if ( $scope instanceof ServedPlaceScope && ! $scope->contains( $location ) ) {
 				continue;
 			}
 			$out[] = $location;

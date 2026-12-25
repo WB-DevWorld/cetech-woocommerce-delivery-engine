@@ -1,0 +1,50 @@
+# Looks for faults in the PHP code without running it. How to use it:
+# docs/engineering/TESTING_STRATEGY.md#static-check-phpstan
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+	- baseline.neon
+
+parameters:
+	level: 5
+	# The versions CI tests (docs/PHP-RUNTIME-POLICY.md).
+	phpVersion:
+		min: 80300
+		max: 80599
+	tmpDir: .cache
+	# WordPress and other plugins can pass anything, so a comment's type is not proof.
+	treatPhpDocTypesAsCertain: false
+	# Fixing or moving old code must not fail the check. Make the baseline again to drop what is gone.
+	reportUnmatchedIgnoredErrors: false
+	paths:
+		- ../../cetech-woocommerce-delivery-engine.php
+		- ../../uninstall.php
+		- ../../src
+		- ../../database
+		- ../../hq/cetech-delivery-hq.php
+		- ../../hq/src
+	scanFiles:
+		- constants.php
+		- vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
+		- vendor/php-stubs/woocommerce-stubs/woocommerce-packages-stubs.php
+		- vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
+		- vendor/php-stubs/wp-cli-stubs/wp-cli-commands-stubs.php
+	dynamicConstantNames:
+		- CETECH_DE_VERSION
+		- CETECH_DE_FILE
+		- CETECH_DE_PATH
+		- CETECH_DE_URL
+		- CETECH_DE_BASENAME
+	ignoreErrors:
+		# Extra safety checks do no harm.
+		- identifier: function.alreadyNarrowedType
+		- identifier: instanceof.alwaysTrue
+		- identifier: nullsafe.neverNull
+		- identifier: nullCoalesce.expr
+		- identifier: nullCoalesce.offset
+		- identifier: nullCoalesce.property
+		- identifier: nullCoalesce.variable
+		- identifier: isset.offset
+		- identifier: isset.property
+		- identifier: isset.variable
+		# Arrays filled by reference: PHPStan loses the list type, PHP doesn't care.
+		- identifier: parameterByRef.type

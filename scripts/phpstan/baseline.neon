@@ -1,0 +1,1687 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Action callback returns bool but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: ../../cetech-woocommerce-delivery-engine.php
+
+		-
+			message: '#^Action callback returns int but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: ../../hq/src/WordPress/Bootstrap.php
+
+		-
+			message: '#^Variable \$made might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: ../../hq/src/WordPress/Commands.php
+
+		-
+			message: '#^Variable \$rules might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: ../../hq/src/WordPress/Commands.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Application\\Bulk\\BulkJobWorker\:\:safe_count\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Application/Bulk/BulkJobWorker.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$existing with type array\<string, mixed\>\|null is not subtype of native type CetechDeliveryEngine\\Domain\\Configuration\\ScopedConfiguration\|null\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: ../../src/Application/Bulk/Catalog/CatalogScopeMutator.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Application\\Bulk\\ImportExport\\CatalogCsvMapper\:\:parse_csv\(\) should return array\{ok\: bool, errors\: list\<string\>, rows\: list\<array\<string, mixed\>\>, format_version\: string, report\: list\<string\>\} but returns array\{ok\: false, errors\: array\{''CSV header is…''\}, rows\: array\{\}\}\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../src/Application/Bulk/ImportExport/CatalogCsvMapper.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Application\\Bulk\\ImportExport\\CatalogCsvMapper\:\:parse_csv\(\) should return array\{ok\: bool, errors\: list\<string\>, rows\: list\<array\<string, mixed\>\>, format_version\: string, report\: list\<string\>\} but returns array\{ok\: false, errors\: array\{''Unable to read CSV\.''\}, rows\: array\{\}\}\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../src/Application/Bulk/ImportExport/CatalogCsvMapper.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$rows$#'
+			identifier: parameter.notFound
+			count: 1
+			path: ../../src/Application/Bulk/ImportExport/CatalogCsvMapper.php
+
+		-
+			message: '#^Property CetechDeliveryEngine\\Application\\Cart\\CartDeliveryReselectionService\:\:\$cart_capture is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: ../../src/Application/Cart/CartDeliveryReselectionService.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Application\\Cart\\CartDeliverySelectionCapture\:\:context_from_submitted_option\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: ../../src/Application/Cart/CartDeliverySelectionCapture.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$cart_item_data$#'
+			identifier: parameter.notFound
+			count: 1
+			path: ../../src/Application/Cart/CartLineCustomerIdentity.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between CetechDeliveryEngine\\Domain\\Enum\\ConfigurationScopeType\:\:Variation and CetechDeliveryEngine\\Domain\\Enum\\ConfigurationScopeType\:\:Variation will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: ../../src/Application/Configuration/Admin/ProductVariationScopeGuard.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between ''inherit'' and ''''\|''add''\|''disable''\|''override''\|''remove''\|''replace'' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: ../../src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between null and int will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: ../../src/Application/Configuration/Admin/ScopedConfigurationAdminService.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$rate$#'
+			identifier: parameter.notFound
+			count: 1
+			path: ../../src/Application/Configuration/Admin/StaffChargeSummary.php
+
+		-
+			message: '#^Match arm comparison between CetechDeliveryEngine\\Domain\\Enum\\CollectionConfigurationMode\:\:Remove and CetechDeliveryEngine\\Domain\\Enum\\CollectionConfigurationMode\:\:Remove is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: ../../src/Application/Configuration/EffectiveConfigurationResolver.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: ../../src/Application/Configuration/HardFulfilmentConstraintService.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: ../../src/Application/Configuration/SiteWideDefaultSummary.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: ../../src/Application/Coverage/CoverageGroupMatcher.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: ../../src/Application/CustomerContext/LocationAwareDeliveryOptions.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between array\{\} and non\-empty\-array will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: ../../src/Application/CustomerContext/ShopperDeliveryLocationPrecision.php
+
+		-
+			message: '#^Right side of \|\| is always false\.$#'
+			identifier: booleanOr.rightAlwaysFalse
+			count: 1
+			path: ../../src/Application/DataLifecycle/DataLifecycleCleanupService.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 2
+			path: ../../src/Application/DeliveryQuote/CartQuoteService.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: ../../src/Application/DeliveryQuote/FixedPromotionQuoteProvider.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Domain\\DeliveryOffer\\DeliveryOfferRepositoryInterface@anonymous/src/Application/DeliveryQuote/LegacyQuoteCapturedSourceView\.php\:31\:\:findById\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: ../../src/Application/DeliveryQuote/LegacyQuoteCapturedSourceView.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 2
+			path: ../../src/Application/DeliveryQuote/LegacyQuoteCurrentEvidenceGuard.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: ../../src/Application/DeliveryQuote/LegacyQuoteNativeSourcePreparer.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between true and true will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 3
+			path: ../../src/Application/DeliveryQuote/LegacyQuoteNativeSourcePreparer.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: ../../src/Application/DeliveryQuote/LegacyQuoteProviderStack.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ReflectionProperty and ''getRawValue'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: ../../src/Application/DeliveryQuote/LegacyQuoteSourceLocalBinding.php
+
+		-
+			message: '#^Property CetechDeliveryEngine\\Application\\DeliveryQuote\\LegacyQuoteSourceLocalBinding\:\:\$native_objects is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: ../../src/Application/DeliveryQuote/LegacyQuoteSourceLocalBinding.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 3
+			path: ../../src/Application/DeliveryQuote/NativeCartQuoteEnvironment.php
+
+		-
+			message: '#^Result of \|\| is always false\.$#'
+			identifier: booleanOr.alwaysFalse
+			count: 1
+			path: ../../src/Application/DeliveryQuote/NativeCartQuoteEnvironment.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 2
+			path: ../../src/Application/DeliveryQuote/NativeCartQuoteEnvironment.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ReflectionProperty and ''getRawValue'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: ../../src/Application/DeliveryQuote/NativeCartQuoteSessionStore.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: ../../src/Application/DeliveryQuote/NativeCartQuoteSessionStore.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ReflectionProperty and ''getRawValue'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: ../../src/Application/DeliveryQuote/NativeCartQuoteShipping.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ReflectionProperty and ''setRawValue'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: ../../src/Application/DeliveryQuote/NativeCartQuoteShipping.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: ../../src/Application/DeliveryQuote/NativeQuotePreparationAccess.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: ../../src/Application/DeliveryQuote/NativeQuotePreparationAccess.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: ../../src/Application/DeliveryQuote/PromiseQuotePaymentBoundary.php
+
+		-
+			message: '#^Right side of \|\| is always false\.$#'
+			identifier: booleanOr.rightAlwaysFalse
+			count: 1
+			path: ../../src/Application/DeliveryQuote/PromiseQuotePlacementActivation.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between ''service_promise…'' and ''service_promise…'' will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 1
+			path: ../../src/Application/DeliveryQuote/PromiseQuotePlacementActivation.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between 1 and 1 will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 1
+			path: ../../src/Application/DeliveryQuote/PromiseQuotePlacementActivation.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between null and CetechDeliveryEngine\\Domain\\ServicePromise\\Persistence\\PromiseSiteBinding will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: ../../src/Application/DeliveryQuote/PromiseQuotePlacementActivation.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: ../../src/Application/DeliveryQuote/QuoteAdmissionGate.php
+
+		-
+			message: '#^Right side of && is always false\.$#'
+			identifier: booleanAnd.rightAlwaysFalse
+			count: 1
+			path: ../../src/Application/DeliveryQuote/QuoteAdmissionGate.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 2
+			path: ../../src/Application/DeliveryQuote/QuoteCartPlacementEvidenceReader.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 4
+			path: ../../src/Application/DeliveryQuote/QuoteDurableService.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 3
+			path: ../../src/Application/DeliveryQuote/QuoteDurableService.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 3
+			path: ../../src/Application/DeliveryQuote/QuoteDurableService.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: ../../src/Application/DeliveryQuote/QuoteNativeReceiptCapture.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: ../../src/Application/DeliveryQuote/QuoteNativeReceiptGuard.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ReflectionProperty and ''getRawValue'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 3
+			path: ../../src/Application/DeliveryQuote/QuoteNativeWooSource.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: ../../src/Application/DeliveryQuote/QuoteOperationProfile.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Application\\DeliveryQuote\\QuoteOperationProfile\:\:publication_schema\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: ../../src/Application/DeliveryQuote/QuoteOperationProfile.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 3
+			path: ../../src/Application/DeliveryQuote/QuotePlacementNoEffectDisposition.php
+
+		-
+			message: '#^Right side of && is always false\.$#'
+			identifier: booleanAnd.rightAlwaysFalse
+			count: 1
+			path: ../../src/Application/DeliveryQuote/QuotePlacementNoEffectDisposition.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 3
+			path: ../../src/Application/DeliveryQuote/QuotePlacementNoEffectDisposition.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: ../../src/Application/DeliveryQuote/QuotePlacementProof.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: ../../src/Application/DeliveryQuote/QuotePreparationGate.php
+
+		-
+			message: '#^Right side of && is always false\.$#'
+			identifier: booleanAnd.rightAlwaysFalse
+			count: 1
+			path: ../../src/Application/DeliveryQuote/QuotePreparationGate.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 5
+			path: ../../src/Application/DeliveryQuote/QuoteProjection.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between true and true will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 1
+			path: ../../src/Application/DeliveryQuote/QuoteSavedOrderAuthorization.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_taxes\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../src/Application/DeliveryQuote/QuoteSavedOrderNativeEvidence.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_total\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../src/Application/DeliveryQuote/QuoteSavedOrderNativeEvidence.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_total_tax\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../src/Application/DeliveryQuote/QuoteSavedOrderNativeEvidence.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 4
+			path: ../../src/Application/DeliveryQuote/QuoteSavedOrderNativeEvidence.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<int\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: ../../src/Application/DeliveryQuote/QuoteSavedOrderNativeEvidence.php
+
+		-
+			message: '#^Result of \|\| is always false\.$#'
+			identifier: booleanOr.alwaysFalse
+			count: 2
+			path: ../../src/Application/DeliveryQuote/QuoteSavedOrderNativeEvidence.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 3
+			path: ../../src/Application/DeliveryQuote/QuoteSavedOrderNativeTaxGuard.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: ../../src/Application/DeliveryQuote/QuoteSavedOrderPlacementEvidenceReader.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 6
+			path: ../../src/Application/DeliveryQuote/QuoteSavedOrderPlacementEvidenceReader.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between true and true will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 1
+			path: ../../src/Application/DeliveryQuote/QuoteSavedOrderPlacementEvidenceReader.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$diagnostics$#'
+			identifier: parameter.notFound
+			count: 1
+			path: ../../src/Application/Diagnostics/ConfigurationHealthChecker.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: ../../src/Application/EmergencyControl/EmergencyCheckoutAdmissionService.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_method_id\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../src/Application/EmergencyControl/EmergencyCheckoutFacts.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_total\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../src/Application/EmergencyControl/EmergencyCheckoutFacts.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_method_id\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: ../../src/Application/EmergencyControl/EmergencyCheckoutQuoteValidator.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_total\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: ../../src/Application/EmergencyControl/EmergencyCheckoutQuoteValidator.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_total_tax\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../src/Application/EmergencyControl/EmergencyCheckoutQuoteValidator.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(string\)\: mixed\)\|null, ''wc_round_tax_total'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../src/Application/EmergencyControl/EmergencyCheckoutQuoteValidator.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Application\\EmergencyControl\\EmergencyControlOperationProfile\:\:publication_schema\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: ../../src/Application/EmergencyControl/EmergencyControlOperationProfile.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: ../../src/Application/EmergencyControl/EmergencyControlProjection.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: ../../src/Application/EmergencyControl/EmergencyControlProjection.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: ../../src/Application/EmergencyControl/EmergencyControlProjection.php
+
+		-
+			message: '#^Property CetechDeliveryEngine\\Application\\Geography\\AdminGeographyEndpoint\:\:\$groups is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: ../../src/Application/Geography/AdminGeographyEndpoint.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between '''' and '''' will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 1
+			path: ../../src/Application/Geography/CanonicalLocationResolver.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between '''' and '''' will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: ../../src/Application/Geography/CanonicalLocationResolver.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: ../../src/Application/Geography/GeoNamesPackImporter.php
+
+		-
+			message: '#^Ternary operator condition is always false\.$#'
+			identifier: ternary.alwaysFalse
+			count: 2
+			path: ../../src/Application/Geography/GeoNamesPackImporter.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: ../../src/Application/Geography/GeographyPackService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between null and null will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 1
+			path: ../../src/Application/Geography/GeographyPackService.php
+
+		-
+			message: '#^Offset ''failed_zone_id'' on array\{zones\: int\<0, max\>, scanned\: int\<0, max\>, converted\: int\<0, max\>, skipped\: int\<0, max\>, skipped_manual\: int\<0, max\>, reconciled\: int\<0, max\>, still_review_required\: int\<0, max\>, activated\: int\<0, max\>, \.\.\.\} in empty\(\) always exists and is always falsy\.$#'
+			identifier: empty.offset
+			count: 1
+			path: ../../src/Application/Geography/LegacyDestinationCoverageMigrator.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between array\{\} and non\-empty\-array will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: ../../src/Application/Geography/LegacyDestinationCoverageMigrator.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: ../../src/Application/Geography/Schema6CoverageUpgradeService.php
+
+		-
+			message: '#^Parameter \#1 \$price of function wc_price expects float, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../src/Application/Order/CustomerOrderDeliverySummaryBuilder.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ReflectionProperty and ''getRawValue'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: ../../src/Application/Order/DeliveryQuoteSnapshotMarker.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_total\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: ../../src/Application/Order/OrderDeliverySnapshotBuilder.php
+
+		-
+			message: '#^Action callback returns bool but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: ../../src/Application/Order/PromiseOrderFreeze.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ReflectionProperty and ''getRawValue'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 2
+			path: ../../src/Application/Order/QuoteNativeOrderHistory.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_instance_id\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../src/Application/Order/QuoteNativeOrderStager.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_method_id\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../src/Application/Order/QuoteNativeOrderStager.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_product_id\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../src/Application/Order/QuoteNativeOrderStager.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_subtotal\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../src/Application/Order/QuoteNativeOrderStager.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_subtotal_tax\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../src/Application/Order/QuoteNativeOrderStager.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_taxes\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: ../../src/Application/Order/QuoteNativeOrderStager.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_total\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: ../../src/Application/Order/QuoteNativeOrderStager.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_total_tax\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: ../../src/Application/Order/QuoteNativeOrderStager.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_variation_id\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../src/Application/Order/QuoteNativeOrderStager.php
+
+		-
+			message: '#^Parameter \#1 \$array of function usort contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: ../../src/Application/Order/QuoteNativeOrderStager.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function usort contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: ../../src/Application/Order/QuoteNativeOrderStager.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: ../../src/Application/RuleLifecycle/RuleImpactPreviewService.php
+
+		-
+			message: '#^Anonymous function has an unused use \$scope\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: ../../src/Application/RuleLifecycle/RuleLifecycleReadService.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: ../../src/Application/RuleLifecycle/RuleLifecycleReadService.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: ../../src/Application/RuleLifecycle/RuleLifecycleReadService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<CetechDeliveryEngine\\Application\\Selector\\ProductDeliveryOption\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: ../../src/Application/Selector/CustomerVisibleDeliveryOptionGate.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between '''' and non\-empty\-string will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: ../../src/Application/Selector/ProductDeliveryOptionsBuilder.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: ../../src/Application/ServicePromise/Configuration/PromiseConfigurationService.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: ../../src/Application/ServicePromise/Configuration/PromiseConfigurationService.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 1
+			path: ../../src/Application/ServicePromise/Handoff/PromiseNativeCaptureService.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 1
+			path: ../../src/Application/ServicePromise/Presentation/PublicPromiseFormatter.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between true and true will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 4
+			path: ../../src/Application/ServicePromise/Shipment/ShipmentPromiseService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between true and true will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: ../../src/Application/ServicePromise/Shipment/ShipmentPromiseService.php
+
+		-
+			message: '#^Comparison operation "\>" between \*NEVER\* and 0 results in an error\.$#'
+			identifier: greater.invalid
+			count: 1
+			path: ../../src/Application/Shipment/CodAwaitingShipmentEvaluator.php
+
+		-
+			message: '#^Comparison operation "\>" between \*NEVER\* and 0 results in an error\.$#'
+			identifier: greater.invalid
+			count: 1
+			path: ../../src/Application/Shipment/ShipmentService.php
+
+		-
+			message: '#^Action callback returns CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleResult\|null but should not return anything\.$#'
+			identifier: return.void
+			count: 2
+			path: ../../src/Bootstrap/DataLifecycleScheduler.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$row$#'
+			identifier: parameter.notFound
+			count: 1
+			path: ../../src/Core/Capabilities/RoleAccessService.php
+
+		-
+			message: '#^Static property CetechDeliveryEngine\\Core\\FeaturesCompatibility\:\:\$blocks_declared is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: ../../src/Core/FeaturesCompatibility.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: ../../src/Domain/Contracts/DecisionProjection.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between '''' and non\-empty\-string will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: ../../src/Domain/CustomerContext/LocationIdentity.php
+
+		-
+			message: '#^Class CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleProgress has an uninitialized readonly property \$ceiling_id\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: ../../src/Domain/DataLifecycle/DataLifecycleProgress.php
+
+		-
+			message: '#^Class CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleProgress has an uninitialized readonly property \$checkpoint_token\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: ../../src/Domain/DataLifecycle/DataLifecycleProgress.php
+
+		-
+			message: '#^Class CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleProgress has an uninitialized readonly property \$class\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: ../../src/Domain/DataLifecycle/DataLifecycleProgress.php
+
+		-
+			message: '#^Class CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleProgress has an uninitialized readonly property \$cursor_id\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: ../../src/Domain/DataLifecycle/DataLifecycleProgress.php
+
+		-
+			message: '#^Class CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleProgress has an uninitialized readonly property \$cutoff_utc\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: ../../src/Domain/DataLifecycle/DataLifecycleProgress.php
+
+		-
+			message: '#^Class CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleProgress has an uninitialized readonly property \$deleted\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: ../../src/Domain/DataLifecycle/DataLifecycleProgress.php
+
+		-
+			message: '#^Class CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleProgress has an uninitialized readonly property \$disappeared\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: ../../src/Domain/DataLifecycle/DataLifecycleProgress.php
+
+		-
+			message: '#^Class CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleProgress has an uninitialized readonly property \$format\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: ../../src/Domain/DataLifecycle/DataLifecycleProgress.php
+
+		-
+			message: '#^Class CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleProgress has an uninitialized readonly property \$inspected\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: ../../src/Domain/DataLifecycle/DataLifecycleProgress.php
+
+		-
+			message: '#^Class CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleProgress has an uninitialized readonly property \$invalid\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: ../../src/Domain/DataLifecycle/DataLifecycleProgress.php
+
+		-
+			message: '#^Class CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleProgress has an uninitialized readonly property \$last_batch_id\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: ../../src/Domain/DataLifecycle/DataLifecycleProgress.php
+
+		-
+			message: '#^Class CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleProgress has an uninitialized readonly property \$last_batch_sequence\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: ../../src/Domain/DataLifecycle/DataLifecycleProgress.php
+
+		-
+			message: '#^Class CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleProgress has an uninitialized readonly property \$last_error_code\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: ../../src/Domain/DataLifecycle/DataLifecycleProgress.php
+
+		-
+			message: '#^Class CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleProgress has an uninitialized readonly property \$mode\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: ../../src/Domain/DataLifecycle/DataLifecycleProgress.php
+
+		-
+			message: '#^Class CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleProgress has an uninitialized readonly property \$policy_digest\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: ../../src/Domain/DataLifecycle/DataLifecycleProgress.php
+
+		-
+			message: '#^Class CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleProgress has an uninitialized readonly property \$protected\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: ../../src/Domain/DataLifecycle/DataLifecycleProgress.php
+
+		-
+			message: '#^Class CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleProgress has an uninitialized readonly property \$renewed\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: ../../src/Domain/DataLifecycle/DataLifecycleProgress.php
+
+		-
+			message: '#^Class CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleProgress has an uninitialized readonly property \$revision\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: ../../src/Domain/DataLifecycle/DataLifecycleProgress.php
+
+		-
+			message: '#^Class CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleProgress has an uninitialized readonly property \$run_id\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: ../../src/Domain/DataLifecycle/DataLifecycleProgress.php
+
+		-
+			message: '#^Class CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleProgress has an uninitialized readonly property \$run_manifest_hash\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: ../../src/Domain/DataLifecycle/DataLifecycleProgress.php
+
+		-
+			message: '#^Class CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleProgress has an uninitialized readonly property \$site_id\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: ../../src/Domain/DataLifecycle/DataLifecycleProgress.php
+
+		-
+			message: '#^Class CetechDeliveryEngine\\Domain\\DataLifecycle\\DataLifecycleProgress has an uninitialized readonly property \$status\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: ../../src/Domain/DataLifecycle/DataLifecycleProgress.php
+
+		-
+			message: '#^Argument of an invalid type stdClass supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: ../../src/Domain/DeliveryQuote/QuoteJson.php
+
+		-
+			message: '#^Argument of an invalid type stdClass supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: ../../src/Domain/EmergencyControl/EmergencyControlState.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: ../../src/Domain/Operation/OperationSchema.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: ../../src/Domain/RuleLifecycle/RuleDecision.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 1
+			path: ../../src/Domain/RuleLifecycle/RuleLifecycleEvaluator.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: ../../src/Domain/RuleLifecycle/RuleSchema.php
+
+		-
+			message: '#^Variable \$cap_zone might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: ../../src/Domain/ServicePromise/Handoff/PromiseHistoricalCodec.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: ../../src/Domain/ServicePromise/Persistence/PromiseSourceReceipt.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: ../../src/Domain/ServicePromise/PromiseAnchor.php
+
+		-
+			message: '#^Argument of an invalid type stdClass supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: ../../src/Domain/ServicePromise/PromiseJson.php
+
+		-
+			message: '#^Call to an undefined method WC_Data_Store\:\:clear_cached_data\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../src/Infrastructure/CleanStart/WordPressCleanStartSite.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: ../../src/Infrastructure/Persistence/DeliveryQuoteRepository.php
+
+		-
+			message: '#^Left side of \|\| is always false\.$#'
+			identifier: booleanOr.leftAlwaysFalse
+			count: 1
+			path: ../../src/Infrastructure/Persistence/FixedPromotionBudgetInstallationReadiness.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: ../../src/Infrastructure/Persistence/FixedPromotionBudgetInstallationReadiness.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Infrastructure\\Persistence\\InMemoryBulkJobRepository\:\:save_item\(\) never assigns null to &\$applied so it can be removed from the by\-ref type\.$#'
+			identifier: parameterByRef.unusedType
+			count: 1
+			path: ../../src/Infrastructure/Persistence/InMemoryBulkJobRepository.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between null and null will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: ../../src/Infrastructure/Persistence/InMemoryBulkJobRepository.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: ../../src/Infrastructure/Persistence/PromiseStorageReadiness.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: ../../src/Infrastructure/Persistence/WordPressOptionCasStore.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Infrastructure\\Persistence\\WpdbBulkJobRepository\:\:save_item\(\) never assigns null to &\$applied so it can be removed from the by\-ref type\.$#'
+			identifier: parameterByRef.unusedType
+			count: 1
+			path: ../../src/Infrastructure/Persistence/WpdbBulkJobRepository.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Infrastructure\\Persistence\\WpdbCanonicalLocationRepository\:\:activate_remaining_staged_aliases\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Infrastructure/Persistence/WpdbCanonicalLocationRepository.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Infrastructure\\Persistence\\WpdbCanonicalLocationRepository\:\:activate_remaining_staged_mappings\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Infrastructure/Persistence/WpdbCanonicalLocationRepository.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Infrastructure\\Persistence\\WpdbCanonicalLocationRepository\:\:activate_staged_side_effects\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Infrastructure/Persistence/WpdbCanonicalLocationRepository.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Infrastructure\\Persistence\\WpdbCanonicalLocationRepository\:\:apply_draft\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Infrastructure/Persistence/WpdbCanonicalLocationRepository.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Infrastructure\\Persistence\\WpdbCanonicalLocationRepository\:\:next_hierarchy_changing_draft\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Infrastructure/Persistence/WpdbCanonicalLocationRepository.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: ../../src/Infrastructure/Persistence/WpdbPromiseHandoffSources.php
+
+		-
+			message: '#^Right side of \|\| is always false\.$#'
+			identifier: booleanOr.rightAlwaysFalse
+			count: 1
+			path: ../../src/Infrastructure/Persistence/WpdbPromiseHandoffSources.php
+
+		-
+			message: '#^Action callback returns bool but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: ../../src/Infrastructure/WooCommerce/Shipping/SelectedOfferShippingMethod.php
+
+		-
+			message: '#^Parameter \#2 \$args of function as_unschedule_all_actions expects array, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../src/Infrastructure/WordPress/ActionSchedulerReadiness.php
+
+		-
+			message: '#^Dead catch \- Throwable is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
+			count: 1
+			path: ../../src/Infrastructure/WordPress/OperationConnectionMysqliTransport.php
+
+		-
+			message: '#^Property CetechDeliveryEngine\\Integrations\\Blocks\\BlocksAddToCartBridge\:\:\$cart_capture is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: ../../src/Integrations/Blocks/BlocksAddToCartBridge.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: ../../src/Integrations/DeliveryQuote/QuoteNativeCheckoutLoggingEvidence.php
+
+		-
+			message: '#^Property CetechDeliveryEngine\\Integrations\\DeliveryQuote\\QuoteNativeCheckoutLoggingEvidence\:\:\$start is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: ../../src/Integrations/DeliveryQuote/QuoteNativeCheckoutLoggingEvidence.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 2
+			path: ../../src/Integrations/DeliveryQuote/QuoteNativeCheckoutLoggingEvidence.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: ../../src/Integrations/DeliveryQuote/QuoteNativeOrderPayContinuation.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: ../../src/Integrations/DeliveryQuote/QuoteNativeOrderPayContinuation.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: ../../src/Integrations/DeliveryQuote/QuotePlacementNoEffectNativeGuard.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 4
+			path: ../../src/Integrations/DeliveryQuote/QuotePlacementNoEffectNativeGuard.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: ../../src/Integrations/DeliveryQuote/QuotePlacementNoEffectNativeGuard.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 3
+			path: ../../src/Integrations/DeliveryQuote/QuotePlacementNoEffectNativeGuard.php
+
+		-
+			message: '#^Access to protected property Automattic\\WooCommerce\\StoreApi\\Payments\\PaymentContext\:\:\$order\.$#'
+			identifier: property.protected
+			count: 2
+			path: ../../src/Integrations/DeliveryQuote/QuotePlacementRuntime.php
+
+		-
+			message: '#^Access to protected property Automattic\\WooCommerce\\StoreApi\\Payments\\PaymentContext\:\:\$payment_method\.$#'
+			identifier: property.protected
+			count: 1
+			path: ../../src/Integrations/DeliveryQuote/QuotePlacementRuntime.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: ../../src/Integrations/DeliveryQuote/QuotePlacementRuntime.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 10
+			path: ../../src/Integrations/DeliveryQuote/QuotePlacementRuntime.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 5
+			path: ../../src/Integrations/DeliveryQuote/QuotePlacementRuntime.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ReflectionProperty and ''getRawValue'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 4
+			path: ../../src/Integrations/DeliveryQuote/QuoteRateReferenceRuntime.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: ../../src/Integrations/DeliveryQuote/QuoteRateReferenceRuntime.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: ../../src/Integrations/DeliveryQuote/QuoteReviewRuntime.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: ../../src/Integrations/PromiseRules/EnginePromiseRulesGateway.php
+
+		-
+			message: '#^Call to an undefined method WC_Data_Store\:\:find_matching_product_variation\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../src/Integrations/SearchData/ProductOfferShippingData.php
+
+		-
+			message: '#^PHPDoc tag  has invalid value \(Unexpected token "", expected ''\*/'' at offset 3 on line 1\)\: Unexpected token "", expected ''\*/'' at offset 3 on line 1$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../src/Presentation/Admin/AdminActionHandler.php
+
+		-
+			message: '#^Property CetechDeliveryEngine\\Presentation\\Admin\\AdminOperationsDashboard\:\:\$feature_flags is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: ../../src/Presentation/Admin/AdminOperationsDashboard.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\BulkJobItemResultPresenter\:\:block_for_action\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: ../../src/Presentation/Admin/BulkJobItemResultPresenter.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between null and mixed will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: ../../src/Presentation/Admin/BulkJobItemResultPresenter.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\BulkToolsPage\:\:parse_member_list\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/BulkToolsPage.php
+
+		-
+			message: '#^Property CetechDeliveryEngine\\Presentation\\Admin\\BulkToolsPage\:\:\$csv is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: ../../src/Presentation/Admin/BulkToolsPage.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 6
+			path: ../../src/Presentation/Admin/BulkToolsPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\DeliveryOffersPage\:\:route_options\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/DeliveryOffersPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\DeliveryOffersPage\:\:status_options\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/DeliveryOffersPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\DeliverySettingsHomePage\:\:render_setup\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/DeliverySettingsHomePage.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 4
+			path: ../../src/Presentation/Admin/DeliverySettingsHomePage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\DeliverySettingsPage\:\:runtime_settings\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/DeliverySettingsPage.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 2
+			path: ../../src/Presentation/Admin/DeliverySettingsPage.php
+
+		-
+			message: '#^Constant CetechDeliveryEngine\\Presentation\\Admin\\DestinationZonesPage\:\:RULE_FORM_ROWS is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: ../../src/Presentation/Admin/DestinationZonesPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\DestinationZonesPage\:\:active_rate_cards_by_zone\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/DestinationZonesPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\DestinationZonesPage\:\:match_mode_options\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/DestinationZonesPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\DestinationZonesPage\:\:rule_type_label\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/DestinationZonesPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\DestinationZonesPage\:\:status_options\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/DestinationZonesPage.php
+
+		-
+			message: '#^PHPDoc tag @return with type list\<array\<string, mixed\>\>\|null is incompatible with native type bool\.$#'
+			identifier: return.phpDocType
+			count: 1
+			path: ../../src/Presentation/Admin/DestinationZonesPage.php
+
+		-
+			message: '#^Property CetechDeliveryEngine\\Presentation\\Admin\\DestinationZonesPage\:\:\$resolver is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: ../../src/Presentation/Admin/DestinationZonesPage.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between array\{\} and non\-empty\-array will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: ../../src/Presentation/Admin/DestinationZonesPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\EffectiveConfigurationPreviewPage\:\:source_label\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
+
+		-
+			message: '#^Property CetechDeliveryEngine\\Presentation\\Admin\\EffectiveConfigurationPreviewPage\:\:\$authorization is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: ../../src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between array\{\} and array\{''fulfilment…'', ''fulfilment_choice'', ''delivery_offer_ids'', ''estimated_delivery''\} will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: ../../src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\LogisticsProfilesPage\:\:load_record_for_form\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: ../../src/Presentation/Admin/LogisticsProfilesPage.php
+
+		-
+			message: '#^PHPDoc tag @return with type list\<array\<string, int\|string\>\> is incompatible with native type bool\.$#'
+			identifier: return.phpDocType
+			count: 1
+			path: ../../src/Presentation/Admin/NeedsAttentionPage.php
+
+		-
+			message: '#^Parameter \#1 \$price of function wc_price expects float, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../src/Presentation/Admin/OrderDeliverySnapshotAdminDisplay.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\PickupLocationsPage\:\:render_contact_cell\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/PickupLocationsPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\PickupLocationsPage\:\:status_options\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/PickupLocationsPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\ProductDeliveryRulesPage\:\:availability_options\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/ProductDeliveryRulesPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\ProductDeliveryRulesPage\:\:choice_options\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/ProductDeliveryRulesPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\ProductDeliveryRulesPage\:\:delivery_offer_options\(\) should return array\<string, string\> but returns array\<int, string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../src/Presentation/Admin/ProductDeliveryRulesPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\ProductDeliveryRulesPage\:\:handle_deactivate\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/ProductDeliveryRulesPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\ProductDeliveryRulesPage\:\:handle_delete\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/ProductDeliveryRulesPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\ProductDeliveryRulesPage\:\:handle_resolution_test\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/ProductDeliveryRulesPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\ProductDeliveryRulesPage\:\:handle_save\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/ProductDeliveryRulesPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\ProductDeliveryRulesPage\:\:handle_selection_validation_test\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/ProductDeliveryRulesPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\ProductDeliveryRulesPage\:\:load_record_for_form\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: ../../src/Presentation/Admin/ProductDeliveryRulesPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\ProductDeliveryRulesPage\:\:logistics_profile_options\(\) should return array\<string, string\> but returns array\<int, string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../src/Presentation/Admin/ProductDeliveryRulesPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\ProductDeliveryRulesPage\:\:origin_options\(\) should return array\<string, string\> but returns array\<int, string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../src/Presentation/Admin/ProductDeliveryRulesPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\ProductDeliveryRulesPage\:\:status_options\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/ProductDeliveryRulesPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\ProductDeliveryRulesPage\:\:supplier_options\(\) should return array\<string, string\> but returns array\<int, string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../src/Presentation/Admin/ProductDeliveryRulesPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\ProductDeliveryRulesPage\:\:target_type_options\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/ProductDeliveryRulesPage.php
+
+		-
+			message: '#^Property CetechDeliveryEngine\\Presentation\\Admin\\ProductExceptionsPage\:\:\$defaults is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: ../../src/Presentation/Admin/ProductExceptionsPage.php
+
+		-
+			message: '#^Call to function is_wp_error\(\) with WP_Term will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 2
+			path: ../../src/Presentation/Admin/ProductTargetResolver.php
+
+		-
+			message: '#^Parameter \#1 \$text of function __ expects literal\-string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../src/Presentation/Admin/PromiseConfigurationPage.php
+
+		-
+			message: '#^Parameter \#1 \$array \(non\-empty\-list\<int\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: ../../src/Presentation/Admin/PromiseRules/PromiseRuleForm.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\RateCardsPage\:\:delivery_offer_options\(\) should return array\<string, string\> but returns array\<int, string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../src/Presentation/Admin/RateCardsPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\RateCardsPage\:\:destination_zone_options\(\) should return array\<string, string\> but returns array\<int, string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../src/Presentation/Admin/RateCardsPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\RateCardsPage\:\:load_record_for_form\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: ../../src/Presentation/Admin/RateCardsPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\RateCardsPage\:\:logistics_profile_options\(\) should return array\<string, string\> but returns array\<int, string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../src/Presentation/Admin/RateCardsPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\RateCardsPage\:\:lookup_optional\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/RateCardsPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\RateCardsPage\:\:origin_options\(\) should return array\<string, string\> but returns array\<int, string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../src/Presentation/Admin/RateCardsPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\RateCardsPage\:\:render_quote_test_tool\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/RateCardsPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\RateCardsPage\:\:render_test_tool\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/RateCardsPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\RateCardsPage\:\:status_options\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/RateCardsPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\RateCardsPage\:\:supplier_options\(\) should return array\<string, string\> but returns array\<int, string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../src/Presentation/Admin/RateCardsPage.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$model$#'
+			identifier: parameter.notFound
+			count: 1
+			path: ../../src/Presentation/Admin/ScopedConfigurationPage.php
+
+		-
+			message: '#^PHPDoc tag @return with type array\<string, mixed\> is incompatible with native type void\.$#'
+			identifier: return.phpDocType
+			count: 1
+			path: ../../src/Presentation/Admin/ScopedConfigurationPage.php
+
+		-
+			message: '#^Property CetechDeliveryEngine\\Presentation\\Admin\\ScopedConfigurationPage\:\:\$defaults is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: ../../src/Presentation/Admin/ScopedConfigurationPage.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 2
+			path: ../../src/Presentation/Admin/ScopedConfigurationPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\SetupWizardPage\:\:infer_instore_mode\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/SetupWizardPage.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 4
+			path: ../../src/Presentation/Admin/SetupWizardPage.php
+
+		-
+			message: '#^Parameter \#1 \$price of function wc_price expects float, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../src/Presentation/Admin/ShipmentPresentation.php
+
+		-
+			message: '#^Static method CetechDeliveryEngine\\Presentation\\Admin\\ShipmentPresentation\:\:staff_display_name\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/ShipmentPresentation.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\StaffDeliveryCustomizeView\:\:product_context_line\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/StaffDeliveryCustomizeView.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\SuppliersOriginsPage\:\:status_options\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/SuppliersOriginsPage.php
+
+		-
+			message: '#^Cannot access offset ''title'' on CetechDeliveryEngine\\Application\\Diagnostics\\ConfigurationDiagnostic\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../../src/Presentation/Admin/SystemStatusPage.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Admin\\SystemStatusPage\:\:operations_dashboard\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Admin/SystemStatusPage.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$rows$#'
+			identifier: parameter.notFound
+			count: 1
+			path: ../../src/Presentation/Admin/SystemStatusPage.php
+
+		-
+			message: '#^Constructor of class CetechDeliveryEngine\\Presentation\\Cli\\BulkJobCliCommand has an unused parameter \$engine\.$#'
+			identifier: constructor.unusedParameter
+			count: 1
+			path: ../../src/Presentation/Cli/BulkJobCliCommand.php
+
+		-
+			message: '#^Default value of the parameter \#2 \$capabilities \(array\{has_delivery\: true, has_pickup\: true\}\) of method CetechDeliveryEngine\\Presentation\\Frontend\\ProductDeliverySelectorRenderer\:\:render_choice_switch\(\) is incompatible with type array\{has_delivery\: bool, has_pickup\: bool, available_choices\: list\<string\>\}\.$#'
+			identifier: parameter.defaultValue
+			count: 1
+			path: ../../src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
+
+		-
+			message: '#^Method CetechDeliveryEngine\\Presentation\\Frontend\\ProductDeliverySelectorRenderer\:\:render_pickup_details\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: ../../src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 2
+			path: ../../src/Presentation/Frontend/PromiseShipmentSummaryRenderer.php
+
+		-
+			message: '#^Result of \|\| is always false\.$#'
+			identifier: booleanOr.alwaysFalse
+			count: 1
+			path: ../../src/Presentation/Frontend/PromiseShipmentSummaryRenderer.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between true and true will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 1
+			path: ../../src/Presentation/Frontend/PromiseShipmentSummaryRenderer.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: ../../src/Presentation/Rest/RestErrors.php
+
+		-
+			message: '#^Action callback returns mixed but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: ../../src/Presentation/Rest/WooCommerceOrderPrivateFields.php

@@ -73,14 +73,14 @@ final class ProductDeliveryRuleValidator {
 
 		if ( FulfilmentChoice::StorePickup->value === $choice ) {
 			if ( [] !== $offer_ids ) {
-				$errors['delivery_offer_ids'] = __( 'Delivery offers must be empty when fulfilment choice is store pickup.', 'cetech-woocommerce-delivery-engine' );
+				$errors['delivery_offer_ids'] = __( 'Delivery Options must be empty when fulfilment choice is store pickup.', 'cetech-woocommerce-delivery-engine' );
 			}
 		} elseif ( [] === $offer_ids ) {
-			$errors['delivery_offer_ids'] = __( 'At least one delivery offer is required for delivery fulfilment.', 'cetech-woocommerce-delivery-engine' );
+			$errors['delivery_offer_ids'] = __( 'At least one Delivery Option is required for delivery fulfilment.', 'cetech-woocommerce-delivery-engine' );
 		} else {
 			foreach ( $offer_ids as $offer_id ) {
 				if ( null === $this->delivery_offer_repository->findById( $offer_id ) ) {
-					$errors['delivery_offer_ids'] = __( 'One or more selected delivery offers do not exist.', 'cetech-woocommerce-delivery-engine' );
+					$errors['delivery_offer_ids'] = __( 'One or more selected Delivery Options do not exist.', 'cetech-woocommerce-delivery-engine' );
 					break;
 				}
 			}
@@ -183,7 +183,7 @@ final class ProductDeliveryRuleValidator {
 		}
 
 		if ( '' === $display_key ) {
-			$errors['test_display_key'] = __( 'Enter a delivery choice identifier. Support staff may provide one for you.', 'cetech-woocommerce-delivery-engine' );
+			$errors['test_display_key'] = __( 'Enter the delivery choice code. Support staff can give you one.', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		return $errors;

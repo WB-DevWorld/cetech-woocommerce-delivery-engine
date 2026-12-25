@@ -503,7 +503,7 @@ final class PromiseRulesScreenTest extends TestCase {
 		self::assertStringContainsString( 'Rules apply to: Standard Delivery.', $html, 'An entry for an option not offered here is not named.' );
 		self::assertStringContainsString( 'name="setup_option[]" value="4" checked="checked"', $html );
 		self::assertStringContainsString( 'name="setup_option[]" value="9" /', $html );
-		self::assertStringContainsString( 'checkout promise adoption is on now. Saving this list switches it off', $html );
+		self::assertStringContainsString( 'delivery promises are in use at checkout now. Saving this list turns them off', $html );
 	}
 
 	public function test_saving_the_setup_sends_the_choice_and_reports_only_what_was_stored(): void {

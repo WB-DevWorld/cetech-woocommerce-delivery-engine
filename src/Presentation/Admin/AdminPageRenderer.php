@@ -19,8 +19,8 @@ final class AdminPageRenderer {
 	}
 
 	/**
-	 * @param list<array<string, string>> $rows
-	 * @param list<string>                $headers
+	 * @param list<array<int|string, string>> $rows
+	 * @param list<string>                    $headers
 	 */
 	public static function render_table( array $headers, array $rows, bool $styled = false ): void {
 		if ( $styled ) {

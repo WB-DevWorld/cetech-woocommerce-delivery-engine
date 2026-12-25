@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Shipment;
 
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeArrangementStore;
+use CetechDeliveryEngine\Application\DeliveryStatus\DeliveryStatusLinks;
 use CetechDeliveryEngine\Application\Order\CustomerOrderDeliveryLineSummary;
 use CetechDeliveryEngine\Application\Order\CustomerOrderDeliverySummaryBuilder;
+use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Shipment\Shipment;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentItem;
@@ -24,8 +27,14 @@ final class ShipmentStatusEmailContent {
 		private readonly ShipmentRepositoryInterface $shipments,
 		private readonly CustomerOrderDeliverySummaryBuilder $summaries,
 		private readonly CashOnDeliveryGateways $cash_on_delivery,
-		private readonly ContactNumber $contact = new ContactNumber()
+		private readonly ContactNumber $contact = new ContactNumber(),
+		private readonly DeliveryStatusLinks $links = new DeliveryStatusLinks()
 	) {
+	}
+
+	/** The customer's link to the delivery status page, or empty while that page is off. */
+	public function status_link( WC_Order $order ): string {
+		return $this->links->url_for( $order );
 	}
 
 	/** The store's phone number, or empty. */
@@ -122,6 +131,8 @@ final class ShipmentStatusEmailContent {
 	 */
 	private function collection_rows( WC_Order $order, Shipment $shipment, array $items ): array {
 		$line  = $this->pickup_line( $order, $items );
+		// Goods ordered for delivery and collected after all: the place is on the shipment, not on the order line.
+		$line  = FulfilmentChoice::Delivery->value === $line?->fulfilment_choice ? null : $line;
 		$place = array_filter(
 			[
 				trim( (string) ( $line?->pickup_location_label ?? $shipment->delivery_offer_public_label ) ),
@@ -171,7 +182,7 @@ final class ShipmentStatusEmailContent {
 			}
 		}
 
-		$amount = (float) $order->get_total() - (float) $order->get_total_refunded();
+		$amount = (float) $order->get_total() - (float) $order->get_total_refunded() + FeeArrangementStore::fee_to_collect( $order );
 
 		if ( $amount <= 0 ) {
 			return '';

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Integrations\Registry;
 
-use CetechDeliveryEngine\Support\Logger;
-
 /**
  * Registry for optional integrations. Phase 1A: detection placeholders only.
  */
@@ -17,9 +15,7 @@ final class IntegrationRegistry {
 	/** @var array<string, bool>|null */
 	private ?array $detection_statuses = null;
 
-	public function __construct(
-		private Logger $logger
-	) {
+	public function __construct() {
 		$this->integrations['null'] = new NullIntegration( 'null' );
 	}
 
@@ -54,13 +50,6 @@ final class IntegrationRegistry {
 	}
 
 	public function detect(): void {
-		$statuses = $this->get_detection_statuses();
-
-		$this->logger->info(
-			'Optional integration detection completed.',
-			[ 'integrations' => $statuses ]
-		);
-
 		foreach ( $this->integrations as $integration ) {
 			if ( $integration instanceof NullIntegration ) {
 				continue;

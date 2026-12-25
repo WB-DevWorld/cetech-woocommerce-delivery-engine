@@ -11,6 +11,7 @@ final class CustomerShipmentCard {
 
 	/**
 	 * @param list<array{name: string, quantity: int}> $items
+	 * @param list<array{label: string, when: string}> $steps Recorded steps, newest first. Only on the delivery status page.
 	 */
 	public function __construct(
 		public readonly string $reference,
@@ -26,7 +27,9 @@ final class CustomerShipmentCard {
 		public readonly ?string $dispatch_date_display,
 		public readonly ?string $public_note,
 		public readonly bool $is_pickup = false,
-		public readonly string $status_help = ''
+		public readonly string $status_help = '',
+		public readonly array $steps = [],
+		public readonly string $keep_until = ''
 	) {
 	}
 }

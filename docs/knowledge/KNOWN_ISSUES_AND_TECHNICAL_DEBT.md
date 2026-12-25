@@ -23,6 +23,7 @@ Only the first of these is known to stop an order on the current version.
 ## Known limits
 
 - **More than one currency.** Delivery rates are read in the order's currency and never converted. A shop that switches currency needs rates in each one. This has not been tested with a currency-switching plugin.
+- **Delivery details for search engines.** One price and one range of days per country, because Google reads regions only for the United States, Australia and Japan. In Ghana that means "at most" the dearest area. Left out: a product with options until one is named in the page's address, estimates typed as text, shops that tax delivery, countries beyond ten, and countries reached only through "Everywhere else", except the shop's own. A new location pack or a pause of checkout counts after at most an hour, later where a page cache keeps the page.
 
 ## Versions not to use
 
@@ -41,6 +42,7 @@ Written and passing automated tests, but not confirmed where it counts:
 - WoodMart, WP Rocket, Redis, WOOCS, B2BKing and Paystack together with the batch. Throwaway shops do not have them.
 - A real iPhone. Mobile work was checked in a browser at phone width.
 - Delivery emails in a real inbox.
+- Delivery details for search engines in Google's Rich Results Test, which needs a public page, and next to an SEO plugin.
 - A webhook caused by a real checkout.
 - API sign-in with WooCommerce keys on staging or the live shop, with their other plugins. It works on a clean shop, and CI checks it there. The steps for the first test are in the [API guide](../api/README.md#first-test-from-another-system).
 - An upgrade with a copy of real shop data. The trials used sample data.
@@ -55,12 +57,14 @@ All open decisions are in the [roadmap](ROADMAP_AND_BACKLOG.md#decisions-the-own
 
 | Debt | Size | Cost today | Suggested action |
 | --- | --- | --- | --- |
-| Saved-quote engine that no shopper uses | About 855 KB in code that names it | Every reader and every CI run pays for it. Promise code refers to it, so it cannot simply be deleted | Map the links, then remove or archive after go-live |
-| Promotion code without a product behind it | About 94 KB | Same | Decide with [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227) |
+| Saved-quote engine that no shopper uses | About 855 KB in code that names it | Every reader and every CI run pays for it. Promise code refers to it, so it cannot simply be deleted | Links mapped on 25 December 2026. It sits in the start-up in `Plugin.php`, in the checkout pause check and in the order snapshot writer, and most of the WordPress CI job is built on it. Keep `PromiseQuotePlacementActivation` (the promised dates read its stored rules), the readers of old orders and all tables. Remove the rest after go-live, together with that part of the CI job |
+| Rest of the promotion code: a snapshot reader and the two tables of database version 12 | About 1,000 lines | Small. The engine itself was removed | Goes with the saved-quote code. A new start is [#227](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/227) |
 | `src/Bootstrap/Plugin.php` | 2,656 lines | Most conflicts and the hardest file to review | Move groups into modules as in [#206](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/206) |
+| Delivery settings are read again for every check of a cart line | About 18 times 6 reads for one line in a test shop with block pages, on any page that shows the mini-cart (measured 25 December 2026) | Slower pages for shoppers with goods in the cart | Keep what was read for the length of one request. Prove first that a pause and a changed price are still noticed at checkout |
 | Large admin pages (setup, bulk tools, health check) | Nearly 80 KB each | Slow to change safely | Split when next changed |
 | Lines over 400 characters | 396 lines in 135 files | Unreadable changes | Reformat a file when it is next changed |
-| 33 feature switches | | Many combinations are never tested together | Remove each switch once its feature is accepted |
+| Old findings of the static check | [The list](../../scripts/phpstan/baseline.neon) | Unused methods and conditions that never change hide real faults | Correct a file's findings when it is next changed, then [make the list shorter](../engineering/TESTING_STRATEGY.md#static-check-phpstan) |
+| 29 feature switches (eight without a function were removed) | | Many combinations are never tested together | Remove each switch once its feature is accepted |
 | Exact totals in tests, such as `DataLifecycleRegistryTest` | | Parallel work collides | Check for required items instead |
 | Two lines of code (M2 and batch) | | Every fix made twice | Retire M2 after go-live |
 | WordPress CI job of 30 to 57 minutes | One job, 90-minute limit | Slow merges. A new push cancels the older run | It cannot simply be split: each proof checks the receipts of the ones before it. [#251](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/251) already skips it for documents |

@@ -31,7 +31,7 @@ final class ScopedConfigurationSubmissionParserTest extends TestCase {
 		);
 
 		self::assertFalse( $result['ok'] );
-		self::assertStringContainsString( 'empty input is not inherit', implode( ' ', $result['errors'] ) );
+		self::assertStringContainsString( '“Priority” is empty. Enter a value', implode( ' ', $result['errors'] ) );
 	}
 
 	public function test_empty_mode_on_submitted_product_field_is_rejected(): void {
@@ -46,7 +46,7 @@ final class ScopedConfigurationSubmissionParserTest extends TestCase {
 		);
 
 		self::assertFalse( $result['ok'] );
-		self::assertStringContainsString( 'explicit mode', implode( ' ', $result['errors'] ) );
+		self::assertStringContainsString( 'Choose what to do with “Priority”', implode( ' ', $result['errors'] ) );
 	}
 
 	public function test_invalid_numeric_is_rejected_not_zero(): void {
@@ -61,7 +61,7 @@ final class ScopedConfigurationSubmissionParserTest extends TestCase {
 		);
 
 		self::assertFalse( $result['ok'] );
-		self::assertStringContainsString( 'rejected', implode( ' ', $result['errors'] ) );
+		self::assertStringContainsString( '“Priority” must be a whole number', implode( ' ', $result['errors'] ) );
 	}
 
 	public function test_zero_priority_is_valid_override(): void {

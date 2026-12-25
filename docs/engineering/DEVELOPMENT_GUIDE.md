@@ -77,7 +77,7 @@ These describe the code as it is. The full rules are in [PROJECT-RULES.md](../PR
 - A comment says why, not what.
 - Lines under about 160 characters, files under about 500 lines, for new code.
 
-**Not enforced:** no code style tool or static analyser runs in CI. PHP syntax is checked. Adding PHPCS with the WordPress rules and PHPStan at a low level is a **RECOMMENDED** next step.
+**Enforced:** PHP syntax, and the [static check](TESTING_STRATEGY.md#static-check-phpstan) for new faults. **Not enforced:** code style. Adding PHPCS with the WordPress rules is a **RECOMMENDED** next step.
 
 ### Translations
 
@@ -100,11 +100,14 @@ The plugin is written in English. `languages/cetech-woocommerce-delivery-engine.
 | Kind | State |
 | --- | --- |
 | PHP, at runtime | None. Only Composer's class loader is shipped |
-| PHP, for tests | PHPUnit 10.5. `composer.lock` is ignored by Git, so test tools are not pinned |
+| PHP, for tests | PHPUnit 10.5. `composer.lock` is ignored by Git, so it is not pinned |
+| PHP, for the static check | PHPStan with WordPress, WooCommerce and WP-CLI definitions, pinned in `scripts/phpstan/composer.lock` |
 | JavaScript, at runtime | None |
 | JavaScript, for tests | Vitest and jsdom, pinned in `package-lock.json` |
 | CI | GitHub Actions, mostly pinned by tag and not by commit |
 
 **Checked on 24 December 2026:** `composer audit` found nothing. `npm audit` found 8 advisories (3 critical, 4 high, 1 moderate), all in test tools and none in anything that is shipped (`npm audit --omit=dev` is clean).
+
+**Alerts:** GitHub can warn when a listed tool has a known fault. An administrator turns on **Dependabot alerts**, and if wanted **Dependabot security updates**, under Settings, Advanced Security. [dependabot.yml](../../.github/dependabot.yml) puts the security fixes for each kind of tool in one pull request and asks for no others. It works once it is on `master`. As of 25 December 2026 both settings are off.
 
 **Rules:** add no runtime package without a written reason, because WordPress loads every plugin's classes together and versions clash. Update test tools in a pull request of their own. Run both audits before a release.

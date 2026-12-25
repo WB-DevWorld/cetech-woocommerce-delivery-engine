@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Shipping;
 
+use CetechDeliveryEngine\Domain\RateCard\PriceRules;
+
 /**
  * Package shipping calculation outcome (server-side only).
  */
@@ -14,15 +16,22 @@ final class SelectedOfferShippingRateResult {
 		public readonly ?string $total_amount,
 		public readonly ?string $currency,
 		public readonly ?string $block_reason,
-		public readonly ?string $charge_type = null
+		public readonly ?string $charge_type = null,
+		public readonly ?PriceRules $price_rules = null,
+		public readonly bool $fee_after_order = false
 	) {
 	}
 
-	public static function quoted( string $total_amount, string $currency, ?string $charge_type = null ): self {
-		return new self( true, $total_amount, $currency, null, $charge_type );
+	public static function quoted( string $total_amount, string $currency, ?string $charge_type = null, ?PriceRules $price_rules = null ): self {
+		return new self( true, $total_amount, $currency, null, $charge_type, $price_rules );
 	}
 
-	public static function blocked( string $block_reason ): self {
-		return new self( false, null, null, $block_reason, null );
+	/** No price yet: the customer orders now and the fee is agreed afterwards. Never show the zero as "free". */
+	public static function fee_after_order( string $currency ): self {
+		return new self( true, '0.0000', $currency, null, fee_after_order: true );
+	}
+
+	public static function blocked( string $block_reason, ?PriceRules $price_rules = null ): self {
+		return new self( false, null, null, $block_reason, null, $price_rules );
 	}
 }

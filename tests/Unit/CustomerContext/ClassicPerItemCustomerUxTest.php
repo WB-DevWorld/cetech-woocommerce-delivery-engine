@@ -721,6 +721,7 @@ final class ClassicPerItemCustomerUxTest extends TestCase {
 			$prop->setAccessible( true );
 		}
 		$prop->setValue( $obj, $probe );
+		$cls->getProperty( 'address_follower' )->setValue( $obj, null );
 
 		return $obj;
 	}

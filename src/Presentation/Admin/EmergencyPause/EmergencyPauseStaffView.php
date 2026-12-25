@@ -63,7 +63,7 @@ final class EmergencyPauseStaffView {
 		}
 
 		return match ( $legacy_reason_code ) {
-			'operator_pause'    => __( 'Operator pause (recorded by the earlier checkout control)', 'cetech-woocommerce-delivery-engine' ),
+			'operator_pause'    => __( 'Paused by staff (with the earlier checkout control)', 'cetech-woocommerce-delivery-engine' ),
 			'incident_pause'    => __( 'Incident pause (recorded by the earlier checkout control)', 'cetech-woocommerce-delivery-engine' ),
 			'maintenance_pause' => __( 'Maintenance pause (recorded by the earlier checkout control)', 'cetech-woocommerce-delivery-engine' ),
 			default             => __( 'No reason recorded', 'cetech-woocommerce-delivery-engine' ),

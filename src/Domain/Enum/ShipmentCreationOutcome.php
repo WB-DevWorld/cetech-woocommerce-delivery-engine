@@ -13,6 +13,8 @@ enum ShipmentCreationOutcome: string {
 	case AlreadyExistsComplete       = 'already_exists_complete';
 	case CompletedExistingIncomplete = 'completed_existing_incomplete';
 	case ZeroShipmentsPickupOnly     = 'zero_shipments_pickup_only';
+	/** Nothing to prepare yet: the customer still has to agree to the delivery fee. */
+	case WaitingForDeliveryFee       = 'waiting_for_delivery_fee';
 	case OrderAlreadyCompleted       = 'order_already_completed';
 	case NotDeliveryEngineOrder      = 'not_delivery_engine_order';
 	case FeatureDisabled             = 'feature_disabled';
@@ -29,6 +31,7 @@ enum ShipmentCreationOutcome: string {
 				self::AlreadyExistsComplete,
 				self::CompletedExistingIncomplete,
 				self::ZeroShipmentsPickupOnly,
+				self::WaitingForDeliveryFee,
 				self::OrderAlreadyCompleted,
 			],
 			true

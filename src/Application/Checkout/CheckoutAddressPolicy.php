@@ -21,7 +21,9 @@ use CetechDeliveryEngine\Presentation\Shared\CustomerStorefrontCopy;
  * Classic checkout address policy for per-item Delivery Engine context.
  *
  * WooCommerce still owns billing and one checkout shipping address.
- * Delivery Engine owns per-item delivery addresses. Never silently copy.
+ * Delivery Engine owns per-item delivery addresses. An address the customer gave
+ * an item is never overwritten; items without one follow the checkout form
+ * (see {@see CheckoutAddressFollower}).
  * COR-026: in a mixed cart (managed Delivery lines plus native shippable
  * lines) the checkout shipping address belongs to the native lines, so the
  * managed address is never projected onto the posted shipping fields; each
@@ -166,19 +168,7 @@ final class CheckoutAddressPolicy {
 			echo '</div>';
 		}
 
-		if ( $summary['incomplete_delivery'] > 0 ) {
-			echo '<div class="woocommerce-error cetech-de-checkout-incomplete-address" role="alert">';
-			echo '<p>' . esc_html( CustomerStorefrontCopy::incomplete_address( $summary['incomplete_delivery'] ) ) . '</p>';
-			if ( ! empty( $summary['heterogeneous_incomplete_destinations'] ) ) {
-				echo '<p class="cetech-de-checkout-heterogeneous-destinations">'
-					. esc_html( CustomerStorefrontCopy::heterogeneous_incomplete_destinations() )
-					. '</p>';
-			}
-			echo $this->render_incomplete_actions( $summary ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper returns escaped HTML.
-			echo '</div>';
-		}
-
-		if ( $summary['has_delivery'] && [] !== $summary['complete_identities'] ) {
+		if ( $summary['has_own_address'] ) {
 			echo '<p class="cetech-de-checkout-keep-address">'
 				. esc_html( CustomerStorefrontCopy::items_keep_own_address() )
 				. '</p>';
@@ -298,6 +288,7 @@ final class CheckoutAddressPolicy {
 	 *     has_delivery: bool,
 	 *     incomplete_delivery: int,
 	 *     complete_identities: list<string>,
+	 *     has_own_address: bool,
 	 *     incomplete_matching_identities: list<string>,
 	 *     heterogeneous_incomplete_destinations: bool,
 	 *     can_apply_checkout_address: bool,
@@ -312,6 +303,7 @@ final class CheckoutAddressPolicy {
 		$incomplete_locations           = [];
 		$has_pickup                     = false;
 		$has_delivery                   = false;
+		$has_own_address                = false;
 		$incomplete_delivery            = 0;
 		$first_incomplete_anchor        = '';
 		$native_shipping_lines          = 0;
@@ -346,6 +338,7 @@ final class CheckoutAddressPolicy {
 			$has_delivery = true;
 
 			if ( $context instanceof CustomerCartContext && $context->hasCompleteDeliveryAddress() ) {
+				$has_own_address = $has_own_address || ! isset( $item[ CustomerCartContext::FOLLOWS_CHECKOUT_KEY ] );
 				if ( is_string( $context->delivery_location_identity ) && '' !== $context->delivery_location_identity ) {
 					$complete_identities[] = $context->delivery_location_identity;
 				}
@@ -380,6 +373,7 @@ final class CheckoutAddressPolicy {
 			'has_delivery'                          => $has_delivery,
 			'incomplete_delivery'                   => $incomplete_delivery,
 			'complete_identities'                   => $unique_complete,
+			'has_own_address'                       => $has_own_address,
 			'incomplete_matching_identities'        => $unique_incomplete,
 			'heterogeneous_incomplete_destinations' => $heterogeneous,
 			'can_apply_checkout_address'            => $incomplete_delivery > 0 && ! $heterogeneous,
@@ -479,7 +473,7 @@ final class CheckoutAddressPolicy {
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function canonicalize_checkout_address( array $address ): array {
+	public function canonicalize_checkout_address( array $address ): array {
 		if ( ! $this->canonicalizer instanceof CheckoutAddressCanonicalizer ) {
 			return $address;
 		}

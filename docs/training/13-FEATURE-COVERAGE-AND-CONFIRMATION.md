@@ -49,9 +49,9 @@ Tick on the live training site. Keep one copy per trainee (or per site smoke).
 |---|---------|----------|-----------------|------|
 | A1 | Overview is the everyday home | [00](00-START-HERE.md), [05](05-STAFF-TRAINING-MANUAL.md) M1 | Open **Delivery Engine → Overview**. Name readiness, defaults, Needs Attention. | ☐ |
 | A2 | Everyday menu (no hunting old names) | [00](00-START-HERE.md), [05](05-STAFF-TRAINING-MANUAL.md) M2 | Point to Overview, Site-wide Defaults, Options, Areas, **Location Packs**, Charges, Pickup Locations, Product Exceptions, Needs Attention, Settings. | ☐ |
-| A2b | Location Pack is not a price | [14](14-LOCATION-PACKS-AND-GEOGRAPHY.md), [01](01-QUICK-START.md) | Open **Location Packs**. Explain **ready**. State that GH₵30 lives on Delivery Charges. | ☐ |
+| A2b | Location Pack is not a price | [14](14-LOCATION-PACKS-AND-GEOGRAPHY.md), [01](01-QUICK-START.md) | Open **Location Packs**. Explain **Ready**. State that GH₵30 lives on Delivery Charges. | ☐ |
 | A2c | Coverage Group modes | [15](15-DELIVERY-AREAS-AND-COVERAGE-GROUPS.md) | Name **Entire selected area**, **Selected locations**, **Entire selected area except…**. Teaching example: Accra, Tema, Madina, Adenta. | ☐ |
-| A2d | Review required + reconciliation | [15](15-DELIVERY-AREAS-AND-COVERAGE-GROUPS.md#review-required) | Explain data was not destroyed. Point to **Run safe legacy reconciliation**. Do not propose delete/recreate. | ☐ |
+| A2d | Review required + reconciliation | [15](15-DELIVERY-AREAS-AND-COVERAGE-GROUPS.md#review-required) | Explain data was not destroyed. Point to **Match older areas now**. Do not propose delete/recreate. | ☐ |
 | A3 | Site-wide Defaults per fulfilment type | [02](02-COMPLETE-ADMIN-GUIDE.md), [05](05-STAFF-TRAINING-MANUAL.md) M6 | Open Site-wide Defaults. Name In Warehouse, In Store, International, and the primary default. | ☐ |
 | A4 | Field-by-field inheritance | [01](01-QUICK-START.md), [05](05-STAFF-TRAINING-MANUAL.md) M3 | On **#39705**, show **Currently using** Site-wide Default. Explain that changing Estimated delivery does not freeze Delivery Options. | ☐ |
 | A5 | Delivery Options (public names) | [12](12-SETUP-CONFIGURE-AND-TEST.md) §2 | Open Delivery Options. Name one public option customers would see. | ☐ |
@@ -111,7 +111,7 @@ Train in [11](11-STAGE-14-SHIPMENTS.md) and playbook 20–30. Confirm each that 
 
 | # | Feature | Pass |
 |---|----------|------|
-| D1 | Enable shipment records (Administrator) — playbook 20 | ☐ |
+| D1 | Keep shipment records (Administrator) — playbook 20 | ☐ |
 | D2 | Find a shipment; it is not a new order — playbook 21 | ☐ |
 | D3 | Happy-path statuses — playbook 22 | ☐ |
 | D4 | Save tracking; customer **Track shipment** only with a safe URL — playbook 23 | ☐ |
@@ -134,9 +134,9 @@ Train in [12](12-SETUP-CONFIGURE-AND-TEST.md) Bulk Tools and playbook 41–42. D
 | E1 | Menu **Delivery Engine → Bulk Tools** | Open Catalog, Import / Export, Validation & Cleanup, Jobs / History, Charges. | ☐ |
 | E2 | Catalog Preview before Apply | Run a **Preview** on QA targets only. Read Would fail vs ready. Do not Apply a failed preview. | ☐ |
 | E3 | Jobs / History | After an authorised Apply, the job appears. Wait for background batches. Do not click Apply repeatedly. | ☐ |
-| E4 | Rollback | Authorised staff can roll back a completed job from Jobs / History when the screen offers it. | ☐ |
+| E4 | Undo | Authorised staff can undo a completed job from Jobs / History when the screen offers it. | ☐ |
 | E5 | Validation & Cleanup | Run a Validation Scan. It reports problems; it does not invent free shipping. | ☐ |
-| E6 | Charges preview | Preview a Delivery Charge amount change on QA only. Apply and rollback only with authorisation. | ☐ |
+| E6 | Charges preview | Preview a Delivery Charge amount change on QA only. Apply and undo only with authorisation. | ☐ |
 | E7 | Import / Export | Staff know this is administrator-only. Do not import a package onto production without a change window. | ☐ |
 
 If the trainee is not an administrator, mark E1–E7 **N/A** and confirm they will not open Bulk Tools without authorisation.

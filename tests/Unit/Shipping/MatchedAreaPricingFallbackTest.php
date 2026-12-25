@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Tests\Unit\Shipping;
 
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
+use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidator;
 use CetechDeliveryEngine\Application\Destination\DestinationZoneMatcher;
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolver;
 use CetechDeliveryEngine\Application\Destination\RegionCodeLabelMatcher;
 use CetechDeliveryEngine\Application\Destination\WooCommerceStateCatalogInterface;
+use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotBuilder;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
+use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionValidator;
 use CetechDeliveryEngine\Application\Shipping\CartLineShippingAssessorInterface;
 use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
 use CetechDeliveryEngine\Application\Shipping\SelectedOfferShippingIntegration;
@@ -17,6 +20,7 @@ use CetechDeliveryEngine\Application\Shipping\SelectedOfferShippingRateCalculato
 use CetechDeliveryEngine\Application\Shipping\ShippingRateCalculationGate;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Core\Requirements;
+use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
 use CetechDeliveryEngine\Domain\Enum\DestinationRuleType;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentAvailability;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
@@ -24,6 +28,7 @@ use CetechDeliveryEngine\Domain\Enum\RateCardChargeType;
 use CetechDeliveryEngine\Domain\Enum\RecordStatus;
 use CetechDeliveryEngine\Domain\ProductRule\ProductDeliveryRuleRepositoryInterface;
 use CetechDeliveryEngine\Support\Logger;
+use CetechDeliveryEngine\Tests\Support\PdpPrecisionTestKit;
 use CetechDeliveryEngine\Tests\Unit\Runtime\InMemoryDestinationRuleRepository;
 use CetechDeliveryEngine\Tests\Unit\Runtime\InMemoryDestinationZoneRepository;
 use CetechDeliveryEngine\Tests\Unit\Runtime\InMemoryQuoteRateCardRepository;
@@ -117,6 +122,26 @@ final class MatchedAreaPricingFallbackTest extends TestCase {
 		self::assertSame( SelectedOfferShippingRateCalculator::BLOCK_QUOTE_FAILED, $result->block_reason );
 	}
 
+	public function test_an_option_without_a_price_can_be_agreed_after_the_order_but_a_broken_price_cannot(): void {
+		\CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder::install( static fn ( int $offer_id ): bool => self::AIR_OFFER_ID === $offer_id );
+
+		try {
+			$package  = $this->managed_package( self::AIR_OFFER_ID, FulfilmentAvailability::InternationalFulfilment->value );
+			$no_price = $this->calculator( [ $this->card( 1, self::STANDARD_OFFER_ID, self::ACCRA_ID, '50.00' ) ] )->calculate_for_package( $package );
+			$priced   = $this->calculator( [ $this->card( 1, self::AIR_OFFER_ID, self::ACCRA_ID, '120.00' ) ] )->calculate_for_package( $package );
+			$broken   = $this->calculator( [ $this->card( 1, self::AIR_OFFER_ID, self::ACCRA_ID, 'banana' ) ] )->calculate_for_package( $package );
+		} finally {
+			\CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder::install( null );
+		}
+
+		self::assertTrue( $no_price->success );
+		self::assertTrue( $no_price->fee_after_order );
+		self::assertSame( 0.0, (float) $no_price->total_amount );
+		self::assertSame( '120.0000', $priced->total_amount );
+		self::assertFalse( $priced->fee_after_order );
+		self::assertFalse( $broken->success );
+	}
+
 	public function test_invalid_accra_air_rate_does_not_fall_through_to_greater_accra(): void {
 		$result = $this->calculator(
 			[
@@ -140,6 +165,34 @@ final class MatchedAreaPricingFallbackTest extends TestCase {
 
 		self::assertFalse( $result->success );
 		self::assertSame( SelectedOfferShippingRateCalculator::BLOCK_QUOTE_FAILED, $result->block_reason );
+	}
+
+	public function test_an_area_that_is_closed_or_needs_a_larger_order_does_not_fall_back_to_a_broader_area(): void {
+		foreach (
+			[
+				SelectedOfferShippingRateCalculator::BLOCK_ORDER_BY_PASSED     => [ 'order_by_time' => '00:01' ],
+				SelectedOfferShippingRateCalculator::BLOCK_BELOW_MINIMUM_ORDER => [ 'minimum_amount' => '500' ],
+			] as $reason => $rules
+		) {
+			$started                 = $_SERVER['REQUEST_TIME'];
+			$_SERVER['REQUEST_TIME'] = strtotime( '2027-01-15 12:00:00 UTC' );
+			try {
+				$result = $this->calculator(
+					[
+						[ 'price_rules' => $rules ] + $this->card( 1, self::AIR_OFFER_ID, self::ACCRA_ID, '120.00' ),
+						$this->card( 2, self::AIR_OFFER_ID, self::GREATER_ACCRA_ID, '150.00' ),
+					]
+				)->calculate_for_package(
+					[ 'cetech_de_price_rules' => [ 'order_amount' => '403.00', 'times_passed' => 1 ] ]
+					+ $this->managed_package( self::AIR_OFFER_ID, FulfilmentAvailability::InternationalFulfilment->value )
+				);
+			} finally {
+				$_SERVER['REQUEST_TIME'] = $started;
+			}
+
+			self::assertFalse( $result->success );
+			self::assertSame( $reason, $result->block_reason );
+		}
 	}
 
 	public function test_managed_package_never_exposes_native_woocommerce_fallback(): void {
@@ -276,6 +329,39 @@ final class MatchedAreaPricingFallbackTest extends TestCase {
 
 		self::assertTrue( $result->success );
 		self::assertSame( '150.0000', $result->total_amount );
+	}
+
+	/** The last check before payment compares the order's own record with the price charged. */
+	public function test_the_order_records_the_wider_areas_price_that_checkout_charged(): void {
+		PdpPrecisionTestKit::seed_simple_product();
+		$flags     = PdpPrecisionTestKit::enable_flags();
+		$validator = new ProductDeliverySelectionValidator( $flags, new Requirements(), PdpPrecisionTestKit::source(), PdpPrecisionTestKit::builder() );
+		$offer     = PdpPrecisionTestKit::DELIVERY_OFFER_ID;
+		$cards     = [
+			$this->card( 1, self::STANDARD_OFFER_ID, self::ACCRA_ID, '50.00' ),
+			$this->card( 2, $offer, self::GREATER_ACCRA_ID, '45.50' ),
+		];
+		$calculator = $this->calculator( $cards );
+		$builder    = new OrderDeliverySnapshotBuilder(
+			new CartDeliverySelectionRevalidator( $flags, new Requirements(), $validator ),
+			( new \ReflectionProperty( $calculator, 'destination_resolver' ) )->getValue( $calculator ),
+			$calculator,
+			new RateQuoteEngine( new InMemoryQuoteRateCardRepository( $cards ) ),
+			$this->createStub( DeliveryOfferRepositoryInterface::class )
+		);
+		$choice = $validator->validate( PdpPrecisionTestKit::PRODUCT_ID, null, 'in_store:delivery:' . $offer );
+		$order  = new class() extends \WC_Order {
+			public function get_currency( string $context = 'view' ): string { return strtoupper( (string) get_woocommerce_currency() ); }
+			public function get_shipping_country( string $context = 'view' ): string { return 'GH'; }
+			public function get_shipping_state( string $context = 'view' ): string { return 'AA'; }
+			public function get_shipping_city( string $context = 'view' ): string { return 'Accra'; }
+			public function get_shipping_postcode( string $context = 'view' ): string { return ''; }
+		};
+
+		$line = $builder->build_line_snapshot( 'line', [ 'product_id' => PdpPrecisionTestKit::PRODUCT_ID, 'variation_id' => 0, 'quantity' => 1, CartDeliverySelectionCapture::CART_SELECTION_KEY => $choice->intent ], $order );
+
+		self::assertSame( [ '45.5000', 'quoted', 2 ], [ $line?->quoted_amount, $line?->quote_status, $line?->rate_card_id ] );
+		self::assertSame( self::ACCRA_ID, $line?->destination_zone_id, 'The area on the order stays the shopper\'s own.' );
 	}
 
 	/**

@@ -162,7 +162,7 @@ final class CustomerOrderMachineFactsAndAuthorityTest extends TestCase {
 
 		self::assertStringContainsString( 'Good Widget', $html );
 		self::assertStringContainsString( 'Broken Lamp', $html, 'the unreadable member is listed, not hidden' );
-		self::assertStringContainsString( 'Malformed delivery snapshot', $html );
+		self::assertStringContainsString( 'The saved delivery details are damaged', $html );
 		self::assertStringNotContainsString( '{"not json', $html, 'raw meta is never shown' );
 	}
 

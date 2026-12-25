@@ -406,6 +406,27 @@ describe('shopping destination (DE-CTX-007, advisory)', () => {
 		expect(api.seedSelector(selector, { country: 'GH', city: 'Accra' })).toBe(false);
 	});
 
+	it('replaces the default country, and never seeds a country the product does not offer', () => {
+		document.body.innerHTML = `
+			<fieldset data-cetech-de-selector="1">
+				<fieldset data-cetech-de-matching-location="1" data-cetech-de-default-place="1">
+					<input type="hidden" name="cetech_de_matching_country" value="GH" />
+					<input type="text" name="cetech_de_matching_state" value="" />
+					<input type="text" name="cetech_de_matching_city" value="" />
+				</fieldset>
+			</fieldset>`;
+		window.fetch = batchFetch([]);
+		const api = loadEmbeds();
+		const selector = document.querySelector('[data-cetech-de-selector]');
+		const city = selector.querySelector('[name="cetech_de_matching_city"]');
+
+		expect(api.seedSelector(selector, { country: 'NG', city: 'Lagos' }, true)).toBe(false);
+		expect(city.value).toBe('');
+		expect(api.seedSelector(selector, { country: 'GH', state: 'AA', city: 'Accra' }, true)).not.toBe(false);
+		expect(city.value).toBe('Accra');
+		expect(api.seedSelector(selector, { country: 'GH', city: 'Tema' }, true)).toBe(false);
+	});
+
 	it('asks for a country first and reports a refused save', async () => {
 		document.body.innerHTML = destinationBlock();
 		const calls = [];

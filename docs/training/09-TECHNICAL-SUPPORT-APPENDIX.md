@@ -65,10 +65,10 @@ Do not flip Advanced cutover switches without a change window and owner approval
 | AdministratorAccessRecovery | `manage_options` + nonce; independent of diagnostics | Restore Administrator Access notice |
 | Schema 6 geography | Tables `geography_packs`, `geography_locations`, `geography_location_aliases`, `geography_provider_mappings` | Location Packs UI |
 | Schema 6 coverage | Tables `destination_coverage_groups`, `destination_coverage_members`, `destination_coverage_postcodes` | Delivery Area Coverage Groups |
-| Pack statuses | `pending`, `importing`, `ready`, `failed`. Usable dataset ≈ **ready** (or last successful checksum) | Installed packs Status column |
-| Review required | Group not usable until `review_required` is cleared after human confirm (`isUsable` = active + not review_required + root) | Inline warning + **I reviewed this migrated coverage** |
-| Safe reconciliation | Revisits empty / migration review-required / unresolved records; skips protected manual canonical coverage | **Run safe legacy reconciliation** |
-| Action Scheduler | Batched pack import / upgrade ticks | Progress column; **Continue / retry** |
+| Pack statuses | `pending`, `importing`, `ready`, `failed`. Usable dataset ≈ **ready** (or last successful checksum). Staff see “Waiting to start”, “Loading”, “Ready” and “Needs attention” | Your town lists, Status column |
+| Review required | Group not usable until `review_required` is cleared after human confirm (`isUsable` = active + not review_required + root) | Inline warning + **I checked these places and they are right** |
+| Safe reconciliation | Revisits empty / migration review-required / unresolved records; skips protected manual canonical coverage | **Match older areas now** |
+| Action Scheduler | Batched pack import / upgrade ticks | Progress column; **Continue or try again** |
 
 ---
 

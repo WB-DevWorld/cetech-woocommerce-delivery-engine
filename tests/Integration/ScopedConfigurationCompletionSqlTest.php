@@ -222,7 +222,7 @@ final class ScopedConfigurationCompletionSqlTest extends TestCase {
 			$service->reset( ConfigurationScopeType::Product, 101, '', null, null, 'reset-slice', null );
 			self::fail( 'A reset token must not replay a different slice.' );
 		} catch ( \RuntimeException $exception ) {
-			self::assertStringContainsString( 'does not match the saved operation', $exception->getMessage() );
+			self::assertStringContainsString( 'already used for another change', $exception->getMessage() );
 		}
 
 		$recreated = $service->save( $this->product_command( 'in_store', '3', 'recreate' ) );

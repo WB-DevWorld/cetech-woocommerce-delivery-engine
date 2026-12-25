@@ -12,10 +12,11 @@ use CetechDeliveryEngine\Core\Requirements;
 use WC_Order;
 
 /**
- * Customer-safe shipment cards on WooCommerce My Account → View Order.
+ * Customer-safe shipment cards on WooCommerce My Account → View Order, and on the delivery status page.
  *
  * Does not render on thank-you, product, cart, checkout, or email surfaces.
- * COR-034: renders only for a viewer OrderSurfaceAuthority accepts for this order.
+ * COR-034: render() shows them only to a viewer OrderSurfaceAuthority accepts for this order.
+ * DeliveryStatusPage checks its visitor itself and calls render_cards().
  */
 final class CustomerShipmentRenderer {
 
@@ -55,8 +56,13 @@ final class CustomerShipmentRenderer {
 			return;
 		}
 
-		$cards = $this->query->cards_for_order( $order );
+		$this->render_cards( $this->query->cards_for_order( $order ) );
+	}
 
+	/**
+	 * @param list<CustomerShipmentCard> $cards
+	 */
+	public function render_cards( array $cards ): void {
 		if ( [] === $cards ) {
 			return;
 		}
@@ -107,6 +113,8 @@ final class CustomerShipmentRenderer {
 			$this->eta_row( $card );
 		}
 
+		$this->detail_row( __( 'We’ll keep your items until', 'cetech-woocommerce-delivery-engine' ), $card->keep_until );
+
 		$items = $this->items_text( $card );
 
 		if ( '' !== $items ) {
@@ -144,6 +152,17 @@ final class CustomerShipmentRenderer {
 
 		if ( null !== $card->public_note ) {
 			echo '<p class="cetech-de-customer-shipment__note">' . esc_html( $card->public_note ) . '</p>';
+		}
+
+		if ( [] !== $card->steps ) {
+			echo '<h4 class="cetech-de-customer-shipment__steps-title">' . esc_html__( 'What happened so far', 'cetech-woocommerce-delivery-engine' ) . '</h4>';
+			echo '<ol class="cetech-de-customer-shipment__steps">';
+
+			foreach ( $card->steps as $step ) {
+				echo '<li><span class="cetech-de-customer-shipment__step">' . esc_html( $step['label'] ) . '</span> <span class="cetech-de-customer-shipment__step-time">' . esc_html( $step['when'] ) . '</span></li>';
+			}
+
+			echo '</ol>';
 		}
 
 		echo '</article>';

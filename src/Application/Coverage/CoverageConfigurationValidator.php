@@ -129,16 +129,16 @@ final class CoverageConfigurationValidator {
 		);
 
 		if ( CoverageMode::SelectedDescendants === $mode && [] === $includes ) {
-			$errors[] = sprintf( '%s is set to selected locations but has no included localities.', $label );
+			$errors[] = sprintf( '%s is set to selected locations, but no town is chosen.', $label );
 		}
 		if ( CoverageMode::EntireArea === $mode && [] !== $includes ) {
-			$errors[] = sprintf( '%s is entire-area coverage and cannot also list included localities.', $label );
+			$errors[] = sprintf( '%s covers the entire area, so it cannot also list single towns.', $label );
 		}
 		if ( CoverageMode::EntireExcept === $mode && [] === $excludes ) {
-			$errors[] = sprintf( '%s is entire-area except… but has no exclusions.', $label );
+			$errors[] = sprintf( '%s is set to “entire area except…”, but no place is left out.', $label );
 		}
 		if ( CoverageMode::SelectedDescendants === $mode && [] !== $excludes ) {
-			$errors[] = sprintf( '%s selected-location coverage cannot also list exclusions.', $label );
+			$errors[] = sprintf( '%s covers only the towns you chose, so it cannot also leave places out.', $label );
 		}
 
 		$postcodes = $this->validate_postcodes(
@@ -173,7 +173,7 @@ final class CoverageConfigurationValidator {
 					$mapped_locality = [] !== $includes;
 					if ( ! $mapped_locality && ! $confirm_scope ) {
 						$errors[] = sprintf(
-							'%s cannot be activated as entire-area coverage while a migrated city is still unresolved. Map the city or confirm a broader replacement scope.',
+							'%s used to cover one town that we could not find in the town list. Choose the town, or tick the box to cover the entire area.',
 							$label
 						);
 

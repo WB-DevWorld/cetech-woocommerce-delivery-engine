@@ -83,7 +83,7 @@ final class BulkJobItemResultPresenter {
 				[
 					'field'    => __( 'Product Exception', 'cetech-woocommerce-delivery-engine' ),
 					'current'  => $this->current_exception_summary( $item ),
-					'proposed' => __( 'Restore Site-wide inheritance', 'cetech-woocommerce-delivery-engine' ),
+					'proposed' => __( 'Use Site-wide Defaults again', 'cetech-woocommerce-delivery-engine' ),
 				],
 			];
 		}
@@ -128,7 +128,7 @@ final class BulkJobItemResultPresenter {
 
 		return [
 			[
-				'field'    => __( 'Resolver health', 'cetech-woocommerce-delivery-engine' ),
+				'field'    => __( 'Delivery settings check', 'cetech-woocommerce-delivery-engine' ),
 				'current'  => $current,
 				'proposed' => $finding,
 			],
@@ -259,7 +259,7 @@ final class BulkJobItemResultPresenter {
 
 	private function fulfilment_proposed( CatalogFieldAction $action ): string {
 		if ( CatalogFieldAction::CLEAR_OVERRIDE === $action->action || CatalogFieldAction::COLLECTION_INHERIT === $action->action ) {
-			return __( 'Restore Site-wide inheritance', 'cetech-woocommerce-delivery-engine' );
+			return __( 'Use Site-wide Defaults again', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		return $this->fulfilment_label( (string) $action->value );
@@ -268,15 +268,15 @@ final class BulkJobItemResultPresenter {
 	private function current_offers( BulkJobItem $item ): string {
 		$row = $item->before_snapshot['collections'][ ConfigurationFieldKey::DELIVERY_OFFER_IDS ] ?? null;
 		if ( ! is_array( $row ) ) {
-			return __( 'Uses inherited Delivery Options', 'cetech-woocommerce-delivery-engine' );
+			return __( 'Uses the Delivery Options of the level above', 'cetech-woocommerce-delivery-engine' );
 		}
 		$mode = (string) ( $row['mode'] ?? '' );
 		if ( 'inherit' === $mode || '' === $mode ) {
-			return __( 'Uses inherited Delivery Options', 'cetech-woocommerce-delivery-engine' );
+			return __( 'Uses the Delivery Options of the level above', 'cetech-woocommerce-delivery-engine' );
 		}
 		$names = $this->member_names( (array) ( $row['members'] ?? [] ) );
 		if ( [] === $names ) {
-			return __( 'Uses inherited Delivery Options', 'cetech-woocommerce-delivery-engine' );
+			return __( 'Uses the Delivery Options of the level above', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		return implode( ', ', $names );
@@ -307,7 +307,7 @@ final class BulkJobItemResultPresenter {
 					__( 'Replace with %s', 'cetech-woocommerce-delivery-engine' ),
 					implode( ', ', $names )
 				),
-			CatalogFieldAction::COLLECTION_INHERIT => __( 'Restore inherited Delivery Options', 'cetech-woocommerce-delivery-engine' ),
+			CatalogFieldAction::COLLECTION_INHERIT => __( 'Use the Delivery Options of the level above again', 'cetech-woocommerce-delivery-engine' ),
 			default => implode( ', ', $names ),
 		};
 	}
@@ -323,7 +323,7 @@ final class BulkJobItemResultPresenter {
 
 	private function generic_proposed( CatalogFieldAction $action ): string {
 		if ( CatalogFieldAction::CLEAR_OVERRIDE === $action->action || CatalogFieldAction::COLLECTION_INHERIT === $action->action ) {
-			return __( 'Restore Site-wide inheritance', 'cetech-woocommerce-delivery-engine' );
+			return __( 'Use Site-wide Defaults again', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		return $this->entity_name( (string) $action->value );
@@ -390,7 +390,7 @@ final class BulkJobItemResultPresenter {
 
 	private function unchanged_reason_label( string $reason ): string {
 		return match ( $reason ) {
-			'already_inherited' => __( 'Already uses Site-wide inheritance.', 'cetech-woocommerce-delivery-engine' ),
+			'already_inherited' => __( 'Already uses the Site-wide Defaults.', 'cetech-woocommerce-delivery-engine' ),
 			'already_correct' => __( 'Already matches the proposed settings.', 'cetech-woocommerce-delivery-engine' ),
 			'no_change' => __( 'No settings would change.', 'cetech-woocommerce-delivery-engine' ),
 			default => __( 'No settings would change.', 'cetech-woocommerce-delivery-engine' ),

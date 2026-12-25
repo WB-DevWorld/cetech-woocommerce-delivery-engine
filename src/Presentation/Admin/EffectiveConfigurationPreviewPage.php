@@ -135,7 +135,7 @@ final class EffectiveConfigurationPreviewPage {
 			if ( ! $this->product_exists( $product_id ) ) {
 				AdminPageLayout::render_warning(
 					__( 'Invalid product', 'cetech-woocommerce-delivery-engine' ),
-					__( 'Select a valid product. The supplied product ID could not be loaded in WooCommerce.', 'cetech-woocommerce-delivery-engine' )
+					__( 'Choose another product. This one was not found in WooCommerce.', 'cetech-woocommerce-delivery-engine' )
 				);
 			} else {
 				// phpcs:ignore WordPress.Security.NonceVerification.Recommended

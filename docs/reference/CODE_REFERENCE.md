@@ -8,14 +8,14 @@ Built from the source by `php scripts/verify-docs.php --write`. CI fails when th
 
 | Item | Value |
 | --- | --- |
-| Plugin version | `1.0.0-m3.0-dev.11` |
+| Plugin version | `1.0.0-m3.0-dev.13` |
 | Database (schema) version | `15` |
 | WordPress, at least | 6.5 |
 | PHP, at least | 8.3 |
 | WooCommerce, at least | 8.0 |
 | Text domain | `cetech-woocommerce-delivery-engine` |
 
-## Feature switches (34)
+## Feature switches (30)
 
 Each switch is a WordPress option named `cetech_de_` plus the name below. The texts are the ones staff see.
 
@@ -25,35 +25,31 @@ Each switch is a WordPress option named `cetech_de_` plus the name below. The te
 | `enable_cart_delivery_selection_capture` | off | Remember the shopper’s delivery choice in the cart | Stores the selected delivery option with the cart item so it can be checked later. |
 | `enable_checkout_delivery_selection_validation` | off | Check delivery choices at checkout | Confirms the shopper’s delivery choice is still valid before the order is placed. |
 | `enable_woocommerce_shipping_rate_calculation` | off | Calculate delivery fees in WooCommerce shipping | Adds the selected delivery option’s fee as a WooCommerce shipping rate. |
-| `enable_order_delivery_snapshot_persistence` | off | Save delivery details on the order | Stores a locked copy of the chosen delivery option on the order after checkout. |
-| `enable_customer_order_delivery_summary` | off | Show delivery details on customer order pages | Displays the saved delivery summary on the customer’s order screen. |
-| `enable_customer_email_delivery_summary` | off | Include delivery details in order emails | Adds the saved delivery summary to WooCommerce customer emails. |
-| `enable_shipment_records` | off | Enable shipment records | Turns on shipment creation and the staff Shipments workspace for eligible paid Delivery Engine orders. |
-| `enable_customer_timeline` | off | Customer delivery timeline (future feature) | Reserved for a future customer-facing tracking timeline. Not part of this release. |
-| `enable_tracking_links` | off | Enable customer tracking links | Allows customers to use Track shipment when a shipment has a valid tracking URL. This does not contact carriers or update tracking automatically. |
-| `enable_wpml_adapter` | off | WPML language adapter | Optional WPML compatibility. No adapter is implemented in this release. |
-| `enable_wcml_adapter` | off | WooCommerce Multilingual adapter | Optional WCML compatibility. No adapter is implemented in this release. |
-| `enable_woodmart_adapter` | off | WoodMart theme adapter | No dedicated WoodMart adapter. Core delivery uses generic WooCommerce hooks. |
-| `enable_wcfm_adapter` | off | WCFM marketplace adapter | Reserved stored key. WCFM administrative isolation is automatic when WCFM is present and cannot be turned off. Vendor fulfilment screens are not provided. |
-| `enable_vitepos_adapter` | off | Vitepos adapter | Optional Vitepos compatibility. No adapter is implemented in this release. |
-| `enable_bulk_import` | off | Bulk import tools | Bulk Tools are available from the Delivery Engine menu when the user has the required capability. This stored key is unused. |
+| `enable_order_delivery_snapshot_persistence` | off | Save delivery details on orders | Stores a locked copy of the chosen delivery option on the order after checkout. |
+| `enable_customer_order_delivery_summary` | off | Show delivery details on the customer’s order page | Displays the saved delivery summary on the customer’s order screen. |
+| `enable_customer_email_delivery_summary` | off | Show delivery details in order emails | Adds the saved delivery summary to WooCommerce customer emails. |
+| `enable_shipment_records` | off | Keep shipment records | Creates a shipment for each paid delivery order and shows the Shipments page to staff. |
+| `enable_tracking_links` | off | Show tracking links to customers | Shows customers a “Track shipment” button when staff have added a tracking link. It does not contact the carrier or update by itself. |
 | `enable_classic_checkout_adapter` | **on** | Classic checkout support | Classic WooCommerce checkout remains automatically available. |
-| `enable_blocks_adapter` | off | WooCommerce Cart and Checkout Blocks | Blocks support is automatic when WooCommerce Cart or Checkout Blocks are present. This stored key is not an operator switch. |
-| `enable_category_rules` | off | Category-based product rules | Allows legacy delivery rules to target product categories. |
-| `enable_site_fallback_rule` | off | Site-wide fallback product rule | Uses a fallback legacy rule when no product-specific rule matches. |
-| `enable_effective_configuration_runtime` | off | Use Site-wide Defaults at checkout | When active, eligible products use Site-wide Defaults and Product Exceptions for live checkout. Activated with the Delivery Engine; not an ordinary Settings switch. |
-| `enable_variable_product_ecr_runtime` | off | Use Site-wide Defaults for product variations | Variation inheritance and overrides follow Site-wide Defaults when that runtime is active. |
-| `demo_data_on_activation` | off | Demo data on activation | Not used. This release does not seed demo Delivery Areas, Delivery Options, or Delivery Charges. |
+| `enable_blocks_adapter` | off | WooCommerce Cart and Checkout Blocks | Nothing to turn on. It works automatically when your shop uses the Cart or Checkout blocks. |
+| `enable_category_rules` | off | Category-based product rules | Lets older delivery rules apply to a whole product category. |
+| `enable_site_fallback_rule` | off | Older rule for all other products | Uses one older rule for every product that has no rule of its own. |
+| `enable_effective_configuration_runtime` | off | Use Site-wide Defaults at checkout | Checkout uses your Site-wide Defaults and Product Exceptions. The “Activate Delivery Engine” button turns this on. |
+| `enable_variable_product_ecr_runtime` | off | Use Site-wide Defaults for product variations | Product variations use your Site-wide Defaults too, unless a variation has its own settings. |
 | `enable_promised_dates` | off | Show promised delivery dates | Shows a delivery date range from the published delivery promise rules instead of a duration. Where no rule applies, customers keep seeing the duration. |
 | `enable_emergency_pause_control` | off | Emergency pause control | Lets administrators pause and resume delivery checkout, with a reason and an optional end time. |
-| `enable_delivery_embeds` | off | Delivery shortcodes and blocks | Makes the delivery selector and delivery information available as shortcodes and blocks. |
+| `enable_delivery_embeds` | off | Delivery shortcodes and blocks | Lets you put the delivery choice and delivery information on any page, with a shortcode or a block. |
 | `enable_rest_api` | off | Delivery Engine REST API | Lets authorised users and systems read delivery records, change shipment statuses and tracking, and create shipments for pay-on-delivery orders. |
 | `enable_webhooks` | off | Delivery events and webhooks | Records delivery events and sends them, signed, to the webhook addresses that have been added. Nothing is sent until an address is added. |
-| `enable_pickup_schedule` | off | Pickup hours, closures and capacity | Uses the opening hours, closed days and daily capacity set on each Pickup Location: customers see their planned collection day, and cannot choose a location that is closed or fully booked. Locations with nothing set work as before. Needs “Save delivery details on the order”. |
+| `enable_pickup_schedule` | off | Use pickup hours, closed days and daily limits | Uses the opening hours, closed days and daily capacity set on each Pickup Location: customers see their planned collection day, and cannot choose a location that is closed or fully booked. Locations with nothing set work as before. Needs “Save delivery details on orders”. |
 | `enable_pickup_collection` | off | Record store pickups | Lets staff mark store pickups as ready for collection and collected. Needs shipment records. Orders made while this is off get no pickup record automatically. |
-| `enable_shipment_status_emails` | off | Shipment status emails | Emails the customer when staff record that an order is dispatched, out for delivery, delivered, not delivered, delayed or ready for collection. Needs shipment records. Each email can be switched off or reworded in WooCommerce → Settings → Emails. |
+| `enable_shipment_status_emails` | off | Email customers about their delivery | Emails the customer when staff record that an order is dispatched, out for delivery, delivered, not delivered, delayed or ready for collection. Needs shipment records. Each email can be switched off or reworded in WooCommerce → Settings → Emails. |
 | `enable_complete_order_on_delivery` | off | Delivered completes the order | Sets a paid order from Processing to Completed when staff record that everything in it was delivered or collected. WooCommerce then sends its own “order completed” email. An order whose payment is not confirmed, such as cash on delivery, stays open for staff. Needs shipment records. |
+| `enable_delivery_status_page` | off | Delivery status page | Adds a page where a customer sees each delivery or pickup step without signing in, with the order number and the email address or phone number on the order. Shows no name, address or price. Needs shipment records. |
+| `enable_whatsapp_updates` | off | WhatsApp messages about shipment status | Sends WhatsApp messages to customers who asked for them on the delivery status page. Each message costs money, paid to WhatsApp. Needs the delivery status page and a WhatsApp Business connection. |
 | `enable_clean_start` | off | Clean start tool | Shows Delivery Engine → Clean Start to administrators. That page removes all delivery settings, shipments and history, and keeps the installed locations. Turning this on removes nothing. |
+| `enable_search_delivery_details` | off | Delivery details for search engines | Adds the delivery price and the number of days to the product data that WooCommerce prints for search engines, which may show them in results. A country is included only when every address in it can get the product delivered. Where areas have different prices it says “at most”. Delivery Options with an estimate typed as text are left out, so fill in their days. Nothing changes for shoppers on the page. |
+| `enable_delivery_fee_after_order` | off | Agree the delivery fee after the order | For places without a delivery price: the customer orders and pays for the products, staff send a delivery fee, and the customer accepts it or collects the goods. Choose which Delivery Options under Delivery Engine → Delivery Fees. Needs “Save delivery details on the order”. |
 | `enable_rider_page` | off | Riders and their phone page | Adds Delivery Engine → Riders. Staff give deliveries to a rider and send them a private link. The rider sees addresses and phone numbers on their phone, and records what was delivered and the cash collected. Turning this off closes every rider link. Needs shipment records. |
 
 ## Migrations (15)
@@ -129,7 +125,11 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | wp_option | `cetech_de_service_promise_adoption` | configuration |  |
 | wp_option | `cetech_de_event_cursors` | events |  |
 | wp_option | `cetech_de_checkout_refusal_alerts` | configuration |  |
+| wp_option | `cetech_de_delivery_status_page_id` | configuration |  |
+| wp_option | `cetech_de_whatsapp_connection` | configuration |  |
+| wp_option | `cetech_de_delivery_details_retention_months` | configuration |  |
 | wp_option | `cetech_de_clean_start_receipts` | data_lifecycle |  |
+| wp_option | `cetech_de_fee_after_order` | configuration |  |
 | wp_option | `cetech_de_capabilities_version` | bootstrap |  |
 | wp_option | `cetech_de_delete_data_on_uninstall` | data_lifecycle |  |
 | woo_crud_meta | `_cetech_de_delivery_quote_format` | order_snapshot |  |
@@ -152,6 +152,12 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | woo_crud_meta | `_cetech_de_cod_awaiting_shipment` | shipment |  |
 | woo_crud_meta | `_cetech_de_promise_snapshot` | order_snapshot |  |
 | woo_crud_meta | `_cetech_de_pickup_collection` | order_snapshot |  |
+| woo_crud_meta | `_cetech_de_whatsapp_consent` | order_snapshot |  |
+| woo_crud_meta | `_cetech_de_delivery_details_erased` | order_snapshot |  |
+| woo_crud_meta | `_cetech_de_fee_arrangement` | order_snapshot |  |
+| woo_crud_meta | `_cetech_de_fee_status` | order_snapshot |  |
+| woo_crud_meta | `_cetech_de_fee_for_order` | order_snapshot |  |
+| woo_crud_meta | `cetech_de_fee_after_order` | order_snapshot |  |
 | wp_user_api | `cetech_de_dismissed_notices` | user_preferences |  |
 | wp_user_api | `_cetech_de_shipments_reviewed_event_id` | user_preferences |  |
 | wp_user_api | `cetech_de_bulk_list_per_page` | user_preferences |  |
@@ -167,6 +173,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | woo_session | `cetech_de_customer_location` | customer_context |  |
 | woo_session | `cetech_de_shopping_destination` | customer_context |  |
 | woo_session | `cetech_de_delivery_prices_shown` | customer_context |  |
+| woo_session | `cetech_de_follows_checkout_address` | customer_context |  |
 | woo_session | `cetech_de` | shared_external |  |
 | woo_session | `shipping_for_package_0` | shared_external |  |
 | wp_transient | `cetech_de_activation_notice` | legacy_ephemeral | 60 s |
@@ -175,7 +182,11 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | wp_transient | `cetech_de_scoped_draft_` | legacy_ephemeral | 900 s |
 | wp_transient | `cetech_de_geo_rl_` | legacy_ephemeral | 60 s |
 | wp_transient | `cetech_de_embed_rl_` | legacy_ephemeral | 60 s |
+| wp_transient | `cetech_de_status_rl_` | legacy_ephemeral | 60 s |
+| wp_transient | `cetech_de_status_or_` | legacy_ephemeral | 60 s |
+| wp_transient | `cetech_de_opt_rl_` | legacy_ephemeral | 60 s |
 | wp_transient | `cetech_de_api_rl_` | legacy_ephemeral | 60 s |
+| wp_transient | `cetech_de_search_terms_` | legacy_ephemeral | 3,600 s |
 | wp_transient | `cetech_de_geo_` | legacy_ephemeral | 120 s |
 | native_options_envelope_v1 | `cetech_de_gc_geo_v1_` | geography_cache | 120 s |
 | wp_options_rows | `cetech_de_api_req_` | rest_api | 604,800 s |
@@ -191,6 +202,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | action_scheduler_api | `cetech_de_schema6_coverage_upgrade_tick` | owned_dispatch |  |
 | action_scheduler_api | `cetech_de_data_lifecycle_cleanup_batch` | owned_dispatch |  |
 | action_scheduler_api | `cetech_de_events_run` | owned_dispatch |  |
+| action_scheduler_api | `cetech_de_whatsapp_send` | owned_dispatch |  |
 | action_scheduler_api | `action_scheduler_shared_storage` | shared_external |  |
 | object_cache_provider | `cetech_de_geography` | shared_external |  |
 | object_cache_provider | `cetech_de_geography_managed_v1` | shared_external |  |
@@ -254,12 +266,14 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | `checkout.pause_updated` | The pause changed, for example its end time. |
 | `checkout.resumed` | Delivery checkout is open again. |
 
-## Extension points for PHP code (6)
+## Extension points for PHP code (8)
 
 | Hook | Kind | Called in |
 | --- | --- | --- |
+| `cetech_de_delivery_status_tries_per_minute` | filter | `src/Application/DeliveryStatus/DeliveryStatusLookup.php` |
 | `cetech_de_postcode_required_countries` | filter | `src/Application/Geography/GeographyPostcodeRelevance.php`, `src/Application/Geography/StorefrontGeographyEndpoint.php` |
 | `cetech_de_services_registered` | action | `src/Bootstrap/Plugin.php` |
+| `cetech_de_storefront_options_per_minute` | filter | `src/Support/StorefrontOptionsBudget.php` |
 | `cetech_de_submitted_delivery_option_key` | filter | `src/Application/Cart/CartDeliverySelectionCapture.php` |
 | `cetech_de_submitted_delivery_variation_id` | filter | `src/Application/Cart/CartDeliverySelectionCapture.php` |
 | `cetech_de_submitted_matching_location` | filter | `src/Application/Cart/CartDeliverySelectionCapture.php` |

@@ -15,6 +15,7 @@ use CetechDeliveryEngine\Application\CustomerContext\LocationAwareDeliveryOption
 use CetechDeliveryEngine\Application\CustomerContext\MatchingLocationOptionsEndpoint;
 use CetechDeliveryEngine\Application\CustomerContext\ProductPageQuoteContext;
 use CetechDeliveryEngine\Application\CustomerContext\ShopperDeliveryLocationPrecision;
+use CetechDeliveryEngine\Application\Destination\ServedPlaces;
 use CetechDeliveryEngine\Application\Runtime\ProductDeliveryConfigurationSourceInterface;
 use CetechDeliveryEngine\Application\Runtime\ProductDeliveryRuntimeConfigurationRouter;
 use CetechDeliveryEngine\Application\Pickup\PickupLocationAddressFormatter;
@@ -75,7 +76,8 @@ final class ProductDeliverySelectorRenderer {
 		private ?CustomerBrowsingLocationStore $browsing_store = null,
 		private ?LocationAwareDeliveryOptions $location_options = null,
 		private ?ShopperDeliveryLocationPrecision $precision = null,
-		private ?EmergencyControlRuntime $emergency_control = null
+		private ?EmergencyControlRuntime $emergency_control = null,
+		private ?ServedPlaces $served_places = null
 	) {
 	}
 
@@ -150,6 +152,9 @@ final class ProductDeliverySelectorRenderer {
 				'estimated'   => __( 'Estimated delivery', 'cetech-woocommerce-delivery-engine' ),
 				'selectOption' => __( 'Please select a delivery option for this product.', 'cetech-woocommerce-delivery-engine' ),
 				'enterLocation' => __( 'Please enter a delivery location for this product.', 'cetech-woocommerce-delivery-engine' ),
+				'townHint'      => __( 'Start typing your town', 'cetech-woocommerce-delivery-engine' ),
+				/* translators: %s: what the shopper typed. */
+				'townNotFound'  => __( 'We could not find “%s” among the places we deliver to. Check the spelling or try the nearest town.', 'cetech-woocommerce-delivery-engine' ),
 				'free'          => CustomerStorefrontCopy::free(),
 				'deliveryFee'   => CustomerStorefrontCopy::delivery_fee(),
 				'change'        => CustomerStorefrontCopy::change(),
@@ -198,11 +203,30 @@ final class ProductDeliverySelectorRenderer {
 	/** The location this render may print: none while embed markup renders. */
 	private function page_location(): ?MatchingLocation {
 		$location = $this->location_withheld ? null : $this->shopper_location();
-		if ( $location instanceof MatchingLocation ) {
-			do_action( ShopperPageCacheGuard::ACTION );
+		if ( ! $location instanceof MatchingLocation ) {
+			return null;
 		}
+		do_action( ShopperPageCacheGuard::ACTION );
 
-		return $location;
+		// A remembered country that is no longer offered can't be shown in the list: start afresh.
+		$offered = $this->served_places?->offered_countries();
+
+		return null === $offered || in_array( $location->country_identity, $offered, true ) ? $location : null;
+	}
+
+	/** The location fields, with the shop's own country already chosen for a shopper without a location. */
+	private function location_fields( ?MatchingLocation $browsing, bool $force_locality ): string {
+		return MatchingLocationFieldRenderer::render(
+			$browsing,
+			'cetech-de-matching',
+			false,
+			false,
+			false,
+			$force_locality,
+			'',
+			$this->served_places?->offered_countries(),
+			(string) $this->served_places?->default_country()
+		);
 	}
 
 	/**
@@ -417,7 +441,7 @@ final class ProductDeliverySelectorRenderer {
 		}
 		echo '<div class="cetech-de-delivery-selector__location" data-cetech-de-location-panel="1">';
 		echo '<p class="cetech-de-matching-location__prompt">' . esc_html( CustomerStorefrontCopy::where_do_you_want_this_item() ) . '</p>';
-		echo MatchingLocationFieldRenderer::render( $browsing, 'cetech-de-matching', false, false, false, $force_locality ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- renderer returns escaped HTML.
+		echo $this->location_fields( $browsing, $force_locality ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- renderer returns escaped HTML.
 		echo '</div>';
 		echo $this->pdp_context_input(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<div class="cetech-de-delivery-selector__status" role="status" aria-live="polite" data-cetech-de-status>';
@@ -542,7 +566,7 @@ final class ProductDeliverySelectorRenderer {
 			$location_hidden = FulfilmentChoice::Delivery->value !== $active_choice;
 			echo '<div class="cetech-de-delivery-selector__location"' . ( $location_hidden ? ' hidden' : '' ) . ' data-cetech-de-location-panel="1">';
 			echo '<p class="cetech-de-matching-location__prompt">' . esc_html( CustomerStorefrontCopy::where_do_you_want_this_item() ) . '</p>';
-			echo MatchingLocationFieldRenderer::render( $browsing, 'cetech-de-matching', false, false, false, $force_locality ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- renderer returns escaped HTML.
+			echo $this->location_fields( $browsing, $force_locality ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- renderer returns escaped HTML.
 			echo '</div>';
 		}
 		if ( [] === $groups[ FulfilmentChoice::Delivery->value ] ) {

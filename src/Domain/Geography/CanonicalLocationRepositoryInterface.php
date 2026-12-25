@@ -51,16 +51,17 @@ interface CanonicalLocationRepositoryInterface {
 	public function count_descendants( int $parent_id, ?GeographyLocationType $type = null, string $search = '' ): int;
 
 	/**
-	 * Count Active localities in a country, optionally constrained to a parent subtree.
+	 * Count Active localities in a country, optionally constrained to a parent subtree and to the
+	 * places the Delivery Areas cover.
 	 */
-	public function count_localities( string $country_code, ?int $parent_id, string $query = '' ): int;
+	public function count_localities( string $country_code, ?int $parent_id, string $query = '', ?ServedPlaceScope $scope = null ): int;
 
 	/**
 	 * Server-side locality search. Bounded. Exact prefix / contains of normalized names and aliases.
 	 *
 	 * @return list<CanonicalLocation>
 	 */
-	public function search_localities( string $country_code, ?int $parent_id, string $query, int $limit = 25, int $offset = 0 ): array;
+	public function search_localities( string $country_code, ?int $parent_id, string $query, int $limit = 25, int $offset = 0, ?ServedPlaceScope $scope = null ): array;
 
 	/**
 	 * @return list<CanonicalLocation>

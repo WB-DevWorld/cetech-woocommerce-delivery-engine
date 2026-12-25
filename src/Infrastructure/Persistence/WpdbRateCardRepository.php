@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Infrastructure\Persistence;
 
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshot;
 use CetechDeliveryEngine\Domain\Enum\RecordStatus;
+use CetechDeliveryEngine\Domain\RateCard\PriceRules;
 use CetechDeliveryEngine\Domain\RateCard\RateCardAmountFormatter;
 use CetechDeliveryEngine\Domain\RateCard\RateCardRepositoryInterface;
 
@@ -14,22 +15,74 @@ use CetechDeliveryEngine\Domain\RateCard\RateCardRepositoryInterface;
  *
  * Must not be read by customer-facing templates, cart/checkout flows,
  * WooCommerce shipping methods, REST/Store API responses, or emails.
+ *
+ * Every row carries its price rules under PriceRules::KEY: an empty array for none, false when they
+ * cannot be read.
  */
 final class WpdbRateCardRepository extends AbstractWpdbRepository implements RateCardRepositoryInterface {
+
+	private RateCardPriceRuleStore $price_rules;
+
+	public function __construct( ?RateCardPriceRuleStore $price_rules = null ) {
+		$this->price_rules = $price_rules ?? new RateCardPriceRuleStore();
+	}
 
 	protected function table_suffix(): string {
 		return 'rate_cards';
 	}
 
 	public function findById( int $id ): ?array {
-		return $this->fetch_row_by_id( $id );
+		return $this->with_price_rules( $this->fetch_row_by_id( $id ) );
 	}
 
 	public function findByCode( string $code ): ?array {
-		return $this->fetch_row_by_code( $code );
+		return $this->with_price_rules( $this->fetch_row_by_code( $code ) );
 	}
 
+	/**
+	 * Saves the charge, and its price rules when $data carries PriceRules::KEY. Without that key the
+	 * stored rules stay as they are.
+	 */
 	public function save( array $data ): int {
+		if ( ! array_key_exists( PriceRules::KEY, $data ) ) {
+			return $this->save_row( $data );
+		}
+
+		$id = isset( $data['id'] ) ? (int) $data['id'] : 0;
+
+		if ( $data[ PriceRules::KEY ] === ( $id > 0 ? $this->price_rules->for_card( $id ) : [] ) ) {
+			return $this->save_row( $data );
+		}
+
+		$rules = PriceRules::from_row( $data );
+		$joins = $this->transaction_is_open();
+
+		try {
+			return self::run_shared_unit(
+				function () use ( $data, $rules ): int {
+					$saved = $this->save_row( $data );
+
+					if ( $saved <= 0 || ! $this->price_rules->replace( $saved, $rules ) ) {
+						throw new \RuntimeException( 'The Delivery Charge and its price rules could not be saved together.' );
+					}
+
+					return $saved;
+				}
+			);
+		} catch ( \RuntimeException $exception ) {
+			$this->price_rules->clear();
+
+			// Whoever opened the transaction has to roll it back.
+			if ( $joins ) {
+				throw $exception;
+			}
+
+			return 0;
+		}
+	}
+
+	/** @param array<string, mixed> $data */
+	private function save_row( array $data ): int {
 		$now = gmdate( 'Y-m-d H:i:s' );
 		$id  = isset( $data['id'] ) ? (int) $data['id'] : 0;
 
@@ -69,7 +122,7 @@ final class WpdbRateCardRepository extends AbstractWpdbRepository implements Rat
 	}
 
 	public function list( array $criteria = [] ): array {
-		return $this->fetch_list( $criteria, (int) ( $criteria['limit'] ?? 500 ) );
+		return array_map( [ $this, 'with_price_rules' ], $this->fetch_list( $criteria, (int) ( $criteria['limit'] ?? 500 ) ) );
 	}
 
 	public function softDelete( int $id ): bool {
@@ -77,7 +130,7 @@ final class WpdbRateCardRepository extends AbstractWpdbRepository implements Rat
 	}
 
 	public function hardDelete( int $id ): bool {
-		return $this->delete_row_by_id( $id );
+		return $this->delete_row_by_id( $id ) && ( [] === $this->price_rules->for_card( $id ) || $this->price_rules->replace( $id, PriceRules::none() ) );
 	}
 
 	public function count_all(): int {
@@ -113,7 +166,7 @@ final class WpdbRateCardRepository extends AbstractWpdbRepository implements Rat
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $destination_zone_id, RecordStatus::Active->value ), ARRAY_A );
 
-		return is_array( $rows ) ? $rows : [];
+		return is_array( $rows ) ? array_map( [ $this, 'with_price_rules' ], $rows ) : [];
 	}
 
 	public function countActiveByDeliveryOfferId( int $delivery_offer_id ): int {
@@ -199,7 +252,16 @@ final class WpdbRateCardRepository extends AbstractWpdbRepository implements Rat
 			ARRAY_A
 		);
 
-		return is_array( $rows ) ? $rows : [];
+		return is_array( $rows ) ? array_map( [ $this, 'with_price_rules' ], $rows ) : [];
+	}
+
+	/**
+	 * @param array<string, mixed>|null $row
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function with_price_rules( ?array $row ): ?array {
+		return null === $row ? null : [ PriceRules::KEY => $this->price_rules->for_card( (int) ( $row['id'] ?? 0 ) ) ] + $row;
 	}
 
 	private function nullable_positive_int( mixed $value ): ?int {

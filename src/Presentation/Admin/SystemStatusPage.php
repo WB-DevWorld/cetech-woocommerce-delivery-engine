@@ -481,7 +481,7 @@ final class SystemStatusPage {
 		}
 
 		echo '<div class="notice notice-success is-dismissible"><p>';
-		echo esc_html__( 'Delivery capabilities were re-synced successfully.', 'cetech-woocommerce-delivery-engine' );
+		echo esc_html__( 'The Delivery Engine permissions were repaired.', 'cetech-woocommerce-delivery-engine' );
 		echo '</p></div>';
 	}
 

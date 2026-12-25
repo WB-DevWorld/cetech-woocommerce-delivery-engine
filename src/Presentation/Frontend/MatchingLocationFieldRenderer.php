@@ -27,7 +27,12 @@ final class MatchingLocationFieldRenderer {
 		];
 	}
 
-	public static function render( ?MatchingLocation $location, string $id_prefix = 'cetech-de-matching', bool $use_woocommerce_fields = true, bool $show_intro = false, bool $default_to_base_country = true, bool $force_locality_visible = false, string $form_owner = '' ): string {
+	/**
+	 * @param list<string>|null $offered_countries Codes to list, or null for every country.
+	 * @param string            $default_country   Country a shopper without a location starts with. The
+	 *                                             script loads its regions once Delivery is chosen.
+	 */
+	public static function render( ?MatchingLocation $location, string $id_prefix = 'cetech-de-matching', bool $use_woocommerce_fields = true, bool $show_intro = false, bool $default_to_base_country = true, bool $force_locality_visible = false, string $form_owner = '', ?array $offered_countries = null, string $default_country = '' ): string {
 		$names   = self::default_names();
 		$country = $location instanceof MatchingLocation ? $location->country : '';
 		$state   = $location instanceof MatchingLocation ? $location->state : '';
@@ -47,9 +52,14 @@ final class MatchingLocationFieldRenderer {
 			$country = (string) WC()->countries->get_base_country();
 		}
 
+		$started_here = '' === $country && '' !== $default_country;
+		if ( $started_here ) {
+			$country = $default_country;
+		}
+
 		$has_country = '' !== $country;
 		$has_region  = '' !== $state;
-		$html        = '<fieldset class="cetech-de-matching-location" data-cetech-de-matching-location="1">';
+		$html        = '<fieldset class="cetech-de-matching-location" data-cetech-de-matching-location="1"' . ( $started_here ? ' data-cetech-de-default-place="1"' : '' ) . '>';
 		$html       .= '<legend class="screen-reader-text">' . esc_html__( 'Delivery location', 'cetech-woocommerce-delivery-engine' ) . '</legend>';
 		if ( $show_intro ) {
 			$html .= '<p class="cetech-de-matching-location__intro">'
@@ -146,13 +156,37 @@ final class MatchingLocationFieldRenderer {
 			return self::associate_form_owner( $html, $form_owner );
 		}
 
-		$html .= self::select_or_input( $id_prefix . '-country', $names['country'], __( 'Country', 'cetech-woocommerce-delivery-engine' ), $country, self::countries(), 'country', false );
-		$html .= self::select_or_input( $id_prefix . '-state', $names['state'], \CetechDeliveryEngine\Application\Geography\GeographyAdminLabels::administrative_area_label( $country ), $state, self::states( $country ), 'region', ! $has_country );
+		$html .= self::country_field( $id_prefix . '-country', $names['country'], $country, $offered_countries );
+		$html .= self::select_or_input( $id_prefix . '-state', $names['state'], \CetechDeliveryEngine\Application\Geography\GeographyAdminLabels::administrative_area_label( $country ), $state, self::states( $country ), 'region', ! $has_country || $started_here );
 		$html .= self::locality_input( $id_prefix . '-city', $names['city'], $city, ! $has_region && ! $force_locality_visible );
 		$html .= self::text_input( $id_prefix . '-postcode', $names['postcode'], __( 'Postcode', 'cetech-woocommerce-delivery-engine' ), $postcode, 'postcode', '' === $postcode );
 		$html .= '</fieldset>';
 
 		return self::associate_form_owner( $html, $form_owner );
+	}
+
+	/**
+	 * A list of the offered countries. When only one is offered there is nothing to choose, so its name
+	 * is shown as text, as WooCommerce's own checkout does.
+	 *
+	 * @param list<string>|null $offered
+	 */
+	private static function country_field( string $id, string $name, string $country, ?array $offered ): string {
+		$countries = self::countries();
+		$label     = __( 'Country', 'cetech-woocommerce-delivery-engine' );
+		if ( null !== $offered ) {
+			$listed    = array_intersect_key( $countries, array_flip( $offered ) );
+			$countries = [] === $listed ? $countries : $listed;
+		}
+		if ( null === $offered || 1 !== count( $countries ) || ! isset( $countries[ $country ] ) ) {
+			return self::select_or_input( $id, $name, $label, $country, $countries, 'country', false );
+		}
+
+		return '<p class="cetech-de-matching-location__field cetech-de-matching-location__field--fixed" data-cetech-de-field="country">'
+			. '<span class="cetech-de-matching-location__fixed-label">' . esc_html( $label ) . '</span> '
+			. '<strong>' . esc_html( html_entity_decode( (string) $countries[ $country ], ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) . '</strong>'
+			. '<input type="hidden" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $country ) . '" data-cetech-de-destination-control="country" />'
+			. '</p>';
 	}
 
 	/**

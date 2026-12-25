@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace CetechDeliveryEngine\Application\RateQuote;
+
+use CetechDeliveryEngine\Domain\RateCard\PriceRules;
+use CetechDeliveryEngine\Domain\RateCard\PriceRuleSource;
+
+/**
+ * What can move a delivery price through the price rules while a package stays the same.
+ *
+ * WooCommerce keeps each package's rates until the package changes. With this on the package, the
+ * rates are worked out again when the order amount changes or a rule's time passes.
+ */
+final class PriceRuleCartState {
+
+	public const PACKAGE_KEY = 'cetech_de_price_rules';
+
+	public function __construct( private PriceRuleSource $source ) {
+	}
+
+	public function has_rules(): bool {
+		return [] !== $this->source->all();
+	}
+
+	/** @return array{order_amount: ?string, times_passed: int}|null Null when no charge has rules. */
+	public function package_state(): ?array {
+		if ( ! $this->has_rules() ) {
+			return null;
+		}
+
+		$now   = PriceRuleContext::request_time()->format( 'H:i' );
+		$times = [];
+
+		foreach ( $this->source->all() as $rules ) {
+			foreach ( is_array( $rules ) ? PriceRules::from_array( $rules )->times() : [] as $time ) {
+				$times[ $time ] = $now >= $time;
+			}
+		}
+
+		return [
+			'order_amount' => OrderGoodsAmount::in_cart(),
+			'times_passed' => count( array_filter( $times ) ),
+		];
+	}
+}

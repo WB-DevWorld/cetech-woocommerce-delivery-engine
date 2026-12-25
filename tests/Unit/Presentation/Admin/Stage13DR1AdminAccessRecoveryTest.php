@@ -248,7 +248,7 @@ final class Stage13DR1AdminAccessRecoveryTest extends TestCase {
 		$css      = (string) file_get_contents( dirname( __DIR__, 4 ) . '/assets/admin/delivery-engine-admin.css' );
 
 		self::assertStringContainsString(
-			'Administrators always retain full Delivery Engine access. Configure access for other WordPress roles below.',
+			'Administrators always retain full Delivery Engine access. Tick what each other role may do.',
 			$settings
 		);
 		self::assertStringContainsString( 'cetech-de-access-protected-admin', $css );

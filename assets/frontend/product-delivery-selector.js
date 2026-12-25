@@ -254,6 +254,29 @@
 		if (locationPanel) {
 			locationPanel.hidden = choice !== 'delivery';
 		}
+		startDefaultPlace(root);
+	}
+
+	/** The fields hold the shop's default country, not a place this shopper has chosen or saved. */
+	function holdsDefaultPlace(locationRoot) {
+		return locationRoot.getAttribute('data-cetech-de-default-place') === '1';
+	}
+
+	/**
+	 * The page opens with the shop's country already chosen. Its regions and prices are asked for once,
+	 * when the location fields first show, so that a shopper who only looks around costs no request.
+	 */
+	function startDefaultPlace(root) {
+		var locationRoot = root.querySelector('[data-cetech-de-default-place]');
+		var panel = root.querySelector('[data-cetech-de-location-panel]');
+		if (!locationRoot || !panel || panel.hidden) {
+			return;
+		}
+		if (locationRoot.getAttribute('data-cetech-de-cascade') !== '1' || locationRoot.getAttribute('data-cetech-de-place-started') === '1') {
+			return;
+		}
+		locationRoot.setAttribute('data-cetech-de-place-started', '1');
+		locationRoot.dispatchEvent(new window.Event('cetech-de-place-start'));
 	}
 
 	function textOf(node) {
@@ -483,6 +506,7 @@
 		writePayload(root);
 		dismissStaleSelectionNotices(root);
 		syncSelectionLine(root);
+		startDefaultPlace(root);
 	}
 
 	function bindAll(scope) {
@@ -536,13 +560,19 @@
 
 		locationRoot.addEventListener('change', fetchOptions);
 		locationRoot.addEventListener('input', schedule);
+		locationRoot.addEventListener('cetech-de-place-start', function () {
+			if (holdsDefaultPlace(locationRoot)) {
+				fetchOptions();
+			}
+		});
 		bindQuantityRefresh(root, schedule);
 		root.setAttribute('data-cetech-de-location-bound', '1');
 
 		// Gate A 2.12: product HTML may be page-cached, so it keeps the M2 card. With promised dates on
 		// (config.refreshOnLoad), ask once now when the page already holds a country; the AJAX payload
 		// carries the promised window. With no location the server HTML stays as it is.
-		if (config.refreshOnLoad === true && fieldValue(locationRoot, 'cetech_de_matching_country')) {
+		// The default country alone waits for startDefaultPlace.
+		if (config.refreshOnLoad === true && !holdsDefaultPlace(locationRoot) && fieldValue(locationRoot, 'cetech_de_matching_country')) {
 			fetchOptions();
 		}
 
@@ -883,7 +913,70 @@
 			writePayload(root);
 		}
 
+		/** The country's towns can be searched, so a shopper may start with the town. */
+		function townSearch() {
+			return locationRoot.getAttribute('data-cetech-de-town-search') === '1';
+		}
+
+		function setTownSearch(available) {
+			locationRoot.setAttribute('data-cetech-de-town-search', available ? '1' : '0');
+			var city = cityField();
+			if (city && available && !city.placeholder && config.i18n && config.i18n.townHint) {
+				city.placeholder = config.i18n.townHint;
+			}
+		}
+
+		function closeTownList() {
+			var list = locationRoot.querySelector('.cetech-de-locality-results');
+			var city = cityField();
+			if (list) {
+				list.hidden = true;
+			}
+			if (city) {
+				city.setAttribute('aria-expanded', 'false');
+			}
+		}
+
+		/** Says that a typed town was not found, instead of showing nothing. */
+		function showTownNotFound(query) {
+			var note = locationRoot.querySelector('[data-cetech-de-town-not-found]');
+			var text = query && config.i18n && config.i18n.townNotFound ? String(config.i18n.townNotFound).replace('%s', query) : '';
+			if (!note) {
+				var city = cityField();
+				if (!text || !city || !city.parentNode) {
+					return;
+				}
+				note = document.createElement('span');
+				note.className = 'cetech-de-locality-not-found';
+				note.setAttribute('role', 'status');
+				note.setAttribute('data-cetech-de-town-not-found', '1');
+				city.parentNode.appendChild(note);
+			}
+			note.textContent = text;
+			note.hidden = !text;
+		}
+
+		/** The town's own region goes into the region field, so the shopper never has to choose both. */
+		function selectRegionOf(item) {
+			var region = regionField();
+			if (!region || !item.region) {
+				return;
+			}
+			var value = item.region.code || item.region.key || item.region.name || '';
+			if (region.tagName === 'SELECT' && !Array.prototype.some.call(region.options, function (option) { return option.value === value; })) {
+				var option = document.createElement('option');
+				option.value = value;
+				option.setAttribute('data-location-key', item.region.key || '');
+				option.textContent = item.region.name || value;
+				region.appendChild(option);
+			}
+			region.value = value;
+			setReveal(locationRoot, 'region', true);
+		}
+
 		function onCountryChange() {
+			setTownSearch(false);
+			showTownNotFound('');
 			clearField(locationRoot, 'cetech_de_matching_state');
 			clearField(locationRoot, 'cetech_de_matching_city');
 			clearField(locationRoot, 'cetech_de_matching_postcode');
@@ -906,7 +999,8 @@
 			clearField(locationRoot, 'cetech_de_matching_postcode');
 			clearField(locationRoot, 'cetech_de_matching_location_key');
 			var region = regionField();
-			setReveal(locationRoot, 'locality', !!(region && region.value));
+			showTownNotFound('');
+			setReveal(locationRoot, 'locality', townSearch() || !!(region && region.value));
 			setReveal(locationRoot, 'postcode', false);
 			clearOptions();
 			refreshPostcode();
@@ -1035,6 +1129,7 @@
 			body.set('country', country ? country.value : '');
 			body.set('parent_key', parentKey || '');
 			body.set('type', type);
+			body.set('served', '1');
 			body.set('page', String(page));
 			body.set('request_token', String(token));
 			window.fetch(config.ajaxUrl, {
@@ -1054,6 +1149,7 @@
 				if (type !== 'administrative') {
 					return;
 				}
+				setTownSearch(!!(data && data.has_pack));
 				if ((!items.length && !append) || data.skip_admin) {
 					setReveal(locationRoot, 'region', false);
 					setReveal(locationRoot, 'locality', true);
@@ -1066,7 +1162,7 @@
 					return;
 				}
 				setReveal(locationRoot, 'region', true);
-				setReveal(locationRoot, 'locality', false);
+				setReveal(locationRoot, 'locality', townSearch());
 				var selected = region.selectedIndex >= 0 ? region.options[region.selectedIndex] : null;
 				var saved = {
 					value: region.value || region.getAttribute('data-cetech-de-saved-region') || '',
@@ -1122,9 +1218,19 @@
 					setReveal(locationRoot, 'locality', true);
 					refreshPostcode();
 				} else {
-					setReveal(locationRoot, 'locality', false);
+					setReveal(locationRoot, 'locality', townSearch());
+					if (!append && items.length === 1 && data && data.has_pack && !data.has_more && !saved.value && !saved.key && !saved.code) {
+						// One region is served, so there is nothing to choose.
+						region.selectedIndex = 1;
+						region.dispatchEvent(new window.Event('change', { bubbles: true }));
+					}
 				}
-			}).catch(function () { /* keep existing options */ });
+			}).catch(function () {
+				// Keep the existing options, and show them where they were waiting for this answer.
+				if (locationRoot.getAttribute('data-cetech-de-place-started') === '1') {
+					setReveal(locationRoot, 'region', true);
+				}
+			});
 		}
 
 		function currentParentKey() {
@@ -1140,7 +1246,7 @@
 			return '';
 		}
 
-		function searchLocalities(query, page, append) {
+		function searchLocalities(query, page, append, everywhere) {
 			if (!config.ajaxUrl || !geo.searchAction) {
 				return;
 			}
@@ -1148,8 +1254,8 @@
 			var list = locationRoot.querySelector('.cetech-de-locality-results');
 			var token = append ? parseInt(list && list.getAttribute('data-token') ? list.getAttribute('data-token') : '0', 10) : ++searchToken;
 			var country = countryField();
-			var parentKey = currentParentKey();
-			if (!parentKey) {
+			var parentKey = everywhere ? '' : currentParentKey();
+			if (!parentKey && !everywhere) {
 				var region = regionField();
 				var selectedRegion = region && region.options && region.selectedIndex >= 0 ? region.options[region.selectedIndex] : null;
 				parentKey = selectedRegion ? (selectedRegion.getAttribute('data-location-key') || '') : '';
@@ -1163,6 +1269,7 @@
 			body.set('country', country ? country.value : '');
 			body.set('parent_key', parentKey);
 			body.set('q', query || '');
+			body.set('served', '1');
 			body.set('page', String(page));
 			body.set('request_token', String(token));
 			if (list) {
@@ -1192,6 +1299,11 @@
 					seen[option.getAttribute('data-key') || ''] = true;
 				});
 				var items = data && data.items ? data.items : [];
+				if (!items.length && !append && query && parentKey && data && data.has_pack && !everywhere) {
+					// The town may be in another region than the one chosen; picking it corrects the region.
+					searchLocalities(query, 1, false, true);
+					return;
+				}
 				items.forEach(function (item) {
 					if (seen[item.key || '']) {
 						return;
@@ -1227,11 +1339,12 @@
 					button.addEventListener('click', function (event) {
 						event.preventDefault();
 						var city = cityField();
-						searchLocalities(city ? city.value : query, page + 1, true);
+						searchLocalities(city ? city.value : query, page + 1, true, everywhere);
 					});
 					list.appendChild(button);
 				}
 				list.hidden = list.querySelectorAll('[role="option"]').length === 0;
+				showTownNotFound(data && data.has_pack && list.hidden ? String(query || '').trim() : '');
 				var city = cityField();
 				if (city) {
 					city.setAttribute('aria-expanded', list.hidden ? 'false' : 'true');
@@ -1248,6 +1361,8 @@
 			if (key) {
 				key.value = item.key || '';
 			}
+			selectRegionOf(item);
+			showTownNotFound('');
 			var list = locationRoot.querySelector('.cetech-de-locality-results');
 			if (list) {
 				list.hidden = true;
@@ -1315,6 +1430,20 @@
 		});
 		if (city) {
 			var timer = null;
+			// The served towns are worth showing before anything is typed; the list closes when focus leaves.
+			city.addEventListener('focus', function () {
+				if (townSearch() && !city.value) {
+					searchLocalities('');
+				}
+			});
+			locationRoot.addEventListener('focusout', function () {
+				window.setTimeout(function () {
+					var wrap = locationRoot.querySelector('[data-cetech-de-field="locality"]');
+					if (townSearch() && wrap && !wrap.contains(document.activeElement)) {
+						closeTownList();
+					}
+				}, 200);
+			});
 			city.addEventListener('input', function () {
 				clearField(locationRoot, 'cetech_de_matching_location_key');
 				clearOptions();
@@ -1357,7 +1486,10 @@
 				}
 			});
 		}
-		if (country && country.value) {
+		locationRoot.addEventListener('cetech-de-place-start', function () {
+			loadChildren('administrative', '');
+		});
+		if (country && country.value && !holdsDefaultPlace(locationRoot)) {
 			setReveal(locationRoot, 'region', true);
 			if (region && region.value) {
 				setReveal(locationRoot, 'locality', true);

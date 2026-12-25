@@ -12,7 +12,9 @@ use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshot;
  */
 final class EmergencyCheckoutLocalBinding implements \JsonSerializable {
 	private const NATIVE_PROPERTIES = [ 'id', 'data', 'changes', 'meta_data', 'items' ];
-	private const PROPERTY_OWNERS = [ 'WC_Data', 'WC_Abstract_Order', 'WC_Order', 'WC_Order_Item', 'WC_Order_Item_Product', 'WC_Order_Item_Shipping', 'WC_Order_Item_Tax', 'WC_Meta_Data' ];
+	private const PROPERTY_OWNERS = [ 'WC_Data', 'WC_Abstract_Order', 'WC_Order', 'WC_Order_Item', 'WC_Order_Item_Product', 'WC_Order_Item_Shipping', 'WC_Order_Item_Tax', 'WC_Order_Item_Coupon', 'WC_Order_Item_Fee', 'WC_Meta_Data' ];
+	/** Everything WooCommerce puts in an order. A coupon or a fee on it is ordinary, not a reason to refuse. */
+	private const NATIVE_OBJECTS = [ 'WC_Order', 'WC_Order_Item_Product', 'WC_Order_Item_Shipping', 'WC_Order_Item_Tax', 'WC_Order_Item_Coupon', 'WC_Order_Item_Fee' ];
 	private const META_KEYS = [ OrderDeliverySnapshot::META_LINE_SNAPSHOT, OrderDeliverySnapshot::META_LINE_SNAPSHOT_VERSION, OrderDeliverySnapshot::META_ORDER_QUOTE_SNAPSHOT, OrderDeliverySnapshot::META_ORDER_SNAPSHOT_VERSION, OrderDeliverySnapshot::META_CART_ITEM_KEY, '_cetech_de_delivery_quote_format', '_cetech_de_quote_native_draft', '_cetech_de_quote_reference', '_cetech_de_quote_line_key', '_cetech_de_quote_native_tax_source', 'cetech_de_group_id', 'is_vat_exempt' ];
 
 	private function __construct( private readonly \WC_Order $order, private readonly string $digest, private readonly mixed $raw_site ) {}
@@ -60,7 +62,7 @@ final class EmergencyCheckoutLocalBinding implements \JsonSerializable {
 			// Native date property casting does not invoke overridable format/serialization methods.
 			return [ 'date_type' => $class, 'date' => self::value( (array) $value, $depth + 1, $nodes, $objects ) ];
 		}
-		if ( ! $value instanceof \WC_Order && ! $value instanceof \WC_Order_Item_Product && ! $value instanceof \WC_Order_Item_Shipping && ! is_a( $value, 'WC_Order_Item_Tax', false ) ) {
+		if ( [] === array_filter( self::NATIVE_OBJECTS, static fn ( string $native ): bool => is_a( $value, $native, false ) ) ) {
 			throw new \UnexpectedValueException( 'Unsupported checkout local object.' );
 		}
 		$id = spl_object_id( $value );
@@ -99,8 +101,8 @@ final class EmergencyCheckoutLocalBinding implements \JsonSerializable {
 					}
 					$selected[ $key ] = $raw[ $key ];
 				}
-				// Q06 admits no fee/coupon items. Retain even an unwarmed group's
-				// exact absence so an unsaved unsupported addition cannot evade freeze.
+				// Retain even an unwarmed group's exact absence, so a fee or coupon
+				// added after the capture is seen as a change.
 				foreach ( [ 'fee_lines', 'coupon_lines' ] as $key ) { if ( array_key_exists( $key, $raw ) ) { $selected[$key] = $raw[$key]; } }
 				$result[ $name ] = self::value( $selected, $depth + 1, $nodes, $objects );
 			} else {

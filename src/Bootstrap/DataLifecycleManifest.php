@@ -75,6 +75,14 @@ final class DataLifecycleManifest {
 		'view_delivery_logs', 'import_delivery_data', 'view_delivery_diagnostics',
 	];
 
+	/** Switches that never did anything and were taken out of FeatureFlags. Their saved rows stay. */
+	public const RETIRED_FEATURE_FLAG_OPTIONS = [
+		'cetech_de_enable_customer_timeline', 'cetech_de_enable_wpml_adapter', 'cetech_de_enable_wcml_adapter',
+		'cetech_de_enable_woodmart_adapter', 'cetech_de_enable_wcfm_adapter', 'cetech_de_enable_vitepos_adapter',
+		'cetech_de_enable_bulk_import', 'cetech_de_demo_data_on_activation',
+	];
+
+	/** Every switch row that a shop may hold, the retired ones included. */
 	public const FEATURE_FLAG_OPTIONS = [
 		'cetech_de_enable_product_delivery_selector', 'cetech_de_enable_cart_delivery_selection_capture',
 		'cetech_de_enable_checkout_delivery_selection_validation', 'cetech_de_enable_woocommerce_shipping_rate_calculation',
@@ -88,7 +96,9 @@ final class DataLifecycleManifest {
 		'cetech_de_demo_data_on_activation',
 		'cetech_de_enable_promised_dates', 'cetech_de_enable_emergency_pause_control', 'cetech_de_enable_delivery_embeds',
 		'cetech_de_enable_rest_api', 'cetech_de_enable_webhooks', 'cetech_de_enable_pickup_schedule', 'cetech_de_enable_pickup_collection',
-		'cetech_de_enable_shipment_status_emails', 'cetech_de_enable_complete_order_on_delivery', 'cetech_de_enable_clean_start',
+		'cetech_de_enable_shipment_status_emails', 'cetech_de_enable_complete_order_on_delivery', 'cetech_de_enable_clean_start', 'cetech_de_enable_search_delivery_details',
+		'cetech_de_enable_delivery_fee_after_order',
+		'cetech_de_enable_delivery_status_page', 'cetech_de_enable_whatsapp_updates',
 		'cetech_de_enable_rider_page',
 	];
 
@@ -106,8 +116,14 @@ final class DataLifecycleManifest {
 		'cetech_de_service_promise_adoption',
 		'cetech_de_event_cursors',
 		'cetech_de_checkout_refusal_alerts',
+		// The delivery status page, and the encrypted WhatsApp connection.
+		'cetech_de_delivery_status_page_id', 'cetech_de_whatsapp_connection',
+		// How long delivery details of finished orders are kept (DeliveryDetailsRetention::OPTION_NAME).
+		'cetech_de_delivery_details_retention_months',
 		// Receipts of clean starts (CleanStartPolicy::RECEIPTS_OPTION).
 		'cetech_de_clean_start_receipts',
+		// Where a delivery fee may be agreed after the order (FeeAfterOrderSettings::OPTION).
+		'cetech_de_fee_after_order',
 	];
 	public const CONDITIONAL_OPTIONS = [ self::CAPABILITIES_MARKER, self::UNINSTALL_INTENT ];
 	public const OPTIONS = [ ...self::PRESERVED_OPTIONS, ...self::CONDITIONAL_OPTIONS ];
@@ -126,6 +142,12 @@ final class DataLifecycleManifest {
 		'_cetech_de_promise_snapshot',
 		// Collection days the order holds (OrderCollectionDays::META_KEY).
 		'_cetech_de_pickup_collection',
+		// Whether the customer asked for WhatsApp messages (WhatsAppConsent::META_KEY).
+		'_cetech_de_whatsapp_consent',
+		// When customer details were removed from the delivery record (DeliveryDetailsEraser::ERASED_META).
+		'_cetech_de_delivery_details_erased',
+		// Delivery fee agreed after the order (FeeArrangementStore), and its mark on the shipping line (FeeAfterOrder).
+		'_cetech_de_fee_arrangement', '_cetech_de_fee_status', '_cetech_de_fee_for_order', 'cetech_de_fee_after_order',
 	];
 	public const USER_KEYS = [
 		'cetech_de_dismissed_notices', '_cetech_de_shipments_reviewed_event_id', 'cetech_de_bulk_list_per_page',
@@ -141,6 +163,8 @@ final class DataLifecycleManifest {
 		'cetech_de_shopping_destination',
 		// Delivery prices the customer was last shown (DeliveryPriceConfirmation::SESSION_KEY).
 		'cetech_de_delivery_prices_shown',
+		// Marks a cart line that uses the checkout address (CustomerCartContext::FOLLOWS_CHECKOUT_KEY).
+		'cetech_de_follows_checkout_address',
 	];
 
 	private const TABLE_OWNERS = [
@@ -226,13 +250,17 @@ final class DataLifecycleManifest {
 			'scoped_draft' => [ 'cetech_de_scoped_draft_', 900, 'preserve' ],
 			'geography_rate_bucket' => [ 'cetech_de_geo_rl_', 60, 'preserve' ],
 			'embed_rate_bucket' => [ 'cetech_de_embed_rl_', 60, 'preserve' ],
+			'delivery_status_client_bucket' => [ 'cetech_de_status_rl_', 60, 'preserve' ],
+			'delivery_status_order_bucket' => [ 'cetech_de_status_or_', 60, 'preserve' ],
+			'storefront_options_rate_bucket' => [ 'cetech_de_opt_rl_', 60, 'preserve' ],
 			'api_rate_bucket' => [ 'cetech_de_api_rl_', 60, 'preserve' ],
+			'search_terms' => [ 'cetech_de_search_terms_', 3600, 'preserve' ],
 			'legacy_geography_response' => [ 'cetech_de_geo_', 120, 'preserve' ],
 		] as $id => [ $key, $ttl, $explicit ] ) {
 			$entries[] = self::entry( 'transient.' . $id, 'legacy_ephemeral', 'wp_transient', $key, 'observe_legacy_transient_v1', 'wordpress_transient_pair',
 				normal: 'owner_expiry_only', explicit: $explicit, ttl: $ttl,
 				protections: [ 'unfenced_pair_not_worker_eligible', 'existing_owner_expiry_and_consumption' ],
-				sources: [ 'src/Presentation/Admin/AdminNoticeService.php', 'src/Presentation/Admin/ScopedConfigurationPage.php', 'src/Application/Geography/StorefrontGeographyEndpoint.php', 'src/Presentation/Embeds/DeliveryEmbedOptionsEndpoint.php', 'src/Presentation/Rest/RateLimit/PublicRateLimiter.php' ],
+				sources: [ 'src/Presentation/Admin/AdminNoticeService.php', 'src/Presentation/Admin/ScopedConfigurationPage.php', 'src/Application/Geography/StorefrontGeographyEndpoint.php', 'src/Presentation/Embeds/DeliveryEmbedOptionsEndpoint.php', 'src/Presentation/Rest/RateLimit/PublicRateLimiter.php', 'src/Support/StorefrontOptionsBudget.php', 'src/Integrations/SearchData/ProductOfferShippingData.php', 'src/Application/DeliveryStatus/DeliveryStatusLookup.php' ],
 				proofs: [ 'C06-01', 'C06-06', 'C06-23', 'C06-24' ] );
 		}
 		$entries[] = self::entry( self::CACHE_CLASS, 'geography_cache', 'native_options_envelope_v1', self::CACHE_PREFIX,
@@ -264,12 +292,13 @@ final class DataLifecycleManifest {
 			'schema6_tick' => [ 'cetech_de_schema6_coverage_upgrade_tick', 'cetech-delivery-engine-schema6' ],
 			'data_lifecycle_tick' => [ self::CLEANUP_HOOK, self::CLEANUP_GROUP ],
 			'events_run' => [ 'cetech_de_events_run', 'cetech-delivery-engine-events' ],
+			'whatsapp_send' => [ 'cetech_de_whatsapp_send', 'cetech-delivery-engine-whatsapp' ],
 		] as $id => [ $hook, $group ] ) {
 			$protections = [ 'scheduler_storage_is_shared', 'no_global_drain_or_table_delete', 'only_owned_pending_dispatch_api' ];
 			if ( in_array( $id, [ 'geography_tick', 'geography_download' ], true ) ) { $protections[] = 'pack_group_suffix_is_bounded_owner_pack_id'; }
 			$entries[] = self::entry( 'queue.' . $id, 'owned_dispatch', 'action_scheduler_api', $hook, 'observe_owned_hook_group_v1', 'owned_action_arguments',
 				protections: $protections, hook: $hook, group: $group,
-				sources: [ 'src/Application/Bulk/Queue/ActionSchedulerQueue.php', 'src/Application/Geography/GeographyPackService.php', 'src/Application/Geography/Schema6CoverageUpgradeService.php', 'src/Infrastructure/Events/EventWorkerSchedule.php' ],
+				sources: [ 'src/Application/Bulk/Queue/ActionSchedulerQueue.php', 'src/Application/Geography/GeographyPackService.php', 'src/Application/Geography/Schema6CoverageUpgradeService.php', 'src/Infrastructure/Events/EventWorkerSchedule.php', 'src/Application/WhatsApp/WhatsAppSender.php' ],
 				proofs: [ 'C06-01', 'C06-21', 'C06-24' ] );
 		}
 		foreach ( [
@@ -370,7 +399,11 @@ final class DataLifecycleManifest {
 		if ( str_contains( $name, 'shipment_creation' ) ) { return 'src/Application/Shipment/ShipmentCreationFailureStore.php'; }
 		if ( 'cetech_de_group_id' === $name ) { return 'src/Presentation/Admin/OrderShippingItemPresentationGuard.php'; }
 		if ( '_cetech_de_pickup_collection' === $name ) { return 'src/Application/Pickup/OrderCollectionDays.php'; }
+		if ( '_cetech_de_whatsapp_consent' === $name ) { return 'src/Application/WhatsApp/WhatsAppConsent.php'; }
+		if ( '_cetech_de_delivery_details_erased' === $name ) { return 'src/Application/Privacy/DeliveryDetailsEraser.php'; }
 		if ( '_cetech_de_promise_snapshot' === $name ) { return 'src/Application/PromiseDates/FrozenOrderPromiseReader.php'; }
+		if ( 'cetech_de_fee_after_order' === $name ) { return 'src/Application/FeeAfterOrder/FeeAfterOrder.php'; }
+		if ( str_starts_with( $name, '_cetech_de_fee_' ) ) { return 'src/Application/FeeAfterOrder/FeeArrangementStore.php'; }
 		return 'src/Application/Order/OrderDeliverySnapshot.php';
 	}
 
@@ -401,13 +434,17 @@ final class DataLifecycleManifest {
 			'cetech_de_cod_awaiting_shipment_order_ids' => 'src/Application/Shipment/CodAwaitingShipmentStore.php',
 			'cetech_de_cash_on_delivery_gateways' => 'src/Application/Shipment/CashOnDeliveryGateways.php',
 			'cetech_de_contact_number' => 'src/Application/Shipment/ContactNumber.php',
+			'cetech_de_delivery_status_page_id' => 'src/Application/DeliveryStatus/DeliveryStatusLinks.php',
+			'cetech_de_whatsapp_connection' => 'src/Application/WhatsApp/WhatsAppSettings.php',
 			'cetech_de_shipment_ops_issues' => 'src/Application/Shipment/ShipmentOperationsIssueStore.php',
 			'cetech_de_schema6_coverage_upgrade' => 'src/Application/Geography/Schema6CoverageUpgradeService.php',
 			'cetech_de_country_identity_repair_revision', 'cetech_de_country_identity_repair_lock' => 'src/Application/Geography/CountryIdentityReconciler.php',
 			'cetech_de_country_identity_repair' => 'src/Bootstrap/Uninstaller.php',
 			'cetech_de_coverage_migration_report' => 'src/Application/Geography/LegacyDestinationCoverageMigrator.php',
 			'cetech_de_checkout_refusal_alerts' => 'src/Application/Checkout/CheckoutRefusalAlerts.php',
+			'cetech_de_delivery_details_retention_months' => 'src/Application/Privacy/DeliveryDetailsRetention.php',
 			'cetech_de_clean_start_receipts' => 'src/Domain/CleanStart/CleanStartPolicy.php',
+			'cetech_de_fee_after_order' => 'src/Application/FeeAfterOrder/FeeAfterOrderSettings.php',
 			'cetech_de_event_cursors' => 'src/Infrastructure/Events/OptionEventCursorStore.php',
 			'cetech_de_geography_revision' => 'src/Application/Geography/GeographyPackService.php',
 			default => 'src/Bootstrap/DataLifecycleManifest.php',

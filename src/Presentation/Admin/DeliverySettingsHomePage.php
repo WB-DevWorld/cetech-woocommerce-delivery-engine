@@ -148,7 +148,7 @@ final class DeliverySettingsHomePage {
 
 		AdminPageLayout::open_section(
 			__( 'Active fulfilment defaults', 'cetech-woocommerce-delivery-engine' ),
-			__( 'These are the store-wide rules each fulfilment type uses. Products inherit them unless you customize a product or variation.', 'cetech-woocommerce-delivery-engine' )
+			__( 'These are the store-wide rules for each fulfilment type. Every product uses them unless you customize that product or variation.', 'cetech-woocommerce-delivery-engine' )
 		);
 
 		$active = $state['active_profiles'];
@@ -208,7 +208,7 @@ final class DeliverySettingsHomePage {
 		AdminPageLayout::render_page_header(
 			__( 'Delivery Settings', 'cetech-woocommerce-delivery-engine' ),
 			__( 'Set up site-wide delivery defaults', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Configure normal delivery rules once. Existing and future products can inherit them without opening every product.', 'cetech-woocommerce-delivery-engine' )
+			__( 'Set your normal delivery rules once. Existing and new products use them, so you don’t have to open each product.', 'cetech-woocommerce-delivery-engine' )
 		);
 
 		echo '<ol class="cetech-de-setup-steps" aria-label="' . esc_attr__( 'Setup steps', 'cetech-woocommerce-delivery-engine' ) . '">';
@@ -312,7 +312,7 @@ final class DeliverySettingsHomePage {
 		AdminFormHelper::nonce_field( self::ACTION_APPLY );
 
 		echo '<fieldset class="cetech-de-form-panel"><legend>' . esc_html__( 'Which fulfilment type should ordinary products use?', 'cetech-woocommerce-delivery-engine' ) . '</legend>';
-		echo '<p>' . esc_html__( 'Products with no special delivery settings inherit this primary default automatically.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p>' . esc_html__( 'Products with no delivery settings of their own use this default automatically.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		foreach ( $active as $key ) {
 			$profile = FulfilmentProfileRegistry::get( $key );
 			if ( null === $profile ) {
@@ -331,14 +331,14 @@ final class DeliverySettingsHomePage {
 		$preview = $this->defaults->preview();
 
 		echo '<div class="cetech-de-form-panel">';
-		echo '<h2>' . esc_html__( 'How these defaults will apply to the existing catalog', 'cetech-woocommerce-delivery-engine' ) . '</h2>';
+		echo '<h2>' . esc_html__( 'What these defaults will do to your existing products', 'cetech-woocommerce-delivery-engine' ) . '</h2>';
 		echo '<ul class="cetech-de-review-counts">';
 		echo '<li>' . esc_html( sprintf( /* translators: %d count */ __( '%d products can use Site-wide Defaults.', 'cetech-woocommerce-delivery-engine' ), $preview->can_safely_inherit ) ) . '</li>';
 		echo '<li>' . esc_html( sprintf( /* translators: %d count */ __( '%d products already have Product-Specific Settings and will retain them.', 'cetech-woocommerce-delivery-engine' ), $preview->product_exceptions ) ) . '</li>';
 		echo '<li>' . esc_html( sprintf( /* translators: %d count */ __( '%d variations already have Variation-Specific Settings and will retain them.', 'cetech-woocommerce-delivery-engine' ), $preview->variation_exceptions ) ) . '</li>';
 		echo '<li>' . esc_html( sprintf( /* translators: %d count */ __( '%d products need review before defaults are applied.', 'cetech-woocommerce-delivery-engine' ), $preview->needs_review ) ) . '</li>';
 		echo '</ul>';
-		$this->render_example_list( __( 'Can safely inherit', 'cetech-woocommerce-delivery-engine' ), $preview->can_safely_inherit_examples );
+		$this->render_example_list( __( 'Will use the defaults', 'cetech-woocommerce-delivery-engine' ), $preview->can_safely_inherit_examples );
 		$this->render_example_list( __( 'Has product-specific differences', 'cetech-woocommerce-delivery-engine' ), $preview->product_exception_examples );
 		$this->render_example_list( __( 'Has variation-specific differences', 'cetech-woocommerce-delivery-engine' ), $preview->variation_exception_examples );
 		$this->render_example_list( __( 'Needs review', 'cetech-woocommerce-delivery-engine' ), $preview->needs_review_examples );
@@ -358,7 +358,7 @@ final class DeliverySettingsHomePage {
 		echo '<h2>' . esc_html__( 'Save & Apply Site-wide', 'cetech-woocommerce-delivery-engine' ) . '</h2>';
 		echo '<p>' . esc_html__( 'This turns on the site-wide delivery policy for existing and future products that do not have their own delivery exceptions.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		echo '<p><strong>' . esc_html__( 'This does not copy default values onto every product.', 'cetech-woocommerce-delivery-engine' ) . '</strong> ';
-		echo esc_html__( 'Products without exceptions inherit the defaults automatically. Later changes to a site-wide default update inherited fields only.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo esc_html__( 'Products without exceptions use the defaults automatically. If you change a default later, those products change too. Settings you made on a product stay as they are.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		echo '<p>' . esc_html__( 'Recommended action: apply to products without delivery exceptions. Explicit product and variation settings are kept.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		echo '</div>';
 
@@ -515,7 +515,7 @@ final class DeliverySettingsHomePage {
 				echo '<p>' . esc_html__( 'No Air Shipping or Sea Shipping options yet. Create an international Delivery Option, then return here to select it.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 				echo '<p><a class="button" href="' . esc_url( AdminPageRenderer::list_url( DeliveryOffersPage::SLUG ) ) . '">' . esc_html__( 'Create Air or Sea Shipping option', 'cetech-woocommerce-delivery-engine' ) . '</a></p>';
 			} else {
-				echo '<p>' . esc_html__( 'No compatible delivery options for this fulfilment type.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+				echo '<p>' . esc_html__( 'No Delivery Option fits this fulfilment type yet.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 			}
 		} else {
 			foreach ( $compatible as $id => $label ) {
@@ -638,7 +638,7 @@ final class DeliverySettingsHomePage {
 			$this->action_handler->notices()->flash_success(
 				sprintf(
 					/* translators: 1: products converted to inherit, 2: exceptions kept */
-					__( 'Site-wide defaults are active. %1$d matching saved product values now inherit the defaults. %2$d product exceptions were left unchanged. Legacy rules were not overwritten.', 'cetech-woocommerce-delivery-engine' ),
+					__( 'Site-wide defaults are active. %1$d saved product values were the same as the defaults and now follow them. %2$d product exceptions were not changed.', 'cetech-woocommerce-delivery-engine' ),
 					$result['converted_products'],
 					$result['skipped_exceptions']
 				)
@@ -732,12 +732,12 @@ final class DeliverySettingsHomePage {
 		}
 
 		if ( $apply_next ) {
-			$this->action_handler->notices()->flash_success( __( 'Site-wide defaults saved. Continue below to apply them to your catalog.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_success( __( 'Site-wide defaults saved. Continue below to apply them to your products.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( SetupWizardPage::SLUG );
 			return;
 		}
 
-		$this->action_handler->notices()->flash_success( __( 'Site-wide defaults saved. Products that inherit these settings will use the new values immediately.', 'cetech-woocommerce-delivery-engine' ) );
+		$this->action_handler->notices()->flash_success( __( 'Site-wide defaults saved. Products that use these defaults change right away.', 'cetech-woocommerce-delivery-engine' ) );
 		$this->action_handler->redirect( self::SLUG, [ 'profile' => $profile_key ] );
 	}
 

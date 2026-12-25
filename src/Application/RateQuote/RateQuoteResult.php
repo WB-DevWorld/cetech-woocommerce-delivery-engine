@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\RateQuote;
 
+use CetechDeliveryEngine\Domain\RateCard\PriceRules;
 use CetechDeliveryEngine\Domain\ValueObject\Money;
 
 /**
@@ -19,7 +20,8 @@ final class RateQuoteResult {
 		public readonly ?string $matched_rate_card_code,
 		public readonly ?string $charge_type,
 		public readonly string $message,
-		public readonly ?string $error_code
+		public readonly ?string $error_code,
+		public readonly ?PriceRules $price_rules = null
 	) {
 	}
 
@@ -29,7 +31,8 @@ final class RateQuoteResult {
 		int $matched_rate_card_id,
 		string $matched_rate_card_code,
 		string $charge_type,
-		string $message
+		string $message,
+		?PriceRules $price_rules = null
 	): self {
 		return new self(
 			true,
@@ -39,11 +42,12 @@ final class RateQuoteResult {
 			$matched_rate_card_code,
 			$charge_type,
 			$message,
-			null
+			null,
+			$price_rules
 		);
 	}
 
-	public static function failure( string $error_code, string $message ): self {
+	public static function failure( string $error_code, string $message, ?PriceRules $price_rules = null ): self {
 		return new self(
 			false,
 			null,
@@ -52,7 +56,8 @@ final class RateQuoteResult {
 			null,
 			null,
 			$message,
-			$error_code
+			$error_code,
+			$price_rules
 		);
 	}
 

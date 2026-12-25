@@ -88,6 +88,22 @@ final class OwnershipTest extends TestCase {
 		$raw['pickup_location_id'] = 56; $item->update_meta_data( OrderDeliverySnapshot::META_LINE_SNAPSHOT, json_encode( $raw, JSON_THROW_ON_ERROR ) ); self::assertFalse( $latch->matches_order( $order ) );
 	}
 	/** Pure required-reader fixture; this does not establish a native placement receipt. */
+	public function test_lines_that_took_the_checkout_address_are_expected_in_the_order_under_their_new_key(): void {
+		$control = $this->createStub( \CetechDeliveryEngine\Application\EmergencyControl\EmergencyAdmissionControlInterface::class );
+		$latch   = new EmergencyOwnershipLatch();
+		$runtime = new \CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime( $control, $this->classifier, $latch, new \CetechDeliveryEngine\Application\EmergencyControl\EmergencyCheckoutAdmissionService( $control, $this->classifier, new CheckoutQuoteFixture(), $latch ) );
+		$before  = $this->line( [ 'cetech_de_customer_context' => PerItemContextFixtures::incompleteContext( 10, PerItemContextFixtures::matchingAccra() )->toArray() ] );
+		$context = PerItemContextFixtures::deliveryContext( 10, PerItemContextFixtures::deliveryAccraStreet( 'Checkout Street 1' ) );
+		$other   = $this->line( [ 'quantity' => 3 ] );
+		$latch->capture_line( 'place', $before, EmergencyOwnership::Managed );
+		$latch->capture_line( 'other', $other, EmergencyOwnership::Managed );
+
+		$runtime->follow_moved_lines( [ 'place' => $before, 'other' => $other ], [ 'street' => [ 'cetech_de_customer_context' => $context->toArray() ] + $before, 'other' => $other ] );
+
+		self::assertFalse( $latch->contains_line( 'place' ) );
+		self::assertTrue( $latch->contains_line( 'street' ) );
+		self::assertTrue( $latch->contains_line( 'other' ), 'A line that did not move is still expected.' );
+	}
 	private function promise_latch(): array {
 		$context = PerItemContextFixtures::deliveryContext( 1, PerItemContextFixtures::deliveryEastLegon() );
 		$latch = new EmergencyOwnershipLatch();

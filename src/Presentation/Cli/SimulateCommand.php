@@ -8,6 +8,7 @@ use CetechDeliveryEngine\Application\CustomerContext\MatchingLocationOptionsEndp
 use CetechDeliveryEngine\Application\Destination\DestinationZoneMatcher;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateProvider;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateRequest;
+use CetechDeliveryEngine\Application\RateQuote\PriceRuleContext;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteRequest;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
@@ -216,6 +217,12 @@ final class SimulateCommand extends CliCommand {
 	 * [--origin=<id>]
 	 * : Origin ID the item carries.
 	 *
+	 * [--order-amount=<amount>]
+	 * : Price of all goods in the order, for the free delivery and minimum order rules.
+	 *
+	 * [--at=<time>]
+	 * : Order time in the shop's time zone, as "2027-01-15 14:59". Default: now.
+	 *
 	 * [--format=<format>]
 	 * : Output format.
 	 * ---
@@ -230,6 +237,7 @@ final class SimulateCommand extends CliCommand {
 	 * ## EXAMPLES
 	 *
 	 *     wp cetech-de simulate price --option=standard --area=accra --quantity=2
+	 *     wp cetech-de simulate price --option=same-day --area=accra --order-amount=10000 --at="2027-01-15 14:59"
 	 *
 	 * @param list<string>               $args
 	 * @param array<string, string|int|bool> $assoc
@@ -250,7 +258,7 @@ final class SimulateCommand extends CliCommand {
 					throw new CliFailure( '--currency must be a three-letter code, for example GHS.' );
 				}
 				$result = $this->service( RateQuoteEngine::class )->quote(
-					new RateQuoteRequest( $option, $area, $quantity, $code, null, null, null, $input->id( 'logistics-profile' ), $input->id( 'supplier' ), $input->id( 'origin' ) )
+					new RateQuoteRequest( $option, $area, $quantity, $code, null, null, null, $input->id( 'logistics-profile' ), $input->id( 'supplier' ), $input->id( 'origin' ), null, null, $this->price_rule_context( $input ) )
 				);
 				$facts  = $result->toArray();
 				$this->out->record(
@@ -380,6 +388,15 @@ final class SimulateCommand extends CliCommand {
 		}
 
 		return $id;
+	}
+
+	private function price_rule_context( CliArguments $input ): PriceRuleContext {
+		$amount = $input->text( 'order-amount' );
+		if ( '' !== $amount && 1 !== preg_match( '/\A[0-9]{1,12}(?:\.[0-9]{1,4})?\z/D', $amount ) ) {
+			throw new CliFailure( '--order-amount must be an amount, for example 10000 or 10000.00.' );
+		}
+
+		return PriceRuleContext::for_order( '' === $amount ? null : $amount, self::moment( $input->text( 'at' ) ) );
 	}
 
 	private static function moment( string $value ): \DateTimeImmutable {

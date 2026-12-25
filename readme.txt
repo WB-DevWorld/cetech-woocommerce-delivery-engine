@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.11
+Stable tag: 1.0.0-m3.0-dev.13
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -20,6 +20,7 @@ What it covers:
 * Delivery Areas, Delivery Options and rates, set site-wide, per category, per product or per variation
 * Promised delivery dates, and pickup hours, closures and daily capacity
 * Shipment records, delivery and pickup statuses, and customer status emails
+* A delivery status page for customers, and optional WhatsApp messages
 * A Needs Attention list for staff, bulk import with undo, and configuration export and import
 * A REST API, signed webhooks and WP-CLI commands
 
@@ -61,6 +62,21 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.13 =
+* Added: Today's Deliveries, a page for the day's work, and an address and phone number on each shipment.
+* Added: price rules on a Delivery Charge: free from an amount, an order-by time and a minimum order.
+* Added: CETECH's place list for Ghana and local names for places in Location Packs. The Setup Guide can load the list.
+* Added: erase, export and a keep time for delivery details.
+* Added: a delivery status page, WhatsApp messages, a delivery fee agreed after the order, and delivery details for search engines. All off by default.
+* Changed: the product page shows a price from the town alone, and checkout opens with that town.
+* Changed: plainer admin texts, a shorter Settings page and fewer database reads on pages without delivery.
+* Removed: eight switches that did nothing and code that nothing used.
+
+= 1.0.0-m3.0-dev.12 =
+* Fixed: the address typed at checkout is used for every item without an address of its own, when it lies in the place chosen on the product.
+* Fixed: orders with a coupon or a fee are accepted.
+* Fixed: orders priced by a wider delivery area, and free delivery in a shop with tax, are accepted.
 
 = 1.0.0-m3.0-dev.11 =
 * Added: Needs Attention lists refused checkouts.

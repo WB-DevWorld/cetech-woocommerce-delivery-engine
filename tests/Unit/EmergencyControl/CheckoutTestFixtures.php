@@ -89,6 +89,8 @@ final class CheckoutOrderFixture extends \WC_Order {
 final class CheckoutShippingFixture extends \WC_Order_Item_Shipping {
 	public string $tax = '0';
 	public array $taxes = [ 'total' => [] ];
+	public string $fee = '';
+	public function get_meta( string $key, bool $single = true ): mixed { return \CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder::RATE_META_KEY === $key ? $this->fee : parent::get_meta( $key, $single ); }
 	public function get_total_tax( string $context = 'view' ): string { return $this->tax; }
 	public function get_taxes( string $context = 'view' ): array { return $this->taxes; }
 	public function get_tax_status( string $context = 'view' ): string { return 'taxable'; }

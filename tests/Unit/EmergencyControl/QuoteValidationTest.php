@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Tests\Unit\EmergencyControl;
 
 require_once __DIR__ . '/CheckoutTestFixtures.php';
 
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolverInterface;
 use CetechDeliveryEngine\Application\Destination\DestinationZoneMatcher;
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolver;
@@ -39,7 +40,7 @@ final class QuoteValidationTest extends TestCase {
 		$offers = $this->createMock( DeliveryOfferRepositoryInterface::class ); $offers->method( 'findById' )->willReturn( [ 'id' => 21, 'status' => 'active', 'route' => 'local_delivery', 'public_label' => 'Delivery' ] );
 		$pickups = $this->createMock( PickupLocationRepositoryInterface::class ); $pickups->method( 'findById' )->willReturn( [ 'id' => 55, 'status' => 'active', 'location_name' => 'Pickup' ] );
 		$cards = $this->createMock( RateCardRepositoryInterface::class ); $state = $this->rate;
-		$cards->method( 'listActiveForQuoteMatch' )->willReturnCallback( static function ( int $offer, int $zone, string $currency ) use ( $state ): array { $state->zone_calls[] = $zone; return [ [ 'id' => 9, 'internal_code' => 'PRIVATE_RATE', 'base_amount' => $state->amount, 'charge_type' => $state->type, 'priority' => 100 ] ]; } );
+		$cards->method( 'listActiveForQuoteMatch' )->willReturnCallback( static function ( int $offer, int $zone, string $currency ) use ( $state ): array { $state->zone_calls[] = $zone; if ( $state->none ?? false ) { return []; } return [ [ 'id' => 9, 'internal_code' => 'PRIVATE_RATE', 'base_amount' => $state->amount, 'charge_type' => $state->type, 'priority' => 100, 'price_rules' => $state->rules ?? [] ] ]; } );
 		return new EmergencyCheckoutQuoteValidator( $this->source, new ProductDeliveryOptionsBuilder( $offers, $pickups ), $this->destination, new RateQuoteEngine( $cards ), null, $refresh );
 	}
 	private function line_snapshot( array $changes = [] ): array {
@@ -157,6 +158,34 @@ final class QuoteValidationTest extends TestCase {
 		self::assertTrue( $this->validator()->validate_order( $order, 'order_pay' ) );
 		$shipping->tax = '0.2350'; $order->facts['shipping_tax'] = '0.2350'; self::assertFalse( $this->validator()->validate_order( $order, 'order_pay' ) );
 	}
+	#[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+	#[\PHPUnit\Framework\Attributes\PreserveGlobalState( false )]
+	public function test_free_delivery_passes_in_a_shop_with_tax_although_woocommerce_writes_no_tax_rows(): void {
+		eval( 'function wc_tax_enabled():bool{return true;} function wc_round_tax_total($amount){return round((float)$amount,2);} class WC_Tax { public static function get_tax_class_slugs():array{return [];} public static function find_shipping_rates(array $location):array{return [5=>["rate"=>15]];} public static function calc_tax($amount,array $rates,bool $inclusive):array{return [5=>0.0];} }' );
+		$this->rate->amount = '0'; $order = $this->order( [ 'quoted_amount' => '0.0000' ], '0' ); $shipping = $order->get_items( 'shipping' )[0];
+		$shipping->taxes = [ 'total' => [] ]; self::assertTrue( $this->validator()->validate_order( $order, 'classic' ) );
+		$shipping->taxes = [ 'total' => [ 5 => '0' ] ]; self::assertTrue( $this->validator()->validate_order( $order, 'classic' ) );
+		$shipping->taxes = [ 'total' => [ 5 => '1' ] ]; self::assertFalse( $this->validator()->validate_order( $order, 'classic' ) );
+	}
+	public function test_a_line_without_a_price_passes_only_where_the_fee_may_be_agreed_after_the_order(): void {
+		$make = function ( bool $marked ): CheckoutOrderFixture {
+			$order = $this->order( [ 'quoted_amount' => null, 'quote_status' => 'selection_only', 'rate_card_id' => null, 'rate_card_code' => null ], '0' );
+			if ( $marked ) { $order->get_items( 'shipping' )[0]->fee = FeeAfterOrder::RATE_META_VALUE; }
+			return $order;
+		};
+		try {
+			$this->rate->type = 'fixed_per_shipment'; $this->rate->none = true;
+			self::assertFalse( $this->validator()->validate_order( $make( true ), 'classic' ), 'switched off' );
+			self::assertTrue( $this->validator()->validate_order( $make( true ), 'order_pay' ), 'an older order can still be paid' );
+			FeeAfterOrder::install( static fn (): bool => true );
+			self::assertTrue( $this->validator()->validate_order( $make( true ), 'classic' ) );
+			self::assertFalse( $this->validator()->validate_order( $make( false ), 'classic' ), 'the customer was not told' );
+			$this->rate->none = false;
+			self::assertFalse( $this->validator()->validate_order( $make( true ), 'classic' ), 'there is a price now' );
+		} finally {
+			FeeAfterOrder::install( null );
+		}
+	}
 	public function test_refresh_happens_before_current_eligibility_and_price_read(): void { $this->source->managed = false; self::assertTrue( $this->validator( function (): void { $this->source->managed = true; } )->validate_order( $this->order(), 'classic' ) ); }
 	public function test_warmed_zone_match_cannot_admit_after_the_zone_is_deactivated(): void {
 		$zones = new InMemoryDestinationZoneRepository();
@@ -192,5 +221,14 @@ final class QuoteValidationTest extends TestCase {
 		self::assertSame( $before, $order->get_items()[0]->get_meta( OrderDeliverySnapshot::META_LINE_SNAPSHOT, true ) );
 	}
 	public function test_fingerprint_binds_actual_context_money_and_private_bytes_without_exposing_them(): void { $order = $this->order(); $before = EmergencyCheckoutFacts::order_fingerprint( $order ); self::assertMatchesRegularExpression( '/^[a-f0-9]{64}$/', $before ); $order->facts['city'] = 'Kumasi'; self::assertNotSame( $before, EmergencyCheckoutFacts::order_fingerprint( $order ) ); }
+	/** Everyday price rules: a new order is checked against its own goods amount, an older unpaid one is not refused by them. */
+	public function test_price_rules_are_checked_on_new_orders_and_not_when_paying_an_older_one(): void {
+		$this->rate->rules = [ 'minimum_amount' => '500' ]; $order = $this->order();
+		$goods = static function ( string $total ) use ( $order ): void { $item = $order->get_items()[0]; ( function () use ( $total ): void { $this->data['total'] = $total; } )->call( $item ); };
+		$goods( '499.99' ); self::assertFalse( $this->validator()->validate_order( $order, 'classic' ) ); self::assertTrue( $this->validator()->validate_order( $order, 'order_pay' ) );
+		$goods( '500.00' ); self::assertTrue( $this->validator()->validate_order( $order, 'classic' ) );
+		$this->rate->rules = [ 'free_from_amount' => '500' ]; self::assertFalse( $this->validator()->validate_order( $order, 'classic' ) );
+		$goods( '499.99' ); self::assertTrue( $this->validator()->validate_order( $order, 'classic' ) );
+	}
 	public function test_money_equality_is_strict_and_does_not_lose_four_decimal_precision(): void { self::assertSame( 100001, EmergencyCheckoutQuoteValidator::money_units( '10.0001' ) ); self::assertSame( 100000, EmergencyCheckoutQuoteValidator::money_units( '10.00' ) ); foreach ( [ '1e2', '-1', '1.00001', '10 trailing', 10.0, '99999999999999' ] as $bad ) { self::assertNull( EmergencyCheckoutQuoteValidator::money_units( $bad ) ); } }
 }

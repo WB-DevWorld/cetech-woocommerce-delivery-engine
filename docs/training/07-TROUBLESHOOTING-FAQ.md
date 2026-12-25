@@ -11,13 +11,19 @@ Geography deep guides: [14](14-LOCATION-PACKS-AND-GEOGRAPHY.md), [15](15-DELIVER
 
 ## Why can't I select a city/locality?
 
-WooCommerce can show Country and Region without a Location Pack. Locality search needs pack-backed city/town data **where WooCommerce does not already supply those places**. Training after RC.12 had **0** packs and no pack-backed locality data — expected, not a crash. Ask an administrator to install the Ghana (or other) pack only if customers must pick those deeper towns, then wait for **ready**.
+WooCommerce can show Country and Region without a Location Pack. Locality search needs pack-backed city/town data **where WooCommerce does not already supply those places**. Training after RC.12 had **0** packs and no pack-backed locality data — expected, not a crash. Ask an administrator to install the Ghana (or other) pack only if customers must pick those deeper towns, then wait for **Ready**.
 
 ---
 
 ## Why do I see Country/Region but no Locality?
 
 Same as above. Country-wide delivery can still work without forcing a locality. Changing Country clears Region and Locality; changing Region clears Locality.
+
+---
+
+## Why is a country, region or town missing on the product page?
+
+The product page lists only places in your active Delivery Areas. Check that the area is active and covers the place, and that **WooCommerce → Settings → General** ships to the country. Regions and towns follow a change within two minutes; clear the page cache for the countries. The cart's address editor lists every place. More: [what shoppers see](14-LOCATION-PACKS-AND-GEOGRAPHY.md#customer-cascading-location-what-shoppers-see).
 
 ---
 
@@ -29,7 +35,7 @@ No. Packs are a directory of places. Prices live on **Delivery Engine → Delive
 
 ## Why does the system say review required?
 
-The upgrade could not **safely prove** which canonical place old text (for example `"Accra"`) meant. Data was **not** destroyed. The plugin refused to guess. Install/verify the Location Pack, click **Run safe legacy reconciliation**, open the Delivery Area, confirm geography, tick **I reviewed this migrated coverage**. Saving other fields will not clear the warning. Do not delete the area.
+The upgrade could not **safely prove** which canonical place old text (for example `"Accra"`) meant. Data was **not** destroyed. The plugin refused to guess. Install/verify the Location Pack, click **Match older areas now**, open the Delivery Area, confirm geography, tick **I checked these places and they are right**. Saving other fields will not clear the warning. Do not delete the area.
 
 ---
 
@@ -41,11 +47,11 @@ Without a usable locality pack the engine cannot prove `"Accra"` equals a specif
 
 ## Why is my pack stuck on Importing?
 
-Large imports continue in background batches. Refresh later. Use **Continue / retry** once to resume. Do not click rapidly. If Progress never moves, escalate with a screenshot of the row (status, progress, last error). Do not paste passwords.
+Large imports continue in background batches. Refresh later. Use **Continue or try again** once to resume. Do not click rapidly. If Progress never moves, escalate with a screenshot of the row (status, progress, last error). Do not paste passwords.
 
 ---
 
-## What does Continue / retry do?
+## What does Continue or try again do?
 
 It resumes pending, importing, or failed pack work (or retries the current dataset). It is not a price tool and not “reset geography.”
 
@@ -288,7 +294,7 @@ If the name is not in this table, stay on the everyday menu in [00-START-HERE](0
 
 **What it means:** Shipment records are off until an Administrator turns them on.
 
-**Check first:** Ask an administrator whether **Enable shipment records** is on in **Delivery Engine → Settings**.
+**Check first:** Ask an administrator whether **Keep shipment records** is on in **Delivery Engine → Settings**.
 
 **Safe fixes:** Administrators follow playbook use case 20. Ordinary staff should not turn Settings on or off.
 
@@ -300,11 +306,23 @@ If the name is not in this table, stay on the everyday menu in [00-START-HERE](0
 
 **What it means:** Delivery Engine does not create a shipment automatically while payment is unconfirmed. That is expected.
 
-**Check first:** **Needs Attention** for “Cash on Delivery order awaiting shipment creation.” If the shop uses another pay-at-the-door method, an administrator ticks it under **Settings → Shipments → Cash on Delivery methods**.
+**Check first:** **Needs Attention** for “Cash on Delivery order awaiting shipment creation.” If the shop uses another pay-at-the-door method, an administrator ticks it under **Settings → Basic settings → Orders → Cash on Delivery methods**.
 
 **Safe fixes:** Authorised staff create the shipment from the Order ID after reading the preview. Do **not** mark the order paid just to force a shipment. See playbook use case 24.
 
 **Escalate when:** The preview looks right but creation fails, or a second shipment appears after later payment.
+
+---
+
+## An order says "fee agreed after your order"
+
+**What it means:** There was no delivery price for that place, so the customer ordered first. The delivery waits until a fee is agreed.
+
+**Check first:** **Delivery Engine → Delivery Fees**. The order is under "Waiting for a fee from you" or "Waiting for the customer".
+
+**Safe fixes:** Work out the delivery cost, tax included, and send it with a short note. If the customer answers by phone, write the answer down on the same page. If they collect, choose the Pickup Location there. Do **not** change the shipping line of the order.
+
+**Escalate when:** The customer wants neither, or wants money back. The plugin never refunds: a person who may refund does it in WooCommerce. See [the guide](../operations/DELIVERY_FEE_AFTER_ORDER.md).
 
 ---
 

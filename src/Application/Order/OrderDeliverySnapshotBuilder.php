@@ -9,6 +9,9 @@ use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidationResul
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidator;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolver;
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
+use CetechDeliveryEngine\Application\RateQuote\OrderGoodsAmount;
+use CetechDeliveryEngine\Application\RateQuote\PriceRuleContext;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
 use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionIntent;
 use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
@@ -89,18 +92,28 @@ class OrderDeliverySnapshotBuilder {
 		$choice            = sanitize_key( (string) ( $intent['fulfilment_choice'] ?? '' ) );
 
 		if ( $delivery_offer_id > 0 && FulfilmentChoice::StorePickup->value !== $choice ) {
-			if ( null === $destination_zone_id ) {
+			$fee_after_order = $this->fee_after_order( $cart_item_values, $intent, $order, $context, strtoupper( $currency_code ) );
+
+			if ( null === $destination_zone_id && ! $fee_after_order ) {
 				return null;
 			}
 
-			$request = $this->shipping_rate_calculator->build_quote_request(
-				$cart_item_values,
-				$intent,
-				$destination_zone_id,
-				strtoupper( $currency_code )
-			);
+			// The same way through the matching areas as the price at checkout: a wider area may hold the price.
+			$rule_context = PriceRuleContext::for_order( OrderGoodsAmount::in_cart() );
+			// When the fee is agreed after the order no price was promised, so the line records the choice only.
+			foreach ( $fee_after_order ? [] : $this->line_destination_zone_ids( $order, $context ) as $zone_id ) {
+				$request = $this->shipping_rate_calculator->build_quote_request(
+					$cart_item_values,
+					$intent,
+					$zone_id,
+					strtoupper( $currency_code ),
+					$rule_context
+				);
 
-			if ( null !== $request ) {
+				if ( null === $request ) {
+					break;
+				}
+
 				$quote_result = $this->quote_engine->quote( $request );
 
 				if ( $quote_result->success && null !== $quote_result->amount ) {
@@ -108,9 +121,16 @@ class OrderDeliverySnapshotBuilder {
 					$quote_status   = OrderDeliverySnapshot::QUOTE_STATUS_QUOTED;
 					$rate_card_id   = $quote_result->matched_rate_card_id;
 					$rate_card_code = $quote_result->matched_rate_card_code;
-				} else {
+					break;
+				}
+
+				if ( RateQuoteEngine::ERROR_NO_MATCHING_RATE_CARD !== $quote_result->error_code ) {
 					return null;
 				}
+			}
+
+			if ( isset( $quote_result ) && null === $quoted_amount ) {
+				return null;
 			}
 		}
 
@@ -288,23 +308,46 @@ class OrderDeliverySnapshotBuilder {
 		return number_format( (float) $left + (float) $right, 4, '.', '' );
 	}
 
+	/** The shopper's own area: the first that matches. */
 	private function resolve_line_destination_zone_id( WC_Order $order, ?CustomerCartContext $context ): ?int {
-		if ( $context instanceof CustomerCartContext && $context->hasMatchingLocation() && $context->matching_location instanceof MatchingLocation ) {
-			return $this->destination_resolver->resolve_zone_id( $context->matching_location->toDestinationArray() );
-		}
+		return $this->line_destination_zone_ids( $order, $context )[0] ?? null;
+	}
 
-		return $this->resolve_order_destination_zone_id( $order );
+	/** @return list<int> */
+	private function line_destination_zone_ids( WC_Order $order, ?CustomerCartContext $context ): array {
+		return $this->destination_resolver->resolve_zone_ids(
+			$context instanceof CustomerCartContext && $context->hasMatchingLocation() && $context->matching_location instanceof MatchingLocation
+				? $context->matching_location->toDestinationArray()
+				: $this->order_destination( $order )
+		);
+	}
+
+	/**
+	 * @param array<string, mixed> $cart_item
+	 * @param array<string, mixed> $intent
+	 */
+	private function fee_after_order( array $cart_item, array $intent, WC_Order $order, ?CustomerCartContext $context, string $currency_code ): bool {
+		return FeeAfterOrder::active() && $this->shipping_rate_calculator->quote_for_selection(
+			$cart_item,
+			$intent,
+			$context instanceof CustomerCartContext && $context->hasMatchingLocation() ? $context->toWcPackageDestination() : $this->order_destination( $order ),
+			$currency_code,
+			PriceRuleContext::for_order( OrderGoodsAmount::in_cart() )
+		)->fee_after_order;
 	}
 
 	private function resolve_order_destination_zone_id( WC_Order $order ): ?int {
-		return $this->destination_resolver->resolve_zone_id(
-			[
-				'country'  => (string) $order->get_shipping_country(),
-				'state'    => (string) $order->get_shipping_state(),
-				'city'     => (string) $order->get_shipping_city(),
-				'postcode' => (string) $order->get_shipping_postcode(),
-			]
-		);
+		return $this->destination_resolver->resolve_zone_id( $this->order_destination( $order ) );
+	}
+
+	/** @return array{country: string, state: string, city: string, postcode: string} */
+	private function order_destination( WC_Order $order ): array {
+		return [
+			'country'  => (string) $order->get_shipping_country(),
+			'state'    => (string) $order->get_shipping_state(),
+			'city'     => (string) $order->get_shipping_city(),
+			'postcode' => (string) $order->get_shipping_postcode(),
+		];
 	}
 
 	private function public_description( ?int $delivery_offer_id ): ?string {

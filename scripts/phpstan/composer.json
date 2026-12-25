@@ -1,0 +1,28 @@
+{
+    "name": "cetech/delivery-engine-phpstan",
+    "description": "Development-only tools that look for faults in the plugin's PHP code. Never shipped.",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.3",
+        "php-stubs/woocommerce-stubs": "11.3.1",
+        "php-stubs/wordpress-stubs": "7.2.0",
+        "php-stubs/wp-cli-stubs": "2.12.0.1",
+        "phpstan/phpstan": "2.4.1",
+        "szepeviktor/phpstan-wordpress": "2.0.5"
+    },
+    "config": {
+        "platform": {
+            "php": "8.3.0"
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "baseline": "phpstan analyse --no-progress --memory-limit=2G --allow-empty-baseline --generate-baseline=baseline.neon",
+        "check": "phpstan analyse --no-progress --memory-limit=2G"
+    },
+    "scripts-descriptions": {
+        "baseline": "Write the list of old faults again. Only for removing faults that are gone.",
+        "check": "Look for faults that are not in the list of old ones."
+    }
+}

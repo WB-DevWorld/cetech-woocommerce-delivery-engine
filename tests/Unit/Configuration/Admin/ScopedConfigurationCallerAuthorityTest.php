@@ -316,7 +316,7 @@ final class ScopedConfigurationCallerAuthorityTest extends TestCase {
 		self::assertMatchesRegularExpression( '/cetech-de-compatible-option" hidden[^>]*>.*Air Freight/s', $html );
 		self::assertMatchesRegularExpression( '/cetech-de-compatible-option" data-profiles="[^"]*"[^>]*>.*Local Van/s', $html );
 		self::assertStringContainsString( 'name="expected_revision" value="' . (string) $scope->scope->config_version . '"', $html );
-		self::assertStringContainsString( 'These unsaved values now apply to the current saved revision.', $html );
+		self::assertStringContainsString( 'Your changes are still here but not saved. Save again to keep them.', $html );
 		self::assertStringNotContainsString( 'value="customize-stale"', $html );
 	}
 
@@ -337,7 +337,7 @@ final class ScopedConfigurationCallerAuthorityTest extends TestCase {
 		$html = $this->html( $this->page );
 		self::assertStringContainsString( 'value="replace" checked="checked"', $html );
 		self::assertDoesNotMatchRegularExpression( '/value="1"[^>]*checked="checked"/', $html );
-		self::assertStringContainsString( 'These unsaved values now apply to the current saved revision.', $html );
+		self::assertStringContainsString( 'Your changes are still here but not saved. Save again to keep them.', $html );
 		preg_match( '/name="request_token" value="([^"]+)"/', $html, $token );
 		preg_match( '/name="expected_revision" value="([^"]+)"/', $html, $revision );
 		preg_match( '/name="expected_scope_row_id" value="([^"]+)"/', $html, $row );
@@ -426,7 +426,7 @@ final class ScopedConfigurationCallerAuthorityTest extends TestCase {
 		$this->redirect( fn () => $this->exceptions->handle_actions() );
 		self::assertSame( $removed, count( $this->audit->calls ) );
 		self::assertNull( $this->repository->findByScopeAndSlice( ConfigurationScopeType::Variation, 202, 'in_store' ) );
-		self::assertSame( 'Nothing was reset. The item may already be using inherited settings.', get_transient( 'cetech_de_admin_notice_7' )['message'] );
+		self::assertSame( 'Nothing was reset. This item may already use the settings of the level above.', get_transient( 'cetech_de_admin_notice_7' )['message'] );
 	}
 
 	public function test_known_stale_reload_adopts_the_current_revision_without_refreshing_an_uncertain_retry(): void {
@@ -452,7 +452,7 @@ final class ScopedConfigurationCallerAuthorityTest extends TestCase {
 		self::assertStringContainsString( 'name="expected_scope_row_id" value="' . (string) $current->scope->id . '"', $html );
 		self::assertStringContainsString( 'value="4 days"', $html );
 		self::assertStringNotContainsString( 'value="stale-form"', $html );
-		self::assertStringContainsString( 'These unsaved values now apply to the current saved revision.', $html );
+		self::assertStringContainsString( 'Your changes are still here but not saved. Save again to keep them.', $html );
 
 		$GLOBALS['cetech_de_test_caps'][ ScopedConfigurationAuthorization::CAPABILITY_GLOBAL ] = true;
 		$this->repository->refuse_publications = 1;
@@ -463,7 +463,7 @@ final class ScopedConfigurationCallerAuthorityTest extends TestCase {
 		$retry = $this->html( $this->page );
 		self::assertStringContainsString( 'name="expected_scope_row_id" value="0"', $retry );
 		self::assertStringContainsString( 'name="request_token" value="global-create"', $retry );
-		self::assertStringNotContainsString( 'These unsaved values now apply to the current saved revision.', $retry );
+		self::assertStringNotContainsString( 'Your changes are still here but not saved. Save again to keep them.', $retry );
 	}
 
 	public function test_failed_global_publication_retries_the_original_row_identity(): void {

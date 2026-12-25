@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Tests\Unit\Presentation\Admin;
 
+use CetechDeliveryEngine\Application\Geography\GeographyPackService;
+use CetechDeliveryEngine\Application\Geography\GeoNamesPackImporter;
+use CetechDeliveryEngine\Application\Geography\WooCommerceGeographyBootstrap;
+use CetechDeliveryEngine\Tests\Support\InMemoryGeographyPackRepository;
+use CetechDeliveryEngine\Tests\Support\InMemoryCanonicalLocationRepository;
+use CetechDeliveryEngine\Domain\Enum\GeographyPackStatus;
 use CetechDeliveryEngine\Application\Configuration\Catalog\CatalogInheritanceClassifier;
 use CetechDeliveryEngine\Application\Configuration\Catalog\InMemoryCatalogIndex;
 use CetechDeliveryEngine\Application\Configuration\Catalog\NeedsAttentionQuery;
@@ -57,6 +63,7 @@ final class SetupWizardEntityAuthorizationTest extends TestCase {
 	use \CetechDeliveryEngine\Tests\Support\RestoresWordPressFixtureGlobals;
 
 	private SetupWizardPage $page;
+	private InMemoryGeographyPackRepository $packs;
 	private InMemoryDeliveryOfferRepository $offers;
 	private InMemoryDestinationZoneRepository $zones;
 	private InMemoryDestinationRuleRepository $rules;
@@ -128,8 +135,16 @@ final class SetupWizardEntityAuthorizationTest extends TestCase {
 			$this->offers, $this->zones, $rates, $this->pickups,
 			new NeedsAttentionQuery( $catalog, new OperationalReadinessAssessor( $resolver ), $operational, $classifier, $this->scopes ),
 			new AdminActionHandler( new AdminNoticeService() ), $runtime,
-			new WooCommerceShippingReadiness( new Requirements() ), $operational
+			new WooCommerceShippingReadiness( new Requirements() ), $operational, null, $this->pack_service()
 		);
+	}
+
+	private function pack_service(): GeographyPackService {
+		$this->packs = new InMemoryGeographyPackRepository();
+		$locations   = new InMemoryCanonicalLocationRepository();
+		$bootstrap   = new WooCommerceGeographyBootstrap( $locations, $locations, $locations );
+
+		return new GeographyPackService( $this->packs, new GeoNamesPackImporter( $locations, $locations, $locations, $this->packs, $bootstrap ), $bootstrap );
 	}
 
 	protected function tearDown(): void {
@@ -149,6 +164,7 @@ final class SetupWizardEntityAuthorizationTest extends TestCase {
 			'charge' => [ SetupWizardPage::ACTION_CREATE_CHARGE, 'manage_delivery_rate_cards' ],
 			'area' => [ SetupWizardPage::ACTION_CREATE_AREA, 'manage_delivery_zones' ],
 			'pickup' => [ SetupWizardPage::ACTION_CREATE_PICKUP, Capabilities::PICKUP ],
+			'towns' => [ SetupWizardPage::ACTION_LOAD_TOWNS, 'manage_delivery_zones' ],
 		];
 	}
 
@@ -196,7 +212,74 @@ final class SetupWizardEntityAuthorizationTest extends TestCase {
 				self::assertSame( 1, $this->pickups->count_all() );
 				self::assertSame( 1, $this->progress->read()['draft']['pickup_location_ids']['in_store'] );
 				break;
+			case SetupWizardPage::ACTION_LOAD_TOWNS:
+				self::assertSame( [ [ 'GH', 'pending' ] ], $this->pack_states() );
+				self::assertSame( 'cetech_places', $this->packs->list_all()[0]->provider->value, 'Ghana gets the CETECH list.' );
+				break;
 		}
+	}
+
+	public function test_a_second_click_does_not_start_the_town_list_again(): void {
+		$this->allow_setup();
+		$_POST = $this->post_for( SetupWizardPage::ACTION_LOAD_TOWNS );
+		$this->dispatch();
+		$first = $this->packs->list_all()[0]->target_token();
+		$this->dispatch();
+		self::assertSame( $first, $this->packs->list_all()[0]->target_token() );
+	}
+
+	/** @dataProvider town_list_states */
+	public function test_areas_step_says_how_the_town_list_is_doing( ?GeographyPackStatus $status, string $expected, bool $button ): void {
+		$this->allow_setup();
+		if ( null !== $status ) {
+			$this->packs->save( [ 'country_code' => 'GH', 'provider' => 'geonames', 'dataset_name' => 'gazetteer', 'dataset_version' => '1', 'status' => $status->value, 'progress' => [ 'imported' => 16250 ] ] );
+		}
+		$html = $this->areas_html();
+		self::assertStringContainsString( $expected, $html );
+		self::assertSame( $button, str_contains( $html, SetupWizardPage::ACTION_LOAD_TOWNS ) );
+		self::assertStringContainsString( 'Continue', $html );
+	}
+
+	/** @return array<string, array{?GeographyPackStatus, string, bool}> */
+	public static function town_list_states(): array {
+		return [
+			'none' => [ null, 'Load the town list for GH', true ],
+			'waiting' => [ GeographyPackStatus::Pending, 'is loading in the background', false ],
+			'loading' => [ GeographyPackStatus::Importing, 'is loading in the background', false ],
+			'ready' => [ GeographyPackStatus::Ready, '16,250 places loaded', false ],
+			'failed' => [ GeographyPackStatus::Failed, 'was not loaded', true ],
+		];
+	}
+
+	public function test_a_failed_list_does_not_hide_the_one_that_works(): void {
+		$this->allow_setup();
+		foreach ( [ 'geonames' => 'failed', 'cetech_places' => 'ready' ] as $provider => $status ) {
+			$this->packs->save( [ 'country_code' => 'GH', 'provider' => $provider, 'dataset_name' => 'gazetteer', 'dataset_version' => '1', 'status' => $status, 'progress' => [ 'imported' => 21000 ] ] );
+		}
+		self::assertStringContainsString( '21,000 places loaded', $this->areas_html() );
+	}
+
+	public function test_town_list_button_needs_the_delivery_area_permission(): void {
+		$GLOBALS['cetech_de_test_caps'] = [ 'manage_delivery_settings' => true ];
+		$html = $this->areas_html();
+		self::assertStringNotContainsString( SetupWizardPage::ACTION_LOAD_TOWNS, $html );
+		self::assertStringContainsString( 'Ask an administrator', $html );
+	}
+
+	private function areas_html(): string {
+		ob_start();
+		try {
+			( new \ReflectionMethod( $this->page, 'render_town_list_panel' ) )->invoke( $this->page );
+			( new \ReflectionMethod( $this->page, 'render_standalone_footer' ) )->invoke( $this->page, [ 'step' => 3 ], '#' );
+			return (string) ob_get_contents();
+		} finally {
+			ob_end_clean();
+		}
+	}
+
+	/** @return list<array{string, string}> */
+	private function pack_states(): array {
+		return array_map( static fn ( $pack ): array => [ $pack->country_code, $pack->status->value ], $this->packs->list_all() );
 	}
 
 	/** @dataProvider entity_actions */
@@ -322,11 +405,120 @@ final class SetupWizardEntityAuthorizationTest extends TestCase {
 		];
 	}
 
+	/** What the shop owner ticked and typed in the In Store form, before pressing "Create ...". */
+	private const UNSAVED_FORM = [
+		'defaults_form' => '1', 'default_customer_choice' => 'delivery', 'available_methods' => [ 'delivery' ],
+		'delivery_option_ids' => [ '10' ], 'estimated_delivery' => '1–3 business days', 'pickup_location_id' => '0',
+	];
+
+	private function allow_setup(): void {
+		$GLOBALS['cetech_de_test_caps'] = [
+			'manage_delivery_settings' => true, 'manage_delivery_offers' => true, 'manage_delivery_rate_cards' => true,
+			'manage_delivery_zones' => true, Capabilities::PICKUP => true,
+		];
+	}
+
+	private function defaults_html( int $profile_index ): string {
+		$_GET = [ 'step' => '3', 'profile_index' => (string) $profile_index ];
+		ob_start();
+		try {
+			( new \ReflectionMethod( $this->page, 'render_step_defaults' ) )->invoke( $this->page, $this->progress->read(), $profile_index );
+			return (string) ob_get_contents();
+		} finally {
+			ob_end_clean();
+		}
+	}
+
+	private function flash(): ?string {
+		return json_encode( $GLOBALS['cetech_de_test_transients'], JSON_UNESCAPED_UNICODE ) ?: null;
+	}
+
+	/** @param array<string, mixed> $form */
+	private function save_in_store( array $form ): void {
+		$_POST = $form + [
+			'cetech_de_action' => SetupWizardPage::ACTION_SAVE_STEP, 'cetech_de_nonce' => 'test-nonce-' . SetupWizardPage::ACTION_SAVE_STEP,
+			'setup_step' => 3, 'profile_index' => 1, 'profile_key' => 'in_store',
+		];
+		self::assertSame( 'cetech_de_test_redirect', $this->dispatch() );
+	}
+
+	public function test_adding_a_pickup_location_keeps_delivery_and_unsaved_choices(): void {
+		$this->allow_setup();
+		$_POST = [ 'profile_index' => 1 ] + self::UNSAVED_FORM + $this->post_for( SetupWizardPage::ACTION_CREATE_PICKUP );
+		self::assertSame( 'cetech_de_test_redirect', $this->dispatch() );
+
+		$html = $this->defaults_html( 1 );
+		self::assertMatchesRegularExpression( '/value="delivery"[^>]*checked/', $html );
+		self::assertMatchesRegularExpression( '/value="store_pickup"[^>]*checked/', $html );
+		self::assertMatchesRegularExpression( '/name="delivery_option_ids\[\]" value="10"[^>]*checked/', $html );
+		self::assertStringContainsString( 'value="1–3 business days"', $html );
+		self::assertMatchesRegularExpression( '/<option value="1"[^>]*selected/', $html );
+	}
+
+	public function test_adding_a_pickup_location_without_the_script_leaves_delivery_ticked(): void {
+		$this->allow_setup();
+		$_POST = [ 'profile_index' => 1 ] + $this->post_for( SetupWizardPage::ACTION_CREATE_PICKUP );
+		self::assertSame( 'cetech_de_test_redirect', $this->dispatch() );
+
+		$html = $this->defaults_html( 1 );
+		self::assertMatchesRegularExpression( '/value="delivery"[^>]*checked/', $html );
+		self::assertMatchesRegularExpression( '/value="store_pickup"[^>]*checked/', $html );
+	}
+
+	public function test_a_new_delivery_option_is_selected_after_a_refused_save(): void {
+		$this->allow_setup();
+		$this->save_in_store( [ 'delivery_option_ids' => [], 'estimated_delivery' => '2 days' ] + self::UNSAVED_FORM );
+		self::assertStringContainsString( 'Select at least one Delivery Option', (string) $this->flash() );
+
+		$_POST = [ 'profile_index' => 1 ] + $this->post_for( SetupWizardPage::ACTION_CREATE_OPTION );
+		self::assertSame( 'cetech_de_test_redirect', $this->dispatch() );
+
+		$html = $this->defaults_html( 1 );
+		self::assertMatchesRegularExpression( '/name="delivery_option_ids\[\]" value="11"[^>]*checked/', $html );
+		self::assertStringContainsString( 'value="2 days"', $html );
+	}
+
+	public function test_delivery_options_without_delivery_are_refused_not_dropped(): void {
+		$this->allow_setup();
+		$this->pickups->save( [ 'id' => 0, 'internal_code' => 'shop', 'location_name' => 'Shop', 'status' => 'active' ] );
+		$this->save_in_store( [ 'available_methods' => [ 'store_pickup' ], 'pickup_location_id' => '1' ] + self::UNSAVED_FORM );
+
+		self::assertStringContainsString( 'Delivery is not ticked', (string) $this->flash() );
+		self::assertSame( [ 10 ], $this->progress->read()['draft']['profile_forms']['in_store']['delivery_option_ids'] );
+	}
+
+	public function test_pickup_only_saves_without_a_delivery_estimate(): void {
+		$this->allow_setup();
+		$this->pickups->save( [ 'id' => 0, 'internal_code' => 'shop', 'location_name' => 'Shop', 'status' => 'active' ] );
+		$this->save_in_store( [ 'available_methods' => [ 'store_pickup' ], 'delivery_option_ids' => [], 'estimated_delivery' => '', 'pickup_location_id' => '1' ] + self::UNSAVED_FORM );
+
+		self::assertStringContainsString( 'Site-wide default saved', (string) $this->flash() );
+		self::assertSame( [], $this->progress->read()['draft']['profile_forms'] );
+		self::assertDoesNotMatchRegularExpression( '/value="delivery"[^>]*checked/', explode( 'Default customer choice', $this->defaults_html( 1 ) )[0] );
+	}
+
+	public function test_a_missing_estimate_is_explained_in_plain_words(): void {
+		$this->allow_setup();
+		$this->save_in_store( [ 'estimated_delivery' => '' ] + self::UNSAVED_FORM );
+
+		self::assertStringContainsString( 'Enter an estimated delivery', (string) $this->flash() );
+		self::assertStringNotContainsString( 'Override', (string) $this->flash() );
+	}
+
+	public function test_an_unknown_charge_method_is_refused(): void {
+		$this->allow_setup();
+		$_POST = [ 'charge_style' => 'advanced' ] + $this->post_for( SetupWizardPage::ACTION_CREATE_CHARGE );
+		self::assertSame( 'cetech_de_test_redirect', $this->dispatch() );
+
+		self::assertSame( [], $this->rate_rows );
+		self::assertStringNotContainsString( 'value="advanced"', $this->defaults_html( 0 ) );
+	}
+
 	/** @return array<string, mixed> */
 	private function snapshot(): array {
 		return [
 			'offers' => $this->offers->list(), 'zones' => $this->zones->list(), 'rules' => $this->rules->list(),
-			'pickups' => $this->pickups->list(), 'rates' => $this->rate_rows,
+			'pickups' => $this->pickups->list(), 'rates' => $this->rate_rows, 'packs' => $this->pack_states(),
 			'scope_writes' => $this->scopes->getWriteCalls(),
 			'progress' => get_option( SetupWizardProgress::OPTION_NAME, [] ),
 		];

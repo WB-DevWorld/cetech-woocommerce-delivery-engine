@@ -48,7 +48,7 @@ final class PluginLifecycleQualificationTest extends TestCase {
 		self::assertTrue( $GLOBALS['cetech_de_test_roles']['administrator']->has_cap( Capabilities::VIEW ) );
 		self::assertSame( 1, get_transient( 'cetech_de_activation_notice' ) );
 		self::assertGreaterThan( 0, (int) $GLOBALS['cetech_de_test_rewrite_flushes'] );
-		self::assertFalse( $flags->get( 'demo_data_on_activation' ) );
+		self::assertArrayNotHasKey( 'demo_data_on_activation', $flags->defaults() );
 
 		Activator::activate();
 

@@ -64,10 +64,56 @@ final class GeographyPackService {
 		return $rows;
 	}
 
-	public function install( string $country_code, string $file_path = '' ): GeographyPack {
+	/**
+	 * Why this list may not be installed for the country now, or '' when it may.
+	 *
+	 * Two lists for one country share the same places. They may not import at the same
+	 * time, and GeoNames may not undo the corrections of CETECH's list afterwards.
+	 */
+	public function source_problem( string $country_code, GeographyProvider $provider ): string {
 		$country_code = strtoupper( trim( $country_code ) );
+		if ( ! GeographyPackSource::for_provider( $provider )->covers( $country_code ) ) {
+			return __( 'The CETECH town list has no places for this country yet. Use GeoNames.', 'cetech-woocommerce-delivery-engine' );
+		}
+		foreach ( $this->packs->list_all() as $pack ) {
+			if ( $pack->country_code !== $country_code || $pack->provider === $provider ) {
+				continue;
+			}
+			if ( GeographyPackStatus::Importing === $pack->status || GeographyPackStatus::Pending === $pack->status ) {
+				return __( 'Another town list for this country is still being loaded. Wait until it is ready, then try again.', 'cetech-woocommerce-delivery-engine' );
+			}
+			if ( GeographyProvider::CetechPlaces === $pack->provider && $pack->has_usable_dataset() ) {
+				return __( 'This country uses the CETECH town list. GeoNames would undo its corrections, so it was not loaded.', 'cetech-woocommerce-delivery-engine' );
+			}
+		}
+
+		return '';
+	}
+
+	private function require_source( string $country_code, GeographyProvider $provider ): void {
+		$problem = $this->source_problem( $country_code, $provider );
+		if ( '' !== $problem ) {
+			throw new GeographyPackSourceException( $problem );
+		}
+	}
+
+	/**
+	 * A failed import of the other list may have left unfinished changes on the same places.
+	 */
+	private function drop_unfinished_other_sources( GeographyPack $pack ): void {
+		foreach ( $this->packs->list_all() as $other ) {
+			if ( $other->country_code === $pack->country_code && $other->id !== $pack->id
+				&& GeographyPackStatus::Failed === $other->status && '' !== $other->target_token() ) {
+				$this->importer->abandon_unsuccessful_target( $other->target_token() );
+			}
+		}
+	}
+
+	public function install( string $country_code, string $file_path = '', GeographyProvider $provider = GeographyProvider::GeoNames ): GeographyPack {
+		$country_code = strtoupper( trim( $country_code ) );
+		$this->require_source( $country_code, $provider );
 		$this->woo_bootstrap->bootstrap_country( $country_code );
-		$pack = $this->importer->ensure_pack( $country_code, $file_path );
+		$pack = $this->importer->ensure_pack( $country_code, $file_path, $provider );
 
 		if ( '' === $file_path ) {
 			$file_path = (string) $pack->source_reference;
@@ -82,7 +128,7 @@ final class GeographyPackService {
 				return $this->retry( $pack->id, $file_path );
 			}
 
-			return $this->update( $country_code, $file_path );
+			return $this->update( $country_code, $file_path, $provider );
 		}
 
 		$this->enqueue_tick( $pack->id, $file_path, $pack->target_token() );
@@ -90,17 +136,18 @@ final class GeographyPackService {
 		return $this->packs->find_by_id( $pack->id ) ?? $pack;
 	}
 
-	public function update( string $country_code, string $file_path ): GeographyPack {
+	public function update( string $country_code, string $file_path, GeographyProvider $provider = GeographyProvider::GeoNames ): GeographyPack {
 		$country_code = strtoupper( trim( $country_code ) );
+		$this->require_source( $country_code, $provider );
 		$this->woo_bootstrap->bootstrap_country( $country_code );
-		$pack = $this->importer->ensure_pack( $country_code, $file_path );
+		$pack = $this->importer->ensure_pack( $country_code, $file_path, $provider );
 		if ( '' === $file_path || ! is_readable( $file_path ) ) {
 			$this->packs->update_progress(
 				$pack->id,
 				GeographyPackStatus::Failed,
 				'0',
 				$pack->progress,
-				'Gazetteer file is not readable.'
+				'The town list file could not be read.'
 			);
 
 			return $this->packs->find_by_id( $pack->id ) ?? $pack;
@@ -121,6 +168,7 @@ final class GeographyPackService {
 		try {
 			$pack   = $this->packs->find_by_id( $pack->id ) ?? $pack;
 			$previous = $pack->target_token();
+			$this->drop_unfinished_other_sources( $pack );
 			$pack     = $this->importer->begin_dataset( $pack, $file_path, $checksum, $version );
 			if ( '' !== $previous && $previous !== $pack->target_token() ) {
 				$this->cleanup_abandoned_generation_files( $pack, $previous );
@@ -176,13 +224,14 @@ final class GeographyPackService {
 				null
 			);
 		}
+		$this->require_source( $pack->country_code, $pack->provider );
 		if ( '' === $file_path ) {
 			$file_path = $pack->source_reference;
 		}
 		if ( '' !== $file_path && is_readable( $file_path ) && '' !== $pack->checksum ) {
 			$checksum = $this->checksum_of( $file_path );
 			if ( $checksum !== $pack->checksum ) {
-				return $this->update( $pack->country_code, $file_path );
+				return $this->update( $pack->country_code, $file_path, $pack->provider );
 			}
 		}
 
@@ -211,29 +260,31 @@ final class GeographyPackService {
 	}
 
 	/**
-	 * Queue a background fetch of the official GeoNames country ZIP.
+	 * Queue a background fetch of the country ZIP from GeoNames or from CETECH's open place list.
 	 */
-	public function queue_official_download( string $country_code ): GeographyPack {
+	public function queue_official_download( string $country_code, GeographyProvider $provider = GeographyProvider::GeoNames ): GeographyPack {
 		$country_code = strtoupper( trim( $country_code ) );
 		if ( 2 !== strlen( $country_code ) || ! ctype_alpha( $country_code ) ) {
 			throw new \InvalidArgumentException( 'Country code is invalid.' );
 		}
+		$this->require_source( $country_code, $provider );
+		$source = GeographyPackSource::for_provider( $provider );
 		$this->woo_bootstrap->bootstrap_country( $country_code );
-		$pack = $this->importer->ensure_pack( $country_code, '' );
+		$pack = $this->importer->ensure_pack( $country_code, '', $provider );
 		$owner = $this->acquire_lifecycle_lock( $pack->id, 'begin' );
 		if ( '' === $owner ) {
 			return $this->packs->find_by_id( $pack->id ) ?? $pack;
 		}
 		try {
 			$pack = $this->packs->find_by_id( $pack->id ) ?? $pack;
-			$url  = self::geonames_url( $country_code );
-			if ( ! $this->is_allowed_geonames_url( $url, $country_code ) ) {
+			$url  = $source->url( $country_code );
+			if ( ! $this->is_allowed_source_url( $url, $country_code, $provider ) ) {
 				$this->packs->update_progress(
 					$pack->id,
 					GeographyPackStatus::Failed,
 					$pack->import_cursor,
 					$pack->progress,
-					'Official GeoNames URL is not allowed.'
+					'The download address of this town list is not allowed.'
 				);
 
 				return $this->packs->find_by_id( $pack->id ) ?? $pack;
@@ -256,9 +307,9 @@ final class GeographyPackService {
 					'source_url'       => $url,
 					'source_reference' => $pack->source_reference,
 					'checksum'         => $pack->checksum,
-					'license_name'     => GeoNamesPackImporter::LICENSE_NAME,
-					'license_url'      => GeoNamesPackImporter::LICENSE_URL,
-					'attribution_text' => GeoNamesPackImporter::ATTRIBUTION,
+					'license_name'     => $source->license_name,
+					'license_url'      => $source->license_url,
+					'attribution_text' => $source->attribution,
 					'status'           => GeographyPackStatus::Pending->value,
 					'import_cursor'    => '0',
 					'progress'         => [
@@ -314,9 +365,9 @@ final class GeographyPackService {
 				return $result;
 			}
 
-			$url = self::geonames_url( $country_code );
-			if ( ! $this->is_allowed_geonames_url( $url, $country_code ) ) {
-				$this->packs->update_progress( $pack->id, GeographyPackStatus::Failed, '0', $pack->progress, 'Blocked GeoNames URL.', null, $generation_token );
+			$url = GeographyPackSource::for_provider( $pack->provider )->url( $country_code );
+			if ( ! $this->is_allowed_source_url( $url, $country_code, $pack->provider ) ) {
+				$this->packs->update_progress( $pack->id, GeographyPackStatus::Failed, '0', $pack->progress, 'Blocked download address.', null, $generation_token );
 				$result = [ 'status' => GeographyPackStatus::Failed->value, 'error' => 'ssrf_blocked' ];
 
 				return $result;
@@ -364,12 +415,12 @@ final class GeographyPackService {
 				return [ 'status' => 'noop', 'reason' => 'stale_generation' ];
 			}
 			if ( ! $fetched ) {
-				$this->packs->update_progress( $fresh->id, GeographyPackStatus::Failed, '0', $fresh->progress, 'Official GeoNames download failed.', null, $generation_token );
+				$this->packs->update_progress( $fresh->id, GeographyPackStatus::Failed, '0', $fresh->progress, 'The town list could not be downloaded. Try again later, or upload the file.', null, $generation_token );
 
 				return [ 'status' => GeographyPackStatus::Failed->value, 'error' => 'download_failed' ];
 			}
 			if ( '' === $txt || ! is_readable( $txt ) ) {
-				$this->packs->update_progress( $fresh->id, GeographyPackStatus::Failed, '0', $fresh->progress, 'The GeoNames archive did not contain a country gazetteer file.', null, $generation_token );
+				$this->packs->update_progress( $fresh->id, GeographyPackStatus::Failed, '0', $fresh->progress, 'The zip file has no country list in it.', null, $generation_token );
 
 				return [ 'status' => GeographyPackStatus::Failed->value, 'error' => 'extract_failed' ];
 			}
@@ -408,6 +459,7 @@ final class GeographyPackService {
 		$checksum = $this->checksum_of( $txt_path );
 		$version  = $this->dataset_version( $txt_path, $checksum );
 		$previous = $pack->target_token();
+		$this->drop_unfinished_other_sources( $pack );
 		$pack     = $this->importer->begin_dataset( $pack, $txt_path, $checksum, $version, $generation_token );
 		if ( $pack->target_token() !== $generation_token ) {
 			return [ 'status' => 'noop', 'reason' => 'stale_generation' ];
@@ -528,7 +580,7 @@ final class GeographyPackService {
 				GeographyPackStatus::Failed,
 				$pack->import_cursor,
 				$pack->progress,
-				'Gazetteer file is not readable. Upload a pack or fetch the official GeoNames country file.',
+				'The town list file could not be read. Download the list again, or upload the file.',
 				null,
 				$generation_token
 			);
@@ -565,7 +617,7 @@ final class GeographyPackService {
 					GeographyPackStatus::Failed,
 					$pack->import_cursor,
 					$pack->progress,
-					'The gazetteer file checksum does not match the current target. Retry the import or upload the correct file.',
+					'This is not the file that was being loaded before. Try again, or upload the right file.',
 					null,
 					$generation_token
 				);
@@ -609,6 +661,15 @@ final class GeographyPackService {
 		return $url === $expected && (bool) preg_match( self::GEONAMES_URL_PATTERN, $url );
 	}
 
+	private function is_allowed_source_url( string $url, string $country_code, GeographyProvider $provider ): bool {
+		if ( GeographyProvider::GeoNames === $provider ) {
+			return $this->is_allowed_geonames_url( $url, $country_code );
+		}
+		$source = GeographyPackSource::for_provider( $provider );
+
+		return $source->covers( $country_code ) && $url === $source->url( $country_code );
+	}
+
 	public function checksum_of( string $file_path ): string {
 		$hash = hash_file( 'sha256', $file_path );
 
@@ -616,6 +677,13 @@ final class GeographyPackService {
 	}
 
 	public function dataset_version( string $file_path, string $checksum ): string {
+		if ( GeographyProvider::CetechPlaces === GeographyPackSource::detect( $file_path ) ) {
+			$first   = (string) file_get_contents( $file_path, false, null, 0, 1000 );
+			$release = explode( "\t", strtok( $first, "\r\n" ) ?: '' )[18] ?? '';
+			if ( 1 === preg_match( '/^\d{4}-\d{2}-\d{2}$/', $release ) ) {
+				return $release . '.' . substr( $checksum, 0, 12 );
+			}
+		}
 		$mtime = @filemtime( $file_path );
 		$date  = is_int( $mtime ) ? gmdate( 'Y-m-d', $mtime ) : gmdate( 'Y-m-d' );
 
@@ -658,7 +726,9 @@ final class GeographyPackService {
 	 */
 	public function register_liveness(): void {
 		add_action( self::LIVENESS_HOOK, [ $this, 'ensure_import_liveness' ] );
-		add_action( 'action_scheduler_init', [ $this, 'kick_liveness_if_needed' ] );
+		if ( ActionSchedulerReadiness::request_can_run_queue() ) {
+			add_action( 'action_scheduler_init', [ $this, 'kick_liveness_if_needed' ] );
+		}
 		add_action( 'action_scheduler_after_execute', [ $this, 'on_scheduler_after_execute' ], 20, 3 );
 		add_action( 'action_scheduler_failed_execution', [ $this, 'on_scheduler_failed_execution' ], 20, 3 );
 	}
@@ -930,6 +1000,9 @@ final class GeographyPackService {
 			if ( '' !== $keep_checksum && str_contains( $base, $keep_checksum ) ) {
 				continue;
 			}
+			if ( $this->belongs_to_other_source( $seg, $pack->provider ) ) {
+				continue;
+			}
 			$is_zip_or_txt = str_ends_with( strtolower( $base ), '.zip' ) || str_ends_with( strtolower( $base ), '.txt' );
 			if ( ! $is_zip_or_txt ) {
 				continue;
@@ -956,6 +1029,20 @@ final class GeographyPackService {
 		}
 
 		return $deleted;
+	}
+
+	/**
+	 * File names carry the import token, which starts with the provider. Two lists of one
+	 * country share the folder.
+	 */
+	private function belongs_to_other_source( string $segment, GeographyProvider $provider ): bool {
+		foreach ( GeographyProvider::cases() as $case ) {
+			if ( $case !== $provider && str_starts_with( $segment, $case->value . '-' ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private function cleanup_incoming_source( string $source_path, string $storage_dir, string $immutable_path ): void {
@@ -986,13 +1073,13 @@ final class GeographyPackService {
 
 	private function preflight_error_message( string $code ): string {
 		return match ( $code ) {
-			'empty' => 'The geography pack file is empty.',
-			'corrupt' => 'The geography pack file is not valid GeoNames tabular data.',
-			'wrong_country' => 'The geography pack does not contain rows for the selected country.',
-			'zero_relevant_geography' => 'The geography pack has no usable geography rows.',
-			'minimum_hierarchy_missing' => 'The geography pack is missing a minimum viable administrative hierarchy.',
-			'unreadable' => 'The geography pack file is not readable.',
-			default => 'The geography pack failed preflight validation.',
+			'empty' => 'The town list file is empty.',
+			'corrupt' => 'This file is not a country file from CETECH or GeoNames.',
+			'wrong_country' => 'This file is for another country.',
+			'zero_relevant_geography' => 'No towns were found in this file.',
+			'minimum_hierarchy_missing' => 'This file has no regions, so towns can’t be placed in one.',
+			'unreadable' => 'The town list file could not be read.',
+			default => 'This town list file can’t be used.',
 		};
 	}
 
@@ -1043,7 +1130,8 @@ final class GeographyPackService {
 		return $this->packs->find_by_id( $pack->id ) ?? $pack;
 	}
 
-	private function bump_revision(): void {
+	/** Shoppers' cached place answers end with the revision. */
+	public function bump_revision(): void {
 		try {
 			$revision = bin2hex( random_bytes( 8 ) ) . '-' . str_replace( '.', '', (string) microtime( true ) );
 		} catch ( \Throwable ) {

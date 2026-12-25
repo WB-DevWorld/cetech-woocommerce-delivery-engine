@@ -137,7 +137,7 @@ final class BulkToolsPage {
 				$this->action_handler->notices()->flash_success(
 					sprintf(
 						/* translators: %s job code */
-						__( 'Rollback job %s is running. Items edited after the original job will be skipped.', 'cetech-woocommerce-delivery-engine' ),
+						__( 'Undo job %s is running. Items edited after the original job will be skipped.', 'cetech-woocommerce-delivery-engine' ),
 						$child->job_code
 					)
 				);
@@ -206,7 +206,7 @@ final class BulkToolsPage {
 		AdminPageLayout::render_page_header(
 			__( 'Delivery Engine', 'cetech-woocommerce-delivery-engine' ),
 			__( 'Bulk Tools', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Preview catalog changes before applying them in small background batches.', 'cetech-woocommerce-delivery-engine' )
+			__( 'Preview changes to many products before you apply them. They run in small steps in the background.', 'cetech-woocommerce-delivery-engine' )
 		);
 
 		echo '<nav class="nav-tab-wrapper wp-clearfix cetech-de-bulk-tabs" aria-label="' . esc_attr__( 'Bulk Tools sections', 'cetech-woocommerce-delivery-engine' ) . '">';
@@ -283,13 +283,13 @@ final class BulkToolsPage {
 
 		AdminPageLayout::open_form_panel(
 			__( '1. Choose products', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Search by name or SKU for a few products. Use filters for a group, or confirm the entire catalog.', 'cetech-woocommerce-delivery-engine' )
+			__( 'Search by name or SKU for a few products. Use filters for a group, or confirm that you mean every product.', 'cetech-woocommerce-delivery-engine' )
 		);
 		$this->open_catalog_row( 'cetech-de-target-scope', __( 'Which products?', 'cetech-woocommerce-delivery-engine' ) );
 		echo '<select id="cetech-de-target-scope" name="target_scope" class="cetech-de-bulk-select-wide">';
 		echo '<option value="' . esc_attr( BulkTargetScope::SelectedIds->value ) . '">' . esc_html__( 'Search and select products', 'cetech-woocommerce-delivery-engine' ) . '</option>';
 		echo '<option value="' . esc_attr( BulkTargetScope::MatchingFilters->value ) . '">' . esc_html__( 'All products matching filters', 'cetech-woocommerce-delivery-engine' ) . '</option>';
-		echo '<option value="' . esc_attr( BulkTargetScope::EntireCatalog->value ) . '">' . esc_html__( 'Entire catalog (requires confirmation)', 'cetech-woocommerce-delivery-engine' ) . '</option>';
+		echo '<option value="' . esc_attr( BulkTargetScope::EntireCatalog->value ) . '">' . esc_html__( 'All products (you must confirm)', 'cetech-woocommerce-delivery-engine' ) . '</option>';
 		echo '</select>';
 		$this->close_catalog_row();
 
@@ -304,12 +304,12 @@ final class BulkToolsPage {
 
 		$this->open_catalog_row(
 			'cetech-de-entire-confirm',
-			__( 'Confirm entire catalog', 'cetech-woocommerce-delivery-engine' ),
+			__( 'Confirm all products', 'cetech-woocommerce-delivery-engine' ),
 			[ 'scope' => BulkTargetScope::EntireCatalog->value ],
 			true
 		);
 		echo '<label><input type="checkbox" name="entire_catalog_confirmed" value="1" /> ';
-		echo esc_html__( 'I confirm this should target the entire catalog', 'cetech-woocommerce-delivery-engine' );
+		echo esc_html__( 'Yes, change every product in the shop', 'cetech-woocommerce-delivery-engine' );
 		echo '</label>';
 		$this->close_catalog_row();
 		AdminPageLayout::close_form_panel();
@@ -336,7 +336,7 @@ final class BulkToolsPage {
 		echo '<select id="cetech-de-fulfilment-action" name="fulfilment_action" class="cetech-de-bulk-select-wide">';
 		echo '<option value="' . esc_attr( CatalogFieldAction::NO_CHANGE ) . '">' . esc_html__( 'No change', 'cetech-woocommerce-delivery-engine' ) . '</option>';
 		echo '<option value="' . esc_attr( CatalogFieldAction::SET_OVERRIDE ) . '">' . esc_html__( 'Set a product-specific value', 'cetech-woocommerce-delivery-engine' ) . '</option>';
-		echo '<option value="' . esc_attr( CatalogFieldAction::CLEAR_OVERRIDE ) . '">' . esc_html__( 'Restore Site-wide inheritance for this field', 'cetech-woocommerce-delivery-engine' ) . '</option>';
+		echo '<option value="' . esc_attr( CatalogFieldAction::CLEAR_OVERRIDE ) . '">' . esc_html__( 'Use the Site-wide Default for this field again', 'cetech-woocommerce-delivery-engine' ) . '</option>';
 		echo '</select>';
 		$this->close_catalog_row();
 
@@ -359,7 +359,7 @@ final class BulkToolsPage {
 		echo '<option value="' . esc_attr( CatalogFieldAction::COLLECTION_ADD ) . '">' . esc_html__( 'Add', 'cetech-woocommerce-delivery-engine' ) . '</option>';
 		echo '<option value="' . esc_attr( CatalogFieldAction::COLLECTION_REMOVE ) . '">' . esc_html__( 'Remove', 'cetech-woocommerce-delivery-engine' ) . '</option>';
 		echo '<option value="' . esc_attr( CatalogFieldAction::COLLECTION_REPLACE ) . '">' . esc_html__( 'Replace', 'cetech-woocommerce-delivery-engine' ) . '</option>';
-		echo '<option value="' . esc_attr( CatalogFieldAction::COLLECTION_INHERIT ) . '">' . esc_html__( 'Restore inherited Delivery Options', 'cetech-woocommerce-delivery-engine' ) . '</option>';
+		echo '<option value="' . esc_attr( CatalogFieldAction::COLLECTION_INHERIT ) . '">' . esc_html__( 'Use the Delivery Options of the level above again', 'cetech-woocommerce-delivery-engine' ) . '</option>';
 		echo '</select>';
 		$this->close_catalog_row();
 
@@ -376,7 +376,7 @@ final class BulkToolsPage {
 			__( 'Search for a Delivery Option', 'cetech-woocommerce-delivery-engine' ),
 			true
 		);
-		echo '<p class="description">' . esc_html__( 'Shown as names such as Air Shipping. The stable ID is stored internally.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Shown by name, such as Air Shipping.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		echo '<details class="cetech-de-technical-details"><summary>' . esc_html__( 'Technical details', 'cetech-woocommerce-delivery-engine' ) . '</summary>';
 		echo '<p><label for="cetech-de-offer-ids-advanced">' . esc_html__( 'Delivery Option IDs or codes', 'cetech-woocommerce-delivery-engine' ) . '</label><br />';
 		echo '<input id="cetech-de-offer-ids-advanced" name="offer_ids_advanced" type="text" class="regular-text" /></p>';
@@ -385,7 +385,7 @@ final class BulkToolsPage {
 
 		$this->open_catalog_row( 'cetech-de-reset-scope', __( 'Reset entire Product Exception', 'cetech-woocommerce-delivery-engine' ) );
 		echo '<label><input id="cetech-de-reset-scope" type="checkbox" name="reset_entire_scope" value="1" /> ';
-		echo esc_html__( 'Remove this product\'s Delivery Engine exception and restore Site-wide inheritance', 'cetech-woocommerce-delivery-engine' );
+		echo esc_html__( 'Remove this product\'s own delivery settings and use the Site-wide Defaults again', 'cetech-woocommerce-delivery-engine' );
 		echo '</label>';
 		echo '<p class="description cetech-de-bulk-reveal" data-reveal-reset="1" hidden>';
 		echo esc_html__( 'Every product-specific Delivery Engine setting on the targeted products will be cleared. They will use Site-wide Defaults again. Variation-specific settings follow the variation setup below.', 'cetech-woocommerce-delivery-engine' );
@@ -396,14 +396,14 @@ final class BulkToolsPage {
 		echo '<select id="cetech-de-variation-policy" name="variation_policy" class="cetech-de-bulk-select-wide">';
 		echo '<option value="' . esc_attr( BulkVariationPolicy::PreserveOverrides->value ) . '">' . esc_html__( 'Keep existing variation settings (recommended)', 'cetech-woocommerce-delivery-engine' ) . '</option>';
 		echo '<option value="' . esc_attr( BulkVariationPolicy::ParentOnly->value ) . '">' . esc_html__( 'Change parent products only', 'cetech-woocommerce-delivery-engine' ) . '</option>';
-		echo '<option value="' . esc_attr( BulkVariationPolicy::ResetVariationsToParent->value ) . '">' . esc_html__( 'After changing the parent, restore each variation to inherit from the parent', 'cetech-woocommerce-delivery-engine' ) . '</option>';
+		echo '<option value="' . esc_attr( BulkVariationPolicy::ResetVariationsToParent->value ) . '">' . esc_html__( 'After changing the product, make every variation follow it again', 'cetech-woocommerce-delivery-engine' ) . '</option>';
 		echo '</select>';
 		$this->close_catalog_row();
 		AdminPageLayout::close_form_panel();
 
 		echo '<div class="cetech-de-bulk-actions">';
 		echo '<p class="cetech-de-form-actions"><button type="submit" class="button button-primary">' . esc_html__( 'Preview impact (dry run)', 'cetech-woocommerce-delivery-engine' ) . '</button></p>';
-		echo '<p class="description">' . esc_html__( 'Preview never writes catalog configuration. Apply starts a background job. Closing the browser does not stop the job.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'A preview changes nothing. Apply starts a background job. Closing the browser does not stop the job.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		echo '</div>';
 		echo '</form>';
 	}
@@ -412,30 +412,30 @@ final class BulkToolsPage {
 		if ( ! current_user_can( 'import_delivery_data' ) && ! current_user_can( 'manage_product_delivery_rules' ) ) {
 			AdminPageLayout::render_empty_state(
 				__( 'You do not have permission to import Delivery Engine data.', 'cetech-woocommerce-delivery-engine' ),
-				__( 'Ask an administrator to grant import access if you need to preview a catalog CSV or configuration package.', 'cetech-woocommerce-delivery-engine' )
+				__( 'Ask an administrator for import access if you need to preview a product CSV or a settings file.', 'cetech-woocommerce-delivery-engine' )
 			);
 			return;
 		}
 
 		AdminPageLayout::open_content_panel(
-			__( 'Catalog CSV', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Assign Delivery Engine configuration by SKU. Blank cells mean no change. They do not reset a field to inherit and they never mean zero.', 'cetech-woocommerce-delivery-engine' )
+			__( 'Product CSV', 'cetech-woocommerce-delivery-engine' ),
+			__( 'Set delivery settings by SKU. An empty cell means no change. It does not clear a setting, and it never means zero.', 'cetech-woocommerce-delivery-engine' )
 		);
 		if ( $this->csv_export instanceof CatalogCsvExportService ) {
 			echo '<form method="post" class="cetech-de-bulk-form cetech-de-bulk-subform">';
 			wp_nonce_field( self::ACTION_CSV_EXPORT, 'cetech_de_nonce' );
 			echo '<input type="hidden" name="cetech_de_action" value="' . esc_attr( self::ACTION_CSV_EXPORT ) . '" />';
 			echo '<div class="cetech-de-bulk-field">';
-			echo '<label><input type="checkbox" name="entire_catalog_confirmed" value="1" /> ' . esc_html__( 'Export the entire catalog (required for a complete CSV)', 'cetech-woocommerce-delivery-engine' ) . '</label>';
+			echo '<label><input type="checkbox" name="entire_catalog_confirmed" value="1" /> ' . esc_html__( 'Export every product (needed for a complete CSV)', 'cetech-woocommerce-delivery-engine' ) . '</label>';
 			echo '</div>';
 			if ( current_user_can( 'manage_private_sources' ) ) {
 				echo '<div class="cetech-de-bulk-field">';
 				echo '<label><input type="checkbox" name="include_private_sources" value="1" /> ' . esc_html__( 'Include private supplier and origin columns (off by default)', 'cetech-woocommerce-delivery-engine' ) . '</label>';
 				echo '</div>';
 			}
-			echo '<p class="description">' . esc_html__( 'The file carries its format version, the customized site-wide defaults of each fulfilment type, and one row per product or variation scope slice. Secrets are never exported.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'The file holds your own site-wide defaults for each fulfilment type, and a row for each delivery setup of a product or variation. Passwords and keys are never exported.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 			echo '<div class="cetech-de-bulk-actions">';
-			echo '<p class="cetech-de-form-actions"><button type="submit" class="button">' . esc_html__( 'Download catalog CSV', 'cetech-woocommerce-delivery-engine' ) . '</button></p>';
+			echo '<p class="cetech-de-form-actions"><button type="submit" class="button">' . esc_html__( 'Download product CSV', 'cetech-woocommerce-delivery-engine' ) . '</button></p>';
 			echo '</div>';
 			echo '</form>';
 		}
@@ -448,14 +448,14 @@ final class BulkToolsPage {
 		echo '<p class="description">' . esc_html( BulkJobAdminCopy::empty_csv_text() ) . '</p>';
 		echo '</div>';
 		echo '<div class="cetech-de-bulk-actions">';
-		echo '<p class="cetech-de-form-actions"><button type="submit" class="button button-primary">' . esc_html__( 'Preview catalog import (dry run)', 'cetech-woocommerce-delivery-engine' ) . '</button></p>';
+		echo '<p class="cetech-de-form-actions"><button type="submit" class="button button-primary">' . esc_html__( 'Preview product import (changes nothing)', 'cetech-woocommerce-delivery-engine' ) . '</button></p>';
 		echo '</div>';
 		echo '</form>';
 		AdminPageLayout::close_content_panel();
 
 		AdminPageLayout::open_content_panel(
 			__( 'General configuration package', 'cetech-woocommerce-delivery-engine' ),
-			__( 'This is not a full site clone and not a product CSV. It copies reusable Delivery Engine setup for a sister store. Orders, shipments, customers, secrets, and runtime storefront flags are never included. Importing does not activate checkout.', 'cetech-woocommerce-delivery-engine' )
+			__( 'This file copies your delivery setup to another shop. It is not a copy of the whole site or of your products. Orders, shipments, customers, passwords and the on/off switches are never included. Importing it does not turn on delivery at checkout.', 'cetech-woocommerce-delivery-engine' )
 		);
 		if ( current_user_can( 'manage_delivery_settings' ) ) {
 			echo '<form method="post" class="cetech-de-bulk-form cetech-de-bulk-subform">';
@@ -468,7 +468,7 @@ final class BulkToolsPage {
 			}
 			echo '<div class="cetech-de-bulk-actions">';
 			echo '<p class="cetech-de-form-actions"><button type="submit" class="button">' . esc_html__( 'Download complete configuration package', 'cetech-woocommerce-delivery-engine' ) . '</button></p>';
-			echo '<p class="description">' . esc_html__( 'This download iterates every matching entity in batches. It does not silently stop at 500 rows. Large stores should prefer WP-CLI: wp cetech-de config export --file=package.json', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'This download includes everything that matches, however long the list is. For a very large shop, ask your developer to use the command line: wp cetech-de config export --file=package.json', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 			echo '</div>';
 			echo '</form>';
 		}
@@ -503,7 +503,7 @@ final class BulkToolsPage {
 		echo '<input type="hidden" name="cetech_de_action" value="' . esc_attr( self::ACTION_VALIDATION ) . '" />';
 		AdminPageLayout::open_form_panel(
 			__( 'Products to scan', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Validation scans are read-only. They resolve each product through the existing delivery configuration and never apply changes.', 'cetech-woocommerce-delivery-engine' )
+			__( 'This check changes nothing. It looks at the delivery settings each product uses now and lists the problems.', 'cetech-woocommerce-delivery-engine' )
 		);
 		$this->open_catalog_row( 'cetech-de-validation-products', __( 'Products', 'cetech-woocommerce-delivery-engine' ) );
 		$this->render_product_search_select( 'cetech-de-validation-products', 'selected_product_ids' );
@@ -516,7 +516,7 @@ final class BulkToolsPage {
 		echo '</div>';
 		AdminPageLayout::close_advanced();
 		echo '<div class="cetech-de-bulk-actions">';
-		echo '<p class="cetech-de-form-actions"><button type="submit" class="button button-primary">' . esc_html__( 'Start validation scan (no writes)', 'cetech-woocommerce-delivery-engine' ) . '</button></p>';
+		echo '<p class="cetech-de-form-actions"><button type="submit" class="button button-primary">' . esc_html__( 'Start the check (changes nothing)', 'cetech-woocommerce-delivery-engine' ) . '</button></p>';
 		echo '<p class="description">' . esc_html__( 'Results show Valid / Healthy, Warning, or Invalid / Needs Attention. There is no Apply step.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		echo '</div>';
 		echo '</form>';
@@ -582,7 +582,7 @@ final class BulkToolsPage {
 		try {
 			return CatalogTargetDefinition::from_array( $job->target_definition );
 		} catch ( \InvalidArgumentException $exception ) {
-			if ( 'Unsupported catalog filter.' !== $exception->getMessage() ) {
+			if ( 'This filter is not supported.' !== $exception->getMessage() ) {
 				throw $exception;
 			}
 
@@ -664,7 +664,7 @@ final class BulkToolsPage {
 		if ( $definition instanceof CatalogTargetDefinition ) {
 			echo '<p class="cetech-de-bulk-variation-note">' . esc_html( BulkJobAdminCopy::variation_policy_notice( $definition->variation_policy, $phase ) ) . '</p>';
 		} else {
-			echo '<div class="notice notice-error inline"><p>' . esc_html( (string) ( $job->error_summary ?: 'Unsupported catalog filter.' ) ) . '</p></div>';
+			echo '<div class="notice notice-error inline"><p>' . esc_html( (string) ( $job->error_summary ?: 'This filter is not supported.' ) ) . '</p></div>';
 		}
 
 		echo '<div class="cetech-de-bulk-actions">';
@@ -702,7 +702,7 @@ final class BulkToolsPage {
 			);
 		}
 		if ( BulkJobAdminCopy::shows_rollback( $job ) ) {
-			$this->job_button( self::ACTION_ROLLBACK, $job->id, __( 'Roll back eligible items', 'cetech-woocommerce-delivery-engine' ), false );
+			$this->job_button( self::ACTION_ROLLBACK, $job->id, __( 'Undo this job', 'cetech-woocommerce-delivery-engine' ), false );
 		}
 		echo '</div></div>';
 		AdminPageLayout::close_content_panel();
@@ -922,7 +922,7 @@ final class BulkToolsPage {
 			);
 			if ( 'background_queue_unavailable' === $job->error_code ) {
 				$this->action_handler->notices()->flash_error(
-					__( 'Background processing is not available. The catalog was not changed.', 'cetech-woocommerce-delivery-engine' )
+					__( 'Background work is not available. No product was changed.', 'cetech-woocommerce-delivery-engine' )
 				);
 			} else {
 				$this->action_handler->notices()->flash_success(
@@ -1179,8 +1179,8 @@ final class BulkToolsPage {
 		$this->open_catalog_row( 'cetech-de-variation-state', __( 'Variation setup', 'cetech-woocommerce-delivery-engine' ) );
 		echo '<select id="cetech-de-variation-state" name="variation_state" class="cetech-de-bulk-select-wide">';
 		echo '<option value="">' . esc_html__( 'Any', 'cetech-woocommerce-delivery-engine' ) . '</option>';
-		echo '<option value="' . esc_attr( CatalogTargetFilters::VARIATION_INHERIT ) . '">' . esc_html__( 'Inherits product', 'cetech-woocommerce-delivery-engine' ) . '</option>';
-		echo '<option value="' . esc_attr( CatalogTargetFilters::VARIATION_OVERRIDE ) . '">' . esc_html__( 'Has variation override', 'cetech-woocommerce-delivery-engine' ) . '</option>';
+		echo '<option value="' . esc_attr( CatalogTargetFilters::VARIATION_INHERIT ) . '">' . esc_html__( 'Follows the product', 'cetech-woocommerce-delivery-engine' ) . '</option>';
+		echo '<option value="' . esc_attr( CatalogTargetFilters::VARIATION_OVERRIDE ) . '">' . esc_html__( 'Has its own settings', 'cetech-woocommerce-delivery-engine' ) . '</option>';
 		echo '</select>';
 		$this->close_catalog_row();
 
@@ -1211,7 +1211,7 @@ final class BulkToolsPage {
 		);
 		$this->close_catalog_row();
 
-		$this->open_catalog_row( 'cetech-de-missing-rate', __( 'Validation state', 'cetech-woocommerce-delivery-engine' ) );
+		$this->open_catalog_row( 'cetech-de-missing-rate', __( 'Settings check', 'cetech-woocommerce-delivery-engine' ) );
 		echo '<label><input id="cetech-de-missing-rate" type="checkbox" name="missing_usable_rate" value="1" /> ';
 		echo esc_html__( 'Missing a usable rate or Delivery Option', 'cetech-woocommerce-delivery-engine' );
 		echo '</label><br />';
@@ -1243,7 +1243,7 @@ final class BulkToolsPage {
 		}
 
 		AdminPageLayout::open_technical_details( __( 'Advanced / Technical details', 'cetech-woocommerce-delivery-engine' ) );
-		echo '<p class="description">' . esc_html__( 'Numeric IDs and codes for troubleshooting. Normal work should use the labelled selectors above.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Numbers and codes for support staff. For normal work, use the lists above.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		echo '<p><label for="cetech-de-category-id-advanced">' . esc_html__( 'Category ID', 'cetech-woocommerce-delivery-engine' ) . '</label><br />';
 		echo '<input id="cetech-de-category-id-advanced" name="category_id_advanced" type="number" min="0" class="small-text" /></p>';
 		echo '<p><label for="cetech-de-tag-id-advanced">' . esc_html__( 'Tag ID', 'cetech-woocommerce-delivery-engine' ) . '</label><br />';
@@ -1450,13 +1450,13 @@ final class BulkToolsPage {
 
 	private function create_csv_export_from_post(): void {
 		if ( ! $this->csv_export instanceof CatalogCsvExportService ) {
-			$this->action_handler->notices()->flash_error( __( 'Catalog CSV export is not available.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Product CSV export is not available.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG, [ 'tab' => 'import' ] );
 			return;
 		}
 		$confirmed = ! empty( $_POST['entire_catalog_confirmed'] );
 		if ( ! $confirmed ) {
-			$this->action_handler->notices()->flash_error( __( 'Confirm entire catalog before downloading a complete CSV.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Confirm that you want every product before downloading a complete CSV.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG, [ 'tab' => 'import' ] );
 			return;
 		}

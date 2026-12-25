@@ -45,7 +45,12 @@ final class DataLifecycleScheduler {
 		}
 	}
 
+	/** A shopper's page never runs queued work, so it does not check the queue either. */
 	public function boot(): ?DataLifecycleResult {
+		if ( ! ActionSchedulerReadiness::request_can_run_queue() ) {
+			return null;
+		}
+
 		return $this->ensure_dispatch();
 	}
 

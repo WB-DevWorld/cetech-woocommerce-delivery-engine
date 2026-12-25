@@ -10,6 +10,7 @@ What the plugin connects to, how, and how well each connection is proven. State 
 | --- | --- | --- | --- |
 | WooCommerce | Hooks, a shipping method, Store API, order data functions | **VERIFIED** on 11.3.1 and 11.4.1, classic and block checkout | [regression record](../../scripts/qualification/m3/M2-REGRESSION-1.0.0-m3.0-dev.7-source-wp72.md) |
 | Action Scheduler | Background jobs, inside WooCommerce | **VERIFIED** in CI | |
+| CETECH open places | Ghana file from the public repository [cetech-open-places](https://github.com/WB-DevWorld/cetech-open-places), downloaded when staff ask, or uploaded | **VERIFIED** on a throwaway shop, 25 December 2026. Not on staging | Data under ODbL 1.0: credit on a public page |
 | GeoNames | Country files, downloaded when staff ask, or uploaded | **VERIFIED** for Ghana | Data under CC BY 4.0: name the source when showing it |
 | Page caches | Pages with personal values are kept out | **VERIFIED** with WP Super Cache. **UNKNOWN** with WP Rocket on this version | [#268](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/268) |
 | Redis object cache | Through WordPress only | **HISTORICAL**: used on test sites with older versions | |
@@ -19,6 +20,8 @@ What the plugin connects to, how, and how well each connection is proven. State 
 | Currency switchers (WOOCS) | None. Rates are read in the order's currency and never converted | **UNKNOWN**, never tested | [known limit](../knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md#known-limits) |
 | Payment plugins (Paystack and others) | Through WooCommerce order statuses | **UNKNOWN** for the batch | |
 | Cities Shipping Zones | None | Reported as clashing. Do not run it beside this plugin | Reported, not tested again |
+| Search engines | schema.org `OfferShippingDetails`, added to the product data that WooCommerce prints. Switch `enable_search_delivery_details` | **VERIFIED** on a throwaway shop with WooCommerce 11.4.1: the published price and days are those of the cart. **UNKNOWN** in Google itself and with SEO plugins | [Google's rules](https://developers.google.com/search/docs/appearance/structured-data/merchant-listing), read in December 2026 |
+| WhatsApp (Meta's Cloud API) | The plugin posts one approved text per shipment status, for orders whose customer asked. Off by default | **UNKNOWN**: tried against a simulated answer only, no real message was ever sent | [what is needed](../operations/WHATSAPP_MESSAGES.md) |
 | Carriers | None. Staff type tracking details | By design | constitution, section 10 |
 
 ## Interfaces that others can use
@@ -30,7 +33,7 @@ What the plugin connects to, how, and how well each connection is proven. State 
 | Events and signed webhooks | [EVENTS.md](../api/EVENTS.md), [AsyncAPI file](../api/cetech-de-events-v1.asyncapi.json) | `enable_webhooks` | No. Never fired by a real checkout on a real site |
 | Commands | [cli/README.md](../cli/README.md) | none | Used on throwaway shops |
 | Shortcodes and blocks | `src/Presentation/Embeds` | `enable_delivery_embeds` | Throwaway shops |
-| PHP hooks | [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#extension-points-for-php-code-6) | none | |
+| PHP hooks | [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#extension-points-for-php-code-8) | none | |
 
 The two contract files are tested against the code, so they cannot drift without a red check. The API is marked experimental. GraphQL is not offered.
 

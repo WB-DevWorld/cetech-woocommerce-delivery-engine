@@ -49,8 +49,11 @@ use CetechDeliveryEngine\Application\Cart\CartDeliveryReselectionService;
 use CetechDeliveryEngine\Application\Cart\CartCustomerContextMutationService;
 use CetechDeliveryEngine\Application\Cart\CartCustomerContextEditorService;
 use CetechDeliveryEngine\Application\Checkout\CheckoutDeliverySelectionValidator;
+use CetechDeliveryEngine\Application\Checkout\ChosenPlacePrefill;
 use CetechDeliveryEngine\Application\Checkout\DeliveryPriceConfirmation;
+use CetechDeliveryEngine\Application\Checkout\PriceRuleNotices;
 use CetechDeliveryEngine\Application\Checkout\CheckoutAddressCanonicalizer;
+use CetechDeliveryEngine\Application\Checkout\CheckoutAddressFollower;
 use CetechDeliveryEngine\Application\Checkout\CheckoutAddressPolicy;
 use CetechDeliveryEngine\Application\CustomerContext\ApplyCustomerContextToEligibleLinesService;
 use CetechDeliveryEngine\Application\CustomerContext\CustomerBrowsingLocationStore;
@@ -69,6 +72,7 @@ use CetechDeliveryEngine\Application\Calculator\AdminRateCardTester;
 use CetechDeliveryEngine\Application\Destination\DestinationZoneMatcher;
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolver;
 use CetechDeliveryEngine\Application\Destination\RegionCodeLabelMatcher;
+use CetechDeliveryEngine\Application\Destination\ServedPlaces;
 use CetechDeliveryEngine\Application\Destination\WooCommerceStateCatalogInterface;
 use CetechDeliveryEngine\Application\Coverage\CoverageConfigurationValidator;
 use CetechDeliveryEngine\Application\Coverage\CoverageGroupMatcher;
@@ -79,6 +83,7 @@ use CetechDeliveryEngine\Application\Geography\CountryIdentityReconciler;
 use CetechDeliveryEngine\Application\Geography\GeoNamesGazetteerParser;
 use CetechDeliveryEngine\Application\Geography\GeoNamesPackImporter;
 use CetechDeliveryEngine\Application\Geography\GeographyPackService;
+use CetechDeliveryEngine\Application\Geography\LocalPlaceNames;
 use CetechDeliveryEngine\Application\Geography\GeographyPostcodeRelevance;
 use CetechDeliveryEngine\Application\Geography\LegacyDestinationCoverageMigrator;
 use CetechDeliveryEngine\Application\Geography\Schema6CoverageUpgradeKickoff;
@@ -95,8 +100,11 @@ use CetechDeliveryEngine\Infrastructure\WordPress\WpCronNeedsAttentionRefreshSch
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbCoverageGroupRepository;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbGeographyPackRepository;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbLocationAliasRepository;
+use CetechDeliveryEngine\Infrastructure\Persistence\WpdbLocationUseReader;
+use CetechDeliveryEngine\Infrastructure\Persistence\WpdbStaffPlaceNameStore;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbProviderMappingRepository;
 use CetechDeliveryEngine\Infrastructure\WooCommerce\Destination\WooCommerceStateCatalog;
+use CetechDeliveryEngine\Application\RateQuote\PriceRuleCartState;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
 use CetechDeliveryEngine\Application\Order\CustomerOrderDeliverySummaryBuilder;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotBuilder;
@@ -162,6 +170,7 @@ use CetechDeliveryEngine\Core\Capabilities\Capabilities;
 use CetechDeliveryEngine\Core\Capabilities\RoleAccessService;
 use CetechDeliveryEngine\Presentation\Admin\AdministratorAccessRecovery;
 use CetechDeliveryEngine\Core\FeaturesCompatibility;
+use CetechDeliveryEngine\Infrastructure\WordPress\QuoteAdoptionHint;
 use CetechDeliveryEngine\Core\Health\HealthCheckRegistry;
 use CetechDeliveryEngine\Core\Requirements;
 use CetechDeliveryEngine\Core\Versioning\MigrationDiscovery;
@@ -185,6 +194,7 @@ use CetechDeliveryEngine\Infrastructure\Persistence\WpdbLogisticsProfileReposito
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbOriginRepository;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbPickupLocationRepository;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbProductDeliveryRuleRepository;
+use CetechDeliveryEngine\Infrastructure\Persistence\RateCardPriceRuleStore;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbRateCardRepository;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbShipmentRepository;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbSupplierRepository;
@@ -358,6 +368,7 @@ final class Plugin {
 			return;
 		}
 
+		BootOptions::prime();
 		$this->register_services();
 		// Trusted server composition only, before any service or owned unit opens.
 		if ( function_exists( 'do_action' ) ) { do_action( 'cetech_de_services_registered', $this->container ); }
@@ -453,10 +464,6 @@ final class Plugin {
 		$integrations = $this->container->get( IntegrationRegistry::class );
 		$integrations->detect();
 
-		/** @var HealthCheckRegistry $health */
-		$health = $this->container->get( HealthCheckRegistry::class );
-		$health->run();
-
 		$this->container->get( EmergencyCheckoutHooks::class )->register();
 		$this->container->get( QuotePlacementRuntime::class )->register();
 		$this->container->get( QuoteReviewRuntime::class )->register();
@@ -478,7 +485,10 @@ final class Plugin {
 		$this->container->get( StorefrontGeographyEndpoint::class )->register();
 		$this->container->get( CheckoutDeliverySelectionValidator::class )->register();
 		$this->container->get( DeliveryPriceConfirmation::class )->register();
+		$this->container->get( PriceRuleNotices::class )->register();
 		$this->container->get( CheckoutAddressPolicy::class )->register();
+		$this->container->get( CheckoutAddressFollower::class )->register();
+		$this->container->get( ChosenPlacePrefill::class )->register();
 		$this->container->get( CheckoutDeliveryPlanRenderer::class )->register();
 		$this->container->get( ShippingPackageBuilder::class )->register();
 		$this->container->get( CartFulfilmentPackagePresentation::class )->register();
@@ -529,11 +539,13 @@ final class Plugin {
 			return new CartQuoteService( $environment, new QuotePreparationGate( $factory, $authorize ), $c->get( NativeCartQuoteSessionStore::class ), $factory );
 		} );
 		$this->container->singleton( DeliveryQuoteSnapshotReader::class, static fn(): DeliveryQuoteSnapshotReader => new DeliveryQuoteSnapshotReader() );
+		$this->container->singleton( QuoteAdoptionHint::class, static fn(): QuoteAdoptionHint => new QuoteAdoptionHint( [ QuotePlacementActivation::OPTION, PromiseQuotePlacementActivation::OPTION ] ) );
 		$this->container->singleton( QuotePlacementActivation::class, static fn( ServiceContainer $c ) => new QuotePlacementActivation(
 			$c->get( \CetechDeliveryEngine\Domain\Operation\OperationConnectionFactory::class ), static function () use ( $c ): bool {
 				return $c->get( ClassicCheckoutRuntimeActivation::class )->is_active() && $c->get( FeatureFlags::class )->is_enabled( 'enable_blocks_adapter' )
 					&& $c->get( WooCommerceShippingReadiness::class )->is_ready() && ( new \CetechDeliveryEngine\Infrastructure\Persistence\DeliveryQuoteReadiness() )->get_status()['ready'];
-			}
+			},
+			hint: static fn(): bool => $c->get( QuoteAdoptionHint::class )->may_be_active( QuotePlacementActivation::OPTION )
 		) );
 		$this->container->singleton( PromiseQuotePlacementActivation::class, static fn( ServiceContainer $c ) => new PromiseQuotePlacementActivation(
 			$c->get( OperationConnectionFactory::class ),
@@ -545,7 +557,8 @@ final class Plugin {
 				&& 'service_promise.settings' === $actor->authority && 'user:' . get_current_user_id() === $actor->principal
 				&& 'service_promise.adoption' === $actor->operation && 1 === $actor->operation_version
 				&& 'promise-adoption:' . $binding->site_key() === $actor->target_key && $revision >= 0
-				&& is_admin() && ! AdminPageAccess::current_user_is_restricted() && current_user_can( 'manage_delivery_settings' )
+				&& is_admin() && ! AdminPageAccess::current_user_is_restricted() && current_user_can( 'manage_delivery_settings' ),
+			hint: static fn(): bool => $c->get( QuoteAdoptionHint::class )->may_be_active( PromiseQuotePlacementActivation::OPTION )
 		) );
 		$this->container->singleton( QuoteCartPlacementEvidenceReader::class, static fn( ServiceContainer $c ) => new QuoteCartPlacementEvidenceReader( $c->get( NativeCartQuoteEnvironment::class ), $c->get( NativeCartQuoteSessionStore::class ), $c->get( \CetechDeliveryEngine\Domain\Operation\OperationConnectionFactory::class ) ) );
 		$this->container->singleton( QuoteNativeOrderStager::class, static fn( ServiceContainer $c ) => new QuoteNativeOrderStager( $c->get( \CetechDeliveryEngine\Domain\Operation\OperationConnectionFactory::class ) ) );
@@ -597,6 +610,7 @@ final class Plugin {
 				static function () use ( $container ): void {
 					$container->get( EffectiveConfigurationResolver::class )->clearMemoization();
 					$container->get( DestinationZoneMatcher::class )->clearMemoization();
+					$container->get( RateCardPriceRuleStore::class )->clear();
 				}
 			) );
 		$this->container->singleton( EmergencyCheckoutAdmissionService::class,
@@ -708,7 +722,8 @@ final class Plugin {
 				$container->get( CartDeliverySelectionRevalidator::class ),
 				$container->get( ShippingRateCalculationGate::class ),
 				$container->get( CheckoutAddressPolicy::class ),
-				$container->get( CartLineDeliveryPriceResolver::class )
+				$container->get( CartLineDeliveryPriceResolver::class ),
+				$container->get( CheckoutAddressFollower::class )
 			)
 		);
 
@@ -750,9 +765,7 @@ final class Plugin {
 		$this->container->singleton(
 			IntegrationRegistry::class,
 			static function ( ServiceContainer $container ): IntegrationRegistry {
-				$registry = new IntegrationRegistry(
-					$container->get( Logger::class )
-				);
+				$registry = new IntegrationRegistry();
 				$registry->register( $container->get( BlocksCheckoutAdapter::class ) );
 
 				return $registry;
@@ -1165,7 +1178,18 @@ final class Plugin {
 				$container->get( CartDeliverySelectionCapture::class ),
 				$container->get( CartDeliverySelectionRevalidator::class ),
 				$container->get( LocationOfferQuoteProbe::class ),
-				$container->get( EmergencyControlRuntime::class )
+				$container->get( EmergencyControlRuntime::class ),
+				$container->get( CheckoutAddressFollower::class )
+			)
+		);
+
+		$this->container->singleton(
+			CheckoutAddressFollower::class,
+			static fn ( ServiceContainer $container ): CheckoutAddressFollower => new CheckoutAddressFollower(
+				$container->get( CheckoutAddressPolicy::class ),
+				$container->get( ApplyCustomerContextToEligibleLinesService::class ),
+				$container->get( CartCustomerContextMutationService::class ),
+				$container->get( EmergencyControlRuntime::class )->follow_moved_lines( ... )
 			)
 		);
 
@@ -1235,7 +1259,8 @@ final class Plugin {
 			static fn ( ServiceContainer $container ): ShippingPackageBuilder => new ShippingPackageBuilder(
 				$container->get( ShippingRateCalculationGate::class ),
 				$container->get( CartDeliverySelectionCapture::class ),
-				$container->get( EmergencyControlRuntime::class )
+				$container->get( EmergencyControlRuntime::class ),
+				$container->get( PriceRuleCartState::class )
 			)
 		);
 
@@ -1544,7 +1569,8 @@ final class Plugin {
 				$container->get( CustomerBrowsingLocationStore::class ),
 				$container->get( LocationAwareDeliveryOptions::class ),
 				$container->get( ShopperDeliveryLocationPrecision::class ),
-				$container->get( EmergencyControlRuntime::class )
+				$container->get( EmergencyControlRuntime::class ),
+				$container->get( ServedPlaces::class )
 			)
 		);
 
@@ -1616,7 +1642,17 @@ final class Plugin {
 			static fn ( ServiceContainer $container ): LocationPacksPage => new LocationPacksPage(
 				$container->get( GeographyPackService::class ),
 				$container->get( AdminActionHandler::class ),
-				$container->get( Schema6CoverageUpgradeService::class )
+				$container->get( Schema6CoverageUpgradeService::class ),
+				new LocalPlaceNames(
+					$container->get( CanonicalLocationRepositoryInterface::class ),
+					$container->get( LocationAliasRepositoryInterface::class ),
+					new WpdbStaffPlaceNameStore(
+						$container->get( LocationAliasRepositoryInterface::class ),
+						$container->get( CanonicalLocationRepositoryInterface::class )
+					),
+					$container->get( GeographyPackService::class )
+				),
+				$container->get( ConfigurationAuditLogger::class )
 			)
 		);
 
@@ -1938,7 +1974,8 @@ final class Plugin {
 				$container->get( ClassicCheckoutRuntimeActivation::class ),
 				$container->get( WooCommerceShippingReadiness::class ),
 				$container->get( OperationalStateService::class ),
-				$container->get( NeedsAttentionSnapshotService::class )
+				$container->get( NeedsAttentionSnapshotService::class ),
+				$container->get( GeographyPackService::class )
 			)
 		);
 
@@ -2238,8 +2275,28 @@ final class Plugin {
 		);
 
 		$this->container->singleton(
+			RateCardPriceRuleStore::class,
+			static fn (): RateCardPriceRuleStore => new RateCardPriceRuleStore()
+		);
+
+		$this->container->singleton(
+			PriceRuleCartState::class,
+			static fn ( ServiceContainer $container ): PriceRuleCartState => new PriceRuleCartState(
+				$container->get( RateCardPriceRuleStore::class )
+			)
+		);
+
+		$this->container->singleton(
+			PriceRuleNotices::class,
+			static fn ( ServiceContainer $container ): PriceRuleNotices => new PriceRuleNotices(
+				$container->get( PriceRuleCartState::class ),
+				$container->get( SelectedOfferShippingRateCalculator::class )
+			)
+		);
+
+		$this->container->singleton(
 			RateCardRepositoryInterface::class,
-			static fn (): RateCardRepositoryInterface => new WpdbRateCardRepository()
+			static fn ( ServiceContainer $container ): RateCardRepositoryInterface => new WpdbRateCardRepository( $container->get( RateCardPriceRuleStore::class ) )
 		);
 
 		$this->container->singleton(
@@ -2372,7 +2429,8 @@ final class Plugin {
 				$container->get( GeographyPackRepositoryInterface::class ),
 				$container->get( WooCommerceGeographyBootstrap::class ),
 				$container->get( GeoNamesGazetteerParser::class ),
-				$container->get( CountryIdentityReconciler::class )
+				$container->get( CountryIdentityReconciler::class ),
+				new WpdbLocationUseReader()
 			)
 		);
 
@@ -2392,7 +2450,21 @@ final class Plugin {
 				$container->get( CanonicalLocationResolver::class ),
 				$container->get( GeographyPackRepositoryInterface::class ),
 				$container->get( ProviderMappingRepositoryInterface::class ),
-				$container->get( GeographyPostcodeRelevance::class )
+				$container->get( GeographyPostcodeRelevance::class ),
+				null,
+				$container->get( ServedPlaces::class )
+			)
+		);
+
+		$this->container->singleton( ChosenPlacePrefill::class, static fn (): ChosenPlacePrefill => new ChosenPlacePrefill() );
+
+		$this->container->singleton(
+			ServedPlaces::class,
+			static fn ( ServiceContainer $container ): ServedPlaces => new ServedPlaces(
+				$container->get( DestinationZoneRepositoryInterface::class ),
+				$container->get( DestinationRuleRepositoryInterface::class ),
+				$container->get( CoverageGroupRepositoryInterface::class ),
+				$container->get( CanonicalLocationRepositoryInterface::class )
 			)
 		);
 

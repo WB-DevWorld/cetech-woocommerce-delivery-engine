@@ -64,8 +64,8 @@ final class DeliveryEstimateHelpTextTest extends TestCase {
 		self::assertStringContainsString( 'Store Pickup uses the Pickup Location’s readiness', $site_wide, 'the pickup sentence staff already rely on is kept' );
 
 		$product = ConfigurationFieldCatalog::description( ConfigurationFieldKey::ESTIMATED_DELIVERY );
-		self::assertStringContainsString( 'shown for every delivery option of this product', $product );
-		self::assertStringContainsString( 'does not freeze the delivery option or charge', $product );
+		self::assertStringContainsString( 'for every delivery option of this product', $product );
+		self::assertStringContainsString( 'does not change the delivery option or its price', $product );
 	}
 
 	public function test_the_screens_use_the_shared_wording_and_dropped_the_old_promise(): void {

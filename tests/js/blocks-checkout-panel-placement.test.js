@@ -81,3 +81,10 @@ it('hides the false "removed" notice only while delivery details are being saved
 	expect(script.showRemovedNotice(true, line)).toBe(true);
 	delete window.wc;
 });
+
+it('hides the false "removed" notice while the address is typed in the checkout block', () => {
+	const script = checkout();
+	document.body.insertAdjacentHTML('beforeend', '<div class="wp-block-woocommerce-checkout"></div>');
+	expect(script.showRemovedNotice(true, { extensions: { 'cetech-delivery-engine': { cart_item_key: 'a' } } })).toBe(false);
+	expect(script.showRemovedNotice(true, { extensions: {} })).toBe(true);
+});

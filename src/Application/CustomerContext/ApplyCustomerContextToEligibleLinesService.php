@@ -21,6 +21,10 @@ use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
  */
 final class ApplyCustomerContextToEligibleLinesService {
 
+	public const REFUSED_INCOMPLETE  = 'incomplete';
+	public const REFUSED_OTHER_PLACE = 'other_place';
+	public const REFUSED_NOT_SERVED  = 'not_served';
+
 	public function __construct(
 		private CartCustomerContextMutationService $mutation,
 		private ProductDeliverySelectionValidatorInterface $selection_validator,
@@ -193,6 +197,78 @@ final class ApplyCustomerContextToEligibleLinesService {
 			'updated'  => $updated,
 			'skipped'  => $skipped,
 		];
+	}
+
+	/**
+	 * Gives the address typed at checkout to every Delivery line that has no address of its own.
+	 *
+	 * It is used only inside the place the customer chose for the line, and only when the chosen
+	 * delivery option serves it. A line that took the address before follows a later change of the
+	 * form, and goes back to the chosen place when the new address does not fit.
+	 *
+	 * @param array<string, array<string, mixed>> $contents
+	 * @param array<string, mixed>                 $checkout_address
+	 *
+	 * @return array{
+	 *     contents: array<string, array<string, mixed>>,
+	 *     changed: bool,
+	 *     refused: array<string, array{name: string, reason: string, place: string}>
+	 * }
+	 */
+	public function followCheckoutAddress( array $contents, array $checkout_address ): array {
+		$address  = DeliveryAddress::fromInput( $checkout_address );
+		$abroad   = $this->destination_is_international( $address->matching->country_identity );
+		$currency = function_exists( 'get_woocommerce_currency' ) ? (string) get_woocommerce_currency() : 'GHS';
+		$working  = $contents;
+		$changed  = false;
+		$refused  = [];
+
+		foreach ( $contents as $key => $item ) {
+			$key     = (string) $key;
+			$intent  = is_array( $item ) ? CartDeliverySelectionSessionData::normalizeIntent( $item[ CartDeliverySelectionCapture::CART_SELECTION_KEY ] ?? null ) : null;
+			$context = is_array( $item ) ? CustomerCartContext::fromCartItem( $item ) : null;
+
+			if ( null === $intent || ! $context instanceof CustomerCartContext || ! $context->isDelivery() || ! empty( $item[ CartDeliverySelectionCapture::CART_NEEDS_RESELECTION_KEY ] ) ) {
+				continue;
+			}
+
+			$follows = is_array( $item[ CustomerCartContext::FOLLOWS_CHECKOUT_KEY ] ?? null ) ? $item[ CustomerCartContext::FOLLOWS_CHECKOUT_KEY ] : null;
+			if ( null === $follows && $context->hasCompleteDeliveryAddress() ) {
+				continue;
+			}
+
+			$chosen   = null !== $follows ? MatchingLocation::fromArray( $follows ) : ( $context->matching_location ?? MatchingLocation::fromInput( [] ) );
+			$offer_id = $context->delivery_offer_id ?? (int) ( $intent['delivery_offer_id'] ?? 0 );
+			$is_abroad_service = FulfilmentAvailability::InternationalFulfilment->value === sanitize_key( (string) ( $intent['fulfilment_availability'] ?? '' ) );
+			$place    = $address->isComplete() ? $chosen->narrowedTo( $address->matching ) : null;
+			$reason   = match ( true ) {
+				! $address->isComplete() => self::REFUSED_INCOMPLETE,
+				! $place instanceof MatchingLocation => self::REFUSED_OTHER_PLACE,
+				$this->has_store_country() && $is_abroad_service !== $abroad,
+				! $this->quote_probe->offer_quotes_for_destination( $offer_id, $place->toWcPackageDestination(), $currency ) => self::REFUSED_NOT_SERVED,
+				default => '',
+			};
+
+			$next = '' === $reason
+				? CustomerCartContext::delivery( $offer_id, $place, $address->atLocation( $place ) )
+				: CustomerCartContext::delivery( $offer_id, $chosen->isPresent() ? $chosen : null );
+
+			// A line that never took the address and cannot take it now stays exactly as it is.
+			if ( ( '' === $reason || null !== $follows ) && ! $next->equals( $context ) ) {
+				$result = $this->mutation->updateWholeLine( $working, $key, $next, '' === $reason ? $chosen->toArray() : null );
+				if ( $result->ok ) {
+					$working = $result->contents;
+					$key     = $result->target_key;
+					$changed = true;
+				}
+			}
+
+			if ( '' !== $reason ) {
+				$refused[ $key ] = [ 'name' => $this->line_name( $item ), 'reason' => $reason, 'place' => $chosen->isPresent() ? $chosen->publicLocalityLabel() : '' ];
+			}
+		}
+
+		return [ 'contents' => $working, 'changed' => $changed, 'refused' => $refused ];
 	}
 
 	/**

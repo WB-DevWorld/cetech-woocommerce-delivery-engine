@@ -15,6 +15,8 @@ use CetechDeliveryEngine\Presentation\Admin\DeliverySettingsPage;
 use CetechDeliveryEngine\Presentation\Admin\PluginIdentityBadge;
 use PHPUnit\Framework\TestCase;
 
+require_once dirname( __DIR__, 3 ) . '/Support/delivery-status-wordpress-stubs.php';
+
 /**
  * M2: the Settings and Site-wide Defaults pages show the installed plugin version and schema.
  */
