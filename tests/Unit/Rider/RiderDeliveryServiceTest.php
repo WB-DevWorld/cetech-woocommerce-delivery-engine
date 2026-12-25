@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Tests\Unit\Rider;
 
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeArrangementStore;
 use CetechDeliveryEngine\Application\Rider\RiderActionResult;
 use CetechDeliveryEngine\Application\Rider\RiderDeliveryService;
+use CetechDeliveryEngine\Application\Rider\RiderPayment;
 use CetechDeliveryEngine\Application\Rider\RiderStop;
 use CetechDeliveryEngine\Application\Shipment\ShipmentOperationsIssueStore;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
+use CetechDeliveryEngine\Domain\FeeAfterOrder\FeeArrangement;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
+use WC_Order;
 
 final class RiderDeliveryServiceTest extends RiderTestCase {
 
@@ -164,6 +168,35 @@ final class RiderDeliveryServiceTest extends RiderTestCase {
 		self::assertSame( RiderActionResult::AmountChanged, $this->service->delivered( $this->rider( $this->esi ), $second->id, '250', '250.00' ) );
 		self::assertSame( RiderActionResult::Delivered, $this->service->delivered( $this->rider( $this->esi ), $second->id, '50', '50.00' ) );
 		self::assertSame( [ [ 'GHS' => 200.0 ], [ 'GHS' => 50.0 ] ], [ $this->service->cash_held( $this->rider( $this->kofi ) ), $this->service->cash_held( $this->rider( $this->esi ) ) ] );
+	}
+
+	public function test_a_delivery_fee_agreed_after_the_order_is_collected_with_the_goods(): void {
+		$shipment = $this->delivery( 1, $this->kofi, order: [ 'meta' => $this->agreed_fee( 900 ) ] );
+		$GLOBALS['cetech_de_test_wc_orders'][900] = new WC_Order( [ 'id' => 900, 'status' => 'on-hold', 'payment_method' => 'cod', 'total' => '45.00' ] );
+		$kofi = $this->rider( $this->kofi );
+
+		self::assertSame( 295.0, $this->service->stops( $kofi )[0]->payment?->due );
+
+		$this->service->delivered( $kofi, $shipment->id, '295', '295.00' );
+
+		$record = $this->riders->delivery( $shipment->id );
+		self::assertSame( [ '295.00', '295.00' ], [ $record?->cash_due, $record?->cash_collected ] );
+	}
+
+	public function test_only_the_agreed_fee_is_due_when_the_goods_are_paid_and_nothing_once_the_fee_is_paid(): void {
+		$this->delivery( 1, $this->kofi, order: [ 'date_paid' => '2026-12-24 10:00:00', 'meta' => $this->agreed_fee( 900 ) ] );
+		$GLOBALS['cetech_de_test_wc_orders'][900] = new WC_Order( [ 'id' => 900, 'status' => 'on-hold', 'payment_method' => 'cod', 'total' => '45.00' ] );
+		self::assertSame( 45.0, $this->service->stops( $this->rider( $this->kofi ) )[0]->payment?->due );
+
+		$GLOBALS['cetech_de_test_wc_orders'][900] = new WC_Order( [ 'id' => 900, 'status' => 'completed', 'payment_method' => 'cod', 'total' => '45.00', 'date_paid' => '2026-12-25 08:00:00' ] );
+		self::assertSame( RiderPayment::PAID, $this->service->stops( $this->rider( $this->kofi ) )[0]->payment?->state );
+	}
+
+	/** @return array<string, string> */
+	private function agreed_fee( int $fee_order_id ): array {
+		$agreed = FeeArrangement::start( 1 )->offer( '45', '', 100, 2, 'user:1' )->accept( 1, 3, FeeArrangement::BY_CUSTOMER )->with_fee_order( $fee_order_id )->settle( 4, FeeArrangement::BY_CUSTOMER );
+
+		return [ FeeArrangementStore::META => (string) wp_json_encode( $agreed->to_array() ) ];
 	}
 
 	public function test_when_the_status_cannot_be_saved_the_cash_record_is_taken_back(): void {

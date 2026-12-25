@@ -117,6 +117,7 @@ Good to know:
 
 - These changes send the same customer emails as when staff make them.
 - The cash is what the rider **says**. It never marks an order as paid or completed. Do that yourself, as you do now.
+- A delivery fee agreed after the order that is paid at the door is part of the amount the rider collects.
 - An order that is not paid and is not cash on delivery shows "Payment is not confirmed", without a Delivered button. The rider calls you.
 - If an order was cancelled while the rider is out, their page says **Do not deliver**.
 - A delivery moves to another rider until cash is recorded for it. After that it stays with the rider who has the money.

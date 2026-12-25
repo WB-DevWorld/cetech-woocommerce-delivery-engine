@@ -39,6 +39,11 @@ if ( ! class_exists( 'WC_Order', false ) ) {
 			return (string) ( $this->data['status'] ?? 'pending' );
 		}
 
+		/** @param string|list<string> $status */
+		public function has_status( string|array $status ): bool {
+			return in_array( $this->get_status(), (array) $status, true );
+		}
+
 		public function is_paid(): bool {
 			return (bool) ( $this->data['paid'] ?? false );
 		}

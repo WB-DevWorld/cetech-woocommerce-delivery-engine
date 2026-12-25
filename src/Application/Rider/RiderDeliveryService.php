@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Rider;
 
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeArrangementStore;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentEvaluator;
 use CetechDeliveryEngine\Application\Shipment\DeliveryContact;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusChangeRequest;
@@ -189,13 +190,12 @@ final class RiderDeliveryService {
 	 */
 	public function payment( WC_Order $order, int $shipment_id, array $siblings ): RiderPayment {
 		$currency = (string) $order->get_currency();
-		$open     = (float) $order->get_total() - (float) $order->get_total_refunded();
-		if ( $open <= 0 || $this->evidence->has_payment_evidence( $order ) ) {
-			return new RiderPayment( RiderPayment::PAID, 0.0, $currency );
-		}
-		if ( ! $this->evidence->is_cash_on_delivery( $order ) ) {
+		$goods    = $this->evidence->has_payment_evidence( $order ) ? 0.0 : max( 0.0, (float) $order->get_total() - (float) $order->get_total_refunded() );
+		if ( $goods > 0 && ! $this->evidence->is_cash_on_delivery( $order ) ) {
 			return new RiderPayment( RiderPayment::ASK_SHOP, 0.0, $currency );
 		}
+		// A delivery fee agreed after the order is in an order of its own and is collected at the door too.
+		$open = $goods + FeeArrangementStore::fee_to_collect( $order );
 		foreach ( $siblings as $id => $record ) {
 			if ( null !== $record && ( $id !== $shipment_id || null !== $record->handed_in_at ) ) {
 				$open -= (float) $record->cash_collected;
