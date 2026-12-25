@@ -9,6 +9,8 @@ use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidationResul
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidator;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolver;
+use CetechDeliveryEngine\Application\RateQuote\OrderGoodsAmount;
+use CetechDeliveryEngine\Application\RateQuote\PriceRuleContext;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
 use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionIntent;
 use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
@@ -97,7 +99,8 @@ class OrderDeliverySnapshotBuilder {
 				$cart_item_values,
 				$intent,
 				$destination_zone_id,
-				strtoupper( $currency_code )
+				strtoupper( $currency_code ),
+				PriceRuleContext::for_order( OrderGoodsAmount::in_cart() )
 			);
 
 			if ( null !== $request ) {

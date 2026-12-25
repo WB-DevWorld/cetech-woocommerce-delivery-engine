@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\CustomerContext;
 
+use CetechDeliveryEngine\Application\RateQuote\OrderGoodsAmount;
+use CetechDeliveryEngine\Application\RateQuote\PriceRuleContext;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionValidatorInterface;
 use CetechDeliveryEngine\Application\Shipping\SelectedOfferShippingRateCalculator;
@@ -61,7 +63,10 @@ final class ProductPageDeliveryPriceQuote {
 				'quantity'     => $context->quantity,
 			],
 			$destination,
-			$currency_code
+			$currency_code,
+			PriceRuleContext::while_shopping(
+				$context->order_amount ?? OrderGoodsAmount::in_cart_with( $context->product_id, $context->variation_id, $context->quantity )
+			)
 		);
 	}
 
@@ -74,22 +79,27 @@ final class ProductPageDeliveryPriceQuote {
 		array $intent,
 		array $cart_item,
 		array $destination,
-		string $currency_code
+		string $currency_code,
+		?PriceRuleContext $price_rules = null
 	): ?CustomerFacingDeliveryPrice {
 		if ( FulfilmentChoice::StorePickup->value === sanitize_key( (string) ( $intent['fulfilment_choice'] ?? '' ) ) ) {
 			return CustomerFacingDeliveryPrice::free( $currency_code );
 		}
 
-		$result = $this->calculator->quote_for_selection( $cart_item, $intent, $destination, $currency_code );
+		$result = $this->calculator->quote_for_selection( $cart_item, $intent, $destination, $currency_code, $price_rules );
 
 		if ( ! $result->success || null === $result->total_amount || null === $result->currency ) {
 			return null;
 		}
 
-		return CustomerFacingDeliveryPrice::from_quoted_amount(
+		$price = CustomerFacingDeliveryPrice::from_quoted_amount(
 			$result->total_amount,
 			$result->currency,
 			$result->charge_type
 		);
+
+		return true === $result->price_rules?->is_below_minimum( $price_rules?->order_amount )
+			? $price->with_minimum_order( (string) $result->price_rules->minimum_amount )
+			: $price;
 	}
 }

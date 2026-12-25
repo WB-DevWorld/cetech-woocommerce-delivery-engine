@@ -13,6 +13,7 @@ use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
 use CetechDeliveryEngine\Domain\Enum\RateCardChargeType;
 use CetechDeliveryEngine\Domain\Enum\RecordStatus;
 use CetechDeliveryEngine\Domain\LogisticsProfile\LogisticsProfileRepositoryInterface;
+use CetechDeliveryEngine\Domain\RateCard\PriceRules;
 use CetechDeliveryEngine\Domain\RateCard\RateCardRepositoryInterface;
 use CetechDeliveryEngine\Domain\Supplier\OriginRepositoryInterface;
 use CetechDeliveryEngine\Domain\Supplier\SupplierRepositoryInterface;
@@ -171,7 +172,7 @@ final class RateCardsPage {
 					'<strong>' . esc_html( $charge_name ) . '</strong>',
 					esc_html( $this->charge_how_label( (string) ( $record['charge_type'] ?? '' ) ) ),
 					esc_html( $zone_label . ' / ' . $offer_label ),
-					esc_html( AdminUiHelper::format_money( (string) ( $record['base_amount'] ?? '' ), (string) ( $record['base_currency'] ?? '' ) ) ),
+					esc_html( AdminUiHelper::format_money( (string) ( $record['base_amount'] ?? '' ), (string) ( $record['base_currency'] ?? '' ) ) ) . $this->price_rules_summary( $record ),
 					AdminUiHelper::record_status_badge( (string) ( $record['status'] ?? '' ) ),
 					$this->render_actions( $id ),
 				];
@@ -431,6 +432,8 @@ final class RateCardsPage {
 		echo '</td></tr>';
 		AdminPageLayout::close_form_panel();
 
+		$this->render_price_rules( is_array( $record[ PriceRules::KEY ] ?? null ) ? $record[ PriceRules::KEY ] : [], $store_currency );
+
 		AdminPageLayout::open_advanced( __( 'Advanced Details', 'cetech-woocommerce-delivery-engine' ) );
 		echo '<table class="form-table cetech-de-form-table" role="presentation"><tbody>';
 		AdminFormHelper::text_field(
@@ -549,6 +552,7 @@ final class RateCardsPage {
 			'effective_from'       => trim( (string) ( $input['effective_from'] ?? '' ) ),
 			'effective_to'         => trim( (string) ( $input['effective_to'] ?? '' ) ),
 			'status'               => (string) $input['status'],
+			PriceRules::KEY        => PriceRules::from_array( $input[ PriceRules::KEY ] )->to_array(),
 		];
 
 		$saved_id = $this->repository->save( $payload );
@@ -880,6 +884,7 @@ final class RateCardsPage {
 			'effective_from'       => (string) ( $draft['effective_from'] ?? '' ),
 			'effective_to'         => (string) ( $draft['effective_to'] ?? '' ),
 			'status'               => (string) ( $draft['status'] ?? RecordStatus::Active->value ),
+			PriceRules::KEY        => $draft[ PriceRules::KEY ] ?? [],
 		];
 	}
 
@@ -904,6 +909,7 @@ final class RateCardsPage {
 			'effective_from'       => (string) ( $row['effective_from'] ?? '' ),
 			'effective_to'         => (string) ( $row['effective_to'] ?? '' ),
 			'status'               => (string) ( $row['status'] ?? RecordStatus::Active->value ),
+			PriceRules::KEY        => $row[ PriceRules::KEY ] ?? [],
 		];
 	}
 
@@ -929,7 +935,127 @@ final class RateCardsPage {
 			'effective_from'       => isset( $_POST['effective_from'] ) ? wp_unslash( (string) $_POST['effective_from'] ) : '',
 			'effective_to'         => isset( $_POST['effective_to'] ) ? wp_unslash( (string) $_POST['effective_to'] ) : '',
 			'status'               => isset( $_POST['status'] ) ? sanitize_key( wp_unslash( (string) $_POST['status'] ) ) : '',
+			PriceRules::KEY        => $this->read_price_rules(),
 		];
+	}
+
+	/** @return array<string, string> */
+	private function read_price_rules(): array {
+		$rules = [];
+
+		foreach ( [ 'free_from_amount', 'free_until_time', 'order_by_time', 'late_amount', 'minimum_amount' ] as $field ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing
+			$rules[ $field ] = isset( $_POST[ $field ] ) && is_scalar( $_POST[ $field ] ) ? sanitize_text_field( wp_unslash( (string) $_POST[ $field ] ) ) : '';
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$after = isset( $_POST['after_order_by'] ) ? sanitize_key( wp_unslash( (string) $_POST['after_order_by'] ) ) : 'hide';
+
+		if ( 'charge' !== $after ) {
+			$rules['late_amount'] = '';
+		} elseif ( '' === $rules['late_amount'] ) {
+			// Left blank, it would hide the option, which is not what was chosen. The validator asks for it.
+			$rules['late_amount'] = '?';
+		}
+
+		return $rules;
+	}
+
+	/** @param array<string, string> $rules */
+	private function render_price_rules( array $rules, string $currency ): void {
+		$time_note = sprintf(
+			/* translators: 1: time zone name, 2: current time */
+			__( 'Shop time (%1$s), now %2$s.', 'cetech-woocommerce-delivery-engine' ),
+			wp_timezone_string(),
+			wp_date( 'H:i' )
+		);
+
+		AdminPageLayout::open_form_panel(
+			__( 'Everyday rules (optional)', 'cetech-woocommerce-delivery-engine' ),
+			__( 'Leave a box blank to switch that rule off. The order amount is the price of all goods in the order after discounts, without delivery.', 'cetech-woocommerce-delivery-engine' )
+		);
+		$this->price_rule_row(
+			__( 'Free delivery from', 'cetech-woocommerce-delivery-engine' ),
+			$this->rule_amount_input( 'free_from_amount', $rules, $currency, __( 'Free delivery from', 'cetech-woocommerce-delivery-engine' ) ),
+			__( 'An order of exactly this amount is delivered free as well.', 'cetech-woocommerce-delivery-engine' )
+		);
+		$this->price_rule_row(
+			__( 'Free delivery only for orders before', 'cetech-woocommerce-delivery-engine' ),
+			$this->rule_time_input( 'free_until_time', $rules, __( 'Free delivery only for orders before', 'cetech-woocommerce-delivery-engine' ) ),
+			__( 'Leave blank for free delivery at any time of day.', 'cetech-woocommerce-delivery-engine' ) . ' ' . $time_note
+		);
+
+		$charges = '' !== trim( (string) ( $rules['late_amount'] ?? '' ) );
+		$choices = '<br /><label><input type="radio" name="after_order_by" value="hide" ' . checked( $charges, false, false ) . ' /> '
+			. esc_html__( 'After that time, hide this option until midnight', 'cetech-woocommerce-delivery-engine' ) . '</label>'
+			. '<br /><label><input type="radio" name="after_order_by" value="charge" ' . checked( $charges, true, false ) . ' /> '
+			. esc_html__( 'After that time, keep it at this fee:', 'cetech-woocommerce-delivery-engine' ) . '</label> '
+			. $this->rule_amount_input( 'late_amount', $rules, $currency, __( 'Fee after that time', 'cetech-woocommerce-delivery-engine' ) );
+		$this->price_rule_row(
+			__( 'Order before', 'cetech-woocommerce-delivery-engine' ),
+			$this->rule_time_input( 'order_by_time', $rules, __( 'Order before', 'cetech-woocommerce-delivery-engine' ) ) . $choices,
+			__( 'With 15:00, an order at 14:59 is in time and an order at 15:00 is not.', 'cetech-woocommerce-delivery-engine' ) . ' ' . $time_note
+		);
+		$this->price_rule_row(
+			__( 'Minimum order', 'cetech-woocommerce-delivery-engine' ),
+			$this->rule_amount_input( 'minimum_amount', $rules, $currency, __( 'Minimum order', 'cetech-woocommerce-delivery-engine' ) ),
+			__( 'Smaller orders cannot use this option. The customer is told how much is missing.', 'cetech-woocommerce-delivery-engine' )
+		);
+		AdminPageLayout::close_form_panel();
+	}
+
+	private function price_rule_row( string $label, string $control, string $help ): void {
+		// Every control is built from escaped parts.
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '<tr><th scope="row">' . esc_html( $label ) . '</th><td>' . $control . '<p class="description">' . esc_html( $help ) . '</p></td></tr>';
+	}
+
+	/** @param array<string, string> $rules */
+	private function rule_amount_input( string $field, array $rules, string $currency, string $label ): string {
+		$value = trim( (string) ( $rules[ $field ] ?? '' ), " ?" );
+
+		return '<span class="cetech-de-currency-prefix">' . esc_html( $currency ) . '</span> <input type="text" inputmode="decimal" name="' . esc_attr( $field ) . '" id="' . esc_attr( $field ) . '" aria-label="' . esc_attr( $label ) . '" value="' . esc_attr( AdminMoneyFormatter::input_amount( $value ) ) . '" />';
+	}
+
+	/** @param array<string, string> $rules */
+	private function rule_time_input( string $field, array $rules, string $label ): string {
+		return '<input type="time" name="' . esc_attr( $field ) . '" id="' . esc_attr( $field ) . '" aria-label="' . esc_attr( $label ) . '" value="' . esc_attr( (string) ( $rules[ $field ] ?? '' ) ) . '" />';
+	}
+
+	/** @param array<string, mixed> $record */
+	private function price_rules_summary( array $record ): string {
+		try {
+			$rules = PriceRules::from_row( $record );
+		} catch ( \InvalidArgumentException $exception ) {
+			return '<br /><small>' . esc_html( $exception->getMessage() ) . '</small>';
+		}
+
+		$currency = (string) ( $record['base_currency'] ?? '' );
+		$parts    = [];
+
+		if ( null !== $rules->free_from_amount ) {
+			$free    = AdminMoneyFormatter::display( $rules->free_from_amount, $currency );
+			$parts[] = null === $rules->free_until_time
+				/* translators: %s: order amount */
+				? sprintf( __( 'Free from %s', 'cetech-woocommerce-delivery-engine' ), $free )
+				/* translators: 1: order amount, 2: time of day */
+				: sprintf( __( 'Free from %1$s before %2$s', 'cetech-woocommerce-delivery-engine' ), $free, $rules->free_until_time );
+		}
+
+		if ( null !== $rules->order_by_time ) {
+			$parts[] = null === $rules->late_amount
+				/* translators: %s: time of day */
+				? sprintf( __( 'Hidden from %s', 'cetech-woocommerce-delivery-engine' ), $rules->order_by_time )
+				/* translators: 1: fee, 2: time of day */
+				: sprintf( __( '%1$s from %2$s', 'cetech-woocommerce-delivery-engine' ), AdminMoneyFormatter::display( $rules->late_amount, $currency ), $rules->order_by_time );
+		}
+
+		if ( null !== $rules->minimum_amount ) {
+			/* translators: %s: order amount */
+			$parts[] = sprintf( __( 'Minimum order %s', 'cetech-woocommerce-delivery-engine' ), AdminMoneyFormatter::display( $rules->minimum_amount, $currency ) );
+		}
+
+		return [] === $parts ? '' : '<br /><small>' . implode( '<br />', array_map( 'esc_html', $parts ) ) . '</small>';
 	}
 
 	/**

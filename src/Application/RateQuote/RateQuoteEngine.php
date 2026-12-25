@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Application\RateQuote;
 
 use CetechDeliveryEngine\Domain\Enum\RateCardChargeType;
+use CetechDeliveryEngine\Domain\RateCard\PriceRules;
 use CetechDeliveryEngine\Domain\RateCard\RateCardRepositoryInterface;
 use CetechDeliveryEngine\Domain\ValueObject\Money;
 
@@ -22,6 +23,12 @@ final class RateQuoteEngine {
 	public const ERROR_INVALID_AMOUNT = 'invalid_amount';
 
 	public const ERROR_UNSUPPORTED_CHARGE_TYPE = 'unsupported_charge_type';
+
+	public const ERROR_INVALID_PRICE_RULES = 'invalid_price_rules';
+
+	public const ERROR_ORDER_BY_PASSED = 'order_by_passed';
+
+	public const ERROR_BELOW_MINIMUM_ORDER = 'below_minimum_order';
 
 	public function __construct(
 		private RateCardRepositoryInterface $rate_card_repository
@@ -132,6 +139,45 @@ final class RateQuoteEngine {
 			);
 		}
 
+		$context = $request->price_rules ?? PriceRuleContext::for_order( null );
+
+		try {
+			$rules = $context->applies ? PriceRules::from_row( $winner ) : PriceRules::none();
+		} catch ( \InvalidArgumentException $exception ) {
+			return RateQuoteResult::failure( self::ERROR_INVALID_PRICE_RULES, $exception->getMessage() );
+		}
+
+		$time = $rules->is_empty() ? '' : ( $context->at ?? PriceRuleContext::request_time() )->format( 'H:i' );
+		$late = $rules->is_late( $time );
+
+		if ( $late && null === $rules->late_amount ) {
+			return RateQuoteResult::failure(
+				self::ERROR_ORDER_BY_PASSED,
+				__( 'The order-by time of the matched Delivery Charge has passed for today.', 'cetech-woocommerce-delivery-engine' ),
+				$rules
+			);
+		}
+
+		if ( $context->enforce_minimum && $rules->is_below_minimum( $context->order_amount ) ) {
+			return RateQuoteResult::failure(
+				self::ERROR_BELOW_MINIMUM_ORDER,
+				__( 'The order is below the minimum order of the matched Delivery Charge.', 'cetech-woocommerce-delivery-engine' ),
+				$rules
+			);
+		}
+
+		$explanation = $this->build_explanation( $winner, (int) $candidates[0]['specificity'], count( $candidates ) );
+
+		if ( $late ) {
+			$base_amount  = (string) $rules->late_amount;
+			$explanation .= ' ' . __( 'The fee after the order-by time applies.', 'cetech-woocommerce-delivery-engine' );
+		}
+
+		if ( $rules->is_free( $context->order_amount, $time ) ) {
+			$base_amount  = '0';
+			$explanation .= ' ' . __( 'Free because of the order amount.', 'cetech-woocommerce-delivery-engine' );
+		}
+
 		$quoted_amount = $this->calculate_amount( $charge_type, $base_amount, $request->quantity );
 		$money         = new Money( $quoted_amount, $request->currency );
 		$line          = new RateQuoteLine( $charge_type, $money, $request->quantity );
@@ -142,7 +188,8 @@ final class RateQuoteEngine {
 			(int) ( $winner['id'] ?? 0 ),
 			(string) ( $winner['internal_code'] ?? '' ),
 			$charge_type,
-			$this->build_explanation( $winner, (int) $candidates[0]['specificity'], count( $candidates ) )
+			$explanation,
+			$rules
 		);
 	}
 

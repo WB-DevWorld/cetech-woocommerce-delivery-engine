@@ -255,6 +255,18 @@ if ( ! class_exists( 'WC_Order_Item_Product', false ) ) {
 			return (int) ( $this->data['quantity'] ?? 1 );
 		}
 
+		public function get_total( string $context = 'view' ): string {
+			unset( $context );
+
+			return (string) ( $this->data['total'] ?? '0' );
+		}
+
+		public function get_total_tax( string $context = 'view' ): string {
+			unset( $context );
+
+			return (string) ( $this->data['total_tax'] ?? '0' );
+		}
+
 		public function meta_exists( string $key ): bool {
 			return array_key_exists( $key, $this->data['meta'] );
 		}

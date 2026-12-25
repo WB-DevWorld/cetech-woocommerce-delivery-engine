@@ -1,0 +1,159 @@
+<?php
+
+declare(strict_types=1);
+
+namespace CetechDeliveryEngine\Domain\RateCard;
+
+/**
+ * Everyday rules on one Delivery Charge: free delivery from an order amount, an order-by time and
+ * a minimum order.
+ *
+ * Amounts are in the currency of the Delivery Charge. Times are shop local times. An amount counts
+ * from exactly that amount; a time counts until just before that time, so with 15:00 an order at
+ * 14:59:59 is in time and one at 15:00:00 is not.
+ */
+final class PriceRules {
+
+	/** Key of the rules on a rate card row, and `rule_key` in the rate_card_rules table. */
+	public const KEY = 'price_rules';
+
+	private function __construct(
+		public readonly ?string $free_from_amount,
+		public readonly ?string $free_until_time,
+		public readonly ?string $order_by_time,
+		public readonly ?string $late_amount,
+		public readonly ?string $minimum_amount
+	) {
+	}
+
+	public static function none(): self {
+		return new self( null, null, null, null, null );
+	}
+
+	/**
+	 * @param array<string, mixed> $data Blank and missing values mean "not set".
+	 *
+	 * @throws \InvalidArgumentException With a staff-facing message.
+	 */
+	public static function from_array( array $data ): self {
+		$rules = new self(
+			self::amount( $data['free_from_amount'] ?? null, __( 'Free delivery from', 'cetech-woocommerce-delivery-engine' ), false ),
+			self::time( $data['free_until_time'] ?? null, __( 'Free delivery only for orders before', 'cetech-woocommerce-delivery-engine' ) ),
+			self::time( $data['order_by_time'] ?? null, __( 'Order before', 'cetech-woocommerce-delivery-engine' ) ),
+			self::amount( $data['late_amount'] ?? null, __( 'Fee after that time', 'cetech-woocommerce-delivery-engine' ), true ),
+			self::amount( $data['minimum_amount'] ?? null, __( 'Minimum order', 'cetech-woocommerce-delivery-engine' ), false )
+		);
+
+		if ( null !== $rules->free_until_time && null === $rules->free_from_amount ) {
+			throw new \InvalidArgumentException( __( 'Set the order amount for free delivery, or clear its time.', 'cetech-woocommerce-delivery-engine' ) );
+		}
+
+		if ( null !== $rules->late_amount && null === $rules->order_by_time ) {
+			throw new \InvalidArgumentException( __( 'Set the order-by time, or clear the fee after that time.', 'cetech-woocommerce-delivery-engine' ) );
+		}
+
+		return $rules;
+	}
+
+	/**
+	 * Reads what a rate card row carries. A row without the key has no rules.
+	 *
+	 * @param array<string, mixed> $row
+	 *
+	 * @throws \InvalidArgumentException When the stored rules cannot be read. The price is then unknown.
+	 */
+	public static function from_row( array $row ): self {
+		$value = $row[ self::KEY ] ?? [];
+
+		if ( '' === $value ) {
+			return self::none();
+		}
+
+		if ( is_string( $value ) ) {
+			$value = json_decode( $value, true );
+		}
+
+		if ( ! is_array( $value ) ) {
+			throw new \InvalidArgumentException( __( 'The price rules of this Delivery Charge cannot be read.', 'cetech-woocommerce-delivery-engine' ) );
+		}
+
+		return self::from_array( $value );
+	}
+
+	public function is_empty(): bool {
+		return [] === $this->to_array();
+	}
+
+	/** @return array<string, string> Only the values that are set. */
+	public function to_array(): array {
+		return array_filter( get_object_vars( $this ), static fn ( ?string $value ): bool => null !== $value );
+	}
+
+	/** @return list<string> Times of day at which this charge can change. */
+	public function times(): array {
+		return array_values( array_filter( [ $this->free_until_time, $this->order_by_time ] ) );
+	}
+
+	public function is_late( string $time ): bool {
+		return null !== $this->order_by_time && $time >= $this->order_by_time;
+	}
+
+	public function is_free( ?string $order_amount, string $time ): bool {
+		return null !== $this->free_from_amount && null !== $order_amount
+			&& self::units( $order_amount ) >= self::units( $this->free_from_amount )
+			&& ( null === $this->free_until_time || $time < $this->free_until_time );
+	}
+
+	public function is_below_minimum( ?string $order_amount ): bool {
+		return null !== $this->minimum_amount && null !== $order_amount
+			&& self::units( $order_amount ) < self::units( $this->minimum_amount );
+	}
+
+	/** Four decimals as a whole number, so 9999.99 and 10000.00 never meet through rounding. */
+	private static function units( string $amount ): int {
+		return (int) round( (float) $amount * 10000 );
+	}
+
+	private static function amount( mixed $value, string $label, bool $zero_allowed ): ?string {
+		$value = is_scalar( $value ) ? trim( (string) $value ) : ( null === $value ? '' : 'x' );
+
+		if ( '' === $value ) {
+			return null;
+		}
+
+		if ( 1 !== preg_match( '/\A[0-9]{1,12}(?:\.[0-9]{1,4})?\z/D', $value ) || ( ! $zero_allowed && 0 === self::units( $value ) ) ) {
+			throw new \InvalidArgumentException(
+				sprintf(
+					$zero_allowed
+						/* translators: %s: field name */
+						? __( '“%s” must be an amount of zero or more, such as 50 or 50.00.', 'cetech-woocommerce-delivery-engine' )
+						/* translators: %s: field name */
+						: __( '“%s” must be an amount above zero, such as 500 or 500.00.', 'cetech-woocommerce-delivery-engine' ),
+					$label
+				)
+			);
+		}
+
+		return number_format( (float) $value, 4, '.', '' );
+	}
+
+	private static function time( mixed $value, string $label ): ?string {
+		$value = is_scalar( $value ) ? trim( (string) $value ) : ( null === $value ? '' : 'x' );
+
+		if ( '' === $value ) {
+			return null;
+		}
+
+		if ( 1 !== preg_match( '/\A((?:[01][0-9]|2[0-3]):[0-5][0-9])(?::00)?\z/D', $value, $match ) || '00:00' === $match[1] ) {
+			throw new \InvalidArgumentException(
+				sprintf(
+					/* translators: %s: field name */
+					__( '“%s” must be a time of day after midnight, such as 15:00.', 'cetech-woocommerce-delivery-engine' ),
+					$label
+				)
+			);
+		}
+
+		return $match[1];
+	}
+}

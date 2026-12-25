@@ -9,7 +9,9 @@ use CetechDeliveryEngine\Domain\DeliveryQuote\QuoteShape;
 use CetechDeliveryEngine\Domain\DeliveryQuote\QuoteTerms;
 use CetechDeliveryEngine\Domain\DeliveryQuote\QuoteTime;
 use CetechDeliveryEngine\Domain\Operation\OperationConnectionFactory;
+use CetechDeliveryEngine\Domain\RateCard\PriceRules;
 use CetechDeliveryEngine\Infrastructure\Persistence\LegacyQuoteSourceSnapshotReader;
+use CetechDeliveryEngine\Infrastructure\Persistence\WpdbOperationRecordRepository;
 
 /** Explicit internal stack; no hook, endpoint, writer or default provider registration. */
 final class LegacyQuoteProviderStack {
@@ -66,6 +68,8 @@ final class LegacyQuoteProviderStack {
 			if ( $session->site_id() !== $owner->site_id() || $session->is_retired() || $session->in_transaction() || ! $session->begin() ) { throw new \RuntimeException( 'Delivery quote source unavailable.' ); } $begun = true;
 			if ( ! $session->validate_tables( $plan->tables( $session ) ) ) { throw new \RuntimeException( 'Delivery quote source unavailable.' ); }
 			$captured = $this->reader->capture( $session, $owner, $context, $plan );
+			// This provider prices the captured rows alone and knows no price rules, so it must not hold a price while any exist.
+			if ( [] !== $session->get_results( $session->prepare( 'SELECT id FROM `' . WpdbOperationRecordRepository::table_name( $session, 'rate_card_rules' ) . '` WHERE rule_key=%s LIMIT 1', PriceRules::KEY ) ) ) { throw new \RuntimeException( 'Delivery quote source unavailable.' ); }
 			if ( ! $session->rollback() ) { throw new \RuntimeException( 'Delivery quote source unavailable.' ); } $begun = false;
 			if ( ! $session->retire() ) { throw new \RuntimeException( 'Delivery quote source unavailable.' ); }
 			return $captured;

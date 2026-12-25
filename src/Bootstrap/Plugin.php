@@ -50,6 +50,7 @@ use CetechDeliveryEngine\Application\Cart\CartCustomerContextMutationService;
 use CetechDeliveryEngine\Application\Cart\CartCustomerContextEditorService;
 use CetechDeliveryEngine\Application\Checkout\CheckoutDeliverySelectionValidator;
 use CetechDeliveryEngine\Application\Checkout\DeliveryPriceConfirmation;
+use CetechDeliveryEngine\Application\Checkout\PriceRuleNotices;
 use CetechDeliveryEngine\Application\Checkout\CheckoutAddressCanonicalizer;
 use CetechDeliveryEngine\Application\Checkout\CheckoutAddressPolicy;
 use CetechDeliveryEngine\Application\CustomerContext\ApplyCustomerContextToEligibleLinesService;
@@ -97,6 +98,7 @@ use CetechDeliveryEngine\Infrastructure\Persistence\WpdbGeographyPackRepository;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbLocationAliasRepository;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbProviderMappingRepository;
 use CetechDeliveryEngine\Infrastructure\WooCommerce\Destination\WooCommerceStateCatalog;
+use CetechDeliveryEngine\Application\RateQuote\PriceRuleCartState;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
 use CetechDeliveryEngine\Application\Order\CustomerOrderDeliverySummaryBuilder;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotBuilder;
@@ -185,6 +187,7 @@ use CetechDeliveryEngine\Infrastructure\Persistence\WpdbLogisticsProfileReposito
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbOriginRepository;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbPickupLocationRepository;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbProductDeliveryRuleRepository;
+use CetechDeliveryEngine\Infrastructure\Persistence\RateCardPriceRuleStore;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbRateCardRepository;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbShipmentRepository;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbSupplierRepository;
@@ -474,6 +477,7 @@ final class Plugin {
 		$this->container->get( StorefrontGeographyEndpoint::class )->register();
 		$this->container->get( CheckoutDeliverySelectionValidator::class )->register();
 		$this->container->get( DeliveryPriceConfirmation::class )->register();
+		$this->container->get( PriceRuleNotices::class )->register();
 		$this->container->get( CheckoutAddressPolicy::class )->register();
 		$this->container->get( CheckoutDeliveryPlanRenderer::class )->register();
 		$this->container->get( ShippingPackageBuilder::class )->register();
@@ -593,6 +597,7 @@ final class Plugin {
 				static function () use ( $container ): void {
 					$container->get( EffectiveConfigurationResolver::class )->clearMemoization();
 					$container->get( DestinationZoneMatcher::class )->clearMemoization();
+					$container->get( RateCardPriceRuleStore::class )->clear();
 				}
 			) );
 		$this->container->singleton( EmergencyCheckoutAdmissionService::class,
@@ -1231,7 +1236,8 @@ final class Plugin {
 			static fn ( ServiceContainer $container ): ShippingPackageBuilder => new ShippingPackageBuilder(
 				$container->get( ShippingRateCalculationGate::class ),
 				$container->get( CartDeliverySelectionCapture::class ),
-				$container->get( EmergencyControlRuntime::class )
+				$container->get( EmergencyControlRuntime::class ),
+				$container->get( PriceRuleCartState::class )
 			)
 		);
 
@@ -2217,8 +2223,28 @@ final class Plugin {
 		);
 
 		$this->container->singleton(
+			RateCardPriceRuleStore::class,
+			static fn (): RateCardPriceRuleStore => new RateCardPriceRuleStore()
+		);
+
+		$this->container->singleton(
+			PriceRuleCartState::class,
+			static fn ( ServiceContainer $container ): PriceRuleCartState => new PriceRuleCartState(
+				$container->get( RateCardPriceRuleStore::class )
+			)
+		);
+
+		$this->container->singleton(
+			PriceRuleNotices::class,
+			static fn ( ServiceContainer $container ): PriceRuleNotices => new PriceRuleNotices(
+				$container->get( PriceRuleCartState::class ),
+				$container->get( SelectedOfferShippingRateCalculator::class )
+			)
+		);
+
+		$this->container->singleton(
 			RateCardRepositoryInterface::class,
-			static fn (): RateCardRepositoryInterface => new WpdbRateCardRepository()
+			static fn ( ServiceContainer $container ): RateCardRepositoryInterface => new WpdbRateCardRepository( $container->get( RateCardPriceRuleStore::class ) )
 		);
 
 		$this->container->singleton(

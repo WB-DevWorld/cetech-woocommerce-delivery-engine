@@ -52,6 +52,21 @@ final class CustomerFacingDeliveryPrice {
 		);
 	}
 
+	/** Tells the customer before checkout that this option needs a larger order. */
+	public function with_minimum_order( string $minimum_amount ): self {
+		return new self(
+			$this->amount,
+			$this->currency,
+			sprintf(
+				/* translators: 1: delivery price, 2: order amount */
+				__( '%1$s (minimum order %2$s)', 'cetech-woocommerce-delivery-engine' ),
+				$this->text,
+				self::format_amount( $minimum_amount, $this->currency )
+			),
+			$this->basis
+		);
+	}
+
 	/**
 	 * @return array{
 	 *     price_amount: string,
@@ -93,7 +108,7 @@ final class CustomerFacingDeliveryPrice {
 		return number_format( (float) $amount, 4, '.', '' );
 	}
 
-	private static function format_amount( string $amount, string $currency ): string {
+	public static function format_amount( string $amount, string $currency ): string {
 		if ( function_exists( 'wc_price' ) ) {
 			$formatted = (string) wc_price(
 				(float) $amount,
