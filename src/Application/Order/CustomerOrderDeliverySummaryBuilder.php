@@ -146,7 +146,7 @@ final class CustomerOrderDeliverySummaryBuilder {
 		}
 
 		return DeliveryEstimatePrecedence::with_promise(
-			$promise_dates->frozen_text( $order_id, $snapshot->delivery_group_id, $snapshot->fulfilment_choice ),
+			$promise_dates->frozen_text( $order_id, $snapshot->delivery_group_id, $snapshot->fulfilment_choice, $snapshot->delivery_offer_id ),
 			$snapshot->estimate_text
 		);
 	}

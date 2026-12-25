@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-25T19:42:06+00:00\n"
+"POT-Creation-Date: 2026-12-25T19:53:15+00:00\n"
 "Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.25\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -2560,6 +2560,16 @@ msgstr ""
 msgid "Multiple deliveries"
 msgstr ""
 
+#: src/Application/Order/PromiseDateAfterPayment.php
+msgid "We confirmed your payment after the time limit for the first date, so your delivery date has changed."
+msgstr ""
+
+#. translators: 1: the first promised date, 2: the new one, each such as "Delivery on Mon 11 Jan"
+#: src/Application/Order/PromiseDateAfterPayment.php
+#, php-format
+msgid "Before: %1$s. Now: %2$s."
+msgstr ""
+
 #: src/Application/Pickup/PickupScheduleSurfaces.php
 msgid "Choose another option in your cart. You do not need to remove the product."
 msgstr ""
@@ -2777,6 +2787,12 @@ msgstr ""
 #: src/Application/PromiseDates/PromiseDateRangeFormatter.php
 #, php-format
 msgid "Delivery between %1$s and %2$s"
+msgstr ""
+
+#. translators: %s: a promised date, such as "Delivery on Mon 11 Jan"
+#: src/Application/PromiseDates/PromiseSurfaceTexts.php
+#, php-format
+msgid "%s (counts from when your payment is confirmed)"
 msgstr ""
 
 #: src/Application/PromiseRules/PromiseSiteTimezone.php
@@ -12688,6 +12704,19 @@ msgid "The latest saved choice is described above the list; your ticks are kept 
 msgstr ""
 
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "The choice could not be saved. Try again."
+msgstr ""
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "Saved. All dates count from when the order is placed."
+msgstr ""
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+#, php-format
+msgid "Saved. The date counts from the payment for: %s."
+msgstr ""
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 msgid "Variants cannot be saved or tested on this site yet. Remove the variant rows to use the default lead time only."
 msgstr ""
 
@@ -12802,6 +12831,22 @@ msgstr ""
 
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 msgid "Save where these rules apply"
+msgstr ""
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "Count from the payment"
+msgstr ""
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "Delivery Options whose date counts from the payment"
+msgstr ""
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "If the payment is confirmed after the cut-off, the order gets a later date, and the customer is told by an order note and its email. A payment you confirm by hand counts from when you confirm it. Cash on delivery keeps the date of the order, and so does an order that already has a shipment."
+msgstr ""
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "Save when the date starts"
 msgstr ""
 
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php

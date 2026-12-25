@@ -19,6 +19,7 @@ use CetechDeliveryEngine\Application\PromiseDates\{FrozenOrderPromiseReader, Pro
  * - The exception is a resumed checkout. WooCommerce reuses an unpaid order (`pending` or `failed`)
  *   when the shopper places it again, perhaps days later, and replaces its lines. A readable value
  *   is then evaluated again at that moment, unless the order already has a shipment.
+ * - PromiseDateAfterPayment holds the only other exception: a payment that came too late.
  * - Per group: every delivery line must have a promise, and the group promise is the latest
  *   start and latest end of its lines (a group ships together). A group with a pickup line, an
  *   unknown Delivery Option or a line without a promise is left out, so it keeps the M2 text.

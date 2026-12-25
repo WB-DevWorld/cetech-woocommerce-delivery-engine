@@ -39,6 +39,12 @@ final class PromiseSurfaceTexts {
 	/** @var \Closure(): \DateTimeImmutable */
 	private \Closure $clock;
 
+	/** @var \Closure(?int): bool */
+	private \Closure $from_payment;
+
+	/** @var \Closure(int): bool */
+	private \Closure $awaits_payment;
+
 	private ?\DateTimeImmutable $at = null;
 
 	/** @var array<string, PromiseDisplay|null> */
@@ -54,6 +60,8 @@ final class PromiseSurfaceTexts {
 	 * @param callable(): bool                      $enabled          The `enable_promised_dates` switch.
 	 * @param (callable(): bool)|null               $page_cacheable   True when the current response may be stored by a page cache (see PromisePageCacheGuard); null means never.
 	 * @param (callable(): \DateTimeImmutable)|null $clock            Only for tests; defaults to the current time.
+	 * @param (callable(?int): bool)|null           $from_payment     Whether the date of this Delivery Option counts from the payment; null means never.
+	 * @param (callable(int): bool)|null            $awaits_payment   Whether this order still waits for its payment.
 	 */
 	public function __construct(
 		callable $enabled,
@@ -62,13 +70,17 @@ final class PromiseSurfaceTexts {
 		private FrozenOrderPromiseReader $frozen_reader,
 		private PromiseDateRequestFactory $requests,
 		?callable $page_cacheable = null,
-		?callable $clock = null
+		?callable $clock = null,
+		?callable $from_payment = null,
+		?callable $awaits_payment = null
 	) {
 		$this->enabled          = \Closure::fromCallable( $enabled );
 		$this->page_cacheable   = null === $page_cacheable ? static fn (): bool => false : \Closure::fromCallable( $page_cacheable );
 		$this->clock            = null === $clock
 			? static fn (): \DateTimeImmutable => new \DateTimeImmutable( 'now', new \DateTimeZone( 'UTC' ) )
 			: \Closure::fromCallable( $clock );
+		$this->from_payment     = \Closure::fromCallable( $from_payment ?? static fn ( ?int $option ): bool => false );
+		$this->awaits_payment   = \Closure::fromCallable( $awaits_payment ?? static fn ( int $order_id ): bool => false );
 	}
 
 	public function enabled(): bool {
@@ -111,7 +123,7 @@ final class PromiseSurfaceTexts {
 
 		$request = $this->requests->for_cart_item( $cart_item, $this->at() );
 
-		return null === $request ? null : $this->text_for( $request );
+		return null === $request ? null : $this->with_payment_condition( $this->text_for( $request ), $request->delivery_offer_id );
 	}
 
 	/**
@@ -154,14 +166,14 @@ final class PromiseSurfaceTexts {
 
 		$request = $this->requests->for_cart_alternative( $cart_item, $option, $this->at() );
 
-		return null === $request ? null : $this->text_for( $request );
+		return null === $request ? null : $this->with_payment_condition( $this->text_for( $request ), $request->delivery_offer_id );
 	}
 
 	/**
 	 * Placed order: the window frozen for this delivery group, or null (the caller then shows the
 	 * order snapshot's own estimate). Never asks the provider.
 	 */
-	public function frozen_text( int $order_id, ?string $group_id, string $fulfilment_choice ): ?string {
+	public function frozen_text( int $order_id, ?string $group_id, string $fulfilment_choice, ?int $delivery_option_id = null ): ?string {
 		$group = trim( (string) $group_id );
 		if ( $order_id < 1 || '' === $group || FulfilmentChoice::StorePickup->value === $fulfilment_choice || ! $this->enabled() ) {
 			return null;
@@ -185,7 +197,35 @@ final class PromiseSurfaceTexts {
 			$promise = 1 === count( $matches ) ? reset( $matches ) : null;
 		}
 
-		return $promise instanceof PromiseDisplay ? $this->format( $promise ) : null;
+		$text = $promise instanceof PromiseDisplay ? $this->format( $promise ) : null;
+
+		return null !== $text && $this->awaits_payment( $order_id ) ? $this->with_payment_condition( $text, $delivery_option_id ) : $text;
+	}
+
+	/** Says that the date can still move, for a Delivery Option whose date counts from the payment. */
+	private function with_payment_condition( ?string $text, ?int $delivery_option_id ): ?string {
+		try {
+			if ( null === $text || true !== ( $this->from_payment )( $delivery_option_id ) ) {
+				return $text;
+			}
+		} catch ( \Throwable ) {
+			return $text;
+		}
+
+		/* translators: %s: a promised date, such as "Delivery on Mon 11 Jan" */
+		$text = sprintf( __( '%s (counts from when your payment is confirmed)', 'cetech-woocommerce-delivery-engine' ), $text );
+
+		$this->texts[ $text ] = true;
+
+		return $text;
+	}
+
+	private function awaits_payment( int $order_id ): bool {
+		try {
+			return true === ( $this->awaits_payment )( $order_id );
+		} catch ( \Throwable ) {
+			return false;
+		}
 	}
 
 	/**

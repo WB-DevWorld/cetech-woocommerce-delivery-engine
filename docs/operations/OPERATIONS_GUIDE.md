@@ -71,14 +71,15 @@ The owner's terms of 23 and 25 December 2026, as settings. No code is needed. Ch
 3. In **Settings**, turn on promised dates (`enable_promised_dates`). Without it customers see no dates, and the 5:00 pm limit does nothing. It is off by default.
 4. Under **Delivery promises**, apply the rules to same day and next day, and publish one rule for each. Both have Monday to Saturday as working days and count lead time as **Every day, delivered on a working day** (from `dev.25`). Same day: cut-off `15:00`, 0 days. Next day: cut-off `17:00`, 1 day.
 5. Under **[Holidays](HOLIDAYS.md)**, enter the holidays and choose for each. Decided so far: no deliveries on 1 January 2027 (the owner, 25 December). Before `dev.25`, enter them as closures in both rules.
-6. Set "Estimated delivery" to "Monday to Saturday". All options of a product share this text, so it must be true for each of them. Customers see it beside an option without a date, and beside every option on a product page that remembers their place.
-7. Store pickup is free at CETECH Ghana. Only "In store" goods can be collected.
+6. Under **Delivery promises**, **Count from the payment**, tick **Next day delivery** (from `dev.25`). The owner's rule is "paid by 5:00 pm". What it does is [below](#dates-that-count-from-the-payment).
+7. Set "Estimated delivery" to "Monday to Saturday". All options of a product share this text, so it must be true for each of them. Customers see it beside an option without a date, and beside every option on a product page that remembers their place.
+8. Store pickup is free at CETECH Ghana. Only "In store" goods can be collected.
 
 What to know:
 
 - A free amount counts from exactly that amount, so "over 10,000" is `10000.01`.
 - The 5:00 pm limit belongs in the date rule. As "Order before" on the charge, it would leave Accra with no delivery from 5:00 pm to midnight.
-- "Payment confirmed before 1:00 pm" is not possible. The time that counts is when the order is placed.
+- "Payment confirmed before 1:00 pm" is not possible for the free price. The time that counts is when the order is placed.
 - Customers do not see an option's description. What they must know about one option goes in its name.
 - Next day from Friday 5:00 pm to Sunday 5:00 pm arrives on Monday, and later on Sunday on Tuesday (the owner, 25 December). With "Working days", the only choice before `dev.25`, every order from Saturday 5:00 pm to Monday 5:00 pm arrives on Tuesday.
 - "Only the same day" hides that option on Sundays, holidays and after its cut-off. It follows the date rule, so it works only while promised dates are on.
@@ -130,6 +131,16 @@ The switch `enable_returns` ("Returns", under Advanced settings) is off, and the
 - Texts typed in the policy are shown as typed, in every language. The other sentences are translated.
 - Switching it off hides the pages and the customer's view. Returns and the policy stay.
 - To go back to a version before database 16, use the backup from before the update, as for every database change.
+
+## Dates that count from the payment
+
+A date is promised when the order is placed. For the options ticked under **Delivery promises**, **Count from the payment**, it is worked out again when the payment is confirmed. Nothing is ticked to begin with. New in `1.0.0-m3.0-dev.25`.
+
+- An online payment is confirmed by the payment service, usually within a minute. A bank transfer or mobile money checked by hand is confirmed when staff set the order to Processing or Completed. So check payments before the cut-off.
+- A payment after the cut-off moves the date. The customer gets a note on the order with the old and the new date, and WooCommerce emails it. Keep the "Customer note" email on.
+- The cart, the checkout and an unpaid order say that the date counts from when the payment is confirmed.
+- The date never moves earlier. The price stays. Cash on delivery keeps the date of the order, and so does an order that already has a shipment.
+- When staff untick an option, dates that have moved stay.
 
 ## Holidays
 

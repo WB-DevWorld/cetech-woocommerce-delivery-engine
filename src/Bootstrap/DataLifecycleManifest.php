@@ -139,6 +139,8 @@ final class DataLifecycleManifest {
 		'cetech_de_product_messages',
 		// The shop's holidays (HolidayStore::OPTION).
 		'cetech_de_holidays',
+		// Delivery Options whose date counts from the payment (PaymentDateOptions::OPTION).
+		'cetech_de_payment_date_options',
 	];
 	/** The counted Needs Attention list (NeedsAttentionSnapshotStore::option_names()). It is made again from the saved settings. */
 	public const ATTENTION_OPTIONS = [
@@ -458,6 +460,7 @@ final class DataLifecycleManifest {
 			self::CAPABILITIES_MARKER => 'src/Core/Capabilities/Capabilities.php',
 			self::UNINSTALL_INTENT => 'src/Presentation/Admin/DeliverySettingsPage.php',
 			self::FULL_DELETE_REQUEST => 'src/Bootstrap/FullDelete.php',
+			'cetech_de_payment_date_options' => 'src/Application/PromiseDates/PaymentDateOptions.php',
 			'cetech_de_holidays' => 'src/Application/Holiday/HolidayStore.php',
 			'cetech_de_product_messages' => 'src/Application/ProductMessage/ProductMessageStore.php',
 			'cetech_de_wpml_texts' => 'src/Integrations/WPML/WpmlTextRegistration.php',

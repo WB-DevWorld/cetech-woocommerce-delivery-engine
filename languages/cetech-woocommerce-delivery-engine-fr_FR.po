@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "Last-Translator: \n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-25T19:42:14+00:00\n"
+"PO-Revision-Date: 2026-12-25T19:53:22+00:00\n"
 "POT-Creation-Date: 2026-12-25T18:48:41+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: CETECH WooCommerce Delivery Engine\n"
@@ -2559,6 +2559,16 @@ msgstr "Retrait en magasin"
 msgid "Multiple deliveries"
 msgstr "Plusieurs livraisons"
 
+#: src/Application/Order/PromiseDateAfterPayment.php
+msgid "We confirmed your payment after the time limit for the first date, so your delivery date has changed."
+msgstr "Nous avons confirmé votre paiement après l’heure limite de la première date : votre date de livraison a donc changé."
+
+#. translators: 1: the first promised date, 2: the new one, each such as "Delivery on Mon 11 Jan"
+#: src/Application/Order/PromiseDateAfterPayment.php
+#, php-format
+msgid "Before: %1$s. Now: %2$s."
+msgstr "Avant : %1$s. Maintenant : %2$s."
+
 #: src/Application/Pickup/PickupScheduleSurfaces.php
 msgid "Choose another option in your cart. You do not need to remove the product."
 msgstr "Choisissez une autre option dans votre panier. Vous n’avez pas besoin de supprimer le produit."
@@ -2777,6 +2787,12 @@ msgstr "Livraison le %s"
 #, php-format
 msgid "Delivery between %1$s and %2$s"
 msgstr "Livraison entre le %1$s et le %2$s"
+
+#. translators: %s: a promised date, such as "Delivery on Mon 11 Jan"
+#: src/Application/PromiseDates/PromiseSurfaceTexts.php
+#, php-format
+msgid "%s (counts from when your payment is confirmed)"
+msgstr "%s (à compter de la confirmation de votre paiement)"
 
 #: src/Application/PromiseRules/PromiseSiteTimezone.php
 msgid "The site time zone is a fixed offset that promised dates cannot use. Choose a city time zone (for example Europe/London) in WordPress Settings → General."
@@ -12687,6 +12703,19 @@ msgid "The latest saved choice is described above the list; your ticks are kept 
 msgstr "Le dernier choix enregistré est décrit au-dessus de la liste ; vos cases cochées sont gardées et n’ont pas été enregistrées."
 
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "The choice could not be saved. Try again."
+msgstr "Le choix n’a pas pu être enregistré. Réessayez."
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "Saved. All dates count from when the order is placed."
+msgstr "Enregistré. Toutes les dates comptent à partir du moment où la commande est passée."
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+#, php-format
+msgid "Saved. The date counts from the payment for: %s."
+msgstr "Enregistré. La date compte à partir du paiement pour : %s."
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 msgid "Variants cannot be saved or tested on this site yet. Remove the variant rows to use the default lead time only."
 msgstr "Les variantes ne peuvent pas encore être enregistrées ni testées sur ce site. Supprimez les lignes de variante pour utiliser seulement le délai par défaut."
 
@@ -12802,6 +12831,22 @@ msgstr "Les clients voient des dates promises seulement pour les modes de livrai
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 msgid "Save where these rules apply"
 msgstr "Enregistrer où ces règles s’appliquent"
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "Count from the payment"
+msgstr "Compter à partir du paiement"
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "Delivery Options whose date counts from the payment"
+msgstr "Options de livraison dont la date compte à partir du paiement"
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "If the payment is confirmed after the cut-off, the order gets a later date, and the customer is told by an order note and its email. A payment you confirm by hand counts from when you confirm it. Cash on delivery keeps the date of the order, and so does an order that already has a shipment."
+msgstr "Si le paiement est confirmé après l’heure limite, la commande reçoit une date plus tardive, et le client est prévenu par une note de commande et son e-mail. Un paiement que vous confirmez à la main compte à partir de votre confirmation. Le paiement à la livraison garde la date de la commande, tout comme une commande qui a déjà une expédition."
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "Save when the date starts"
+msgstr "Enregistrer le début du décompte"
 
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 msgid "Someone else changed this rule"

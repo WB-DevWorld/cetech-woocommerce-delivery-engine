@@ -67,6 +67,7 @@ Restore the database backup and the older plugin folder together. An older versi
 = 1.0.0-m3.0-dev.25 =
 * Added: one list of holidays for the shop. Staff say for each day whether deliveries are available, during the setup or later under Delivery Engine, Holidays.
 * Added: date rules can count every day and deliver on a working day, so a next-day order on Sunday can arrive on Monday.
+* Added: for chosen Delivery Options the date can count from the payment. The customer is told when a late payment moves it. Off by default.
 
 = 1.0.0-m3.0-dev.22 =
 * Added: a Delivery Charge can be for the same day only. The option is then hidden on days without delivery, such as Sundays and holidays. Off by default.
