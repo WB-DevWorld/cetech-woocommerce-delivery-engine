@@ -7,9 +7,17 @@
 | Operation  | Inputs                      | Effect |
 |------------|-----------------------------|--------|
 | `inspect`  | none                        | Read-only report: WordPress, WooCommerce, PHP and database versions, plugin list, active theme, `cetech_de_db_version`, the `*_delivery_engine_*` tables with collations, HPOS and object-cache state, disk space, the `/srv/cetech-deploy` listing, and the SHA-256 of the plugin's main file. |
-| `backup`   | none                        | `wp db export` gzipped plus a tar of the plugin folder under `/srv/cetech-deploy/backups/<UTC id>/`, with `manifest.txt` and `SHA256SUMS`. Prints the backup id, sizes and hashes only. |
+| `backup`   | none                        | `wp db export` gzipped plus a tar of the plugin folder and, if there are any, one of the location pack files, under `/srv/cetech-deploy/backups/<UTC id>/`, with `manifest.txt` and `SHA256SUMS`. Prints the backup id, sizes and hashes only. |
 | `install`  | `package_run_id`            | Downloads the `Build Release Package` artifact of that run, checks the ZIP against its `.sha256`, requires a successful `Delivery Engine CI` run for the packaged commit, uploads the ZIP to `/srv/cetech-deploy/packages/<run id>/`, takes a backup, then `wp plugin install <zip> --force`, confirms the plugin is active and prints version, schema and main-file hash. |
-| `rollback` | `backup_id`, `restore_db`   | Takes a safety backup, restores the plugin folder from the named backup, restores the database only when `restore_db=true` (followed by `wp cache flush`), confirms the plugin is active, purges the caches (see below) and prints version and schema. |
+| `rollback` | `backup_id`, `restore_db`   | Takes a safety backup, restores the plugin folder from the named backup, restores the database and the location pack files only when `restore_db=true` (followed by `wp cache flush`; see below), confirms the plugin is active, purges the caches (see below) and prints version and schema. |
+
+With `restore_db=true`, `remote.sh` first checks that the backup is complete and belongs to this
+site. It then removes this site's tables, so that no newer table stays behind, and loads the
+backup. If loading fails, it puts back the plugin folder and database from the safety backup and
+ends with an error. The database client's output stays on the server in
+`restore/last-import.log`, because it can show rows of data: delete that file when you have read it.
+Backups from before 25 December 2026 hold no location pack files; the files on the site then stay
+as they are.
 
 After an `install` or a `rollback`, `remote.sh` purges the caches that could still serve the
 previous build: `wp cache flush` for the Redis object cache, then WP Rocket's page cache,

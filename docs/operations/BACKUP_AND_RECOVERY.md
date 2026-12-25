@@ -57,6 +57,8 @@ wp cache flush
 
 **Do not leave out `wp db clean`.** An import puts back the tables that are in the backup and leaves every other table as it was. Going back from the M3 line to M2 left 19 newer tables behind. After the next upgrade the plugin used their old rows: 12 new orders got the numbers of lost orders, and no delivery event was recorded for them. `wp db clean` removes only tables with this shop's prefix. `wp db reset` removes everything in the database, also what belongs to another site.
 
+**Read the output of `wp db import`.** It says "Success" even when the SQL breaks halfway (WP-CLI, seen on 25 December 2026). Look for a line that starts with `ERROR`, or compare the tables as described below.
+
 If the database itself is gone, make an empty one first (`wp db create`, or the host's panel) and leave out `wp db clean`.
 
 To prove that everything is back, run [`scripts/table-checksums.sh`](../../scripts/table-checksums.sh) just before the backup and just after the import, while orders are paused, and compare the two results with `diff`. Do it before step 6 and before anybody opens the shop.
@@ -69,7 +71,7 @@ Tried from version 14 to dev.2: its screens opened and it took an order, but its
 
 ### On the training site
 
-Run the [Training operations](../../scripts/training-ops/README.md) workflow with `rollback`, the backup's name, and `restore_db=true`. It does not empty the database first, so newer tables stay behind as described above. It does not save the location files either.
+Run the [Training operations](../../scripts/training-ops/README.md) workflow with `rollback`, the backup's name, and `restore_db=true`. It removes the site's tables before it loads the backup, saves and restores the location files, and puts everything back if the backup cannot be loaded. This was tried on a throwaway shop on 25 December 2026, not yet on the training site itself.
 
 ## After an upgrade from M2
 
