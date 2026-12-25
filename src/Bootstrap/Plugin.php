@@ -1918,7 +1918,8 @@ final class Plugin {
 				$container->get( ClassicCheckoutRuntimeActivation::class ),
 				$container->get( WooCommerceShippingReadiness::class ),
 				$container->get( OperationalStateService::class ),
-				$container->get( NeedsAttentionSnapshotService::class )
+				$container->get( NeedsAttentionSnapshotService::class ),
+				$container->get( GeographyPackService::class )
 			)
 		);
 

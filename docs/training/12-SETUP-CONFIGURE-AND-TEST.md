@@ -129,7 +129,15 @@ For International, use **Create Air or Sea Shipping option** and choose Air or S
 3. If you offer pickup, add a pickup location on this step (name, address, city, ready time) and select it.  
 4. Click **Save In Warehouse Default & Continue** (the button uses the type name).
 
-## How to do Step 4 — Areas & Charges
+## How to do Step 4 — Towns, Areas & Charges
+
+### Load the town list
+
+1. Under **Town list**, click **Load the town list for Ghana** (the button names your store country).  
+2. It loads in the background for a few minutes. Continue with the setup meanwhile.  
+3. When it is finished, this step says **Ready** and how many places were loaded.
+
+You can pass this without loading. Customers can then choose a region but no town. For another country or your own file, use **Location Packs** (section 3A).
 
 ### Add an area
 
@@ -151,7 +159,7 @@ For International, use **Create Air or Sea Shipping option** and choose Air or S
 
 ## How to do Step 5 — Apply to Products
 
-1. Read the counts (safe to inherit / protected exceptions / needs review).  
+1. Read the counts (**Will use the defaults** / exceptions that are **Not changed** / **Needs review**).  
 2. Click **Save & Apply Site-wide**.  
 3. This does **not** copy frozen values onto every product. Exceptions stay.
 

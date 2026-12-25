@@ -16,6 +16,7 @@ use CetechDeliveryEngine\Application\Configuration\SetupWizardProgress;
 use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultSummary;
 use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultsService;
 use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultsSettings;
+use CetechDeliveryEngine\Application\Geography\GeographyPackService;
 use CetechDeliveryEngine\Application\Shipping\WooCommerceShippingReadiness;
 use CetechDeliveryEngine\Core\Capabilities\Capabilities;
 use CetechDeliveryEngine\Domain\Configuration\ConfigurationFieldKey;
@@ -25,6 +26,7 @@ use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
 use CetechDeliveryEngine\Domain\Enum\ConfigurationScopeType;
 use CetechDeliveryEngine\Domain\Enum\DeliveryRoute;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
+use CetechDeliveryEngine\Domain\Enum\GeographyPackStatus;
 use CetechDeliveryEngine\Domain\Enum\RecordStatus;
 use CetechDeliveryEngine\Domain\FulfilmentProfile\FulfilmentProfile;
 use CetechDeliveryEngine\Domain\FulfilmentProfile\FulfilmentProfileRegistry;
@@ -47,6 +49,7 @@ final class SetupWizardPage {
 	public const ACTION_CREATE_CHARGE = 'cetech_de_wizard_create_charge';
 	public const ACTION_CREATE_AREA   = 'cetech_de_wizard_create_area';
 	public const ACTION_CREATE_PICKUP = 'cetech_de_wizard_create_pickup';
+	public const ACTION_LOAD_TOWNS    = 'cetech_de_wizard_load_towns';
 
 	public function __construct(
 		private readonly SetupWizardProgress $progress,
@@ -64,7 +67,8 @@ final class SetupWizardPage {
 		private readonly ClassicCheckoutRuntimeActivation $runtime,
 		private readonly WooCommerceShippingReadiness $shipping_readiness,
 		private readonly OperationalStateService $operational_state,
-		private readonly ?NeedsAttentionSnapshotService $attention_snapshot = null
+		private readonly ?NeedsAttentionSnapshotService $attention_snapshot = null,
+		private readonly ?GeographyPackService $packs = null
 	) {
 	}
 
@@ -124,6 +128,7 @@ final class SetupWizardPage {
 			self::ACTION_CREATE_CHARGE => $this->verified( self::ACTION_CREATE_CHARGE ) && $this->handle_create_charge(),
 			self::ACTION_CREATE_AREA => $this->verified( self::ACTION_CREATE_AREA ) && $this->handle_create_area(),
 			self::ACTION_CREATE_PICKUP => $this->verified( self::ACTION_CREATE_PICKUP ) && $this->handle_create_pickup(),
+			self::ACTION_LOAD_TOWNS => $this->verified( self::ACTION_LOAD_TOWNS ) && $this->handle_load_towns(),
 			default => null,
 		};
 	}
@@ -173,7 +178,7 @@ final class SetupWizardPage {
 
 		echo '<div class="cetech-de-form-panel">';
 		echo '<h2>' . esc_html__( 'Store information', 'cetech-woocommerce-delivery-engine' ) . '</h2>';
-		echo '<p>' . esc_html__( 'These values come from WooCommerce. Delivery Engine does not replace them.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p>' . esc_html__( 'These values come from WooCommerce. To change them, go to the WooCommerce settings.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		echo '<dl class="cetech-de-definition-list">';
 		echo '<dt>' . esc_html__( 'Store country', 'cetech-woocommerce-delivery-engine' ) . '</dt>';
 		echo '<dd>' . esc_html( $this->entities->store_country_label() ) . '</dd>';
@@ -292,17 +297,21 @@ final class SetupWizardPage {
 		} elseif ( isset( $form_draft['customer_fulfilment'] ) && is_string( $form_draft['customer_fulfilment'] ) ) {
 			$choice = $form_draft['customer_fulfilment'];
 		}
+		// Only a saved pickup-only default starts with Delivery unticked. A pickup location that was
+		// just added says nothing about Delivery.
+		$saved_pickup_only = $pickup_id > 0 && FulfilmentChoice::StorePickup->value === (string) ( $scope?->scalars[ ConfigurationFieldKey::FULFILMENT_CHOICE ]->value ?? '' );
 		if ( $pickup_id <= 0 ) {
 			$pickup_id = (int) ( $state['draft']['pickup_location_ids'][ $profile_key ] ?? 0 );
 		}
+		if ( isset( $form_draft['pickup_location_id'] ) ) {
+			$pickup_id = (int) $form_draft['pickup_location_id'];
+		}
 		$local_ids    = InStoreMethodSelection::local_delivery_offer_ids( is_array( $offers ) ? $offers : [], $this->offers );
-		$has_delivery = [] !== $local_ids;
+		$has_delivery = [] !== $local_ids || ! $saved_pickup_only;
 		$has_pickup   = $pickup_id > 0;
 		if ( isset( $form_draft['available_methods'] ) && is_array( $form_draft['available_methods'] ) ) {
 			$has_delivery = in_array( InStoreMethodSelection::METHOD_DELIVERY, $form_draft['available_methods'], true );
 			$has_pickup   = in_array( InStoreMethodSelection::METHOD_STORE_PICKUP, $form_draft['available_methods'], true );
-		} elseif ( ! $has_delivery && ! $has_pickup ) {
-			$has_delivery = true;
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -321,6 +330,7 @@ final class SetupWizardPage {
 		echo '<form method="post" class="cetech-de-wizard-form" id="cetech-de-wizard-defaults">';
 		$this->hidden_action( self::ACTION_SAVE_STEP, 3 );
 		echo '<input type="hidden" name="setup_step" value="3" />';
+		echo '<input type="hidden" name="defaults_form" value="1" />';
 		echo '<input type="hidden" name="profile_key" value="' . esc_attr( $profile_key ) . '" />';
 		echo '<input type="hidden" name="profile_index" value="' . esc_attr( (string) $profile_index ) . '" />';
 
@@ -337,7 +347,7 @@ final class SetupWizardPage {
 			echo esc_html__( 'Delivery', 'cetech-woocommerce-delivery-engine' ) . '</label></p>';
 			echo '<p><label><input type="checkbox" name="available_methods[]" value="store_pickup"' . checked( $has_pickup, true, false ) . ' /> ';
 			echo esc_html__( 'Store Pickup', 'cetech-woocommerce-delivery-engine' ) . '</label></p>';
-			echo '<p class="description">' . esc_html__( 'One or both methods may be enabled. These are availability settings, not an exclusive choice.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'Tick one or both.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 			echo '</fieldset>';
 			echo '<fieldset><legend>' . esc_html__( 'Default customer choice', 'cetech-woocommerce-delivery-engine' ) . '</legend>';
 			$default = FulfilmentChoice::StorePickup->value === (string) $choice && $has_pickup
@@ -417,7 +427,7 @@ final class SetupWizardPage {
 		}
 
 		AdminPageLayout::render_empty_state(
-			__( 'No compatible delivery options yet', 'cetech-woocommerce-delivery-engine' ),
+			__( 'No Delivery Option for this type yet', 'cetech-woocommerce-delivery-engine' ),
 			__( 'Delivery Options are the choices customers can select, such as Standard Delivery, Air Shipping, or Sea Shipping.', 'cetech-woocommerce-delivery-engine' )
 		);
 		echo '<p><button type="button" class="button button-secondary" data-cetech-de-open="cetech-de-create-option">' . esc_html__( 'Create Delivery Option', 'cetech-woocommerce-delivery-engine' ) . '</button></p>';
@@ -427,6 +437,8 @@ final class SetupWizardPage {
 		$zones  = $this->zones->list( [ 'limit' => 100 ] );
 		$offers = $this->offers->list( [ 'limit' => 100 ] );
 		$rates  = $this->rates->list( [ 'limit' => 100 ] );
+
+		$this->render_town_list_panel();
 
 		echo '<div class="cetech-de-form-panel">';
 		echo '<h2>' . esc_html__( 'Delivery Areas & Charges', 'cetech-woocommerce-delivery-engine' ) . '</h2>';
@@ -492,6 +504,86 @@ final class SetupWizardPage {
 		$this->render_standalone_footer( self::back_redirect_args( 4, 0, $active_count ), $this->url( self::continue_redirect_args( 4 ) ) );
 	}
 
+	/** The store country's town list, first in the step because areas and customers choose towns from it. */
+	private function render_town_list_panel(): void {
+		if ( null === $this->packs ) {
+			return;
+		}
+
+		$country = $this->entities->store_country();
+		$label   = $this->entities->store_country_label();
+		$pack    = $this->town_list( $country );
+		$status  = GeographyPackStatus::tryFrom( (string) ( $pack['status'] ?? '' ) );
+
+		echo '<div class="cetech-de-form-panel" id="cetech-de-town-list">';
+		echo '<h2>' . esc_html__( 'Town list', 'cetech-woocommerce-delivery-engine' ) . '</h2>';
+		echo '<p>' . esc_html__( 'Customers choose their town from this list, and you choose towns from it for your Delivery Areas.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+
+		if ( '' === $country ) {
+			echo '<p>' . esc_html__( 'Set your store country in the WooCommerce settings first.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		} elseif ( GeographyPackStatus::Ready === $status ) {
+			$places = (int) ( $pack['updated_progress']['imported'] ?? 0 );
+			echo '<p><span class="cetech-de-badge cetech-de-badge--ready">' . esc_html( LocationPacksPage::status_label( $status->value ) ) . '</span> ';
+			echo esc_html(
+				sprintf(
+					/* translators: 1: country name, 2: number of places */
+					_n( '%1$s: %2$s place loaded.', '%1$s: %2$s places loaded.', $places, 'cetech-woocommerce-delivery-engine' ),
+					$label,
+					number_format( $places )
+				)
+			) . '</p>';
+		} elseif ( GeographyPackStatus::Pending === $status || GeographyPackStatus::Importing === $status ) {
+			echo '<p role="status">' . esc_html(
+				sprintf(
+					/* translators: %s country name */
+					__( 'The town list for %s is loading in the background. You can continue with the setup.', 'cetech-woocommerce-delivery-engine' ),
+					$label
+				)
+			) . '</p>';
+		} else {
+			if ( GeographyPackStatus::Failed === $status ) {
+				echo '<div class="notice notice-error inline" role="alert"><p>' . esc_html(
+					sprintf(
+						/* translators: %s country name */
+						__( 'The town list for %s was not loaded. Try again, or upload a file on the Location Packs page.', 'cetech-woocommerce-delivery-engine' ),
+						$label
+					)
+				) . '</p></div>';
+			}
+			if ( current_user_can( 'manage_delivery_zones' ) ) {
+				echo '<form method="post">';
+				$this->hidden_action( self::ACTION_LOAD_TOWNS, 4 );
+				echo '<p><button type="submit" class="button button-secondary">' . esc_html(
+					sprintf(
+						/* translators: %s country name */
+						__( 'Load the town list for %s', 'cetech-woocommerce-delivery-engine' ),
+						$label
+					)
+				) . '</button></p></form>';
+				echo '<p class="description">' . esc_html__( 'Free download from GeoNames. It takes a few minutes in the background. Without it, customers can choose a region but no town.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			} else {
+				echo '<p>' . esc_html__( 'Ask an administrator to load the town list. Without it, customers can choose a region but no town.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			}
+		}
+		if ( current_user_can( 'manage_delivery_zones' ) ) {
+			echo '<p><a href="' . esc_url( AdminPageRenderer::list_url( LocationPacksPage::SLUG ) ) . '">' . esc_html__( 'Other countries, or your own file', 'cetech-woocommerce-delivery-engine' ) . '</a></p>';
+		}
+		echo '</div>';
+	}
+
+	/**
+	 * @return array<string, mixed> The country's pack row, or an empty array.
+	 */
+	private function town_list( string $country ): array {
+		foreach ( $this->packs?->list_public() ?? [] as $row ) {
+			if ( '' !== $country && $country === (string) $row['country_code'] ) {
+				return $row;
+			}
+		}
+
+		return [];
+	}
+
 	/**
 	 * @param array<string, mixed> $state
 	 */
@@ -500,21 +592,21 @@ final class SetupWizardPage {
 
 		echo '<div class="cetech-de-form-panel">';
 		echo '<h2>' . esc_html__( 'Apply Site-wide Defaults', 'cetech-woocommerce-delivery-engine' ) . '</h2>';
-		echo '<p>' . esc_html__( 'Your delivery defaults are ready. Products without their own delivery settings can automatically use them.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p>' . esc_html__( 'Your delivery defaults are ready. Products without their own delivery settings will use them.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		if ( $preview->published_products > 0 ) {
 			echo '<p class="description">' . esc_html(
 				sprintf(
-					/* translators: %d catalog items assessed */
-					_n( '%d catalog item assessed', '%d catalog items assessed', $preview->published_products, 'cetech-woocommerce-delivery-engine' ),
+					/* translators: %d number of products */
+					_n( '%d product checked', '%d products checked', $preview->published_products, 'cetech-woocommerce-delivery-engine' ),
 					$preview->published_products
 				)
 			) . '</p>';
 		}
 
 		echo '<div class="cetech-de-apply-panels">';
-		$this->render_apply_panel( __( 'Safe to inherit', 'cetech-woocommerce-delivery-engine' ), (string) $preview->can_safely_inherit, '' );
-		$this->render_apply_panel( __( 'Product exceptions', 'cetech-woocommerce-delivery-engine' ), (string) $preview->product_exceptions, __( 'Protected', 'cetech-woocommerce-delivery-engine' ) );
-		$this->render_apply_panel( __( 'Variation exceptions', 'cetech-woocommerce-delivery-engine' ), (string) $preview->variation_exceptions, __( 'Protected', 'cetech-woocommerce-delivery-engine' ) );
+		$this->render_apply_panel( __( 'Will use the defaults', 'cetech-woocommerce-delivery-engine' ), (string) $preview->can_safely_inherit, '' );
+		$this->render_apply_panel( __( 'Product exceptions', 'cetech-woocommerce-delivery-engine' ), (string) $preview->product_exceptions, __( 'Not changed', 'cetech-woocommerce-delivery-engine' ) );
+		$this->render_apply_panel( __( 'Variation exceptions', 'cetech-woocommerce-delivery-engine' ), (string) $preview->variation_exceptions, __( 'Not changed', 'cetech-woocommerce-delivery-engine' ) );
 		$this->render_apply_panel( __( 'Needs review', 'cetech-woocommerce-delivery-engine' ), (string) $preview->needs_review, '' );
 		echo '</div>';
 		echo '</div>';
@@ -527,9 +619,9 @@ final class SetupWizardPage {
 		foreach ( $active as $key ) {
 			echo '<input type="hidden" name="active_profiles[]" value="' . esc_attr( $key ) . '" />';
 		}
-		echo '<p class="description">' . esc_html__( 'These settings will apply to existing and future products that do not have their own delivery exceptions.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
-		echo '<p class="description">' . esc_html__( 'Product and variation exceptions will not be overwritten.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
-		echo '<p class="description">' . esc_html__( 'Future changes to inherited settings will update automatically.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'This applies to all products without their own delivery settings, also to products you add later.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Products and variations with their own settings are not changed.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'If you change a default later, these products change with it.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		$this->render_nav_buttons(
 			__( 'Save & Apply Site-wide', 'cetech-woocommerce-delivery-engine' ),
 			true,
@@ -558,7 +650,7 @@ final class SetupWizardPage {
 			echo '<h2>' . esc_html__( 'Delivery setup complete', 'cetech-woocommerce-delivery-engine' ) . ' ✓</h2>';
 		} else {
 			echo '<h2>' . esc_html__( 'Almost ready', 'cetech-woocommerce-delivery-engine' ) . '</h2>';
-			echo '<p>' . esc_html__( 'A few items still need to be completed before Delivery Engine can serve customers.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			echo '<p>' . esc_html__( 'A few things are still needed before customers can choose a delivery.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		}
 
 		echo '<ul class="cetech-de-readiness-list">';
@@ -568,7 +660,7 @@ final class SetupWizardPage {
 			$shipping_ready ? __( 'Ready', 'cetech-woocommerce-delivery-engine' ) : __( 'Action needed', 'cetech-woocommerce-delivery-engine' )
 		);
 		$this->render_readiness_row(
-			__( 'Delivery configuration', 'cetech-woocommerce-delivery-engine' ),
+			__( 'Delivery settings', 'cetech-woocommerce-delivery-engine' ),
 			$config_ready,
 			$config_ready ? __( 'Ready', 'cetech-woocommerce-delivery-engine' ) : __( 'Action needed', 'cetech-woocommerce-delivery-engine' )
 		);
@@ -586,7 +678,7 @@ final class SetupWizardPage {
 
 		if ( ! $shipping_ready ) {
 			echo '<p>' . esc_html( $this->shipping_readiness->explanation() ) . '</p>';
-			echo '<p>' . esc_html__( 'Open the zone, click Add shipping method, and choose Delivery. You can do this before Activate Delivery Engine.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			echo '<p>' . esc_html__( 'Open the zone, press Add shipping method and choose Delivery. Do this before you activate the Delivery Engine.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 			echo '<p><a class="button button-secondary" href="' . esc_url( $this->shipping_readiness->settings_url() ) . '">' . esc_html__( 'Configure WooCommerce Shipping', 'cetech-woocommerce-delivery-engine' ) . '</a></p>';
 		}
 
@@ -686,15 +778,11 @@ final class SetupWizardPage {
 				$draft = $result['draft'];
 				$this->persist_progress( SetupWizardProgress::STATUS_IN_PROGRESS, 3, $profile_index, $draft, $state['review_mode'] );
 				$this->action_handler->notices()->flash_error( implode( ' ', $result['errors'] ) );
-				$this->action_handler->redirect(
-					self::SLUG,
-					[
-						'step'          => 3,
-						'profile_index' => $profile_index,
-						'focus'         => 'option-list',
-						'validation'    => 'delivery_options',
-					]
-				);
+				$args = [ 'step' => 3, 'profile_index' => $profile_index ];
+				if ( in_array( self::missing_option_message(), $result['errors'], true ) ) {
+					$args += [ 'focus' => 'option-list', 'validation' => 'delivery_options' ];
+				}
+				$this->action_handler->redirect( self::SLUG, $args );
 			}
 
 			$draft      = $this->clear_profile_form_draft( $profile_key, $result['draft'] );
@@ -715,7 +803,8 @@ final class SetupWizardPage {
 		$index = isset( $_POST['profile_index'] ) ? absint( wp_unslash( $_POST['profile_index'] ) ) : 0;
 		$status = isset( $_POST['wizard_status'] ) ? sanitize_key( wp_unslash( (string) $_POST['wizard_status'] ) ) : SetupWizardProgress::STATUS_IN_PROGRESS;
 		$state = $this->progress->read();
-		$this->persist_progress( $status, $step, $index, $state['draft'], $state['review_mode'] );
+		$draft = $this->remember_posted_defaults_form( $this->active_profiles( $state )[ $index ] ?? '', $state['draft'] );
+		$this->persist_progress( $status, $step, $index, $draft, $state['review_mode'] );
 		$this->action_handler->notices()->flash_success( __( 'Progress saved. You can continue setup from Delivery Engine.', 'cetech-woocommerce-delivery-engine' ) );
 		$this->action_handler->redirect( AdminMenu::PARENT_SLUG );
 	}
@@ -752,8 +841,8 @@ final class SetupWizardPage {
 
 		$this->action_handler->notices()->flash_success(
 			sprintf(
-				/* translators: 1: products converted to inherit, 2: exceptions kept */
-				__( 'Site-wide defaults are active. %1$d matching saved product values now inherit the defaults. %2$d product exceptions were left unchanged. Legacy rules were not overwritten.', 'cetech-woocommerce-delivery-engine' ),
+				/* translators: 1: product values that now use the defaults, 2: products that keep their own settings */
+				__( 'Site-wide defaults are active. Saved product values that now use the defaults: %1$d. Products left with their own settings: %2$d. Older delivery rules were not changed.', 'cetech-woocommerce-delivery-engine' ),
 				$result['converted_products'],
 				$result['skipped_exceptions']
 			)
@@ -763,7 +852,7 @@ final class SetupWizardPage {
 
 	private function handle_activate(): void {
 		if ( ! $this->settings->is_setup_complete() ) {
-			$this->action_handler->notices()->flash_error( __( 'Finish delivery setup before activating the Delivery Engine for customers.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'Finish the setup before you activate the Delivery Engine.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG, [ 'step' => 6 ] );
 			return;
 		}
@@ -775,18 +864,19 @@ final class SetupWizardPage {
 		}
 
 		if ( ! $this->runtime->activate() ) {
-			$this->action_handler->notices()->flash_error( __( 'Delivery Engine could not be activated until setup is complete.', 'cetech-woocommerce-delivery-engine' ) );
+			$this->action_handler->notices()->flash_error( __( 'The Delivery Engine was not activated. Finish the setup first.', 'cetech-woocommerce-delivery-engine' ) );
 			$this->action_handler->redirect( self::SLUG, [ 'step' => 6 ] );
 			return;
 		}
 
-		$this->action_handler->notices()->flash_success( __( 'Delivery Engine is active for Classic Checkout.', 'cetech-woocommerce-delivery-engine' ) );
+		$this->action_handler->notices()->flash_success( __( 'The Delivery Engine is active. Customers can now choose a delivery at checkout.', 'cetech-woocommerce-delivery-engine' ) );
 		$this->action_handler->redirect( self::SLUG, [ 'step' => 6 ] );
 	}
 
 	private function handle_create_option(): void {
 		$step  = isset( $_POST['setup_step'] ) ? absint( wp_unslash( $_POST['setup_step'] ) ) : 3;
 		$index = isset( $_POST['profile_index'] ) ? absint( wp_unslash( $_POST['profile_index'] ) ) : 0;
+		$this->keep_unsaved_defaults( $index );
 		$active = $this->active_profiles( $this->progress->read() );
 		$profile_key = $active[ $index ] ?? '';
 		$profile = FulfilmentProfileRegistry::get( $profile_key );
@@ -821,6 +911,7 @@ final class SetupWizardPage {
 	private function handle_create_charge(): void {
 		$step  = isset( $_POST['setup_step'] ) ? absint( wp_unslash( $_POST['setup_step'] ) ) : 3;
 		$index = isset( $_POST['profile_index'] ) ? absint( wp_unslash( $_POST['profile_index'] ) ) : 0;
+		$this->keep_unsaved_defaults( $index );
 		$result = $this->entities->create_delivery_charge(
 			[
 				'name'               => sanitize_text_field( wp_unslash( (string) ( $_POST['charge_name'] ?? '' ) ) ),
@@ -858,9 +949,28 @@ final class SetupWizardPage {
 		$this->action_handler->redirect( self::SLUG, [ 'step' => 4 ] );
 	}
 
+	private function handle_load_towns(): void {
+		$country = $this->entities->store_country();
+		$status  = GeographyPackStatus::tryFrom( (string) ( $this->town_list( $country )['status'] ?? '' ) );
+
+		if ( null === $this->packs || '' === $country ) {
+			$this->action_handler->notices()->flash_error( __( 'Set your store country in the WooCommerce settings first.', 'cetech-woocommerce-delivery-engine' ) );
+		} elseif ( null !== $status && GeographyPackStatus::Failed !== $status ) {
+			// A second click, or an old page: the list is there or on its way.
+			$this->action_handler->notices()->flash_success( __( 'The town list is already loaded or loading.', 'cetech-woocommerce-delivery-engine' ) );
+		} elseif ( GeographyPackStatus::Failed === $this->packs->queue_official_download( $country )->status ) {
+			$this->action_handler->notices()->flash_error( __( 'The download could not start. Try again, or upload a file on the Location Packs page.', 'cetech-woocommerce-delivery-engine' ) );
+		} else {
+			$this->action_handler->notices()->flash_success( __( 'The town list is being downloaded in the background. You can continue with the setup.', 'cetech-woocommerce-delivery-engine' ) );
+		}
+
+		$this->action_handler->redirect( self::SLUG, [ 'step' => 4 ] );
+	}
+
 	private function handle_create_pickup(): void {
 		$index = isset( $_POST['profile_index'] ) ? absint( wp_unslash( $_POST['profile_index'] ) ) : 0;
 		$profile_key = isset( $_POST['profile_key'] ) ? sanitize_key( wp_unslash( (string) $_POST['profile_key'] ) ) : '';
+		$this->keep_unsaved_defaults( $index );
 		$result = $this->entities->create_pickup_location(
 			[
 				'name'       => sanitize_text_field( wp_unslash( (string) ( $_POST['pickup_name'] ?? '' ) ) ),
@@ -877,6 +987,10 @@ final class SetupWizardPage {
 			$draft = $state['draft'];
 			if ( '' !== $profile_key ) {
 				$draft['pickup_location_ids'][ $profile_key ] = $result['id'];
+				if ( isset( $draft['profile_forms'][ $profile_key ] ) ) {
+					$draft['profile_forms'][ $profile_key ]['pickup_location_id'] = $result['id'];
+					$draft['profile_forms'][ $profile_key ]['available_methods'][] = InStoreMethodSelection::METHOD_STORE_PICKUP;
+				}
 			}
 			$this->persist_progress( $state['status'], 3, $index, $draft, $state['review_mode'] );
 			$this->action_handler->notices()->flash_success( __( 'Pickup location created and selected.', 'cetech-woocommerce-delivery-engine' ) );
@@ -903,28 +1017,33 @@ final class SetupWizardPage {
 		}
 
 		if ( [] === $ids ) {
-			return [ __( 'Select at least one Delivery Option before continuing.', 'cetech-woocommerce-delivery-engine' ) ];
+			return [ self::missing_option_message() ];
 		}
 
 		return [];
 	}
 
-	/**
-	 * @param array<string, mixed> $draft
-	 *
-	 * @return array{errors: list<string>, draft: array<string, mixed>}
-	 */
-	private function save_profile_from_post( string $profile_key, array $draft ): array {
-		$profile = FulfilmentProfileRegistry::get( $profile_key );
-		if ( ! $profile instanceof FulfilmentProfile ) {
-			return [ 'errors' => [ 'Unknown fulfilment type.' ], 'draft' => $draft ];
-		}
+	private static function missing_estimate_message(): string {
+		return __( 'Enter an estimated delivery, for example “1–3 business days”.', 'cetech-woocommerce-delivery-engine' );
+	}
 
-		$mode   = isset( $_POST['default_customer_choice'] )
+	private static function missing_option_message(): string {
+		return __( 'Select at least one Delivery Option before continuing.', 'cetech-woocommerce-delivery-engine' );
+	}
+
+	/**
+	 * The step's own form as posted: by the form itself, or copied into an inline
+	 * create form by the admin script.
+	 *
+	 * @return array{mode: string, eta: string, ids: list<int>, methods: list<string>, pickup_id: int}
+	 */
+	private function posted_defaults_form(): array {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Every caller runs after verified().
+		$mode = isset( $_POST['default_customer_choice'] )
 			? sanitize_key( wp_unslash( (string) $_POST['default_customer_choice'] ) )
 			: ( isset( $_POST['customer_fulfilment'] ) ? sanitize_key( wp_unslash( (string) $_POST['customer_fulfilment'] ) ) : FulfilmentChoice::Delivery->value );
-		$eta    = isset( $_POST['estimated_delivery'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['estimated_delivery'] ) ) : '';
-		$ids    = [];
+		$eta  = isset( $_POST['estimated_delivery'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['estimated_delivery'] ) ) : '';
+		$ids  = [];
 		if ( isset( $_POST['delivery_option_ids'] ) && is_array( $_POST['delivery_option_ids'] ) ) {
 			foreach ( wp_unslash( $_POST['delivery_option_ids'] ) as $id ) {
 				$id = absint( $id );
@@ -941,29 +1060,81 @@ final class SetupWizardPage {
 			}
 		}
 		$pickup_id = isset( $_POST['pickup_location_id'] ) ? absint( wp_unslash( $_POST['pickup_location_id'] ) ) : 0;
+		// phpcs:enable
 
-		$draft = $this->remember_profile_form_values( $profile_key, $draft, $mode, $ids, $eta, $methods );
+		return [ 'mode' => $mode, 'eta' => $eta, 'ids' => $ids, 'methods' => $methods, 'pickup_id' => $pickup_id ];
+	}
+
+	/**
+	 * @param array<string, mixed> $draft
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function remember_posted_defaults_form( string $profile_key, array $draft ): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Every caller runs after verified().
+		if ( '' === $profile_key || ! isset( $_POST['defaults_form'] ) ) {
+			return $draft;
+		}
+		$form = $this->posted_defaults_form();
+
+		return $this->remember_profile_form_values( $profile_key, $draft, $form['mode'], $form['ids'], $form['eta'], $form['methods'], $form['pickup_id'] );
+	}
+
+	/**
+	 * An inline create form reloads the page. What was chosen in the step's own
+	 * form, and not saved yet, is kept so the reload shows it again.
+	 */
+	private function keep_unsaved_defaults( int $profile_index ): void {
+		$state = $this->progress->read();
+		$draft = $this->remember_posted_defaults_form( $this->active_profiles( $state )[ $profile_index ] ?? '', $state['draft'] );
+		if ( $draft !== $state['draft'] ) {
+			$this->persist_progress( $state['status'], 3, $profile_index, $draft, $state['review_mode'] );
+		}
+	}
+
+	/**
+	 * @param array<string, mixed> $draft
+	 *
+	 * @return array{errors: list<string>, draft: array<string, mixed>}
+	 */
+	private function save_profile_from_post( string $profile_key, array $draft ): array {
+		$profile = FulfilmentProfileRegistry::get( $profile_key );
+		if ( ! $profile instanceof FulfilmentProfile ) {
+			return [ 'errors' => [ 'Unknown fulfilment type.' ], 'draft' => $draft ];
+		}
+
+		[ 'mode' => $mode, 'eta' => $eta, 'ids' => $ids, 'methods' => $methods, 'pickup_id' => $pickup_id ] = $this->posted_defaults_form();
+
+		$draft = $this->remember_profile_form_values( $profile_key, $draft, $mode, $ids, $eta, $methods, $pickup_id );
 
 		if ( $profile->pickup_allowed ) {
 			$selection = InStoreMethodSelection::from_posted( $methods, $mode, $ids, $pickup_id, $this->offers );
 			$errors    = $selection->validate( $this->pickups );
+			if ( ! $selection->delivery_enabled && [] !== InStoreMethodSelection::local_delivery_offer_ids( $ids, $this->offers ) ) {
+				$errors[] = __( 'Delivery is not ticked, but a Delivery Option is. Tick Delivery to offer it, or untick the Delivery Options to offer Store Pickup only.', 'cetech-woocommerce-delivery-engine' );
+			}
+			if ( $selection->delivery_enabled && '' === $eta ) {
+				$errors[] = self::missing_estimate_message();
+			}
 			if ( [] !== $errors ) {
 				return [ 'errors' => $errors, 'draft' => $draft ];
 			}
 			if ( $selection->pickup_location_id > 0 ) {
 				$draft['pickup_location_ids'][ $profile_key ] = $selection->pickup_location_id;
 			}
-			$fields = array_merge(
-				[
-					ConfigurationFieldKey::ESTIMATED_DELIVERY => [
-						'mode'  => 'override',
-						'value' => $eta,
-					],
-				],
-				$selection->field_payloads()
-			);
+			$fields = $selection->field_payloads();
+			// Pickup only needs no delivery estimate.
+			if ( '' !== $eta ) {
+				$fields[ ConfigurationFieldKey::ESTIMATED_DELIVERY ] = [
+					'mode'  => 'override',
+					'value' => $eta,
+				];
+			}
 		} else {
 			$errors = self::validate_fulfilment_default_selection( $profile, $ids );
+			if ( '' === $eta ) {
+				$errors[] = self::missing_estimate_message();
+			}
 			if ( [] !== $errors ) {
 				return [ 'errors' => $errors, 'draft' => $draft ];
 			}
@@ -998,7 +1169,7 @@ final class SetupWizardPage {
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function remember_profile_form_values( string $profile_key, array $draft, string $mode, array $ids, string $eta, array $methods = [] ): array {
+	private function remember_profile_form_values( string $profile_key, array $draft, string $mode, array $ids, string $eta, array $methods, int $pickup_id ): array {
 		if ( ! isset( $draft['profile_forms'] ) || ! is_array( $draft['profile_forms'] ) ) {
 			$draft['profile_forms'] = [];
 		}
@@ -1008,6 +1179,7 @@ final class SetupWizardPage {
 			'available_methods'       => array_values( array_unique( $methods ) ),
 			'delivery_option_ids'     => array_values( array_unique( array_map( 'intval', $ids ) ) ),
 			'estimated_delivery'      => $eta,
+			'pickup_location_id'      => $pickup_id,
 		];
 
 		return $draft;
@@ -1034,6 +1206,12 @@ final class SetupWizardPage {
 		}
 
 		$profile_key = $active[ $profile_index ];
+		$draft       = $state['draft'];
+		if ( isset( $draft['profile_forms'][ $profile_key ] ) ) {
+			$draft['profile_forms'][ $profile_key ]['delivery_option_ids'][] = $option_id;
+			$draft['profile_forms'][ $profile_key ]['available_methods'][]   = InStoreMethodSelection::METHOD_DELIVERY;
+			$this->persist_progress( $state['status'], 3, $profile_index, $draft, $state['review_mode'] );
+		}
 		$this->defaults->ensure_profile_scope( $profile_key );
 		$scope = $this->scopes->findByScopeAndSlice(
 			ConfigurationScopeType::Global,
@@ -1083,7 +1261,7 @@ final class SetupWizardPage {
 			echo '<p class="cetech-de-empty-hint">' . esc_html(
 				$profile->air_sea_allowed
 					? __( 'Create an Air Shipping or Sea Shipping Delivery Option for International fulfilment.', 'cetech-woocommerce-delivery-engine' )
-					: __( 'You don\'t have a compatible Delivery Option yet.', 'cetech-woocommerce-delivery-engine' )
+					: __( 'You don\'t have a Delivery Option for this type yet.', 'cetech-woocommerce-delivery-engine' )
 			) . '</p>';
 		}
 		echo '<form method="post">';
@@ -1098,7 +1276,7 @@ final class SetupWizardPage {
 		if ( count( $routes ) > 1 ) {
 			$route_legend = $profile->air_sea_allowed
 				? __( 'International shipping option', 'cetech-woocommerce-delivery-engine' )
-				: __( 'Route', 'cetech-woocommerce-delivery-engine' );
+				: __( 'Type of delivery', 'cetech-woocommerce-delivery-engine' );
 			echo '<p><label for="option_route">' . esc_html( $route_legend ) . '</label><br /><select id="option_route" name="option_route">';
 			foreach ( $routes as $value => $label ) {
 				echo '<option value="' . esc_attr( $value ) . '">' . esc_html( $label ) . '</option>';
@@ -1146,7 +1324,7 @@ final class SetupWizardPage {
 			++$shown;
 			echo '<p>' . esc_html( StaffChargeSummary::line( $rate, is_array( $offer ) ? $offer : null ) );
 			if ( in_array( $offer_id, $selected_ids, true ) ) {
-				echo ' <span class="cetech-de-badge cetech-de-badge--ready">' . esc_html__( 'Linked to selected option', 'cetech-woocommerce-delivery-engine' ) . '</span>';
+				echo ' <span class="cetech-de-badge cetech-de-badge--ready">' . esc_html__( 'For the chosen option', 'cetech-woocommerce-delivery-engine' ) . '</span>';
 			}
 			echo '</p>';
 		}
@@ -1155,7 +1333,7 @@ final class SetupWizardPage {
 			echo '<p>' . esc_html( StaffChargeSummary::pickup_none() ) . '</p>';
 		}
 		if ( 0 === $shown ) {
-			echo '<p>' . esc_html__( 'No delivery charges are linked yet.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			echo '<p>' . esc_html__( 'No Delivery Charge for the chosen options yet.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		}
 		echo '</div>';
 	}
@@ -1174,7 +1352,7 @@ final class SetupWizardPage {
 		echo '<details class="cetech-de-inline-create" id="cetech-de-create-charge"' . $open . '><summary>' . esc_html( $summary ) . '</summary>';
 		echo '<div class="cetech-de-inline-create-body">';
 		if ( ! $existing ) {
-			echo '<p class="cetech-de-empty-hint">' . esc_html__( 'You don\'t have a compatible Delivery Charge yet.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			echo '<p class="cetech-de-empty-hint">' . esc_html__( 'You don\'t have a Delivery Charge for these options yet.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		}
 		echo '<form method="post">';
 		$this->hidden_action( self::ACTION_CREATE_CHARGE, $step );
@@ -1184,7 +1362,6 @@ final class SetupWizardPage {
 		echo '<fieldset><legend>' . esc_html__( 'How should this delivery charge work?', 'cetech-woocommerce-delivery-engine' ) . '</legend>';
 		echo '<p><label><input type="radio" name="charge_style" value="flat" checked /> ' . esc_html__( 'Flat amount per delivery', 'cetech-woocommerce-delivery-engine' ) . '</label></p>';
 		echo '<p><label><input type="radio" name="charge_style" value="per_item" /> ' . esc_html__( 'Amount per item', 'cetech-woocommerce-delivery-engine' ) . '</label></p>';
-		echo '<p><label><input type="radio" name="charge_style" value="advanced" /> ' . esc_html__( 'Advanced pricing rules', 'cetech-woocommerce-delivery-engine' ) . '</label></p>';
 		echo '</fieldset>';
 		echo '<p><label for="charge_amount">' . esc_html__( 'Amount', 'cetech-woocommerce-delivery-engine' ) . '</label><br />';
 		echo '<input type="text" class="regular-text" id="charge_amount" name="charge_amount" required /> ';
@@ -1196,13 +1373,12 @@ final class SetupWizardPage {
 		}
 		echo '</select></p>';
 		echo '<p><label for="charge_area_id">' . esc_html__( 'Delivery area', 'cetech-woocommerce-delivery-engine' ) . '</label><br /><select id="charge_area_id" name="charge_area_id">';
-		echo '<option value="0">' . esc_html__( 'Use or create a default area', 'cetech-woocommerce-delivery-engine' ) . '</option>';
+		echo '<option value="0">' . esc_html__( 'Use the default area, or create it', 'cetech-woocommerce-delivery-engine' ) . '</option>';
 		foreach ( $areas as $area ) {
 			$id = (int) ( $area['id'] ?? 0 );
 			echo '<option value="' . esc_attr( (string) $id ) . '">' . esc_html( (string) ( $area['public_label'] ?? $area['internal_name'] ?? '' ) ) . '</option>';
 		}
 		echo '</select></p>';
-		echo '<p class="description">' . esc_html__( 'Advanced pricing can be refined later on the Delivery Charges page.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		echo '<p><button type="submit" class="button">' . esc_html__( 'Create charge', 'cetech-woocommerce-delivery-engine' ) . '</button></p>';
 		echo '</form></div></details>';
 	}
@@ -1258,7 +1434,7 @@ final class SetupWizardPage {
 		echo '<input type="text" class="regular-text" id="pickup_address" name="pickup_address" /></p>';
 		echo '<p><label for="pickup_city">' . esc_html__( 'City', 'cetech-woocommerce-delivery-engine' ) . '</label><br />';
 		echo '<input type="text" class="regular-text" id="pickup_city" name="pickup_city" /></p>';
-		echo '<p><label for="pickup_ready">' . esc_html__( 'Pickup readiness', 'cetech-woocommerce-delivery-engine' ) . '</label><br />';
+		echo '<p><label for="pickup_ready">' . esc_html__( 'When is an order ready for pickup?', 'cetech-woocommerce-delivery-engine' ) . '</label><br />';
 		echo '<input type="text" class="regular-text" id="pickup_ready" name="pickup_ready" placeholder="Ready in 2 hours" /></p>';
 		echo '<p><button type="submit" class="button">' . esc_html__( 'Create and select', 'cetech-woocommerce-delivery-engine' ) . '</button></p>';
 		echo '</form></div></details>';
@@ -1322,7 +1498,7 @@ final class SetupWizardPage {
 		$entity_capability = match ( $action ) {
 			self::ACTION_CREATE_OPTION => 'manage_delivery_offers',
 			self::ACTION_CREATE_CHARGE => 'manage_delivery_rate_cards',
-			self::ACTION_CREATE_AREA => 'manage_delivery_zones',
+			self::ACTION_CREATE_AREA, self::ACTION_LOAD_TOWNS => 'manage_delivery_zones',
 			self::ACTION_CREATE_PICKUP => Capabilities::PICKUP,
 			default => null,
 		};
@@ -1437,7 +1613,7 @@ final class SetupWizardPage {
 			[ 'number' => 1, 'label' => __( 'Store Setup', 'cetech-woocommerce-delivery-engine' ) ],
 			[ 'number' => 2, 'label' => __( 'Fulfilment Types', 'cetech-woocommerce-delivery-engine' ) ],
 			[ 'number' => 3, 'label' => __( 'Site-wide Defaults', 'cetech-woocommerce-delivery-engine' ) ],
-			[ 'number' => 4, 'label' => __( 'Areas & Charges', 'cetech-woocommerce-delivery-engine' ) ],
+			[ 'number' => 4, 'label' => __( 'Towns, Areas & Charges', 'cetech-woocommerce-delivery-engine' ) ],
 			[ 'number' => 5, 'label' => __( 'Apply to Products', 'cetech-woocommerce-delivery-engine' ) ],
 			[ 'number' => 6, 'label' => __( 'Finish', 'cetech-woocommerce-delivery-engine' ) ],
 		];
@@ -1459,7 +1635,7 @@ final class SetupWizardPage {
 	 */
 	private function page_subtitle( array $state, int $step ): string {
 		if ( ! empty( $state['review_mode'] ) ) {
-			return __( 'You are reviewing the current store configuration. Existing product and variation exceptions stay protected.', 'cetech-woocommerce-delivery-engine' );
+			return __( 'You are checking your current settings. Products and variations with their own settings are not changed.', 'cetech-woocommerce-delivery-engine' );
 		}
 
 		if ( $this->should_show_prior_install_notice( $state ) ) {
@@ -1483,21 +1659,21 @@ final class SetupWizardPage {
 	}
 
 	private function prior_install_notice(): string {
-		return __( 'This is an existing Delivery Engine installation. Existing delivery configuration is still serving customers while you finish Delivery Engine setup.', 'cetech-woocommerce-delivery-engine' );
+		return __( 'The Delivery Engine was already in use here. Customers keep the current delivery settings while you finish the setup.', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	private function primary_choice_copy( FulfilmentProfile $profile ): string {
 		return match ( $profile->key ) {
 			'in_warehouse' => __( 'Products are stored locally and delivered to customers.', 'cetech-woocommerce-delivery-engine' ),
 			'in_store' => __( 'Products are available from a store and may support delivery or pickup.', 'cetech-woocommerce-delivery-engine' ),
-			'international_fulfilment' => __( 'Products require international Air and/or Sea delivery.', 'cetech-woocommerce-delivery-engine' ),
+			'international_fulfilment' => __( 'Products come from abroad by air or sea.', 'cetech-woocommerce-delivery-engine' ),
 			default => $profile->description,
 		};
 	}
 
 	private function profile_setup_copy( FulfilmentProfile $profile ): string {
 		return match ( $profile->key ) {
-			'in_warehouse' => __( 'These settings become the normal delivery rules for warehouse products unless a product has its own exception.', 'cetech-woocommerce-delivery-engine' ),
+			'in_warehouse' => __( 'These settings become the normal delivery rules for warehouse products unless a product has its own settings.', 'cetech-woocommerce-delivery-engine' ),
 			'in_store' => __( 'These settings apply to products physically available from your stores.', 'cetech-woocommerce-delivery-engine' ),
 			'international_fulfilment' => __( 'These defaults apply to products that require international fulfilment.', 'cetech-woocommerce-delivery-engine' ),
 			default => $profile->description,

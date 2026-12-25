@@ -11,6 +11,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Added:** a delivery class in Delivery HQ can have a highest number of pieces; above it, staff give the price. No limit is set. HQ also accepts the mark `dangerous` ([#304](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/304)).
 - **Added:** Delivery HQ can deliver free from an order value, and says which company books a delivery charge when an order has several sellers. No amount or company is set ([#313](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/313)).
 - **Changed:** Delivery HQ refuses a product it can't read on its own and takes the rest of the set. Its answer lists what was refused ([#307](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/307)).
+- **Tests:** CI places orders in a real browser on a fresh shop, on both checkouts, on a phone and a desktop screen.
 - **Tests:** CI signs in to the API with a WooCommerce key over HTTP and sends every call of one delivery. The [API guide](docs/api/README.md#first-test-from-another-system) has the steps for a first test from another system.
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It now holds what the teams agreed on 24 December, with links to the proposed decision records ADR-0032 to ADR-0034 in CETECH-ERPNext.
@@ -21,6 +22,11 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Changed:** Settings shows ten basic settings. The rest, with Access, is in a closed "Advanced settings" section, and status information is in a closed section of its own. No setting was removed, and saved values stay as they are.
 - **Changed:** Location Packs asks for the country by name, has the download ticked until there is a first list, and shows the status in words. A chosen file is used instead of the download, and a file that did not arrive gives an error.
 - **Fixed:** checkboxes without a name for screen readers, most of them in the Access table, have one.
+- **Added:** the Setup Guide loads the town list of the shop's country, in the step for Delivery Areas and Delivery Charges. The step can be passed without it.
+- **Changed:** the Setup Guide uses the same plain words as the rest of the admin.
+- **Fixed:** the setup wizard keeps what was ticked and typed on the page when you create a pickup location, a Delivery Option or a Delivery Charge there. Before, "Create and select" for a pickup location could untick Delivery, and a refused form lost its entries.
+- **Fixed:** the wizard refuses Delivery Options that are ticked while Delivery is not, and says why. Before, it dropped them without a word. A type with Store Pickup only no longer needs a delivery estimate.
+- **Removed:** the wizard's "Advanced pricing rules" choice for a new Delivery Charge. It saved a charge that was not what it said.
 
 ## 1.0.0-m3.0-dev.11, 25 December 2026 (development, database 14)
 

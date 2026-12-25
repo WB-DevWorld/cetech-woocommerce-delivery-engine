@@ -1,0 +1,148 @@
+/**
+ * Places real orders as a guest, the way a shopper does: choose on the product, type the address
+ * once in WooCommerce's own checkout form, press Place Order once. No other link is pressed.
+ * If one of these fails, shoppers are being refused. Fix the plugin, never the test.
+ */
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
+import { expect, test } from '@playwright/test';
+
+const STREET = '12 Example Road';
+const BLOCKS = 'checkout';
+const CLASSIC = 'classic-checkout';
+
+/** The red messages of WooCommerce and of this plugin, and WooCommerce's messages under a field. */
+const RED_MESSAGES = '.woocommerce-error, .wc-block-components-notice-banner.is-error, .cetech-de-blocks-notice--incomplete_delivery';
+const FIELD_MESSAGES = '.wc-block-components-validation-error';
+
+function visibleTexts( page, selector ) {
+	return page.locator( selector ).filter( { visible: true } ).allInnerTexts();
+}
+
+function wp( ...args ) {
+	const { work } = test.info().config.metadata;
+	return execFileSync(
+		'php',
+		[ join( work, 'downloads', 'wp-cli.phar' ), '--allow-root', `--path=${ join( work, 'site' ) }`, ...args ],
+		{ encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'ignore' ] }
+	);
+}
+
+/** Makes one page the shop's checkout, as the shop owner does in WooCommerce's settings. */
+function useCheckout( slug ) {
+	wp( 'eval', `update_option( 'woocommerce_checkout_page_id', get_page_by_path( '${ slug }' )->ID );` );
+}
+
+async function addToCart( page, { product = 'test-blanket', size, choice } ) {
+	await page.goto( `/product/${ product }/` );
+	if ( size ) {
+		await page.getByLabel( 'Size', { exact: true } ).selectOption( size );
+	}
+	await page.getByRole( 'radio', { name: choice } ).check();
+	if ( choice === 'Delivery' ) {
+		await page.getByLabel( 'Country', { exact: true } ).selectOption( 'GH' );
+	}
+	// The panel closes into one line once the choice is saved.
+	const line = choice === 'Delivery' ? /Standard Delivery.*50\.00/ : /Store Pickup.*Test Pickup Point/;
+	await expect( page.locator( 'form.cart' ).getByText( line ).first() ).toBeVisible();
+	await page.getByRole( 'button', { name: 'Add to cart', exact: true } ).click();
+	await expect( page.getByText( 'has been added to your cart' ).first() ).toBeVisible();
+}
+
+async function openCheckout( page, slug ) {
+	await page.goto( `/${ slug }/` );
+	await expect( page.getByRole( 'button', { name: 'Place order' } ) ).toBeEnabled();
+	await expect( page.getByRole( 'heading', { name: 'Your deliveries' } ) ).toBeVisible();
+	// Both checkouts ask the server once more after opening. Messages may come with that answer.
+	await page.waitForLoadState( 'networkidle' );
+}
+
+async function typeAddress( page, slug ) {
+	if ( slug === BLOCKS ) {
+		await page.getByLabel( 'Email address' ).fill( 'shopper@example.com' );
+		await page.getByLabel( 'First name' ).fill( 'Test' );
+		await page.getByLabel( 'Last name' ).fill( 'Shopper' );
+		await page.getByLabel( 'Address', { exact: true } ).fill( STREET );
+		await page.getByLabel( 'City' ).fill( 'Accra' );
+		await page.getByLabel( 'Region', { exact: true } ).selectOption( { label: 'Greater Accra' } );
+		await page.getByLabel( 'Phone (optional)' ).fill( '0200000000' );
+		return;
+	}
+	await page.locator( '#billing_first_name' ).fill( 'Test' );
+	await page.locator( '#billing_last_name' ).fill( 'Shopper' );
+	await page.locator( '#billing_address_1' ).fill( STREET );
+	await page.locator( '#billing_city' ).fill( 'Accra' );
+	await page.locator( '#billing_state' ).selectOption( { label: 'Greater Accra' } );
+	await page.locator( '#billing_phone' ).fill( '0200000000' );
+	await page.locator( '#billing_email' ).fill( 'shopper@example.com' );
+}
+
+/** Presses Place Order once and returns the order as the shop saved it. */
+async function placeOrder( page ) {
+	await page.getByRole( 'button', { name: 'Place order' } ).click();
+	try {
+		await page.waitForURL( /\/order-received\/\d+/, { timeout: 25_000 } );
+	} catch {
+		const messages = await visibleTexts( page, `${ RED_MESSAGES }, ${ FIELD_MESSAGES }` );
+		throw new Error( `The checkout refused a correct order. It said: ${ messages.join( ' | ' ) || '(nothing)' }` );
+	}
+	await expect( page.getByText( 'Thank you. Your order has been received.' ) ).toBeVisible();
+	return JSON.parse( wp( 'eval-file', join( import.meta.dirname, 'read-order.php' ), page.url().match( /order-received\/(\d+)/ )[ 1 ] ) );
+}
+
+for ( const [ name, slug ] of [ [ 'Blocks', BLOCKS ], [ 'Classic', CLASSIC ] ] ) {
+	test.describe( `${ name } checkout`, () => {
+		test.beforeAll( () => useCheckout( slug ) );
+
+		test( 'delivery, address typed only at checkout', async ( { page } ) => {
+			await addToCart( page, { choice: 'Delivery' } );
+			await openCheckout( page, slug );
+			await typeAddress( page, slug );
+			expect( await placeOrder( page ) ).toMatchObject( {
+				guest: true,
+				payment: 'cod',
+				products: [ 'Test Blanket' ],
+				total: 150,
+				delivery: 50,
+				shipping: STREET,
+			} );
+		} );
+
+		test( 'store pickup', async ( { page } ) => {
+			await addToCart( page, { choice: 'Store Pickup' } );
+			await openCheckout( page, slug );
+			await typeAddress( page, slug );
+			expect( await placeOrder( page ) ).toMatchObject( {
+				guest: true,
+				payment: 'cod',
+				products: [ 'Test Blanket' ],
+				total: 100,
+				delivery: 0,
+				method: 'Store Pickup',
+				billing: STREET,
+			} );
+		} );
+
+		test( 'opening the checkout shows no delivery error', async ( { page } ) => {
+			await addToCart( page, { choice: 'Delivery' } );
+			await openCheckout( page, slug );
+			expect( await visibleTexts( page, RED_MESSAGES ) ).toEqual( [] );
+		} );
+
+		if ( slug === BLOCKS ) {
+			test( 'delivery of a product with sizes', async ( { page } ) => {
+				await addToCart( page, { product: 'test-shirt', size: 'Large', choice: 'Delivery' } );
+				await openCheckout( page, slug );
+				await typeAddress( page, slug );
+				expect( await placeOrder( page ) ).toMatchObject( {
+					guest: true,
+					payment: 'cod',
+					products: [ 'Test Shirt - Large' ],
+					total: 140,
+					delivery: 50,
+					shipping: STREET,
+				} );
+			} );
+		}
+	} );
+}

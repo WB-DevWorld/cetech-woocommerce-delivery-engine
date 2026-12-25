@@ -15,6 +15,7 @@ tests/.phpunit.cache/
 
 # Frontend JS test tooling (development-only; not required at runtime)
 /node_modules/
+/scripts/browser-orders/node_modules/
 npm-debug.log*
 
 # Local / secrets
