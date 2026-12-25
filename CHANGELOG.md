@@ -16,13 +16,40 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 
-## 1.0.0-m3.0-dev.23, 25 December 2026 (development, database 15)
+## 1.0.0-m3.0-dev.23, 25 December 2026 (development, database 16)
 
 Not on staging yet.
 
 - **Added:** customers can send their order confirmation to the shop on WhatsApp. An optional text field at checkout, and after the order a ready-written message with the button "Send Order Confirmation to Fulfilment via WhatsApp", on the order-received page and in the customer's account. Staff set the number and can change every text. It is a normal WhatsApp link, so it needs no WhatsApp Business account. Behind the switch "Order confirmation by WhatsApp", which is off ([guide, and the same button for other shops](docs/operations/WHATSAPP_ORDER_CONFIRMATION.md)). Asked for by the owner on 25 December.
 - **Privacy:** the text from the checkout is part of the order's customer note, and is exported and erased with the delivery details.
-- **Database:** no change. One option and one order field.
+- **Database:** no change since `dev.20`. One option and one order field.
+
+## 1.0.0-m3.0-dev.22, 25 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** "Only the same day", a tick on a Delivery Charge. The option is hidden when it cannot arrive on the day of the order, so "Same day" is no longer sold on a Sunday or a holiday with the date of the next delivery day. Off by default. It works only while promised dates are on.
+- **Added:** when the promised date moves while a customer is at the checkout, for example just after the cut-off, the order stops once and names the old and the new date. Placing it again confirms the new date. A price and a date that both change are shown together. Paying for an older order is not stopped.
+- **Database:** no change.
+
+## 1.0.0-m3.0-dev.21, 25 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** short messages with products, such as "Pre-order – Ready in 2 to 3 weeks" or "Good news", on product pages, in lists, in the cart and checkout, and on orders and their emails. Staff write them under Delivery Engine → Product Messages, with a start and end, and choose the products by availability type, stock and category or one by one. An order keeps the words its customer was told. Behind the switch "Messages with products", which is off ([how to use it](docs/operations/PRODUCT_MESSAGES.md)). Asked for by the owner on 25 December. Not tried with WoodMart.
+- **Database:** no change since `dev.20`.
+
+## 1.0.0-m3.0-dev.20, 25 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** staff record goods that come back after a delivery or pickup, and parcels that come back because a delivery failed or was refused: which products and how many, why, how they come back, who pays for the way back, whether they arrived and in what state, and how it ended. A new page **Returns** lists them, and each shipment shows its own. Never more can come back than was sent.
+- **Added:** the customer sees where a return stands, in My Account with the order and on the delivery status page.
+- **Added:** the shop writes its own returns policy on the same page: a number of days, who pays for the way back, goods that can't come back and free text. It starts empty, and then customers read nothing about it. An order keeps the policy it was placed under.
+- All of this is behind the switch "Returns", which is off ([how to use it](docs/training/11-STAGE-14-SHIPMENTS.md#returns)). Asked for by the owner on 25 December.
+- **Not changed:** refunds. Staff make them in WooCommerce and choose that refund on the return. A return changes no order status, total, payment, stock or shipment.
+- **Privacy:** erasing, exporting and the time to keep delivery details cover returns too. An order is not cleaned by age while goods are still coming back.
+- **Database:** version 16 adds two tables, for returns and their items. No existing table changes, and no permission is added.
 
 ## 1.0.0-m3.0-dev.19, 25 December 2026 (development, database 15)
 

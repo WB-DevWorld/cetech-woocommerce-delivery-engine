@@ -1,0 +1,76 @@
+/* Short messages with a product, such as "Pre-order". Colour is never the only sign: the words say it all. */
+.cetech-de-product-messages {
+	font-size: 1rem;
+	line-height: 1.4;
+}
+
+.cetech-de-product-messages ul {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5em;
+	margin: 0 0 1em;
+	padding: 0;
+	list-style: none;
+}
+
+.cetech-de-product-messages ul[hidden],
+.cetech-de-product-messages .cetech-de-product-message[hidden] {
+	display: none !important; /* A theme's or our own "display: flex" must not bring back an ended message. */
+}
+
+.cetech-de-product-messages .cetech-de-product-message {
+	--cetech-de-message-text: #1d2327;
+	--cetech-de-message-back: #f0f0f1;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25em 0.6em;
+	margin: 0;
+	padding: 0;
+	overflow-wrap: anywhere;
+}
+
+.cetech-de-product-message__text {
+	padding: 0.2em 0.65em;
+	border: 1px solid currentColor;
+	border-radius: 0.35em;
+	background: var(--cetech-de-message-back);
+	color: var(--cetech-de-message-text);
+	font-weight: 600;
+}
+
+.cetech-de-product-messages .cetech-de-product-message--pre-order {
+	--cetech-de-message-text: #0a4b78;
+	--cetech-de-message-back: #f0f6fc;
+}
+
+.cetech-de-product-messages .cetech-de-product-message--made-to-order,
+.cetech-de-product-messages .cetech-de-product-message--from-abroad,
+.cetech-de-product-messages .cetech-de-product-message--restocking {
+	--cetech-de-message-text: #614200;
+	--cetech-de-message-back: #fcf9e8;
+}
+
+.cetech-de-product-messages .cetech-de-product-message--good-news {
+	--cetech-de-message-text: #005c12;
+	--cetech-de-message-back: #edfaef;
+}
+
+/* In a list of products. Blocks of text, so the messages stand left or centred as the theme sets its products. */
+.cetech-de-product-messages--compact {
+	font-size: 0.875rem;
+}
+
+.cetech-de-product-messages--compact ul {
+	display: block;
+	margin: 0.4em 0 0.6em;
+}
+
+.cetech-de-product-messages--compact .cetech-de-product-message {
+	display: block;
+	margin: 0 0 0.35em;
+}
+
+.cetech-de-product-messages--compact .cetech-de-product-message__text {
+	display: inline-block;
+}

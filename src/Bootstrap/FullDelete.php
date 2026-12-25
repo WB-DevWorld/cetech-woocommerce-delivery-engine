@@ -27,6 +27,12 @@ final class FullDelete {
 	/** Runs in WP-Cron, so it is not in the manifest's list of Action Scheduler jobs. */
 	private const ATTENTION_HOOK = 'cetech_de_refresh_attention_snapshot';
 
+	/** The same, for the start and end of product messages. */
+	private const MESSAGES_HOOK = 'cetech_de_product_messages_turn';
+
+	/** Which messages staff chose on a product. It is product data, not part of an order. */
+	private const PRODUCT_META = '_cetech_de_product_message_choice';
+
 	/** On a network, one site must not decide over the data of the others. */
 	public static function supported(): bool {
 		return ! ( function_exists( 'is_multisite' ) && is_multisite() );
@@ -77,6 +83,7 @@ final class FullDelete {
 		foreach ( [
 			'files'               => self::delete_files( ... ),
 			'settings of users'   => self::delete_user_settings( ... ),
+			'settings of products' => self::delete_product_settings( ... ),
 			'permissions of roles' => self::remove_permissions( ... ),
 			'settings'            => self::delete_options( ... ),
 		] as $what => $step ) {
@@ -96,7 +103,7 @@ final class FullDelete {
 	}
 
 	private static function stop_background_work(): void {
-		$hooks = [ self::ATTENTION_HOOK ];
+		$hooks = [ self::ATTENTION_HOOK, self::MESSAGES_HOOK ];
 		foreach ( DataLifecycleManifest::definitions() as $entry ) {
 			if ( null !== $entry['owned_hook'] ) {
 				$hooks[] = $entry['owned_hook'];
@@ -169,6 +176,12 @@ final class FullDelete {
 		}
 
 		return $done;
+	}
+
+	private static function delete_product_settings(): bool {
+		delete_post_meta_by_key( self::PRODUCT_META );
+
+		return true;
 	}
 
 	private static function remove_permissions(): bool {

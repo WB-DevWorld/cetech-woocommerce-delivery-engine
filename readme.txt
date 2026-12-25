@@ -21,6 +21,7 @@ What it covers:
 * Promised delivery dates, and pickup hours, closures and daily capacity
 * Shipment records, delivery and pickup statuses, and customer status emails
 * A delivery status page for customers, and optional WhatsApp messages
+* Records of goods that come back, with the shop's own returns policy
 * A Needs Attention list for staff, bulk import with undo, and configuration export and import
 * A REST API, signed webhooks and WP-CLI commands
 
@@ -35,7 +36,7 @@ This is a pre-release version. The newer features have their own switches and ar
 * Proof of delivery by code or GPS, and driver accounts or apps
 * Live carrier quotes, carrier booking or automatic tracking updates
 * Automatic order completion when a delivery is marked delivered
-* Warehouse scanning, returns automation or a supplier portal
+* Warehouse scanning, return shipping labels, automatic refunds or a supplier portal
 
 == Installation ==
 
@@ -65,6 +66,17 @@ Restore the database backup and the older plugin folder together. An older versi
 
 = 1.0.0-m3.0-dev.23 =
 * Added: after an order, customers can send a ready-written confirmation to the shop on WhatsApp with one button, and write something for it at checkout. Off by default: Settings, Advanced settings.
+
+= 1.0.0-m3.0-dev.22 =
+* Added: a Delivery Charge can be for the same day only. The option is then hidden on days without delivery, such as Sundays and holidays. Off by default.
+* Added: when the promised date moves during checkout, the customer sees the new date and confirms it before the order is placed.
+
+= 1.0.0-m3.0-dev.21 =
+* Added: short messages with products, such as "Pre-order - Ready in 2 to 3 weeks", on product pages, in lists, in the cart and on orders, with a start and end. Off by default: Settings, Advanced settings, "Messages with products".
+
+= 1.0.0-m3.0-dev.20 =
+* Added: staff can record goods that come back, and the customer sees where the return stands. It is off until staff turn on "Returns" in Settings. Refunds are still made in WooCommerce.
+* Changed: database version 16 adds two tables for returns. Back up the database before you update.
 
 = 1.0.0-m3.0-dev.19 =
 * Fixed: with a payment plugin such as Paystack active, the block checkout refused orders that need a delivery or pickup choice, whichever payment method the customer picked.

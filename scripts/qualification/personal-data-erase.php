@@ -103,6 +103,7 @@ $cetech_make = static function ( string $tag, string $email ) use ( $cetech_ship
 	);
 	$cetech_shipments->appendEvent( ShipmentEvent::create( $shipment->id, ShipmentEventType::StatusChanged, ShipmentEventSource::Staff, public_note: "Left with Efua{$tag}", internal_note: "Phone 02000{$tag}77" ) );
 	$cetech_shipments->appendEvent( ShipmentEvent::create( $shipment->id, ShipmentEventType::StatusChanged, ShipmentEventSource::Staff, public_note: 'correction' ) );
+	$wpdb->insert( TableNames::for( 'returns' ), [ 'order_id' => $order->get_id(), 'shipment_id' => $shipment->id, 'status' => 'completed', 'reason' => 'damaged', 'method' => 'customer_brings', 'outcome' => 'replaced', 'customer_note' => "Bring it to Efua{$tag}", 'staff_note' => "Ask Consent{$tag}", 'created_at' => gmdate( 'Y-m-d H:i:s' ), 'updated_at' => gmdate( 'Y-m-d H:i:s' ) ] );
 	$answer = [ 'request' => 'x', 'status' => 200, 'body' => [ 'order_id' => $order->get_id(), 'status' => 'delivered', 'tracking_number' => "TRACK{$tag}", 'tracking_url' => "https://example.com/t/TRACK{$tag}", 'carrier' => "Rider{$tag}" ] ];
 	( new WpdbIdempotencyStore() )->claim( "privacy{$tag}", sprintf( '%012d', time() + 600 ) . '|' . json_encode( $answer ) );
 
@@ -131,6 +132,7 @@ $cetech_email                                 = 'efua41@example.com';
 $cetech_check( count( $cetech_search( $cetech_words ) ) > 15, 'the search does not find the test customer before the erase' );
 $cetech_check( str_contains( (string) json_encode( $cetech_run( 'exporters', $cetech_email ) ), 'TRACK41' ), 'the export has no tracking number' );
 $cetech_check( str_contains( (string) json_encode( $cetech_run( 'exporters', $cetech_email ) ), 'Gatenote41' ), 'the export has no message to the fulfilment team' );
+$cetech_check( str_contains( (string) json_encode( $cetech_run( 'exporters', $cetech_email ) ), 'Bring it to Efua41' ), 'the export has no message about the return' );
 
 $cetech_before = $cetech_search( $cetech_other_words );
 $cetech_run( 'erasers', $cetech_email );
@@ -149,6 +151,7 @@ $cetech_age    = static function ( int $order_id ): void {
 	global $wpdb;
 	$old = '2020-01-01 00:00:00';
 	$wpdb->update( TableNames::for( 'shipments' ), [ 'updated_at' => $old ], [ 'order_id' => $order_id ] );
+	$wpdb->update( TableNames::for( 'returns' ), [ 'updated_at' => $old ], [ 'order_id' => $order_id ] );
 	if ( OrderUtil::custom_orders_table_usage_is_enabled() ) {
 		$wpdb->update( $wpdb->prefix . 'wc_orders', [ 'date_updated_gmt' => $old ], [ 'id' => $order_id ] );
 	} else {
@@ -157,14 +160,17 @@ $cetech_age    = static function ( int $order_id ): void {
 };
 [ $cetech_open, $cetech_open_id ] = $cetech_make( '63', 'open63@example.com' );
 [ $cetech_new ]                   = $cetech_make( '74', 'new74@example.com' );
+[ $cetech_back ]                  = $cetech_make( '96', 'back96@example.com' );
+$wpdb->update( TableNames::for( 'returns' ), [ 'status' => 'on_the_way' ], [ 'order_id' => $cetech_back ] );
 $wpdb->update( TableNames::for( 'shipments' ), [ 'status' => 'in_transit' ], [ 'id' => $cetech_open_id ] );
 $cetech_age( $cetech_other );
 $cetech_age( $cetech_open );
+$cetech_age( $cetech_back );
 delete_option( DeliveryDetailsRetention::OPTION_NAME );
 $cetech_check( 0 === $cetech_eraser->erase_expired(), 'details were removed without a chosen time' );
 ( new DeliveryDetailsRetention() )->save( 12 );
 $cetech_check( 1 === $cetech_eraser->erase_expired(), 'the one finished old order was not the one removed' );
-$cetech_check( [] === $cetech_search( [ 'TRACK52', 'Gatenote52' ] ) && [] !== $cetech_search( [ 'TRACK63' ] ) && [] !== $cetech_search( [ 'TRACK74' ] ), 'the wrong order was cleaned by age' );
+$cetech_check( [] === $cetech_search( [ 'TRACK52', 'Gatenote52' ] ) && [] !== $cetech_search( [ 'TRACK63' ] ) && [] !== $cetech_search( [ 'TRACK74' ] ) && [] !== $cetech_search( [ 'TRACK96' ] ), 'the wrong order was cleaned by age' );
 $cetech_check( 'Efua52' === wc_get_order( $cetech_other )->get_shipping_first_name(), "the order's own address was removed by age" );
 $cetech_check( 0 === $cetech_eraser->erase_expired(), 'a cleaned order was cleaned again' );
 delete_option( DeliveryDetailsRetention::OPTION_NAME );

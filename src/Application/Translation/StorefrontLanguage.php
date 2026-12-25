@@ -57,6 +57,14 @@ final class StorefrontLanguage {
 		return 'pickup_location.' . $location_id . '.' . $field;
 	}
 
+	public static function product_message_text( string $message_id, string $text ): string {
+		return self::staff_text( self::product_message_name( $message_id ), $text );
+	}
+
+	public static function product_message_name( string $message_id ): string {
+		return 'product_message.' . $message_id . '.text';
+	}
+
 	/** Thousands of products share a few of these texts, so the text itself is the identity. */
 	public static function estimate_name( string $text ): string {
 		return 'estimated_delivery.' . md5( trim( $text ) );

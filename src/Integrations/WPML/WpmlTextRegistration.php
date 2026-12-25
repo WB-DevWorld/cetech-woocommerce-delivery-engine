@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Integrations\WPML;
 
+use CetechDeliveryEngine\Application\ProductMessage\ProductMessageStore;
 use CetechDeliveryEngine\Application\Translation\StorefrontLanguage;
 use CetechDeliveryEngine\Application\WhatsApp\OrderConfirmationSettings;
 use CetechDeliveryEngine\Domain\Configuration\CatalogReadinessSignal;
@@ -40,6 +41,7 @@ final class WpmlTextRegistration {
 		foreach ( [ 'add_option_', 'update_option_' ] as $saved ) {
 			add_action( $saved . OrderConfirmationSettings::OPTION, [ $this, 'mark_changed' ], 10, 0 );
 		}
+		add_action( ProductMessageStore::CHANGED_ACTION, [ $this, 'mark_changed' ] );
 		add_action( 'admin_init', [ $this, 'update_when_changed' ], 20 );
 	}
 
@@ -82,6 +84,9 @@ final class WpmlTextRegistration {
 		}
 		foreach ( ( $this->estimates )() as $estimate ) {
 			$texts[ StorefrontLanguage::estimate_name( $estimate ) ] = $estimate;
+		}
+		foreach ( ( new ProductMessageStore() )->all() as $message ) {
+			$texts[ StorefrontLanguage::product_message_name( $message->id ) ] = $message->text;
 		}
 
 		$whatsapp = new OrderConfirmationSettings();

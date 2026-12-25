@@ -9,13 +9,13 @@ Built from the source by `php scripts/verify-docs.php --write`. CI fails when th
 | Item | Value |
 | --- | --- |
 | Plugin version | `1.0.0-m3.0-dev.23` |
-| Database (schema) version | `15` |
+| Database (schema) version | `16` |
 | WordPress, at least | 6.5 |
 | PHP, at least | 8.3 |
 | WooCommerce, at least | 8.0 |
 | Text domain | `cetech-woocommerce-delivery-engine` |
 
-## Feature switches (32)
+## Feature switches (34)
 
 Each switch is a WordPress option named `cetech_de_` plus the name below. The texts are the ones staff see.
 
@@ -52,9 +52,11 @@ Each switch is a WordPress option named `cetech_de_` plus the name below. The te
 | `enable_delivery_fee_after_order` | off | Agree the delivery fee after the order | For places without a delivery price: the customer orders and pays for the products, staff send a delivery fee, and the customer accepts it or collects the goods. Choose which Delivery Options under Delivery Engine → Delivery Fees. Needs “Save delivery details on the order”. |
 | `enable_rider_page` | off | Riders and their phone page | Adds Delivery Engine → Riders. Staff give deliveries to a rider and send them a private link. The rider sees addresses and phone numbers on their phone, and records what was delivered and the cash collected. Turning this off closes every rider link. Needs shipment records. |
 | `enable_delivery_labels` | off | Printed parcel labels | Adds a “Print labels” button to Today’s deliveries, to a rider’s page and to each shipment. Staff print a label with the customer’s name, address and phone number, the order number, what is still to be paid and a code that opens the shipment for staff. On A4 paper or on a label printer. Needs shipment records. |
+| `enable_returns` | off | Returns | Adds Delivery Engine → Returns. Staff record goods that come back after a delivery or pickup, or because a delivery failed: why, which items, how they come back, whether they arrived and how it ended. The customer sees where the return stands with their order. Refunds are still made in WooCommerce. Needs shipment records. |
+| `enable_product_messages` | off | Messages with products | Shows short messages with products, such as “Pre-order – Ready in 2 to 3 weeks”, on product pages, in lists, in the cart and on orders. Write them under Delivery Engine → Product Messages; until you do, nothing changes. They inform only: prices, stock and delivery stay as they are. |
 | `enable_whatsapp_order_confirmation` | off | Order confirmation by WhatsApp | After ordering, customers can send you their order confirmation from their own WhatsApp, with a text they add themselves. It is a normal WhatsApp link: free, and no WhatsApp Business account is needed. Enter your WhatsApp number to start. |
 
-## Migrations (15)
+## Migrations (16)
 
 | Database version | Migration |
 | --- | --- |
@@ -73,8 +75,9 @@ Each switch is a WordPress option named `cetech_de_` plus the name below. The te
 | 13 | `20261222130000_create_event_outbox_tables` |
 | 14 | `20261222140000_create_pickup_schedule_tables` |
 | 15 | `20261225030000_create_rider_tables` |
+| 16 | `20261225190000_create_return_tables` |
 
-## Database tables (48)
+## Database tables (50)
 
 Full names are the WordPress table prefix, then `delivery_engine_`, then the name below.
 
@@ -96,6 +99,7 @@ Full names are the WordPress table prefix, then `delivery_engine_`, then the nam
 | events | 3 | `event_outbox`, `webhook_subscriptions`, `webhook_deliveries` |
 | pickup_schedule | 2 | `pickup_schedules`, `pickup_reservations` |
 | rider | 2 | `riders`, `rider_deliveries` |
+| return | 2 | `returns`, `return_items` |
 
 ## Other stored data and scheduled work
 
@@ -133,8 +137,10 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | wp_option | `cetech_de_delivery_details_retention_months` | configuration |  |
 | wp_option | `cetech_de_clean_start_receipts` | data_lifecycle |  |
 | wp_option | `cetech_de_fee_after_order` | configuration |  |
+| wp_option | `cetech_de_returns_policy` | configuration |  |
 | wp_option | `cetech_de_full_delete_request` | data_lifecycle |  |
 | wp_option | `cetech_de_wpml_texts` | configuration |  |
+| wp_option | `cetech_de_product_messages` | configuration |  |
 | wp_option | `cetech_de_capabilities_version` | bootstrap |  |
 | wp_option | `cetech_de_delete_data_on_uninstall` | data_lifecycle |  |
 | wp_option | `cetech_de_attention_catalog_snapshot` | configuration |  |
@@ -168,6 +174,8 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | woo_crud_meta | `_cetech_de_fee_status` | order_snapshot |  |
 | woo_crud_meta | `_cetech_de_fee_for_order` | order_snapshot |  |
 | woo_crud_meta | `cetech_de_fee_after_order` | order_snapshot |  |
+| woo_crud_meta | `_cetech_de_product_message_choice` | order_snapshot |  |
+| woo_crud_meta | `_cetech_de_product_messages` | order_snapshot |  |
 | wp_user_api | `cetech_de_dismissed_notices` | user_preferences |  |
 | wp_user_api | `_cetech_de_shipments_reviewed_event_id` | user_preferences |  |
 | wp_user_api | `cetech_de_bulk_list_per_page` | user_preferences |  |
@@ -198,6 +206,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | wp_transient | `cetech_de_opt_rl_` | legacy_ephemeral | 60 s |
 | wp_transient | `cetech_de_api_rl_` | legacy_ephemeral | 60 s |
 | wp_transient | `cetech_de_search_terms_` | legacy_ephemeral | 3,600 s |
+| wp_transient | `cetech_de_message_types` | legacy_ephemeral | 3,600 s |
 | wp_transient | `cetech_de_geo_` | legacy_ephemeral | 120 s |
 | native_options_envelope_v1 | `cetech_de_gc_geo_v1_` | geography_cache | 120 s |
 | wp_options_rows | `cetech_de_api_req_` | rest_api | 604,800 s |

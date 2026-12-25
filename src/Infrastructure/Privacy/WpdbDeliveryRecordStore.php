@@ -10,6 +10,8 @@ use CetechDeliveryEngine\Application\Privacy\DeliveryDetailsEraser;
 use CetechDeliveryEngine\Application\Privacy\DeliveryRecordStore;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
+use CetechDeliveryEngine\Domain\Returns\ReturnStatus;
+use CetechDeliveryEngine\Infrastructure\Persistence\ReturnSchema;
 use CetechDeliveryEngine\Infrastructure\Persistence\ShipmentSchema;
 use CetechDeliveryEngine\Infrastructure\Persistence\TableNames;
 
@@ -38,6 +40,11 @@ final class WpdbDeliveryRecordStore implements DeliveryRecordStore {
 			ShipmentStatusService::CORRECTION_MARKER,
 			$order_id
 		) );
+		if ( ReturnSchema::is_ready() ) {
+			$returns = TableNames::for( ReturnSchema::RETURNS );
+			// The revision moves too, so a page that is still open can't write an erased note back.
+			$this->write( $wpdb->prepare( "UPDATE `{$returns}` SET customer_note = NULL, staff_note = NULL, revision = revision + 1, updated_at = UTC_TIMESTAMP() WHERE order_id = %d", $order_id ) );
+		}
 		$this->erase_api_answers( $order_id );
 	}
 
@@ -53,14 +60,25 @@ final class WpdbDeliveryRecordStore implements DeliveryRecordStore {
 		$shipment  = "SELECT 1 FROM `{$shipments}` s WHERE s.order_id = {$order}";
 		$finished  = array_map( static fn ( ShipmentStatus $status ): string => $status->value, self::FINISHED_SHIPMENTS );
 
+		// Goods still coming back are delivery work, and a return changed lately restarts the time.
+		$open_return = '';
+		$return_args = [];
+		if ( ReturnSchema::is_ready() ) {
+			$open        = array_map( static fn ( ReturnStatus $status ): string => $status->value, ReturnStatus::open() );
+			$returns     = TableNames::for( ReturnSchema::RETURNS );
+			$open_return = " AND NOT EXISTS ( SELECT 1 FROM `{$returns}` r WHERE r.order_id = {$order} AND ( r.updated_at >= %s OR r.status IN (" . self::marks( $open ) . ') ) )';
+			$return_args = [ $before, ...$open ];
+		}
+
 		// An order may stay in Processing after everything in it was delivered, so shipments count too.
 		$sql = "SELECT {$order} AS id FROM `{$orders['table']}` o WHERE o.`{$orders['type']}` = 'shop_order' AND {$order} > %d AND o.`{$orders['changed']}` < %s"
 			. " AND NOT EXISTS ( {$meta} )"
 			. ' AND ( ( o.`' . $orders['status'] . '` IN (' . self::marks( self::FINISHED_ORDERS ) . ") AND EXISTS ( {$meta} ) ) OR EXISTS ( {$shipment} ) )"
 			. " AND NOT EXISTS ( {$shipment} AND ( s.updated_at >= %s OR s.status NOT IN (" . self::marks( $finished ) . ') ) )'
+			. $open_return
 			. " ORDER BY {$order} LIMIT %d";
 
-		$ids = $wpdb->get_col( $wpdb->prepare( $sql, $after_id, $before, DeliveryDetailsEraser::ERASED_META, ...[ ...self::FINISHED_ORDERS, OrderDeliverySnapshot::META_ORDER_SNAPSHOT_VERSION, $before, ...$finished, $limit ] ) );
+		$ids = $wpdb->get_col( $wpdb->prepare( $sql, $after_id, $before, DeliveryDetailsEraser::ERASED_META, ...[ ...self::FINISHED_ORDERS, OrderDeliverySnapshot::META_ORDER_SNAPSHOT_VERSION, $before, ...$finished, ...$return_args, $limit ] ) );
 		$this->assert_no_error();
 
 		return array_map( intval( ... ), $ids );

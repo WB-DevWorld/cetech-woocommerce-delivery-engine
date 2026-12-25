@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Tests\Unit\Checkout;
 
 use CetechDeliveryEngine\Application\Checkout\DeliveryPriceConfirmation;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDisplay;
 use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
 use CetechDeliveryEngine\Application\Shipping\ShippingRateCalculationGate;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Core\Requirements;
 use CetechDeliveryEngine\Infrastructure\WooCommerce\Shipping\SelectedOfferShippingMethod;
+use CetechDeliveryEngine\Tests\Unit\PromiseDates\FakePromiseDateProvider;
+use CetechDeliveryEngine\Tests\Unit\PromiseDates\PromiseDatesTestKit;
 use PHPUnit\Framework\TestCase;
 
 require_once dirname( __DIR__, 2 ) . '/Support/Rest/wordpress-rest-stubs.php';
@@ -20,6 +23,11 @@ final class DeliveryPriceConfirmationTest extends TestCase {
 	private const NEXT_DAY = 'in_warehouse|delivery|1|abc';
 	private const SAME_DAY = 'in_warehouse|delivery|2|abc';
 
+	private const FRI = '2027-01-15';
+	private const SAT = '2027-01-16';
+	private const SEEN_FRI = 'The date of “Delivery to Accra (Next day)” has changed. Before: Delivery on Fri 15 Jan 2027. Now: Delivery on Sat 16 Jan 2027.';
+
+	private bool $opens_page = false;
 	private DeliveryPriceConfirmation $prices;
 	private object $session;
 	private object $shipping;
@@ -80,6 +88,7 @@ final class DeliveryPriceConfirmationTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
+		PromiseDatesTestKit::reset();
 		$GLOBALS['cetech_de_test_wc'] = $this->previous_wc;
 		parent::tearDown();
 	}
@@ -357,8 +366,98 @@ final class DeliveryPriceConfirmationTest extends TestCase {
 		self::assertNotNull( $this->session->get( 'shipping_for_package_0' ) );
 	}
 
+	public function test_a_date_that_moves_is_refused_once_on_both_checkouts(): void {
+		foreach ( [ 'place_classic', 'place_blocks' ] as $place ) {
+			$this->prices->forget_shown();
+			$this->open_page( self::FRI );
+			self::assertNull( $this->{$place}() );
+
+			$this->date( self::SAT );
+			self::assertSame( self::SEEN_FRI . ' Your order has not been placed. Check the new date, then place your order again to confirm.', $this->{$place}() );
+			self::assertNull( $this->{$place}() );
+		}
+	}
+
+	public function test_a_price_and_a_date_that_both_move_are_refused_together(): void {
+		$this->open_page( self::FRI );
+		$this->price( [ self::NEXT_DAY => 60 ] );
+		$this->date( self::SAT );
+
+		self::assertSame(
+			'The price of “Delivery to Accra (Next day)” has changed from 50.00 to 60.00. ' . self::SEEN_FRI . ' Your order has not been placed. Check the new total and the new date, then place your order again to confirm.',
+			$this->place_blocks()
+		);
+		self::assertNull( $this->place_blocks() );
+	}
+
+	public function test_a_date_that_moves_while_the_page_is_open_is_still_confirmed(): void {
+		$this->open_page( self::FRI );
+		$this->date( self::SAT );
+		$this->prices->remember_shown();
+
+		self::assertStringContainsString( self::SEEN_FRI, (string) $this->place_classic() );
+	}
+
+	public function test_opening_the_page_again_shows_the_new_date_but_not_an_unconfirmed_price(): void {
+		$this->open_page( self::FRI );
+		$this->open_page( self::SAT );
+		self::assertNull( $this->place_classic() );
+
+		$this->price( [ self::NEXT_DAY => 60 ] );
+		$this->open_page( self::SAT );
+		self::assertStringStartsWith( 'The price of', (string) $this->place_classic() );
+	}
+
+	public function test_typing_the_address_does_not_hide_a_moved_date(): void {
+		$this->open_page( self::FRI );
+		$this->shipping->packages[0]['destination'] = [ 'country' => 'GH', 'city' => 'Tema' ];
+		$this->date( self::SAT );
+		$this->prices->remember_shown();
+		self::assertStringContainsString( self::SEEN_FRI, (string) $this->place_classic() );
+
+		$this->shipping->packages[0]['destination'] = [ 'country' => 'GH', 'city' => 'Accra' ];
+		$this->date( self::FRI );
+		self::assertStringContainsString( 'Now: Delivery on Fri 15 Jan 2027.', (string) $this->place_classic(), 'typed just before the click' );
+	}
+
+	public function test_another_delivery_option_has_its_own_date(): void {
+		$this->open_page( self::FRI );
+		$this->price( [ self::SAME_DAY => 50 ] );
+		$this->date( self::SAT );
+		$this->prices->remember_shown();
+
+		self::assertNull( $this->place_classic() );
+	}
+
+	public function test_a_date_that_appears_is_not_asked_about_and_one_that_disappears_is(): void {
+		$this->price( [ self::NEXT_DAY => 50 ] );
+		$this->prices->remember_shown();
+		$this->date( self::FRI );
+		self::assertNull( $this->place_classic() );
+
+		$this->date( null );
+		self::assertStringStartsWith( 'The date shown for “Delivery to Accra (Next day)” no longer applies: Delivery on Fri 15 Jan 2027.', (string) $this->place_classic() );
+	}
+
+	private function open_page( string $date ): void {
+		$this->shipping->packages ?: $this->price( [ self::NEXT_DAY => 50 ] );
+		$this->date( $date );
+		$this->opens_page = true;
+		$this->prices->remember_shown();
+		$this->opens_page = false;
+	}
+
+	/** Puts a real cart line in every package, for which the shop now promises this day. */
+	private function date( ?string $date ): void {
+		foreach ( array_keys( $this->shipping->packages ) as $index ) {
+			$this->shipping->packages[ $index ]['contents'] = [ 'line' => PromiseDatesTestKit::cart_item() ];
+		}
+
+		PromiseDatesTestKit::install( PromiseDatesTestKit::texts( new FakePromiseDateProvider( null === $date ? null : PromiseDisplay::window( $date, $date, 'Africa/Accra', 'test-rule:v1' ) ) ) );
+	}
+
 	private function confirmation( bool $held ): DeliveryPriceConfirmation {
-		return new DeliveryPriceConfirmation( new ShippingRateCalculationGate( new FeatureFlags(), new Requirements() ), static fn (): bool => $held );
+		return new DeliveryPriceConfirmation( new ShippingRateCalculationGate( new FeatureFlags(), new Requirements() ), static fn (): bool => $held, fn (): bool => $this->opens_page );
 	}
 
 	/** @param array<string, int> $groups Price by delivery group. */
