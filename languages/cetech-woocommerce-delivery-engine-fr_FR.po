@@ -20641,3 +20641,17 @@ msgstr "Les livraisons vers certaines régions sont refusées à la validation d
 #, php-format
 msgid "WooCommerce uses the first shipping zone that fits an address. For these regions that zone has no Delivery method: %s. Add it there, or put a zone with the whole country and the Delivery method at the top of the list. If you never deliver there, change nothing."
 msgstr "WooCommerce utilise la première zone de livraison qui correspond à une adresse. Pour ces régions, cette zone n’a pas de mode Livraison : %s. Ajoutez-le à cette zone, ou placez en haut de la liste une zone avec tout le pays et le mode Livraison. Si vous n’y livrez jamais, ne changez rien."
+
+#: src/Presentation/Admin/OrderDeliverySnapshotAdminDisplay.php
+msgid "Refunded on the whole order"
+msgstr "Remboursé sur toute la commande"
+
+#. translators: 1: amount refunded, 2: amount of the delivery charge that is left
+#: src/Presentation/Admin/OrderDeliverySnapshotAdminDisplay.php
+#, php-format
+msgid "%1$s (%2$s left)"
+msgstr "%1$s (reste %2$s)"
+
+#: src/Presentation/Admin/OrderDeliverySnapshotAdminDisplay.php
+msgid "Refunded from the delivery charge"
+msgstr "Remboursé sur les frais de livraison"
