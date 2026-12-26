@@ -10,18 +10,25 @@ use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentEvaluator;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentQuery;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentStore;
+use CetechDeliveryEngine\Application\Shipment\DeliveryWorkQuery;
 use CetechDeliveryEngine\Application\Shipment\HistoricalOrderShipmentContextFactory;
 use CetechDeliveryEngine\Application\Shipment\HistoricalShipmentPlanner;
+use CetechDeliveryEngine\Application\Shipment\OrderFinder;
 use CetechDeliveryEngine\Application\Shipment\PaidOrderShipmentSubscriber;
 use CetechDeliveryEngine\Application\Shipment\ShipmentCreationFailureStore;
 use CetechDeliveryEngine\Application\Shipment\ShipmentCreationIssueQuery;
 use CetechDeliveryEngine\Application\Shipment\ShipmentOperationsIssueQuery;
 use CetechDeliveryEngine\Application\Shipment\ShipmentOperationsIssueStore;
 use CetechDeliveryEngine\Application\Shipment\ShipmentService;
+use CetechDeliveryEngine\Application\Shipment\ShipmentWorkspaceQuery;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Domain\Enum\ShipmentCreationOutcome;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
+use CetechDeliveryEngine\Presentation\Admin\AdminActionHandler;
+use CetechDeliveryEngine\Presentation\Admin\AdminNoticeService;
+use CetechDeliveryEngine\Presentation\Admin\DeliveryWorkPage;
 use CetechDeliveryEngine\Support\Logger;
+use CetechDeliveryEngine\Tests\Support\InMemoryDeliveryWorkReader;
 use CetechDeliveryEngine\Tests\Unit\Configuration\Admin\InMemoryAuditLogRepository;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -95,6 +102,37 @@ final class CodAwaitingShipmentActionTest extends TestCase {
 		self::assertStringNotContainsString( 'failure', strtolower( $items[0]['title'] ) );
 		self::assertStringNotContainsString( 'broken', strtolower( $items[0]['title'] ) );
 		self::assertSame( 1, $this->attention_count() );
+	}
+
+	public function test_staff_find_a_waiting_order_by_its_number_before_a_shipment_exists(): void {
+		foreach ( [ 4101, 4150 ] as $id ) {
+			$this->service->create_for_paid_order( $this->cod_delivery_order( $id ) );
+		}
+		$page = new DeliveryWorkPage(
+			$this->flags,
+			new DeliveryWorkQuery( new InMemoryDeliveryWorkReader( $this->shipments ), $this->shipments, new ShipmentWorkspaceQuery( $this->shipments ), new OrderFinder( static fn ( string $term ): array => 'Mensah' === $term ? [ 4150 ] : [] ) ),
+			$this->query,
+			new ShipmentCreationIssueQuery( new ShipmentCreationFailureStore() ),
+			new AdminActionHandler( new AdminNoticeService() )
+		);
+		$find = static function ( string $typed ) use ( $page ): string {
+			$_GET = $_REQUEST = [ 's' => $typed ];
+			ob_start();
+			$page->render();
+			$_GET = $_REQUEST = [];
+
+			return (string) ob_get_clean();
+		};
+
+		foreach ( [ '4101', 'Order 4101' ] as $typed ) {
+			self::assertStringContainsString( 'Order 4101', $find( $typed ) );
+			self::assertStringNotContainsString( 'Order 4150', $find( $typed ) );
+		}
+		self::assertStringContainsString( 'Order 4150', $find( 'Mensah' ) );
+		self::assertStringContainsString( 'No delivery or pickup matches', $find( 'Nobody' ) );
+
+		$GLOBALS['cetech_de_test_wc_orders'][4199] = $this->cod_delivery_order( 4199 );
+		self::assertStringContainsString( 'Order 4199 has no delivery or pickup here.', $find( '4199' ) );
 	}
 
 	public function test_pickup_only_cod_is_not_action_required(): void {

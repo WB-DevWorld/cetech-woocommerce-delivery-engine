@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.38
+Stable tag: 1.0.0-m3.0-dev.40
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -63,6 +63,10 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.40 =
+* Fixed: "Find" on Delivery Work did not find a cash on delivery order that nobody had started. It now finds every order with a delivery or pickup by its number, and by the customer's name or phone number.
+* Changed: each line on Delivery Work starts with the order number.
 
 = 1.0.0-m3.0-dev.38 =
 * Fixed: "Add to cart" pressed while the delivery options were still loading was refused, and the shopper had to choose the place again. The button now waits for the options, at most 15 seconds.

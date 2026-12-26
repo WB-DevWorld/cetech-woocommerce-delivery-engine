@@ -225,6 +225,14 @@ final class WpdbShipmentRepository extends AbstractWpdbRepository implements Shi
 				$args[] = (int) $search;
 			}
 
+			// Orders found by something that only the order knows, such as the customer's name.
+			$orders = array_values( array_unique( array_map( 'intval', (array) ( $criteria['search_order_ids'] ?? [] ) ) ) );
+
+			if ( [] !== $orders ) {
+				$where .= ' OR `order_id` IN (' . implode( ', ', array_fill( 0, count( $orders ), '%d' ) ) . ')';
+				$args   = array_merge( $args, $orders );
+			}
+
 			$where .= ' )';
 		}
 
