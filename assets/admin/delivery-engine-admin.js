@@ -42,6 +42,32 @@
 
 
 
+	// One order, step by step: after a button did its work, start reading at the new task.
+	var openTask = document.querySelector('[data-cetech-de-focus]');
+	if (openTask) {
+		openTask.focus();
+	}
+
+	// A second tap on the same button must not send the form again while the first is on its way.
+	document.addEventListener('submit', function (event) {
+		var form = event.target;
+		if (!form.matches || !form.matches('[data-cetech-de-once]') || event.defaultPrevented) {
+			return;
+		}
+		if (form.hasAttribute('data-cetech-de-sent')) {
+			event.preventDefault();
+			return;
+		}
+		form.setAttribute('data-cetech-de-sent', '1');
+	});
+
+	// The browser's Back button may show the page as it was left. Its buttons must work again.
+	window.addEventListener('pageshow', function (event) {
+		if (event.persisted && document.querySelector('[data-cetech-de-once]')) {
+			window.location.reload();
+		}
+	});
+
 	// Setup Guide: "Create ..." reloads the page. Send the choices already made in the step's
 	// own form with it, so none of them is lost.
 	document.addEventListener('submit', function (event) {

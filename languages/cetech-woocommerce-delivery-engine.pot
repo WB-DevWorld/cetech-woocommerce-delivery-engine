@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T16:56:28+00:00\n"
+"POT-Creation-Date: 2026-12-26T17:09:31+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -336,7 +336,6 @@ msgstr ""
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
 #: src/Presentation/Admin/ProductExceptionsPage.php
 #: src/Presentation/Admin/Returns/ReturnsPage.php
-#: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Shared/DeliveryPresentationLabels.php
 msgid "Product"
 msgstr ""
@@ -344,7 +343,6 @@ msgstr ""
 #: src/Presentation/Admin/PromiseConfigurationPage.php
 #: src/Presentation/Admin/BulkJobAdminCopy.php
 #: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
-#: src/Presentation/Admin/ShipmentsPage.php
 msgid "Variation"
 msgstr ""
 
@@ -380,8 +378,10 @@ msgstr ""
 msgid "Doorstep"
 msgstr ""
 
+#. translators: 1: Delivery or Pickup, 2: shipment reference, 3: customer
 #: src/Presentation/Admin/PromiseConfigurationPage.php
 #: src/Presentation/Admin/Holidays/HolidaysPage.php
+#: src/Presentation/Admin/ShipmentGuide.php
 msgid "Pickup"
 msgstr ""
 
@@ -466,6 +466,66 @@ msgstr ""
 
 #: cetech-woocommerce-delivery-engine.php
 msgid "CETECH Delivery Engine is missing required plugin files. Delete the existing plugin folder, then install the complete plugin ZIP."
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Finish the delivery setup"
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Edit the shop’s delivery defaults"
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Turn on delivery choices"
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Edit this product’s delivery settings"
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Edit this product’s older delivery rule"
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Add the product’s variations"
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Add a Delivery Area for this place"
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Add a Delivery Charge for this place"
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliverySetupReadModel.php
+msgid "The delivery setup of this shop is not finished."
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliverySetupReadModel.php
+msgid "The shop’s delivery defaults have no active Delivery Option or Pickup Location."
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliverySetupReadModel.php
+msgid "Delivery there depends on the exact place. Give the region and the town."
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliverySetupReadModel.php
+msgid "No Delivery Area reaches this place, so nothing is delivered there."
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliverySetupReadModel.php
+msgid "A Delivery Area may reach this place, but no Delivery Option has a price there, so nothing is delivered there."
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliverySetupReadModel.php
+msgid "Delivery choices are switched off for the whole shop."
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliverySetupReadModel.php
+msgid "This product has no variations yet, so there is nothing to buy."
 msgstr ""
 
 #: src/Application/Calculator/AdminRateCardTester.php
@@ -585,6 +645,7 @@ msgstr ""
 msgid "Delivery is not available to this location. Please choose another location or option."
 msgstr ""
 
+#. translators: 1: Delivery or Pickup, 2: shipment reference, 3: customer
 #: src/Application/Cart/CartDeliverySelectionCapture.php
 #: src/Application/Checkout/PriceRuleNotices.php
 #: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
@@ -599,7 +660,7 @@ msgstr ""
 #: src/Presentation/Admin/ProductDeliveryPanel.php
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
-#: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Admin/ShipmentGuide.php
 #: src/Presentation/Admin/StaffDeliveryCustomizeView.php
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
 #: src/Presentation/Frontend/VariableDeliverySelectorAssets.php
@@ -944,6 +1005,7 @@ msgstr ""
 #: src/Presentation/Admin/DeliveryOffersPage.php
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
 #: src/Presentation/Admin/SetupWizardPage.php
+#: src/Presentation/Admin/ShipmentGuide.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Admin/StaffDeliveryCustomizeView.php
 #: src/Presentation/Embeds/DeliveryComponentService.php
@@ -2682,6 +2744,7 @@ msgstr ""
 #: src/Presentation/Admin/ProductDeliveryRulesPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
 #: src/Presentation/Admin/ShipmentPresentation.php
+#: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Frontend/CartDeliveryReselectionRenderer.php
 #: src/Presentation/Frontend/CustomerShipmentRenderer.php
 msgid "Store pickup"
@@ -3329,6 +3392,7 @@ msgstr ""
 #: src/Presentation/Admin/DeliveryLabelPage.php
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 #: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+#: src/Presentation/Admin/ShipmentGuide.php
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Customer"
 msgstr ""
@@ -3342,6 +3406,7 @@ msgstr ""
 #: src/Application/Shipment/ShipmentEtaService.php
 #: src/Application/Shipment/ShipmentStatusService.php
 #: src/Application/Shipment/ShipmentTrackingService.php
+#: src/Presentation/Admin/ShipmentsPage.php
 msgid "That shipment could not be found."
 msgstr ""
 
@@ -3419,6 +3484,7 @@ msgid "Carrier"
 msgstr ""
 
 #: src/Application/Shipment/ShipmentStatusEmailContent.php
+#: src/Presentation/Admin/ShipmentGuide.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Frontend/CustomerShipmentRenderer.php
 msgid "Tracking number"
@@ -3434,11 +3500,13 @@ msgid "Note from us"
 msgstr ""
 
 #: src/Application/Shipment/ShipmentStatusEmailContent.php
+#: src/Presentation/Admin/ShipmentGuide.php
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Original estimate"
 msgstr ""
 
 #: src/Application/Shipment/ShipmentStatusEmailContent.php
+#: src/Presentation/Admin/ShipmentGuide.php
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Current estimate"
 msgstr ""
@@ -3495,6 +3563,18 @@ msgstr ""
 #: src/Application/Shipment/ShipmentStatusService.php
 #, php-format
 msgid "This pickup is now kept for %d days from today."
+msgstr ""
+
+#: src/Application/Shipment/ShipmentStatusService.php
+msgid "Packing can only be recorded while a delivery is being packed."
+msgstr ""
+
+#: src/Application/Shipment/ShipmentStatusService.php
+msgid "The goods are recorded as packed."
+msgstr ""
+
+#: src/Application/Shipment/ShipmentStatusService.php
+msgid "The goods are recorded as not packed."
 msgstr ""
 
 #: src/Application/Shipment/ShipmentTrackingService.php
@@ -3589,7 +3669,9 @@ msgid "Add the CETECH Delivery shipping method to a WooCommerce shipping zone so
 msgstr ""
 
 #. translators: %d: number of products not listed
+#. translators: %d: number of products
 #: src/Application/WhatsApp/OrderConfirmationMessage.php
+#: src/Presentation/Admin/DeliveryWorkPage.php
 #, php-format
 msgid "and %d more product"
 msgid_plural "and %d more products"
@@ -3749,6 +3831,8 @@ msgstr ""
 
 #: src/Domain/Enum/ShipmentStatus.php
 #: src/Presentation/Admin/BulkJobAdminCopy.php
+#: src/Presentation/Admin/DeliveryTaskText.php
+#: src/Presentation/Admin/ShipmentGuide.php
 msgid "Cancelled"
 msgstr ""
 
@@ -4190,6 +4274,7 @@ msgstr ""
 #: src/Integrations/Blocks/BlocksScriptIntegration.php
 #: src/Presentation/Admin/PickupLocationsPage.php
 #: src/Presentation/Admin/Rider/RidersPage.php
+#: src/Presentation/Admin/ShipmentGuide.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Admin/SuppliersOriginsPage.php
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
@@ -4489,6 +4574,7 @@ msgstr ""
 #: src/Presentation/Admin/CleanStart/CleanStartPage.php
 #: src/Presentation/Admin/DeliveryOffersPage.php
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
+#: src/Presentation/Admin/DeliveryWorkPage.php
 #: src/Presentation/Admin/DestinationZonesPage.php
 #: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
@@ -4586,7 +4672,6 @@ msgstr ""
 #: src/Presentation/Admin/AdminLanguage.php
 #: src/Presentation/Admin/AdminMenu.php
 #: src/Presentation/Admin/CleanStart/CleanStartPage.php
-#: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Shipments"
 msgstr ""
@@ -4707,7 +4792,15 @@ msgid "Bulk Tools"
 msgstr ""
 
 #: src/Presentation/Admin/AdminMenu.php
+#: src/Presentation/Admin/DeliveryWorkEntrances.php
+#: src/Presentation/Admin/DeliveryWorkPage.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Delivery Work"
+msgstr ""
+
+#: src/Presentation/Admin/AdminMenu.php
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
 msgid "Today's deliveries"
 msgstr ""
@@ -5093,6 +5186,7 @@ msgid "Needs setup"
 msgstr ""
 
 #: src/Presentation/Admin/AdminPageAccess.php
+#: src/Presentation/Admin/DeliveryWorkPage.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
 msgid "You do not have permission to access this page."
@@ -5101,6 +5195,10 @@ msgstr ""
 #: src/Presentation/Admin/AdminPageLayout.php
 #: src/Presentation/Admin/DeliverySettingsHomePage.php
 msgid "Setup steps"
+msgstr ""
+
+#: src/Presentation/Admin/AdminPageLayout.php
+msgid "Done:"
 msgstr ""
 
 #: src/Presentation/Admin/AdminPageRenderer.php
@@ -5140,6 +5238,7 @@ msgstr ""
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/Rider/RidersPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
+#: src/Presentation/Admin/ShipmentGuide.php
 msgid "Name"
 msgstr ""
 
@@ -5422,6 +5521,8 @@ msgid "Skipped / conflict"
 msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Admin/ShipmentGuide.php
 msgid "Waiting"
 msgstr ""
 
@@ -5512,6 +5613,7 @@ msgstr ""
 #: src/Presentation/Admin/DeliveryOffersPage.php
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 #: src/Presentation/Admin/RateCardsPage.php
+#: src/Presentation/Admin/ShipmentGuide.php
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Delivery Option"
 msgstr ""
@@ -6555,6 +6657,7 @@ msgid "The plugin stopped customers from ordering. Place a test order to see whe
 msgstr ""
 
 #: src/Presentation/Admin/CheckoutRefusalSection.php
+#: src/Presentation/Admin/DeliveryTaskText.php
 #: src/Presentation/Admin/NeedsAttentionPage.php
 msgid "Problem"
 msgstr ""
@@ -6728,7 +6831,6 @@ msgid "Products show up in Needs Attention until delivery is set up again. That 
 msgstr ""
 
 #: src/Presentation/Admin/CleanStart/CleanStartPage.php
-#: src/Presentation/Admin/TodaysDeliveriesPage.php
 msgid "Open Needs Attention"
 msgstr ""
 
@@ -6999,6 +7101,8 @@ msgstr ""
 
 #. translators: %s: amount of money
 #: src/Presentation/Admin/DeliveryLabelPage.php
+#: src/Presentation/Admin/DeliveryWorkPage.php
+#: src/Presentation/Admin/ShipmentGuide.php
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
 #, php-format
 msgid "Not paid yet: %s for the whole order"
@@ -7045,7 +7149,8 @@ msgid "For shop staff"
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryLabelPage.php
-#: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Admin/DeliveryWorkPage.php
+#: src/Presentation/Admin/ShipmentGuide.php
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
 msgid "Item unavailable"
 msgstr ""
@@ -8327,6 +8432,551 @@ msgstr ""
 msgid "The delivery status page could not be created. Create a page yourself and choose it here."
 msgstr ""
 
+#: src/Presentation/Admin/DeliveryTaskText.php
+#: src/Presentation/Admin/NeedsAttentionPage.php
+msgid "Check the order"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Pack the goods"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Send it out"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Set the goods aside"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Hand over to the customer"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Deliver to the customer"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "New"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "To pack"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "To send out"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "On the way"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Waiting to be collected"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Finished"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Say who is bringing it to the customer"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Wait for the courier or station"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Wait for the rider, then record what happened"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Call the customer and agree what happens next"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Decide what happens to the goods"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Solve the problem, then continue"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Finished: the customer has the goods"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Finished: the customer collected the goods"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Cancelled: nothing more to do"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Read the order below. Check that the goods are in the shop and that you can reach the customer."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Read the order below. Check that the goods are in the shop, and that the address and phone number are good enough to deliver to."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Put the goods below together and keep them at the pickup place. Then tell the system they are ready."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Give the parcel to a rider, a courier or the bus station. Record it when the goods leave the shop."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Put the goods below in the parcel and count them. Close the parcel, then record that it is packed."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The goods have left the shop. Record whether a rider is going straight to the customer, or a courier or bus station has the parcel."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "A courier or bus station has the parcel. Come back when you know the customer has it, or when a rider takes it for the last part."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "A rider is on the way to the customer. Come back when you know whether the customer has the goods."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The customer did not get the goods. Call them. Then send the goods again, or bring them back to the shop."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The goods are back in the shop. If the customer still wants them, pack them again. If not, cancel this delivery and settle the refund on the order."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The goods wait for the customer. Ask for the order number when they come, and hand over exactly the goods below."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Someone recorded a delay or problem. Read the reason below. When it is solved, continue where it stopped."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "There is nothing left to do here."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "These goods will not be handed over."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "These goods will not be sent."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The goods are packed"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Solved: set the goods aside"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Solved: go back to packing"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Solved: it has left the shop"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Solved: it is with the courier or station"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Solved: the rider is on the way"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Solved: it is ready to collect"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The goods are back in the shop"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The customer has the goods"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Pack it again"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The order is right: set the goods aside"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The order is right: start packing"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "It has left the shop"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "It is with a courier or bus station"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Try again: the rider is on the way"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The rider is on the way to the customer"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "It could not be delivered"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The goods are ready to collect"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The customer has collected the goods"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Record a delay or problem"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Cancel this pickup"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Cancel this delivery"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Saved: the order is checked. Set the goods aside now."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Saved: the order is checked. Pack the goods now."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Saved: it has left the shop."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Saved: a courier or bus station has it."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Saved: the rider is on the way to the customer."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Saved: the customer has the goods. This delivery is finished."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Saved: the customer has collected the goods. This pickup is finished."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Saved: it could not be delivered."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Saved: the goods are back in the shop."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Saved: the goods are ready to collect."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Saved: a delay or problem is recorded."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Saved: this pickup is cancelled."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Saved: this delivery is cancelled."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+#: src/Presentation/Embeds/EmbedCopy.php
+msgid "Saved."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The shop has the goods."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The goods have left the shop."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "A courier or bus station has the goods."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The rider has the goods."
+msgstr ""
+
+#. translators: %s: rider's name
+#: src/Presentation/Admin/DeliveryTaskText.php
+#, php-format
+msgid "%s has the goods."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The goods did not reach the customer."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Staff have to solve a problem first."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The rider has the goods. You record the result."
+msgstr ""
+
+#. translators: %s: rider's name
+#: src/Presentation/Admin/DeliveryTaskText.php
+#, php-format
+msgid "%s has the goods. The rider or you record the result."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The shop has the goods. It is your turn."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The goods have left the shop. It is your turn to say with whom."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "A courier or bus station has the goods. You record the result."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The goods did not reach the customer. It is your turn."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The shop has the goods. The customer comes to collect them."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "It is your turn: solve the problem first."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The customer has the goods."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Nobody has to do anything."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Say who has it"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Record the result"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+#: src/Presentation/Admin/NeedsAttentionPage.php
+msgid "Solve the problem"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Hand over"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Look at it"
+msgstr ""
+
+#. translators: 1: number of the step, 2: number of steps, 3: name of the step
+#: src/Presentation/Admin/DeliveryTaskText.php
+#, php-format
+msgid "Step %1$d of %2$d: %3$s"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Reason for delay or issue"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "What happened at the delivery attempt"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Why the goods came back"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Reason for cancelling this shipment"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Reason for this status change"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryWorkEntrances.php
+msgid "Nothing waits for the shop now."
+msgstr ""
+
+#. translators: %d: number of orders
+#: src/Presentation/Admin/DeliveryWorkEntrances.php
+#, php-format
+msgid "%d order waits for the shop."
+msgid_plural "%d orders wait for the shop."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Presentation/Admin/DeliveryWorkEntrances.php
+msgid "Start delivery work"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryWorkEntrances.php
+msgid "Open Delivery Work"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryWorkEntrances.php
+msgid "Nobody has started on this order."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryWorkEntrances.php
+msgid "There is no delivery work for this order now. It starts by itself when the order is paid."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryWorkPage.php
+msgid "Orders that still need something from the shop. Start at the top. Each button opens the next step of that order."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryWorkPage.php
+msgid "Plan the day"
+msgstr ""
+
+#. translators: %d: number of orders
+#: src/Presentation/Admin/DeliveryWorkPage.php
+#, php-format
+msgid "%d paid order is missing from this list"
+msgid_plural "%d paid orders are missing from this list"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Presentation/Admin/DeliveryWorkPage.php
+msgid "Its delivery record could not be made. Try again on the next page. The order then appears here."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryWorkPage.php
+msgid "Repair this now"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryWorkPage.php
+msgid "Steps of the work"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryWorkPage.php
+msgid "All"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryWorkPage.php
+msgid "Find an order, finished ones too"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryWorkPage.php
+msgid "Order or tracking number"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryWorkPage.php
+msgid "Find"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryWorkPage.php
+msgid "Show all open work"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryWorkPage.php
+msgid "No delivery or pickup matches."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryWorkPage.php
+msgid "Type the order number without the word \"order\". An order without delivery details from this shop is not listed here."
+msgstr ""
+
+#. translators: %s: name of a list, such as To pack
+#: src/Presentation/Admin/DeliveryWorkPage.php
+#, php-format
+msgid "Nothing is under \"%s\" now."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryWorkPage.php
+msgid "Look at all open work to see what is waiting elsewhere."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryWorkPage.php
+msgid "All work is done."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryWorkPage.php
+msgid "New orders appear here by themselves once they are paid, or placed with cash on delivery."
+msgstr ""
+
+#. translators: %s: order number
+#. translators: %s: WooCommerce order number
+#: src/Presentation/Admin/DeliveryWorkPage.php
+#: src/Presentation/Admin/NeedsAttentionPage.php
+#: src/Presentation/Admin/ShipmentGuide.php
+#: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Frontend/DeliveryStatusPage.php
+#: src/Presentation/Rider/RiderPage.php
+#, php-format
+msgid "Order %s"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryWorkPage.php
+msgid "Nobody has started on this order. It is your turn."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryWorkPage.php
+msgid "Pages of the list"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryWorkPage.php
+msgid "Earlier page"
+msgstr ""
+
+#. translators: 1: page number, 2: number of pages
+#: src/Presentation/Admin/DeliveryWorkPage.php
+#, php-format
+msgid "Page %1$d of %2$d"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryWorkPage.php
+msgid "Next page"
+msgstr ""
+
 #: src/Presentation/Admin/DestinationZonesPage.php
 msgid "Manage the places you deliver to and the delivery options available there."
 msgstr ""
@@ -9583,6 +10233,7 @@ msgstr ""
 
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 #: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Admin/ShipmentGuide.php
 msgid "Open the order"
 msgstr ""
 
@@ -10680,22 +11331,8 @@ msgstr ""
 msgid "These Cash on Delivery orders need a delivery shipment created from the historical order record. This is expected until staff create the shipment. Opening this page does not clear the task."
 msgstr ""
 
-#. translators: %s: order number
-#. translators: %s: WooCommerce order number
-#: src/Presentation/Admin/NeedsAttentionPage.php
-#: src/Presentation/Admin/ShipmentsPage.php
-#: src/Presentation/Frontend/DeliveryStatusPage.php
-#: src/Presentation/Rider/RiderPage.php
-#, php-format
-msgid "Order %s"
-msgstr ""
-
 #: src/Presentation/Admin/NeedsAttentionPage.php
 msgid "View Order"
-msgstr ""
-
-#: src/Presentation/Admin/NeedsAttentionPage.php
-msgid "Create Shipment"
 msgstr ""
 
 #: src/Presentation/Admin/NeedsAttentionPage.php
@@ -10730,10 +11367,6 @@ msgstr ""
 
 #: src/Presentation/Admin/NeedsAttentionPage.php
 msgid "These shipments need a fulfilment review. Delayed shipments appear here until they leave the delayed state. Pickups appear here when the customer has not collected them in time, until they are collected or cancelled. Cancel-after-progress and refund-review rows clear when the shipment is cancelled or marked delivered. A refund recorded after delivery still needs review."
-msgstr ""
-
-#: src/Presentation/Admin/NeedsAttentionPage.php
-msgid "Review shipment"
 msgstr ""
 
 #: src/Presentation/Admin/NeedsAttentionPage.php
@@ -14757,7 +15390,7 @@ msgid "The returns policy was saved. It applies to orders placed from now on."
 msgstr ""
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
-msgid "Goods that come back after a delivery or pickup, or because a delivery failed. To record one, open the shipment and choose “Record a return”."
+msgid "Goods that come back after a delivery or pickup, or because a delivery failed. To record one, find the order in Delivery Work and choose “Record a return”."
 msgstr ""
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
@@ -14790,6 +15423,7 @@ msgid "Return"
 msgstr ""
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Admin/ShipmentGuide.php
 #: src/Presentation/Frontend/CustomerReturnsRenderer.php
 msgid "Goods"
 msgstr ""
@@ -15071,6 +15705,7 @@ msgstr ""
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/Rider/RidersPage.php
+#: src/Presentation/Admin/ShipmentGuide.php
 #: src/Presentation/Embeds/EmbedCopy.php
 msgid "Save"
 msgstr ""
@@ -15112,7 +15747,7 @@ msgid "Decide what happens"
 msgstr ""
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
-msgid "The shipment is still open. Set it to “Returned to store” too."
+msgid "The delivery is still open. Record there that the goods are back in the shop."
 msgstr ""
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
@@ -15139,6 +15774,45 @@ msgstr ""
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Marked by mistake: the goods are not here"
+msgstr ""
+
+#. translators: %d: number of returns
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "%d return has arrived and waits for a decision"
+msgid_plural "%d returns have arrived and wait for a decision"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Check the goods, refund or replace, and finish the return."
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Open Returns"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Steps of this return"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Check the goods when they arrive"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Done"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "You are here"
+msgstr ""
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Later"
 msgstr ""
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
@@ -15191,6 +15865,22 @@ msgstr ""
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Optional. The customer never sees it."
+msgstr ""
+
+#. translators: %s: address of the other system, such as erp.example.com
+#: src/Presentation/Admin/ReturnToCaller.php
+#, php-format
+msgid "You came here from %s to put the delivery setup right. Save your changes, then go back."
+msgstr ""
+
+#. translators: %s: name of the page in the other system, such as "Togo, French"
+#: src/Presentation/Admin/ReturnToCaller.php
+#, php-format
+msgid "Back to %s"
+msgstr ""
+
+#: src/Presentation/Admin/ReturnToCaller.php
+msgid "Hide this"
 msgstr ""
 
 #: src/Presentation/Admin/Rider/RidersPage.php
@@ -15667,6 +16357,16 @@ msgstr ""
 
 #: src/Presentation/Admin/ScopedConfigurationPage.php
 msgid "Someone else saved this page while you were working. Your changes are still here but not saved. Save again to keep them."
+msgstr ""
+
+#. translators: 1: number of the present step, 2: number of steps
+#: src/Presentation/Admin/SetupGuideReturn.php
+#, php-format
+msgid "You are setting up delivery: step %1$d of %2$d. Your place is kept."
+msgstr ""
+
+#: src/Presentation/Admin/SetupGuideReturn.php
+msgid "Back to the Setup Guide"
 msgstr ""
 
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -16149,6 +16849,243 @@ msgstr ""
 msgid "A delivery shipment was only partly saved for this paid order and needs to be completed."
 msgstr ""
 
+#. translators: 1: Delivery or Pickup, 2: shipment reference, 3: customer
+#: src/Presentation/Admin/ShipmentGuide.php
+#, php-format
+msgid "%1$s %2$s for %3$s"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Steps of this order"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Problem here"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Done. You are looking at it"
+msgstr ""
+
+#. translators: 1: number of the step, 2: number of steps
+#: src/Presentation/Admin/ShipmentGuide.php
+#, php-format
+msgid "Step %1$d of %2$d"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Who has it now"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "You can look at this order. Somebody with the right \"Update shipment status\" has to record the next step."
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Open it again"
+msgstr ""
+
+#. translators: %s: amount of money
+#: src/Presentation/Admin/ShipmentGuide.php
+#, php-format
+msgid "Not recorded as paid: %s"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "When you have the money, record it on the order: set the order to Completed or Processing there."
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "The order is gone"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "The order was cancelled or refunded"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Do not hand over the goods before you have checked this. If nothing goes out, cancel it below under \"Something else happened\"."
+msgstr ""
+
+#. translators: %s: amount of money
+#: src/Presentation/Admin/ShipmentGuide.php
+#, php-format
+msgid "Not paid yet: %s"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Do not hand over the goods before the payment is confirmed on the order."
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "There is no address on the order."
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "There is no phone number on the order."
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Ask the customer and write it on the order. This page then shows it."
+msgstr ""
+
+#. translators: %s: date
+#: src/Presentation/Admin/ShipmentGuide.php
+#, php-format
+msgid "The customer should have come by %s"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Call them. Then keep the goods longer, or cancel the pickup, both below."
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "No items were recorded on this shipment."
+msgstr ""
+
+#. translators: %s: product code
+#: src/Presentation/Admin/ShipmentGuide.php
+#, php-format
+msgid "SKU %s"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+#: src/Presentation/Shared/CustomerStorefrontCopy.php
+msgid "Delivery address"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+#: src/Presentation/Admin/ShipmentsPage.php
+msgid "Note from the customer"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+#: src/Presentation/Admin/ShipmentsPage.php
+msgid "Estimated time to prepare"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Keep for the customer until"
+msgstr ""
+
+#. translators: %s: amount of money
+#: src/Presentation/Admin/ShipmentGuide.php
+#: src/Presentation/Admin/ShipmentsPage.php
+msgid "Payment"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+#: src/Presentation/Rider/RiderPage.php
+msgid "Nothing to collect"
+msgstr ""
+
+#. translators: %s: amount of money
+#: src/Presentation/Admin/ShipmentGuide.php
+#: src/Presentation/Admin/ShipmentsPage.php
+#, php-format
+msgid "Collect %s from the customer, for the whole order"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "This status does not fit a pickup. Choose the right one under \"Correct status\" below."
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Something else happened"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "How it was solved"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "(required, for staff only)"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "The customer gets an email about this straight away."
+msgstr ""
+
+#. translators: %d: number of days
+#: src/Presentation/Admin/ShipmentGuide.php
+#, php-format
+msgid "Keep for %d days from today"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Keep longer"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Use this when the customer asks for more time. The customer gets no email about it."
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Internal note (optional)"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Return to the result"
+msgstr ""
+
+#. translators: %s: name of the step
+#: src/Presentation/Admin/ShipmentGuide.php
+#, php-format
+msgid "Continue: %s"
+msgstr ""
+
+#. translators: 1: number of the step, 2: number of steps
+#: src/Presentation/Admin/ShipmentGuide.php
+#, php-format
+msgid "Step %1$d of %2$d, done"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "This step is done."
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "You are only looking. Nothing changes."
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "This was a mistake: do this step again"
+msgstr ""
+
+#. translators: %s: name of the step
+#: src/Presentation/Admin/ShipmentGuide.php
+#, php-format
+msgid "Go back to: %s"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "The customer gets no email about this. An email that was already sent stays sent, and the WooCommerce order itself is not changed."
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "What was wrong"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "You are done with this order for now. The next one is waiting:"
+msgstr ""
+
+#. translators: %s: name of a list, such as To pack
+#: src/Presentation/Admin/ShipmentGuide.php
+#, php-format
+msgid "Or first do the next one under \"%s\":"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "This order has more parts"
+msgstr ""
+
+#. translators: 1: member of staff, 2: date and time
+#: src/Presentation/Admin/ShipmentGuide.php
+#, php-format
+msgid "Recorded by %1$s on %2$s."
+msgstr ""
+
 #. translators: %s: pickup location name
 #: src/Presentation/Admin/ShipmentPresentation.php
 #, php-format
@@ -16220,6 +17157,14 @@ msgid "Kept longer for collection"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentPresentation.php
+msgid "Goods packed"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentPresentation.php
+msgid "Goods not packed after all"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentPresentation.php
 msgid "System"
 msgstr ""
 
@@ -16259,8 +17204,30 @@ msgid "All quantities on this shipment were refunded."
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
+msgid "Saved: the goods are packed."
+msgstr ""
+
+#. translators: %s: name of the step
+#: src/Presentation/Admin/ShipmentsPage.php
+#, php-format
+msgid "Saved: this order is back at \"%s\". The customer got no email about it."
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Rest/RestErrors.php
 msgid "That shipment status is not recognised."
+msgstr ""
+
+#. translators: %s: shipment status
+#: src/Presentation/Admin/ShipmentsPage.php
+#, php-format
+msgid "Nothing was saved. This order changed while your page was open. It is now \"%s\". Look at the step below before you go on."
+msgstr ""
+
+#. translators: %s: what the person typed
+#: src/Presentation/Admin/ShipmentsPage.php
+#, php-format
+msgid "You had typed: \"%s\""
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
@@ -16268,7 +17235,7 @@ msgid "This shipment requires the protected current estimate editor under Servic
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
-msgid "Review delivery shipments created from paid WooCommerce orders, or create a shipment from a Cash on Delivery order using the historical order record."
+msgid "Every delivery and pickup, finished ones too. To see what has to be done now, open Delivery Work."
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
@@ -16296,14 +17263,6 @@ msgid "Updated"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
-msgid "Shipment details from the historical paid-order record. Tracking, status, and the current estimate can be updated here. The original checkout estimate and paid delivery charge stay unchanged."
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Back to shipments"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
 msgid "Shipment not found."
 msgstr ""
 
@@ -16312,23 +17271,31 @@ msgid "That shipment record is not available."
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
-msgid "Shipment summary"
+msgid "More about this order"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
-msgid "Created"
+msgid "Note for the customer"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
-msgid "Customer note"
+msgid "Tracking and note for the customer"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
-msgid "Operations"
+msgid "Change the estimate"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
-msgid "History"
+msgid "Charge and internal details"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentsPage.php
+msgid "History: who did what"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentsPage.php
+msgid "Correct status"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
@@ -16336,7 +17303,7 @@ msgid "Create shipment from order"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
-msgid "Look up a WooCommerce order and create its delivery shipment from the historical Delivery Engine record. Current product settings are not used."
+msgid "Only for an order that is missing. Paid orders come by themselves, and cash on delivery orders wait in Delivery Work."
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
@@ -16348,7 +17315,11 @@ msgid "Find order"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
-msgid "Confirm the historical order details before creating a delivery shipment. Customer payment and totals stay in WooCommerce."
+msgid "Nothing to start here"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentsPage.php
+msgid "Read the order below. Check that the goods are in the shop and that you can reach the customer. Customer payment and totals stay in WooCommerce."
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
@@ -16356,12 +17327,12 @@ msgid "Order date"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
-msgid "Payment method"
+#: src/Presentation/Shared/CustomerStorefrontCopy.php
+msgid "Destination"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
-#: src/Presentation/Shared/CustomerStorefrontCopy.php
-msgid "Destination"
+msgid "Payment method"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
@@ -16399,23 +17370,6 @@ msgid "Search shipment, order, or tracking"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
-#: src/Presentation/Shared/CustomerStorefrontCopy.php
-msgid "Delivery address"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Note from the customer"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Estimated time to prepare"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Keep for the customer until"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
 msgid "Customer delivery charge"
 msgstr ""
 
@@ -16425,6 +17379,10 @@ msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Private note"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentsPage.php
+msgid "Created"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
@@ -16448,14 +17406,6 @@ msgid "Internal cost"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
-msgid "No items were recorded on this shipment."
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "SKU"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
 msgid "No shipment history has been recorded yet."
 msgstr ""
 
@@ -16469,40 +17419,6 @@ msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Shipment list pagination"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Current status"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Available actions"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Delivered, collected and cancelled records have no ordinary next step. Use Correct status only if the recorded status is wrong."
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Keep longer"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Internal note (optional)"
-msgstr ""
-
-#. translators: %d: number of days
-#: src/Presentation/Admin/ShipmentsPage.php
-#, php-format
-msgid "Keep for %d days from today"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Use this when the customer asks for more time. The customer gets no email about it."
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Correct status"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
@@ -16547,88 +17463,6 @@ msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Update current estimate"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Resume as Processing"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Resume as Dispatched"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Resume as In transit"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Resume as Out for delivery"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Mark as Delivered"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Cancel shipment"
-msgstr ""
-
-#. translators: %s: shipment status label
-#: src/Presentation/Admin/ShipmentsPage.php
-#, php-format
-msgid "Mark as %s"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Prepare to send again"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Record a failed delivery attempt"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Mark as Returned to store"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Mark as Processing"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Mark as Dispatched"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Mark as In transit"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Mark as Delayed / issue"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Reason for delay or issue"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "What happened at the delivery attempt"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Why the goods came back"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Reason for cancelling this shipment"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Reason for this status change"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Note for the customer"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
@@ -16811,6 +17645,38 @@ msgstr ""
 #: src/Presentation/Admin/StaffDeliveryCustomizeView.php
 #, php-format
 msgid "%1$s Site-wide Default → Product Settings → %2$s"
+msgstr ""
+
+#: src/Presentation/Admin/StaffReturn.php
+msgid "Back to Today's Deliveries"
+msgstr ""
+
+#: src/Presentation/Admin/StaffReturn.php
+msgid "Back to Shipments"
+msgstr ""
+
+#: src/Presentation/Admin/StaffReturn.php
+msgid "Back to Needs Attention"
+msgstr ""
+
+#: src/Presentation/Admin/StaffReturn.php
+msgid "Back to the rider"
+msgstr ""
+
+#: src/Presentation/Admin/StaffReturn.php
+msgid "Back to Riders"
+msgstr ""
+
+#: src/Presentation/Admin/StaffReturn.php
+msgid "Back to Returns"
+msgstr ""
+
+#: src/Presentation/Admin/StaffReturn.php
+msgid "Back to the order"
+msgstr ""
+
+#: src/Presentation/Admin/StaffReturn.php
+msgid "Back to Delivery Work"
 msgstr ""
 
 #: src/Presentation/Admin/SuppliersOriginsPage.php
@@ -17794,10 +18660,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
-msgid "All shipments"
-msgstr ""
-
-#: src/Presentation/Admin/TodaysDeliveriesPage.php
 msgid "This list is not complete"
 msgstr ""
 
@@ -17820,7 +18682,11 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
-msgid "Create the shipment first. The order then appears here."
+msgid "Check the order first. It then appears here."
+msgstr ""
+
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "Check new orders"
 msgstr ""
 
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
@@ -17877,7 +18743,7 @@ msgid "Nothing to deliver today."
 msgstr ""
 
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
-msgid "Paid orders appear here by themselves. Pickups are under Shipments."
+msgid "Paid orders appear here by themselves. Pickups are under Delivery Work."
 msgstr ""
 
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
@@ -18448,10 +19314,6 @@ msgstr ""
 
 #: src/Presentation/Embeds/EmbedCopy.php
 msgid "Used for new delivery choices. Items already in your cart keep their own delivery details."
-msgstr ""
-
-#: src/Presentation/Embeds/EmbedCopy.php
-msgid "Saved."
 msgstr ""
 
 #: src/Presentation/Embeds/EmbedCopy.php
@@ -19253,10 +20115,6 @@ msgstr ""
 #: src/Presentation/Rider/RiderPage.php
 #, php-format
 msgid "Collect %s in cash"
-msgstr ""
-
-#: src/Presentation/Rider/RiderPage.php
-msgid "Nothing to collect"
 msgstr ""
 
 #: src/Presentation/Rider/RiderPage.php

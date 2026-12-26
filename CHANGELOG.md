@@ -15,6 +15,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Fixed:** a rollback on the training site removes newer tables before it loads the backup, notices a backup that breaks halfway and puts the site back, and keeps the failing rows out of the public log. Training backups also hold the location pack files.
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
+- **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
 ## 1.0.0-m3.0-dev.37, 26 December 2026 (development, database 16)
 
@@ -26,6 +27,27 @@ Not on staging yet.
 - **Fixed:** with a currency plugin that is not known, a second conversion could still make a fee lower. The shopper now always gets the fee of the Delivery Charge, or no delivery when no charge fits the currency. A price that another plugin made free stays free. A discount on delivery by another plugin is lost there, because nothing tells it from a conversion.
 - **Changed:** a class for the filter `cetech_de_currency_switcher` needs two more methods, `converted_shipping_cost()` and `connect()`.
 - **Unchanged:** shops without a currency plugin, and WOOCS/FOX.
+
+## 1.0.0-m3.0-dev.35, 26 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** `GET /delivery-setup` answers for a country or place: what the default setup offers there, and the countries of each Delivery Area. Both routes say in words what is missing and link to the page where staff put it right. The calling system can add its own address, and staff then see a button back to it ([how to use it](docs/api/README.md#before-a-product-is-published)).
+- **Added:** a shipment in the API names the steps that can follow (`next_steps`).
+- **Database:** no change.
+
+## 1.0.0-m3.0-dev.34, 26 December 2026 (development, database 16)
+
+Not on staging yet. The number `dev.33` was never used.
+
+- **Added:** **Delivery Work**, the first page of the menu while shipment records are on. It lists every order that still needs something from the shop, problems first, and each line opens the next step. The same work is on the dashboard, on each WooCommerce order and on the Overview ([how it works](docs/training/11-STAGE-14-SHIPMENTS.md#delivery-work-step-by-step)).
+- **Changed:** the page of a delivery or pickup leads through its steps. It says where the order is, what to do, who has the goods and what comes next, has one filled button, and offers the next order. An earlier step can be looked at without changing anything, or done again. The rest of the page is folded under "More about this order".
+- **Changed:** checking a Cash on Delivery order creates its shipment and opens packing in one press.
+- **Added:** staff record that a delivery is packed before it can be recorded as gone. It is a note in the history: no new status, nothing for the customer.
+- **Changed:** Today's Deliveries, Needs Attention, Riders and Returns open the right step and lead back to the same list. Returns show their steps too.
+- **Added:** when two people work on one order, the second is told what changed and gets their typed text back.
+- **Added:** the full pages that the Setup Guide opens lead back to it. Its finished steps can be opened again.
+- **Database:** no change. No change to checkout, prices, payments or permissions.
 
 ## 1.0.0-m3.0-dev.32, 26 December 2026 (development, database 16)
 
