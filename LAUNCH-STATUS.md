@@ -1,7 +1,7 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 26 Dec 2026, 13:36 Ghana time (UTC)
-**Last checked other teams:** 26 Dec 2026, 13:21
+**Last updated:** 26 Dec 2026, 13:53 Ghana time (UTC)
+**Last checked other teams:** 26 Dec 2026, 13:53
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
 **Shared staging outage, 24 Dec 20:01 to about 20:37 (resolved):** most apps on the shared staging server stopped when a read-only command crashed Docker there (cause named by Tool Tracker and confirmed in the server's log, AccessLobby issue 367). Every team started its own existing containers, with no rebuilds; by 20:37 all 71 stopped containers ran again, and the teams that have checked found no data lost. Medusa staging has run since 20:15 (same version, products, delivery options and test orders checked by its team). The CETECH shop's staging page still answered "not found" at 22:55; its team stopped tonight's release and will not release before the nightly clean-up. Tonight's automatic clean-up was switched off with the owner's yes, and switched back on at 23:15 once every app ran again. It ran at 23:50 and every app still runs. Production was not affected, and WooCommerce staging (with dev.9) is on another server and kept running. The owner added extra storage to the shared server for every team; backups move there first, by agreed rules.
@@ -179,6 +179,7 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 
 ## Update log
 
+- 26 Dec 13:53: we agreed with the ERPNext, PIM and Bridge team that the tracking trial and the pick-up walk wait until after the opening and dev.32 on our staging (its issue 96). No change on our side; no check has failed.
 - 26 Dec 13:36: no change on our side; no check has failed.
 - 26 Dec 13:21: the ERPNext, PIM and Bridge team's staging now runs Bridge 0.31.1. It has no connection to our WooCommerce staging shop yet, so the tracking trial and the pick-up walk first need that connection, which the owner sets up privately; not needed before the opening, and only once dev.32 is on our staging. No check has failed.
 - 26 Dec 13:05: the tracking trial with the Bridge (its issue 96) has not run yet, because the Bridge's version 0.28.0 or later is not on its staging; we look again on 28 December at 09:00. No check has failed.
