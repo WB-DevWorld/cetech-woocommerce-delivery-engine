@@ -1011,7 +1011,8 @@ final class Plugin {
 				$container->get( ProductTargetResolver::class ),
 				$container->get( FeatureFlags::class ),
 				$container->get( CoverageGroupRepositoryInterface::class ),
-				new UnmeasuredProducts()
+				new UnmeasuredProducts(),
+				$container->get( WooCommerceShippingReadiness::class )
 			)
 		);
 

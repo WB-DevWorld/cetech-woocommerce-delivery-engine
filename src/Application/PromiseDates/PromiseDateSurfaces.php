@@ -9,6 +9,7 @@ use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
 use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Application\RateQuote\PriceRuleContext;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
+use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
 
 /**
  * The bridge from the static customer copy helpers (CustomerStorefrontCopy,
@@ -41,6 +42,8 @@ final class PromiseDateSurfaces {
 	/** @var (\Closure(array<string, mixed>, ?int): bool)|null */
 	private static ?\Closure $closed_today = null;
 
+	private static ?MatchingLocation $asked = null;
+
 	private function __construct() {
 	}
 
@@ -67,6 +70,18 @@ final class PromiseDateSurfaces {
 	 */
 	public static function install_closed_today( ?callable $closed_today ): void {
 		self::$closed_today = null === $closed_today ? null : \Closure::fromCallable( $closed_today );
+	}
+
+	/**
+	 * The place a shopper asks product options for in this request. The dates and the price then count
+	 * for the same place, also when it is not remembered, as with a typed town.
+	 */
+	public static function asked_for( ?MatchingLocation $location ): void {
+		self::$asked = $location;
+	}
+
+	public static function asked_location(): ?MatchingLocation {
+		return self::$asked;
 	}
 
 	/** Replaces an estimate such as "Today" when an option without a promised date is closed for today. Names the day, because orders and emails keep it. */

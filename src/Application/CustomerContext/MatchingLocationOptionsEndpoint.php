@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Application\CustomerContext;
 
 use CetechDeliveryEngine\Application\Currency\ShopCurrency;
-use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlResponse;
+use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
 
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryFulfilmentCapabilities;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOptionsBuilder;
@@ -84,6 +85,7 @@ final class MatchingLocationOptionsEndpoint {
 	 * }
 	 */
 	public function build_payload( int $product_id, int $variation_id, ?MatchingLocation $location, int $quantity = 1 ): array {
+		PromiseDateSurfaces::asked_for( $location );
 		$decision = $this->emergency_control?->product_decision( $product_id, $variation_id > 0 ? $variation_id : null );
 		if ( null !== $decision && ! $decision->allowed ) {
 			return [ 'status' => 'unavailable', 'message' => EmergencyControlResponse::shopper_message( $decision ), 'options' => [], 'requires_location' => false ];

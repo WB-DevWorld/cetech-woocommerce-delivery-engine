@@ -5225,6 +5225,7 @@ msgstr "Mode de livraison"
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
 #: src/Presentation/Admin/DestinationZonesPage.php
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 #: src/Presentation/Admin/RateCardsPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -17866,8 +17867,8 @@ msgid "No order has this id."
 msgstr "Aucune commande n’a cet ID."
 
 #: src/Presentation/Rest/RestErrors.php
-msgid "Send occurred_at only with the status delivered, as a date-time with a time zone offset such as 2026-11-28T09:30:00Z. It cannot be in the future or more than 30 days ago."
-msgstr "Envoyez occurred_at seulement avec l’état delivered, sous forme de date et heure avec un décalage horaire, comme 2026-11-28T09:30:00Z. Cette date ne peut pas être dans le futur ni remonter à plus de 30 jours."
+msgid "Send occurred_at only with the status dispatched or delivered, as a date-time with a time zone offset such as 2026-11-28T09:30:00Z. It cannot be in the future or more than 30 days ago."
+msgstr "Envoyez occurred_at seulement avec l’état dispatched ou delivered, sous forme de date et heure avec un décalage horaire, comme 2026-11-28T09:30:00Z. Cette date ne peut pas être dans le futur ni remonter à plus de 30 jours."
 
 #: src/Presentation/Rest/RestErrors.php
 msgid "This status change needs a reason."
@@ -20436,3 +20437,63 @@ msgstr "C’est normal tant qu’elle n’est pas payée, ou si rien n’est à 
 #: src/Presentation/Admin/DeliveryWorkPage.php
 msgid "Check the number, or try the customer's name or phone number."
 msgstr "Vérifiez le numéro, ou essayez le nom ou le téléphone du client."
+
+#. translators: %s: name of a holiday
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+#, php-format
+msgid "Nothing was saved. Choose the Delivery Area that is different on %s."
+msgstr "Rien n’a été enregistré. Choisissez la zone de livraison qui est différente pour « %s »."
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Different for some Delivery Areas"
+msgstr "Différent pour certaines zones de livraison"
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Choose an area"
+msgstr "Choisir une zone"
+
+#. translators: %s: number of a Delivery Area
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+#, php-format
+msgid "Area %s (not in use)"
+msgstr "Zone %s (non utilisée)"
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Deliveries in this area"
+msgstr "Livraisons dans cette zone"
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "As above"
+msgstr "Comme ci-dessus"
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Areas without a choice of their own follow the choice above. Save to add another area."
+msgstr "Les zones sans choix propre suivent le choix ci-dessus. Enregistrez pour ajouter une autre zone."
+
+#: src/Application/Diagnostics/ConfigurationHealthChecker.php
+msgid "Checkout refuses every order: no delivery method in WooCommerce"
+msgstr "Chaque commande est refusée à la validation : aucun mode de livraison dans WooCommerce"
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "The order has changed: part of it was refunded or edited"
+msgstr "La commande a changé : une partie a été remboursée ou modifiée"
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Under \"Goods\" you see what the order has now. Pack that, not the earlier number."
+msgstr "Sous « Articles », vous voyez ce que la commande contient maintenant. Emballez cela, et non le nombre précédent."
+
+#. translators: %s: goods, such as "1 × Tape, 2 × Drill"
+#: src/Presentation/Admin/ShipmentGuide.php
+#, php-format
+msgid "On the order, but on none of its shipments: %s"
+msgstr "Dans la commande, mais dans aucune de ses expéditions : %s"
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Nobody is asked to send this. Ask whoever changed the order whether it goes with this delivery."
+msgstr "Personne n’est chargé de l’envoyer. Demandez à la personne qui a modifié la commande si cela part avec cette livraison."
+
+#. translators: %d: number of pieces
+#: src/Presentation/Admin/ShipmentGuide.php
+#, php-format
+msgid "(was %d)"
+msgstr "(avant : %d)"

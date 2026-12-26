@@ -12,6 +12,7 @@ use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteRequest;
 use CetechDeliveryEngine\Application\Shipping\SelectedOfferShippingIntegration;
 use CetechDeliveryEngine\Application\Shipping\ShippingRateCalculationGate;
+use CetechDeliveryEngine\Application\Shipping\WooCommerceShippingReadiness;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Core\FeaturesCompatibility;
 use CetechDeliveryEngine\Core\Requirements;
@@ -170,19 +171,7 @@ final class CompatibilityMatrixQualificationTest extends TestCase {
 	}
 
 	public function test_incomplete_configuration_emits_actionable_diagnostics(): void {
-		$checker = new ConfigurationHealthChecker(
-			$this->empty_repo( LogisticsProfileRepositoryInterface::class ),
-			$this->empty_repo( DeliveryOfferRepositoryInterface::class ),
-			$this->empty_repo( DestinationZoneRepositoryInterface::class ),
-			$this->empty_repo( DestinationRuleRepositoryInterface::class ),
-			$this->empty_repo( PickupLocationRepositoryInterface::class ),
-			$this->empty_repo( SupplierRepositoryInterface::class ),
-			$this->empty_repo( OriginRepositoryInterface::class ),
-			$this->empty_repo( RateCardRepositoryInterface::class ),
-			$this->empty_repo( ProductDeliveryRuleRepositoryInterface::class ),
-			new ProductTargetResolver( new Requirements() ),
-			new FeatureFlags()
-		);
+		$checker = $this->checker();
 
 		$result = $checker->run();
 		$codes  = array_map( static fn ( $item ): string => $item->code, $result['diagnostics'] );
@@ -200,6 +189,47 @@ final class CompatibilityMatrixQualificationTest extends TestCase {
 				);
 			}
 		}
+	}
+
+	/** A forgotten WooCommerce setting refuses every order at checkout, so the health check must say it. */
+	public function test_a_delivery_method_in_no_shipping_zone_is_an_error(): void {
+		( new FeatureFlags() )->set( ShippingRateCalculationGate::SHIPPING_FLAG, true );
+		foreach ( [ false, true ] as $assigned ) {
+			$GLOBALS['cetech_de_test_filters'] = [];
+			add_filter( 'cetech_de_woocommerce_shipping_configured', static fn (): bool => $assigned );
+
+			$found = array_values(
+				array_filter(
+					$this->checker( new WooCommerceShippingReadiness( new Requirements() ) )->run()['diagnostics'],
+					static fn ( $item ): bool => 'delivery_method_in_no_shipping_zone' === $item->code
+				)
+			);
+			$GLOBALS['cetech_de_test_filters'] = [];
+
+			self::assertCount( $assigned ? 0 : 1, $found );
+			if ( ! $assigned ) {
+				self::assertSame( DiagnosticSeverity::Error, $found[0]->severity );
+			}
+		}
+	}
+
+	private function checker( ?WooCommerceShippingReadiness $readiness = null ): ConfigurationHealthChecker {
+		return new ConfigurationHealthChecker(
+			$this->empty_repo( LogisticsProfileRepositoryInterface::class ),
+			$this->empty_repo( DeliveryOfferRepositoryInterface::class ),
+			$this->empty_repo( DestinationZoneRepositoryInterface::class ),
+			$this->empty_repo( DestinationRuleRepositoryInterface::class ),
+			$this->empty_repo( PickupLocationRepositoryInterface::class ),
+			$this->empty_repo( SupplierRepositoryInterface::class ),
+			$this->empty_repo( OriginRepositoryInterface::class ),
+			$this->empty_repo( RateCardRepositoryInterface::class ),
+			$this->empty_repo( ProductDeliveryRuleRepositoryInterface::class ),
+			new ProductTargetResolver( new Requirements() ),
+			new FeatureFlags(),
+			null,
+			null,
+			$readiness
+		);
 	}
 
 	public function test_hpos_declaration_hook_is_idempotent(): void {

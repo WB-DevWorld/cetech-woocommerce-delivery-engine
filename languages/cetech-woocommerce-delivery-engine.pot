@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the CETECH WooCommerce Delivery Engine plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.40\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.43\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T18:10:39+00:00\n"
+"POT-Creation-Date: 2026-12-26T19:10:31+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -2392,6 +2392,10 @@ msgstr ""
 #: src/Application/Diagnostics/ConfigurationHealthChecker.php
 #, php-format
 msgid "Active delivery offer \"%s\" has no matching active rate cards."
+msgstr ""
+
+#: src/Application/Diagnostics/ConfigurationHealthChecker.php
+msgid "Checkout refuses every order: no delivery method in WooCommerce"
 msgstr ""
 
 #: src/Application/Diagnostics/ConfigurationHealthChecker.php
@@ -5637,6 +5641,7 @@ msgstr ""
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
 #: src/Presentation/Admin/DestinationZonesPage.php
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 #: src/Presentation/Admin/RateCardsPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -10567,6 +10572,12 @@ msgstr ""
 msgid "The holidays were saved. They count for new orders. Dates already promised to customers stay the same."
 msgstr ""
 
+#. translators: %s: name of a holiday
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+#, php-format
+msgid "Nothing was saved. Choose the Delivery Area that is different on %s."
+msgstr ""
+
 #. translators: %s: date
 #: src/Presentation/Admin/Holidays/HolidaysPage.php
 #, php-format
@@ -10647,6 +10658,32 @@ msgstr ""
 #: src/Presentation/Admin/Holidays/HolidaysPage.php
 #, php-format
 msgid "Still no deliveries: the date rule “%s” closes this day too. Remove it there."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Different for some Delivery Areas"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Choose an area"
+msgstr ""
+
+#. translators: %s: number of a Delivery Area
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+#, php-format
+msgid "Area %s (not in use)"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Deliveries in this area"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "As above"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Areas without a choice of their own follow the choice above. Save to add another area."
 msgstr ""
 
 #: src/Presentation/Admin/Holidays/HolidaysPage.php
@@ -16960,7 +16997,31 @@ msgid "Call them. Then keep the goods longer, or cancel the pickup, both below."
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentGuide.php
+msgid "The order has changed: part of it was refunded or edited"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Under \"Goods\" you see what the order has now. Pack that, not the earlier number."
+msgstr ""
+
+#. translators: %s: goods, such as "1 × Tape, 2 × Drill"
+#: src/Presentation/Admin/ShipmentGuide.php
+#, php-format
+msgid "On the order, but on none of its shipments: %s"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Nobody is asked to send this. Ask whoever changed the order whether it goes with this delivery."
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
 msgid "No items were recorded on this shipment."
+msgstr ""
+
+#. translators: %d: number of pieces
+#: src/Presentation/Admin/ShipmentGuide.php
+#, php-format
+msgid "(was %d)"
 msgstr ""
 
 #. translators: %s: product code
@@ -19939,7 +20000,7 @@ msgid "No order has this id."
 msgstr ""
 
 #: src/Presentation/Rest/RestErrors.php
-msgid "Send occurred_at only with the status delivered, as a date-time with a time zone offset such as 2026-11-28T09:30:00Z. It cannot be in the future or more than 30 days ago."
+msgid "Send occurred_at only with the status dispatched or delivered, as a date-time with a time zone offset such as 2026-11-28T09:30:00Z. It cannot be in the future or more than 30 days ago."
 msgstr ""
 
 #: src/Presentation/Rest/RestErrors.php

@@ -62,7 +62,7 @@ A Location Pack is needed when:
 - customers must search and pick those deeper localities;
 - an upgraded store has old locality text (for example `"Accra"`) that needs safe canonical mapping / **Review required** reconciliation.
 
-A Location Pack is **not** required merely because a Coverage Group uses **Selected locations** or **Entire selected area except…**. Those modes can target WooCommerce countries/regions. They need a pack only when the selected or excluded places are deeper localities WooCommerce does not already list.
+A Location Pack is **not** required merely because a Coverage Group uses **Selected locations** or **Entire selected area except…**. Those modes can target WooCommerce countries/regions. They need a pack only when the selected or excluded places are deeper localities WooCommerce does not already list. Without a pack the product page asks the shopper for the region as soon as one area needs it.
 
 You do **not** need a pack for every country on earth. Install packs only where you need that extra city/town directory.
 

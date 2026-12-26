@@ -17,25 +17,49 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.43, 26 December 2026 (development, database 16)
+
+Not on staging yet. Found while rehearsing a [first install](docs/operations/OPERATIONS_GUIDE.md#first-install-on-a-shop-that-already-sells) on a throwaway shop.
+
+- **Fixed:** without a location pack, a shopper who had only a country was offered the options of every Delivery Area in it. With one price for a region and one for "the country except that region", the product page showed the wrong option, and checkout then refused the order. The page now asks for the region when an area needs it. Areas for a whole country still ask for nothing more.
+- **Fixed:** after a partial refund, or when staff edited the order, the staff page of a delivery still showed the first quantities. It now shows what the order has now, with the earlier number beside it, and names goods that are on none of the order's shipments. The shipment itself is not changed.
+- **Added:** Needs Attention's setup check and `wp cetech-de doctor` report an error when the delivery method is in no WooCommerce shipping zone. Every order is refused then, and nothing said so.
+- **Database:** no change.
+
+## 1.0.0-m3.0-dev.42, 26 December 2026 (development, database 16)
+
+Not on staging yet. The number `dev.41` was never used.
+
+- **Added:** the delivery API accepts `occurred_at` with the status `dispatched` and stores it as `dispatched_at`, as it already did with `delivered`. Asked for after the Commerce Bridge's first trial on staging. Marking a delivery dispatched without a time still leaves the date empty. See the [API guide](docs/api/README.md#writes).
+- **Fixed:** saving tracking details on the shipment screen no longer resets the time of day of a dispatch date that was not changed.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.40, 26 December 2026 (development, database 16)
 
-Not on staging yet. The number `dev.39` belongs to other work.
+Not on staging yet.
 
 - **Fixed:** "Find" on Delivery Work did not find a cash on delivery order that nobody had started, although the order stood in the list. It now finds orders with and without a shipment.
 - **Added:** "Find" also takes `#54492`, `Order 54492`, the customer's name and the phone number, with or without the country code. When an order exists but has no delivery or pickup, the page says so and links to it.
 - **Changed:** each line on Delivery Work starts with the order number. The delivery's own number, such as `54492-D1`, stands below it.
 - **Database:** no change.
 
-## 1.0.0-m3.0-dev.38, 26 December 2026 (development, database 16)
+## 1.0.0-m3.0-dev.39, 26 December 2026 (development, database 16)
 
 Not on staging yet.
+
+- **Added:** on the [Holidays](docs/operations/HOLIDAYS.md) page, a holiday can be different in some Delivery Areas, in both directions. The other areas follow the shop. It needs no other system.
+- **Fixed:** the product page takes the promised date of the place the customer asks for, like the price does. A typed town that was not picked from the list, and every product with variations, could show the date without the area's own rules.
+
+## 1.0.0-m3.0-dev.38, 26 December 2026 (development, database 16)
+
+On staging since 26 December 2026, about 18:30 UTC.
 
 - **Fixed:** "Add to cart" pressed while the delivery options were still loading was refused, and the page came back without the chosen place. The button now waits for the options and then goes on. It works with themes that add to the cart in their own way. With several new options it shows them first. After 15 seconds, or when the options can't be loaded, it goes on without waiting and the server decides.
 - **Database:** no change.
 
 ## 1.0.0-m3.0-dev.37, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+On staging since 26 December 2026, about 18:30 UTC, as part of `dev.38`.
 
 - **Added:** delivery fees and limits are converted once beside seven more currency plugins: WPML's multicurrency (WCML), CURCY, YayCurrency, Currency Switcher by WP Wham, WPC Multi Currency, Price Based on Country and WooPayments. Tried with their free versions; WooPayments with a simulated account ([what was tried](docs/architecture/INTEGRATIONS.md)).
 - **Added:** a connection for Aelia Currency Switcher, a paid plugin. It follows its published instructions and was tried with a stand-in only.
@@ -46,7 +70,7 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.36, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+On staging since 26 December 2026, about 18:30 UTC, as part of `dev.38`.
 
 - **Fixed:** the hour, the weekday and holidays no longer stop an order. A product offered only with a same-day option could not be ordered after the "Order before" time or on a day without delivery. When no other Delivery Option is left, the option now stays and arrives on the next delivery day ([decision 53](docs/knowledge/TECHNICAL_DECISIONS.md)).
 - **Changed:** an option already in the cart keeps its price when its time passes. The customer is shown the new day once and confirms it. Before, the order was refused until they chose another option.

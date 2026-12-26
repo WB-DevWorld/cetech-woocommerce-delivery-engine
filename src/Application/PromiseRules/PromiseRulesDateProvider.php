@@ -105,7 +105,7 @@ final class PromiseRulesDateProvider implements PromiseDateProvider {
 			if ( null === $version ) { return null; }
 			$zone = ( $this->site_timezone )();
 			$policy = $effective->policy()->for_destination( $request->destination_zone_id, $request->fulfilment_availability );
-			$days = $this->calculator->window( $binding, $policy, $effective->calendars(), $at, ( $this->runtime )(), $zone );
+			$days = $this->calculator->window( $binding, $policy, $effective->calendars(), $at, ( $this->runtime )(), $zone, $request->destination_zone_id );
 			if ( null === $days ) { return null; }
 
 			return PromiseDisplay::window( $days['from'], $days['to'], $zone->getName(), self::REFERENCE_PREFIX . $candidate['scope'] . ':' . $version );

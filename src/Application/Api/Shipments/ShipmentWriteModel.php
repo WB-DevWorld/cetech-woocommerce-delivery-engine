@@ -61,7 +61,7 @@ final class ShipmentWriteModel {
 
 	/**
 	 * @param string|null $expected    The status the caller believes the shipment has now.
-	 * @param string|null $occurred_at RFC 3339 time of the delivery; only with `delivered`. Null means now.
+	 * @param string|null $occurred_at RFC 3339 time of the dispatch or delivery; only with `dispatched` or `delivered`.
 	 *
 	 * @throws ApiWriteRefusal
 	 */
@@ -71,7 +71,7 @@ final class ShipmentWriteModel {
 		if ( null === $target || ( null !== $expected && null === ShipmentStatus::tryFromMachineCode( $expected ) ) ) {
 			throw new ApiWriteRefusal( ApiWriteRefusal::INVALID_STATUS );
 		}
-		$happened = null === $occurred_at ? null : self::delivery_time( $target, $occurred_at );
+		$happened = null === $occurred_at ? null : self::reported_time( $target, $occurred_at );
 		$current  = $this->find( $shipment_id );
 		// Already there: the caller's goal is met, whatever it expected to find.
 		if ( null !== $expected && $current->status !== $target && $current->status->value !== $expected ) {
@@ -192,7 +192,7 @@ final class ShipmentWriteModel {
 		];
 	}
 
-	private static function delivery_time( ShipmentStatus $target, string $occurred_at ): string {
+	private static function reported_time( ShipmentStatus $target, string $occurred_at ): string {
 		try {
 			$time = ShipmentChangeRequest::utc( $occurred_at );
 		} catch ( ApiRequestError ) {
@@ -200,7 +200,7 @@ final class ShipmentWriteModel {
 		}
 		$now = time();
 		$at  = (int) strtotime( $time . ' UTC' );
-		if ( ShipmentStatus::Delivered !== $target || $at > $now + self::CLOCK_SKEW_SECONDS || $at < $now - self::MAX_REPORT_AGE_DAYS * 86400 ) {
+		if ( ! in_array( $target, [ ShipmentStatus::Dispatched, ShipmentStatus::Delivered ], true ) || $at > $now + self::CLOCK_SKEW_SECONDS || $at < $now - self::MAX_REPORT_AGE_DAYS * 86400 ) {
 			throw new ApiWriteRefusal( ApiWriteRefusal::INVALID_OCCURRED_AT );
 		}
 
