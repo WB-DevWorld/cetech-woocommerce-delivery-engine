@@ -16,7 +16,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 | Theme | Lessons |
 | --- | --- |
-| [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77, 79 |
+| [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77, 79, 82, 83 |
 | [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56 |
 | [Planning and scope](#planning-and-scope) | 14 to 19, 62 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
@@ -896,6 +896,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **What we learned:** Orders at the edge of a day show time zone faults only when the test shop is not in UTC. Ghana is, so a shop set to Accra hides them.
 - **Recommendation:** Write the expected figures before running the code. Test days and periods with a shop time zone other than UTC.
 
+### 82. The second plugin of a kind shows what the first one hid
+
+**Certainty:** Verified on a throwaway shop with orders in a browser and the real free plugins, 26 December 2026. One paid plugin with a stand-in only.
+
+- **Context:** The repair for one currency plugin ([76](#76-two-plugins-that-both-convert-a-price-convert-it-twice)) had to work with eight more.
+- **Challenge:** The first plugin only multiplies. The others also round to .99, keep a converted price for the whole request, round again on every page, convert while the shipping method adds its price, or go back to the shop's currency at checkout.
+- **Root cause:** The repair recognised "the price times the rate". A rounded price looked like a discount by another plugin and would have stayed.
+- **Action:** The source of each plugin was read before any code was written. Four of them have a hook to leave a shipping method out. For the others, the plugin itself is asked what it makes of the price.
+- **Outcome:** The same order gives the same delivery fee with every plugin, on both checkouts, with rounding rules and tax switched on.
+- **What we learned:** All plugins passed with their rounding off. Only the second round of tests, with rounding on, covers the difficult part. One plugin emptied its settings on its first page view, so a wrong result was the test's fault.
+- **Recommendation:** Before you call a repair general, try it with a second plugin that does the same job, with its less common settings on. Look for a published hook first.
+
 ### 76. Two plugins that both convert a price convert it twice
 
 **Certainty:** Verified on a throwaway shop with orders in a browser, 25 December 2026. Not on staging, and not with other switchers.
@@ -978,3 +990,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** The same orders now go through on both checkouts, with and without promised dates.
 - **What we learned:** A warning such as "leave at least one option open" in a manual is a sign that the software should do it.
 - **Recommendation:** For every rule that hides, closes or refuses, add a test in which nothing else is left. Then read the manual for sentences that ask staff to prevent a fault.
+
+### 83. A test that is faster than a person finds other things than a person
+
+**Certainty:** Verified on staging and on a throwaway shop, 26 December 2026.
+
+- **Context:** A script placed an order on staging and took it through all statuses in under two minutes.
+- **Challenge:** Two of seven emails were found, and the first attempt was refused with "Please select a delivery option". Both looked like faults that lose orders and messages.
+- **Root cause:** Two different things. The emails wait about a minute in WooCommerce's queue, and the plugin leaves out a status that is already over. The script changed the status every few seconds and read the emails before the queue was empty. The refusal was real: the button could be pressed before the options had arrived, and a slow server gives a customer enough time to do that.
+- **Action:** The order notes showed which emails had been made. The queue's times explained the rest. The button now waits for the options.
+- **Outcome:** One wrong alarm closed with evidence, one real fault repaired.
+- **What we learned:** On a fast test shop neither showed. Switching on the staging shop's setting, and slowing the answers down, showed both in minutes.
+- **Recommendation:** Give a test shop the same WooCommerce features as the real one. Try each step that loads something with an answer that takes several seconds, and with one that never comes.

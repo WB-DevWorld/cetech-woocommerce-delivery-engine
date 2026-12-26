@@ -152,6 +152,7 @@ final class ProductDeliverySelectorRenderer {
 				'delivery'    => CustomerStorefrontCopy::delivery(),
 				'storePickup' => CustomerStorefrontCopy::store_pickup(),
 				'estimated'   => __( 'Estimated delivery', 'cetech-woocommerce-delivery-engine' ),
+				'choose'      => __( 'Choose a delivery option.', 'cetech-woocommerce-delivery-engine' ),
 				'selectOption' => __( 'Please select a delivery option for this product.', 'cetech-woocommerce-delivery-engine' ),
 				'enterLocation' => __( 'Please enter a delivery location for this product.', 'cetech-woocommerce-delivery-engine' ),
 				'townHint'      => __( 'Start typing your town', 'cetech-woocommerce-delivery-engine' ),

@@ -52,6 +52,13 @@ final class WoocsCurrencySwitcher implements CurrencySwitcher {
 		return $this->sells_in_other_currencies();
 	}
 
+	public function converted_shipping_cost( float $cost ): ?float {
+		return null;
+	}
+
+	public function connect(): void {
+	}
+
 	private function sells_in_other_currencies(): bool {
 		return ! empty( $this->woocs->is_multiple_allowed );
 	}

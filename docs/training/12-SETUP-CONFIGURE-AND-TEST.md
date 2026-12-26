@@ -173,7 +173,8 @@ You can pass this without loading. Customers can then choose a region but no tow
 
 1. If **WooCommerce shipping** is **Action needed**, click **Configure WooCommerce Shipping** and follow **How to add the Delivery shipping method in WooCommerce** (after Settings in this guide). Come back here and refresh until it says **Ready**.  
 2. If you see **Activate Delivery Engine**, click it.  
-3. Click **Go to Delivery Overview**.
+3. Click **Go to Delivery Overview**.  
+4. If the shop uses the **WoodMart** theme, ask an administrator to switch off its own **Estimate delivery** feature in the theme settings. Otherwise customers see two different delivery dates. On the live shop, the owner decides first.
 
 **Check:** Overview is the everyday home. Setup Guide is gone from the left menu. Preview on a normal product is **Ready**.
 

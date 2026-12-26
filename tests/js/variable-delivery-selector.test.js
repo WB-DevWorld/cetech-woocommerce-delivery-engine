@@ -747,4 +747,24 @@ describe('Variable delivery selector controller', () => {
 		expect(controller.currentVariationId).toBe(0);
 		expect(controller.statusEl.getAttribute('data-state')).toBe('select');
 	});
+
+	it('add to cart waits for the options of the chosen variation', () => {
+		const { $form, ajax } = loadController();
+		const callbacks = {};
+		const request = { abort: vi.fn() };
+		['done', 'fail', 'always'].forEach((name) => { request[name] = (callback) => { callbacks[name] = callback; return request; }; });
+		ajax.mockReturnValue(request);
+		const button = document.createElement('button');
+		button.type = 'submit';
+		button.className = 'single_add_to_cart_button';
+		let added = 0;
+		button.addEventListener('click', (event) => { event.preventDefault(); added += 1; });
+		document.querySelector('form').appendChild(button);
+
+		$form.trigger('found_variation', { variation_id: 201 });
+		button.click();
+		expect(added).toBe(0);
+		callbacks.done(okPayload(201));
+		expect(added).toBe(1);
+	});
 });

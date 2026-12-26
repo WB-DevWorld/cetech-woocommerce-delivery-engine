@@ -68,6 +68,14 @@ Restore the database backup and the older plugin folder together. An older versi
 * New: a holiday can be different in some Delivery Areas, for example deliveries in one region while the rest of the shop is closed. Areas without a choice of their own follow the shop.
 * Fixed: the product page shows the promised date of the town the customer typed. Until the town was picked from the list it could show the shop's general date.
 
+= 1.0.0-m3.0-dev.38 =
+* Fixed: "Add to cart" pressed while the delivery options were still loading was refused, and the shopper had to choose the place again. The button now waits for the options, at most 15 seconds.
+
+= 1.0.0-m3.0-dev.37 =
+* Added: delivery fees are converted once beside seven more currency plugins, not only WOOCS/FOX: WPML's multicurrency (WCML), CURCY, YayCurrency, Currency Switcher by WP Wham, WPC Multi Currency, Price Based on Country and WooPayments. Aelia Currency Switcher is connected too, but was not tried with the real plugin.
+* Fixed: a fee keeps its exact amount when the currency plugin has rounding rules.
+* Fixed: with a currency plugin that is not known, a delivery fee can no longer be made lower by a second conversion.
+
 = 1.0.0-m3.0-dev.36 =
 * Fixed: customers can order at every hour of every day. A product offered only with an option such as "Same day" could not be ordered after its "Order before" time or on a day without delivery. Such an option now stays and arrives on the next delivery day.
 * Changed: an option already in the cart is no longer refused when its time passes. The customer sees the new day, confirms it, and the order is placed.

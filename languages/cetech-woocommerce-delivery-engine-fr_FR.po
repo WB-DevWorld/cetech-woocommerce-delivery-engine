@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "Last-Translator: \n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-26T17:12:23+00:00\n"
+"PO-Revision-Date: 2026-12-26T18:07:07+00:00\n"
 "POT-Creation-Date: 2026-12-25T18:48:41+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: CETECH WooCommerce Delivery Engine\n"
@@ -4448,8 +4448,8 @@ msgid "WooCommerce Multilingual"
 msgstr "WooCommerce Multilingual"
 
 #: src/Integrations/Status/IntegrationStatusCatalog.php
-msgid "No Delivery Engine multi-currency adapter is implemented in this release. Quotes still match the store currency exactly and fail closed on mismatch."
-msgstr "Cette version de Delivery Engine n’a pas d’adaptateur multidevise. Les prix doivent être exactement dans la devise de la boutique et sont refusés sinon."
+msgid "When its multicurrency is on, each delivery price is converted once, at its exchange rate."
+msgstr "Lorsque ses devises multiples sont activées, chaque prix de livraison est converti une seule fois, à son taux de change."
 
 #: src/Integrations/Status/IntegrationStatusCatalog.php
 msgid "WoodMart theme"
@@ -19687,6 +19687,11 @@ msgid "City / Town"
 msgstr "Ville"
 
 #: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
+#: src/Presentation/Frontend/VariableDeliverySelectorAssets.php
+msgid "Choose a delivery option."
+msgstr "Choisissez un mode de livraison."
+
+#: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
 msgid "Start typing your town"
 msgstr "Commencez à saisir votre ville"
 
@@ -19760,10 +19765,6 @@ msgstr "Prix de la livraison"
 #: src/Presentation/Frontend/VariableDeliverySelectorAssets.php
 msgid "Loading delivery choices…"
 msgstr "Chargement des choix de livraison…"
-
-#: src/Presentation/Frontend/VariableDeliverySelectorAssets.php
-msgid "Choose a delivery option."
-msgstr "Choisissez un mode de livraison."
 
 #: src/Presentation/Frontend/VariableDeliverySelectorAssets.php
 #: src/Presentation/Shared/CustomerStorefrontCopy.php

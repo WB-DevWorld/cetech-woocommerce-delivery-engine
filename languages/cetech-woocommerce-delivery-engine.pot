@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-26T17:12:15+00:00\n"
+"POT-Creation-Date: 2026-12-26T18:06:59+00:00\n"
 "Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.39\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -4443,7 +4443,7 @@ msgid "WooCommerce Multilingual"
 msgstr ""
 
 #: src/Integrations/Status/IntegrationStatusCatalog.php
-msgid "No Delivery Engine multi-currency adapter is implemented in this release. Quotes still match the store currency exactly and fail closed on mismatch."
+msgid "When its multicurrency is on, each delivery price is converted once, at its exchange rate."
 msgstr ""
 
 #: src/Integrations/Status/IntegrationStatusCatalog.php
@@ -19682,6 +19682,11 @@ msgid "City / Town"
 msgstr ""
 
 #: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
+#: src/Presentation/Frontend/VariableDeliverySelectorAssets.php
+msgid "Choose a delivery option."
+msgstr ""
+
+#: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
 msgid "Start typing your town"
 msgstr ""
 
@@ -19754,10 +19759,6 @@ msgstr ""
 
 #: src/Presentation/Frontend/VariableDeliverySelectorAssets.php
 msgid "Loading delivery choices…"
-msgstr ""
-
-#: src/Presentation/Frontend/VariableDeliverySelectorAssets.php
-msgid "Choose a delivery option."
 msgstr ""
 
 #: src/Presentation/Frontend/VariableDeliverySelectorAssets.php
