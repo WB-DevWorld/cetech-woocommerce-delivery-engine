@@ -6,7 +6,7 @@ It only reads. It has no switch: it is there when shipment records (`enable_ship
 
 ## The page
 
-From `dev.48` the page goes from the answer to the detail:
+From `dev.50` the page goes from the answer to the detail:
 
 1. **One sentence**: how the period went, from the late deliveries. Red when half or more were late, green when none was.
 2. **Four cards**: orders, late deliveries, failed deliveries, delivery income. The red part of a bar is the share that was late or failed. **Period before** is the same figure to compare with.

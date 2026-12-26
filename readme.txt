@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.49
+Stable tag: 1.0.0-m3.0-dev.50
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -64,12 +64,12 @@ Restore the database backup and the older plugin folder together. An older versi
 
 == Changelog ==
 
+= 1.0.0-m3.0-dev.50 =
+* Changed: the Delivery Report opens with one sentence and four answers, compared with the period before. Then it links the orders that need someone, and keeps every figure with how it is counted closed until you open it. The figures and the files are the same.
+
 = 1.0.0-m3.0-dev.49 =
 * Fixed: the box "Delivery information" on an order shows what was refunded from the delivery charge, and what is left.
 * Fixed: the same box shows the promised delivery date the customer sees, not the older estimate text.
-
-= 1.0.0-m3.0-dev.48 =
-* Changed: the Delivery Report opens with one sentence and four answers, compared with the period before. Then it links the orders that need someone, and keeps every figure with how it is counted closed until you open it. The figures and the files are the same.
 
 = 1.0.0-m3.0-dev.47 =
 * Added: the health check names the regions where checkout would refuse deliveries, because WooCommerce picks another shipping zone that has no Delivery method.
