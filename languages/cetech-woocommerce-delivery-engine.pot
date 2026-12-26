@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the CETECH WooCommerce Delivery Engine plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.43\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.46\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17583,7 +17583,7 @@ msgid "Full web address starting with http or https. Leave blank if there is no 
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
-msgid "The date the shipment left, if known. This does not mark the shipment as dispatched."
+msgid "Filled in when the shipment is marked dispatched. A date you type here stays, and does not mark the shipment as dispatched."
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php

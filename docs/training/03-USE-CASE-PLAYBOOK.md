@@ -274,7 +274,7 @@ Teaching example: Ghana pack → Greater Accra Selected Cities → Selected loca
 **When:** Staff are preparing, sending, and completing a delivery.  
 **Starting point:** The shipment detail screen.  
 **Steps:** Use the supported actions: **Awaiting fulfilment → Processing → Dispatched → In transit → Delivered**. If the job is late, use **Delayed**, then recover to a progressed status when it is moving again.  
-**What you should see:** Status matches the real physical job. Saving a tracking number does **not** change status by itself. **Dispatched** does not invent a dispatch date.  
+**What you should see:** Status matches the real physical job. Saving a tracking number does **not** change status by itself. **Dispatched** fills in today as the dispatch date, unless you typed one before.  
 **Customer impact:** Customers may see the corrected current status. They never see internal reasons.  
 **Order impact:** WooCommerce payment and totals stay as they were.  
 **Common mistake:** Inventing a status that is not on the screen, or leaving **Delayed** as a parking place for finished work.  

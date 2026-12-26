@@ -105,6 +105,8 @@ Stage 14E stored `dispatch_at` as UTC datetime from a date-only staff input. Sta
 
 **Display / staff date field:** convert that UTC datetime back through the site timezone and show the same calendar date.
 
+**Changed on 26 December 2026:** marking a shipment dispatched now fills in the date, see the [governing rules](DELIVERY-ENGINE-GOVERNING-RULES.md). The next paragraph is the rule before that.
+
 **Status vs date:** Mark as Dispatched does **not** invent `dispatch_at`. A shipment may be `dispatched` with no dispatch date. Saving a dispatch date still does not change status.
 
 Ghana/UTC passing is not the proof; tests cover a negative offset (`America/New_York`), a positive named zone (`Pacific/Auckland`), and a numeric `gmt_offset` of `+5.5`.
