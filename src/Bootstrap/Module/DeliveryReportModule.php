@@ -12,6 +12,7 @@ use CetechDeliveryEngine\Infrastructure\Persistence\WpdbDeliveryReportSource;
 use CetechDeliveryEngine\Presentation\Admin\Report\DeliveryReportFigures;
 use CetechDeliveryEngine\Presentation\Admin\Report\DeliveryReportPage;
 use CetechDeliveryEngine\Presentation\Admin\Report\DeliveryReportSheet;
+use CetechDeliveryEngine\Presentation\Admin\Report\DeliveryReportView;
 use CetechDeliveryEngine\Support\Logger;
 
 /**
@@ -36,7 +37,7 @@ final class DeliveryReportModule implements PluginModule {
 
 				return new DeliveryReportPage(
 					new DeliveryReportService( $c->get( DeliveryReportSource::class ), static fn (): \DateTimeImmutable => new \DateTimeImmutable( 'now', wp_timezone() ) ),
-					$figures,
+					new DeliveryReportView( $figures ),
 					new DeliveryReportSheet( $figures ),
 					$c->get( Logger::class )
 				);

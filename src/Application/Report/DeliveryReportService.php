@@ -71,6 +71,7 @@ final class DeliveryReportService {
 
 			if ( in_array( FeeStatus::tryFrom( (string) ( $row['fee_status'] ?? '' ) ), [ FeeStatus::WaitingForOffer, FeeStatus::Offered ], true ) ) {
 				++$report->fee_not_agreed;
+				$report->orders_without_fee[] = $id;
 			}
 		}
 
@@ -221,6 +222,10 @@ final class DeliveryReportService {
 			++$report->timing[ $timing->value ];
 			$line->late += $timing->is_late() ? 1 : 0;
 
+			if ( DeliveryTiming::Overdue === $timing && ! in_array( $order, $report->overdue_orders, true ) ) {
+				$report->overdue_orders[] = $order;
+			}
+
 			if ( $failed ) {
 				++$line->failed;
 				++$report->failed;
@@ -242,9 +247,13 @@ final class DeliveryReportService {
 		foreach ( $lines as $id => $line ) {
 			$delivery = $line->deliveries > 0 || ( $choices[ $id ]['delivery'] ?? false );
 
-			$report->with_delivery    += $delivery ? 1 : 0;
-			$report->with_pickup      += ( $choices[ $id ]['pickup'] ?? false ) ? 1 : 0;
-			$report->without_shipment += $delivery && 0 === $line->deliveries ? 1 : 0;
+			$report->with_delivery += $delivery ? 1 : 0;
+			$report->with_pickup   += ( $choices[ $id ]['pickup'] ?? false ) ? 1 : 0;
+
+			if ( $delivery && 0 === $line->deliveries ) {
+				++$report->without_shipment;
+				$report->orders_without_shipment[] = $id;
+			}
 		}
 	}
 }

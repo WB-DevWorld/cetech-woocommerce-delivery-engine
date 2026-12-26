@@ -92,10 +92,40 @@ final class DeliveryReportTest extends TestCase {
 		self::assertSame( [ '2027-02-01', '2027-02-28' ], [ $last->from, $last->to ] );
 	}
 
+	/** @return iterable<string, array{0: string, 1: string, 2: string, 3: string}> */
+	public static function periods_before(): iterable {
+		yield 'a whole month'             => [ '2026-12-01', '2026-12-31', '2026-11-01', '2026-11-30' ];
+		yield 'a whole short month'       => [ '2027-02-01', '2027-02-28', '2027-01-01', '2027-01-31' ];
+		yield 'this month so far'         => [ '2026-12-01', '2026-12-26', '2026-11-01', '2026-11-26' ];
+		yield 'more days than the month before' => [ '2027-03-01', '2027-03-30', '2027-02-01', '2027-02-28' ];
+		yield 'January'                   => [ '2027-01-01', '2027-01-31', '2026-12-01', '2026-12-31' ];
+		yield 'this year so far'          => [ '2026-01-01', '2026-12-26', '2025-01-01', '2025-12-26' ];
+		yield 'a leap day'                => [ '2028-01-01', '2028-02-29', '2027-01-01', '2027-02-28' ];
+		yield 'seven days'                => [ '2026-12-20', '2026-12-26', '2026-12-13', '2026-12-19' ];
+		yield 'one day'                   => [ '2026-03-05', '2026-03-05', '2026-03-04', '2026-03-04' ];
+	}
+
+	/** @dataProvider periods_before */
+	public function test_a_period_is_compared_with_the_one_before( string $from, string $to, string $before_from, string $before_to ): void {
+		$before = ReportPeriod::between( $from, $to, new \DateTimeZone( 'UTC' ) )?->before();
+
+		self::assertSame( [ $before_from, $before_to ], [ $before?->from, $before?->to ] );
+	}
+
 	public function test_a_refund_of_everything_gives_the_delivery_money_back_once(): void {
 		$report = $this->report( [ 'orders' => [ self::order( 1 ) ], 'refunds' => [ self::refund( 1, '-57.50', '-50', '-7.5' ), self::refund( 1, '-92.50', named: 0 ) ] ] );
 		$money  = $report->money['GHS'];
 		self::assertSame( [ 50.0, 7.5, 0.0, 0.0, 0.0 ], [ $money->given_back, $money->given_back_tax, $money->income(), $money->income_tax(), $money->unclear_refunds ] );
+	}
+
+	public function test_a_part_refund_of_the_delivery_lowers_the_income_or_what_is_still_to_be_paid(): void {
+		$refunds = [ self::refund( 1, '-10', '-10' ) ];
+
+		$paid = $this->report( [ 'orders' => [ self::order( 1 ) ], 'refunds' => $refunds ] )->money['GHS'];
+		self::assertSame( [ 1, 50.0, 10.0, 40.0, 7.5, 0.0, 0.0 ], [ $paid->paid_orders, $paid->charged, $paid->given_back, $paid->income(), $paid->income_tax(), $paid->unclear_refunds, $paid->not_paid ] );
+
+		$unpaid = $this->report( [ 'orders' => [ self::order( 1, [ 'paid' => 0 ] ) ], 'refunds' => $refunds ] )->money['GHS'];
+		self::assertSame( [ 0, 0.0, 0.0, 47.5 ], [ $unpaid->paid_orders, $unpaid->income(), $unpaid->given_back, $unpaid->not_paid ] );
 	}
 
 	public function test_an_unpaid_order_is_no_income_and_a_refund_of_it_is_not_taken_off(): void {

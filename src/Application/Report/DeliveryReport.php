@@ -42,6 +42,15 @@ final class DeliveryReport {
 	/** @var array<string, DeliveryMoney> By currency code. */
 	public array $money = [];
 
+	/** @var list<int> Orders with a delivery that is past its promised day and not delivered. */
+	public array $overdue_orders = [];
+
+	/** @var list<int> Orders behind $without_shipment. */
+	public array $orders_without_shipment = [];
+
+	/** @var list<int> Orders behind $fee_not_agreed. */
+	public array $orders_without_fee = [];
+
 	/** @param bool $too_many More orders than the report reads. No figure is filled in then. */
 	public function __construct( public readonly ReportPeriod $period, public readonly bool $too_many = false ) {
 		$this->timing = array_fill_keys( array_map( static fn ( DeliveryTiming $timing ): string => $timing->value, DeliveryTiming::cases() ), 0 );
