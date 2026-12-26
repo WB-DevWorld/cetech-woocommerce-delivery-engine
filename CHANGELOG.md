@@ -17,6 +17,15 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.45, 26 December 2026 (development, database 16)
+
+Not on staging yet. The numbers from `dev.41` to `dev.44` belong to other work.
+
+- **Changed:** when an order is deleted for good, its shipments with their items, history and promised dates, its returns and its collection days are deleted with it. Before, they stayed on Delivery Work and Shipments as open work for "Customer unavailable". The order also leaves the lists behind Needs Attention. **There is no undo except a backup.**
+- The trash changes nothing. While a rider holds cash for the order that was not handed in, its records stay, without the customer's details. The audit log and the events for other systems stay ([what goes and what stays](docs/operations/SECURITY_AND_PRIVACY.md#erase-export-and-keep-times)).
+- Orders deleted before this version keep their old records, and so do orders that are deleted directly in the database.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.40, 26 December 2026 (development, database 16)
 
 Not on staging yet. The number `dev.39` belongs to other work.

@@ -9,9 +9,14 @@ use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshot;
 use CetechDeliveryEngine\Application\Privacy\DeliveryDetailsEraser;
 use CetechDeliveryEngine\Application\Privacy\DeliveryRecordStore;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
+use CetechDeliveryEngine\Core\Versioning\SchemaVersion;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Returns\ReturnStatus;
+use CetechDeliveryEngine\Infrastructure\Persistence\AbstractWpdbRepository;
+use CetechDeliveryEngine\Infrastructure\Persistence\PickupScheduleSchema;
 use CetechDeliveryEngine\Infrastructure\Persistence\ReturnSchema;
+use CetechDeliveryEngine\Infrastructure\Persistence\RiderSchema;
+use CetechDeliveryEngine\Infrastructure\Persistence\ShipmentPromiseSchema;
 use CetechDeliveryEngine\Infrastructure\Persistence\ShipmentSchema;
 use CetechDeliveryEngine\Infrastructure\Persistence\TableNames;
 
@@ -46,6 +51,48 @@ final class WpdbDeliveryRecordStore implements DeliveryRecordStore {
 			$this->write( $wpdb->prepare( "UPDATE `{$returns}` SET customer_note = NULL, staff_note = NULL, revision = revision + 1, updated_at = UTC_TIMESTAMP() WHERE order_id = %d", $order_id ) );
 		}
 		$this->erase_api_answers( $order_id );
+	}
+
+	public function remove_deleted_order( int $order_id ): bool {
+		global $wpdb;
+
+		// Tidying up old copies in the other order storage deletes posts of orders that still exist.
+		if ( $order_id < 1 || $this->order_exists( $order_id ) ) {
+			return false;
+		}
+
+		return AbstractWpdbRepository::run_shared_unit( function () use ( $wpdb, $order_id ): bool {
+			$shipments    = TableNames::for( ShipmentSchema::SHIPMENTS_SUFFIX );
+			$of_shipments = "FROM `%s` t JOIN `{$shipments}` s ON s.id = t.shipment_id WHERE s.order_id = %%d";
+			if ( self::has_tables_of( RiderSchema::VERSION ) ) {
+				$riders = sprintf( $of_shipments, TableNames::for( RiderSchema::DELIVERIES ) );
+				$cash   = $wpdb->get_col( $wpdb->prepare( "SELECT t.id {$riders} AND t.cash_collected > 0 AND t.handed_in_at IS NULL FOR UPDATE", $order_id ) );
+				$this->assert_no_error();
+				if ( [] !== $cash ) {
+					$this->erase_order( $order_id );
+
+					return false;
+				}
+				$this->write( $wpdb->prepare( "DELETE t {$riders}", $order_id ) );
+			}
+			if ( ReturnSchema::is_ready() ) {
+				$returns = TableNames::for( ReturnSchema::RETURNS );
+				$items   = TableNames::for( ReturnSchema::ITEMS );
+				$this->write( $wpdb->prepare( "DELETE i FROM `{$items}` i JOIN `{$returns}` r ON r.id = i.return_id WHERE r.order_id = %d", $order_id ) );
+				$this->write( $wpdb->prepare( "DELETE FROM `{$returns}` WHERE order_id = %d", $order_id ) );
+			}
+			if ( self::has_tables_of( PickupScheduleSchema::VERSION ) ) {
+				$this->write( $wpdb->prepare( 'DELETE FROM `' . TableNames::for( PickupScheduleSchema::RESERVATIONS ) . '` WHERE order_id = %d', $order_id ) );
+			}
+			$this->write( $wpdb->prepare( 'DELETE t ' . sprintf( $of_shipments, TableNames::for( ShipmentSchema::ITEMS_SUFFIX ) ), $order_id ) );
+			$this->write( $wpdb->prepare( 'DELETE t ' . sprintf( $of_shipments, TableNames::for( ShipmentSchema::EVENTS_SUFFIX ) ), $order_id ) );
+			$this->write( $wpdb->prepare( 'DELETE FROM `' . TableNames::for( ShipmentPromiseSchema::SUFFIX ) . '` WHERE order_id = %d', $order_id ) );
+			if ( $this->write( $wpdb->prepare( "DELETE FROM `{$shipments}` WHERE order_id = %d", $order_id ) ) > 0 ) {
+				$this->erase_api_answers( $order_id );
+			}
+
+			return true;
+		} );
 	}
 
 	public function finished_orders( string $before, int $after_id, int $limit ): array {
@@ -135,13 +182,32 @@ final class WpdbDeliveryRecordStore implements DeliveryRecordStore {
 		return class_exists( \Automattic\WooCommerce\Utilities\OrderUtil::class ) && \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled();
 	}
 
-	private function write( string $sql ): void {
+	private static function has_tables_of( string $version ): bool {
+		return version_compare( (string) get_option( SchemaVersion::OPTION_NAME, '0' ), $version, '>=' );
+	}
+
+	/** Asks the table itself, because WooCommerce's caches may still know a deleted order. */
+	private function order_exists( int $order_id ): bool {
+		global $wpdb;
+
+		$sql    = $this->uses_order_tables() ? "SELECT id FROM `{$wpdb->prefix}wc_orders` WHERE id = %d" : "SELECT ID FROM `{$wpdb->posts}` WHERE ID = %d";
+		$exists = null !== $wpdb->get_var( $wpdb->prepare( $sql, $order_id ) );
+		$this->assert_no_error();
+
+		return $exists;
+	}
+
+	/** @return int Rows changed. */
+	private function write( string $sql ): int {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.NotPrepared -- prepared by the callers.
-		if ( false === $wpdb->query( $sql ) ) {
+		$changed = $wpdb->query( $sql );
+		if ( false === $changed ) {
 			throw new \RuntimeException( 'Delivery details could not be removed.' );
 		}
+
+		return (int) $changed;
 	}
 
 	private function assert_no_error(): void {
