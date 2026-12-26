@@ -22,6 +22,9 @@ parameters:
 		- ../../database
 		- ../../hq/cetech-delivery-hq.php
 		- ../../hq/src
+		- ../../manual-momo/cetech-manual-momo.php
+		- ../../manual-momo/uninstall.php
+		- ../../manual-momo/src
 	scanFiles:
 		- constants.php
 		- vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php

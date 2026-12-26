@@ -1,0 +1,13 @@
+.cetech-momo { margin: 0 0 2em; }
+.cetech-momo dl { margin: 0 0 1em; }
+.cetech-momo dl > div { display: flex; flex-wrap: wrap; gap: 0 1em; padding: .5em 0; border-bottom: 1px solid rgba(0, 0, 0, .12); }
+.cetech-momo dt { flex: 0 0 9em; margin: 0; font-weight: 400; }
+.cetech-momo dd { flex: 1 1 12em; margin: 0; overflow-wrap: anywhere; }
+.cetech-momo .cetech-momo-copy { min-height: 32px; margin-left: .5em; padding: .3em .8em; font-size: .9em; }
+.cetech-momo form p { margin: 0 0 1em; }
+.cetech-momo label, .cetech-momo small { display: block; }
+.cetech-momo input:not([type="hidden"]) { box-sizing: border-box; width: 100%; max-width: 28em; font-size: 16px; }
+.cetech-momo input[aria-invalid="true"] { outline: 2px solid #b32d2e; }
+.cetech-momo-left strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cetech-momo .cetech-momo-error { color: #b32d2e; font-weight: 600; }
+.cetech-momo .cetech-momo-error:empty { display: none; }

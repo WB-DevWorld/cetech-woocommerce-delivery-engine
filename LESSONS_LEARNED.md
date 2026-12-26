@@ -17,7 +17,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | Theme | Lessons |
 | --- | --- |
 | [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77, 79, 82 to 85 |
-| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56, 87, 88, 90 |
+| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56, 87 to 91 |
 | [Planning and scope](#planning-and-scope) | 14 to 19, 62 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
@@ -1086,3 +1086,14 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **What we learned:** The copy was correct. What was missing was what had happened since.
 - **Recommendation:** When a page shows a saved copy, ask which later events change its meaning, and show them beside it. When a text changes for customers, search for every staff page that prints the same field.
 - **It happened again:** the same evening staging showed "ready in 5 hours" on the product page and Tuesday on the order. The day from the pickup hours had reached the cart and the order, but not the product page. Search the customer pages too, from the first page to the last.
+
+### 91. An optional field needs its own test
+
+**Certainty:** Verified with browser orders on a throwaway shop, 26 December 2026.
+
+- **Context:** The form of the Manual MoMo plugin has one optional field, a picture of the payment.
+- **Challenge:** Sending the form with a picture failed for every customer. Without one it worked, and the unit tests and the static check were green.
+- **Root cause:** The code used a WordPress function that is loaded in the admin area only. The static check knows the function, but not where it is loaded.
+- **Action:** The file is loaded where it is used, and the browser tests send the form with and without a picture.
+- **What we learned:** The customer had already sent the money when the form failed. The least important field stopped the most important step.
+- **Recommendation:** Test each optional field filled in, as a customer on the shop's own pages. A function from `wp-admin/includes` needs its `require_once`.

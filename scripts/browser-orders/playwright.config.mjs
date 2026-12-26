@@ -8,7 +8,7 @@ const port = process.env.BROWSER_ORDERS_PORT || '8086';
 
 export default defineConfig({
 	testDir: '.',
-	testMatch: 'orders.spec.mjs',
+	testMatch: [ 'orders.spec.mjs', 'momo.spec.mjs' ],
 	outputDir: join(work, 'test-results'),
 	metadata: { work },
 	// One at a time: the tests switch the shop between its Blocks and its Classic checkout.

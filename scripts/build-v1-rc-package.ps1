@@ -111,7 +111,7 @@ New-Item -ItemType Directory -Path $DistDir -Force | Out-Null
 $ExcludeDirNames = @(
     '.git', '.github', 'dist', 'build', 'node_modules', 'tests', 'coverage',
     '.vscode', '.idea', '.cursor', 'vendor', 'training', 'test-results',
-    'Design Reference', 'docker', 'docs', 'scripts', 'hq'
+    'Design Reference', 'docker', 'docs', 'scripts', 'hq', 'manual-momo'
 )
 
 $ExcludeDirPrefixes = @(

@@ -45,6 +45,8 @@ Dotted lines are off by default. The integrations are described in [INTEGRATIONS
 
 [Delivery HQ](../../hq/README.md), in `hq/`, is a **separate** plugin for a central delivery service. It shares no code or tables with this one and is not deployed anywhere.
 
+[Manual MoMo](../../manual-momo/README.md), in `manual-momo/`, is a **separate** plugin too: a payment method for Mobile Money that staff confirm by hand. It is no part of this plugin's package, so an update of one can't break the other.
+
 ## Layers
 
 | Layer | Holds | May depend on |

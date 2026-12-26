@@ -71,6 +71,7 @@ These pages change often. Everything below explains and does not report status.
 | Page | Holds |
 | --- | --- |
 | [Operations guide](docs/operations/OPERATIONS_GUIDE.md) | Install, set up, watch, pause |
+| [Manual MoMo](manual-momo/README.md) | The separate payment plugin: set-up, staff steps, rules, data |
 | [Backup and recovery](docs/operations/BACKUP_AND_RECOVERY.md) | Going back, disaster recovery, what was tried |
 | [Clean start](docs/operations/CLEAN_START.md) | Emptying a test shop and keeping its locations: what goes, what stays, why |
 | [Delivery fee after the order](docs/operations/DELIVERY_FEE_AFTER_ORDER.md) | Ordering for a place without a price: settings, staff steps, refusal rule, how it is built |
