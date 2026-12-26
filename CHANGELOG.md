@@ -27,21 +27,21 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.50, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+On the new staging shop since 26 December 2026, about 23:30 UTC.
 
 - **Changed:** the Delivery Report reads at a glance. It opens with one plain sentence on how the period went. Four cards answer how many orders, how many late, how many failed and what delivery brought in, each with the figure of the period before. **Worth a look** lists what someone can still do, with a link to each order. Every figure and how it is counted is below, closed until you open it, with currencies side by side. The figures, the rights and the downloaded files are the same.
 - **Database:** no change.
 
 ## 1.0.0-m3.0-dev.49, 26 December 2026 (development, database 16)
 
-Not on staging yet. The number `dev.48` was never used.
+On staging as part of `dev.50`. The number `dev.48` was never used.
 
 - **Fixed:** after a refund, the box **Delivery information** on a WooCommerce order still showed the full delivery charge and nothing else. It now shows the refund and what is left, for each delivery and for the order. Other refunds are shown for the whole order.
 - **Fixed:** the same box showed the estimate text of the Delivery Option, such as "Monday to Saturday", beside a promised date. It now shows what the customer reads on the order: the promised date or the collection day, and the estimate only when there is none.
 
 ## 1.0.0-m3.0-dev.47, 26 December 2026 (development, database 16)
 
-On the new staging shop since 26 December 2026, about 22:25 UTC.
+On the new staging shop on 26 December 2026, from about 22:25 to 23:30 UTC.
 
 - **Added:** the setup check and `wp cetech-de doctor` name the regions where checkout would refuse a delivery. WooCommerce uses the first shipping zone that fits an address, so on a shop with several zones the Delivery method can be in a zone that no customer reaches. It is an error when no region of the shop's country is covered, and a warning when some aren't.
 - **Documentation:** the steps for a [first install](docs/operations/OPERATIONS_GUIDE.md#first-install-on-a-shop-that-already-sells) on a shop with several shipping zones, and a safer way back.
