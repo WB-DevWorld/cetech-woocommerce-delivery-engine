@@ -118,6 +118,16 @@ final class DeliveryReportTest extends TestCase {
 		self::assertSame( [ 50.0, 7.5, 0.0, 0.0, 0.0 ], [ $money->given_back, $money->given_back_tax, $money->income(), $money->income_tax(), $money->unclear_refunds ] );
 	}
 
+	public function test_a_part_refund_of_the_delivery_lowers_the_income_or_what_is_still_to_be_paid(): void {
+		$refunds = [ self::refund( 1, '-10', '-10' ) ];
+
+		$paid = $this->report( [ 'orders' => [ self::order( 1 ) ], 'refunds' => $refunds ] )->money['GHS'];
+		self::assertSame( [ 1, 50.0, 10.0, 40.0, 7.5, 0.0, 0.0 ], [ $paid->paid_orders, $paid->charged, $paid->given_back, $paid->income(), $paid->income_tax(), $paid->unclear_refunds, $paid->not_paid ] );
+
+		$unpaid = $this->report( [ 'orders' => [ self::order( 1, [ 'paid' => 0 ] ) ], 'refunds' => $refunds ] )->money['GHS'];
+		self::assertSame( [ 0, 0.0, 0.0, 47.5 ], [ $unpaid->paid_orders, $unpaid->income(), $unpaid->given_back, $unpaid->not_paid ] );
+	}
+
 	public function test_an_unpaid_order_is_no_income_and_a_refund_of_it_is_not_taken_off(): void {
 		$report = $this->report( [ 'orders' => [ self::order( 1, [ 'paid' => 0 ] ), self::order( 2, [ 'paid' => 0 ] ) ], 'refunds' => [ self::refund( 2, '-150' ) ] ] );
 		$money  = $report->money['GHS'];
