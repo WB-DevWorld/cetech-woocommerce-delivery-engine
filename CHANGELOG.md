@@ -47,7 +47,7 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.43, 26 December 2026 (development, database 16)
 
-Not on staging yet. Found while rehearsing a [first install](docs/operations/OPERATIONS_GUIDE.md#first-install-on-a-shop-that-already-sells) on a throwaway shop.
+On staging since 26 December 2026, about 20:45 UTC. Found while rehearsing a [first install](docs/operations/OPERATIONS_GUIDE.md#first-install-on-a-shop-that-already-sells) on a throwaway shop.
 
 - **Fixed:** without a location pack, a shopper who had only a country was offered the options of every Delivery Area in it. With one price for a region and one for "the country except that region", the product page showed the wrong option, and checkout then refused the order. The page now asks for the region when an area needs it. Areas for a whole country still ask for nothing more.
 - **Fixed:** after a partial refund, or when staff edited the order, the staff page of a delivery still showed the first quantities. It now shows what the order has now, with the earlier number beside it, and names goods that are on none of the order's shipments. The shipment itself is not changed.
@@ -56,7 +56,7 @@ Not on staging yet. Found while rehearsing a [first install](docs/operations/OPE
 
 ## 1.0.0-m3.0-dev.42, 26 December 2026 (development, database 16)
 
-Not on staging yet. The number `dev.41` was never used.
+On staging since 26 December 2026, as part of `dev.43`. The number `dev.41` was never used.
 
 - **Added:** the delivery API accepts `occurred_at` with the status `dispatched` and stores it as `dispatched_at`, as it already did with `delivered`. Asked for after the Commerce Bridge's first trial on staging. Marking a delivery dispatched without a time still leaves the date empty. See the [API guide](docs/api/README.md#writes).
 - **Fixed:** saving tracking details on the shipment screen no longer resets the time of day of a dispatch date that was not changed.
@@ -64,7 +64,7 @@ Not on staging yet. The number `dev.41` was never used.
 
 ## 1.0.0-m3.0-dev.40, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+On staging since 26 December 2026, as part of `dev.43`.
 
 - **Fixed:** "Find" on Delivery Work did not find a cash on delivery order that nobody had started, although the order stood in the list. It now finds orders with and without a shipment.
 - **Added:** "Find" also takes `#54492`, `Order 54492`, the customer's name and the phone number, with or without the country code. When an order exists but has no delivery or pickup, the page says so and links to it.
@@ -73,7 +73,7 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.39, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+On staging since 26 December 2026, as part of `dev.43`.
 
 - **Added:** on the [Holidays](docs/operations/HOLIDAYS.md) page, a holiday can be different in some Delivery Areas, in both directions. The other areas follow the shop. It needs no other system.
 - **Fixed:** the product page takes the promised date of the place the customer asks for, like the price does. A typed town that was not picked from the list, and every product with variations, could show the date without the area's own rules.
