@@ -64,6 +64,15 @@ final class ShipmentWorkspaceQuery {
 		return new ShipmentWorkspaceListResult( $rows, $result->total, $result->page, $result->per_page );
 	}
 
+	/**
+	 * The other shipments of the same order, oldest first.
+	 *
+	 * @return list<Shipment>
+	 */
+	public function siblings( Shipment $shipment ): array {
+		return array_values( array_filter( $this->shipments->findByOrderId( $shipment->order_id ), static fn ( Shipment $other ): bool => $other->id !== $shipment->id ) );
+	}
+
 	public function detail( int $shipment_id ): ?ShipmentWorkspaceDetail {
 		if ( $shipment_id <= 0 ) {
 			return null;
@@ -88,7 +97,11 @@ final class ShipmentWorkspaceQuery {
 			$this->order_edit_url( $order ),
 			$this->customer_label( $order ),
 			$this->order_item_facts( $order ),
-			$order instanceof WC_Order ? DeliveryContact::from_order( $order ) : null
+			$order instanceof WC_Order ? DeliveryContact::from_order( $order ) : null,
+			$order instanceof WC_Order ? DayDeliveriesQuery::unpaid_amount( $order ) : null,
+			$order instanceof WC_Order ? (string) $order->get_status() : '',
+			$order instanceof WC_Order && ( new CashOnDeliveryGateways() )->includes( (string) $order->get_payment_method() ),
+			$order instanceof WC_Order && '' !== trim( (string) $order->get_billing_email() )
 		);
 	}
 

@@ -68,6 +68,12 @@ Restore the database backup and the older plugin folder together. An older versi
 * Added: a system that publishes products can ask over the API what the shop offers in a country or place. When something is missing, the answer says why and links to the page where staff put it right, and staff can go straight back.
 * Added: a shipment in the API names the steps that can follow.
 
+= 1.0.0-m3.0-dev.34 =
+* Added: Delivery Work, a list of every order that still needs something from the shop. It is the first page of the menu, and on the dashboard and each order.
+* Changed: a delivery or pickup opens as steps: check, pack, send, deliver, or check, set aside, hand over. The page says what to do now, who has the goods and what comes next, and offers the next order. Staff can look back at a step or undo it.
+* Added: staff record that goods are packed. Customers don't see it.
+* Added: a way back to the Setup Guide from the full pages it opens.
+
 = 1.0.0-m3.0-dev.32 =
 * Added: systems that publish products can ask over the API whether a product can be sold with delivery or pickup, and what the shop's default delivery setup is. Read only, for staff accounts, and only while the API is switched on.
 * Added: a pickup in the API shows the last day the store keeps it.

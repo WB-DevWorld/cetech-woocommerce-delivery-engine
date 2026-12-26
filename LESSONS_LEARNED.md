@@ -954,3 +954,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** One gap closed and several proposals written down, from one evening of reading.
 - **What we learned:** The drill compared tables, and every table was equal. It could not show that being equal to yesterday can be wrong.
 - **Recommendation:** Before you write up a lesson, search the other teams' files for the same subject. For every restore, ask what must not come back.
+
+### 80. A page with all the right buttons can still leave people guessing
+
+**Certainty:** Verified on a throwaway shop with a shop manager's login, 26 December 2026. Not yet tried by staff who had no help.
+
+- **Context:** The staff pages for deliveries were complete. Every status could be set, every rule was tested, and the training guide explained the order of the buttons.
+- **Challenge:** The owner said that staff had to guess what to do next. They were right. To deliver one paid order, a person had to search the menu twice. On the order's page the filled buttons were "Update current estimate" and "Save tracking". The button that was needed stood far below, looked like the others, and named a status, not an action.
+- **Root cause:** Each feature was added to the page and tested by itself. Nobody had walked one order from sign-in to delivered and counted. The order of the work was written only in the guide.
+- **Action:** We counted clicks, menu searches and filled buttons first. Then the page was turned around: the present step on top with one filled button, everything else folded below, and the next order offered at the end.
+- **Outcome:** No menu searches, one filled button, and the next action in the first screen. The number of clicks stayed at 7, with one more fact recorded.
+- **What we learned:** The clicks were never the problem. If we had only counted those, we would have changed nothing.
+- **Recommendation:** Walk each new staff feature from sign-in to the finished job, as a person who has not read the guide. Count how often they must search, and ask at every page: where am I, what do I do, what comes next, how do I go back.

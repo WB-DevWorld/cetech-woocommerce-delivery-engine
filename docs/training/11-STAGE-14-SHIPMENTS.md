@@ -42,9 +42,50 @@ Tracking links on their own do **not** create shipments. This does **not** call 
 
 ---
 
+## Delivery work, step by step
+
+**Delivery Engine → Delivery Work** is where the working day starts, from `1.0.0-m3.0-dev.34` on. It is also a box on the WordPress dashboard and on every WooCommerce order, so nobody has to search the menu. It needs **Manage shipments**, and **Update shipment status** to press the buttons.
+
+The list holds every order that still needs something, problems first, then the oldest. Each line says who, what and where, which step the order is at, and has one button that opens that step.
+
+| List | What is in it |
+|------|---------------|
+| New | Orders nobody has started, cash on delivery ones included |
+| To pack | Checked. The goods still have to be packed, or set aside for a pickup |
+| To send out | Packed, waiting to leave the shop |
+| On the way | With a rider, a courier or the bus station |
+| Waiting to be collected | Pickups that are ready |
+| Problem | Delayed, not delivered, or brought back |
+
+An order opens as one page with its steps on top. A delivery has four: **Check the order, Pack the goods, Send it out, Deliver to the customer**. A pickup has three: **Check the order, Set the goods aside, Hand over to the customer**.
+
+1. Read what the page asks. It shows the goods, the customer and the address, and says who has the goods now.
+2. Do it. Then press the one filled button, which says what is true afterwards, such as **The goods are packed**.
+3. The page says that it is saved and opens the next step of the same order.
+4. When you are done with the order for now, the page offers the next one.
+
+| You want to | Do this |
+|-------------|---------|
+| Look at an earlier step | Click it. Looking changes nothing |
+| Go back because something was recorded by mistake | Open the step, choose **This was a mistake: do this step again**, and press **Go back to**. Once the goods have left the shop, you also write what was wrong. The customer gets no email about it |
+| Record that the customer was not there | **It could not be delivered**, with the reason. The page then asks you to call the customer |
+| Record a delay, or cancel | **Something else happened** |
+| Return to the list | **Back to Delivery Work** at the top. Your list, page and place are kept |
+| Stop in the middle | Just stop. The order is at the same step for you or a colleague |
+
+Good to know:
+
+- Only what is pressed is recorded. Opening, reloading or printing changes nothing.
+- If a colleague changed the order while your page was open, nothing is saved. The page says what the order is now and repeats what you typed.
+- "Packed" is for staff. The customer still reads **Processing**, and gets no email. Goods that come back must be packed again.
+- The page warns when the order is not paid, was cancelled, or has no address or phone number.
+- **More about this order** holds tracking, the estimate, the charge, the history and **Correct status**.
+
+---
+
 ## Shipments menu
 
-When shipment records are on, authorised staff see **Delivery Engine → Shipments**.
+When shipment records are on, authorised staff see **Delivery Engine → Shipments**. It lists every delivery and pickup, finished ones too. For what has to be done now, use **Delivery Work**.
 
 Use the list to search and open a shipment. The detail screen shows:
 
@@ -74,11 +115,11 @@ Each delivery shows the address, the phone number with **Call** and **WhatsApp**
 | Today | Promised for today, or already out with the rider. |
 | No fixed day | The order has no promised date, or staff changed the estimate by hand. Decide yourself when it goes out. |
 
-**Later days** and **Delivered today** have their own tabs. Pickups are not here: they are under **Shipments**.
+**Later days** and **Delivered today** have their own tabs. Pickups are not here: they are under **Delivery Work**. Under each status is a link to the next step of that delivery.
 
 A normal day:
 
-1. If the page says that cash on delivery orders are not in the list yet, open **Needs Attention** and create their shipments first.
+1. If the page says that cash on delivery orders are not in the list yet, press **Check new orders** and check them first.
 2. Choose an **Area** if one rider takes one area.
 3. Tick the rider's deliveries and press **Print list**. Only the ticked ones are printed. With nothing ticked, all are.
 4. When the goods leave, tick them, choose the status and press **Change status**.
@@ -240,7 +281,7 @@ At collection, check the order number and the name on the order. Ask for an ID c
 
 **Delayed** can appear when the shipment is late; recover it to a progressed status when movement resumes.
 
-Use only the supported status actions on the shipment screen. Do not invent a status.
+Use the buttons of the step on the shipment's page: [Delivery work, step by step](#delivery-work-step-by-step). Do not invent a status.
 
 Marking **Dispatched** does not invent a dispatch date. A shipment may be dispatched with no dispatch date.
 
@@ -331,9 +372,9 @@ Cash on Delivery is a real fulfilment job even when payment has not been recorde
 1. The customer places a COD order. Thank You is normal.
 2. WooCommerce may mark the order Processing. Delivery Engine does **not** automatically create a shipment while payment is unconfirmed (`date_paid` empty).
 3. **Needs Attention** shows an action-required row: Cash on Delivery order awaiting shipment creation.
-4. Staff open **View Order** and/or **Create Shipment**.
-5. The preview is filled from the **saved order delivery details**. Staff confirm. They do not re-enter delivery prices or options.
-6. The shipment is created. The COD Needs Attention task clears.
+4. Staff open the order in **Delivery Work**, under **New**, or from Needs Attention.
+5. The page is filled from the **saved order delivery details**. Staff check them. They do not re-enter delivery prices or options.
+6. **The order is right: start packing** creates the shipment and opens the next step. The COD Needs Attention task clears.
 7. If payment is recorded later, Delivery Engine must **not** create a second shipment.
 
 Do **not** mark the order paid just to force a shipment. Do **not** expect automatic COD creation.
@@ -460,7 +501,7 @@ Administrators keep full access.
 
 Other roles are granted in **Settings → Access**:
 
-- **Manage shipments** — open Shipments, Today's Deliveries, the Delivery Report, Riders and Returns, see customers' addresses and phone numbers, view detail, save tracking, create a shipment from an order
+- **Manage shipments** — open Delivery Work, Shipments, Today's Deliveries, the Delivery Report, Riders and Returns, see customers' addresses and phone numbers, view detail, save tracking, create a shipment from an order
 - **Update shipment status** — change status, for one or many, corrections, current ETA
 
 A person who can view shipments must not change status unless update permission is granted. Hiding a menu item is not security; the server still checks permission.

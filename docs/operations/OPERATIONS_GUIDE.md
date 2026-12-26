@@ -91,6 +91,7 @@ What to know:
 | Look at | How often | What it tells you |
 | --- | --- | --- |
 | Needs Attention | Daily | Refused checkouts, products without a usable option, orders without a shipment, late pickups |
+| Delivery Work, when shipment records are on | All day | Every order that still needs something from the shop, and its next step |
 | Today's Deliveries, when shipment records are on | Daily | What goes out today, what is late, and what has no fixed day |
 | Delivery Report, when shipment records are on | Monthly | Orders, late and failed deliveries, delivery income. [How it counts](DELIVERY_REPORT.md) |
 | Riders, when the rider page is on | Daily | Deliveries without a rider, and the cash each rider still has to hand in |
