@@ -84,7 +84,7 @@ final class CustomerShipmentQuery {
 		return new CustomerShipmentCard(
 			$this->reference( $shipment ),
 			$this->delivery_option_label( $shipment ),
-			$with_steps ? $this->step_label( $shipment->status ) : $shipment->status->label(),
+			$with_steps ? $this->step_label( $shipment, $shipment->status ) : StationDeliveryOptions::status_label( $shipment ),
 			$this->eta_text( $shipment ),
 			$this->eta_was_updated( $shipment ),
 			count( $items ),
@@ -97,7 +97,8 @@ final class CustomerShipmentQuery {
 			$shipment->isPickup(),
 			$this->status_help( $shipment ),
 			$this->steps( $shipment, $events ),
-			ShipmentStatus::ReadyForCollection === $shipment->status ? CollectionHold::last_day( $events ) : ''
+			ShipmentStatus::ReadyForCollection === $shipment->status ? CollectionHold::last_day( $events ) : '',
+			StationDeliveryOptions::serves( $shipment )
 		);
 	}
 
@@ -140,18 +141,18 @@ final class CustomerShipmentQuery {
 
 		return array_map(
 			fn ( array $step ): array => [
-				'label' => $this->step_label( $step['status'] ),
+				'label' => $this->step_label( $shipment, $step['status'] ),
 				'when'  => ShipmentDispatchDate::to_display_with_time( $step['at'] ),
 			],
 			array_reverse( $steps )
 		);
 	}
 
-	private function step_label( ShipmentStatus $status ): string {
+	private function step_label( Shipment $shipment, ShipmentStatus $status ): string {
 		return match ( $status ) {
 			ShipmentStatus::AwaitingFulfilment => __( 'Order received', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentStatus::Processing => __( 'Being prepared', 'cetech-woocommerce-delivery-engine' ),
-			default => $status->label(),
+			default => StationDeliveryOptions::status_label( $shipment, $status ),
 		};
 	}
 
@@ -163,7 +164,8 @@ final class CustomerShipmentQuery {
 			ShipmentStatus::AwaitingFulfilment, ShipmentStatus::Processing => $shipment->isPickup()
 				? __( 'Not ready yet. Please wait until this says “Ready for collection” before you come.', 'cetech-woocommerce-delivery-engine' )
 				: '',
-			ShipmentStatus::OutForDelivery => __( 'Your items are on the way to you.', 'cetech-woocommerce-delivery-engine' ),
+			ShipmentStatus::InTransit => StationDeliveryOptions::serves( $shipment ) ? __( 'The station has your items.', 'cetech-woocommerce-delivery-engine' ) : '',
+			ShipmentStatus::OutForDelivery => StationDeliveryOptions::serves( $shipment ) ? __( 'Your items are on the way to the station.', 'cetech-woocommerce-delivery-engine' ) : __( 'Your items are on the way to you.', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentStatus::FailedAttempt => __( 'We could not complete the delivery. Contact us to arrange another attempt.', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentStatus::ReturnedToStore => __( 'Your items are back at our store. Contact us to agree what happens next.', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentStatus::ReadyForCollection => __( 'Your items are set aside for you to collect.', 'cetech-woocommerce-delivery-engine' ),

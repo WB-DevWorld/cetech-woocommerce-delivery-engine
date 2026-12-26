@@ -15,7 +15,7 @@ use CetechDeliveryEngine\Bootstrap\DataLifecycleManifest;
  */
 final class CleanStartPolicy {
 
-	public const VERSION = 7;
+	public const VERSION = 8;
 
 	/** The only mode so far: everything the plugin holds goes, installed locations stay. */
 	public const MODE = 'keep_location_packs';
@@ -59,6 +59,7 @@ final class CleanStartPolicy {
 		'cetech_de_wpml_texts', // Made again from the new settings.
 		'cetech_de_product_messages', // They tell customers about delivery settings that go.
 		'cetech_de_payment_date_options', // Lists Delivery Options by id.
+		'cetech_de_station_options', // Lists Delivery Options by id.
 		'cetech_de_holidays', // Part of the delivery setup, like the promise rules that use it.
 	];
 

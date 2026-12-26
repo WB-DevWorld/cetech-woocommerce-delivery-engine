@@ -144,7 +144,8 @@ final class ManualShipmentCreationPreviewFactory {
 				false,
 				! $complete,
 				$number,
-				$id
+				$id,
+				! $plan->is_pickup() && StationDeliveryOptions::includes( $plan->delivery_offer_id )
 			);
 		}
 

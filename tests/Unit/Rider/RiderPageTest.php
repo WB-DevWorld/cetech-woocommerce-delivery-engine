@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Tests\Unit\Rider;
 
 use CetechDeliveryEngine\Application\Rider\RiderDeliveryService;
 use CetechDeliveryEngine\Application\Rider\RiderLinks;
+use CetechDeliveryEngine\Application\Shipment\StationDeliveryOptions;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Shipment\Shipment;
 use CetechDeliveryEngine\Presentation\Rest\RateLimit\PublicRateLimiter;
@@ -170,5 +171,26 @@ final class RiderPageTest extends RiderTestCase {
 		foreach ( RiderDeliveryService::REASONS as $reason ) {
 			self::assertStringContainsString( 'value="' . $reason . '"', $html );
 		}
+	}
+
+	public function test_a_parcel_for_a_station_is_handed_to_the_station_and_leaves_the_list(): void {
+		$shipment = $this->delivery( 1, $this->kofi, ShipmentStatus::Dispatched, option: 31 );
+		update_option( StationDeliveryOptions::OPTION, [ 31 ] );
+		$html = $this->open( $this->kofi )['html'];
+
+		self::assertStringContainsString( 'Take this to the station', $html );
+		self::assertStringContainsString( 'The station has it', $html );
+		self::assertStringNotContainsString( 'I am on my way', $html );
+
+		self::assertSame( 'at_station', $this->tap( $this->kofi, 'station', $shipment ) );
+		self::assertSame( ShipmentStatus::InTransit, $this->shipments->findById( $shipment->id )?->status );
+		self::assertStringNotContainsString( 'Order 1<', $this->open( $this->kofi )['html'] );
+	}
+
+	public function test_only_a_parcel_for_a_station_can_be_handed_to_one(): void {
+		$shipment = $this->delivery( 1, $this->kofi, ShipmentStatus::Dispatched );
+
+		self::assertSame( 'not_possible', $this->tap( $this->kofi, 'station', $shipment ) );
+		self::assertSame( ShipmentStatus::Dispatched, $this->shipments->findById( $shipment->id )?->status );
 	}
 }

@@ -15315,8 +15315,7 @@ msgstr "Rechercher une expédition, une commande ou un suivi"
 msgid "Delivery address"
 msgstr "Adresse de livraison"
 
-#: src/Presentation/Admin/ShipmentGuide.php
-#: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Admin/ShipmentPresentation.php
 msgid "Note from the customer"
 msgstr "Note du client"
 
@@ -15436,10 +15435,6 @@ msgstr "Ouvrir l’éditeur protégé de l’estimation"
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "The original checkout estimate cannot be changed. Update only the current operational estimate. The reason stays internal and is not shown to the customer."
 msgstr "L’estimation donnée à la commande ne peut pas être modifiée. Mettez à jour seulement l’estimation actuelle de l’équipe. La raison reste interne et n’est pas montrée au client."
-
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Human-readable estimate text, matching the original checkout estimate format. This is not recalculated from current product settings."
-msgstr "Texte d’estimation facile à lire, dans le même format que l’estimation donnée à la commande. Il n’est pas recalculé à partir des réglages actuels du produit."
 
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Reason for updating the estimate"
@@ -20830,3 +20825,189 @@ msgstr "Tous les chiffres et leur mode de calcul"
 #, php-format
 msgid "Period before: %s"
 msgstr "Période précédente : %s"
+
+#: src/Application/Rider/RiderDeliveryService.php
+msgid "gave it to the station"
+msgstr "l’a remis à la gare"
+
+#: src/Application/Shipment/CustomerShipmentQuery.php
+msgid "The station has your items."
+msgstr "La gare a vos articles."
+
+#: src/Application/Shipment/CustomerShipmentQuery.php
+msgid "Your items are on the way to the station."
+msgstr "Vos articles sont en route vers la gare."
+
+#: src/Application/Shipment/ShipmentStatusEmailContent.php
+#: src/Presentation/Admin/ShipmentGuide.php
+#: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Frontend/CustomerShipmentRenderer.php
+msgid "Estimated arrival at the station"
+msgstr "Arrivée estimée à la gare"
+
+#: src/Application/Shipment/StationDeliveryOptions.php
+msgid "With the station"
+msgstr "À la gare"
+
+#: src/Application/Shipment/StationDeliveryOptions.php
+msgid "On the way to the station"
+msgstr "En route vers la gare"
+
+#: src/Presentation/Admin/DeliveryOffersPage.php
+msgid "Ends at a bus or parcel station"
+msgstr "Se termine à une gare routière ou de colis"
+
+#: src/Presentation/Admin/DeliveryOffersPage.php
+msgid "Tick this when you take the parcel to a station and not to the customer’s address. Staff and customers then read about the station after the order. It changes no price and nothing at checkout. Ask customers in the description above to write the station in the order notes."
+msgstr "Cochez ceci quand vous apportez le colis à une gare et non à l’adresse du client. Après la commande, le personnel et les clients lisent alors qu’il s’agit d’une gare. Cela ne change aucun prix ni rien au paiement. Dans la description ci-dessus, demandez aux clients d’écrire la gare dans les notes de commande."
+
+#: src/Presentation/Admin/DeliveryOffersPage.php
+msgid "Delivery Option saved, but not the tick for the station. Try again."
+msgstr "L’option de livraison est enregistrée, mais pas la case de la gare. Réessayez."
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Deliver through the station"
+msgstr "Livrer par la gare"
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Record when the station has the parcel"
+msgstr "Notez quand la gare a le colis"
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Wait until the customer has the goods"
+msgstr "Attendez que le client ait la marchandise"
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Read the order below. Check that the goods are in the shop, that the phone number is right, and that you know which station the customer wants."
+msgstr "Lisez la commande ci-dessous. Vérifiez que la marchandise est en magasin, que le numéro de téléphone est bon et que vous savez quelle gare le client veut."
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The goods have left the shop for the station. Record it when the station has taken the parcel."
+msgstr "La marchandise a quitté le magasin pour la gare. Notez-le quand la gare a pris le colis."
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The station has the parcel. Come back when you know that the customer has the goods. Call the customer if you are not sure."
+msgstr "La gare a le colis. Revenez quand vous savez que le client a la marchandise. Appelez le client si vous n’êtes pas sûr."
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The parcel is on the way to the station. Come back when you know that the customer has the goods. Call the customer if you are not sure."
+msgstr "Le colis est en route vers la gare. Revenez quand vous savez que le client a la marchandise. Appelez le client si vous n’êtes pas sûr."
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Take the parcel to the station, or give it to a rider who takes it there. Record it when the goods leave the shop."
+msgstr "Apportez le colis à la gare, ou donnez-le à un livreur qui l’y apporte. Notez-le quand la marchandise quitte le magasin."
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Solved: the station has the parcel"
+msgstr "Résolu : la gare a le colis"
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The station has the parcel"
+msgstr "La gare a le colis"
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Solved: it is on the way to the station"
+msgstr "Résolu : il est en route vers la gare"
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Try again: it is on the way to the station"
+msgstr "Réessayer : il est en route vers la gare"
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Saved: the station has the parcel."
+msgstr "Enregistré : la gare a le colis."
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Saved: it is on the way to the station."
+msgstr "Enregistré : il est en route vers la gare."
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The goods are on the way to the station. You record what happens next."
+msgstr "La marchandise est en route vers la gare. Vous notez la suite."
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The goods are on the way to the station."
+msgstr "La marchandise est en route vers la gare."
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The station has the goods. You record the result."
+msgstr "La gare a la marchandise. Vous notez le résultat."
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The station has the goods."
+msgstr "La gare a la marchandise."
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Record the station"
+msgstr "Noter la gare"
+
+#: src/Presentation/Admin/ShipmentGuide.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "The customer did not write which station."
+msgstr "Le client n’a pas écrit quelle gare."
+
+#: src/Presentation/Admin/ShipmentPresentation.php
+msgid "Station, as the customer wrote it"
+msgstr "Gare, telle que le client l’a écrite"
+
+#: src/Presentation/Admin/ShipmentPresentation.php
+msgid "Nothing written. Call the customer and ask which station."
+msgstr "Rien d’écrit. Appelez le client et demandez quelle gare."
+
+#: src/Presentation/Admin/ShipmentsPage.php
+msgid "That date is not valid. Pick it again."
+msgstr "Cette date n’est pas valable. Choisissez-la à nouveau."
+
+#. translators: %s: the estimate as staff wrote it, such as "Monday"
+#: src/Presentation/Admin/ShipmentsPage.php
+#, php-format
+msgid "Saved, but the customer now reads \"%s\" without a date. Pick a date to make it clear."
+msgstr "Enregistré, mais le client lit maintenant « %s » sans date. Choisissez une date pour que ce soit clair."
+
+#: src/Presentation/Admin/ShipmentsPage.php
+msgid "New date"
+msgstr "Nouvelle date"
+
+#: src/Presentation/Admin/ShipmentsPage.php
+msgid "Pick a date, and the customer reads the day with its date. The words below are then replaced."
+msgstr "Choisissez une date, et le client lit le jour avec sa date. Le texte ci-dessous est alors remplacé."
+
+#: src/Presentation/Admin/ShipmentsPage.php
+msgid "Or in your own words"
+msgstr "Ou avec vos propres mots"
+
+#: src/Presentation/Admin/ShipmentsPage.php
+msgid "For more than one day, for example \"28 to 30 December\". The customer reads exactly this. Always write the date: \"Monday\" alone is wrong a week later."
+msgstr "Pour plusieurs jours, par exemple « du 28 au 30 décembre ». Le client lit exactement ceci. Écrivez toujours la date : « lundi » seul est faux une semaine plus tard."
+
+#: src/Presentation/Admin/ShipmentsPage.php
+msgid "Customers do not see this link now, only the carrier and the number. An administrator can change that under Delivery Engine → Settings, \"Show tracking links to customers\"."
+msgstr "Les clients ne voient pas ce lien pour l’instant, seulement le transporteur et le numéro. Un administrateur peut changer cela sous Delivery Engine → Réglages, « Afficher les liens de suivi aux clients »."
+
+#: src/Presentation/Email/Status/OutForDeliveryEmail.php
+msgid "Your order {order_number} is on the way to the station"
+msgstr "Votre commande {order_number} est en route vers la gare"
+
+#: src/Presentation/Email/Status/OutForDeliveryEmail.php
+msgid "Your order is on the way to the station"
+msgstr "Votre commande est en route vers la gare"
+
+#: src/Presentation/Email/Status/OutForDeliveryEmail.php
+msgid "Your items are on the way to the station. Please keep your phone close in case we or the station need to reach you."
+msgstr "Vos articles sont en route vers la gare. Gardez votre téléphone près de vous au cas où nous ou la gare devrions vous joindre."
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Take this to the station, not to the customer’s address."
+msgstr "Apportez ceci à la gare, pas à l’adresse du client."
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "The customer did not write which station. Ask the shop."
+msgstr "Le client n’a pas écrit quelle gare. Demandez au magasin."
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "The station has it"
+msgstr "La gare l’a"
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Saved: the station has it."
+msgstr "Enregistré : la gare l’a."

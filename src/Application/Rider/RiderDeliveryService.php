@@ -11,6 +11,7 @@ use CetechDeliveryEngine\Application\Shipment\ShipmentStatusChangeRequest;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusTransitionPolicy;
 use CetechDeliveryEngine\Application\Shipment\ShipmentWorkspaceQuery;
+use CetechDeliveryEngine\Application\Shipment\StationDeliveryOptions;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Rider\Rider;
 use CetechDeliveryEngine\Domain\Rider\RiderDelivery;
@@ -61,6 +62,8 @@ final class RiderDeliveryService {
 			static fn ( Shipment $shipment ): bool => ShipmentStatus::Delivered === $shipment->status
 				? (string) $shipment->delivered_at >= $midnight
 				: ! $shipment->isPickup() && ! ShipmentStatusTransitionPolicy::is_terminal( $shipment->status ) && ShipmentStatus::ReturnedToStore !== $shipment->status
+					// The station has it, so the rider is done.
+					&& ! ( ShipmentStatus::InTransit === $shipment->status && StationDeliveryOptions::serves( $shipment ) )
 		);
 		ksort( $wanted );
 		$orders = $this->workspace->orders_for( array_values( $wanted ) );
@@ -102,6 +105,19 @@ final class RiderDeliveryService {
 		}
 
 		return $this->move( $rider, $shipment, ShipmentStatus::OutForDelivery, __( 'on the way to the customer', 'cetech-woocommerce-delivery-engine' ), RiderActionResult::Started );
+	}
+
+	/** The rider gave the parcel to the station. The customer does not have it yet. */
+	public function at_station( Rider $rider, int $shipment_id ): RiderActionResult {
+		$shipment = $this->own( $rider, $shipment_id );
+		if ( null === $shipment ) {
+			return RiderActionResult::NotYours;
+		}
+		if ( ! StationDeliveryOptions::serves( $shipment ) || RiderStop::OPEN !== self::state( $shipment, $this->order( $shipment ) ) ) {
+			return RiderActionResult::NotPossible;
+		}
+
+		return $this->move( $rider, $shipment, ShipmentStatus::InTransit, __( 'gave it to the station', 'cetech-woocommerce-delivery-engine' ), RiderActionResult::AtStation );
 	}
 
 	/**

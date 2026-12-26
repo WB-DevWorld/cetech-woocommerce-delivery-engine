@@ -18,6 +18,16 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.52, 26 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** a tick on a Delivery Option, **Ends at a bus or parcel station**. After the order, staff pages, the customer's page, the emails and the rider's page then speak of the station, and staff record that the station has the parcel. Tick it on each such option after the install; nothing is ticked by itself. It changes no price and nothing at checkout.
+- **Added:** for a station, staff see which station the customer wrote in the order note, or a warning that nothing was written.
+- **Changed:** staff can pick a date for a new estimate, and the customer reads "Monday 28 December 2026". Words without a date, such as "Monday", are saved with a warning.
+- **Changed:** the tracking form says that customers do not see the link while **Show tracking links to customers** is off.
+- **Database:** no change. One new saved setting, `cetech_de_station_options`; the clean start clears it (policy version 8).
+
 ## 1.0.0-m3.0-dev.50, 26 December 2026 (development, database 16)
 
 Not on staging yet.

@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Tests\Unit\Presentation\Admin;
 
 use CetechDeliveryEngine\Application\Destination\DestinationZoneMatcher;
 use CetechDeliveryEngine\Application\Destination\WooCommerceCountryCatalog;
+use CetechDeliveryEngine\Application\Shipment\StationDeliveryOptions;
 use CetechDeliveryEngine\Domain\Audit\AuditLogRepositoryInterface;
 use CetechDeliveryEngine\Domain\Enum\CarrierVisibility;
 use CetechDeliveryEngine\Domain\Enum\DeliveryRoute;
@@ -331,5 +332,37 @@ final class PostRc6AdminSetupRepairR1RequestPathTest extends TestCase {
 		}
 
 		return $messages;
+	}
+
+	public function test_the_station_tick_is_saved_shown_and_taken_off_again(): void {
+		$GLOBALS['cetech_de_test_options'][ StationDeliveryOptions::OPTION ] = [];
+		$offers = new InMemoryDeliveryOfferRepository();
+		$page   = $this->offers_page( $offers );
+		$save   = function ( array $fields ) use ( $page ): void {
+			$_POST = $this->offer_post( $fields );
+			try {
+				$page->handle_actions();
+				self::fail( 'A handled action redirects.' );
+			} catch ( RuntimeException $exception ) {
+				self::assertSame( 'cetech_de_test_redirect', $exception->getMessage() );
+			}
+		};
+
+		$save( [ 'public_label' => 'Bus station', 'code' => 'bus', 'ends_at_station' => '1' ] );
+		$id = (int) $offers->list()[0]['id'];
+		self::assertSame( [ $id ], StationDeliveryOptions::ids() );
+
+		$_POST = [];
+		$_GET  = [ 'page' => DeliveryOffersPage::SLUG, 'action' => 'edit', 'id' => (string) $id ];
+		ob_start();
+		$page->render();
+		self::assertMatchesRegularExpression( '/name="ends_at_station" value="1"\s+checked/', (string) ob_get_clean() );
+
+		$save( [ 'id' => (string) $id, 'public_label' => 'Bus station', 'code' => 'bus' ] );
+		self::assertSame( [], StationDeliveryOptions::ids() );
+
+		// A pickup never ends at a station.
+		$save( [ 'id' => (string) $id, 'public_label' => 'Bus station', 'code' => 'bus', 'route' => DeliveryRoute::StorePickup->value, 'ends_at_station' => '1' ] );
+		self::assertSame( [], StationDeliveryOptions::ids() );
 	}
 }

@@ -18,7 +18,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | --- | --- |
 | [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77, 79, 82 to 85 |
 | [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56, 87, 88, 90 |
-| [Planning and scope](#planning-and-scope) | 14 to 19, 62 |
+| [Planning and scope](#planning-and-scope) | 14 to 19, 62, 92 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
 | [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45, 52, 53, 54, 55, 57, 58, 78 |
@@ -1096,3 +1096,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Action:** The file is loaded where it is used, and the browser tests send the form with and without a picture.
 - **What we learned:** The customer had already sent the money when the form failed. The least important field stopped the most important step.
 - **Recommendation:** Test each optional field filled in, as a customer on the shop's own pages. A function from `wp-admin/includes` needs its `require_once`.
+
+### 92. Every "delivery" text assumed a door
+
+**Certainty:** Verified in code and with a walk on a throwaway shop, 26 December 2026.
+
+- **Context:** The shop sends parcels outside Greater Accra to a bus or parcel station. That is one of its Delivery Options.
+- **Challenge:** The owner walked such an order on staging. The buttons worked, but the customer read "Estimated delivery to your address" and "on the way to you", and staff were told that a rider was going to the customer.
+- **Root cause:** The plugin knew two ends for an order, the customer's address and the shop's counter. The station existed only in the option's name, which people read and code does not. Our own walks used an ordinary home delivery.
+- **Action:** The Delivery Option has a tick for "ends at a station". The step, the customer's page, the emails and the rider's page all ask that one place. The name of the option is not searched for the word "station".
+- **Outcome:** An order to a station went from start to finish in a browser without a word about an address or a rider to the customer. An ordinary delivery reads as before.
+- **What we learned:** Working buttons do not show that the words are true. A walk with one kind of order says nothing about the others.
+- **Recommendation:** Walk one order for every Delivery Option the shop really sells, and read each sentence as the customer. When a fact changes what people read, store it as a fact.

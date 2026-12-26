@@ -64,6 +64,19 @@ final class ShipmentDispatchDate {
 		return self::format_for_site( $stored, ', ' . ( '' === $time ? 'H:i' : $time ) );
 	}
 
+	/** "Monday 28 December 2026" in the site's language for a date from a date field, or empty when it is no date. */
+	public static function to_day_with_date( string $date ): string {
+		$day = \DateTimeImmutable::createFromFormat( '!Y-m-d', $date, self::site_timezone() );
+
+		if ( false === $day || $date !== $day->format( 'Y-m-d' ) ) {
+			return '';
+		}
+
+		$text = function_exists( 'wp_date' ) ? wp_date( 'l j F Y', $day->getTimestamp(), self::site_timezone() ) : false;
+
+		return is_string( $text ) && '' !== $text ? $text : $day->format( 'l j F Y' );
+	}
+
 	private static function format_for_site( ?string $stored, string $time_format ): string {
 		$utc = self::as_utc( $stored );
 
