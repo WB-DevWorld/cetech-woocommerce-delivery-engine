@@ -87,6 +87,7 @@ These pages change often. Everything below explains and does not report status.
 | Page | Holds |
 | --- | --- |
 | [LESSONS_LEARNED.md](LESSONS_LEARNED.md) | The one list of lessons |
+| [Shared learning](docs/knowledge/SHARED_LEARNING.md) | The routine with the other teams, where their lessons are, and what we took over |
 | [Known issues and technical debt](docs/knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md) | What is broken, unproven or fragile |
 | [Knowledge transfer](docs/knowledge/KNOWLEDGE_TRANSFER.md) | For other teams: reuse, adopt, avoid |
 | [Standards assessment](docs/knowledge/STANDARDS_ASSESSMENT.md) | OWASP, WCAG, ISO and others, without claims |
