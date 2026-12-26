@@ -754,18 +754,6 @@ msgstr "Il n’y a pas encore de prix de livraison pour « %s »."
 msgid "“%1$s” now has a price: %2$s."
 msgstr "« %1$s » a maintenant un prix : %2$s."
 
-#. translators: 1: delivery option, 2: time of day
-#: src/Application/Checkout/PriceRuleNotices.php
-#, php-format
-msgid "“%1$s” is only for orders placed before %2$s. Please choose another delivery option in your cart."
-msgstr "« %1$s » est réservé aux commandes passées avant %2$s. Veuillez choisir un autre mode de livraison dans votre panier."
-
-#. translators: %s: delivery option
-#: src/Application/Checkout/PriceRuleNotices.php
-#, php-format
-msgid "“%s” is not available today. Please choose another delivery option in your cart."
-msgstr "« %s » n’est pas disponible aujourd’hui. Veuillez choisir un autre mode de livraison dans votre panier."
-
 #. translators: 1: delivery option, 2: minimum order amount, 3: amount still missing
 #: src/Application/Checkout/PriceRuleNotices.php
 #, php-format
@@ -4089,10 +4077,6 @@ msgstr "Activez le module Traduction de chaînes de WPML pour traduire les texte
 #: src/Integrations/Status/IntegrationStatusCatalog.php
 msgid "WooCommerce Multilingual"
 msgstr "WooCommerce Multilingual"
-
-#: src/Integrations/Status/IntegrationStatusCatalog.php
-msgid "No Delivery Engine multi-currency adapter is implemented in this release. Quotes still match the store currency exactly and fail closed on mismatch."
-msgstr "Cette version de Delivery Engine n’a pas d’adaptateur multidevise. Les prix doivent être exactement dans la devise de la boutique et sont refusés sinon."
 
 #: src/Integrations/Status/IntegrationStatusCatalog.php
 msgid "WoodMart theme"
@@ -20416,3 +20400,27 @@ msgstr "Retour à %s"
 #: src/Presentation/Admin/ReturnToCaller.php
 msgid "Hide this"
 msgstr "Masquer ce message"
+
+#: src/Application/Checkout/DeliveryPriceConfirmation.php
+msgid "You can also choose another delivery option in your cart."
+msgstr "Vous pouvez aussi choisir une autre option de livraison dans votre panier."
+
+#. translators: 1: delivery name, such as "Delivery to Accra", 2: "Next delivery day after Fri 8 Jan"
+#: src/Application/Checkout/DeliveryPriceConfirmation.php
+#, php-format
+msgid "It is too late today for “%1$s”. New delivery day: %2$s."
+msgstr "Il est trop tard aujourd’hui pour « %1$s ». Nouveau jour de livraison : %2$s."
+
+#. translators: %s: the day of the order, such as "Fri 8 Jan"
+#: src/Application/PromiseDates/PromiseDateSurfaces.php
+#, php-format
+msgid "Next delivery day after %s"
+msgstr "Prochain jour de livraison après le %s"
+
+#: src/Integrations/Status/IntegrationStatusCatalog.php
+msgid "When its multicurrency is on, each delivery price is converted once, at its exchange rate."
+msgstr "Lorsque ses devises multiples sont activées, chaque prix de livraison est converti une seule fois, à son taux de change."
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Customers can always order: an option already in the cart, or the last one left for a product, stays and arrives on the next delivery day."
+msgstr "Les clients peuvent toujours commander : une option déjà dans le panier, ou la dernière qui reste pour un produit, est conservée et arrive le prochain jour de livraison."
