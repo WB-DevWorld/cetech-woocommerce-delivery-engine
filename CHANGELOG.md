@@ -23,6 +23,12 @@ Not on staging yet. The number `dev.48` was never used.
 
 - **Fixed:** after a refund, the box **Delivery information** on a WooCommerce order still showed the full delivery charge and nothing else. It now shows the refund and what is left, for each delivery and for the order. Other refunds are shown for the whole order.
 - **Fixed:** the same box showed the estimate text of the Delivery Option, such as "Monday to Saturday", beside a promised date. It now shows what the customer reads on the order: the promised date or the collection day, and the estimate only when there is none.
+
+## 1.0.0-m3.0-dev.48, 26 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Changed:** the Delivery Report reads at a glance. It opens with one plain sentence on how the period went. Four cards answer how many orders, how many late, how many failed and what delivery brought in, each with the figure of the period before. **Worth a look** lists what someone can still do, with a link to each order. Every figure and how it is counted is below, closed until you open it, with currencies side by side. The figures, the rights and the downloaded files are the same.
 - **Database:** no change.
 
 ## 1.0.0-m3.0-dev.47, 26 December 2026 (development, database 16)

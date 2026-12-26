@@ -101,6 +101,7 @@ final class DeliveryReportRealDatabaseTest extends TestCase {
 
 		self::assertSame( [ 11, 1, 1, 1 ], [ $report->orders(), $report->waiting_for_payment, $report->payment_failed, $report->cancelled_orders ] );
 		self::assertSame( [ 10, 2, 1, 1 ], [ $report->with_delivery, $report->with_pickup, $report->without_shipment, $report->fee_not_agreed ] );
+		self::assertSame( [ 1, 1, 1 ], [ count( $report->overdue_orders ), count( $report->orders_without_shipment ), count( $report->orders_without_fee ) ], 'The orders behind each open point are named.' );
 		self::assertSame(
 			[ 'on_time' => 3, 'late' => 3, 'overdue' => 1, 'not_due' => 1, 'no_day' => 1, 'day_unknown' => 0, 'cancelled' => 1 ],
 			$report->timing
