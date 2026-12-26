@@ -65,19 +65,24 @@ final class ConvertedShippingRates {
 	/**
 	 * Another plugin may have changed the price on purpose, such as a discount. That stays.
 	 *
-	 * With a switcher we don't know, nobody can tell a conversion from a discount. A price in the
-	 * shopper's currency that comes back higher was converted again.
+	 * With a switcher we don't know, nobody can tell a conversion from a discount, and a price in the
+	 * shopper's currency would be converted again. Only a price that was made free stays.
 	 *
 	 * @param array{price: string, handed_over: string} $known
 	 */
 	private static function is_only_converted( float $cost, array $known ): bool {
-		$handed_over = (float) $known['handed_over'];
-		$converted   = null === ShopCurrency::switcher() ? null : ShopCurrency::convert( $known['handed_over'], ShopCurrency::of_shop(), ShopCurrency::of_cart() );
+		$switcher = ShopCurrency::switcher();
 
-		if ( null === $converted ) {
-			return $cost > $handed_over;
+		if ( null === $switcher ) {
+			return $cost > 0;
 		}
 
-		return abs( $cost - $converted ) < 0.02 || abs( $cost - $handed_over ) < 0.0001;
+		$handed_over = (float) $known['handed_over'];
+		$by_rate     = ShopCurrency::convert( $known['handed_over'], ShopCurrency::of_shop(), ShopCurrency::of_cart() );
+		$by_switcher = $switcher->converted_shipping_cost( $handed_over );
+
+		return abs( $cost - $handed_over ) < 0.0001
+			|| ( null !== $by_rate && abs( $cost - $by_rate ) < 0.02 )
+			|| ( null !== $by_switcher && abs( $cost - $by_switcher ) < 0.02 );
 	}
 }

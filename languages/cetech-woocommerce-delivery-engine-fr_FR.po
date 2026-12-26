@@ -4080,10 +4080,6 @@ msgid "WooCommerce Multilingual"
 msgstr "WooCommerce Multilingual"
 
 #: src/Integrations/Status/IntegrationStatusCatalog.php
-msgid "No Delivery Engine multi-currency adapter is implemented in this release. Quotes still match the store currency exactly and fail closed on mismatch."
-msgstr "Cette version de Delivery Engine n’a pas d’adaptateur multidevise. Les prix doivent être exactement dans la devise de la boutique et sont refusés sinon."
-
-#: src/Integrations/Status/IntegrationStatusCatalog.php
 msgid "WoodMart theme"
 msgstr "Thème WoodMart"
 
@@ -19557,3 +19553,7 @@ msgstr "Villes, zones, frais et jours fériés"
 #: src/Presentation/Rest/RestErrors.php
 msgid "No product has this id, or the variation is not one of this product."
 msgstr "Aucun produit n’a cet identifiant, ou la variation n’appartient pas à ce produit."
+
+#: src/Integrations/Status/IntegrationStatusCatalog.php
+msgid "When its multicurrency is on, each delivery price is converted once, at its exchange rate."
+msgstr "Lorsque ses devises multiples sont activées, chaque prix de livraison est converti une seule fois, à son taux de change."
