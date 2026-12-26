@@ -98,9 +98,10 @@ Every switch that is new since M2 stays off. The upgrade does not start recordin
 | --- | --- | --- |
 | Upgrade dev.2 to dev.4, dev.5, dev.6, dev.6 to dev.7, and dev.7 to dev.8, on a throwaway shop | Every row kept | **VERIFIED**, [record](../m3-m8/RUN-STATE.md) |
 | Restore folder and database to dev.2 | Everything back, a new checkout worked | **VERIFIED** |
-| The same with a copy of real data | | **Not done.** Do it before going live |
+| **25 December 2026, on the staging server, with a copy of a staging shop's database**: import into a separate database and compare. Details [below](#a-restore-beside-the-running-shop) | Every table came back. A few differed, most of them because the shop was in use | **VERIFIED**, database only |
+| The same with a copy of the live shop | | **Not done.** Do it before going live |
 | **25 December 2026, tried on a throwaway shop**, not on staging or live: upgrade, restore and way back with about 300 orders. Details below | Everything back, nothing lost | **VERIFIED** |
-| Staging restore | | **Not done** |
+| Staging restored over itself, files and database | | **Not done** |
 | Restore of a live shop from its host's backup | | **UNKNOWN** |
 
 ### The drill of 25 December 2026
@@ -120,7 +121,29 @@ These are machine times on a fast computer. A real restore also takes the time t
 
 In dev.11 a delivery order was refused until the address was also saved on the item in the cart. That is the same before and after an upgrade.
 
-Not proven: a real shop's size and data, other plugins, an object cache such as Redis, a page cache, MySQL, a backup made while customers order, and the host's own backup.
+Not proven in this drill: a real shop's size and data, other plugins, an object cache such as Redis, a page cache, MySQL, a backup made while customers order, and the host's own backup.
+
+### A restore beside the running shop
+
+This shows whether a backup can really be read, how long that takes, and whether the plugin works on it, without touching the shop. Do it with a copy of the live shop before going live, and again from time to time.
+
+1. Make an empty database on the same server, with its own user. The shop's own user must not be needed.
+2. Make a private folder outside every web folder (`umask 077`), with a copy of WordPress and the plugins, and a `wp-config.php` that names the new database. Turn off email, scheduled jobs and outgoing connections there **before** the first command. Otherwise the copy can write to real customers or call the payment provider. Don't give it a web address. If the shop uses Redis, leave the object cache out, or the copy and the shop share one.
+3. Import the backup, and read the output for a line that starts with `ERROR`.
+4. Run `wp cetech-de status`, and read some open orders and their shipments. Place no orders.
+5. Compare with [`scripts/table-checksums.sh`](../../scripts/table-checksums.sh). A shop in use keeps changing, so some tables will differ. Look at each one that does: sessions, scheduled jobs and logs are normal, orders and shipments need an explanation.
+6. Delete the database, its user, the folder and the backup copy. They hold customers' names and addresses.
+
+Tried on 25 December 2026 on the staging server, with the database of a shop with many plugins:
+
+| Step | Time |
+| --- | --- |
+| Import the database | 80 seconds |
+| WordPress starts for the first time | 62 seconds |
+| Checksums of all tables | 9 seconds |
+| Read the open orders | 3 seconds |
+
+No table was missing. Of the few that differed, most were explained by the shop being in use; the rest were not examined, so this is no proof that every row was equal. Files were not restored, and it was staging's data, not the live shop's. The steps above were written down afterwards, so not every one was tried in exactly this form.
 
 No target exists for how much data may be lost or how long a restore may take. **RECOMMENDED:** the owner decides both before going live. A daily backup means up to a day of orders entered by hand.
 
