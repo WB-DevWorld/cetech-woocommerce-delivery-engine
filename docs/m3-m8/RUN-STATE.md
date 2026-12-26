@@ -6,7 +6,7 @@ Last updated: 2026-12-24, from live GitHub and the batch source, together with t
 
 ## What the batch contains
 
-Source identity `1.0.0-m3.0-dev.43`, schema target 16. `master` has all of this except #292, #293, #295, #303, #309, working API writes (`dev.9`) and everything new from `dev.11` to `dev.43`, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events, 14 for pickup hours and capacity, 15 (`dev.14`) for riders, and 16 (`dev.20`) for returns. It holds `1.0.0-m2.6` and these additions:
+Source identity `1.0.0-m3.0-dev.44`, schema target 16. `master` has all of this except #292, #293, #295, #303, #309, working API writes (`dev.9`) and everything new from `dev.11` to `dev.44`, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events, 14 for pickup hours and capacity, 15 (`dev.14`) for riders, and 16 (`dev.20`) for returns. It holds `1.0.0-m2.6` and these additions:
 
 | Area | Built | Switch (default off) | Pull requests |
 |---|---|---|---|
@@ -28,6 +28,7 @@ Source identity `1.0.0-m3.0-dev.43`, schema target 16. `master` has all of this 
 | Price by weight or size | Rows on a Delivery Charge: from this weight, or this longest side, this price. New in `dev.26` | none, blank by default | see [CHANGELOG](../../CHANGELOG.md) |
 | Date from the payment | For Delivery Options that staff tick, a payment after the cut-off moves the promised date and tells the customer. New in `dev.31`, no option ticked | none; works with `enable_promised_dates` | see [guide](../operations/OPERATIONS_GUIDE.md#dates-that-count-from-the-payment) |
 | Holidays | One list for the shop, in the setup and on its own page. Staff say for each day whether deliveries are available, and whether pickup is closed. All date rules use it. New in `dev.31`, no switch | none; works with `enable_promised_dates` | see [guide](../operations/HOLIDAYS.md) |
+| Company days from ERPNext | A shop that follows its company reads the closed and open days every hour; they win over its own list. The last good copy stays when ERPNext can't be reached. Not in the Activate button. New in `dev.44`, tried with a stand-in for ERPNext only | `enable_company_days` | see [guide](../operations/COMPANY_DAYS.md) |
 | Product messages | Staff write short messages such as "Pre-order", with a waiting time, a start and end, and rules for which products. Customers see them on product pages, in lists, in the cart and on orders, and an order keeps them. Not in the Activate button. Not tried with WoodMart. New in `dev.21` | `enable_product_messages` | see [guide](../operations/PRODUCT_MESSAGES.md) |
 | Order confirmation by WhatsApp | After the order the customer sends the shop a ready-written WhatsApp message with one button. Optional text field at checkout. A normal link, no WhatsApp Business account. Not in the Activate button. New in `dev.23`. See [the guide](../operations/WHATSAPP_ORDER_CONFIRMATION.md) | `enable_whatsapp_order_confirmation`, and a number | see [CHANGELOG](../../CHANGELOG.md) |
 | Delete all data | An administrator types a confirmation in Settings; if the plugin is deleted within 24 hours, its data goes too. WooCommerce orders stay. New in `dev.15` | none, confirmed each time | see [CHANGELOG](../../CHANGELOG.md) |

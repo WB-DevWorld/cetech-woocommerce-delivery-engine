@@ -29,8 +29,14 @@ final class PromiseRuleWindowCalculator {
 
 	private \Closure $closed_days;
 
-	/** @param (callable(?int): list<string>)|null $closed_days The shop's holidays without delivery to a Delivery Area (Y-m-d). */
-	public function __construct( ?callable $closed_days = null ) {
+	private \Closure $open_days;
+
+	/**
+	 * @param (callable(?int): list<string>)|null $closed_days The shop's holidays without delivery to a Delivery Area (Y-m-d).
+	 * @param (callable(): list<string>)|null     $open_days   Days with deliveries whatever the rule says.
+	 */
+	public function __construct( ?callable $closed_days = null, ?callable $open_days = null ) {
+		$this->open_days = \Closure::fromCallable( $open_days ?? static fn(): array => [] );
 		$this->closed_days = \Closure::fromCallable( $closed_days ?? static fn( ?int $delivery_area_id ): array => [] );
 	}
 
@@ -45,7 +51,7 @@ final class PromiseRuleWindowCalculator {
 	public function window( PromiseSiteBinding $binding, ServicePromisePolicy $policy, array $calendars, RuleTime $at, array $runtime, \DateTimeZone $zone, ?int $delivery_area_id = null ): ?array {
 		// Dates need an order-time anchor; a payment-relative rule keeps the M2 duration text.
 		if ( 'payment_confirmed' === $policy->anchor() || 'required' === $policy->capacity_mode() ) { return null; }
-		[ $policy, $calendars ] = PromiseHolidayOverlay::apply( $policy, $calendars, $this->closed_days( $delivery_area_id ), self::day( $at, $zone ) );
+		[ $policy, $calendars ] = PromiseHolidayOverlay::apply( $policy, $calendars, $this->closed_days( $delivery_area_id ), self::day( $at, $zone ), ( $this->open_days )() );
 		$input = PromiseConfigurationService::hypothetical_input( $binding, $policy, $at, $runtime, self::PRINCIPAL );
 		$result = ( new DeterministicPromiseCalculator( $runtime ) )->calculate( $input, $calendars );
 		if ( 'absolute_window' !== $result->state() ) { return null; }

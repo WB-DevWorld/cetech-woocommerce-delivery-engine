@@ -1026,3 +1026,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** The same shop then took a delivery order for Accra, one for Kumasi and a pickup order, and went back to its flat rate when the plugin was switched off.
 - **What we learned:** A set-up script hides the mistakes a person will make. A health check that never saw the mistake can't warn about it.
 - **Recommendation:** Before a go-live, rehearse the install on a shop with history. Leave out one step at a time, and check that something tells you which one is missing.
+
+### 86. Settle who decides before joining two lists
+
+**Certainty:** Verified with a stand-in for ERPNext on a throwaway shop, 26 December 2026. Not yet tried with a real ERPNext.
+
+- **Context:** Shops with ERPNext get a second list of closed days, next to the shop's own.
+- **Challenge:** Our first plan let the shop's own line win. The ERPNext team had planned the opposite, and both plans looked complete on their own. The first format also had only closed days, so it could not say "we do deliver this Sunday".
+- **Root cause:** Both teams had started with the format of the data. Nobody had written down what happens when the two lists disagree.
+- **Action:** The owner was asked who has the final say. The answer decided the format: a list of closed days, a list of open days, and "in neither" for what the shop decides. Nothing was built before that.
+- **Outcome:** The reading was written once. The rule fits in a table of three lines, and staff see it beside each day.
+- **What we learned:** A company's time zone and the shop's can have different names for the same clock ("Africa/Accra" and "+00:00"). Comparing names would have warned every shop in Ghana, which only a run on a real page showed.
+- **Recommendation:** When two systems hold the same kind of setting, write the table "A says, B says, result" first and let the owner confirm it. Compare what a value does, not how it is written.

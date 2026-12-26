@@ -18115,6 +18115,7 @@ msgstr "Non enregistré. Choisissez ce qui s’est passé. Pour « Autre raison
 msgid "Not saved. Please try again."
 msgstr "Non enregistré. Veuillez réessayer."
 
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
 #: src/Presentation/Admin/Holidays/HolidaysPage.php
 #: src/Presentation/Admin/Report/DeliveryReportSheet.php
 #: src/Presentation/Rider/RiderPage.php
@@ -19313,6 +19314,7 @@ msgid_plural "%d holidays still need your choice. Until then there are no delive
 msgstr[0] "%d jour férié attend encore votre choix. D’ici là, pas de livraison ce jour-là."
 msgstr[1] "%d jours fériés attendent encore votre choix. D’ici là, pas de livraison ces jours-là."
 
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
 #: src/Presentation/Admin/Holidays/HolidaysPage.php
 msgid "Date"
 msgstr "Date"
@@ -19333,10 +19335,12 @@ msgstr "Enregistrer les jours fériés"
 msgid "Not chosen yet (no deliveries)"
 msgstr "Pas encore choisi (pas de livraison)"
 
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
 #: src/Presentation/Admin/Holidays/HolidaysPage.php
 msgid "No deliveries"
 msgstr "Pas de livraison"
 
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
 #: src/Presentation/Admin/Holidays/HolidaysPage.php
 msgid "Deliveries available"
 msgstr "Livraisons possibles"
@@ -20497,3 +20501,133 @@ msgstr "Personne n’est chargé de l’envoyer. Demandez à la personne qui a m
 #, php-format
 msgid "(was %d)"
 msgstr "(avant : %d)"
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Follow the company’s closed days in ERPNext"
+msgstr "Suivre les jours fermés de l’entreprise dans ERPNext"
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "For companies that use ERPNext with the CETECH Commerce Bridge app. The shop reads every hour which days the company closes or keeps open, and uses them for promised dates; those days win over the shop’s own holidays. Set it up under Delivery Engine → Holidays; until you do, nothing changes. When ERPNext can’t be reached, the last days stay and customers can go on ordering. Shops without ERPNext leave this off."
+msgstr "Pour les entreprises qui utilisent ERPNext avec l’application CETECH Commerce Bridge. La boutique lit chaque heure quels jours l’entreprise ferme ou garde ouverts, et s’en sert pour les dates promises ; ces jours l’emportent sur les jours fériés de la boutique. Configurez-la sous Delivery Engine → Jours fériés ; tant que ce n’est pas fait, rien ne change. Si ERPNext est injoignable, les derniers jours restent valables et les clients peuvent continuer à commander. Les boutiques sans ERPNext laissent cette option désactivée."
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "The shop no longer follows ERPNext. Its own holidays decide alone."
+msgstr "La boutique ne suit plus ERPNext. Ses propres jours fériés décident seuls."
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "Not saved. The address must look like https://erp.example.com, with nothing after it. The API key and the API secret are both needed for a new address, and have only letters and numbers."
+msgstr "Non enregistré. L’adresse doit ressembler à https://erp.example.com, sans rien après. La clé API et le secret API sont tous deux nécessaires pour une nouvelle adresse, et ne contiennent que des lettres et des chiffres."
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "The days were read from ERPNext. They count for new orders."
+msgstr "Les jours ont été lus dans ERPNext. Ils comptent pour les nouvelles commandes."
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "ERPNext keeps this day open, so there are deliveries whatever you choose here."
+msgstr "ERPNext garde ce jour ouvert : il y a des livraisons, quel que soit votre choix ici."
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "ERPNext closes this day, so there are no deliveries whatever you choose here."
+msgstr "ERPNext ferme ce jour : il n’y a pas de livraisons, quel que soit votre choix ici."
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "Days from ERPNext"
+msgstr "Jours venant d’ERPNext"
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "This shop follows its company. A day that ERPNext closes or keeps open is final here. Your own list above decides all other days. Cut-off times and days of the week are still set in this shop."
+msgstr "Cette boutique suit son entreprise. Un jour qu’ERPNext ferme ou garde ouvert est définitif ici. Votre propre liste ci-dessus décide de tous les autres jours. Les heures limites et les jours de la semaine se règlent toujours dans cette boutique."
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "Nothing has been read from ERPNext yet, so only your own holidays count."
+msgstr "Rien n’a encore été lu dans ERPNext : seuls vos propres jours fériés comptent."
+
+#. translators: %s: date and time
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+#, php-format
+msgid "Last read on %s. The shop reads every hour, and keeps the last days when ERPNext does not answer."
+msgstr "Dernière lecture le %s. La boutique lit chaque heure et garde les derniers jours quand ERPNext ne répond pas."
+
+#. translators: 1: time zone of the company, 2: time zone of the shop
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+#, php-format
+msgid "ERPNext uses the time zone %1$s and this shop %2$s, so a day can begin at another moment."
+msgstr "ERPNext utilise le fuseau horaire %1$s et cette boutique %2$s : un jour peut donc commencer à un autre moment."
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "ERPNext has other days for some countries. This shop does not read those yet and uses the same days everywhere."
+msgstr "ERPNext a d’autres jours pour certains pays. Cette boutique ne les lit pas encore et utilise les mêmes jours partout."
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "ERPNext closes no day and keeps no special day open in the coming weeks."
+msgstr "ERPNext ne ferme aucun jour et ne garde aucun jour particulier ouvert dans les semaines à venir."
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "Name in ERPNext"
+msgstr "Nom dans ERPNext"
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "Read now"
+msgstr "Lire maintenant"
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "Connection to ERPNext"
+msgstr "Connexion à ERPNext"
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "Address of ERPNext"
+msgstr "Adresse d’ERPNext"
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "API key"
+msgstr "Clé API"
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "API secret"
+msgstr "Secret API"
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "The people who manage your ERPNext give you an API key and secret for this shop only. They are stored encrypted and never shown again. Leave both empty to keep the saved ones."
+msgstr "Les personnes qui gèrent votre ERPNext vous donnent une clé API et un secret pour cette boutique seulement. Ils sont enregistrés chiffrés et ne sont plus jamais affichés. Laissez les deux champs vides pour garder ceux qui sont enregistrés."
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "Save and read"
+msgstr "Enregistrer et lire"
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "Stop following ERPNext"
+msgstr "Ne plus suivre ERPNext"
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "The saved API key can’t be used on this site. Enter the key and the secret again."
+msgstr "La clé API enregistrée ne peut pas être utilisée sur ce site. Saisissez à nouveau la clé et le secret."
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "ERPNext refused the API key. It may be wrong or withdrawn."
+msgstr "ERPNext a refusé la clé API. Elle est peut-être fausse ou a été retirée."
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "ERPNext knows the key, but this shop may not read the days yet. Ask the people who manage ERPNext to allow it on the shop’s connection."
+msgstr "ERPNext connaît la clé, mais cette boutique ne peut pas encore lire les jours. Demandez aux personnes qui gèrent ERPNext de l’autoriser dans la connexion de la boutique."
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "ERPNext answered, but doesn’t offer the days at this address. Check the address, or ask for the newest version of the Commerce Bridge app."
+msgstr "ERPNext a répondu, mais ne propose pas les jours à cette adresse. Vérifiez l’adresse, ou demandez la dernière version de l’application Commerce Bridge."
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "ERPNext answered with something this shop can’t read, so it was left out."
+msgstr "ERPNext a répondu par quelque chose que cette boutique ne peut pas lire ; cela a été ignoré."
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "Enter the address and the API key of ERPNext first."
+msgstr "Saisissez d’abord l’adresse et la clé API d’ERPNext."
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "ERPNext did not answer. It must have a public address."
+msgstr "ERPNext n’a pas répondu. Il doit avoir une adresse publique."
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "Customers can go on ordering."
+msgstr "Les clients peuvent continuer à commander."

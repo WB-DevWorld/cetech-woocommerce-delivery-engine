@@ -17,6 +17,13 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.44, 26 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** a shop can [follow the closed and open days of its company in ERPNext](docs/operations/COMPANY_DAYS.md). They are read once an hour, win over the shop's own holidays, and are shown on the Holidays page. When ERPNext can't be reached, the last days stay and customers go on ordering. New switch `enable_company_days`, off; the Activate button leaves it off. A shop without ERPNext changes in nothing.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.43, 26 December 2026 (development, database 16)
 
 Not on staging yet. Found while rehearsing a [first install](docs/operations/OPERATIONS_GUIDE.md#first-install-on-a-shop-that-already-sells) on a throwaway shop.

@@ -39,6 +39,7 @@ final class HolidaysPage {
 	 * @param (callable(): string)|null                  $today   Only for tests; Y-m-d in the shop's time zone.
 	 * @param (callable(list<string>): array{warnings: list<string>, closed: array<string, string>})|null $notes What staff should know about promised dates, and for each of these dates the date rule that closes it too.
 	 * @param (callable(): array<int, string>)|null $areas The Delivery Areas in use, by id.
+	 * @param CompanyDaysSection|null $company Only in a shop that follows its company's days.
 	 */
 	public function __construct(
 		private readonly HolidayStore $store,
@@ -47,7 +48,8 @@ final class HolidaysPage {
 		callable $country,
 		?callable $notes = null,
 		?callable $today = null,
-		?callable $areas = null
+		?callable $areas = null,
+		private readonly ?CompanyDaysSection $company = null
 	) {
 		$this->areas   = \Closure::fromCallable( $areas ?? static fn (): array => [] );
 		$this->country = \Closure::fromCallable( $country );
@@ -187,6 +189,7 @@ final class HolidaysPage {
 		AdminPageLayout::open_section( __( 'Coming holidays', 'cetech-woocommerce-delivery-engine' ) );
 		$this->render_form( false );
 		AdminPageLayout::close_section();
+		$this->company?->render( ( $this->today )() );
 		$this->render_past();
 		AdminPageLayout::close_page();
 	}
@@ -242,7 +245,7 @@ final class HolidaysPage {
 		}
 		echo '</tr></thead><tbody>';
 		foreach ( [ ...$rows, ...array_fill( 0, self::EMPTY_ROWS, [ 'date' => '', 'name' => '', 'deliveries' => '', 'pickup' => '', 'remove' => '', 'areas' => [] ] ) ] as $index => $row ) {
-			self::render_row( $index, $row, $notes['closed'][ $row['date'] ] ?? '', $areas );
+			self::render_row( $index, $row, $notes['closed'][ $row['date'] ] ?? '', $areas, $this->company?->note( $row['date'] ) ?? '' );
 		}
 		echo '</tbody></table></div>';
 		echo '<p class="description">' . esc_html__( 'Until you choose, a holiday counts as a day without deliveries. “Closed” under Pickup counts at Pickup Locations with opening hours or preparation days. A holiday that comes back next year is a new line, so you choose again.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
@@ -253,7 +256,7 @@ final class HolidaysPage {
 	 * @param array{date: string, name: string, deliveries: string, pickup: string, remove: string, areas: list<array{area: string, deliveries: string}>} $row
 	 * @param array<int, string> $areas
 	 */
-	private static function render_row( int $index, array $row, string $closed_by_rule, array $areas ): void {
+	private static function render_row( int $index, array $row, string $closed_by_rule, array $areas, string $company_note ): void {
 		$name  = static fn ( string $key ): string => 'holidays[' . $index . '][' . $key . ']';
 		$label = static fn ( string $text ): string => ' aria-label="' . esc_attr( '' === $row['name'] ? $text : $text . ': ' . $row['name'] ) . '"';
 		echo '<tr><td><input type="date" name="' . esc_attr( $name( 'date' ) ) . '" value="' . esc_attr( $row['date'] ) . '"' . $label( __( 'Date', 'cetech-woocommerce-delivery-engine' ) ) . ' /></td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is made.
@@ -269,7 +272,9 @@ final class HolidaysPage {
 				echo '<option value="' . esc_attr( $value ) . '"' . selected( $row[ $key ], $value, false ) . '>' . esc_html( $text ) . '</option>';
 			}
 			echo '</select>';
-			if ( 'deliveries' === $key && 'yes' === $row['deliveries'] && '' !== $closed_by_rule ) {
+			if ( 'deliveries' === $key && '' !== $company_note ) {
+				echo '<p class="description"><strong>' . esc_html( $company_note ) . '</strong></p>';
+			} elseif ( 'deliveries' === $key && 'yes' === $row['deliveries'] && '' !== $closed_by_rule ) {
 				/* translators: %s: name of a date rule */
 				echo '<p class="description"><strong>' . esc_html( sprintf( __( 'Still no deliveries: the date rule “%s” closes this day too. Remove it there.', 'cetech-woocommerce-delivery-engine' ), $closed_by_rule ) ) . '</strong></p>';
 			}
