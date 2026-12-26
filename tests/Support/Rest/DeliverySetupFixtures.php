@@ -105,7 +105,7 @@ final class DeliverySetupFixtures implements SiteWideDefaultsPolicyInterface {
 			)
 		);
 		$pickups = new InMemoryPickupLocationRepository();
-		$pickups->seed( 3, [ 'location_name' => 'Main shop', 'public_address' => 'Sample Street', 'status' => $this->pickup ? 'active' : 'archived' ] );
+		$pickups->seed( 3, [ 'location_name' => 'Main shop', 'public_address' => '{"line1":"Sample Street","city":"Accra","country_code":""}', 'status' => $this->pickup ? 'active' : 'archived' ] );
 
 		return new DeliveryMarketReader(
 			$scopes,

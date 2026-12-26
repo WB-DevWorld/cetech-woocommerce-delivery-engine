@@ -178,7 +178,7 @@ final class DeliverySetupRoutesTest extends RestTestCase {
 		$togo                         = $this->read( '/delivery-setup', [ 'country' => 'TG' ] );
 
 		self::assertSame( 'pickup_only', $togo['place'] );
-		self::assertSame( [ 'store_pickup', null, 'Main shop', 'Sample Street' ], [ $togo['choices'][0]['fulfilment_choice'], $togo['choices'][0]['delivery_option_id'], $togo['choices'][0]['label'], $togo['choices'][0]['description'] ] );
+		self::assertSame( [ 'store_pickup', null, 'Main shop', 'Sample Street, Accra' ], [ $togo['choices'][0]['fulfilment_choice'], $togo['choices'][0]['delivery_option_id'], $togo['choices'][0]['label'], $togo['choices'][0]['description'] ] );
 	}
 
 	public function test_an_area_names_its_countries(): void {

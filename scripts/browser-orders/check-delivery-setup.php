@@ -54,6 +54,9 @@ if ( [ 'delivery', 'store_pickup' ] !== array_column( $answer['choices'], 'fulfi
 $expect( [ 'place' => 'served' ], $ask( '/delivery-setup', $accra ), 'The shop in Accra' );
 $answer = $ask( '/delivery-setup', [ 'country' => 'TG', 'return_url' => 'https://erp.example.com/desk/pim-home?market=TG', 'return_label' => 'Togo, French' ] );
 $expect( [ 'place' => 'pickup_only', 'ready' => true ], $answer, 'Togo' );
+if ( ! str_contains( (string) ( $answer['choices'][0]['description'] ?? '' ), 'Sample Street, ' ) ) {
+	WP_CLI::error( 'The pickup address is not written for people: ' . wp_json_encode( $answer['choices'] ) );
+}
 if ( 'delivery_areas' !== $answer['fix']['task'] || ! in_array( 'Administrator', $answer['fix']['who'], true ) || ! str_contains( $answer['fix']['url'], '&cetech_de_back=' ) ) {
 	WP_CLI::error( 'The way to put Togo right: ' . wp_json_encode( $answer['fix'] ) );
 }

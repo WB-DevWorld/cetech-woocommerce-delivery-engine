@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Api\DeliverySetup;
 
+use CetechDeliveryEngine\Application\Pickup\PickupLocationAddressFormatter;
 use CetechDeliveryEngine\Application\Selector\DeliveryEstimateFormatter;
 use CetechDeliveryEngine\Domain\Configuration\ConfigurationFieldKey;
 use CetechDeliveryEngine\Domain\Configuration\ConfigurationScope;
@@ -139,7 +140,7 @@ final class DeliveryMarketReader {
 				'fulfilment_choice'  => FulfilmentChoice::StorePickup->value,
 				'delivery_option_id' => null,
 				'label'              => self::text( $pickup['location_name'] ?? null ),
-				'description'        => self::text( $pickup['public_address'] ?? null ),
+				'description'        => self::text( PickupLocationAddressFormatter::format( $pickup['public_address'] ?? null ) ),
 				'estimate'           => null,
 				'delivery_areas'     => [],
 			];
