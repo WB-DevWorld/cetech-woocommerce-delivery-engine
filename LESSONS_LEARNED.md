@@ -1050,3 +1050,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Nothing is left behind, except where a rider still holds cash. That record is money and has to stay.
 - **What we learned:** WordPress's own delete does not call WooCommerce's hook when orders are posts, so listening to one hook would have missed the trash clean-up. The other way round, WordPress can delete an old copy of an order that still exists, so the hook alone proves nothing.
 - **Recommendation:** For each thing the plugin records, try create, change, trash, restore and delete for good, and look at the staff pages after each. Before removing anything because of a hook, ask the database whether the order is really gone.
+
+### 88. "It is set up somewhere" is not "a customer reaches it"
+
+**Certainty:** Verified with browser orders on a throwaway shop, 26 December 2026.
+
+- **Context:** A day's work had just added an error for a shop where the delivery method is in no shipping zone.
+- **Challenge:** We copied the zones of a shop that has grown over years: several zones for cities, some for codes that the checkout no longer offers, and one for everywhere. With the method in the first of them, the health check showed no error, and checkout refused every delivery order.
+- **Root cause:** The check asked whether any zone has the method. WooCommerce asks which zone fits the address first. Our rehearsal shop had only one zone, where both questions have the same answer.
+- **Action:** The check now asks WooCommerce for the zone of each region and names the regions that miss the method.
+- **Outcome:** The same shop shows the error with the method in the wrong zone, and none with a zone for the whole country at the top. Orders then go through.
+- **What we learned:** The way back changed too. With the new zone at the top, switching the plugin off left customers without any delivery until that zone was deleted.
+- **Recommendation:** Rehearse with a copy of the real shop's settings, not with tidy ones. Let a health check follow the customer's path, and rehearse the way back again after each change to the steps.
