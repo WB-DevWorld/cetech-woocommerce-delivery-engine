@@ -17,6 +17,14 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.47, 26 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** the setup check and `wp cetech-de doctor` name the regions where checkout would refuse a delivery. WooCommerce uses the first shipping zone that fits an address, so on a shop with several zones the Delivery method can be in a zone that no customer reaches. It is an error when no region of the shop's country is covered, and a warning when some aren't.
+- **Documentation:** the steps for a [first install](docs/operations/OPERATIONS_GUIDE.md#first-install-on-a-shop-that-already-sells) on a shop with several shipping zones, and a safer way back.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.43, 26 December 2026 (development, database 16)
 
 Not on staging yet. Found while rehearsing a [first install](docs/operations/OPERATIONS_GUIDE.md#first-install-on-a-shop-that-already-sells) on a throwaway shop.

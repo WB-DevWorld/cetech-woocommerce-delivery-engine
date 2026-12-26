@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the CETECH WooCommerce Delivery Engine plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.43\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.47\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20491,4 +20491,14 @@ msgstr ""
 #: assets/blocks/shopping-destination/block.json
 msgctxt "block keyword"
 msgid "deliver to"
+msgstr ""
+
+#: src/Application/Diagnostics/ConfigurationHealthChecker.php
+msgid "Checkout refuses deliveries to some regions"
+msgstr ""
+
+#. translators: %s: names of regions, such as "Ashanti, Greater Accra"
+#: src/Application/Diagnostics/ConfigurationHealthChecker.php
+#, php-format
+msgid "WooCommerce uses the first shipping zone that fits an address. For these regions that zone has no Delivery method: %s. Add it there, or put a zone with the whole country and the Delivery method at the top of the list. If you never deliver there, change nothing."
 msgstr ""
