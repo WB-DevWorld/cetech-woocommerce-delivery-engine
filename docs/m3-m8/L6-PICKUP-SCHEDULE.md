@@ -72,7 +72,7 @@ A configuration package carries schedules in the section `pickup_schedules`, one
 
 Found on the new staging shop on 26 December 2026 with `dev.47`: the product page said "ready in 5 hours", the order said Tuesday. The page showed the free text "Pickup readiness" of the Pickup Location. The cart and the order showed the day from the pickup hours.
 
-Since `dev.51` ([decision 59](../knowledge/TECHNICAL_DECISIONS.md)):
+Since `dev.51` ([decision 60](../knowledge/TECHNICAL_DECISIONS.md)):
 
 - Where the pickup hours and a preparation time give a collection day, the product page shows that day, the same as the cart.
 - A page that a page cache may store says "Collection day shown in the cart", because a stored day would go out of date.

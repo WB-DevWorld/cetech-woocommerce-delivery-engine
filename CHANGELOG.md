@@ -21,7 +21,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 Not on staging yet.
 
-- **Fixed:** the product page could promise something else than the order. It showed the free text of a Pickup Location, such as "Ready in 5 hours", while the cart and the order showed the day from the pickup hours. Where the hours give a collection day, the product page now shows that day. On a page that a page cache may store it says that the day is shown in the cart. Locations without a preparation time keep their text. See [one promise](docs/m3-m8/L6-PICKUP-SCHEDULE.md#one-promise-also-on-the-product-page) and decision 59.
+- **Fixed:** the product page could promise something else than the order. It showed the free text of a Pickup Location, such as "Ready in 5 hours", while the cart and the order showed the day from the pickup hours. Where the hours give a collection day, the product page now shows that day. On a page that a page cache may store it says that the day is shown in the cart. Locations without a preparation time keep their text. See [one promise](docs/m3-m8/L6-PICKUP-SCHEDULE.md#one-promise-also-on-the-product-page) and decision 60.
 - **Database:** no change.
 
 ## 1.0.0-m3.0-dev.50, 26 December 2026 (development, database 16)
