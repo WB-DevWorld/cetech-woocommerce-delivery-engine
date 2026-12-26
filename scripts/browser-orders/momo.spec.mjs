@@ -223,6 +223,8 @@ test.describe( 'Manual MoMo', () => {
 		await sendDetails( plain, newId() );
 		await expect( plain.getByText( 'Add a picture of the payment message.' ) ).toBeVisible();
 		wp( `update_option( 'woocommerce_cetech_momo_settings', [ 'picture' => 'no' ] + get_option( 'woocommerce_cetech_momo_settings' ) );` );
+		// The open page still asks for the picture, and the browser holds the form back without it.
+		await plain.goto( page.url() );
 		await sendDetails( plain, newId() );
 		await expect( plain.getByRole( 'heading', { name: 'Payment sent for checking' } ) ).toBeVisible();
 		expect( ORDER( id ) ).toMatchObject( { order: 'on-hold', payment: 'submitted' } );
