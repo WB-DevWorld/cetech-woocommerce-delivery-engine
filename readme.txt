@@ -67,6 +67,9 @@ Restore the database backup and the older plugin folder together. An older versi
 = 1.0.0-m3.0-dev.48 =
 * Changed: the Delivery Report shows four answers first, then what needs someone, and keeps every figure with how it is counted closed until you open it. The figures and the files are the same.
 
+= 1.0.0-m3.0-dev.47 =
+* Added: the health check names the regions where checkout would refuse deliveries, because WooCommerce picks another shipping zone that has no Delivery method.
+
 = 1.0.0-m3.0-dev.46 =
 * Changed: marking a delivery Dispatched fills in its dispatch date by itself. A date staff typed before stays.
 

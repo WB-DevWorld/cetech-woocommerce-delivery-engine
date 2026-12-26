@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Application\Shipping;
 
 use CetechDeliveryEngine\Core\Requirements;
+use CetechDeliveryEngine\Domain\CustomerContext\WooCommerceRegions;
 use CetechDeliveryEngine\Infrastructure\WooCommerce\Shipping\SelectedOfferShippingMethod;
 
 /**
@@ -13,7 +14,9 @@ use CetechDeliveryEngine\Infrastructure\WooCommerce\Shipping\SelectedOfferShippi
 final class WooCommerceShippingReadiness {
 
 	public function __construct(
-		private readonly Requirements $requirements
+		private readonly Requirements $requirements,
+		/** @var (\Closure(string, string): bool)|null Country and region => is the method in the zone that WooCommerce picks? */
+		private readonly ?\Closure $offered_in = null
 	) {
 	}
 
@@ -30,6 +33,26 @@ final class WooCommerceShippingReadiness {
 		}
 
 		return $this->method_is_assigned_to_a_zone();
+	}
+
+	/**
+	 * The regions of the shop's own country whose orders WooCommerce sends to a zone without the method.
+	 * It takes the first zone that fits an address, so one zone with the method is not always enough.
+	 *
+	 * @return array{missing: list<string>, all: bool} Names, and whether no region at all is covered.
+	 */
+	public function regions_without_method(): array {
+		$countries = $this->requirements->is_woocommerce_active() && function_exists( 'WC' ) && is_object( WC() ) ? ( WC()->countries ?? null ) : null;
+		if ( ! is_object( $countries ) || ! method_exists( $countries, 'get_base_country' ) ) {
+			return [ 'missing' => [], 'all' => false ];
+		}
+
+		$country = (string) $countries->get_base_country();
+		$regions = WooCommerceRegions::shown( $country );
+		$regions = [] === $regions ? [ '' => $country ] : $regions;
+		$missing = array_filter( $regions, fn ( $region ): bool => ! $this->is_offered_in( $country, (string) $region ), ARRAY_FILTER_USE_KEY );
+
+		return [ 'missing' => array_values( $missing ), 'all' => count( $missing ) === count( $regions ) ];
 	}
 
 	public function settings_url(): string {
@@ -84,6 +107,22 @@ final class WooCommerceShippingReadiness {
 		}
 
 		return false;
+	}
+
+	private function is_offered_in( string $country, string $region ): bool {
+		if ( null !== $this->offered_in ) {
+			return ( $this->offered_in )( $country, $region );
+		}
+		if ( ! class_exists( 'WC_Shipping_Zones' ) || ! method_exists( 'WC_Shipping_Zones', 'get_zone_matching_package' ) ) {
+			return true;
+		}
+
+		$zone = \WC_Shipping_Zones::get_zone_matching_package(
+			[ 'destination' => [ 'country' => $country, 'state' => $region, 'postcode' => '' ] ]
+		);
+
+		// Only methods that are switched on.
+		return $this->zone_has_method( $zone->get_shipping_methods( true ), SelectedOfferShippingMethod::METHOD_ID );
 	}
 
 	/**

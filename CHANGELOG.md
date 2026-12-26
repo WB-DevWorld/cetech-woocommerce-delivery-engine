@@ -19,10 +19,17 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 ## 1.0.0-m3.0-dev.48, 26 December 2026 (development, database 16)
 
-Not on staging yet. The number `dev.47` belongs to work that is not merged yet.
+Not on staging yet.
 
 - **Changed:** the Delivery Report reads at a glance. Four cards answer how many orders, how many late, how many failed and what delivery brought in. **Worth a look** lists what someone can still do, with a button to the right page. Every figure and how it is counted is below, closed until you open it, with currencies side by side. The figures, the rights and the downloaded files are the same.
 - **Database:** no change.
+
+## 1.0.0-m3.0-dev.47, 26 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** the setup check and `wp cetech-de doctor` name the regions where checkout would refuse a delivery. WooCommerce uses the first shipping zone that fits an address, so on a shop with several zones the Delivery method can be in a zone that no customer reaches. It is an error when no region of the shop's country is covered, and a warning when some aren't.
+- **Documentation:** the steps for a [first install](docs/operations/OPERATIONS_GUIDE.md#first-install-on-a-shop-that-already-sells) on a shop with several shipping zones, and a safer way back.
 
 ## 1.0.0-m3.0-dev.46, 26 December 2026 (development, database 16)
 

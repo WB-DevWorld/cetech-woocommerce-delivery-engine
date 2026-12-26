@@ -20627,6 +20627,16 @@ msgstr "ERPNext n’a pas répondu. Il doit avoir une adresse publique."
 msgid "Customers can go on ordering."
 msgstr "Les clients peuvent continuer à commander."
 
+#: src/Application/Diagnostics/ConfigurationHealthChecker.php
+msgid "Checkout refuses deliveries to some regions"
+msgstr "Les livraisons vers certaines régions sont refusées à la validation de la commande"
+
+#. translators: %s: names of regions, such as "Ashanti, Greater Accra"
+#: src/Application/Diagnostics/ConfigurationHealthChecker.php
+#, php-format
+msgid "WooCommerce uses the first shipping zone that fits an address. For these regions that zone has no Delivery method: %s. Add it there, or put a zone with the whole country and the Delivery method at the top of the list. If you never deliver there, change nothing."
+msgstr "WooCommerce utilise la première zone de livraison qui correspond à une adresse. Pour ces régions, cette zone n’a pas de mode Livraison : %s. Ajoutez-le à cette zone, ou placez en haut de la liste une zone avec tout le pays et le mode Livraison. Si vous n’y livrez jamais, ne changez rien."
+
 #: src/Presentation/Admin/Report/DeliveryReportPage.php
 msgid "Other dates"
 msgstr "Autres dates"

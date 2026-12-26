@@ -213,6 +213,45 @@ final class CompatibilityMatrixQualificationTest extends TestCase {
 		}
 	}
 
+	/** One zone with the method is not enough: WooCommerce takes the first zone that fits the address. */
+	public function test_regions_whose_shipping_zone_lacks_the_delivery_method_are_named(): void {
+		$before          = $GLOBALS['cetech_de_test_wc'] ?? null;
+		$had_woocommerce = array_key_exists( 'cetech_de_test_wc', $GLOBALS );
+		$GLOBALS['cetech_de_test_wc'] = (object) [
+			'countries' => new class() {
+				public function get_base_country(): string {
+					return 'GH';
+				}
+
+				/** @return array<string, string> */
+				public function get_states( string $country ): array {
+					return 'GH' === $country ? [ 'AA' => 'Greater Accra', 'AH' => 'Ashanti' ] : [];
+				}
+			},
+		];
+		( new FeatureFlags() )->set( ShippingRateCalculationGate::SHIPPING_FLAG, true );
+		add_filter( 'cetech_de_woocommerce_shipping_configured', static fn (): bool => true );
+
+		$found = [];
+		foreach ( [ 'none' => [], 'Accra' => [ 'AA' ], 'both' => [ 'AA', 'AH' ] ] as $case => $covered ) {
+			$readiness      = new WooCommerceShippingReadiness( new Requirements(), static fn ( string $country, string $region ): bool => 'GH' === $country && in_array( $region, $covered, true ) );
+			$found[ $case ] = array_values( array_filter( $this->checker( $readiness )->run()['diagnostics'], static fn ( $item ): bool => 'delivery_method_missing_for_regions' === $item->code ) );
+		}
+
+		$GLOBALS['cetech_de_test_filters'] = [];
+		if ( $had_woocommerce ) {
+			$GLOBALS['cetech_de_test_wc'] = $before;
+		} else {
+			unset( $GLOBALS['cetech_de_test_wc'] );
+		}
+
+		self::assertSame( DiagnosticSeverity::Error, $found['none'][0]->severity );
+		self::assertStringContainsString( 'Greater Accra, Ashanti', $found['none'][0]->message );
+		self::assertSame( DiagnosticSeverity::Warning, $found['Accra'][0]->severity );
+		self::assertStringContainsString( 'method: Ashanti.', $found['Accra'][0]->message );
+		self::assertSame( [], $found['both'] );
+	}
+
 	private function checker( ?WooCommerceShippingReadiness $readiness = null ): ConfigurationHealthChecker {
 		return new ConfigurationHealthChecker(
 			$this->empty_repo( LogisticsProfileRepositoryInterface::class ),

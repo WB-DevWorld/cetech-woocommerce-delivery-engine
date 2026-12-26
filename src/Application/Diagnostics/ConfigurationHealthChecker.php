@@ -1670,6 +1670,22 @@ final class ConfigurationHealthChecker {
 				$this->shipping_readiness->explanation(),
 				'feature_flag'
 			);
+		} elseif ( null !== $this->shipping_readiness ) {
+			$regions = $this->shipping_readiness->regions_without_method();
+			if ( [] !== $regions['missing'] ) {
+				$this->add(
+					$diagnostics,
+					$regions['all'] ? DiagnosticSeverity::Error : DiagnosticSeverity::Warning,
+					'delivery_method_missing_for_regions',
+					__( 'Checkout refuses deliveries to some regions', 'cetech-woocommerce-delivery-engine' ),
+					sprintf(
+						/* translators: %s: names of regions, such as "Ashanti, Greater Accra" */
+						__( 'WooCommerce uses the first shipping zone that fits an address. For these regions that zone has no Delivery method: %s. Add it there, or put a zone with the whole country and the Delivery method at the top of the list. If you never deliver there, change nothing.', 'cetech-woocommerce-delivery-engine' ),
+						implode( ', ', $regions['missing'] )
+					),
+					'feature_flag'
+				);
+			}
 		}
 
 		$active_zones = $this->destination_zone_repository->list(
