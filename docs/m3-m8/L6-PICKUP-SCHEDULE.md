@@ -67,3 +67,16 @@ A configuration package carries schedules in the section `pickup_schedules`, one
 
 - One opening interval per day. Capacity counts orders, not items or parcels.
 - Marking an order as collected does not free its place on that day.
+
+## Known fault: two promises on one pickup
+
+Found on the new staging shop on 26 December 2026 with `dev.47`. The product page said the order is ready in 5 hours. The order said Tuesday. The first is the free text "When is an order ready for pickup?" of the Pickup Location, which the product page always shows. The second is the collection day that the pickup hours give, which the cart, the checkout and the order show.
+
+Until it is fixed: empty the free text of every Pickup Location that has a preparation time and pickup hours.
+
+Proposal for a later version, not decided:
+
+1. Where pickup hours give a collection day, the product page no longer shows the free text. It shows the same collection day as the cart.
+2. A page that a page cache may store can't show a day, because it would be out of date. It says that the collection day is shown in the cart.
+3. The Pickup Location form says that the text is only used without a preparation time, and the setup check names the places that have both.
+4. The free text stays for places without pickup hours. Placed orders don't change.
