@@ -130,9 +130,13 @@ final class ShipmentStatusService {
 		} elseif ( ShipmentStatus::Delivered === $current->status ) {
 			// A correction: it was not delivered after all.
 			$fields['delivered_at'] = null;
-		} elseif ( ShipmentStatus::Dispatched === $target && null !== $request->occurred_at ) {
-			// Only a reported time. Without one the dispatch date stays as staff left it.
-			$fields['dispatch_at'] = $request->occurred_at;
+		}
+		if ( ShipmentStatus::Dispatched === $target ) {
+			// A date staff typed before stays, unless the caller reports the real time.
+			$fields['dispatch_at'] = $request->occurred_at ?? $current->dispatch_at ?? gmdate( 'Y-m-d H:i:s' );
+		} elseif ( $this->is_back_in_store( $current->status, $target ) ) {
+			// The goods are prepared again, so the next dispatch gets a date of its own.
+			$fields['dispatch_at'] = null;
 		}
 
 		try {
@@ -295,6 +299,11 @@ final class ShipmentStatusService {
 				]
 			);
 		}
+	}
+
+	private function is_back_in_store( ShipmentStatus $from, ShipmentStatus $to ): bool {
+		return in_array( $to, [ ShipmentStatus::AwaitingFulfilment, ShipmentStatus::Processing ], true )
+			&& in_array( $from, [ ShipmentStatus::Dispatched, ShipmentStatus::InTransit, ShipmentStatus::OutForDelivery, ShipmentStatus::FailedAttempt, ShipmentStatus::ReturnedToStore, ShipmentStatus::Delivered ], true );
 	}
 
 	public function target_from_request( string $raw ): ?ShipmentStatus {

@@ -17,6 +17,12 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.46, 26 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Changed:** marking a delivery **Dispatched** stores that moment as its dispatch date, on every screen, on the rider's page and through the API. Customers see the date on their order. A date staff typed before stays, and a time sent through the API wins. When goods that left are prepared again, the date is cleared, so the next dispatch gets its own. The owner decided this on 26 December. Deliveries dispatched before this version keep an empty date.
+
 ## 1.0.0-m3.0-dev.45, 26 December 2026 (development, database 16)
 
 Not on staging yet.

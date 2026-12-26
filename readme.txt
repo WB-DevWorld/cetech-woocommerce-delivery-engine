@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.45
+Stable tag: 1.0.0-m3.0-dev.46
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -63,6 +63,9 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.46 =
+* Changed: marking a delivery Dispatched fills in its dispatch date by itself. A date staff typed before stays.
 
 = 1.0.0-m3.0-dev.45 =
 * Changed: when an order is deleted for good, its shipments, returns and collection days are deleted too, so they no longer stay on the staff pages as open work. The trash changes nothing. If a rider still holds cash for the order, its records stay.

@@ -1270,7 +1270,7 @@ final class ShipmentsPage {
 			'dispatch_date',
 			__( 'Dispatch date', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentDispatchDate::to_staff_date( $shipment->dispatch_at ),
-			__( 'The date the shipment left, if known. This does not mark the shipment as dispatched.', 'cetech-woocommerce-delivery-engine' )
+			__( 'Filled in when the shipment is marked dispatched. A date you type here stays, and does not mark the shipment as dispatched.', 'cetech-woocommerce-delivery-engine' )
 		);
 		AdminFormHelper::textarea_field(
 			'public_note',

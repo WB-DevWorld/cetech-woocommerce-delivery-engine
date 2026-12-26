@@ -47,6 +47,12 @@ $cetech_answer = $cetech_post( "/shipments/{$cetech_id}/status", [ 'status' => '
 $cetech_check( 200 === $cetech_answer->get_status(), 'the status change answered ' . $cetech_answer->get_status() );
 $cetech_check( gmdate( 'Y-m-d H:i:s', $cetech_time ) === $cetech_shipments->findById( $cetech_id )?->delivered_at, 'the delivery time was not stored' );
 
+// Without a time, dispatched stores now.
+$cetech_new = $cetech_shipments->create( Shipment::create( 900003, 'smoke|delivery|1', ShipmentStatus::Processing, 'in_warehouse', 'delivery', currency_code: 'GHS' ) )->id;
+$cetech_answer = $cetech_post( "/shipments/{$cetech_new}/status", [ 'status' => 'dispatched' ] );
+$cetech_check( 200 === $cetech_answer->get_status(), 'dispatching answered ' . $cetech_answer->get_status() );
+$cetech_check( abs( time() - (int) strtotime( $cetech_shipments->findById( $cetech_new )?->dispatch_at . ' UTC' ) ) < 60, 'the dispatch date was not filled in' );
+
 // Not a pay-on-delivery order here, but it must be looked up by the id in the URL.
 $cetech_order  = wc_create_order();
 $cetech_answer = $cetech_post( '/orders/' . $cetech_order->get_id() . '/shipments', [] );

@@ -285,7 +285,7 @@ At collection, check the order number and the name on the order. Ask for an ID c
 
 Use the buttons of the step on the shipment's page: [Delivery work, step by step](#delivery-work-step-by-step). Do not invent a status.
 
-Marking **Dispatched** does not invent a dispatch date. A shipment may be dispatched with no dispatch date.
+Marking **Dispatched** fills in today as the dispatch date, which the customer sees on the order. If you typed a date before, yours stays. Correct a wrong date under the tracking details.
 
 **Delivered**, **Collected** and **Cancelled** are finished outcomes for ordinary work.
 

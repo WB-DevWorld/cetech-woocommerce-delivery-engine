@@ -15512,8 +15512,8 @@ msgid "Full web address starting with http or https. Leave blank if there is no 
 msgstr "Adresse web complète commençant par http ou https. Laissez vide s’il n’y a pas de page de suivi."
 
 #: src/Presentation/Admin/ShipmentsPage.php
-msgid "The date the shipment left, if known. This does not mark the shipment as dispatched."
-msgstr "La date de départ de l’expédition, si elle est connue. Cela ne marque pas l’expédition comme expédiée."
+msgid "Filled in when the shipment is marked dispatched. A date you type here stays, and does not mark the shipment as dispatched."
+msgstr "Remplie lorsque l’expédition est marquée comme expédiée. Une date saisie ici est conservée et ne marque pas l’expédition comme expédiée."
 
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Public shipment note"
