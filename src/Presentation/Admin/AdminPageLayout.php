@@ -167,7 +167,7 @@ final class AdminPageLayout {
 	}
 
 	/**
-	 * @param list<array{number: int, label: string}> $steps
+	 * @param list<array{number: int, label: string, url?: string}> $steps A finished step with a `url` can be opened again.
 	 */
 	public static function render_step_indicator( array $steps, int $current ): void {
 		echo '<ol class="cetech-de-wizard-steps" aria-label="' . esc_attr__( 'Setup steps', 'cetech-woocommerce-delivery-engine' ) . '">';
@@ -175,8 +175,16 @@ final class AdminPageLayout {
 			$number = (int) $step['number'];
 			$class  = $number === $current ? ' is-current' : ( $number < $current ? ' is-complete' : '' );
 			echo '<li class="' . esc_attr( trim( $class ) ) . '"' . ( $number === $current ? ' aria-current="step"' : '' ) . '>';
-			echo '<span class="cetech-de-wizard-step-number">' . esc_html( (string) $number ) . '</span>';
-			echo '<span class="cetech-de-wizard-step-label">' . esc_html( $step['label'] ) . '</span>';
+			if ( $number < $current ) {
+				echo '<span class="cetech-de-wizard-step-number" aria-hidden="true">✓</span>';
+				echo '<span class="screen-reader-text">' . esc_html__( 'Done:', 'cetech-woocommerce-delivery-engine' ) . ' </span>';
+			} else {
+				echo '<span class="cetech-de-wizard-step-number">' . esc_html( (string) $number ) . '</span>';
+			}
+			$url = $number < $current ? (string) ( $step['url'] ?? '' ) : '';
+			echo '<span class="cetech-de-wizard-step-label">'
+				. ( '' !== $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $step['label'] ) . '</a>' : esc_html( $step['label'] ) )
+				. '</span>';
 			if ( $index < count( $steps ) - 1 ) {
 				echo '<span class="cetech-de-wizard-step-arrow" aria-hidden="true">→</span>';
 			}

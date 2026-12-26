@@ -29,8 +29,10 @@ use CetechDeliveryEngine\Presentation\Admin\AdminFormHelper;
 use CetechDeliveryEngine\Presentation\Admin\AdminMenu;
 use CetechDeliveryEngine\Presentation\Admin\AdminPageAccess;
 use CetechDeliveryEngine\Presentation\Admin\AdminPageLayout;
+use CetechDeliveryEngine\Presentation\Admin\DeliveryWorkPage;
 use CetechDeliveryEngine\Presentation\Admin\SetupWizardPage;
 use CetechDeliveryEngine\Presentation\Admin\ShipmentsPage;
+use CetechDeliveryEngine\Presentation\Admin\StaffReturn;
 
 /** Delivery Engine → Returns: goods that come back, one return in detail, and the shop's returns policy. */
 final class ReturnsPage {
@@ -68,6 +70,7 @@ final class ReturnsPage {
 		add_action( 'admin_menu', [ $this, 'add_menu' ], 20 );
 		add_action( 'admin_init', [ $this, 'handle_actions' ] );
 		add_action( ShipmentsPage::DETAIL_PANELS_ACTION, [ $this, 'render_shipment_panel' ] );
+		add_action( DeliveryWorkPage::NOTICES_ACTION, [ $this, 'render_waiting_returns' ] );
 	}
 
 	public function add_menu(): void {
@@ -178,8 +181,9 @@ final class ReturnsPage {
 		AdminPageLayout::render_page_header(
 			__( 'Delivery Engine', 'cetech-woocommerce-delivery-engine' ),
 			__( 'Returns', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Goods that come back after a delivery or pickup, or because a delivery failed. To record one, open the shipment and choose “Record a return”.', 'cetech-woocommerce-delivery-engine' ),
-			$may ? [ 'label' => __( 'Shipments', 'cetech-woocommerce-delivery-engine' ), 'url' => add_query_arg( 'page', ShipmentsPage::SLUG, admin_url( 'admin.php' ) ) ] : null
+			__( 'Goods that come back after a delivery or pickup, or because a delivery failed. To record one, find the order in Delivery Work and choose “Record a return”.', 'cetech-woocommerce-delivery-engine' ),
+			null,
+			$may ? [ 'label' => __( 'Delivery Work', 'cetech-woocommerce-delivery-engine' ), 'url' => DeliveryWorkPage::url() ] : null
 		);
 		if ( $may ) {
 			$this->render_list( __( 'Arrived: decide what happens', 'cetech-woocommerce-delivery-engine' ), __( 'The goods are here. Check them, refund or replace, and finish the return.', 'cetech-woocommerce-delivery-engine' ), $this->returns->with_status( [ ReturnStatus::Received ], self::OPEN_LIMIT ), self::OPEN_LIMIT );
@@ -416,8 +420,15 @@ final class ReturnsPage {
 			self::state( $return ),
 			[ 'label' => __( 'All returns', 'cetech-woocommerce-delivery-engine' ), 'url' => self::url() ]
 		);
+		self::render_steps( $return->status );
 		if ( ReturnReason::FeeRefused === $return->reason && $return->status->is_open() && null !== $order && $this->policies->for_order( $order )->refund_all_if_fee_refused ) {
 			AdminPageLayout::render_info_notice( __( 'The customer refused the onward price. Your rule: give back everything they paid, the delivery included. Make the refund in WooCommerce.', 'cetech-woocommerce-delivery-engine' ), 'warning' );
+		}
+
+		if ( ReturnStatus::Received === $return->status ) {
+			$this->render_finish( $return, $shipment, $order );
+		} elseif ( $return->status->is_open() ) {
+			$this->render_arrival( $return );
 		}
 
 		AdminPageLayout::open_section( __( 'Details', 'cetech-woocommerce-delivery-engine' ) );
@@ -425,7 +436,7 @@ final class ReturnsPage {
 		echo '<table class="form-table" role="presentation">';
 		self::fact( __( 'Order', 'cetech-woocommerce-delivery-engine' ), $number, null === $order ? '' : $order->get_edit_order_url() );
 		if ( null !== $shipment ) {
-			self::fact( __( 'Shipment', 'cetech-woocommerce-delivery-engine' ), $shipment->shipment_number, self::shipment_url( $shipment->id ) );
+			self::fact( __( 'Shipment', 'cetech-woocommerce-delivery-engine' ), $shipment->shipment_number, self::shipment_url( $shipment->id, $return->id ) );
 		}
 		self::fact( __( 'Reason', 'cetech-woocommerce-delivery-engine' ), $this->choices->reason_name( $return ) );
 		self::fact( __( 'How it comes back', 'cetech-woocommerce-delivery-engine' ), $this->choices->method_name( $return ) );
@@ -442,12 +453,6 @@ final class ReturnsPage {
 		}
 		self::close_table();
 		AdminPageLayout::close_section();
-
-		if ( ReturnStatus::Received === $return->status ) {
-			$this->render_finish( $return, $shipment, $order );
-		} elseif ( $return->status->is_open() ) {
-			$this->render_arrival( $return );
-		}
 
 		AdminPageLayout::open_section( __( 'Notes and cost', 'cetech-woocommerce-delivery-engine' ) );
 		$this->open_form( self::ACTION, 'notes', $return );
@@ -489,7 +494,7 @@ final class ReturnsPage {
 	private function render_finish( GoodsReturn $return, ?Shipment $shipment, ?\WC_Order $order ): void {
 		AdminPageLayout::open_section( __( 'Decide what happens', 'cetech-woocommerce-delivery-engine' ) );
 		if ( $return->reason->is_undelivered() && null !== $shipment && in_array( $shipment->status, [ ShipmentStatus::FailedAttempt, ShipmentStatus::Dispatched, ShipmentStatus::InTransit, ShipmentStatus::OutForDelivery ], true ) ) {
-			echo '<p><a href="' . esc_url( self::shipment_url( $shipment->id ) ) . '">' . esc_html__( 'The shipment is still open. Set it to “Returned to store” too.', 'cetech-woocommerce-delivery-engine' ) . '</a></p>';
+			echo '<p><a href="' . esc_url( self::shipment_url( $shipment->id, $return->id ) ) . '">' . esc_html__( 'The delivery is still open. Record there that the goods are back in the shop.', 'cetech-woocommerce-delivery-engine' ) . '</a></p>';
 		}
 		echo '<p>' . esc_html__( 'Nothing is refunded and no stock changes here. To give money back, first make the refund on the WooCommerce order, where you also choose whether the goods go back into stock. Then choose that refund below.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		if ( null !== $order ) {
@@ -510,6 +515,47 @@ final class ReturnsPage {
 		echo '</form>';
 		$this->button( $return, 'not_here', __( 'Marked by mistake: the goods are not here', 'cetech-woocommerce-delivery-engine' ) );
 		AdminPageLayout::close_section();
+	}
+
+	/** In Delivery Work: goods that came back wait for a decision that no shipment shows. */
+	public function render_waiting_returns(): void {
+		$count = count( $this->returns->with_status( [ ReturnStatus::Received ], self::OPEN_LIMIT ) );
+
+		if ( $count < 1 ) {
+			return;
+		}
+
+		AdminPageLayout::render_warning(
+			/* translators: %d: number of returns */
+			sprintf( _n( '%d return has arrived and waits for a decision', '%d returns have arrived and wait for a decision', $count, 'cetech-woocommerce-delivery-engine' ), $count ),
+			__( 'Check the goods, refund or replace, and finish the return.', 'cetech-woocommerce-delivery-engine' ),
+			__( 'Open Returns', 'cetech-woocommerce-delivery-engine' ),
+			self::url()
+		);
+	}
+
+	/** The three steps of a return, with where this one is. */
+	private static function render_steps( ReturnStatus $status ): void {
+		if ( ReturnStatus::Cancelled === $status ) {
+			return;
+		}
+
+		$here = match ( $status ) {
+			ReturnStatus::Received  => 2,
+			ReturnStatus::Completed => 3,
+			default                 => 1,
+		};
+
+		echo '<ol class="cetech-de-guide-steps" aria-label="' . esc_attr__( 'Steps of this return', 'cetech-woocommerce-delivery-engine' ) . '">';
+		foreach ( [ __( 'Record the return', 'cetech-woocommerce-delivery-engine' ), __( 'Check the goods when they arrive', 'cetech-woocommerce-delivery-engine' ), __( 'Decide what happens', 'cetech-woocommerce-delivery-engine' ) ] as $index => $name ) {
+			[ $class, $mark, $state ] = match ( true ) {
+				$index < $here   => [ 'is-done', '✓', __( 'Done', 'cetech-woocommerce-delivery-engine' ) ],
+				$index === $here => [ 'is-here', (string) ( $index + 1 ), 1 === $here ? __( 'Waiting', 'cetech-woocommerce-delivery-engine' ) : __( 'You are here', 'cetech-woocommerce-delivery-engine' ) ],
+				default          => [ 'is-later', (string) ( $index + 1 ), __( 'Later', 'cetech-woocommerce-delivery-engine' ) ],
+			};
+			echo '<li class="' . esc_attr( $class ) . '"' . ( $index === $here ? ' aria-current="step"' : '' ) . '><span class="cetech-de-guide-step-mark" aria-hidden="true">' . esc_html( $mark ) . '</span><span class="cetech-de-guide-step-text"><span class="cetech-de-guide-step-name">' . esc_html( $name ) . '</span><span class="cetech-de-guide-step-state">' . esc_html( $state ) . '</span></span></li>';
+		}
+		echo '</ol>';
 	}
 
 	/** On the shipment's own page: its returns, and the way to record one. */
@@ -548,8 +594,8 @@ final class ReturnsPage {
 		return implode( ', ', array_map( static fn ( ReturnItem $item ): string => $item->name . ' × ' . $item->quantity, $return->items ) );
 	}
 
-	private static function shipment_url( int $shipment_id ): string {
-		return add_query_arg( [ 'page' => ShipmentsPage::SLUG, 'shipment' => $shipment_id ], admin_url( 'admin.php' ) );
+	private static function shipment_url( int $shipment_id, int $return_id = 0 ): string {
+		return StaffReturn::to( StaffReturn::RETURNS, [ 'return' => $return_id > 0 ? $return_id : '' ] )->shipment_url( $shipment_id );
 	}
 
 	private function button( GoodsReturn $return, string $do, string $label ): void {

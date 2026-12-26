@@ -8,6 +8,7 @@ use CetechDeliveryEngine\Application\Rider\RiderDeliveryService;
 use CetechDeliveryEngine\Application\Rider\RiderLinks;
 use CetechDeliveryEngine\Application\Shipment\DayDeliveriesQuery;
 use CetechDeliveryEngine\Application\Shipment\DeliveryContact;
+use CetechDeliveryEngine\Application\Shipment\DeliveryJourney;
 use CetechDeliveryEngine\Application\Shipment\ShipmentWorkspaceQuery;
 use CetechDeliveryEngine\Domain\Rider\Rider;
 use CetechDeliveryEngine\Domain\Rider\RiderDelivery;
@@ -20,8 +21,11 @@ use CetechDeliveryEngine\Presentation\Admin\AdminMenu;
 use CetechDeliveryEngine\Presentation\Admin\AdminPageAccess;
 use CetechDeliveryEngine\Presentation\Admin\AdminPageLayout;
 use CetechDeliveryEngine\Presentation\Admin\DeliveryLabelPage;
+use CetechDeliveryEngine\Presentation\Admin\DeliveryWorkPage;
 use CetechDeliveryEngine\Presentation\Admin\SetupWizardPage;
+use CetechDeliveryEngine\Presentation\Admin\ShipmentGuide;
 use CetechDeliveryEngine\Presentation\Admin\ShipmentsPage;
+use CetechDeliveryEngine\Presentation\Admin\StaffReturn;
 use CetechDeliveryEngine\Presentation\Rider\RiderPage;
 
 /** Delivery Engine → Riders: who delivers for the shop, their links, their deliveries and their cash. */
@@ -50,7 +54,9 @@ final class RidersPage {
 	public function register(): void {
 		add_action( 'admin_menu', [ $this, 'add_menu' ], 20 );
 		add_action( 'admin_init', [ $this, 'handle_actions' ] );
-		add_action( ShipmentsPage::DETAIL_PANELS_ACTION, [ $this, 'render_shipment_panel' ] );
+		add_action( ShipmentsPage::DETAIL_PANELS_ACTION, [ $this, 'render_shipment_panel' ], 10, 2 );
+		add_action( ShipmentGuide::TASK_TOOLS_ACTION, [ $this, 'render_task_tool' ], 10, 2 );
+		add_filter( DeliveryWorkPage::RIDERS_FILTER, [ $this, 'add_rider_names' ], 10, 2 );
 	}
 
 	public function add_menu(): void {
@@ -174,6 +180,12 @@ final class RidersPage {
 
 	private function answer( bool $good, string $text, int $rider_id ): never {
 		$good ? $this->actions->notices()->flash_success( $text ) : $this->actions->notices()->flash_error( $text );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified by AdminActionHandler::verify_post().
+		$shipment_id = isset( $_POST['back_to_shipment'] ) ? absint( wp_unslash( (string) $_POST['back_to_shipment'] ) ) : 0;
+		if ( $shipment_id > 0 ) {
+			// Given from the shipment's own page: stay with that shipment.
+			$this->actions->redirect( ShipmentsPage::SLUG, [ 'shipment' => (string) $shipment_id ] + StaffReturn::from_request()->args() );
+		}
 		$this->actions->redirect( self::SLUG, $rider_id > 0 ? [ 'rider' => (string) $rider_id ] : [] );
 	}
 
@@ -367,8 +379,46 @@ final class RidersPage {
 		AdminPageLayout::close_section();
 	}
 
+	/** Giving a parcel to a rider belongs to sending it out, so the open task shows it there. */
+	private static function belongs_to_task( mixed $journey ): bool {
+		return $journey instanceof DeliveryJourney && ! $journey->is_finished() && in_array( $journey->step, [ DeliveryJourney::SEND, DeliveryJourney::DELIVER ], true );
+	}
+
+	/** At any other step the same panel is under the task. */
+	public function render_shipment_panel( mixed $shipment, mixed $journey = null ): void {
+		if ( ! self::belongs_to_task( $journey ) ) {
+			$this->render_rider_of( $shipment );
+		}
+	}
+
+	public function render_task_tool( mixed $shipment, mixed $journey = null ): void {
+		if ( self::belongs_to_task( $journey ) ) {
+			$this->render_rider_of( $shipment );
+		}
+	}
+
+	/**
+	 * @param mixed $names
+	 * @param mixed $shipment_ids
+	 *
+	 * @return array<int, string>
+	 */
+	public function add_rider_names( mixed $names, mixed $shipment_ids ): array {
+		$names  = is_array( $names ) ? $names : [];
+		$riders = [];
+
+		foreach ( $this->riders->deliveries( is_array( $shipment_ids ) ? array_values( array_map( 'absint', $shipment_ids ) ) : [] ) as $shipment_id => $record ) {
+			$riders[ $record->rider_id ] ??= (string) $this->riders->rider( $record->rider_id )?->name;
+			if ( '' !== $riders[ $record->rider_id ] ) {
+				$names[ $shipment_id ] = $riders[ $record->rider_id ];
+			}
+		}
+
+		return $names;
+	}
+
 	/** On the shipment's own page: who has it, and the cash recorded for it. */
-	public function render_shipment_panel( mixed $shipment ): void {
+	private function render_rider_of( mixed $shipment ): void {
 		if ( ! $shipment instanceof Shipment || $shipment->isPickup() || ! current_user_can( self::CAPABILITY ) ) {
 			return;
 		}
@@ -390,7 +440,8 @@ final class RidersPage {
 		}
 		if ( $may ) {
 			$this->open_form( 'assign' );
-			echo '<input type="hidden" name="shipment_ids[]" value="' . esc_attr( (string) $shipment->id ) . '" />';
+			echo '<input type="hidden" name="shipment_ids[]" value="' . esc_attr( (string) $shipment->id ) . '" /><input type="hidden" name="back_to_shipment" value="' . esc_attr( (string) $shipment->id ) . '" />';
+			echo StaffReturn::from_request()->field_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there.
 			self::rider_select( $riders, (int) $record?->rider_id );
 			submit_button( __( 'Give to this rider', 'cetech-woocommerce-delivery-engine' ), 'secondary', 'submit', false );
 			echo '</form>';
@@ -438,7 +489,10 @@ final class RidersPage {
 	}
 
 	private static function shipment_link( Shipment $shipment, string $number ): string {
-		return '<a href="' . esc_url( add_query_arg( [ 'page' => ShipmentsPage::SLUG, 'shipment' => $shipment->id ], admin_url( 'admin.php' ) ) ) . '">' . esc_html( $number ) . '</a>';
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the page that is open now.
+		$back = StaffReturn::to( StaffReturn::RIDERS, [ 'rider' => isset( $_GET['rider'] ) ? absint( wp_unslash( (string) $_GET['rider'] ) ) : '' ] );
+
+		return '<a id="' . esc_attr( StaffReturn::row_id( $shipment->id ) ) . '" href="' . esc_url( $back->shipment_url( $shipment->id ) ) . '">' . esc_html( $number ) . '</a>';
 	}
 
 	/** @param array<string, float> $sums */

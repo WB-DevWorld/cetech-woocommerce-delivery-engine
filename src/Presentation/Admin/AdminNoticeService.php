@@ -57,15 +57,34 @@ final class AdminNoticeService {
 	}
 
 	public function render_notices(): void {
-		if ( ! is_admin() || ! is_user_logged_in() ) {
+		$notice = $this->take_notice();
+
+		if ( null === $notice ) {
 			return;
+		}
+
+		printf(
+			'<div class="notice %1$s is-dismissible"><p>%2$s</p></div>',
+			esc_attr( 'info' === $notice['type'] ? 'notice-info' : 'notice-' . $notice['type'] ),
+			esc_html( $notice['message'] )
+		);
+	}
+
+	/**
+	 * The waiting notice, for a page that shows it in its own place. It is shown once.
+	 *
+	 * @return array{type: string, message: string}|null
+	 */
+	public function take_notice(): ?array {
+		if ( ! is_admin() || ! is_user_logged_in() ) {
+			return null;
 		}
 
 		$key    = self::TRANSIENT_PREFIX . get_current_user_id();
 		$stored = get_transient( $key );
 
 		if ( ! is_array( $stored ) ) {
-			return;
+			return null;
 		}
 
 		delete_transient( $key );
@@ -74,24 +93,13 @@ final class AdminNoticeService {
 		$message = (string) ( $stored['message'] ?? '' );
 
 		if ( '' === $message ) {
-			return;
+			return null;
 		}
 
-		$class = 'notice-info';
-
-		if ( 'success' === $type ) {
-			$class = 'notice-success';
-		} elseif ( 'error' === $type ) {
-			$class = 'notice-error';
-		} elseif ( 'warning' === $type ) {
-			$class = 'notice-warning';
-		}
-
-		printf(
-			'<div class="notice %1$s is-dismissible"><p>%2$s</p></div>',
-			esc_attr( $class ),
-			esc_html( $message )
-		);
+		return [
+			'type'    => in_array( $type, [ 'success', 'error', 'warning' ], true ) ? $type : 'info',
+			'message' => $message,
+		];
 	}
 
 	private function flash( string $type, string $message ): void {
