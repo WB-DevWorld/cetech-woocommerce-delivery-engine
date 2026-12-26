@@ -19,7 +19,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 ## 1.0.0-m3.0-dev.49, 26 December 2026 (development, database 16)
 
-Not on staging yet. The number `dev.48` belongs to other work.
+Not on staging yet. The number `dev.48` was never used.
 
 - **Fixed:** after a refund, the box **Delivery information** on a WooCommerce order still showed the full delivery charge and nothing else. It now shows the refund and what is left, for each delivery and for the order. Other refunds are shown for the whole order.
 - **Fixed:** the same box showed the estimate text of the Delivery Option, such as "Monday to Saturday", beside a promised date. It now shows what the customer reads on the order: the promised date or the collection day, and the estimate only when there is none.
