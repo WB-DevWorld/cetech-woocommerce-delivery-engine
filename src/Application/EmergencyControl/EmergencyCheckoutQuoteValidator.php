@@ -59,7 +59,7 @@ final class EmergencyCheckoutQuoteValidator implements EmergencyOrderQuoteValida
 			}
 			$keeps_price = 'order_pay' === $route;
 			// An order placed earlier met the rules then. Paying it later must not run into today's order-by time.
-			$price_rules = $keeps_price ? PriceRuleContext::ignored() : PriceRuleContext::for_order( OrderGoodsAmount::in_order( $order ) );
+			$price_rules = $keeps_price ? PriceRuleContext::ignored() : PriceRuleContext::for_order( OrderGoodsAmount::in_order( $order ) )->with_closed_options();
 			$groups = [];
 			$not_shipped = 0;
 			foreach ( $order->get_items( 'line_item' ) as $item ) {

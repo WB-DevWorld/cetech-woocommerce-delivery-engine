@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Tests\Unit\Checkout;
 
 use CetechDeliveryEngine\Application\Checkout\DeliveryPriceConfirmation;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDisplay;
 use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
 use CetechDeliveryEngine\Application\Shipping\ShippingRateCalculationGate;
@@ -392,7 +393,7 @@ final class DeliveryPriceConfirmationTest extends TestCase {
 			self::assertNull( $this->{$place}() );
 
 			$this->date( self::SAT );
-			self::assertSame( self::SEEN_FRI . ' Your order has not been placed. Check the new date, then place your order again to confirm.', $this->{$place}() );
+			self::assertSame( self::SEEN_FRI . ' Your order has not been placed. Check the new date, then place your order again to confirm. You can also choose another delivery option in your cart.', $this->{$place}() );
 			self::assertNull( $this->{$place}() );
 		}
 	}
@@ -403,7 +404,7 @@ final class DeliveryPriceConfirmationTest extends TestCase {
 		$this->date( self::SAT );
 
 		self::assertSame(
-			'The price of “Delivery to Accra (Next day)” has changed from 50.00 to 60.00. ' . self::SEEN_FRI . ' Your order has not been placed. Check the new total and the new date, then place your order again to confirm.',
+			'The price of “Delivery to Accra (Next day)” has changed from 50.00 to 60.00. ' . self::SEEN_FRI . ' Your order has not been placed. Check the new total and the new date, then place your order again to confirm. You can also choose another delivery option in your cart.',
 			$this->place_blocks()
 		);
 		self::assertNull( $this->place_blocks() );
@@ -456,6 +457,29 @@ final class DeliveryPriceConfirmationTest extends TestCase {
 
 		$this->date( null );
 		self::assertStringStartsWith( 'The date shown for “Delivery to Accra (Next day)” no longer applies: Delivery on Fri 15 Jan 2027.', (string) $this->place_classic() );
+	}
+
+	public function test_an_option_without_dates_that_closes_for_today_is_confirmed_once(): void {
+		$closed = false;
+		PromiseDateSurfaces::install_closed_today( static function () use ( &$closed ): bool {
+			return $closed;
+		} );
+		$started                 = $_SERVER['REQUEST_TIME'];
+		$_SERVER['REQUEST_TIME'] = strtotime( '2027-01-08 15:01:00 UTC' );
+
+		try {
+			$this->price( [ self::SAME_DAY => 80 ] );
+			$this->date( null );
+			$this->prices->remember_shown();
+			self::assertNull( $this->place_classic() );
+
+			$closed = true;
+			self::assertStringStartsWith( 'It is too late today for “Delivery to Accra (Same day)”. New delivery day: Next delivery day after Fri 8 Jan. ', (string) $this->place_classic() );
+			self::assertNull( $this->place_classic() );
+		} finally {
+			PromiseDateSurfaces::install_closed_today( null );
+			$_SERVER['REQUEST_TIME'] = $started;
+		}
 	}
 
 	private function open_page( string $date ): void {

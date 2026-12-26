@@ -18,12 +18,14 @@ final class SelectedOfferShippingRateResult {
 		public readonly ?string $block_reason,
 		public readonly ?string $charge_type = null,
 		public readonly ?PriceRules $price_rules = null,
-		public readonly bool $fee_after_order = false
+		public readonly bool $fee_after_order = false,
+		/** Today is over for this option; an order placed now arrives on a later day. */
+		public readonly bool $closed_today = false
 	) {
 	}
 
-	public static function quoted( string $total_amount, string $currency, ?string $charge_type = null, ?PriceRules $price_rules = null ): self {
-		return new self( true, $total_amount, $currency, null, $charge_type, $price_rules );
+	public static function quoted( string $total_amount, string $currency, ?string $charge_type = null, ?PriceRules $price_rules = null, bool $closed_today = false ): self {
+		return new self( true, $total_amount, $currency, null, $charge_type, $price_rules, closed_today: $closed_today );
 	}
 
 	/** No price yet: the customer orders now and the fee is agreed afterwards. Never show the zero as "free". */

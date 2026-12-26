@@ -13,8 +13,8 @@ use CetechDeliveryEngine\Application\Shipping\SelectedOfferShippingRateCalculato
 use CetechDeliveryEngine\Application\Shipping\SelectedOfferShippingRateResult;
 
 /**
- * Tells the customer why a chosen delivery option has no price: its order-by time has passed, it
- * cannot arrive today, or the order is below its minimum.
+ * Tells the customer why a chosen delivery option has no price: the order is below its minimum.
+ * The hour, the weekday and holidays never stop an order: a chosen option then arrives later.
  *
  * An error notice from the first hook stops the order on the cart page and Classic checkout. The
  * Store API reports its own cart errors before it runs that hook, so Blocks gets the message there.
@@ -87,20 +87,6 @@ final class PriceRuleNotices {
 	}
 
 	private function message( string $option, SelectedOfferShippingRateResult $result ): ?string {
-		if ( SelectedOfferShippingRateCalculator::BLOCK_ORDER_BY_PASSED === $result->block_reason ) {
-			return sprintf(
-				/* translators: 1: delivery option, 2: time of day */
-				__( '“%1$s” is only for orders placed before %2$s. Please choose another delivery option in your cart.', 'cetech-woocommerce-delivery-engine' ),
-				$option,
-				$this->time( (string) $result->price_rules?->order_by_time )
-			);
-		}
-
-		if ( SelectedOfferShippingRateCalculator::BLOCK_NOT_SAME_DAY === $result->block_reason ) {
-			/* translators: %s: delivery option */
-			return sprintf( __( '“%s” is not available today. Please choose another delivery option in your cart.', 'cetech-woocommerce-delivery-engine' ), $option );
-		}
-
 		if ( SelectedOfferShippingRateCalculator::BLOCK_BELOW_MINIMUM_ORDER === $result->block_reason ) {
 			$minimum  = (string) $result->price_rules?->minimum_amount;
 			$currency = ShopCurrency::of_cart();
@@ -115,10 +101,5 @@ final class PriceRuleNotices {
 		}
 
 		return null;
-	}
-
-	/** In the shop's own time format, such as "3:00 pm". */
-	private function time( string $time ): string {
-		return (string) wp_date( (string) get_option( 'time_format', 'H:i' ), strtotime( '2026-01-01 ' . $time . ' UTC' ), new \DateTimeZone( 'UTC' ) );
 	}
 }

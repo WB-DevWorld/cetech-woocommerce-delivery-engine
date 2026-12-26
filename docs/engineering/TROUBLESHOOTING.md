@@ -12,7 +12,7 @@ Start with **Delivery Engine, Needs Attention**, then `wp cetech-de doctor`, the
 | "Cannot be added to the cart" | No active option, area or charge fits | Needs Attention names the product. The shop's own shipping rates are never used instead |
 | Choices are missing only for visitors | A stored page from before the update | Clear page, minified file and object caches. After an install this is required, not optional |
 | Order refused with a "Reference" | A check failed on purpose | Needs Attention shows the reason and how often. Search the reference in the WooCommerce log |
-| A delivery option disappears in the afternoon, or is refused for small orders | The Delivery Charge has an "Order before" time or a minimum order | Delivery Charges shows the rules under the amount. `wp cetech-de simulate price` with `--order-amount` and `--at` shows the result |
+| A delivery option disappears in the afternoon, or is refused for small orders | The Delivery Charge has an "Order before" time or a minimum order. The last option of a product never disappears for the time (from `dev.36`) | Delivery Charges shows the rules under the amount. `wp cetech-de simulate price` with `--order-amount` and `--at` shows the result |
 | "The delivery price has changed" | The rate, the order amount or the time of day changed since the shopper last saw it | Normal. Placing the order again confirms it |
 | Orders with a coupon or an extra fee are refused with "Your delivery choices need to be checked again" | A fault up to `1.0.0-m3.0-dev.11`: the last check knew no coupon or fee lines | Install a newer package. Until then, no coupons on delivery orders |
 | Every checkout is refused | Checkout is paused, or the pause cannot be read | `wp cetech-de pause status` |

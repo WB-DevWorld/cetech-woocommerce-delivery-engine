@@ -17,6 +17,14 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.36, 26 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Fixed:** the hour, the weekday and holidays no longer stop an order. A product offered only with a same-day option could not be ordered after the "Order before" time or on a day without delivery. When no other Delivery Option is left, the option now stays and arrives on the next delivery day ([decision 53](docs/knowledge/TECHNICAL_DECISIONS.md)).
+- **Changed:** an option already in the cart keeps its price when its time passes. The customer is shown the new day once and confirms it. Before, the order was refused until they chose another option.
+- **Fixed:** a promised date never names today once the "Order before" time of the Delivery Charge has passed, also when the date rule has no cut-off. An option without promised dates says "Next delivery day after Fri 8 Jan".
+
 ## 1.0.0-m3.0-dev.35, 26 December 2026 (development, database 16)
 
 Not on staging yet.

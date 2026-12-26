@@ -78,11 +78,11 @@ The owner's terms of 23 and 25 December 2026, as settings. No code is needed. Ch
 What to know:
 
 - A free amount counts from exactly that amount, so "over 10,000" is `10000.01`.
-- The 5:00 pm limit belongs in the date rule. As "Order before" on the charge, it would leave Accra with no delivery from 5:00 pm to midnight.
+- The 5:00 pm limit belongs in the date rule. As "Order before" on the charge, it would hide next day from the product page for the evening.
 - "Payment confirmed before 1:00 pm" is not possible for the free price. The time that counts is when the order is placed.
 - Customers do not see an option's description. What they must know about one option goes in its name.
 - Next day from Friday 5:00 pm to Sunday 5:00 pm arrives on Monday, and later on Sunday on Tuesday (the owner, 25 December). With "Working days", the only choice before `dev.31`, every order from Saturday 5:00 pm to Monday 5:00 pm arrives on Tuesday.
-- "Only the same day" hides that option on Sundays, holidays and after its cut-off. It follows the date rule, so it works only while promised dates are on.
+- "Only the same day" hides that option on Sundays, holidays and after its cut-off, as long as the product has another Delivery Option. [Customers can always order](../training/02-COMPLETE-ADMIN-GUIDE.md#customers-can-always-order) (from `dev.36`). It follows the date rule, so it works only while promised dates are on.
 - A customer who sees one date and orders after it has moved, for example just after 5:00 pm, is stopped once, sees both dates and confirms.
 - Products that take longer need their own options. Otherwise they promise the same dates.
 

@@ -21,7 +21,9 @@ final class RateQuoteResult {
 		public readonly ?string $charge_type,
 		public readonly string $message,
 		public readonly ?string $error_code,
-		public readonly ?PriceRules $price_rules = null
+		public readonly ?PriceRules $price_rules = null,
+		/** ERROR_ORDER_BY_PASSED or ERROR_NOT_SAME_DAY of the engine when the option is kept although today is over for it. */
+		public readonly ?string $closed_today = null
 	) {
 	}
 
@@ -32,7 +34,8 @@ final class RateQuoteResult {
 		string $matched_rate_card_code,
 		string $charge_type,
 		string $message,
-		?PriceRules $price_rules = null
+		?PriceRules $price_rules = null,
+		?string $closed_today = null
 	): self {
 		return new self(
 			true,
@@ -43,7 +46,8 @@ final class RateQuoteResult {
 			$charge_type,
 			$message,
 			null,
-			$price_rules
+			$price_rules,
+			$closed_today
 		);
 	}
 
