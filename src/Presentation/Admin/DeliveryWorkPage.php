@@ -8,6 +8,7 @@ use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentQuery;
 use CetechDeliveryEngine\Application\Shipment\DeliveryJourney;
 use CetechDeliveryEngine\Application\Shipment\DeliveryWorkQuery;
 use CetechDeliveryEngine\Application\Shipment\DeliveryWorkRow;
+use CetechDeliveryEngine\Application\Shipment\OrderFinder;
 use CetechDeliveryEngine\Application\Shipment\ShipmentCreationIssueQuery;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentItem;
@@ -69,17 +70,21 @@ final class DeliveryWorkPage {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view choice.
 		$stage  = isset( $_GET['stage'] ) && is_string( $_GET['stage'] ) ? sanitize_key( wp_unslash( $_GET['stage'] ) ) : '';
 		$stage  = in_array( $stage, DeliveryJourney::OPEN_STAGES, true ) ? $stage : '';
-		$search = isset( $_GET['s'] ) && is_string( $_GET['s'] ) ? trim( sanitize_text_field( wp_unslash( $_GET['s'] ) ) ) : '';
+		$typed  = isset( $_GET['s'] ) && is_string( $_GET['s'] ) ? trim( sanitize_text_field( wp_unslash( $_GET['s'] ) ) ) : '';
 		$page   = isset( $_GET['paged'] ) ? max( 1, absint( wp_unslash( (string) $_GET['paged'] ) ) ) : 1;
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
+		$search = OrderFinder::clean( $typed );
+		$orders = [];
 		$open   = $this->query->counts();
 		$counts = [ DeliveryJourney::STAGE_NEW => $open[ DeliveryJourney::STAGE_NEW ] + $this->awaiting->count() ] + $open;
 		$stages = '' === $stage ? DeliveryJourney::OPEN_STAGES : [ $stage ];
 
 		if ( '' !== $search ) {
-			[ 'rows' => $rows, 'total' => $total ] = $this->query->search( $search, $page );
-			$stage                                 = '';
+			[ 'rows' => $rows, 'total' => $total, 'order_ids' => $found ] = $this->query->search( $search, $page );
+
+			$stage  = '';
+			$orders = 1 !== $page ? [] : $this->awaiting->list( 50, static fn ( int $id ): bool => in_array( $id, $found, true ) || ( ctype_digit( $search ) && str_starts_with( (string) $id, $search ) ) );
 		} else {
 			$total = array_sum( array_intersect_key( $open, array_flip( $stages ) ) );
 			// Finished work leaves the list, so a page that existed before may be gone.
@@ -107,7 +112,9 @@ final class DeliveryWorkPage {
 		$this->render_tabs( $stage, $search, $counts );
 		$this->render_search( $search );
 
-		$orders = '' === $search && 1 === $page && in_array( $stage, [ '', DeliveryJourney::STAGE_NEW ], true ) ? $this->awaiting->list() : [];
+		if ( '' === $search && 1 === $page && in_array( $stage, [ '', DeliveryJourney::STAGE_NEW ], true ) ) {
+			$orders = $this->awaiting->list();
+		}
 
 		if ( [] === $rows && [] === $orders ) {
 			$this->render_empty( $stage, $search );
@@ -172,7 +179,7 @@ final class DeliveryWorkPage {
 		echo '<form method="get" class="cetech-de-work-search" role="search" action="' . esc_url( admin_url( 'admin.php' ) ) . '">';
 		echo '<input type="hidden" name="page" value="' . esc_attr( self::SLUG ) . '" />';
 		echo '<label for="cetech-de-work-search">' . esc_html__( 'Find an order, finished ones too', 'cetech-woocommerce-delivery-engine' ) . '</label> ';
-		echo '<input type="search" id="cetech-de-work-search" name="s" value="' . esc_attr( $search ) . '" placeholder="' . esc_attr__( 'Order or tracking number', 'cetech-woocommerce-delivery-engine' ) . '" /> ';
+		echo '<input type="search" id="cetech-de-work-search" name="s" value="' . esc_attr( $search ) . '" placeholder="' . esc_attr__( 'Order number, name or phone', 'cetech-woocommerce-delivery-engine' ) . '" /> ';
 		echo '<button type="submit" class="button">' . esc_html__( 'Find', 'cetech-woocommerce-delivery-engine' ) . '</button>';
 
 		if ( '' !== $search ) {
@@ -183,10 +190,24 @@ final class DeliveryWorkPage {
 	}
 
 	private function render_empty( string $stage, string $search ): void {
+		$order = '' === $search || ! function_exists( 'wc_get_order' ) ? null : wc_get_order( ( new OrderFinder() )->by_number( $search ) );
+
+		if ( $order instanceof \WC_Order ) {
+			$may_open = current_user_can( 'edit_shop_orders' );
+			AdminPageLayout::render_empty_state(
+				/* translators: %s: order number */
+				sprintf( __( 'Order %s has no delivery or pickup here.', 'cetech-woocommerce-delivery-engine' ), $order->get_order_number() ),
+				__( 'That is right while it is not paid, or when nothing in it has to be delivered. The order itself says more.', 'cetech-woocommerce-delivery-engine' ),
+				$may_open ? __( 'Open the order', 'cetech-woocommerce-delivery-engine' ) : '',
+				$may_open ? (string) $order->get_edit_order_url() : ''
+			);
+			return;
+		}
+
 		if ( '' !== $search ) {
 			AdminPageLayout::render_empty_state(
 				__( 'No delivery or pickup matches.', 'cetech-woocommerce-delivery-engine' ),
-				__( 'Type the order number without the word "order". An order without delivery details from this shop is not listed here.', 'cetech-woocommerce-delivery-engine' )
+				__( 'Check the number, or try the customer\'s name or phone number.', 'cetech-woocommerce-delivery-engine' )
 			);
 			return;
 		}
@@ -220,8 +241,8 @@ final class DeliveryWorkPage {
 
 			echo '<li class="cetech-de-work-row" id="' . esc_attr( StaffReturn::row_id( $shipment->id ) ) . '" tabindex="-1">';
 			echo '<div class="cetech-de-work-what"><span class="cetech-de-stage cetech-de-stage--' . esc_attr( $journey->stage ) . '">' . esc_html( DeliveryTaskText::stage( $journey->stage ) ) . '</span>';
-			echo '<strong class="cetech-de-work-title">' . esc_html( $reference . ' · ' . $row->customer_label ) . '</strong>';
-			echo '<span class="cetech-de-work-place">' . esc_html( self::destination( $row ) ) . '</span></div>';
+			echo '<strong class="cetech-de-work-title">' . esc_html( self::title( $row->order_number, $row->customer_label ) ) . '</strong>';
+			echo '<span class="cetech-de-work-place">' . esc_html( implode( ' · ', array_filter( [ $reference, self::destination( $row ) ] ) ) ) . '</span></div>';
 			echo '<div class="cetech-de-work-items">' . esc_html( self::goods( $row ) );
 			if ( null !== $row->unpaid_amount && ! $journey->is_cancelled() ) {
 				/* translators: %s: amount of money */
@@ -242,11 +263,9 @@ final class DeliveryWorkPage {
 	private function render_order( array $item, StaffReturn $back ): void {
 		$order = function_exists( 'wc_get_order' ) ? wc_get_order( $item['order_id'] ) : null;
 		$name  = $order instanceof \WC_Order ? trim( (string) $order->get_formatted_billing_full_name() ) : '';
-		/* translators: %s: order number */
-		$label = sprintf( __( 'Order %s', 'cetech-woocommerce-delivery-engine' ), $item['order_number'] );
 
 		echo '<li class="cetech-de-work-row">';
-		echo '<div class="cetech-de-work-what"><span class="cetech-de-stage cetech-de-stage--new">' . esc_html( DeliveryTaskText::stage( DeliveryJourney::STAGE_NEW ) ) . '</span><strong class="cetech-de-work-title">' . esc_html( '' === $name ? $label : $label . ' · ' . $name ) . '</strong></div>';
+		echo '<div class="cetech-de-work-what"><span class="cetech-de-stage cetech-de-stage--new">' . esc_html( DeliveryTaskText::stage( DeliveryJourney::STAGE_NEW ) ) . '</span><strong class="cetech-de-work-title">' . esc_html( self::title( $item['order_number'], $name ) ) . '</strong></div>';
 		echo '<div class="cetech-de-work-items">' . esc_html( $order instanceof \WC_Order ? self::ordered_goods( $order ) : '' ) . '<br /><strong>' . esc_html( $item['payment_method_label'] ) . '</strong></div>';
 		echo '<div class="cetech-de-work-now"><span>' . esc_html( DeliveryTaskText::step( DeliveryJourney::CHECK ) ) . '</span><span class="description">' . esc_html__( 'Nobody has started on this order. It is your turn.', 'cetech-woocommerce-delivery-engine' ) . '</span></div>';
 		echo '<div class="cetech-de-work-go"><a class="button button-primary" href="' . esc_url( $back->create_url( $item['order_id'] ) ) . '">' . esc_html( DeliveryTaskText::step( DeliveryJourney::CHECK ) ) . '<span class="screen-reader-text"> ' . esc_html( $item['order_number'] ) . '</span></a></div>';
@@ -286,6 +305,14 @@ final class DeliveryWorkPage {
 		return is_array( $names ) ? $names : [];
 	}
 
+	/** The same for an order with and without a shipment, because staff know the order number. */
+	private static function title( string $order_number, string $customer ): string {
+		/* translators: %s: order number */
+		$order = sprintf( __( 'Order %s', 'cetech-woocommerce-delivery-engine' ), $order_number );
+
+		return '' === $customer ? $order : $order . ' · ' . $customer;
+	}
+
 	private static function destination( DeliveryWorkRow $row ): string {
 		if ( $row->shipment->isPickup() ) {
 			return ShipmentPresentation::delivery_option_label( $row->shipment );
@@ -299,7 +326,7 @@ final class DeliveryWorkPage {
 	}
 
 	private static function ordered_goods( \WC_Order $order ): string {
-		return self::goods_text( array_map( static fn ( \WC_Order_Item $item ): array => [ $item->get_quantity(), $item->get_name() ], array_values( $order->get_items() ) ) );
+		return self::goods_text( array_map( static fn ( $item ): array => [ $item->get_quantity(), $item->get_name() ], array_values( $order->get_items() ) ) );
 	}
 
 	/**

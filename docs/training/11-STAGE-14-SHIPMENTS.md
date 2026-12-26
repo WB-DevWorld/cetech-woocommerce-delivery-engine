@@ -57,6 +57,8 @@ The list holds every order that still needs something, problems first, then the 
 | Waiting to be collected | Pickups that are ready |
 | Problem | Delayed, not delivered, or brought back |
 
+**Find an order.** Type the order number, with or without "Order" or "#", the delivery's number such as `54492-D1`, the tracking number, or the customer's name or phone number. Finished orders are found too. A phone number is found with or without the country code; if it stands in the order with spaces, type the same spaces. A search by name or phone looks at the 200 newest matching orders. If the page says that the order has no delivery or pickup, open the order: it may not be paid yet.
+
 An order opens as one page with its steps on top. A delivery has four: **Check the order, Pack the goods, Send it out, Deliver to the customer**. A pickup has three: **Check the order, Set the goods aside, Hand over to the customer**.
 
 1. Read what the page asks. It shows the goods, the customer and the address, and says who has the goods now.

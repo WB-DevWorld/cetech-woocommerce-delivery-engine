@@ -38,7 +38,7 @@ interface ShipmentRepositoryInterface {
 	public function findByIds( array $ids ): array;
 
 	/**
-	 * @param array{status?: string, order_id?: int, search?: string, in_status_since_before?: string} $criteria
+	 * @param array{status?: string, order_id?: int, search?: string, search_order_ids?: list<int>, in_status_since_before?: string} $criteria
 	 *        Status must be a machine code. in_status_since_before (UTC, needs status) keeps the shipments
 	 *        without a history entry that names that status at or after that time.
 	 */

@@ -916,6 +916,14 @@ final class FakeWpdb {
 	private function parse_or_clauses( string $sql ): array {
 		$clauses = [];
 
+		if ( preg_match_all( '/`([a-z0-9_]+)`\s+IN\s+\(([\d,\s]+)\)/i', $sql, $ins, PREG_SET_ORDER ) ) {
+			foreach ( $ins as $in ) {
+				foreach ( explode( ',', $in[2] ) as $value ) {
+					$clauses[] = [ 'column' => $in[1], 'op' => '=', 'value' => trim( $value ) ];
+				}
+			}
+		}
+
 		if ( preg_match_all(
 			'/(?:`([a-z0-9_]+)`|([a-z0-9_]+))\s+LIKE\s+\'((?:\\\\\'|[^\'])*)\'/i',
 			$sql,

@@ -9319,6 +9319,7 @@ msgstr "À accepter jusqu’au"
 msgid "Collected at"
 msgstr "Retrait à"
 
+#: src/Presentation/Admin/DeliveryWorkPage.php
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/ShipmentGuide.php
@@ -10243,6 +10244,7 @@ msgstr "Il faut créer une expédition pour ces commandes payables à la livrais
 
 #. translators: %s: order number
 #. translators: %s: WooCommerce order number
+#: src/Application/Shipment/OrderFinder.php
 #: src/Presentation/Admin/DeliveryWorkPage.php
 #: src/Presentation/Admin/NeedsAttentionPage.php
 #: src/Presentation/Admin/ShipmentGuide.php
@@ -19908,10 +19910,6 @@ msgid "Find an order, finished ones too"
 msgstr "Trouver une commande, même terminée"
 
 #: src/Presentation/Admin/DeliveryWorkPage.php
-msgid "Order or tracking number"
-msgstr "Numéro de commande ou de suivi"
-
-#: src/Presentation/Admin/DeliveryWorkPage.php
 msgid "Find"
 msgstr "Trouver"
 
@@ -19922,10 +19920,6 @@ msgstr "Afficher tout le travail en cours"
 #: src/Presentation/Admin/DeliveryWorkPage.php
 msgid "No delivery or pickup matches."
 msgstr "Aucune livraison ni aucun retrait ne correspond."
-
-#: src/Presentation/Admin/DeliveryWorkPage.php
-msgid "Type the order number without the word \"order\". An order without delivery details from this shop is not listed here."
-msgstr "Saisissez le numéro de commande sans le mot « commande ». Une commande sans informations de livraison de cette boutique ne figure pas ici."
 
 #. translators: %s: name of a list, such as To pack
 #: src/Presentation/Admin/DeliveryWorkPage.php
@@ -20424,3 +20418,21 @@ msgstr "Lorsque ses devises multiples sont activées, chaque prix de livraison e
 #: src/Presentation/Admin/RateCardsPage.php
 msgid "Customers can always order: an option already in the cart, or the last one left for a product, stays and arrives on the next delivery day."
 msgstr "Les clients peuvent toujours commander : une option déjà dans le panier, ou la dernière qui reste pour un produit, est conservée et arrive le prochain jour de livraison."
+
+#: src/Presentation/Admin/DeliveryWorkPage.php
+msgid "Order number, name or phone"
+msgstr "Numéro, nom ou téléphone"
+
+#. translators: %s: order number
+#: src/Presentation/Admin/DeliveryWorkPage.php
+#, php-format
+msgid "Order %s has no delivery or pickup here."
+msgstr "La commande %s n’a ni livraison ni retrait ici."
+
+#: src/Presentation/Admin/DeliveryWorkPage.php
+msgid "That is right while it is not paid, or when nothing in it has to be delivered. The order itself says more."
+msgstr "C’est normal tant qu’elle n’est pas payée, ou si rien n’est à livrer. La commande elle-même en dit plus."
+
+#: src/Presentation/Admin/DeliveryWorkPage.php
+msgid "Check the number, or try the customer's name or phone number."
+msgstr "Vérifiez le numéro, ou essayez le nom ou le téléphone du client."

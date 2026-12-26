@@ -20,12 +20,18 @@ final class CodAwaitingShipmentQuery {
 	}
 
 	/**
+	 * @param (\Closure(int): bool)|null $only Which order ids to look at. All when left out.
+	 *
 	 * @return list<array{order_id: int, order_number: string, url: string, payment_method_label: string, title: string, detail: string}>
 	 */
-	public function list( int $limit = 50 ): array {
+	public function list( int $limit = 50, ?\Closure $only = null ): array {
 		$items = [];
 
 		foreach ( $this->store->awaiting_order_ids() as $order_id ) {
+			if ( null !== $only && ! $only( $order_id ) ) {
+				continue;
+			}
+
 			if ( ! function_exists( 'wc_get_order' ) ) {
 				break;
 			}
