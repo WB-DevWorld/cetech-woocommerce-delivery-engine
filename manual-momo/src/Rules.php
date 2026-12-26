@@ -99,6 +99,14 @@ final class Rules {
 		return 1 === preg_match( '/^([01]?\d|2[0-3]):([0-5]\d)$/', trim( $raw ), $found ) ? sprintf( '%02d:%s', $found[1], $found[2] ) : null;
 	}
 
+	/**
+	 * The amount to send. Not wc_price(): a currency switcher prints that with the sign of the currency
+	 * on screen, so an order of 150 cedis read "$150.00".
+	 */
+	public static function cedis( string|float $amount ): string {
+		return '₵' . number_format( (float) $amount, 2 );
+	}
+
 	private static function digits( string $raw ): string {
 		return (string) preg_replace( '/\D/', '', $raw );
 	}

@@ -174,7 +174,7 @@ final class CustomerPage {
 	private static function wallet( \WC_Order $order ): string {
 		$number = (string) Gateway::option( 'account_number' );
 		$rows   = [
-			[ __( 'Amount', 'cetech-manual-momo' ), wp_strip_all_tags( wc_price( (float) $order->get_total(), [ 'currency' => $order->get_currency() ] ) ), wc_format_decimal( $order->get_total(), 2 ), __( 'Copy the amount', 'cetech-manual-momo' ) ],
+			[ __( 'Amount', 'cetech-manual-momo' ), Rules::cedis( $order->get_total() ), wc_format_decimal( $order->get_total(), 2 ), __( 'Copy the amount', 'cetech-manual-momo' ) ],
 			[ __( 'MoMo number', 'cetech-manual-momo' ), (string) preg_replace( '/^(\d{3})(\d{3})/', '$1 $2 ', $number ), $number, __( 'Copy the MoMo number', 'cetech-manual-momo' ) ],
 			[ __( 'Account name', 'cetech-manual-momo' ), (string) Gateway::option( 'account_name' ), '', '' ],
 			[ __( 'Network', 'cetech-manual-momo' ), (string) Gateway::option( 'network' ), '', '' ],
@@ -247,7 +247,7 @@ final class CustomerPage {
 			return;
 		}
 		/* translators: 1: amount, 2: MoMo number, 3: account name, 4: network, 5: order number */
-		$text = sprintf( __( 'Send %1$s by Mobile Money to %2$s (%3$s, %4$s), with the reference %5$s. Then open your order and enter the transaction ID.', 'cetech-manual-momo' ), html_entity_decode( wp_strip_all_tags( wc_price( (float) $order->get_total(), [ 'currency' => $order->get_currency() ] ) ) ), Gateway::option( 'account_number' ), Gateway::option( 'account_name' ), Gateway::option( 'network' ), $order->get_order_number() );
+		$text = sprintf( __( 'Send %1$s by Mobile Money to %2$s (%3$s, %4$s), with the reference %5$s. Then open your order and enter the transaction ID.', 'cetech-manual-momo' ), Rules::cedis( $order->get_total() ), Gateway::option( 'account_number' ), Gateway::option( 'account_name' ), Gateway::option( 'network' ), $order->get_order_number() );
 		if ( $payment['expires_at'] > 0 ) {
 			/* translators: %s: time of day */
 			$text .= ' ' . sprintf( __( 'Do this before %s. After that the order is cancelled.', 'cetech-manual-momo' ), wp_date( (string) get_option( 'time_format' ), $payment['expires_at'] ) );
