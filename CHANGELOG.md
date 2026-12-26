@@ -50,7 +50,7 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.35, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+On staging since 26 December 2026, about 17:45 UTC.
 
 - **Added:** `GET /delivery-setup` answers for a country or place: what the default setup offers there, and the countries of each Delivery Area. Both routes say in words what is missing and link to the page where staff put it right. The calling system can add its own address, and staff then see a button back to it ([how to use it](docs/api/README.md#before-a-product-is-published)).
 - **Added:** a shipment in the API names the steps that can follow (`next_steps`).
@@ -58,7 +58,7 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.34, 26 December 2026 (development, database 16)
 
-Not on staging yet. The number `dev.33` was never used.
+On staging since 26 December 2026, about 17:45 UTC, as part of `dev.35`. The number `dev.33` was never used.
 
 - **Added:** **Delivery Work**, the first page of the menu while shipment records are on. It lists every order that still needs something from the shop, problems first, and each line opens the next step. The same work is on the dashboard, on each WooCommerce order and on the Overview ([how it works](docs/training/11-STAGE-14-SHIPMENTS.md#delivery-work-step-by-step)).
 - **Changed:** the page of a delivery or pickup leads through its steps. It says where the order is, what to do, who has the goods and what comes next, has one filled button, and offers the next order. An earlier step can be looked at without changing anything, or done again. The rest of the page is folded under "More about this order".

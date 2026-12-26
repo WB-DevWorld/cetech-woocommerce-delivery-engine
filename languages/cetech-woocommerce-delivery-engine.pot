@@ -2,17 +2,17 @@
 # This file is distributed under the same license as the CETECH WooCommerce Delivery Engine plugin.
 msgid ""
 msgstr ""
-"Content-Transfer-Encoding: 8bit\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"MIME-Version: 1.0\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-26T18:06:59+00:00\n"
 "Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.39\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-26T17:05:23+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
-"X-Generator: WP-CLI 3.0.1\n"
 
 #: src/Application/ServicePromise/Presentation/PublicPromiseFormatter.php
 msgid "minute"
@@ -378,6 +378,7 @@ msgstr ""
 msgid "Doorstep"
 msgstr ""
 
+#. translators: 1: Delivery or Pickup, 2: shipment reference, 3: customer
 #: src/Presentation/Admin/PromiseConfigurationPage.php
 #: src/Presentation/Admin/Holidays/HolidaysPage.php
 #: src/Presentation/Admin/ShipmentGuide.php
@@ -644,6 +645,7 @@ msgstr ""
 msgid "Delivery is not available to this location. Please choose another location or option."
 msgstr ""
 
+#. translators: 1: Delivery or Pickup, 2: shipment reference, 3: customer
 #: src/Application/Cart/CartDeliverySelectionCapture.php
 #: src/Application/Checkout/PriceRuleNotices.php
 #: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
@@ -2574,11 +2576,13 @@ msgstr ""
 msgid "The customer accepted the delivery. There is nothing to pay for it."
 msgstr ""
 
+#. translators: 1: amount, 2: order number
 #: src/Application/FeeAfterOrder/FeeAfterOrderService.php
 #, php-format
 msgid "The customer accepted the delivery fee of %1$s and pays it together with the goods. It is in order %2$s."
 msgstr ""
 
+#. translators: 1: amount, 2: order number
 #: src/Application/FeeAfterOrder/FeeAfterOrderService.php
 #, php-format
 msgid "The customer accepted the delivery fee of %1$s. It has to be paid in order %2$s before the delivery goes out."
@@ -2594,6 +2598,7 @@ msgstr ""
 msgid "Free delivery"
 msgstr ""
 
+#. translators: 1: amount, 2: order number
 #: src/Application/FeeAfterOrder/FeeAfterOrderService.php
 #, php-format
 msgid "Delivery fee of %1$s, in order %2$s"
@@ -2788,11 +2793,13 @@ msgstr ""
 msgid "%1$s, %2$s–%3$s"
 msgstr ""
 
+#. translators: %s: pickup location name.
 #: src/Application/Pickup/PickupScheduleTexts.php
 #, php-format
 msgid "Every collection day at %s is taken at the moment."
 msgstr ""
 
+#. translators: %s: pickup location name.
 #: src/Application/Pickup/PickupScheduleTexts.php
 #, php-format
 msgid "%s is closed for collection at the moment."
@@ -2828,6 +2835,7 @@ msgstr ""
 msgid "Available from %s"
 msgstr ""
 
+#. translators: %d: number of weeks
 #: src/Application/ProductMessage/ProductMessageTexts.php
 #, php-format
 msgid "Ready in %d week"
@@ -2835,6 +2843,7 @@ msgid_plural "Ready in %d weeks"
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: %d: number of days
 #: src/Application/ProductMessage/ProductMessageTexts.php
 #, php-format
 msgid "Ready in %d day"
@@ -2842,16 +2851,19 @@ msgid_plural "Ready in %d days"
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: 1: lowest number of weeks, 2: highest number of weeks
 #: src/Application/ProductMessage/ProductMessageTexts.php
 #, php-format
 msgid "Ready in %1$d to %2$d weeks"
 msgstr ""
 
+#. translators: 1: lowest number of days, 2: highest number of days
 #: src/Application/ProductMessage/ProductMessageTexts.php
 #, php-format
 msgid "Ready in %1$d to %2$d days"
 msgstr ""
 
+#. translators: 1: message such as "Pre-order", 2: waiting time such as "Ready in 2 weeks"
 #: src/Application/ProductMessage/ProductMessageTexts.php
 #, php-format
 msgid "%1$s – %2$s"
@@ -3041,6 +3053,7 @@ msgstr ""
 msgid "Selected from wildcard optional dimensions."
 msgstr ""
 
+#. translators: %d: number of days
 #: src/Application/Returns/ReturnPolicy.php
 #, php-format
 msgid "You can return goods within %d day after you receive them."
@@ -3048,6 +3061,7 @@ msgid_plural "You can return goods within %d days after you receive them."
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: %d: number of days
 #: src/Application/Returns/ReturnPolicy.php
 #, php-format
 msgid "You can return goods that are wrong, damaged or faulty within %d day after you receive them."
@@ -3387,6 +3401,7 @@ msgstr ""
 msgid "Customer"
 msgstr ""
 
+#. translators: 1: current shipment status, 2: chosen shipment status
 #: src/Application/Shipment/ShipmentBulkStatusService.php
 #, php-format
 msgid "it is \"%1$s\", and \"%2$s\" is not a next step from there."
@@ -3698,6 +3713,7 @@ msgid ""
 "Delivery: {delivery}"
 msgstr ""
 
+#. translators: %s: shipment status, for example "Out for delivery"
 #: src/Application/WhatsApp/WhatsAppSender.php
 #, php-format
 msgid "WhatsApp accepted the “%s” message to the customer."
@@ -3987,11 +4003,13 @@ msgstr ""
 msgid "The price rules of this Delivery Charge cannot be read."
 msgstr ""
 
+#. translators: %s: field name
 #: src/Domain/RateCard/PriceRules.php
 #, php-format
 msgid "“%s” must be an amount of zero or more, such as 50 or 50.00."
 msgstr ""
 
+#. translators: %s: field name
 #: src/Domain/RateCard/PriceRules.php
 #, php-format
 msgid "“%s” must be an amount above zero, such as 500 or 500.00."
@@ -6034,6 +6052,7 @@ msgstr ""
 msgid "Add"
 msgstr ""
 
+#. translators: %s: local place name
 #: src/Presentation/Admin/BulkToolsPage.php
 #: src/Presentation/Admin/Holidays/HolidaysPage.php
 #: src/Presentation/Admin/LocationPacksPage.php
@@ -6845,6 +6864,7 @@ msgstr ""
 msgid "Backup file"
 msgstr ""
 
+#. translators: %s: number of records
 #: src/Presentation/Admin/CleanStart/CleanStartPage.php
 #, php-format
 msgid "Done, %s records removed"
@@ -7078,6 +7098,7 @@ msgstr ""
 msgid "No phone number on the order"
 msgstr ""
 
+#. translators: %s: phone number
 #: src/Presentation/Admin/DeliveryLabelPage.php
 #, php-format
 msgid "Phone: %s"
@@ -8722,6 +8743,7 @@ msgstr ""
 msgid "The rider has the goods."
 msgstr ""
 
+#. translators: %s: rider's name
 #: src/Presentation/Admin/DeliveryTaskText.php
 #, php-format
 msgid "%s has the goods."
@@ -8739,6 +8761,7 @@ msgstr ""
 msgid "The rider has the goods. You record the result."
 msgstr ""
 
+#. translators: %s: rider's name
 #: src/Presentation/Admin/DeliveryTaskText.php
 #, php-format
 msgid "%s has the goods. The rider or you record the result."
@@ -8827,6 +8850,7 @@ msgstr ""
 msgid "Nothing waits for the shop now."
 msgstr ""
 
+#. translators: %d: number of orders
 #: src/Presentation/Admin/DeliveryWorkEntrances.php
 #, php-format
 msgid "%d order waits for the shop."
@@ -9916,6 +9940,7 @@ msgid "Opened automatically at the end time"
 msgstr ""
 
 #. translators: 1: state before, 2: state after.
+#. translators: 1: first closed day, 2: last closed day.
 #: src/Presentation/Admin/EmergencyPause/EmergencyPauseStaffView.php
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
@@ -10090,6 +10115,7 @@ msgstr ""
 msgid "For places without a delivery price: the customer orders and pays for the products, staff send a delivery fee, and the customer accepts it or collects the goods. Choose which Delivery Options under Delivery Engine → Delivery Fees. Needs “Save delivery details on the order”."
 msgstr ""
 
+#. translators: %s: order number
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 msgid "Delivery Fees"
 msgstr ""
@@ -10240,6 +10266,7 @@ msgstr ""
 msgid "Delivery fee in %s"
 msgstr ""
 
+#. translators: %s: currency
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 msgid "Everything the customer pays for the delivery, with any tax inside it. Use 0 when this delivery is free."
 msgstr ""
@@ -10535,11 +10562,13 @@ msgstr ""
 msgid "Nothing was saved. Choose the Delivery Area that is different on %s."
 msgstr ""
 
+#. translators: %s: date
 #: src/Presentation/Admin/Holidays/HolidaysPage.php
 #, php-format
 msgid "Nothing was saved. Type a name for the holiday on %s."
 msgstr ""
 
+#. translators: 1: name of a holiday, 2: highest number of characters
 #: src/Presentation/Admin/Holidays/HolidaysPage.php
 #, php-format
 msgid "Nothing was saved. Check “%1$s”: it needs a real date and a name of at most %2$d characters."
@@ -10657,11 +10686,13 @@ msgstr ""
 msgid "The matching of cities to regions is saved. The checkout uses it from now on."
 msgstr ""
 
+#. translators: %s: local place name
 #: src/Presentation/Admin/LocationPacksPage.php
 #, php-format
 msgid "\"%s\" added. Shoppers can find the place by this name now."
 msgstr ""
 
+#. translators: %s: local place name
 #: src/Presentation/Admin/LocationPacksPage.php
 #, php-format
 msgid "\"%s\" removed."
@@ -11653,6 +11684,7 @@ msgstr[1] ""
 msgid "No daily limit"
 msgstr ""
 
+#. translators: %d: number of orders.
 #: src/Presentation/Admin/Pickup/PickupScheduleSection.php
 #, php-format
 msgid "%d order a day"
@@ -11738,6 +11770,7 @@ msgstr ""
 msgid "Planned collections"
 msgstr ""
 
+#. translators: 1: day, 2: number of orders.
 #: src/Presentation/Admin/Pickup/PickupScheduleSection.php
 #, php-format
 msgid "%1$s: %2$d order"
@@ -11745,6 +11778,7 @@ msgid_plural "%1$s: %2$d orders"
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: 1: day, 2: number of orders, 3: the daily limit.
 #: src/Presentation/Admin/Pickup/PickupScheduleSection.php
 #, php-format
 msgid "%1$s: %2$d of %3$d"
@@ -12916,6 +12950,7 @@ msgstr ""
 msgid "The message was not deleted. Please try again."
 msgstr ""
 
+#. translators: %d: highest number of messages
 #: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
 #, php-format
 msgid "There can be at most %d messages. Delete one you no longer need."
@@ -13006,6 +13041,7 @@ msgstr ""
 msgid "On"
 msgstr ""
 
+#. translators: %s: date and time
 #: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
 #, php-format
 msgid "On until %s"
@@ -13015,6 +13051,7 @@ msgstr ""
 msgid "Ended"
 msgstr ""
 
+#. translators: %s: date and time
 #: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
 #, php-format
 msgid "Starts %s"
@@ -13358,11 +13395,13 @@ msgstr ""
 msgid "Delivery group %s"
 msgstr ""
 
+#. translators: %s: the promise rule reference, for example promise:site:<id>.
 #: src/Presentation/Admin/PromiseRules/FrozenPromiseOrderMetaBox.php
 #, php-format
 msgid "Rule: %s"
 msgstr ""
 
+#. translators: %s: the time-zone data and calculation identity, for example tz-2025.2-c1.
 #: src/Presentation/Admin/PromiseRules/FrozenPromiseOrderMetaBox.php
 #, php-format
 msgid "Frozen when the order was placed (%s). Later rule changes do not move these dates."
@@ -13696,6 +13735,7 @@ msgstr ""
 msgid "Saved. All dates count from when the order is placed."
 msgstr ""
 
+#. translators: %s: comma-separated Delivery Option names.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 #, php-format
 msgid "Saved. The date counts from the payment for: %s."
@@ -13785,6 +13825,7 @@ msgstr ""
 msgid "Rules do not apply to any Delivery Option yet, so no rule can be used and customers keep each Delivery Option's own estimate. Tick the Delivery Options below and save to start."
 msgstr ""
 
+#. translators: %s: comma-separated Delivery Option names.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 #, php-format
 msgid "Rules apply to: %s."
@@ -13948,6 +13989,7 @@ msgstr ""
 msgid "Reason for retiring version %d"
 msgstr ""
 
+#. translators: %d: version number.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 msgid "A retired version no longer applies to any order. Kept with the version history."
 msgstr ""
@@ -14319,6 +14361,7 @@ msgstr ""
 msgid "Customer dates off"
 msgstr ""
 
+#. translators: %s: the date and time the version starts, for example "Mon 1 Dec 2026, 09:00".
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "Scheduled for %s"
@@ -14330,11 +14373,13 @@ msgstr ""
 msgid "Applies to: %s"
 msgstr ""
 
+#. translators: %s: start date and time.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "From %s, with no end date"
 msgstr ""
 
+#. translators: 1: start date and time, 2: end date and time.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "From %1$s until %2$s"
@@ -14362,11 +14407,13 @@ msgstr ""
 msgid "user %d"
 msgstr ""
 
+#. translators: 1: weekday name, 2: cut-off time such as 15:00.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "%1$s: cut-off %2$s"
 msgstr ""
 
+#. translators: %s: weekday name.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "%s: no cut-off, every order that day counts"
@@ -14400,6 +14447,7 @@ msgstr ""
 msgid "%s, then the first working day"
 msgstr ""
 
+#. translators: %d: number of working days.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "%d working day"
@@ -14407,6 +14455,7 @@ msgid_plural "%d working days"
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: %d: number of calendar days.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "%d calendar day"
@@ -14414,11 +14463,13 @@ msgid_plural "%d calendar days"
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: 1: minimum days, 2: maximum days.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "%1$d to %2$d working days"
 msgstr ""
 
+#. translators: 1: minimum days, 2: maximum days.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "%1$d to %2$d calendar days"
@@ -14430,11 +14481,13 @@ msgstr ""
 msgid "Delivery Area %d (not active)"
 msgstr ""
 
+#. translators: %s: UTC offset such as +00:00.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "Times are in the site time zone, UTC%s."
 msgstr ""
 
+#. translators: 1: time zone name such as Africa/Accra, 2: UTC offset such as +00:00.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
 #, php-format
 msgid "Times are in the site time zone, %1$s (UTC%2$s now)."
@@ -14885,21 +14938,25 @@ msgstr ""
 msgid "Save to get one more row."
 msgstr ""
 
+#. translators: %s: order amount
 #: src/Presentation/Admin/RateCardsPage.php
 #, php-format
 msgid "Free from %s"
 msgstr ""
 
+#. translators: 1: order amount, 2: time of day
 #: src/Presentation/Admin/RateCardsPage.php
 #, php-format
 msgid "Free from %1$s before %2$s"
 msgstr ""
 
+#. translators: %s: time of day
 #: src/Presentation/Admin/RateCardsPage.php
 #, php-format
 msgid "Hidden from %s"
 msgstr ""
 
+#. translators: 1: fee, 2: time of day
 #: src/Presentation/Admin/RateCardsPage.php
 #, php-format
 msgid "%1$s from %2$s"
@@ -15305,6 +15362,7 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
+#. translators: %s: currency code, such as GHS
 #: src/Presentation/Admin/Report/DeliveryReportPage.php
 #, php-format
 msgid "Delivery income in %s"
@@ -15554,6 +15612,7 @@ msgstr ""
 msgid "Choose…"
 msgstr ""
 
+#. translators: %s: name of a reason or of a way back
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 #, php-format
 msgid "Works like: %s"
@@ -15633,11 +15692,13 @@ msgstr ""
 msgid "Record the return"
 msgstr ""
 
+#. translators: %s: date
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 #, php-format
 msgid "The days to return this order ended on %s. You can still accept it."
 msgstr ""
 
+#. translators: %s: date
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 #, php-format
 msgid "The customer may return this order until %s."
@@ -16108,6 +16169,7 @@ msgstr ""
 msgid "Received by the shop."
 msgstr ""
 
+#. translators: %s: date and time
 #: src/Presentation/Admin/Rider/RidersPage.php
 #, php-format
 msgid "Works until %s"
@@ -16958,6 +17020,7 @@ msgstr ""
 msgid "Nothing to collect"
 msgstr ""
 
+#. translators: %s: amount of money
 #: src/Presentation/Admin/ShipmentGuide.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #, php-format
@@ -17006,6 +17069,7 @@ msgstr ""
 msgid "Return to the result"
 msgstr ""
 
+#. translators: %s: name of the step
 #: src/Presentation/Admin/ShipmentGuide.php
 #, php-format
 msgid "Continue: %s"
@@ -17047,6 +17111,7 @@ msgstr ""
 msgid "You are done with this order for now. The next one is waiting:"
 msgstr ""
 
+#. translators: %s: name of a list, such as To pack
 #: src/Presentation/Admin/ShipmentGuide.php
 #, php-format
 msgid "Or first do the next one under \"%s\":"
@@ -17062,6 +17127,7 @@ msgstr ""
 msgid "Recorded by %1$s on %2$s."
 msgstr ""
 
+#. translators: %s: pickup location name
 #: src/Presentation/Admin/ShipmentPresentation.php
 #, php-format
 msgid "Store pickup: %s"
@@ -19125,6 +19191,7 @@ msgstr ""
 msgid "Hi,"
 msgstr ""
 
+#. translators: %s: customer first name
 #: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
 #: src/Presentation/Email/Status/ShipmentStatusEmail.php
 #, php-format
@@ -19409,6 +19476,7 @@ msgstr ""
 msgid "Pickup %s"
 msgstr ""
 
+#. translators: %s: customer-facing shipment or pickup reference
 #: src/Presentation/Frontend/CustomerShipmentRenderer.php
 #, php-format
 msgid "Shipment %s"
@@ -19506,11 +19574,13 @@ msgstr ""
 msgid "We have your order. Each step will show here once we start on it."
 msgstr ""
 
+#. translators: %s: last three digits of the customer's phone number
 #: src/Presentation/Frontend/DeliveryStatusPage.php
 #, php-format
 msgid "You get WhatsApp messages about this order on the number ending in %s."
 msgstr ""
 
+#. translators: %s: last three digits of the customer's phone number
 #: src/Presentation/Frontend/DeliveryStatusPage.php
 #, php-format
 msgid "Do you want WhatsApp messages about this order, on the number ending in %s? We send one when its delivery status changes, and nothing else. WhatsApp receives your phone number, order number and the link to this page. You can stop at any time."
@@ -19640,6 +19710,7 @@ msgstr ""
 msgid "Accept the delivery"
 msgstr ""
 
+#. translators: %s: amount
 #: src/Presentation/Frontend/FeeAfterOrder/FeeAnswerPanel.php
 #, php-format
 msgid "Accept the delivery fee of %s"
@@ -19836,11 +19907,13 @@ msgstr ""
 msgid "WhatsApp messages about this order"
 msgstr ""
 
+#. translators: %s: date and time (UTC)
 #: src/Presentation/Privacy/PersonalDataHooks.php
 #, php-format
 msgid "Asked for on %s (UTC)"
 msgstr ""
 
+#. translators: %s: date and time (UTC)
 #: src/Presentation/Privacy/PersonalDataHooks.php
 #, php-format
 msgid "Stopped on %s (UTC)"
@@ -20050,6 +20123,7 @@ msgstr ""
 msgid "How much cash did you get?"
 msgstr ""
 
+#. translators: %s: amount of money
 #: src/Presentation/Rider/RiderPage.php
 #, php-format
 msgid "All of it: %s"
