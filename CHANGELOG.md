@@ -18,22 +18,30 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.49, 26 December 2026 (development, database 16)
+
+Not on staging yet. The number `dev.48` was never used.
+
+- **Fixed:** after a refund, the box **Delivery information** on a WooCommerce order still showed the full delivery charge and nothing else. It now shows the refund and what is left, for each delivery and for the order. Other refunds are shown for the whole order.
+- **Fixed:** the same box showed the estimate text of the Delivery Option, such as "Monday to Saturday", beside a promised date. It now shows what the customer reads on the order: the promised date or the collection day, and the estimate only when there is none.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.47, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+On the new staging shop since 26 December 2026, about 22:25 UTC.
 
 - **Added:** the setup check and `wp cetech-de doctor` name the regions where checkout would refuse a delivery. WooCommerce uses the first shipping zone that fits an address, so on a shop with several zones the Delivery method can be in a zone that no customer reaches. It is an error when no region of the shop's country is covered, and a warning when some aren't.
 - **Documentation:** the steps for a [first install](docs/operations/OPERATIONS_GUIDE.md#first-install-on-a-shop-that-already-sells) on a shop with several shipping zones, and a safer way back.
 
 ## 1.0.0-m3.0-dev.46, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+On the new staging shop since 26 December 2026, as part of `dev.47`.
 
 - **Changed:** marking a delivery **Dispatched** stores that moment as its dispatch date, on every screen, on the rider's page and through the API. Customers see the date on their order. A date staff typed before stays, and a time sent through the API wins. When goods that left are prepared again, the date is cleared, so the next dispatch gets its own. The owner decided this on 26 December. Deliveries dispatched before this version keep an empty date.
 
 ## 1.0.0-m3.0-dev.45, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+On the new staging shop since 26 December 2026, as part of `dev.47`.
 
 - **Changed:** when an order is deleted for good, its shipments with their items, history and promised dates, its returns and its collection days are deleted with it. Before, they stayed on Delivery Work and Shipments as open work for "Customer unavailable". The order also leaves the lists behind Needs Attention. **There is no undo except a backup.**
 - The trash changes nothing. While a rider holds cash for the order that was not handed in, its records stay, without the customer's details. The audit log and the events for other systems stay ([what goes and what stays](docs/operations/SECURITY_AND_PRIVACY.md#erase-export-and-keep-times)).
@@ -41,14 +49,14 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.44, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+On the new staging shop since 26 December 2026, as part of `dev.47`.
 
 - **Added:** a shop can [follow the closed and open days of its company in ERPNext](docs/operations/COMPANY_DAYS.md). They are read once an hour, win over the shop's own holidays, and are shown on the Holidays page. When ERPNext can't be reached, the last days stay and customers go on ordering. New switch `enable_company_days`, off; the Activate button leaves it off. A shop without ERPNext changes in nothing.
 - **Database:** no change.
 
 ## 1.0.0-m3.0-dev.43, 26 December 2026 (development, database 16)
 
-Not on staging yet. Found while rehearsing a [first install](docs/operations/OPERATIONS_GUIDE.md#first-install-on-a-shop-that-already-sells) on a throwaway shop.
+On staging since 26 December 2026, about 20:45 UTC. Found while rehearsing a [first install](docs/operations/OPERATIONS_GUIDE.md#first-install-on-a-shop-that-already-sells) on a throwaway shop.
 
 - **Fixed:** without a location pack, a shopper who had only a country was offered the options of every Delivery Area in it. With one price for a region and one for "the country except that region", the product page showed the wrong option, and checkout then refused the order. The page now asks for the region when an area needs it. Areas for a whole country still ask for nothing more.
 - **Fixed:** after a partial refund, or when staff edited the order, the staff page of a delivery still showed the first quantities. It now shows what the order has now, with the earlier number beside it, and names goods that are on none of the order's shipments. The shipment itself is not changed.
@@ -57,7 +65,7 @@ Not on staging yet. Found while rehearsing a [first install](docs/operations/OPE
 
 ## 1.0.0-m3.0-dev.42, 26 December 2026 (development, database 16)
 
-Not on staging yet. The number `dev.41` was never used.
+On staging since 26 December 2026, as part of `dev.43`. The number `dev.41` was never used.
 
 - **Added:** the delivery API accepts `occurred_at` with the status `dispatched` and stores it as `dispatched_at`, as it already did with `delivered`. Asked for after the Commerce Bridge's first trial on staging. Marking a delivery dispatched without a time still leaves the date empty. See the [API guide](docs/api/README.md#writes).
 - **Fixed:** saving tracking details on the shipment screen no longer resets the time of day of a dispatch date that was not changed.
@@ -65,7 +73,7 @@ Not on staging yet. The number `dev.41` was never used.
 
 ## 1.0.0-m3.0-dev.40, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+On staging since 26 December 2026, as part of `dev.43`.
 
 - **Fixed:** "Find" on Delivery Work did not find a cash on delivery order that nobody had started, although the order stood in the list. It now finds orders with and without a shipment.
 - **Added:** "Find" also takes `#54492`, `Order 54492`, the customer's name and the phone number, with or without the country code. When an order exists but has no delivery or pickup, the page says so and links to it.
@@ -74,7 +82,7 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.39, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+On staging since 26 December 2026, as part of `dev.43`.
 
 - **Added:** on the [Holidays](docs/operations/HOLIDAYS.md) page, a holiday can be different in some Delivery Areas, in both directions. The other areas follow the shop. It needs no other system.
 - **Fixed:** the product page takes the promised date of the place the customer asks for, like the price does. A typed town that was not picked from the list, and every product with variations, could show the date without the area's own rules.
