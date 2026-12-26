@@ -37,6 +37,22 @@ final class CollectionHold {
 	 * @param list<ShipmentEvent> $events Oldest first.
 	 */
 	public static function last_day( array $events ): string {
+		return ShipmentDispatchDate::to_display( self::last_moment( $events ) );
+	}
+
+	/**
+	 * The same day as `Y-m-d`, for other systems.
+	 *
+	 * @param list<ShipmentEvent> $events Oldest first.
+	 */
+	public static function last_date( array $events ): ?string {
+		$date = ShipmentDispatchDate::to_staff_date( self::last_moment( $events ) );
+
+		return '' === $date ? null : $date;
+	}
+
+	/** @param list<ShipmentEvent> $events */
+	private static function last_moment( array $events ): ?string {
 		foreach ( array_reverse( $events ) as $event ) {
 			if ( ShipmentStatus::ReadyForCollection !== $event->to_status ) {
 				continue;
@@ -44,14 +60,12 @@ final class CollectionHold {
 
 			$ready = new \DateTimeImmutable( $event->event_at, new \DateTimeZone( 'UTC' ) );
 
-			return ShipmentDispatchDate::to_display(
-				$ready->setTimezone( ShipmentDispatchDate::site_timezone() )
-					->modify( '+' . self::DAYS . ' days' )
-					->setTimezone( new \DateTimeZone( 'UTC' ) )
-					->format( 'Y-m-d H:i:s' )
-			);
+			return $ready->setTimezone( ShipmentDispatchDate::site_timezone() )
+				->modify( '+' . self::DAYS . ' days' )
+				->setTimezone( new \DateTimeZone( 'UTC' ) )
+				->format( 'Y-m-d H:i:s' );
 		}
 
-		return '';
+		return null;
 	}
 }

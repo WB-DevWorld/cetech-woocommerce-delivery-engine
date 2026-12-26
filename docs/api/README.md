@@ -19,8 +19,38 @@ The API reads delivery records and makes three kinds of shipment change. It exis
 | `POST /wp-json/cetech-de/v1/shipments/{id}/tracking` | Staff with `manage_shipments` |
 | `POST /wp-json/cetech-de/v1/orders/{id}/shipments` | Staff with `manage_shipments` |
 | `GET /wp-json/cetech-de/v1/delivery-options` | Public, rate-limited |
+| `GET /wp-json/cetech-de/v1/delivery-setup` | Staff |
+| `GET /wp-json/cetech-de/v1/products/{id}/delivery` | Staff |
 
 The same order delivery block is also added to WooCommerce's own order response (`/wp-json/wc/v3/orders`) as `cetech_delivery`, so a reader with an existing WooCommerce REST key needs no new route.
+
+## Before a product is published
+
+For a system that publishes products, such as the Commerce Bridge. Both routes only read. Choosing or changing a setup is still done by staff in WordPress.
+
+1. **Ask the shop once:** `GET /delivery-setup`. `ready` is true when a new product without settings of its own gets a delivery or pickup choice. `state` is `ready`, `not_set_up` or `switched_off`. The answer also lists the setups and the active Delivery Areas.
+2. **Create the product as a draft, then ask about it:** `GET /products/{id}/delivery`. Drafts are answered.
+3. **Publish when `ready` is true.** Otherwise keep the draft and show staff the `state` and `reason`.
+
+| `state` | `ready` | Meaning |
+|---|---|---|
+| `ready` | yes | Shoppers get at least one delivery or pickup choice |
+| `nothing_to_deliver` | yes | A service or download (marked Virtual in WooCommerce) |
+| `not_set_up` | no | Neither the shop's default nor the product's own settings give a choice |
+| `blocked` | no | There are settings, but nothing a shopper can choose now, so it can't be bought |
+| `switched_off` | no | Delivery choices on product pages are off for the whole shop |
+| `no_variations` | no | A variable product without variations |
+
+- **`revision`** of a setup, in `GET /delivery-setup`, changes when its settings, one of its Delivery Options or its pickup location change. A person's check of a setup holds while it stays the same. New prices and Delivery Areas don't change it. A plugin update may change it once.
+- **Pickup** is `store_pickup` in `fulfilment_choice`, everywhere in this API.
+- **`delivery_option_id`** stays the same when staff rename or change a Delivery Option. It belongs to one shop: a copy or a rebuilt shop can have other numbers.
+- **`settings_from`** says whose settings apply: `shop` (the default), `product`, `variation`, or `older_rules` (product rules made before the setups existed).
+- **A variable product** without `variation_id` is ready only when every variation is. `variations_not_ready` names the others. Give a `variation_id` for its choices.
+- **Prices need a place:** `?country=GH&state=…&city=Accra&quantity=2`. `place` is then `served`, `pickup_only`, `not_served` or `incomplete` (a town or region is needed).
+  - `price.amount` is for the asked quantity in the shop's currency. It is null when the fee is agreed after the order, so never read null as free. `price` itself is null without a place.
+  - Prices can depend on weight, order value and time. Show them for information and don't store them: checkout decides.
+- **`ready` speaks of the settings, not of one place.** A product can be ready and still not be delivered to a town.
+- **`estimate` is a text for people**, not a date.
 
 ## Writes
 
@@ -34,6 +64,8 @@ The same order delivery block is also added to WooCommerce's own order response 
 - **Changing a status** follows the same rules as the shipment screen in WordPress and is recorded in the shipment history under the calling user.
   - Send `expected_status` to be refused with 409 when somebody else changed the shipment first. The answer names the `current_status`.
   - `delayed`, `failed_attempt`, `returned_to_store`, `cancelled` and leaving `delayed` need a `reason`. Corrections stay with staff in WordPress.
+  - A pickup goes `awaiting_fulfilment`, `processing`, `ready_for_collection`, `collected`. No step can be skipped. The shop must record pickups (switch `enable_pickup_collection`).
+  - `collect_by` in the answer is the last day the store keeps a ready pickup, 7 days after it was made ready or after staff agreed to keep it longer. The customer's email says the same day. It can't be set through the API.
   - `ready_for_collection` and `collected` exist only for `fulfilment_choice` `store_pickup`. The dispatch, transit, attempt, return and `delivered` statuses exist only for deliveries.
   - `occurred_at` is the real time of a delivery, for a report that arrives late. It goes with `delivered` only and becomes `delivered_at`. Without it, `delivered_at` is the time of the request.
     - It must carry a time zone offset, and is refused with `cetech_de_rest_invalid_occurred_at` when it is in the future (5 minutes of clock difference are allowed) or more than 30 days ago.

@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Application\Api\Shipments;
 
 use CetechDeliveryEngine\Application\Api\PublicGroupReference;
+use CetechDeliveryEngine\Application\Shipment\CollectionHold;
 use CetechDeliveryEngine\Application\Shipment\TrackingUrl;
+use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Shipment\Shipment;
+use CetechDeliveryEngine\Domain\Shipment\ShipmentEvent;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentItem;
 
 /**
@@ -61,13 +64,15 @@ final class ShipmentPublicView {
 	}
 
 	/**
-	 * @param list<ShipmentItem> $items
+	 * @param list<ShipmentItem>  $items
+	 * @param list<ShipmentEvent> $events Oldest first.
 	 *
 	 * @return array<string, mixed>
 	 */
-	public function detail( Shipment $shipment, array $items ): array {
-		$detail          = $this->summary( $shipment );
-		$detail['items'] = array_map(
+	public function detail( Shipment $shipment, array $items, array $events ): array {
+		$detail               = $this->summary( $shipment );
+		$detail['collect_by'] = ShipmentStatus::ReadyForCollection === $shipment->status ? CollectionHold::last_date( $events ) : null;
+		$detail['items']      = array_map(
 			static fn ( ShipmentItem $item ): array => [
 				'order_item_id' => $item->order_item_id,
 				'product_id'    => $item->product_id,

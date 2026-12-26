@@ -176,7 +176,7 @@ final class ShipmentWriteModel {
 	 * @return array<string, mixed>
 	 */
 	private function detail( Shipment $shipment ): array {
-		return $this->view->detail( $shipment, $this->shipments->findItems( $shipment->id ) );
+		return $this->view->detail( $shipment, $this->shipments->findItems( $shipment->id ), $this->shipments->findEvents( $shipment->id ) );
 	}
 
 	/**

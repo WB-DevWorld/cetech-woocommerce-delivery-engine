@@ -36,6 +36,8 @@ final class RestRoutesTest extends RestTestCase {
 				'cetech-de/v1/shipments/(?P<id>[\d]+)/tracking' => 'POST',
 				'cetech-de/v1/orders/(?P<id>[\d]+)/shipments'  => 'POST',
 				'cetech-de/v1/delivery-options'                => 'GET',
+				'cetech-de/v1/delivery-setup'                  => 'GET',
+				'cetech-de/v1/products/(?P<id>[\d]+)/delivery' => 'GET',
 			],
 			array_map( static fn ( array $args ): string => $args[0]['methods'], $routes )
 		);
@@ -64,7 +66,7 @@ final class RestRoutesTest extends RestTestCase {
 
 	public function test_staff_routes_refuse_anonymous_and_customers_before_reading(): void {
 		$this->api->orders[ RestOrderFixtures::ORDER_ID ] = RestOrderFixtures::order();
-		$paths = [ '/cetech-de/v1/orders/' . RestOrderFixtures::ORDER_ID . '/delivery', '/cetech-de/v1/shipments', '/cetech-de/v1/shipments/1' ];
+		$paths = [ '/cetech-de/v1/orders/' . RestOrderFixtures::ORDER_ID . '/delivery', '/cetech-de/v1/shipments', '/cetech-de/v1/shipments/1', '/cetech-de/v1/delivery-setup', '/cetech-de/v1/products/10/delivery' ];
 
 		$this->api->user_id = 0;
 		foreach ( $paths as $path ) {

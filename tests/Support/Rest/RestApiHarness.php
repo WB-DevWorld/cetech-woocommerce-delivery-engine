@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Tests\Support\Rest;
 
 use CetechDeliveryEngine\Application\Api\DeliveryOptions\DeliveryOptionsReadModel;
+use CetechDeliveryEngine\Application\Api\DeliverySetup\DeliverySetupReadModel;
 use CetechDeliveryEngine\Application\Api\Idempotency\IdempotentWrites;
 use CetechDeliveryEngine\Application\Api\OrderDelivery\OrderDeliveryBlockReader;
 use CetechDeliveryEngine\Application\Api\Shipments\ShipmentChangeCursor;
@@ -26,7 +27,9 @@ use CetechDeliveryEngine\Application\Shipment\ShipmentTrackingService;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\DeliveryOptionsController;
+use CetechDeliveryEngine\Presentation\Rest\Controllers\DeliverySetupController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\OrderDeliveryController;
+use CetechDeliveryEngine\Presentation\Rest\Controllers\ProductDeliveryController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\ShipmentWritesController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\ShipmentsController;
 use CetechDeliveryEngine\Presentation\Rest\RateLimit\PublicRateLimiter;
@@ -64,6 +67,9 @@ final class RestApiHarness {
 	public int $budget = PublicRateLimiter::REQUESTS_PER_MINUTE;
 
 	public RestApi $api;
+
+	/** The shop's settings and products for the delivery setup routes. */
+	public DeliverySetupFixtures $setup;
 
 	/** @var array<int, mixed> */
 	public array $orders = [];
@@ -139,12 +145,15 @@ final class RestApiHarness {
 		$evaluator         = new CodAwaitingShipmentEvaluator( $flags, $context, $planner, $this->shipments, new CodAwaitingShipmentStore() );
 		$creation          = new ShipmentService( $flags, $context, $planner, $this->shipments, new ShipmentCreationFailureStore(), new InMemoryAuditLogRepository(), new Logger(), $evaluator );
 		$this->idempotency = new InMemoryIdempotencyStore();
+		$this->setup       = new DeliverySetupFixtures();
 		$this->api         = new RestApi(
 			[
 				new OrderDeliveryController( $auth, $blocks ),
 				new ShipmentsController( $auth, new ShipmentReadModel( $this->shipments, $feed, $view ) ),
 				new ShipmentWritesController( $auth, new ShipmentWriteModel( $flags, $this->shipments, new ShipmentStatusService( $this->shipments, new ShipmentOperationsIssueStore() ), new ShipmentTrackingService( $this->shipments ), $creation, $evaluator, new OrderDeliverySnapshotReader(), $view, fn ( int $id ): mixed => $this->orders[ $id ] ?? false ), new IdempotentWrites( $this->idempotency, fn (): int => $this->now ) ),
 				new DeliveryOptionsController( $auth, new DeliveryOptionsReadModel( $this->offers ) ),
+				new DeliverySetupController( $auth, $this->setup->model( $flags, $this->zones ) ),
+				new ProductDeliveryController( $auth, $this->setup->model( $flags, $this->zones ) ),
 			]
 		);
 	}
