@@ -246,9 +246,11 @@ final class DeliveryReportService {
 	private function count_choices( DeliveryReport $report, array $lines, array $choices ): void {
 		foreach ( $lines as $id => $line ) {
 			$delivery = $line->deliveries > 0 || ( $choices[ $id ]['delivery'] ?? false );
+			$pickup   = $choices[ $id ]['pickup'] ?? false;
 
 			$report->with_delivery += $delivery ? 1 : 0;
-			$report->with_pickup   += ( $choices[ $id ]['pickup'] ?? false ) ? 1 : 0;
+			$report->with_pickup   += $pickup ? 1 : 0;
+			$report->with_neither  += $delivery || $pickup ? 0 : 1;
 
 			if ( $delivery && 0 === $line->deliveries ) {
 				++$report->without_shipment;

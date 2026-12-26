@@ -145,6 +145,7 @@ final class DeliveryReportTest extends TestCase {
 		);
 		$money  = $report->money['GHS'];
 		self::assertSame( [ 2, 1, 1 ], [ $report->orders(), $report->cancelled_orders, $report->fee_not_agreed ] );
+		self::assertSame( [ 0, 0, 2 ], [ $report->with_delivery, $report->with_pickup, $report->with_neither ], 'Orders without a stored choice are counted as such.' );
 		self::assertSame( [ 20.0, 5.0, 65.0, 20.0 ], [ $money->fees, $money->given_back, $money->income(), $money->not_paid ] );
 	}
 

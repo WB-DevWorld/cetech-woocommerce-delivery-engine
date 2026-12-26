@@ -102,6 +102,10 @@ final class DeliveryReportView {
 		$this->note( sprintf( __( '%s with a delivery', 'cetech-woocommerce-delivery-engine' ), number_format_i18n( $report->with_delivery ) ) );
 		/* translators: %s: number of orders */
 		$this->note( sprintf( __( '%s with a pickup', 'cetech-woocommerce-delivery-engine' ), number_format_i18n( $report->with_pickup ) ) );
+		if ( $report->with_neither > 0 ) {
+			/* translators: %s: number of orders */
+			$this->note( sprintf( __( '%s without a delivery or a pickup', 'cetech-woocommerce-delivery-engine' ), number_format_i18n( $report->with_neither ) ) );
+		}
 		$this->before( null === $before ? null : number_format_i18n( $before->orders() ) );
 		echo '</section>';
 	}
