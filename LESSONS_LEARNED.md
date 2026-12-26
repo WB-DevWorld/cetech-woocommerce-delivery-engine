@@ -1062,3 +1062,14 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** The same shop shows the error with the method in the wrong zone, and none with a zone for the whole country at the top. Orders then go through.
 - **What we learned:** The way back changed too. With the new zone at the top, switching the plugin off left customers without any delivery until that zone was deleted.
 - **Recommendation:** Rehearse with a copy of the real shop's settings, not with tidy ones. Let a health check follow the customer's path, and rehearse the way back again after each change to the steps.
+
+### 91. An optional field needs its own test
+
+**Certainty:** Verified with browser orders on a throwaway shop, 26 December 2026.
+
+- **Context:** The form of the Manual MoMo plugin has one optional field, a picture of the payment.
+- **Challenge:** Sending the form with a picture failed for every customer. Without one it worked, and the unit tests and the static check were green.
+- **Root cause:** The code used a WordPress function that is loaded in the admin area only. The static check knows the function, but not where it is loaded.
+- **Action:** The file is loaded where it is used, and the browser tests send the form with and without a picture.
+- **What we learned:** The customer had already sent the money when the form failed. The least important field stopped the most important step.
+- **Recommendation:** Test each optional field filled in, as a customer on the shop's own pages. A function from `wp-admin/includes` needs its `require_once`.

@@ -34,7 +34,7 @@ From talks on 4 and 5 December 2026. The build order made then was withdrawn on 
 | Price by weight and size before 1.0 | Yes | CETECH's own prices, and real product weights | Built in `dev.26`: steps by weight and by longest side. Blank until staff fill them in |
 | "Delivery arranged after the order", for places that cannot be priced ahead. If the customer refuses the fee, the order becomes a pickup, or is cancelled and refunded | Yes. On 25 December: a customer who refuses can collect, or the shop contacts them. No refund is promised | | Built, behind a switch: [how it works](../operations/DELIVERY_FEE_AFTER_ORDER.md). To do: try it on staging with the real payment provider. Refunds stay a step for staff |
 | Deposits and later delivery fees, through linked orders | The need | The way to build it | No |
-| Staff confirm manual payments in WordPress | Yes | Transaction number, second person | No |
+| Staff confirm manual payments in WordPress | Yes | A second person | Yes, as the separate plugin [Manual MoMo](../../manual-momo/README.md), not installed yet |
 | Admin decides whether the last delivery completes the order | Yes | Off by default | Yes: the setting "Delivered completes the order", off by default |
 | A code to prove handover | The idea | How it is checked | No |
 | WhatsApp beside email, with consent set per country | Yes | How it is built | Built, off and never used: it needs a [WhatsApp Business account](../operations/WHATSAPP_MESSAGES.md). Consent is per order, the same in every country |
