@@ -17,7 +17,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | Theme | Lessons |
 | --- | --- |
 | [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77, 79, 82 to 85 |
-| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56, 87, 88 |
+| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56, 87, 88, 90 |
 | [Planning and scope](#planning-and-scope) | 14 to 19, 62 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
@@ -1062,3 +1062,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** The same shop shows the error with the method in the wrong zone, and none with a zone for the whole country at the top. Orders then go through.
 - **What we learned:** The way back changed too. With the new zone at the top, switching the plugin off left customers without any delivery until that zone was deleted.
 - **Recommendation:** Rehearse with a copy of the real shop's settings, not with tidy ones. Let a health check follow the customer's path, and rehearse the way back again after each change to the steps.
+
+### 90. A saved copy is right on the day of the order, and only then
+
+**Certainty:** Verified on staging and on a throwaway shop, 26 December 2026.
+
+- **Context:** An order keeps a copy of the delivery choice, so that later changes in the settings don't change old orders. Staff see that copy in the box "Delivery information".
+- **Challenge:** After GH₵10 of a GH₵50 delivery charge was refunded, the box still said GH₵50. The box beside it promised a day, while this one said "Monday to Saturday".
+- **Root cause:** The box printed the copy and nothing else. When promised dates were added, the customer's order page got the new text and this staff box did not.
+- **Action:** Staff and customers now read the promise through the same function. The charge stays as it was saved, with the refunds from WooCommerce beside it.
+- **Outcome:** One order shows one promise, and a refund can't be missed.
+- **What we learned:** The copy was correct. What was missing was what had happened since.
+- **Recommendation:** When a page shows a saved copy, ask which later events change its meaning, and show them beside it. When a text changes for customers, search for every staff page that prints the same field.
