@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 26 Dec 2026, 04:17 Ghana time (UTC)
+**Last updated:** 26 Dec 2026, 04:32 Ghana time (UTC)
 **Last checked other teams:** 26 Dec 2026, 04:17
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 
 ## Update log
 
+- 26 Dec 04:32: we answered the ERPNext, PIM and Bridge team's questions on CETECH-ERPNext issue 205. PR 367 now also says when a delivery setup changed and carries the last day to collect; its checks run again. No check has failed.
 - 26 Dec 04:17: the ERPNext, PIM and Bridge team agreed to our split for the product cycle (CETECH-ERPNext issue 205): they keep only the delivery choices in words, and prices, areas and times stay with the plugin. They ask a few small things of us there: a marker that changes when a delivery setup changes, the word used for a pickup choice, whether a choice's id stays the same, and where the last day to collect goes. No change on our side; no check has failed.
 - 26 Dec 04:00: no change on our side; no check has failed.
 - 26 Dec 03:45: the ERPNext, PIM and Bridge team confirmed in the code that the switch that is on in production only makes the packed fulfilment in Medusa, which Medusa accepts; there is no clash for Monday. No change on our side; no check has failed.
