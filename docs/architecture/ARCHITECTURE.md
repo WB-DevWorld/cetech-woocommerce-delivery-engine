@@ -77,10 +77,11 @@ Dotted lines are off by default. The integrations are described in [INTEGRATIONS
 One rule: **a delivery amount is converted once, from the currency it was typed in to the one the shopper pays in.** `ShopCurrency` is the only place that converts.
 
 - A Delivery Charge in the shopper's currency is used as it is. If there is none, `RateQuoteEngine` converts one from another currency. Fees are rounded to the shop's decimals. Limits, such as "Free delivery from", are rounded up.
-- Some switchers convert every WooCommerce shipping price themselves. `ConvertedShippingRates` hands them the amount in their base currency and puts the exact price back afterwards.
+- Switchers convert WooCommerce's shipping prices themselves. Where a switcher has a hook to leave a shipping method out, `connect()` uses it for ours. Otherwise `ConvertedShippingRates` hands over the amount in the switcher's base currency and puts the exact price back afterwards. It asks the switcher what it makes of the amount, so its rounding is not taken for a discount by another plugin.
 - Orders, shipments and agreed fees keep the currency and amount they were made with. They are printed with `ShopCurrency::price_html()`, never with a bare `wc_price()`, which a switcher may convert again.
 - Ask `ShopCurrency::of_cart()` for the shopper's currency, not `get_woocommerce_currency()`.
-- A switcher is a class that implements `CurrencySwitcher`. The one for WOOCS/FOX is built in; the filter `cetech_de_currency_switcher` returns another. Without a switcher nothing is converted.
+- A switcher is a class that implements `CurrencySwitcher`. The classes in `src/Integrations/Currency` are built in, and `CurrencyModule` uses the first one it finds. Most extend `StoreCurrencySwitcher`. The filter `cetech_de_currency_switcher` returns another. Without a switcher nothing is converted.
+- WPML's multicurrency rounds a second time on `woocommerce_shipping_packages`, on every page, also for rates WooCommerce kept from an earlier one. Its class puts the cost back there too.
 
 ## From product page to delivery
 

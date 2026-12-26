@@ -205,12 +205,16 @@ The plugin brings its own words in each language it ships. What staff type, such
 
 ## More than one currency
 
-From `dev.30`, with the switcher WOOCS/FOX:
+With WOOCS/FOX (from `dev.30`), or with WPML's multicurrency, CURCY, YayCurrency, Currency Switcher by WP Wham, WPC Multi Currency, Price Based on Country, WooPayments or Aelia (from `dev.37`):
 
 1. Type each Delivery Charge once, in the currency you decide prices in. A new charge lets you choose it. It can't be changed after saving.
-2. Shoppers who pay in another currency see it converted at the switcher's rate. For a round price in that currency, add a second charge in it: it wins over the converted one.
+2. Shoppers who pay in another currency see it converted at the switcher's rate. For a round price in that currency, add a second charge in it: it wins over the converted one. Rounding rules of the currency plugin are for its product prices and don't change a delivery fee.
 3. "Free delivery from" and "Minimum order" are typed in the charge's currency and compared with the amount the shopper sees.
 4. If **System Status** says that the currency switcher is not supported, place one test order in each currency before you sell.
+
+Some plugins show prices in one currency and take payment in the shop's own, such as CURCY and YayCurrency with their checkout setting off. The fee then changes currency at checkout together with the goods. Price Based on Country picks the currency from the shopper's address, so it can change when they type it.
+
+Use one currency plugin at a time. With Aelia, a paid plugin that we could not try, place one test order in each currency first.
 
 WOOCS with its storage set to "transient" remembers the currency per internet address. Shoppers behind the same address can then change each other's currency. Consider its session storage.
 

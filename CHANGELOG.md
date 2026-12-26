@@ -46,6 +46,17 @@ Not on staging yet. The number `dev.33` was never used.
 - **Added:** the full pages that the Setup Guide opens lead back to it. Its finished steps can be opened again.
 - **Database:** no change. No change to checkout, prices, payments or permissions.
 
+## 1.0.0-m3.0-dev.37, 26 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** delivery fees and limits are converted once beside seven more currency plugins: WPML's multicurrency (WCML), CURCY, YayCurrency, Currency Switcher by WP Wham, WPC Multi Currency, Price Based on Country and WooPayments. Tried with their free versions; WooPayments with a simulated account ([what was tried](docs/architecture/INTEGRATIONS.md)).
+- **Added:** a connection for Aelia Currency Switcher, a paid plugin. It follows its published instructions and was tried with a stand-in only.
+- **Fixed:** rounding rules of a currency plugin, such as prices that end in .99, no longer change a delivery fee.
+- **Fixed:** with a currency plugin that is not known, a second conversion could still make a fee lower. The shopper now always gets the fee of the Delivery Charge, or no delivery when no charge fits the currency. A price that another plugin made free stays free. A discount on delivery by another plugin is lost there, because nothing tells it from a conversion.
+- **Changed:** a class for the filter `cetech_de_currency_switcher` needs two more methods, `converted_shipping_cost()` and `connect()`.
+- **Unchanged:** shops without a currency plugin, and WOOCS/FOX.
+
 ## 1.0.0-m3.0-dev.32, 26 December 2026 (development, database 16)
 
 On staging since 26 December 2026, about 16:30 UTC.

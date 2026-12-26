@@ -17,6 +17,8 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | Theme | Lessons |
 | --- | --- |
 | [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77, 79 |
+
+| [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77, 82 |
 | [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56 |
 | [Planning and scope](#planning-and-scope) | 14 to 19, 62 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
@@ -895,6 +897,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Every figure was equal to the hand count, and exactly 721 times it in the large shop, for both ways WooCommerce stores orders. The only difference on the way was a fault in the test data.
 - **What we learned:** Orders at the edge of a day show time zone faults only when the test shop is not in UTC. Ghana is, so a shop set to Accra hides them.
 - **Recommendation:** Write the expected figures before running the code. Test days and periods with a shop time zone other than UTC.
+
+### 82. The second plugin of a kind shows what the first one hid
+
+**Certainty:** Verified on a throwaway shop with orders in a browser and the real free plugins, 26 December 2026. One paid plugin with a stand-in only.
+
+- **Context:** The repair for one currency plugin ([76](#76-two-plugins-that-both-convert-a-price-convert-it-twice)) had to work with eight more.
+- **Challenge:** The first plugin only multiplies. The others also round to .99, keep a converted price for the whole request, round again on every page, convert while the shipping method adds its price, or go back to the shop's currency at checkout.
+- **Root cause:** The repair recognised "the price times the rate". A rounded price looked like a discount by another plugin and would have stayed.
+- **Action:** The source of each plugin was read before any code was written. Four of them have a hook to leave a shipping method out. For the others, the plugin itself is asked what it makes of the price.
+- **Outcome:** The same order gives the same delivery fee with every plugin, on both checkouts, with rounding rules and tax switched on.
+- **What we learned:** All plugins passed with their rounding off. Only the second round of tests, with rounding on, covers the difficult part. One plugin emptied its settings on its first page view, so a wrong result was the test's fault.
+- **Recommendation:** Before you call a repair general, try it with a second plugin that does the same job, with its less common settings on. Look for a published hook first.
 
 ### 76. Two plugins that both convert a price convert it twice
 

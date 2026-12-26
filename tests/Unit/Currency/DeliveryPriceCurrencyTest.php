@@ -154,6 +154,29 @@ final class DeliveryPriceCurrencyTest extends TestCase {
 		self::assertSame( 12.0, $this->restored( 'of another method', 12.0 ) );
 	}
 
+	public function test_the_switchers_own_rounding_is_not_a_discount(): void {
+		$this->shopper_pays_in( 'GHS', 11.4376850128174, true, 54.99 );
+		ConvertedShippingRates::hand_over( 'a', '50.0000' );
+
+		self::assertSame( 50.0, $this->restored( 'a', 54.99 ) );
+		self::assertSame( 45.0, $this->restored( 'a', 45.0 ) );
+	}
+
+	/** The shop's own currency is another one here, and nothing tells which plugin changed it. */
+	public function test_an_unknown_switcher_never_changes_a_price_in_the_shoppers_currency(): void {
+		$saved = $GLOBALS['cetech_de_test_options'] ?? null;
+		$GLOBALS['cetech_de_test_options']['woocommerce_currency'] = 'XXX';
+		ConvertedShippingRates::hand_over( 'a', '4.3700' );
+
+		try {
+			self::assertSame( 4.37, $this->restored( 'a', 49.98 ) );
+			self::assertSame( 4.37, $this->restored( 'a', 0.38 ) );
+			self::assertSame( 0.0, $this->restored( 'a', 0.0 ), 'made free by another plugin' );
+		} finally {
+			$GLOBALS['cetech_de_test_options'] = $saved;
+		}
+	}
+
 	public function test_a_switcher_that_leaves_shipping_alone_is_not_compensated(): void {
 		$this->shopper_pays_in( 'GHS', 10.0, false );
 
@@ -170,10 +193,10 @@ final class DeliveryPriceCurrencyTest extends TestCase {
 		self::assertCount( 3, array_unique( [ $first, $second, ShopCurrency::fingerprint() ] ) );
 	}
 
-	private function shopper_pays_in( string $currency, float $cedis_for_a_dollar = 10.0, bool $converts_shipping = true ): void {
+	private function shopper_pays_in( string $currency, float $cedis_for_a_dollar = 10.0, bool $converts_shipping = true, ?float $own_result = null ): void {
 		ShopCurrency::use_switcher(
-			new class( $currency, $cedis_for_a_dollar, $converts_shipping ) implements CurrencySwitcher {
-				public function __construct( private string $currency, private float $rate, private bool $converts_shipping ) {
+			new class( $currency, $cedis_for_a_dollar, $converts_shipping, $own_result ) implements CurrencySwitcher {
+				public function __construct( private string $currency, private float $rate, private bool $converts_shipping, private ?float $own_result ) {
 				}
 
 				public function cart_currency(): string {
@@ -190,6 +213,13 @@ final class DeliveryPriceCurrencyTest extends TestCase {
 
 				public function converts_shipping_rates(): bool {
 					return $this->converts_shipping;
+				}
+
+				public function converted_shipping_cost( float $cost ): ?float {
+					return $this->own_result;
+				}
+
+				public function connect(): void {
 				}
 			}
 		);
