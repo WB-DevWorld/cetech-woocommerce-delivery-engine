@@ -34,7 +34,7 @@ From talks on 4 and 5 December 2026. The build order made then was withdrawn on 
 | Price by weight and size before 1.0 | Yes | CETECH's own prices, and real product weights | Built in `dev.26`: steps by weight and by longest side. Blank until staff fill them in |
 | "Delivery arranged after the order", for places that cannot be priced ahead. If the customer refuses the fee, the order becomes a pickup, or is cancelled and refunded | Yes. On 25 December: a customer who refuses can collect, or the shop contacts them. No refund is promised | | Built, behind a switch: [how it works](../operations/DELIVERY_FEE_AFTER_ORDER.md). To do: try it on staging with the real payment provider. Refunds stay a step for staff |
 | Deposits and later delivery fees, through linked orders | The need | The way to build it | No |
-| Staff confirm manual payments in WordPress | Yes | A second person | Yes, as the separate plugin [Manual MoMo](../../manual-momo/README.md), not installed yet |
+| Staff confirm manual payments in WordPress | Yes | A second person | Yes, as the separate plugin [Manual MoMo](../../manual-momo/README.md), on the new staging shop since 26 December |
 | Admin decides whether the last delivery completes the order | Yes | Off by default | Yes: the setting "Delivered completes the order", off by default |
 | A code to prove handover | The idea | How it is checked | No |
 | WhatsApp beside email, with consent set per country | Yes | How it is built | Built, off and never used: it needs a [WhatsApp Business account](../operations/WHATSAPP_MESSAGES.md). Consent is per order, the same in every country |
@@ -62,6 +62,7 @@ From talks on 4 and 5 December 2026. The build order made then was withdrawn on 
 | Marketplaces | One shared joint, then WCFM, Dokan and others. Sellers never get the plugin's own rights | no issue |
 | Central delivery service | A test server, answers from the other teams | [hq/README.md](../../hq/README.md) |
 | Open place list in the plugin | Connect [cetech-open-places](https://github.com/WB-DevWorld/cetech-open-places) as a location source | no issue |
+| Cash on delivery for a parcel that goes to a station | The rider's page still says to collect the cash, though the customer is not at the station (`dev.52`). Checkout still offers cash on delivery there. Whether it should is the owner's decision | no issue |
 
 The full list of wishes is the [requirement register](../product/CAPABILITY-REGISTRY.md). It is a list to choose from, not a list to build ([lesson 14](../../LESSONS_LEARNED.md#14-put-something-in-front-of-people-before-building-the-engine)).
 
