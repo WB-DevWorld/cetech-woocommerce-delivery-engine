@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.43
+Stable tag: 1.0.0-m3.0-dev.48
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -63,6 +63,9 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.48 =
+* Changed: the Delivery Report shows four answers first, then what needs someone, and keeps every figure with how it is counted closed until you open it. The figures and the files are the same.
 
 = 1.0.0-m3.0-dev.43 =
 * Fixed: a shop without a location pack offered every shopper the options of every region, and refused some of them at checkout. The product page now asks for the region.

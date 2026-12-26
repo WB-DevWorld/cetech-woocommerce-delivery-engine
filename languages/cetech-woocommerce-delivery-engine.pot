@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the CETECH WooCommerce Delivery Engine plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.43\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.48\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T19:10:31+00:00\n"
+"POT-Creation-Date: 2026-12-26T20:32:28+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -6888,6 +6888,7 @@ msgid "Done, %s records removed"
 msgstr ""
 
 #: src/Presentation/Admin/CleanStart/CleanStartPage.php
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
 msgid "Download"
 msgstr ""
 
@@ -7873,7 +7874,7 @@ msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
 #: src/Presentation/Admin/Report/DeliveryReportFigures.php
-#: src/Presentation/Admin/Report/DeliveryReportPage.php
+#: src/Presentation/Admin/Report/DeliveryReportView.php
 msgid "Orders"
 msgstr ""
 
@@ -8029,8 +8030,8 @@ msgid "Which kinds of checkout page work with the Delivery Engine."
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
-#: src/Presentation/Admin/Report/DeliveryReportPage.php
 #: src/Presentation/Admin/Report/DeliveryReportSheet.php
+#: src/Presentation/Admin/Report/DeliveryReportView.php
 msgid "What"
 msgstr ""
 
@@ -8880,6 +8881,7 @@ msgid "Start delivery work"
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryWorkEntrances.php
+#: src/Presentation/Admin/Report/DeliveryReportView.php
 msgid "Open Delivery Work"
 msgstr ""
 
@@ -15117,8 +15119,8 @@ msgid "WooCommerce status Cancelled."
 msgstr ""
 
 #: src/Presentation/Admin/Report/DeliveryReportFigures.php
-#: src/Presentation/Admin/Report/DeliveryReportPage.php
 #: src/Presentation/Admin/Report/DeliveryReportSheet.php
+#: src/Presentation/Admin/Report/DeliveryReportView.php
 msgid "Late deliveries"
 msgstr ""
 
@@ -15191,8 +15193,8 @@ msgid "Shipments set to Cancelled in an order that was not cancelled."
 msgstr ""
 
 #: src/Presentation/Admin/Report/DeliveryReportFigures.php
-#: src/Presentation/Admin/Report/DeliveryReportPage.php
 #: src/Presentation/Admin/Report/DeliveryReportSheet.php
+#: src/Presentation/Admin/Report/DeliveryReportView.php
 msgid "Failed deliveries"
 msgstr ""
 
@@ -15217,8 +15219,8 @@ msgid "Still open, back in the store or cancelled."
 msgstr ""
 
 #: src/Presentation/Admin/Report/DeliveryReportFigures.php
-#: src/Presentation/Admin/Report/DeliveryReportPage.php
 #: src/Presentation/Admin/Report/DeliveryReportSheet.php
+#: src/Presentation/Admin/Report/DeliveryReportView.php
 msgid "Delivery income"
 msgstr ""
 
@@ -15364,6 +15366,10 @@ msgid "This year"
 msgstr ""
 
 #: src/Presentation/Admin/Report/DeliveryReportPage.php
+msgid "Other dates"
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportPage.php
 #: src/Presentation/Admin/Report/DeliveryReportSheet.php
 msgid "Orders placed from"
 msgstr ""
@@ -15378,14 +15384,8 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
-#. translators: %s: currency code, such as GHS
 #: src/Presentation/Admin/Report/DeliveryReportPage.php
-#, php-format
-msgid "Delivery income in %s"
-msgstr ""
-
-#: src/Presentation/Admin/Report/DeliveryReportPage.php
-msgid "Everything here is about the orders placed in this period, also what happened to them later. So the figures of a past period can still change. Days are days in the shop's time zone."
+msgid "Spreadsheet files (CSV) for Excel or Google Sheets. The second has one row for each order, without customer names, to check the figures with."
 msgstr ""
 
 #: src/Presentation/Admin/Report/DeliveryReportPage.php
@@ -15396,26 +15396,17 @@ msgstr ""
 msgid "Download the orders behind them"
 msgstr ""
 
-#: src/Presentation/Admin/Report/DeliveryReportPage.php
-msgid "Spreadsheet files (CSV) for Excel or Google Sheets. The second has one row for each order, without customer names, to check the figures with."
-msgstr ""
-
-#: src/Presentation/Admin/Report/DeliveryReportPage.php
-msgid "Delivery income is only shown to people who may see WooCommerce reports."
-msgstr ""
-
-#: src/Presentation/Admin/Report/DeliveryReportPage.php
 #: src/Presentation/Admin/Report/DeliveryReportSheet.php
+#: src/Presentation/Admin/Report/DeliveryReportView.php
 msgid "Figure"
-msgstr ""
-
-#: src/Presentation/Admin/Report/DeliveryReportPage.php
-#: src/Presentation/Admin/Report/DeliveryReportSheet.php
-msgid "How it is counted"
 msgstr ""
 
 #: src/Presentation/Admin/Report/DeliveryReportSheet.php
 msgid "Counted out of"
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
+msgid "How it is counted"
 msgstr ""
 
 #: src/Presentation/Admin/Report/DeliveryReportSheet.php
@@ -15432,6 +15423,132 @@ msgstr ""
 
 #: src/Presentation/Admin/Report/DeliveryReportSheet.php
 msgid "Refunds that do not say what for"
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "Every delivery that was due came on time."
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "No delivery with a promised day was due yet."
+msgstr ""
+
+#. translators: %s: number of deliveries
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+#, php-format
+msgid "%s on time"
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "No failed attempt was recorded."
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "No delivery has left the shop yet."
+msgstr ""
+
+#. translators: %s: number of deliveries
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+#, php-format
+msgid "%s delivered at a later attempt"
+msgstr ""
+
+#. translators: %s: number of orders
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+#, php-format
+msgid "%s with a delivery"
+msgstr ""
+
+#. translators: %s: number of orders
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+#, php-format
+msgid "%s with a pickup"
+msgstr ""
+
+#. translators: 1: number of all deliveries that were counted, 2: percentage
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+#, php-format
+msgid "of %1$s (%2$s%%)"
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "No payment is recorded yet."
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "Paid by customers, without tax, after refunds"
+msgstr ""
+
+#. translators: %s: one or more amounts of money
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+#, php-format
+msgid "%s not paid yet"
+msgstr ""
+
+#. translators: %s: number of deliveries
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+#, php-format
+msgid "%s delivery is past its promised day"
+msgid_plural "%s deliveries are past their promised day"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "If the goods did arrive, mark the delivery as delivered."
+msgstr ""
+
+#. translators: %s: number of orders
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+#, php-format
+msgid "%s order has no delivery record"
+msgid_plural "%s orders have no delivery record"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "Without a record, late or failed can't be counted. New cash on delivery orders are normal here until staff check them."
+msgstr ""
+
+#. translators: %s: number of orders
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+#, php-format
+msgid "%s order waits for its delivery fee to be agreed"
+msgid_plural "%s orders wait for their delivery fee to be agreed"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "The fee is not in the delivery income yet."
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "Open Delivery Fees"
+msgstr ""
+
+#. translators: %s: amount of money
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+#, php-format
+msgid "%s was refunded without saying what for"
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "It may hold delivery money, so the real delivery income can be lower."
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "Worth a look"
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "All figures and how they are counted"
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "Everything here is about the orders placed in this period, also what happened to them later. So the figures of a past period can still change. Days are days in the shop's time zone."
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "Delivery income is only shown to people who may see WooCommerce reports."
 msgstr ""
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php

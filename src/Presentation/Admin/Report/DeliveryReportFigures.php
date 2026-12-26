@@ -144,6 +144,11 @@ final class DeliveryReportFigures {
 		return 0.0 === (float) $plain ? ltrim( $plain, '-' ) : $plain;
 	}
 
+	/** An amount as people read it, with the sign of its own currency. */
+	public static function shown_amount( float $amount, string $currency ): string {
+		return html_entity_decode( wp_strip_all_tags( ShopCurrency::price_html( (float) self::plain_amount( $amount ), $currency ) ), ENT_QUOTES, 'UTF-8' );
+	}
+
 	private static function number( string $label, ?int $count, string $counted, bool $main = false ): ReportFigure {
 		return null === $count
 			? new ReportFigure( $label, self::no_data(), '', $counted, $main )
@@ -173,6 +178,6 @@ final class DeliveryReportFigures {
 	private static function money( string $label, float $amount, string $currency, string $counted, bool $main ): ReportFigure {
 		$plain = self::plain_amount( $amount );
 
-		return new ReportFigure( $label, html_entity_decode( wp_strip_all_tags( ShopCurrency::price_html( (float) $plain, $currency ) ), ENT_QUOTES, 'UTF-8' ), $plain, $counted, $main );
+		return new ReportFigure( $label, self::shown_amount( $amount, $currency ), $plain, $counted, $main );
 	}
 }

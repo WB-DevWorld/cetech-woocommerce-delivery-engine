@@ -1613,55 +1613,185 @@
 	min-width: 0;
 }
 
-/* Delivery report. */
+/* Delivery report: how it went, what needs someone, and the rest closed. */
+.cetech-de-report-period,
 .cetech-de-report-choices,
-.cetech-de-report-downloads {
+.cetech-de-report-dates form {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 8px;
-	margin: 16px 0;
 }
 
-.cetech-de-report-table {
-	table-layout: fixed;
-	margin: 0 0 28px;
+.cetech-de-report-period {
+	align-items: flex-start;
+	margin: 0 0 16px;
 }
 
-.cetech-de-report-table caption {
-	padding: 0 0 8px;
-	font-size: 1.2em;
+.cetech-de-report-dates > summary {
+	cursor: pointer;
+	list-style: none;
+}
+
+.cetech-de-report-dates > summary::-webkit-details-marker {
+	display: none;
+}
+
+.cetech-de-report-dates form {
+	margin-top: 12px;
+}
+
+.cetech-de-report-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+	gap: 16px;
+	margin: 0 0 16px;
+}
+
+.cetech-de-report-card,
+.cetech-de-report-panel {
+	min-width: 0;
+	padding: 20px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	overflow-wrap: anywhere;
+}
+
+.cetech-de-report-panel {
+	margin: 0 0 16px;
+}
+
+.cetech-de-report-card h2 {
+	margin: 0 0 12px;
+	color: #50575e;
+	font-size: 14px;
 	font-weight: 600;
-	text-align: start;
 }
 
-.cetech-de-report-table :is(td, th) {
-	width: 24%;
-	overflow-wrap: break-word;
-	vertical-align: top;
+.cetech-de-report-panel h2 {
+	margin: 0 0 8px;
+	font-size: 16px;
 }
 
-.cetech-de-report-table :is(td, th):last-child {
-	width: auto;
+.cetech-de-report-value {
+	margin: 0 0 10px;
+	color: #1d2327;
+	font-size: 32px;
+	font-weight: 600;
+	line-height: 1.15;
 }
 
-.cetech-de-report-table tbody th {
+.cetech-de-report-value small {
+	color: #50575e;
+	font-size: 15px;
 	font-weight: 400;
 }
 
-.cetech-de-report-table .is-main :is(th, td:nth-child(2)) {
+.cetech-de-report-value.is-unknown {
+	color: #50575e;
+	font-size: 20px;
+}
+
+.cetech-de-report-note {
+	margin: 4px 0 0;
+	color: #50575e;
+}
+
+.cetech-de-report-bar {
+	display: block;
+	height: 8px;
+	margin: 0 0 10px;
+	overflow: hidden;
+	background: #f1dcdd;
+	border-radius: 4px;
+}
+
+.cetech-de-report-bar > span {
+	display: block;
+	height: 100%;
+	background: #d63638;
+	border-radius: 4px;
+}
+
+.cetech-de-report-points {
+	margin: 0;
+}
+
+.cetech-de-report-points li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 24px;
+	margin: 0;
+	padding: 12px 0;
+	border-top: 1px solid #f0f0f1;
+}
+
+.cetech-de-report-points li:first-child {
+	border-top: 0;
+}
+
+.cetech-de-report-points li:last-child {
+	padding-bottom: 0;
+}
+
+.cetech-de-report-points li > div {
+	flex: 1 1 320px;
+}
+
+.cetech-de-report-points span,
+.cetech-de-report-detail th span {
+	display: block;
+	max-width: 640px;
+	margin-top: 2px;
+	color: #50575e;
+	font-weight: 400;
+}
+
+.cetech-de-report-detail {
+	border-top: 1px solid #f0f0f1;
+}
+
+.cetech-de-report-panel > :last-child {
+	margin-bottom: 0;
+}
+
+.cetech-de-report-detail > summary {
+	padding: 14px 0;
+	font-size: 14px;
+	cursor: pointer;
+}
+
+.cetech-de-report-detail > summary strong {
+	float: inline-end;
 	font-weight: 600;
 }
 
-@media screen and (max-width: 782px) {
-	.cetech-de-report-table :is(thead, tr, th, td) {
-		display: block;
-		width: auto;
-	}
+.cetech-de-report-detail table {
+	width: 100%;
+	margin: 0 0 16px;
+	border-collapse: collapse;
+}
 
-	.cetech-de-report-table thead {
-		display: none;
-	}
+.cetech-de-report-detail :is(th, td) {
+	padding: 10px 0;
+	border-top: 1px solid #f0f0f1;
+	text-align: start;
+	vertical-align: top;
+}
+
+.cetech-de-report-detail tbody th {
+	font-weight: 600;
+}
+
+.cetech-de-report-detail :is(td, thead th:not(:first-child)) {
+	width: 1%;
+	padding-inline-start: 24px;
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+	white-space: nowrap;
 }
 
 /* Today's deliveries. */

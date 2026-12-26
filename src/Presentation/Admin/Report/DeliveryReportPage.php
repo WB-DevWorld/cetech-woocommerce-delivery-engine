@@ -28,7 +28,7 @@ final class DeliveryReportPage {
 
 	public function __construct(
 		private readonly DeliveryReportService $service,
-		private readonly DeliveryReportFigures $figures,
+		private readonly DeliveryReportView $view,
 		private readonly DeliveryReportSheet $sheet,
 		private readonly Logger $logger
 	) {
@@ -85,7 +85,8 @@ final class DeliveryReportPage {
 		} elseif ( ! $report->has_orders() ) {
 			AdminPageLayout::render_empty_state( DeliveryReportFigures::no_data(), __( 'No order was placed in this period.', 'cetech-woocommerce-delivery-engine' ) );
 		} else {
-			$this->render_report( $report );
+			$this->view->render( $report, self::may_see_money() );
+			$this->render_downloads( $report->period );
 		}
 
 		AdminPageLayout::close_page();
@@ -130,88 +131,43 @@ final class DeliveryReportPage {
 	}
 
 	private function render_period_form( ReportPeriod $period ): void {
-		echo '<nav class="cetech-de-report-choices" aria-label="' . esc_attr__( 'Period', 'cetech-woocommerce-delivery-engine' ) . '">';
+		$listed = false;
+		echo '<div class="cetech-de-report-period"><nav class="cetech-de-report-choices" aria-label="' . esc_attr__( 'Period', 'cetech-woocommerce-delivery-engine' ) . '">';
 		foreach ( ReportPeriod::choices( $this->service->now() ) as $name => $choice ) {
-			$label = match ( $name ) {
+			$label  = match ( $name ) {
 				'last_7_days' => __( 'Last 7 days', 'cetech-woocommerce-delivery-engine' ),
 				'this_month'  => __( 'This month', 'cetech-woocommerce-delivery-engine' ),
 				'last_month'  => __( 'Last month', 'cetech-woocommerce-delivery-engine' ),
 				default       => __( 'This year', 'cetech-woocommerce-delivery-engine' ),
 			};
-			$shown = $choice->from === $period->from && $choice->to === $period->to;
-			echo '<a class="button' . ( $shown ? ' button-primary' : '' ) . '" href="' . esc_url( self::url( $choice ) ) . '"' . ( $shown ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a> ';
+			$shown  = ! $listed && $choice->from === $period->from && $choice->to === $period->to;
+			$listed = $listed || $shown;
+			echo '<a class="cetech-de-work-tab' . ( $shown ? ' is-current' : '' ) . '" href="' . esc_url( self::url( $choice ) ) . '"' . ( $shown ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a> ';
 		}
 		echo '</nav>';
 
-		echo '<form method="get" class="cetech-de-list-toolbar" action="' . esc_url( admin_url( 'admin.php' ) ) . '">';
+		// Open when the dates on screen are not one of the choices above, so that they can be seen and changed.
+		echo '<details class="cetech-de-report-dates"' . ( $listed ? '' : ' open' ) . '><summary class="cetech-de-work-tab' . ( $listed ? '' : ' is-current' ) . '">' . esc_html__( 'Other dates', 'cetech-woocommerce-delivery-engine' ) . '</summary>';
+		echo '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '">';
 		echo '<input type="hidden" name="page" value="' . esc_attr( self::SLUG ) . '" />';
 		echo '<label for="cetech-de-report-from">' . esc_html__( 'Orders placed from', 'cetech-woocommerce-delivery-engine' ) . '</label>';
 		echo '<input type="date" id="cetech-de-report-from" name="from" required value="' . esc_attr( $period->from ) . '" />';
 		echo '<label for="cetech-de-report-to">' . esc_html__( 'Orders placed until', 'cetech-woocommerce-delivery-engine' ) . '</label>';
 		echo '<input type="date" id="cetech-de-report-to" name="to" required value="' . esc_attr( $period->to ) . '" />';
 		echo '<button type="submit" class="button">' . esc_html__( 'Show', 'cetech-woocommerce-delivery-engine' ) . '</button>';
-		echo '</form>';
+		echo '</form></details></div>';
 	}
 
-	private function render_report( DeliveryReport $report ): void {
-		$money    = self::may_see_money();
-		$sections = [
-			[ __( 'Orders', 'cetech-woocommerce-delivery-engine' ), $this->figures->orders( $report ) ],
-			[ __( 'Late deliveries', 'cetech-woocommerce-delivery-engine' ), $this->figures->late( $report ) ],
-			[ __( 'Failed deliveries', 'cetech-woocommerce-delivery-engine' ), $this->figures->failed( $report ) ],
-		];
-
-		if ( $money ) {
-			$waiting = $this->figures->fees_waiting( $report );
-			foreach ( array_keys( $report->money ) as $currency ) {
-				$title      = count( $report->money ) > 1
-					/* translators: %s: currency code, such as GHS */
-					? sprintf( __( 'Delivery income in %s', 'cetech-woocommerce-delivery-engine' ), (string) $currency )
-					: __( 'Delivery income', 'cetech-woocommerce-delivery-engine' );
-				$sections[] = [ $title, $this->figures->income( $report, (string) $currency ) ];
-			}
-			if ( null !== $waiting ) {
-				$sections[ count( $sections ) - 1 ][1][] = $waiting;
-			}
-		}
-
-		$stats = [];
-		foreach ( $sections as [ $title, $figures ] ) {
-			$stats[] = [ 'label' => $title, 'value' => $figures[0]->shown, 'empty' => '' === $figures[0]->plain ];
-		}
-		AdminPageLayout::render_summary_stats( $stats );
-
-		echo '<p>' . esc_html__( 'Everything here is about the orders placed in this period, also what happened to them later. So the figures of a past period can still change. Days are days in the shop\'s time zone.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
-
-		echo '<p class="cetech-de-report-downloads">';
+	private function render_downloads( ReportPeriod $period ): void {
+		echo '<section class="cetech-de-report-panel"><h2>' . esc_html__( 'Download', 'cetech-woocommerce-delivery-engine' ) . '</h2>';
+		echo '<p class="description">' . esc_html__( 'Spreadsheet files (CSV) for Excel or Google Sheets. The second has one row for each order, without customer names, to check the figures with.', 'cetech-woocommerce-delivery-engine' ) . '</p><p class="cetech-de-report-choices">';
 		foreach ( [
 			DeliveryReportSheet::FIGURES => __( 'Download these figures', 'cetech-woocommerce-delivery-engine' ),
 			DeliveryReportSheet::ORDERS  => __( 'Download the orders behind them', 'cetech-woocommerce-delivery-engine' ),
 		] as $kind => $label ) {
-			echo '<a class="button" href="' . esc_url( self::download_url( $report->period, $kind ) ) . '">' . esc_html( $label ) . '</a> ';
+			echo '<a class="button" href="' . esc_url( self::download_url( $period, $kind ) ) . '">' . esc_html( $label ) . '</a> ';
 		}
-		echo '<span class="description">' . esc_html__( 'Spreadsheet files (CSV) for Excel or Google Sheets. The second has one row for each order, without customer names, to check the figures with.', 'cetech-woocommerce-delivery-engine' ) . '</span></p>';
-
-		foreach ( $sections as [ $title, $figures ] ) {
-			$this->render_section( $title, $figures );
-		}
-
-		if ( ! $money ) {
-			echo '<p class="description">' . esc_html__( 'Delivery income is only shown to people who may see WooCommerce reports.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
-		}
-	}
-
-	/** @param list<ReportFigure> $figures */
-	private function render_section( string $title, array $figures ): void {
-		echo '<table class="widefat striped cetech-de-report-table"><caption>' . esc_html( $title ) . '</caption><thead><tr>';
-		foreach ( [ __( 'What', 'cetech-woocommerce-delivery-engine' ), __( 'Figure', 'cetech-woocommerce-delivery-engine' ), __( 'How it is counted', 'cetech-woocommerce-delivery-engine' ) ] as $heading ) {
-			echo '<th scope="col">' . esc_html( $heading ) . '</th>';
-		}
-		echo '</tr></thead><tbody>';
-		foreach ( $figures as $figure ) {
-			echo '<tr' . ( $figure->main ? ' class="is-main"' : '' ) . '><th scope="row">' . esc_html( $figure->label ) . '</th><td>' . esc_html( $figure->shown ) . '</td><td>' . esc_html( $figure->counted ) . '</td></tr>';
-		}
-		echo '</tbody></table>';
+		echo '</p></section>';
 	}
 
 	/**

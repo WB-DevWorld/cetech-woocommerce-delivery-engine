@@ -4,6 +4,17 @@
 
 It only reads. It has no switch: it is there when shipment records (`enable_shipment_records`) are on.
 
+## The page
+
+From `dev.48` the page goes from the answer to the detail:
+
+1. **Four cards**: orders, late deliveries, failed deliveries, delivery income. The red part of a bar is the share that was late or failed.
+2. **Worth a look**: only what someone can still do about this period, such as a delivery past its promised day, with a button to the page for it. It is not there when nothing is open.
+3. **All figures and how they are counted**: closed. Open one to see every line and its rule. Currencies stand side by side and are never added.
+4. **Download**: the two spreadsheet files.
+
+**Other dates** opens the two date fields.
+
 ## Who sees it
 
 | Right | Sees |

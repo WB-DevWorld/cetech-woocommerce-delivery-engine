@@ -1026,3 +1026,14 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** The same shop then took a delivery order for Accra, one for Kumasi and a pickup order, and went back to its flat rate when the plugin was switched off.
 - **What we learned:** A set-up script hides the mistakes a person will make. A health check that never saw the mistake can't warn about it.
 - **Recommendation:** Before a go-live, rehearse the install on a shop with history. Leave out one step at a time, and check that something tells you which one is missing.
+
+### 89. Being right is not the same as being readable
+
+**Certainty:** Verified. The owner's words on 26 December 2026, about a picture of the page.
+
+- **Context:** The first Delivery Report had to say how every figure is counted. So the page showed about 35 figures in five tables, each with its rule beside it.
+- **Challenge:** The owner found it chaotic and not understandable at a glance.
+- **Root cause:** We checked the figures against a hand count, and the page on a phone, in French and for each role. Nobody asked what a person sees in the first five seconds. Every line had the same weight, and the page never said what to do next.
+- **Action:** Four answers first, then what is still open with a button to it, then the rules, closed. The figures did not change.
+- **What we learned:** "Explain every figure" was met by showing every explanation at once. An explanation has to be easy to find, not always in view.
+- **Recommendation:** Before a page is called done, look at a picture of it for five seconds and write down what it told you. If that is not the question people open it for, change the order, not the wording.
