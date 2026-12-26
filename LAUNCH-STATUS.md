@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 26 Dec 2026, 00:01 Ghana time (UTC)
+**Last updated:** 26 Dec 2026, 00:16 Ghana time (UTC)
 **Last checked other teams:** 26 Dec 2026, 00:01
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 
 ## Update log
 
+- 26 Dec 00:16: the storefront's PR 238 now holds the ERPNext, PIM and Bridge team's answers, and all three teams agree on the staff steps; open, its checks running. No change on our side.
 - 26 Dec 00:01: the ERPNext, PIM and Bridge team recommends that no customer pays before the Bridge reads orders on production, which needs the owner's yes after a practice order. If staff have to send orders from Medusa Admin before then, someone on the ERPNext side records each one there by hand as soon as it is packed, so that stock stays right. The storefront's PR 238 and Medusa's staff guide (its PR 90) are open. PR 364 and dev.28 still wait for the owner; no check has failed.
 - 25 Dec 23:45: the storefront's PR 238 now describes both ways of sending an order, and the Medusa team agreed to them (its staff guide is in its PR 90). Still open with the ERPNext, PIM and Bridge team: how stock is corrected if staff use Medusa Admin only, and from which day orders are read.
 - 25 Dec 23:29: the staff steps for the CETECH shop are not settled yet. The ERPNext, PIM and Bridge team answered on issue 285 that, for orders ERPNext has, staff should start in ERPNext and not pack in Medusa Admin, and that this depends on the Bridge reading orders from production, which waits for the owner's yes after a practice order. Until then staff pack and send in Medusa Admin. The storefront's PR 238 and the staff guides are to follow that answer; open. PR 364 and dev.28 still wait for the owner; no check has failed.
