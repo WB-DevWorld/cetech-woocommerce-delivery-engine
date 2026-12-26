@@ -35,7 +35,7 @@ node scripts/verify-product-control-plane.mjs --self-test
 
 ## Real browser orders
 
-The CI job **Real browser orders** builds an empty shop with fixed versions of WordPress, WooCommerce and Storefront. Then a real browser buys as a guest, at phone and desktop size. Before that, `check-delivery-setup.php` asks the API's two delivery setup routes about the same shop: prices in Accra, pickup only in Lagos, a draft without a setup.
+The CI job **Real browser orders** builds an empty shop with fixed versions of WordPress, WooCommerce and Storefront. Then a real browser buys as a guest, at phone and desktop size. Before that, `check-delivery-setup.php` asks the API's two delivery setup routes about the same shop: prices in Accra, pickup only in Lagos, a draft without a setup, what a country is offered, and the page that each gap links to.
 
 | Case | Blocks checkout | Classic checkout |
 | --- | --- | --- |

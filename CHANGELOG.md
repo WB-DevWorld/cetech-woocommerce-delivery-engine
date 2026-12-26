@@ -20,6 +20,8 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 - **Added:** a shipment in the API says `collect_by`, the last day the store keeps a ready pickup.
 - **Added:** two API routes for a system that publishes products: `GET /delivery-setup` (the shop's default delivery setup) and `GET /products/{id}/delivery` (whether a product can be sold with delivery or pickup, its choices and, for a place, their prices). They only read, need a staff account and exist only while the API switch is on ([how to use them](docs/api/README.md#before-a-product-is-published)).
+- **Added:** `GET /delivery-setup` answers for a country or place: what the default setup offers there, and the countries of each Delivery Area. Both routes say in words what is missing and link to the page where staff put it right. The calling system can add its own address, and staff then see a button back to it ([how to use it](docs/api/README.md#before-a-product-is-published)).
+- **Added:** a shipment in the API names the steps that can follow (`next_steps`).
 - **Database:** no change.
 
 ## 1.0.0-m3.0-dev.28, 25 December 2026 (development, database 16)

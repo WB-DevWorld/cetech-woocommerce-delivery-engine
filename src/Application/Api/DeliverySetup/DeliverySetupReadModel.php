@@ -9,8 +9,6 @@ use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
-use CetechDeliveryEngine\Domain\Enum\RecordStatus;
-use CetechDeliveryEngine\Domain\Zone\DestinationZoneRepositoryInterface;
 use WC_Product;
 
 /**
@@ -62,37 +60,45 @@ final class DeliverySetupReadModel {
 	/** @var \Closure(int): mixed */
 	private \Closure $product;
 
+	private ?DeliveryMarketReader $market_reader = null;
+
 	/**
+	 * @param \Closure(): DeliveryMarketReader                                                                                             $market        What a setup offers in a place. Made on the first question, because the routes are registered in every API request.
 	 * @param \Closure(string): array<string, mixed>                                                                                    $summary       The staff summary of one setup.
 	 * @param \Closure(string): ?string                                                                                                 $revision      Changes when that setup changes.
 	 * @param \Closure(int, int): array{requirement: string, options: list<ProductDeliveryOption>}                                       $assess        What a shopper must choose for a product and variation.
 	 * @param \Closure(list<ProductDeliveryOption>, MatchingLocation, int, int, int): array{complete: bool, options: list<ProductDeliveryOption>} $at_place The choices, priced for a place and a quantity.
 	 * @param \Closure(int, int): string                                                                                                 $settings_from One of SETTINGS_FROM.
+	 * @param \Closure(int, int): ?string                                                                                                $setup_of      Key of the setup that the product uses.
 	 * @param \Closure(int, int): ?string                                                                                                $reason        What staff still have to do, in words.
+	 * @param \Closure(DeliveryFix, array<string, mixed>): array{task: string, label: string, who: list<string>, url: string}               $fix           Where staff put it right. The second value names the setup, product or variation.
 	 * @param (\Closure(int): mixed)|null                                                                                                $product       Production uses wc_get_product().
 	 */
 	public function __construct(
 		private readonly FeatureFlags $flags,
 		private readonly SiteWideDefaultsPolicyInterface $policy,
-		private readonly DestinationZoneRepositoryInterface $areas,
+		private readonly \Closure $market,
 		private readonly \Closure $summary,
 		private readonly \Closure $revision,
 		private readonly \Closure $assess,
 		private readonly \Closure $at_place,
 		private readonly \Closure $settings_from,
+		private readonly \Closure $setup_of,
 		private readonly \Closure $reason,
+		private readonly \Closure $fix,
 		?\Closure $product = null
 	) {
 		$this->product = $product ?? static fn ( int $id ): mixed => function_exists( 'wc_get_product' ) ? wc_get_product( $id ) : null;
 	}
 
 	/**
-	 * The setup that a product without settings of its own gets.
+	 * The setup that a product without settings of its own gets, and what it offers: everywhere, or
+	 * in a country or place.
 	 *
 	 * @return array<string, mixed>
 	 */
-	public function shop(): array {
-		$default = $this->policy->is_setup_complete() ? $this->policy->primary_profile_key() : null;
+	public function shop( ?MatchingLocation $place = null ): array {
+		$default = $this->default_setup();
 		$setups  = [];
 		$ready   = false;
 		foreach ( $this->policy->active_profile_keys() as $key ) {
@@ -112,13 +118,59 @@ final class DeliverySetupReadModel {
 		}
 		$state = $this->flags->is_enabled( self::SELECTOR_SWITCH ) ? ( $ready ? self::READY : self::NOT_SET_UP ) : self::SWITCHED_OFF;
 
+		$offers = self::READY === $state && null !== $default ? $this->market()->offers( $default, $place ) : null;
+		$here   = null === $offers || null === $place ? null : ( $offers['complete'] ? self::served_by( array_column( $offers['choices'], 'fulfilment_choice' ) ) : self::PLACE_INCOMPLETE );
+		$fix    = match ( true ) {
+			self::SWITCHED_OFF === $state    => DeliveryFix::SwitchOn,
+			self::NOT_SET_UP === $state      => null === $default ? DeliveryFix::FinishSetup : DeliveryFix::EditDefaultSetup,
+			[] === ( $offers['choices'] ?? [] ) && null === $place => DeliveryFix::EditDefaultSetup,
+			default                          => $this->place_fix( $here, $offers['area_reaches'] ?? false ),
+		};
+
 		return [
 			'state'          => $state,
 			'ready'          => self::READY === $state,
+			'reason'         => self::shop_reason( $state, $fix, $here ),
+			'fix'            => null === $fix ? null : ( $this->fix )( $fix, [ 'setup' => $default ] ),
 			'default_setup'  => $default,
 			'setups'         => $setups,
-			'delivery_areas' => $this->areas(),
+			'place'          => $here,
+			'choices'        => $offers['choices'] ?? [],
+			'delivery_areas' => array_map( static fn ( array $area ): array => array_diff_key( $area, [ 'id' => 0 ] ), $this->market()->areas() ),
 		];
+	}
+
+	private function place_fix( ?string $place, bool $area_reaches ): ?DeliveryFix {
+		if ( self::PLACE_NOT_SERVED !== $place && self::PLACE_PICKUP_ONLY !== $place ) {
+			return null;
+		}
+
+		return $area_reaches ? DeliveryFix::DeliveryCharges : DeliveryFix::DeliveryAreas;
+	}
+
+	private static function shop_reason( string $state, ?DeliveryFix $fix, ?string $place ): ?string {
+		return match ( true ) {
+			self::SWITCHED_OFF === $state           => self::switched_off_text(),
+			DeliveryFix::FinishSetup === $fix       => __( 'The delivery setup of this shop is not finished.', 'cetech-woocommerce-delivery-engine' ),
+			DeliveryFix::EditDefaultSetup === $fix  => __( 'The shop’s delivery defaults have no active Delivery Option or Pickup Location.', 'cetech-woocommerce-delivery-engine' ),
+			default                                 => self::place_reason( $place, $fix ),
+		};
+	}
+
+	private static function place_reason( ?string $place, ?DeliveryFix $fix ): ?string {
+		if ( self::PLACE_INCOMPLETE === $place ) {
+			return __( 'Delivery there depends on the exact place. Give the region and the town.', 'cetech-woocommerce-delivery-engine' );
+		}
+
+		return match ( $fix ) {
+			DeliveryFix::DeliveryAreas   => __( 'No Delivery Area reaches this place, so nothing is delivered there.', 'cetech-woocommerce-delivery-engine' ),
+			DeliveryFix::DeliveryCharges => __( 'A Delivery Area may reach this place, but no Delivery Option has a price there, so nothing is delivered there.', 'cetech-woocommerce-delivery-engine' ),
+			default                      => null,
+		};
+	}
+
+	private static function switched_off_text(): string {
+		return __( 'Delivery choices are switched off for the whole shop.', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	/**
@@ -146,7 +198,11 @@ final class DeliverySetupReadModel {
 			$here    = $at['complete'] ? self::served( $options ) : self::PLACE_INCOMPLETE;
 		}
 
-		return self::answer( $product_id, $variation_id, $found['state'], $this->reason_for( $product_id, $variation_id, $found['state'] ), ( $this->settings_from )( $product_id, $variation_id ), $here, array_map( self::choice( ... ), $options ), [] );
+		$from   = ( $this->settings_from )( $product_id, $variation_id );
+		$fix    = $this->product_fix( $found['state'], $from ) ?? $this->place_fix( $here, null !== $place && $this->market()->reaches( $place ) );
+		$reason = self::READY === $found['state'] ? self::place_reason( $here, $fix ) : $this->reason_for( $product_id, $variation_id, $found['state'] );
+
+		return self::answer( $product_id, $variation_id, $found['state'], $reason, $this->link( $fix, $product_id, $variation_id ), $from, 'older_rules' === $from ? null : ( $this->setup_of )( $product_id, $variation_id ), $here, array_map( self::choice( ... ), $options ), [] );
 	}
 
 	/**
@@ -157,10 +213,12 @@ final class DeliverySetupReadModel {
 	private function every_variation( int $product_id, array $variations ): array {
 		$state     = [] === $variations ? self::NO_VARIATIONS : self::READY;
 		$first     = 0;
+		$from      = null;
 		$not_ready = [];
 		$sources   = [];
 		foreach ( $variations as $id ) {
-			$sources[] = ( $this->settings_from )( $product_id, $id );
+			$source    = ( $this->settings_from )( $product_id, $id );
+			$sources[] = $source;
 			$found = $this->one( $product_id, $id )['state'];
 			if ( self::is_ready( $found ) ) {
 				continue;
@@ -168,17 +226,49 @@ final class DeliverySetupReadModel {
 			if ( [] === $not_ready ) {
 				$state = $found;
 				$first = $id;
+				$from  = $source;
 			}
 			$not_ready[] = $id;
 		}
 
-		return self::answer( $product_id, 0, $state, 0 === $first ? null : $this->reason_for( $product_id, $first, $state ), self::closest( $sources ), null, [], $not_ready );
+		$fix = $this->product_fix( $state, $from );
+
+		return self::answer( $product_id, 0, $state, $this->reason_for( $product_id, $first, $state ), $this->link( $fix, $product_id, $first ), self::closest( $sources ), null, null, [], $not_ready );
+	}
+
+	private function product_fix( string $state, ?string $settings_from ): ?DeliveryFix {
+		return match ( $state ) {
+			self::SWITCHED_OFF             => DeliveryFix::SwitchOn,
+			self::NO_VARIATIONS            => DeliveryFix::AddVariations,
+			self::NOT_SET_UP, self::BLOCKED => match ( $settings_from ) {
+				'older_rules'          => DeliveryFix::OlderSettings,
+				'product', 'variation' => DeliveryFix::ProductSettings,
+				default                => null === $this->default_setup() ? DeliveryFix::FinishSetup : DeliveryFix::EditDefaultSetup,
+			},
+			default                        => null,
+		};
+	}
+
+	/** @return array{task: string, label: string, who: list<string>, url: string}|null */
+	private function link( ?DeliveryFix $fix, int $product_id, int $variation_id ): ?array {
+		return null === $fix ? null : ( $this->fix )( $fix, [ 'setup' => ( $this->setup_of )( $product_id, $variation_id ) ?? $this->default_setup(), 'product_id' => $product_id, 'variation_id' => $variation_id ] );
+	}
+
+	private function market(): DeliveryMarketReader {
+		return $this->market_reader ??= ( $this->market )();
+	}
+
+	private function default_setup(): ?string {
+		return $this->policy->is_setup_complete() ? $this->policy->primary_profile_key() : null;
 	}
 
 	/** @param list<ProductDeliveryOption> $options */
 	private static function served( array $options ): string {
-		$choices = array_map( static fn ( ProductDeliveryOption $option ): string => $option->is_available ? $option->fulfilment_choice : '', $options );
+		return self::served_by( array_map( static fn ( ProductDeliveryOption $option ): string => $option->is_available ? $option->fulfilment_choice : '', $options ) );
+	}
 
+	/** @param list<string> $choices */
+	private static function served_by( array $choices ): string {
 		return match ( true ) {
 			in_array( FulfilmentChoice::Delivery->value, $choices, true )    => self::PLACE_SERVED,
 			in_array( FulfilmentChoice::StorePickup->value, $choices, true ) => self::PLACE_PICKUP_ONLY,
@@ -221,7 +311,12 @@ final class DeliverySetupReadModel {
 	}
 
 	private function reason_for( int $product_id, int $variation_id, string $state ): ?string {
-		return in_array( $state, [ self::NOT_SET_UP, self::BLOCKED ], true ) ? ( $this->reason )( $product_id, $variation_id ) : null;
+		return match ( $state ) {
+			self::SWITCHED_OFF              => self::switched_off_text(),
+			self::NO_VARIATIONS             => __( 'This product has no variations yet, so there is nothing to buy.', 'cetech-woocommerce-delivery-engine' ),
+			self::NOT_SET_UP, self::BLOCKED => ( $this->reason )( $product_id, $variation_id ),
+			default                         => null,
+		};
 	}
 
 	private static function is_ready( string $state ): bool {
@@ -229,19 +324,22 @@ final class DeliverySetupReadModel {
 	}
 
 	/**
+	 * @param array<string, mixed>|null  $fix
 	 * @param list<array<string, mixed>> $choices
 	 * @param list<int>                  $not_ready
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function answer( int $product_id, int $variation_id, string $state, ?string $reason, ?string $settings_from, ?string $place, array $choices, array $not_ready ): array {
+	private static function answer( int $product_id, int $variation_id, string $state, ?string $reason, ?array $fix, ?string $settings_from, ?string $setup, ?string $place, array $choices, array $not_ready ): array {
 		return [
 			'product_id'           => $product_id,
 			'variation_id'         => $variation_id > 0 ? $variation_id : null,
 			'state'                => $state,
 			'ready'                => self::is_ready( $state ),
 			'reason'               => $reason,
+			'fix'                  => $fix,
 			'settings_from'        => $settings_from,
+			'setup'                => $setup,
 			'place'                => $place,
 			'choices'              => $choices,
 			'variations_not_ready' => $not_ready,
@@ -265,21 +363,6 @@ final class DeliverySetupReadModel {
 			'is_available'       => $option->is_available,
 			'is_default'         => $option->is_default,
 		];
-	}
-
-	/** @return list<array{code: string, name: string}> */
-	private function areas(): array {
-		$found = [];
-		$after = 0;
-		do {
-			$page = $this->areas->page_after( $after, 100, [ 'status' => RecordStatus::Active->value ] );
-			foreach ( $page as $row ) {
-				$after   = max( $after, (int) ( $row['id'] ?? 0 ) );
-				$found[] = [ 'code' => (string) ( $row['internal_code'] ?? '' ), 'name' => self::text( $row['public_label'] ?? null ) ?? self::text( $row['internal_name'] ?? null ) ?? '' ];
-			}
-		} while ( 100 === count( $page ) );
-
-		return $found;
 	}
 
 	private static function text( mixed $value ): ?string {

@@ -44,6 +44,22 @@ $shirt  = $product( 'test-shirt' );
 
 $expect( [ 'status' => 200, 'state' => 'ready', 'default_setup' => 'in_store' ], $ask( '/delivery-setup' ), 'The shop' );
 
+// What the shop offers in a market, and the page that puts a gap right.
+$code   = (string) $ask( '/delivery-setup' )['delivery_areas'][0]['code'];
+$answer = $ask( '/delivery-setup', [ 'country' => 'GH' ] );
+$expect( [ 'place' => 'served', 'reason' => null, 'fix' => null ], $answer, 'Ghana' );
+if ( [ 'delivery', 'store_pickup' ] !== array_column( $answer['choices'], 'fulfilment_choice' ) || [ $code ] !== $answer['choices'][0]['delivery_areas'] || [ 'GH' ] !== $answer['delivery_areas'][0]['countries'] ) {
+	WP_CLI::error( 'The choices in Ghana: ' . wp_json_encode( $answer ) );
+}
+$expect( [ 'place' => 'served' ], $ask( '/delivery-setup', $accra ), 'The shop in Accra' );
+$answer = $ask( '/delivery-setup', [ 'country' => 'TG', 'return_url' => 'https://erp.example.com/desk/pim-home?market=TG', 'return_label' => 'Togo, French' ] );
+$expect( [ 'place' => 'pickup_only', 'ready' => true ], $answer, 'Togo' );
+if ( 'delivery_areas' !== $answer['fix']['task'] || ! in_array( 'Administrator', $answer['fix']['who'], true ) || ! str_contains( $answer['fix']['url'], '&cetech_de_back=' ) ) {
+	WP_CLI::error( 'The way to put Togo right: ' . wp_json_encode( $answer['fix'] ) );
+}
+$refused = $ask( '/delivery-setup', [ 'return_url' => 'http://erp.example.com/' ] );
+$expect( [ 'status' => 400 ], $refused, 'A way back without https' );
+
 // The revision of a setup: kept by a price, changed by a new name of its Delivery Option.
 $container = Plugin::instance()->container();
 $revision  = static fn (): string => (string) $ask( '/delivery-setup' )['setups'][0]['revision'];
@@ -89,8 +105,8 @@ $expect( [ 'state' => 'ready', 'settings_from' => 'shop' ], $ask( "/products/{$d
 Plugin::instance()->container()->get( SiteWideDefaultsService::class )->classify_product( $draft_id, 'in_warehouse' );
 $answer = $ask( "/products/{$draft_id}/delivery" );
 $expect( [ 'ready' => false, 'choices' => [] ], $answer, 'A draft with an empty setup' );
-if ( null === $answer['reason'] ) {
-	WP_CLI::error( 'A draft with an empty setup gives no reason: ' . wp_json_encode( $answer ) );
+if ( null === $answer['reason'] || 'edit_default_setup' !== $answer['fix']['task'] || ! str_contains( $answer['fix']['url'], 'profile=in_warehouse' ) ) {
+	WP_CLI::error( 'A draft with an empty setup gives no reason, or no page to put it right: ' . wp_json_encode( $answer ) );
 }
 $draft->set_virtual( true );
 $draft->save();
@@ -101,6 +117,7 @@ $draft->delete( true );
 $flags = Plugin::instance()->container()->get( FeatureFlags::class );
 $flags->set( 'enable_product_delivery_selector', false );
 $expect( [ 'state' => 'switched_off', 'ready' => false ], $ask( "/products/{$simple}/delivery" ), 'Delivery choices off' );
+$expect( [ 'task' => 'switch_on' ], $ask( '/delivery-setup' )['fix'], 'The page that switches them on' );
 $flags->set( 'enable_product_delivery_selector', true );
 
 WP_CLI::success( 'The delivery setup routes agree with the shop.' );
