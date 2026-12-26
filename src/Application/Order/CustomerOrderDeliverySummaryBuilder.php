@@ -119,7 +119,7 @@ final class CustomerOrderDeliverySummaryBuilder {
 			$this->format_fulfilment_availability( $snapshot->fulfilment_availability ),
 			$this->format_fulfilment_choice( $snapshot->fulfilment_choice ),
 			$snapshot->delivery_offer_public_description,
-			$this->estimate_text( $snapshot, $order_id ),
+			self::estimate_text( $snapshot, $order_id ),
 			$this->customer_quote_status_label( $snapshot->quote_status, $is_quoted ),
 			$quoted_amount,
 			$this->format_snapshotted_at( $snapshot->snapshotted_at ),
@@ -133,9 +133,9 @@ final class CustomerOrderDeliverySummaryBuilder {
 
 	/**
 	 * The collection day the order holds, or the frozen promised window for the line's delivery
-	 * group, else the snapshot's own estimate.
+	 * group, else the snapshot's own estimate. Staff and customers read the same text.
 	 */
-	private function estimate_text( OrderDeliveryLineSnapshot $snapshot, int $order_id ): ?string {
+	public static function estimate_text( OrderDeliveryLineSnapshot $snapshot, int $order_id ): ?string {
 		$planned = PickupScheduleSurfaces::order_text( $order_id, $snapshot->pickup_location_id, $snapshot->fulfilment_choice );
 		if ( null !== $planned ) {
 			return $planned;

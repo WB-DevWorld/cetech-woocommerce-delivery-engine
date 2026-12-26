@@ -150,6 +150,20 @@ if ( ! class_exists( 'WC_Order', false ) ) {
 			return (float) ( $this->data['total_refunded'] ?? 0 );
 		}
 
+		/** Shipping refunds by the id of the shipping line, in `shipping_refunded`. */
+		public function get_total_shipping_refunded(): float {
+			return (float) array_sum( (array) ( $this->data['shipping_refunded'] ?? [] ) );
+		}
+
+		public function get_total_refunded_for_item( int $item_id, string $item_type = 'line_item' ): float {
+			return 'shipping' === $item_type ? (float) ( $this->data['shipping_refunded'][ $item_id ] ?? 0 ) : 0.0;
+		}
+
+		/** @param array<int, float> $by_line */
+		public function set_shipping_refunded( array $by_line ): void {
+			$this->data['shipping_refunded'] = $by_line;
+		}
+
 		public function set_total_refunded( float $amount ): void {
 			$this->data['total_refunded'] = $amount;
 		}
@@ -342,6 +356,10 @@ if ( ! class_exists( 'WC_Order_Item_Shipping', false ) ) {
 		/** @param array<string, mixed> $data */
 		public function __construct( private array $data = [] ) {
 			$this->data['meta'] = is_array( $this->data['meta'] ?? null ) ? $this->data['meta'] : [];
+		}
+
+		public function get_id(): int {
+			return (int) ( $this->data['id'] ?? 0 );
 		}
 
 		public function get_meta( string $key, bool $single = true ): mixed {

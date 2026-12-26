@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Presentation\Admin;
 
 use CetechDeliveryEngine\Application\Currency\ShopCurrency;
+use CetechDeliveryEngine\Application\Order\CustomerOrderDeliverySummaryBuilder;
 use CetechDeliveryEngine\Application\Order\OrderDeliveryGroupSnapshot;
 use CetechDeliveryEngine\Application\Order\OrderDeliveryLineReadResult;
 use CetechDeliveryEngine\Application\Order\OrderDeliveryLineSnapshot;
 use CetechDeliveryEngine\Application\Order\OrderDeliveryPackageReadResult;
+use CetechDeliveryEngine\Application\Order\OrderDeliveryPackageSnapshot;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshot;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotIntegrity;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
@@ -121,13 +123,13 @@ final class OrderDeliverySnapshotAdminDisplay {
 		$grouped = $this->group_line_entries( $line_entries, $package_read );
 
 		if ( $this->should_render_grouped( $grouped ) ) {
-			$this->render_grouped_entries( $grouped );
+			$this->render_grouped_entries( $grouped, $order );
 		} else {
-			$this->render_line_items( $line_entries );
+			$this->render_line_items( $line_entries, $order );
 		}
 
 		if ( OrderDeliveryPackageReadResult::ERROR_MISSING !== $package_read->error ) {
-			$this->render_package_summary( $package_read );
+			$this->render_package_summary( $package_read, $order );
 		}
 	}
 
@@ -155,7 +157,7 @@ final class OrderDeliverySnapshotAdminDisplay {
 	/**
 	 * @param list<array{item: WC_Order_Item_Product, read: OrderDeliveryLineReadResult}> $line_entries
 	 */
-	private function render_line_items( array $line_entries ): void {
+	private function render_line_items( array $line_entries, WC_Order $order ): void {
 		foreach ( $line_entries as $entry ) {
 			$read   = $entry['read'];
 			$status = $this->integrity->classify_line( $read );
@@ -177,7 +179,7 @@ final class OrderDeliverySnapshotAdminDisplay {
 			echo '<div class="cetech-de-order-delivery-info" style="margin-bottom:16px;padding:12px;border:1px solid #ccd0d4;background:#fff;">';
 			echo '<table class="widefat striped"><tbody>';
 			$this->render_row( DeliveryPresentationLabels::product(), esc_html( $entry['item']->get_name() ) );
-			$this->render_operational_line_rows( $read->snapshot, $status );
+			$this->render_operational_line_rows( $read->snapshot, $status, $order );
 			echo '</tbody></table>';
 			echo '</div>';
 		}
@@ -190,7 +192,7 @@ final class OrderDeliverySnapshotAdminDisplay {
 	 *     entries: list<array{item: WC_Order_Item_Product, read: OrderDeliveryLineReadResult}>
 	 * }> $grouped
 	 */
-	private function render_grouped_entries( array $grouped ): void {
+	private function render_grouped_entries( array $grouped, WC_Order $order ): void {
 		foreach ( $grouped as $group ) {
 			echo '<div class="cetech-de-order-delivery-group" style="margin-bottom:20px;padding:12px;border:1px solid #ccd0d4;background:#fff;">';
 			echo '<h4 style="margin:0 0 12px;">' . esc_html( $group['title'] ) . '</h4>';
@@ -218,7 +220,7 @@ final class OrderDeliverySnapshotAdminDisplay {
 			}
 
 			if ( null !== $first_snapshot ) {
-				$this->render_operational_line_rows( $first_snapshot, $first_status, false );
+				$this->render_operational_line_rows( $first_snapshot, $first_status, $order, false );
 			}
 
 			// COR-034: members whose own snapshot differs from the first, or cannot be read, stay visible.
@@ -237,12 +239,8 @@ final class OrderDeliverySnapshotAdminDisplay {
 
 			$group_snapshot = $group['group'];
 			if ( $group_snapshot instanceof OrderDeliveryGroupSnapshot ) {
-				$charge = $this->format_amount(
-					$group_snapshot->package_total_delivery_amount,
-					$first_snapshot?->currency_code ?? ''
-				);
-				if ( '—' !== $charge && ! $group_snapshot->is_pickup ) {
-					$this->render_row( DeliveryPresentationLabels::delivery_charge(), esc_html( $charge ) );
+				if ( ! $group_snapshot->is_pickup ) {
+					$this->render_charge_rows( $group_snapshot->package_total_delivery_amount, $first_snapshot?->currency_code ?? '', $order, $this->refunded_for_group( $order, $group_snapshot->group_id ) );
 				}
 			}
 
@@ -254,6 +252,7 @@ final class OrderDeliverySnapshotAdminDisplay {
 	private function render_operational_line_rows(
 		OrderDeliveryLineSnapshot $snapshot,
 		string $status,
+		WC_Order $order,
 		bool $include_line_charge = true
 	): void {
 		$this->render_row(
@@ -270,7 +269,7 @@ final class OrderDeliverySnapshotAdminDisplay {
 			$this->render_row( DeliveryPresentationLabels::delivery_option(), esc_html( $offer_label ) );
 		}
 
-		$estimate = trim( (string) ( $snapshot->estimate_text ?? '' ) );
+		$estimate = trim( (string) CustomerOrderDeliverySummaryBuilder::estimate_text( $snapshot, $order->get_id() ) );
 		if ( '' !== $estimate ) {
 			$this->render_row(
 				DeliveryPresentationLabels::estimate_label_for_choice( $snapshot->fulfilment_choice ),
@@ -279,10 +278,7 @@ final class OrderDeliverySnapshotAdminDisplay {
 		}
 
 		if ( $include_line_charge ) {
-			$charge = $this->format_amount( $snapshot->quoted_amount, $snapshot->currency_code );
-			if ( '—' !== $charge ) {
-				$this->render_row( DeliveryPresentationLabels::delivery_charge(), esc_html( $charge ) );
-			}
+			$this->render_charge_rows( $snapshot->quoted_amount, $snapshot->currency_code, $order, $this->refunded_for_group( $order, (string) $snapshot->delivery_group_id ) );
 		}
 
 		$this->render_row(
@@ -291,7 +287,7 @@ final class OrderDeliverySnapshotAdminDisplay {
 		);
 	}
 
-	private function render_package_summary( OrderDeliveryPackageReadResult $read ): void {
+	private function render_package_summary( OrderDeliveryPackageReadResult $read, WC_Order $order ): void {
 		if ( null === $read->snapshot ) {
 			return;
 		}
@@ -307,10 +303,7 @@ final class OrderDeliverySnapshotAdminDisplay {
 				esc_html( $snapshot->shipping_method_label ?? __( 'Multiple deliveries', 'cetech-woocommerce-delivery-engine' ) )
 			);
 
-			$charge = $this->format_amount( $snapshot->package_total_delivery_amount, $snapshot->currency_code );
-			if ( '—' !== $charge ) {
-				$this->render_row( DeliveryPresentationLabels::delivery_charge(), esc_html( $charge ) );
-			}
+			$this->render_order_charge_rows( $snapshot, $order );
 
 			echo '</tbody></table>';
 			echo '</div>';
@@ -326,13 +319,64 @@ final class OrderDeliverySnapshotAdminDisplay {
 			esc_html( $snapshot->shipping_method_label ?? __( 'Delivery', 'cetech-woocommerce-delivery-engine' ) )
 		);
 
-		$charge = $this->format_amount( $snapshot->package_total_delivery_amount, $snapshot->currency_code );
-		if ( '—' !== $charge ) {
-			$this->render_row( DeliveryPresentationLabels::delivery_charge(), esc_html( $charge ) );
-		}
+		$this->render_order_charge_rows( $snapshot, $order );
 
 		echo '</tbody></table>';
 		echo '</div>';
+	}
+
+	private function render_order_charge_rows( OrderDeliveryPackageSnapshot $snapshot, WC_Order $order ): void {
+		$delivery = (float) $order->get_total_shipping_refunded();
+		$whole    = (float) $order->get_total_refunded();
+
+		$this->render_charge_rows( $snapshot->package_total_delivery_amount, $snapshot->currency_code, $order, $delivery );
+
+		// Also a refund that names no line, such as the one WooCommerce makes when an order is set to Refunded.
+		if ( $whole > $delivery ) {
+			$this->render_row(
+				__( 'Refunded on the whole order', 'cetech-woocommerce-delivery-engine' ),
+				esc_html( $this->format_amount( (string) $whole, $order->get_currency() ) )
+			);
+		}
+	}
+
+	/**
+	 * The charge saved with the order, and what was given back since.
+	 */
+	private function render_charge_rows( ?string $amount, string $currency_code, WC_Order $order, float $refunded ): void {
+		$charge = $this->format_amount( $amount, $currency_code );
+
+		if ( '—' === $charge ) {
+			return;
+		}
+
+		$this->render_row( DeliveryPresentationLabels::delivery_charge(), esc_html( $charge ) );
+
+		if ( $refunded <= 0.0 ) {
+			return;
+		}
+
+		$text = $this->format_amount( (string) $refunded, $order->get_currency() );
+
+		if ( in_array( $currency_code, [ '', $order->get_currency() ], true ) ) {
+			/* translators: 1: amount refunded, 2: amount of the delivery charge that is left */
+			$text = sprintf( __( '%1$s (%2$s left)', 'cetech-woocommerce-delivery-engine' ), $text, $this->format_amount( (string) max( 0.0, (float) $amount - $refunded ), $order->get_currency() ) );
+		}
+
+		$this->render_row( __( 'Refunded from the delivery charge', 'cetech-woocommerce-delivery-engine' ), '<strong>' . esc_html( $text ) . '</strong>' );
+	}
+
+	/** What was refunded on the shipping line of one delivery group. */
+	private function refunded_for_group( WC_Order $order, string $group_id ): float {
+		$refunded = 0.0;
+
+		foreach ( '' === $group_id ? [] : $order->get_items( 'shipping' ) as $item ) {
+			if ( $group_id === (string) $item->get_meta( OrderShippingItemPresentationGuard::GROUP_ID_META_KEY, true ) ) {
+				$refunded += (float) $order->get_total_refunded_for_item( $item->get_id(), 'shipping' );
+			}
+		}
+
+		return $refunded;
 	}
 
 	private function render_row( string $label, string $value ): void {

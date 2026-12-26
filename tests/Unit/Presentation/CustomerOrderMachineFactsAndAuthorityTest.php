@@ -9,6 +9,13 @@ use CetechDeliveryEngine\Application\Order\CustomerOrderDeliverySummaryBuilder;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshot;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotIntegrity;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
+use CetechDeliveryEngine\Application\PromiseDates\FrozenOrderPromiseReader;
+use CetechDeliveryEngine\Application\PromiseDates\NullPromiseDateProvider;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateRangeFormatter;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateRequestFactory;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDisplay;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseSurfaceTexts;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Core\Requirements;
 use CetechDeliveryEngine\Presentation\Admin\OrderDeliverySnapshotAdminDisplay;
@@ -166,7 +173,64 @@ final class CustomerOrderMachineFactsAndAuthorityTest extends TestCase {
 		self::assertStringNotContainsString( '{"not json', $html, 'raw meta is never shown' );
 	}
 
+	public function test_staff_see_a_refund_beside_the_delivery_charge_it_belongs_to(): void {
+		$order   = $this->staff_order();
+		$display = new OrderDeliverySnapshotAdminDisplay( new OrderDeliverySnapshotReader(), new OrderDeliverySnapshotIntegrity() );
+		$text    = fn (): string => trim( (string) preg_replace( '/\s+/', ' ', wp_strip_all_tags( str_replace( '<', ' <', $this->capture( static fn () => $display->render_meta_box( $order ) ) ) ) ) );
+
+		self::assertStringNotContainsString( 'Refunded', $text() );
+
+		$order->set_shipping_refunded( [ 71 => 10.0 ] );
+		$order->set_total_refunded( 10.0 );
+		$html = $text();
+		self::assertSame( 2, substr_count( $html, 'Refunded from the delivery charge' ), 'Beside the delivery and in the summary, not beside the other delivery.' );
+		self::assertMatchesRegularExpression( '/10(\.00)?\D+15(\.00)?\D* left/', $html );
+		self::assertStringNotContainsString( 'Refunded on the whole order', $html );
+
+		$order->set_shipping_refunded( [] );
+		$html = $text();
+		self::assertStringNotContainsString( 'Refunded from the delivery charge', $html );
+		self::assertStringContainsString( 'Refunded on the whole order', $html, 'A refund that names no line is not left out.' );
+	}
+
+	public function test_staff_read_the_same_promise_as_the_customer(): void {
+		$order   = $this->staff_order();
+		$display = new OrderDeliverySnapshotAdminDisplay( new OrderDeliverySnapshotReader(), new OrderDeliverySnapshotIntegrity() );
+		$frozen  = new class() implements FrozenOrderPromiseReader {
+			public function for_order( int $order_id ): array {
+				return [ 'international|delivery|12' => PromiseDisplay::window( '2026-12-28', '2026-12-28', 'UTC', 'promise:site:x' ) ];
+			}
+		};
+		PromiseDateSurfaces::install( new PromiseSurfaceTexts( static fn (): bool => true, new NullPromiseDateProvider(), new PromiseDateRangeFormatter( static fn (): \DateTimeImmutable => new \DateTimeImmutable( '2026-12-26' ) ), $frozen, new PromiseDateRequestFactory() ) );
+
+		try {
+			$html = $this->capture( static fn () => $display->render_meta_box( $order ) );
+		} finally {
+			PromiseDateSurfaces::install( null );
+		}
+
+		self::assertStringContainsString( 'Delivery on Mon 28 Dec', $html );
+		self::assertStringNotContainsString( '5-7 business days', $html );
+		self::assertStringContainsString( 'Ready in 2 hours', $html, 'A pickup keeps its own text.' );
+		self::assertStringContainsString( '5-7 business days', $this->capture( static fn () => $display->render_meta_box( $order ) ), 'Without promised dates the estimate stays.' );
+	}
+
 	// ------------------------------------------------------------------ helpers
+
+	private function staff_order(): WC_Order {
+		$GLOBALS['cetech_de_test_caps'] = [ 'manage_woocommerce' => true ];
+		$delivery                       = ShipmentCreationFixtures::line( self::DELIVERY_GROUP, 10, 601, 'International Air', '5-7 business days', '25.00', 'international', 'delivery', 12, 'Chair' );
+		$pickup                         = ShipmentCreationFixtures::line( self::PICKUP_GROUP, 21, 602, 'Counter pickup', 'Ready in 2 hours', '0.00' );
+
+		return ShipmentCreationFixtures::paid_order(
+			8801,
+			[ ShipmentCreationFixtures::product_item_from_line( $delivery ), ShipmentCreationFixtures::product_item_from_line( $pickup ) ],
+			[ new \WC_Order_Item_Shipping( [ 'id' => 71, 'meta' => [ 'cetech_de_group_id' => self::DELIVERY_GROUP ] ] ) ],
+			ShipmentCreationFixtures::package( [ ShipmentCreationFixtures::group( self::DELIVERY_GROUP ), ShipmentCreationFixtures::group( self::PICKUP_GROUP, '0.00', 1, true ) ] ),
+			extra: [ 'currency' => 'GBP' ]
+		);
+	}
+
 
 	private function mixed_order( int $id, string $key = '' ): WC_Order {
 		$delivery = ShipmentCreationFixtures::line( self::DELIVERY_GROUP, 10, 601, 'International Air', '5-7 business days', '25.00', 'international', 'delivery', 12, 'Chair' );

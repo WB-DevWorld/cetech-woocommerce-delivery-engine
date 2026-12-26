@@ -458,7 +458,7 @@ Do not pretend a parcel already in transit was never sent.
 
 ## Refund handling
 
-WooCommerce owns the refund money. Delivery Engine never changes what the customer paid for shipping.
+WooCommerce owns the refund money. Delivery Engine never changes what the customer paid for shipping. The box **Delivery information** on the order shows the charge as it was paid, with **Refunded from the delivery charge** and what is left below it. For that, enter the refund on the shipping line. A refund of another line, or of no line, is shown as **Refunded on the whole order**.
 
 - **Full item-quantity refund** of every item on a not-yet-dispatched shipment → that shipment can be auto-cancelled.
 - **Amount-only refund** (money refunded, no refund line quantities) → shipment status stays. **Needs Attention** asks for a physical fulfilment review.
