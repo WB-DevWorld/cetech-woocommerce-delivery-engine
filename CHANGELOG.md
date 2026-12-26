@@ -16,6 +16,11 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 
+## Next development version (not numbered yet)
+
+- **Added:** two API routes for a system that publishes products: `GET /delivery-setup` (the shop's default delivery setup) and `GET /products/{id}/delivery` (whether a product can be sold with delivery or pickup, its choices and, for a place, their prices). They only read, need a staff account and exist only while the API switch is on ([how to use them](docs/api/README.md#before-a-product-is-published)).
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.28, 25 December 2026 (development, database 16)
 
 Not on staging yet.

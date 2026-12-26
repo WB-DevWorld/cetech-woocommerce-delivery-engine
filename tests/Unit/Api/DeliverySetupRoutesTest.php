@@ -1,0 +1,140 @@
+<?php
+
+declare(strict_types=1);
+
+namespace CetechDeliveryEngine\Tests\Unit\Api;
+
+use CetechDeliveryEngine\Presentation\Rest\RestErrors;
+use CetechDeliveryEngine\Tests\Support\Rest\RestApiHarness;
+use CetechDeliveryEngine\Tests\Support\Rest\RestTestCase;
+
+/**
+ * `GET /delivery-setup` and `GET /products/{id}/delivery`: what a system that publishes products
+ * asks before it puts one on sale.
+ */
+final class DeliverySetupRoutesTest extends RestTestCase {
+
+	private RestApiHarness $api;
+
+	protected function setUp(): void {
+		parent::setUp();
+		$this->api = new RestApiHarness();
+	}
+
+	public function test_the_shop_answers_its_default_setup_and_areas(): void {
+		$setup = $this->read( '/delivery-setup' );
+
+		self::assertSame( [ 'ready', true, 'in_warehouse' ], [ $setup['state'], $setup['ready'], $setup['default_setup'] ] );
+		self::assertSame( [ 'in_warehouse', 'in_store' ], array_column( $setup['setups'], 'key' ) );
+		self::assertSame( [ true, false ], array_column( $setup['setups'], 'configured' ) );
+		self::assertSame( [ 'Next Day', null ], array_column( $setup['setups'], 'delivery_options' ), 'An empty setup promises nothing.' );
+		self::assertSame( [ 'accra-east' ], array_column( $setup['delivery_areas'], 'code' ) );
+	}
+
+	public function test_a_shop_is_not_ready_without_a_filled_in_default(): void {
+		$this->api->setup->configured = [ 'in_store' ];
+		self::assertSame( [ 'not_set_up', false ], $this->state( '/delivery-setup' ), 'Another setup does not serve a new product.' );
+
+		$this->api->setup->configured = [ 'in_warehouse' ];
+		$this->api->setup->complete   = false;
+		self::assertSame( [ 'not_set_up', false ], $this->state( '/delivery-setup' ) );
+
+		$this->api->flags->set( 'enable_product_delivery_selector', false );
+		self::assertSame( [ 'switched_off', false ], $this->state( '/delivery-setup' ) );
+	}
+
+	public function test_a_product_without_a_place_lists_its_choices_without_a_price(): void {
+		$product = $this->read( '/products/10/delivery' );
+
+		self::assertSame( [ 'ready', true, null, 'shop', null, null ], [ $product['state'], $product['ready'], $product['reason'], $product['settings_from'], $product['place'], $product['variation_id'] ] );
+		self::assertSame(
+			[ [ 'fulfilment_choice' => 'delivery', 'delivery_option_id' => 2, 'label' => 'Next Day', 'description' => null, 'estimate' => 'Tomorrow', 'price' => null, 'is_available' => true, 'is_default' => true ] ],
+			$product['choices']
+		);
+		self::assertSame( [], $this->api->setup->asked );
+	}
+
+	public function test_a_place_gives_prices_or_says_it_is_not_served(): void {
+		$accra = $this->read( '/products/10/delivery', [ 'country' => 'GH', 'city' => 'Accra', 'quantity' => 3 ] );
+		self::assertSame( 'served', $accra['place'] );
+		self::assertSame( [ 'amount' => '50.0000', 'currency' => 'GHS', 'basis' => 'per_shipment', 'text' => 'GH₵ 50.00' ], $accra['choices'][0]['price'] );
+		self::assertSame( [ [ 'Accra', 10, 0, 3 ] ], $this->api->setup->asked );
+
+		$kumasi = $this->read( '/products/10/delivery', [ 'country' => 'GH', 'city' => 'Kumasi' ] );
+		self::assertSame( [ 'not_served', true, [] ], [ $kumasi['place'], $kumasi['ready'], $kumasi['choices'] ], 'Ready speaks of the settings, not of one place.' );
+
+		$this->api->setup->pickup = true;
+		self::assertSame( 'pickup_only', $this->read( '/products/10/delivery', [ 'country' => 'GH', 'city' => 'Kumasi' ] )['place'] );
+		self::assertSame( 'served', $this->read( '/products/10/delivery', [ 'country' => 'GH', 'city' => 'Accra' ] )['place'] );
+
+		$this->api->setup->place_complete = false;
+		self::assertSame( 'incomplete', $this->read( '/products/10/delivery', [ 'country' => 'GH' ] )['place'] );
+	}
+
+	public function test_a_fee_agreed_after_the_order_is_never_read_as_free(): void {
+		$this->api->setup->price = '';
+		$price                   = $this->read( '/products/10/delivery', [ 'country' => 'GH', 'city' => 'Accra' ] )['choices'][0]['price'];
+
+		self::assertNull( $price['amount'] );
+		self::assertSame( 'after_order', $price['basis'] );
+	}
+
+	public function test_a_product_that_cannot_be_bought_says_why(): void {
+		$this->api->setup->requirements = [ 10 => 'blocked' ];
+		$blocked                        = $this->read( '/products/10/delivery', [ 'country' => 'GH', 'city' => 'Accra' ] );
+		self::assertSame( [ 'blocked', false, 'Missing for 10', null ], [ $blocked['state'], $blocked['ready'], $blocked['reason'], $blocked['place'] ] );
+		self::assertFalse( $blocked['choices'][0]['is_available'] );
+
+		$this->api->setup->requirements = [ 10 => 'none' ];
+		self::assertSame( [ 'not_set_up', false ], $this->state( '/products/10/delivery' ) );
+
+		$this->api->flags->set( 'enable_product_delivery_selector', false );
+		self::assertSame( [ 'switched_off', false ], $this->state( '/products/10/delivery' ) );
+		self::assertSame( [ 'nothing_to_deliver', true ], $this->state( '/products/11/delivery' ), 'A service needs no delivery setup.' );
+	}
+
+	public function test_a_variable_product_is_ready_only_when_every_variation_is(): void {
+		$fine = $this->read( '/products/20/delivery' );
+		self::assertSame( [ 'ready', true, 'shop' ], [ $fine['state'], $fine['ready'], $fine['settings_from'] ] );
+
+		$this->api->setup->requirements  = [ 22 => 'blocked' ];
+		$this->api->setup->settings_from = [ 22 => 'variation' ];
+		$all                             = $this->read( '/products/20/delivery' );
+		self::assertSame( [ 'blocked', false, 'Missing for 22', 'variation', [ 22 ], [] ], [ $all['state'], $all['ready'], $all['reason'], $all['settings_from'], $all['variations_not_ready'], $all['choices'] ] );
+
+		$one = $this->read( '/products/20/delivery', [ 'variation_id' => 22 ] );
+		self::assertSame( [ 22, 'blocked', 'variation' ], [ $one['variation_id'], $one['state'], $one['settings_from'] ] );
+		self::assertSame( [ 'ready', true ], $this->state( '/products/20/delivery', [ 'variation_id' => 21 ] ) );
+		self::assertSame( [ 'no_variations', false ], $this->state( '/products/30/delivery' ) );
+	}
+
+	public function test_an_unknown_product_or_a_variation_of_another_is_404(): void {
+		foreach ( [ [ '/products/404/delivery', [] ], [ '/products/21/delivery', [] ], [ '/products/10/delivery', [ 'variation_id' => 21 ] ], [ '/products/30/delivery', [ 'variation_id' => 21 ] ] ] as [ $path, $params ] ) {
+			$response = $this->api->get( '/cetech-de/v1' . $path, $params );
+			self::assertSame( [ 404, RestErrors::PRODUCT_NOT_FOUND ], [ $response->get_status(), $response->get_data()['code'] ], $path );
+		}
+	}
+
+	/**
+	 * @param array<string, mixed> $params
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function read( string $path, array $params = [] ): array {
+		$response = $this->api->get( '/cetech-de/v1' . $path, $params );
+		self::assertSame( 200, $response->get_status(), $path );
+
+		return $response->get_data();
+	}
+
+	/**
+	 * @param array<string, mixed> $params
+	 *
+	 * @return array{string, bool}
+	 */
+	private function state( string $path, array $params = [] ): array {
+		$answer = $this->read( $path, $params );
+
+		return [ $answer['state'], $answer['ready'] ];
+	}
+}

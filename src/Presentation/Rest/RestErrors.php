@@ -22,6 +22,8 @@ final class RestErrors {
 
 	public const SHIPMENT_NOT_FOUND = 'cetech_de_rest_shipment_not_found';
 
+	public const PRODUCT_NOT_FOUND = 'cetech_de_rest_product_not_found';
+
 	public const RATE_LIMITED = 'cetech_de_rest_rate_limited';
 
 	public const UNAVAILABLE = 'cetech_de_rest_unavailable';
@@ -34,6 +36,7 @@ final class RestErrors {
 		self::FORBIDDEN,
 		self::ORDER_NOT_FOUND,
 		self::SHIPMENT_NOT_FOUND,
+		self::PRODUCT_NOT_FOUND,
 		self::RATE_LIMITED,
 		self::UNAVAILABLE,
 		self::WRITE_FAILED,
@@ -112,6 +115,10 @@ final class RestErrors {
 
 	public static function shipment_not_found(): \WP_Error {
 		return self::error( self::SHIPMENT_NOT_FOUND, __( 'No shipment has this id.', 'cetech-woocommerce-delivery-engine' ), 404 );
+	}
+
+	public static function product_not_found(): \WP_Error {
+		return self::error( self::PRODUCT_NOT_FOUND, __( 'No product has this id, or the variation is not one of this product.', 'cetech-woocommerce-delivery-engine' ), 404 );
 	}
 
 	public static function rate_limited( int $retry_after ): \WP_Error {

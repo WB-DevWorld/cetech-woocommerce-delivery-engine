@@ -19,8 +19,35 @@ The API reads delivery records and makes three kinds of shipment change. It exis
 | `POST /wp-json/cetech-de/v1/shipments/{id}/tracking` | Staff with `manage_shipments` |
 | `POST /wp-json/cetech-de/v1/orders/{id}/shipments` | Staff with `manage_shipments` |
 | `GET /wp-json/cetech-de/v1/delivery-options` | Public, rate-limited |
+| `GET /wp-json/cetech-de/v1/delivery-setup` | Staff |
+| `GET /wp-json/cetech-de/v1/products/{id}/delivery` | Staff |
 
 The same order delivery block is also added to WooCommerce's own order response (`/wp-json/wc/v3/orders`) as `cetech_delivery`, so a reader with an existing WooCommerce REST key needs no new route.
+
+## Before a product is published
+
+For a system that publishes products, such as the Commerce Bridge. Both routes only read. Choosing or changing a setup is still done by staff in WordPress.
+
+1. **Ask the shop once:** `GET /delivery-setup`. `ready` is true when a new product without settings of its own gets a delivery or pickup choice. `state` is `ready`, `not_set_up` or `switched_off`. The answer also lists the setups and the active Delivery Areas.
+2. **Create the product as a draft, then ask about it:** `GET /products/{id}/delivery`. Drafts are answered.
+3. **Publish when `ready` is true.** Otherwise keep the draft and show staff the `state` and `reason`.
+
+| `state` | `ready` | Meaning |
+|---|---|---|
+| `ready` | yes | Shoppers get at least one delivery or pickup choice |
+| `nothing_to_deliver` | yes | A service or download (marked Virtual in WooCommerce) |
+| `not_set_up` | no | Neither the shop's default nor the product's own settings give a choice |
+| `blocked` | no | There are settings, but nothing a shopper can choose now, so it can't be bought |
+| `switched_off` | no | Delivery choices on product pages are off for the whole shop |
+| `no_variations` | no | A variable product without variations |
+
+- **`settings_from`** says whose settings apply: `shop` (the default), `product`, `variation`, or `older_rules` (product rules made before the setups existed).
+- **A variable product** without `variation_id` is ready only when every variation is. `variations_not_ready` names the others. Give a `variation_id` for its choices.
+- **Prices need a place:** `?country=GH&state=…&city=Accra&quantity=2`. `place` is then `served`, `pickup_only`, `not_served` or `incomplete` (a town or region is needed).
+  - `price.amount` is for the asked quantity in the shop's currency. It is null when the fee is agreed after the order, so never read null as free. `price` itself is null without a place.
+  - Prices can depend on weight, order value and time. Show them for information and don't store them: checkout decides.
+- **`ready` speaks of the settings, not of one place.** A product can be ready and still not be delivered to a town.
+- **`estimate` is a text for people**, not a date.
 
 ## Writes
 

@@ -262,7 +262,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 
 `awaiting_fulfilment`, `processing`, `dispatched`, `in_transit`, `delayed`, `delivered`, `cancelled`, `out_for_delivery`, `failed_attempt`, `returned_to_store`, `ready_for_collection`, `collected`
 
-## REST routes (7)
+## REST routes (9)
 
 | Route | Purpose |
 | --- | --- |
@@ -273,6 +273,8 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | `POST /wp-json/cetech-de/v1/shipments/{id}/tracking` | Set the carrier, tracking number and tracking link of a shipment |
 | `POST /wp-json/cetech-de/v1/orders/{id}/shipments` | Create the shipments of a pay-on-delivery order |
 | `GET /wp-json/cetech-de/v1/delivery-options` | Public Delivery Options |
+| `GET /wp-json/cetech-de/v1/delivery-setup` | The shop's default delivery setup |
+| `GET /wp-json/cetech-de/v1/products/{id}/delivery` | Whether a product can be sold with delivery or pickup |
 
 ## Events and webhooks (9)
 

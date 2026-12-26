@@ -115,7 +115,7 @@ final class RestRequestIdAndErrorShapeTest extends RestTestCase {
 	}
 
 	public function test_every_own_error_is_structured_and_translatable(): void {
-		$errors = [ RestErrors::unauthenticated(), RestErrors::forbidden(), RestErrors::order_not_found(), RestErrors::shipment_not_found(), RestErrors::rate_limited( 1 ), RestErrors::unavailable(), RestErrors::write_failed() ];
+		$errors = [ RestErrors::unauthenticated(), RestErrors::forbidden(), RestErrors::order_not_found(), RestErrors::shipment_not_found(), RestErrors::product_not_found(), RestErrors::rate_limited( 1 ), RestErrors::unavailable(), RestErrors::write_failed() ];
 		foreach ( ApiRequestError::CODES as $code ) {
 			$errors[] = RestErrors::invalid( new ApiRequestError( $code ) );
 		}
