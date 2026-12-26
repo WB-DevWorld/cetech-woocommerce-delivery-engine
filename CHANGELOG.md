@@ -18,6 +18,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 ## Next development version (not numbered yet)
 
+- **Added:** a shipment in the API says `collect_by`, the last day the store keeps a ready pickup.
 - **Added:** two API routes for a system that publishes products: `GET /delivery-setup` (the shop's default delivery setup) and `GET /products/{id}/delivery` (whether a product can be sold with delivery or pickup, its choices and, for a place, their prices). They only read, need a staff account and exist only while the API switch is on ([how to use them](docs/api/README.md#before-a-product-is-published)).
 - **Database:** no change.
 

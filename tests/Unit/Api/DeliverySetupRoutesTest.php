@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Tests\Unit\Api;
 
+use CetechDeliveryEngine\Application\Shipment\CollectionHold;
+use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
+use CetechDeliveryEngine\Domain\Shipment\Shipment;
 use CetechDeliveryEngine\Presentation\Rest\RestErrors;
 use CetechDeliveryEngine\Tests\Support\Rest\RestApiHarness;
 use CetechDeliveryEngine\Tests\Support\Rest\RestTestCase;
@@ -27,6 +30,7 @@ final class DeliverySetupRoutesTest extends RestTestCase {
 		self::assertSame( [ 'ready', true, 'in_warehouse' ], [ $setup['state'], $setup['ready'], $setup['default_setup'] ] );
 		self::assertSame( [ 'in_warehouse', 'in_store' ], array_column( $setup['setups'], 'key' ) );
 		self::assertSame( [ true, false ], array_column( $setup['setups'], 'configured' ) );
+		self::assertSame( [ 'revision-of-in_warehouse', null ], array_column( $setup['setups'], 'revision' ) );
 		self::assertSame( [ 'Next Day', null ], array_column( $setup['setups'], 'delivery_options' ), 'An empty setup promises nothing.' );
 		self::assertSame( [ 'accra-east' ], array_column( $setup['delivery_areas'], 'code' ) );
 	}
@@ -113,6 +117,22 @@ final class DeliverySetupRoutesTest extends RestTestCase {
 			$response = $this->api->get( '/cetech-de/v1' . $path, $params );
 			self::assertSame( [ 404, RestErrors::PRODUCT_NOT_FOUND ], [ $response->get_status(), $response->get_data()['code'] ], $path );
 		}
+	}
+
+	public function test_a_pickup_made_ready_tells_the_last_day_to_collect(): void {
+		$this->api->caps = [ 'update_shipment_status', 'read_private_shop_orders' ];
+		$id              = $this->api->shipments->create( Shipment::create( 8001, 'in_store|store_pickup|p3', status: ShipmentStatus::Processing, fulfilment_choice: 'store_pickup', shipment_number: '8001-P1' ) )->id;
+		self::assertNull( $this->read( '/shipments/' . $id )['collect_by'] );
+
+		$first = gmdate( 'Y-m-d', time() + CollectionHold::DAYS * 86400 );
+		$ready = $this->api->post( '/cetech-de/v1/shipments/' . $id . '/status', [ 'status' => 'ready_for_collection' ] );
+		$later = gmdate( 'Y-m-d', time() + CollectionHold::DAYS * 86400 );
+		self::assertSame( 200, $ready->get_status() );
+		self::assertContains( $ready->get_data()['collect_by'], [ $first, $later ], 'The answer to the change says it at once.' );
+		self::assertSame( $ready->get_data()['collect_by'], $this->read( '/shipments/' . $id )['collect_by'] );
+
+		$collected = $this->api->post( '/cetech-de/v1/shipments/' . $id . '/status', [ 'status' => 'collected' ], 'fixture-key-0002' );
+		self::assertSame( [ 200, null ], [ $collected->get_status(), $collected->get_data()['collect_by'] ] );
 	}
 
 	/**

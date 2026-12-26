@@ -9,6 +9,8 @@ declare(strict_types=1);
 use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultsService;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Bootstrap\Plugin;
+use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
+use CetechDeliveryEngine\Domain\RateCard\RateCardRepositoryInterface;
 use CetechDeliveryEngine\Presentation\Rest\RestApi;
 
 $ask = static function ( string $path, array $query = [] ): array {
@@ -41,6 +43,24 @@ $simple = $product( 'test-blanket' );
 $shirt  = $product( 'test-shirt' );
 
 $expect( [ 'status' => 200, 'state' => 'ready', 'default_setup' => 'in_store' ], $ask( '/delivery-setup' ), 'The shop' );
+
+// The revision of a setup: kept by a price, changed by a new name of its Delivery Option.
+$container = Plugin::instance()->container();
+$revision  = static fn (): string => (string) $ask( '/delivery-setup' )['setups'][0]['revision'];
+$options   = $container->get( DeliveryOfferRepositoryInterface::class );
+$charges   = $container->get( RateCardRepositoryInterface::class );
+$option    = (array) $options->findById( (int) $ask( "/products/{$simple}/delivery" )['choices'][0]['delivery_option_id'] );
+$charge    = (array) $charges->list()[0];
+$before    = $revision();
+$charges->save( [ 'base_amount' => '51' ] + $charge );
+$priced = $revision();
+$charges->save( $charge );
+$options->save( [ 'public_label' => 'Another name' ] + $option );
+$renamed = $revision();
+$options->save( $option );
+if ( '' === $before || $before !== $priced || $before === $renamed || $before !== $revision() ) {
+	WP_CLI::error( "The revision went {$before}, {$priced}, {$renamed}, " . $revision() . '.' );
+}
 $expect( [ 'status' => 200, 'state' => 'ready', 'settings_from' => 'shop', 'place' => null ], $ask( "/products/{$simple}/delivery" ), 'A product' );
 
 $answer = $ask( "/products/{$simple}/delivery", $accra );

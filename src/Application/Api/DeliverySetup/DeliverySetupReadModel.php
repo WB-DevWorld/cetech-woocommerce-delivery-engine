@@ -64,6 +64,7 @@ final class DeliverySetupReadModel {
 
 	/**
 	 * @param \Closure(string): array<string, mixed>                                                                                    $summary       The staff summary of one setup.
+	 * @param \Closure(string): ?string                                                                                                 $revision      Changes when that setup changes.
 	 * @param \Closure(int, int): array{requirement: string, options: list<ProductDeliveryOption>}                                       $assess        What a shopper must choose for a product and variation.
 	 * @param \Closure(list<ProductDeliveryOption>, MatchingLocation, int, int, int): array{complete: bool, options: list<ProductDeliveryOption>} $at_place The choices, priced for a place and a quantity.
 	 * @param \Closure(int, int): string                                                                                                 $settings_from One of SETTINGS_FROM.
@@ -75,6 +76,7 @@ final class DeliverySetupReadModel {
 		private readonly SiteWideDefaultsPolicyInterface $policy,
 		private readonly DestinationZoneRepositoryInterface $areas,
 		private readonly \Closure $summary,
+		private readonly \Closure $revision,
 		private readonly \Closure $assess,
 		private readonly \Closure $at_place,
 		private readonly \Closure $settings_from,
@@ -99,6 +101,7 @@ final class DeliverySetupReadModel {
 			$ready      = $ready || ( $configured && $key === $default );
 			$setups[]   = [
 				'key'                => $key,
+				'revision'           => ( $this->revision )( $key ),
 				'label'              => (string) $summary['label'],
 				'is_default'         => $key === $default,
 				'configured'         => $configured,

@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Bootstrap\Module;
 
 use CetechDeliveryEngine\Application\Api\DeliveryOptions\DeliveryOptionsReadModel;
 use CetechDeliveryEngine\Application\Api\DeliverySetup\DeliverySetupReadModel;
+use CetechDeliveryEngine\Application\Api\DeliverySetup\DeliverySetupRevision;
 use CetechDeliveryEngine\Application\Api\Idempotency\IdempotentWrites;
 use CetechDeliveryEngine\Application\Api\Idempotency\WpdbIdempotencyStore;
 use CetechDeliveryEngine\Application\Api\OrderDelivery\OrderDeliveryBlockReader;
@@ -37,6 +38,7 @@ use CetechDeliveryEngine\Domain\Configuration\ScopedConfigurationRepositoryInter
 use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
 use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
 use CetechDeliveryEngine\Domain\Enum\ConfigurationScopeType;
+use CetechDeliveryEngine\Domain\Pickup\PickupLocationRepositoryInterface;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
 use CetechDeliveryEngine\Domain\Zone\DestinationZoneRepositoryInterface;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\DeliveryOptionsController;
@@ -176,6 +178,7 @@ final class RestApiModule implements PluginModule {
 			$c->get( SiteWideDefaultsPolicyInterface::class ),
 			$c->get( DestinationZoneRepositoryInterface::class ),
 			static fn ( string $key ): array => $c->get( SiteWideDefaultSummary::class )->for_profile( $key ),
+			static fn ( string $key ): ?string => ( new DeliverySetupRevision( $c->get( ScopedConfigurationRepositoryInterface::class ), $c->get( DeliveryOfferRepositoryInterface::class ), $c->get( PickupLocationRepositoryInterface::class ) ) )->of( $key ),
 			static fn ( int $product_id, int $variation_id ): array => $c->get( CartDeliverySelectionCapture::class )->assess_product_selection( $product_id, $variation_id ),
 			static fn ( array $options, MatchingLocation $place, int $product_id, int $variation_id, int $quantity ): array => [
 				'complete' => $c->get( ShopperDeliveryLocationPrecision::class )->evaluate( $place )->sufficient,

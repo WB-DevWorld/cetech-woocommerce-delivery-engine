@@ -1181,6 +1181,14 @@
             "format": "date-time",
             "description": "UTC, to the second. The changed-since list orders by this, then by id. Re-read with an overlap (for example changed_since two minutes before the last value seen): a row that commits late can carry an earlier time."
           },
+          "collect_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "The last day the store keeps a pickup, in the shop's time zone, as the customer reads it. Only while the status is `ready_for_collection`, otherwise null. Not in the GET /shipments list."
+          },
           "items": {
             "type": "array",
             "description": "Not in the GET /shipments list.",
@@ -1357,6 +1365,7 @@
               "additionalProperties": false,
               "required": [
                 "key",
+                "revision",
                 "label",
                 "is_default",
                 "configured",
@@ -1367,6 +1376,13 @@
               "properties": {
                 "key": {
                   "type": "string"
+                },
+                "revision": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Changes when the setup, one of its Delivery Options or its pickup location changes. Not when a price or a Delivery Area changes. Compare it, and read nothing from it. Null while the setup was never saved."
                 },
                 "label": {
                   "type": "string"

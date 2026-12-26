@@ -206,6 +206,11 @@ final class RestSchemas {
 				'delivered_at'      => array_merge( $nullable_time, [ 'description' => 'When the delivery happened. Null until delivered, and for deliveries recorded by versions that did not store it.' ] ),
 				'created_at'        => $nullable_time,
 				'updated_at'        => array_merge( $nullable_time, [ 'description' => 'UTC, to the second. The changed-since list orders by this, then by id. Re-read with an overlap (for example changed_since two minutes before the last value seen): a row that commits late can carry an earlier time.' ] ),
+				'collect_by'        => [
+					'type'        => [ 'string', 'null' ],
+					'format'      => 'date',
+					'description' => 'The last day the store keeps a pickup, in the shop\'s time zone, as the customer reads it. Only while the status is `ready_for_collection`, otherwise null. Not in the GET /shipments list.',
+				],
 				'items'             => [
 					'type'        => 'array',
 					'description' => 'Not in the GET /shipments list.',
@@ -326,9 +331,10 @@ final class RestSchemas {
 					'items' => [
 						'type'                 => 'object',
 						'additionalProperties' => false,
-						'required'             => [ 'key', 'label', 'is_default', 'configured', 'delivery_method', 'delivery_options', 'estimated_delivery' ],
+						'required'             => [ 'key', 'revision', 'label', 'is_default', 'configured', 'delivery_method', 'delivery_options', 'estimated_delivery' ],
 						'properties'           => [
 							'key'                => [ 'type' => 'string' ],
+							'revision'           => $text( 'Changes when the setup, one of its Delivery Options or its pickup location changes. Not when a price or a Delivery Area changes. Compare it, and read nothing from it. Null while the setup was never saved.' ),
 							'label'              => [ 'type' => 'string' ],
 							'is_default'         => [ 'type' => 'boolean' ],
 							'configured'         => [ 'type' => 'boolean', 'description' => 'It has a Delivery Option or a pickup location.' ],

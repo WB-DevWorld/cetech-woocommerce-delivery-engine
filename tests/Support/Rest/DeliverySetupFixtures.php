@@ -73,6 +73,7 @@ final class DeliverySetupFixtures implements SiteWideDefaultsPolicyInterface {
 				'estimated_delivery' => '',
 				'rate_summary'       => 'INTERNAL-CODE',
 			],
+			fn ( string $key ): ?string => in_array( $key, $this->configured, true ) ? 'revision-of-' . $key : null,
 			function ( int $product_id, int $variation_id ): array {
 				$requirement = $this->requirements[ $variation_id > 0 ? $variation_id : $product_id ] ?? 'required';
 
