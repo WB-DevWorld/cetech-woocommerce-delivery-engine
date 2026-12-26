@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.37
+Stable tag: 1.0.0-m3.0-dev.38
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -63,6 +63,9 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.38 =
+* Fixed: "Add to cart" pressed while the delivery options were still loading was refused, and the shopper had to choose the place again. The button now waits for the options, at most 15 seconds.
 
 = 1.0.0-m3.0-dev.37 =
 * Added: delivery fees are converted once beside seven more currency plugins, not only WOOCS/FOX: WPML's multicurrency (WCML), CURCY, YayCurrency, Currency Switcher by WP Wham, WPC Multi Currency, Price Based on Country and WooPayments. Aelia Currency Switcher is connected too, but was not tried with the real plugin.
