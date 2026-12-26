@@ -1,7 +1,7 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 26 Dec 2026, 15:45 Ghana time (UTC)
-**Last checked other teams:** 26 Dec 2026, 15:29
+**Last updated:** 26 Dec 2026, 16:01 Ghana time (UTC)
+**Last checked other teams:** 26 Dec 2026, 16:01
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
 **Shared staging outage, 24 Dec 20:01 to about 20:37 (resolved):** most apps on the shared staging server stopped when a read-only command crashed Docker there (cause named by Tool Tracker and confirmed in the server's log, AccessLobby issue 367). Every team started its own existing containers, with no rebuilds; by 20:37 all 71 stopped containers ran again, and the teams that have checked found no data lost. Medusa staging has run since 20:15 (same version, products, delivery options and test orders checked by its team). The CETECH shop's staging page still answered "not found" at 22:55; its team stopped tonight's release and will not release before the nightly clean-up. Tonight's automatic clean-up was switched off with the owner's yes, and switched back on at 23:15 once every app ran again. It ran at 23:50 and every app still runs. Production was not affected, and WooCommerce staging (with dev.9) is on another server and kept running. The owner added extra storage to the shared server for every team; backups move there first, by agreed rules.
@@ -179,6 +179,7 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 
 ## Update log
 
+- 26 Dec 16:01: PR 368 is open, checks running: it lets the PIM ask a shop what a country's customers are offered, with a reason and a link to the page that fixes a gap (CETECH-ERPNext issue 205). It follows PR 364 as dev.33. No check has failed.
 - 26 Dec 15:45: work has started on making the plugin's staff screens guide people step by step, in line with the ERPNext side; nothing is built yet. PR 364 still waits for the owner; no check has failed.
 - 26 Dec 15:29: ERPNext's live system has 1 January 2027 as a holiday since 15:27, approved by the owner, so it promises no delivery on that day for an order from Medusa. The ERPNext, PIM and Bridge team's staging runs Bridge 0.32.0, the version checked against the plugin above. No change on our side; no check has failed.
 - 26 Dec 15:14: we compared the Bridge's versions 0.28.1 and 0.32.0 (the new pair for the opening) against the plugin: it reads the same order fields and calls the same plugin routes as before, and the pick-up steps it can send are ones the plugin accepts. Nothing in it needs a change from us. No check has failed.
