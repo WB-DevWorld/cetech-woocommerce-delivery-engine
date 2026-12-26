@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (opening moved from 28 December 2026, no new date)
 
-**Last updated:** 26 Dec 2026, 18:56 Ghana time (UTC)
+**Last updated:** 26 Dec 2026, 18:57 Ghana time (UTC)
 **Last checked other teams:** 26 Dec 2026, 18:41
 **When the shop opens:** The opening has moved from Monday 28 December. No new date is set; the earliest is Tuesday 29 December, according to the [ERPNext, PIM and Bridge team's launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). Earlier, the 28 December date was as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (moved from 28 December, no new date yet). Tagged release
 
 ## Update log
 
+- 26 Dec 18:57: PR 381 (dev.43) is open on top of PR 380; it repairs three faults found by rehearsing a first install on a test shop, and waits for the owner's decision, as does PR 378. PRs 377 to 380 are open, their checks passed or running. No check has failed.
 - 26 Dec 18:56: the opening has moved from Monday 28 December. No new date is set; the earliest is Tuesday 29 December, according to the ERPNext, PIM and Bridge team's launch status. The history of the 28 December date is kept below.
 - 26 Dec 18:41: dev.38 is on WooCommerce staging since about 18:30 with the owner's OK; test orders in cedis and dollars showed one right fee everywhere. The tracking trial with the Bridge (its issue 96) passed at 18:24 with no failed call; the pick-up walk is still to come. PR 379 (ERPNext can send the real dispatch time) is open, and PR 380 joins PRs 377, 378 and 379 as dev.42, checks running. PR 378 waits for the owner's decision. The Bridge published how a shop that follows ERPNext gets its company's delivery days and times (its PR 161, off until switched on for a shop). No check has failed.
 - 26 Dec 18:24: PR 376 (records) was merged at 18:13, every check passed; PRs 371, 372 and 374 are closed, as they went in through PR 375. Open: PR 377 (dev.40, "Find" on the delivery work screen finds an order by its number, name or phone) and PR 378 (dev.39, a holiday can differ in some delivery areas, waiting for the owner's decision). The two test orders for the trial with the Bridge are handed over; no result yet. No check has failed.
