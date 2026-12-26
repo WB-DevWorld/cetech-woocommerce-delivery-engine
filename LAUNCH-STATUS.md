@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (opening reported for 28 December 2026)
 
-**Last updated:** 26 Dec 2026, 08:01 Ghana time (UTC)
+**Last updated:** 26 Dec 2026, 08:17 Ghana time (UTC)
 **Last checked other teams:** 26 Dec 2026, 08:01
 **When the shop opens:** **Monday 28 December 2026**, as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (now reported for 28 December). Tagged release authority 
 
 ## Update log
 
+- 26 Dec 08:17: PRs 365 (the restore proof stops unless every table was read) and 367 (two read-only API calls for a shop's and a product's delivery setup) were merged into the batch at 08:01, every check passed; they are in no package yet. PR 364 was brought up to date with them and is now dev.32, the first package with the two calls; its checks run again, and it still waits for the owner.
 - 26 Dec 08:01: PR 364 still waits for the owner, so PRs 365 and 367 go in on their own, one after the other; both have passed every check and are not merged yet. No check has failed.
 - 26 Dec 07:44: we accepted the ERPNext, PIM and Bridge team's offer to walk one pick-up order through all four steps, once PR 367 is on the WooCommerce staging shop; no date yet. No check has failed.
 - 26 Dec 07:29: PR 365 passed every check on its new commit; not merged. The ERPNext, PIM and Bridge team built its side of pick-up orders, switched off, and offers to walk one pick-up order through all four steps once a staging shop has pick-up switched on (CETECH-ERPNext issue 205). No check has failed.
