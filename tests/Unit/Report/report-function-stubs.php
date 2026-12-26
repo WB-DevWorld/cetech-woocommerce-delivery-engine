@@ -18,3 +18,8 @@ if ( ! function_exists( 'wc_get_order_status_name' ) ) {
 		return $status;
 	}
 }
+if ( ! function_exists( 'wp_date' ) ) {
+	function wp_date( string $format, int $timestamp, DateTimeZone $zone ): string {
+		return ( new DateTimeImmutable( '@' . $timestamp ) )->setTimezone( $zone )->format( $format );
+	}
+}

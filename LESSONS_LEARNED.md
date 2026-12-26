@@ -1062,3 +1062,14 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** The same shop shows the error with the method in the wrong zone, and none with a zone for the whole country at the top. Orders then go through.
 - **What we learned:** The way back changed too. With the new zone at the top, switching the plugin off left customers without any delivery until that zone was deleted.
 - **Recommendation:** Rehearse with a copy of the real shop's settings, not with tidy ones. Let a health check follow the customer's path, and rehearse the way back again after each change to the steps.
+
+### 89. Being right is not the same as being readable
+
+**Certainty:** Verified. The owner's words on 26 December 2026, about a picture of the page.
+
+- **Context:** The first Delivery Report had to say how every figure is counted. So the page showed about 35 figures in five tables, each with its rule beside it.
+- **Challenge:** The owner found it chaotic and not understandable at a glance.
+- **Root cause:** We checked the figures against a hand count, and the page on a phone, in French and for each role. Nobody asked what a person sees in the first five seconds. Every line had the same weight, and the page never said what to do next.
+- **Action:** Four answers first, then what is still open, then the rules, closed. The owner then asked: "is this really the best?" It was not. The page still left the judging to the reader, compared with nothing, and its buttons led to a general page. Now it opens with a plain sentence, shows the period before, and links each order that needs someone. The figures did not change.
+- **What we learned:** The first repair moved things around. Only the second asked what the reader has to decide. "Explain every figure" was met by showing every explanation at once. An explanation has to be easy to find, not always in view.
+- **Recommendation:** Before a page is called done, look at a picture of it for five seconds and write down what it told you. If that is not the question people open it for, change the order, not the wording.

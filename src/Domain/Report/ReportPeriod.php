@@ -46,6 +46,30 @@ final class ReportPeriod {
 		];
 	}
 
+	/**
+	 * What to compare with: the same days of the month before, or of the year before for a period that
+	 * starts on 1 January and runs into another month. Otherwise as many days, right before this period.
+	 */
+	public function before(): self {
+		$utc   = new \DateTimeZone( 'UTC' );
+		$first = new \DateTimeImmutable( $this->from, $utc );
+		$last  = new \DateTimeImmutable( $this->to, $utc );
+		$month = $first->format( 'Y-m' ) === $last->format( 'Y-m' );
+
+		if ( '01' === $first->format( 'd' ) && ( $month || ( '01' === $first->format( 'm' ) && $first->format( 'Y' ) === $last->format( 'Y' ) ) ) ) {
+			$start = $first->modify( $month ? '-1 month' : '-1 year' );
+			$end   = $last->modify( 'first day of this month' )->modify( $month ? '-1 month' : '-1 year' );
+			// A whole month is compared with a whole month, whatever its length.
+			$day = $last->format( 'd' ) === $last->format( 't' ) ? (int) $end->format( 't' ) : min( (int) $last->format( 'd' ), (int) $end->format( 't' ) );
+
+			return new self( $start->format( 'Y-m-d' ), $end->format( 'Y-m-' ) . sprintf( '%02d', $day ), $this->zone );
+		}
+
+		$days = (int) $first->diff( $last )->days + 1;
+
+		return new self( $first->modify( "-{$days} days" )->format( 'Y-m-d' ), $first->modify( '-1 day' )->format( 'Y-m-d' ), $this->zone );
+	}
+
 	public function starts_utc(): string {
 		return self::utc( $this->from, $this->zone );
 	}

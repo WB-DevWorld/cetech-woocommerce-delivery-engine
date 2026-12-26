@@ -17,6 +17,13 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.48, 26 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Changed:** the Delivery Report reads at a glance. It opens with one plain sentence on how the period went. Four cards answer how many orders, how many late, how many failed and what delivery brought in, each with the figure of the period before. **Worth a look** lists what someone can still do, with a link to each order. Every figure and how it is counted is below, closed until you open it, with currencies side by side. The figures, the rights and the downloaded files are the same.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.47, 26 December 2026 (development, database 16)
 
 Not on staging yet.
