@@ -15,6 +15,9 @@
         <testsuite name="Delivery-HQ">
             <directory>hq/tests</directory>
         </testsuite>
+        <testsuite name="Manual-MoMo">
+            <directory>manual-momo/tests</directory>
+        </testsuite>
     </testsuites>
     <groups>
         <exclude>

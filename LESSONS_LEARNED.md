@@ -1074,3 +1074,14 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** One order shows one promise, and a refund can't be missed.
 - **What we learned:** The copy was correct. What was missing was what had happened since.
 - **Recommendation:** When a page shows a saved copy, ask which later events change its meaning, and show them beside it. When a text changes for customers, search for every staff page that prints the same field.
+
+### 91. An optional field needs its own test
+
+**Certainty:** Verified with browser orders on a throwaway shop, 26 December 2026.
+
+- **Context:** The form of the Manual MoMo plugin has one optional field, a picture of the payment.
+- **Challenge:** Sending the form with a picture failed for every customer. Without one it worked, and the unit tests and the static check were green.
+- **Root cause:** The code used a WordPress function that is loaded in the admin area only. The static check knows the function, but not where it is loaded.
+- **Action:** The file is loaded where it is used, and the browser tests send the form with and without a picture.
+- **What we learned:** The customer had already sent the money when the form failed. The least important field stopped the most important step.
+- **Recommendation:** Test each optional field filled in, as a customer on the shop's own pages. A function from `wp-admin/includes` needs its `require_once`.

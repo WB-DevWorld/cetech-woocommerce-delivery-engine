@@ -6,6 +6,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 ## Not in the plugin package
 
+- **Added:** [Manual MoMo](manual-momo/README.md) 0.1.0, a separate payment plugin in `manual-momo/`: the customer pays from their own phone and sends the transaction ID, chosen staff confirm or reject. Off until it is installed and set up.
 - **Added:** Delivery HQ, a separate plugin in `hq/`, off and not deployed ([#288](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/288)).
 - **Added:** Delivery HQ's rule sets can keep battery, flammable, fragile or oversize goods from a delivery offer, or ask for a staff quote. No such rule is set ([#302](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/302)).
 - **Added:** a delivery class in Delivery HQ can have a highest number of pieces; above it, staff give the price. No limit is set. HQ also accepts the mark `dangerous` ([#304](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/304)).
