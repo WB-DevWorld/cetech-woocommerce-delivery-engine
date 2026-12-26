@@ -17,6 +17,13 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.38, 26 December 2026 (development, database 16)
+
+Not on staging yet. Versions dev.33 to dev.37 are other work in progress.
+
+- **Fixed:** "Add to cart" pressed while the delivery options were still loading was refused, and the page came back without the chosen place. The button now waits for the options and then goes on. It works with themes that add to the cart in their own way. With several new options it shows them first. After 15 seconds, or when the options can't be loaded, it goes on without waiting and the server decides.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.32, 26 December 2026 (development, database 16)
 
 Not on staging yet.

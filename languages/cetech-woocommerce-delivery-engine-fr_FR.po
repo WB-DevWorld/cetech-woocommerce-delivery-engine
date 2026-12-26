@@ -17883,6 +17883,7 @@ msgstr "Prix de la livraison"
 msgid "Loading delivery choices…"
 msgstr "Chargement des choix de livraison…"
 
+#: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
 #: src/Presentation/Frontend/VariableDeliverySelectorAssets.php
 msgid "Choose a delivery option."
 msgstr "Choisissez un mode de livraison."

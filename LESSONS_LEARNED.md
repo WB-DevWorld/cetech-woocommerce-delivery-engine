@@ -942,3 +942,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** One gap closed and several proposals written down, from one evening of reading.
 - **What we learned:** The drill compared tables, and every table was equal. It could not show that being equal to yesterday can be wrong.
 - **Recommendation:** Before you write up a lesson, search the other teams' files for the same subject. For every restore, ask what must not come back.
+
+### 83. A test that is faster than a person finds other things than a person
+
+**Certainty:** Verified on staging and on a throwaway shop, 26 December 2026.
+
+- **Context:** A script placed an order on staging and took it through all statuses in under two minutes.
+- **Challenge:** Two of seven emails were found, and the first attempt was refused with "Please select a delivery option". Both looked like faults that lose orders and messages.
+- **Root cause:** Two different things. The emails wait about a minute in WooCommerce's queue, and the plugin leaves out a status that is already over. The script changed the status every few seconds and read the emails before the queue was empty. The refusal was real: the button could be pressed before the options had arrived, and a slow server gives a customer enough time to do that.
+- **Action:** The order notes showed which emails had been made. The queue's times explained the rest. The button now waits for the options.
+- **Outcome:** One wrong alarm closed with evidence, one real fault repaired.
+- **What we learned:** On a fast test shop neither showed. Switching on the staging shop's setting, and slowing the answers down, showed both in minutes.
+- **Recommendation:** Give a test shop the same WooCommerce features as the real one. Try each step that loads something with an answer that takes several seconds, and with one that never comes.

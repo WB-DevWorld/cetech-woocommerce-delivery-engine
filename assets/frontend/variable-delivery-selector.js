@@ -102,6 +102,7 @@
 			this.currentVariationId = 0;
 			this.invalidateSelection();
 			this.showSelectOptions();
+			this.setLoading(false, false);
 		},
 
 		bindMatchingLocation: function () {
@@ -185,6 +186,14 @@
 			return id > 0 ? id : 0;
 		},
 
+		/** "Add to cart" waits while options load (product-delivery-selector.js). */
+		setLoading: function (loading, answered) {
+			var selector = window.CetechDeProductDeliverySelector;
+			if (this.root && selector && selector.setOptionsLoading) {
+				selector.setOptionsLoading(this.root, loading, answered);
+			}
+		},
+
 		fetchOptions: function (variationId) {
 			this.abortRequest();
 			var token = ++this.requestToken;
@@ -195,17 +204,20 @@
 				: 1;
 
 			this.showLoading();
+			this.setLoading(true);
 
 			var cacheKey = productId + ':' + variationId + ':' + location.country + ':' + location.state + ':' + location.city + ':' + location.postcode + ':' + (location.location_key || '') + ':' + quantity;
 			if (this.cache[cacheKey]) {
 				if (token === this.requestToken && variationId === this.currentVariationId) {
 					this.renderResponse(this.cache[cacheKey], variationId);
+					this.setLoading(false, true);
 				}
 				return;
 			}
 
 			if (!$ || !$.ajax) {
 				this.showError();
+				this.setLoading(false, false);
 				return;
 			}
 
@@ -239,6 +251,7 @@
 						self.cache[cacheKey] = payload;
 					}
 					self.renderResponse(payload, variationId);
+					self.setLoading(false, !!payload && payload.status !== 'error');
 				})
 				.fail(function (_xhr, textStatus) {
 					if (token !== self.requestToken || variationId !== self.currentVariationId) {
@@ -248,6 +261,7 @@
 						return;
 					}
 					self.showError();
+					self.setLoading(false, false);
 				})
 				.always(function () {
 					if (token === self.requestToken) {
