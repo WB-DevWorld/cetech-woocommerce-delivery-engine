@@ -11,6 +11,7 @@ use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidator;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolver;
 use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Application\RateQuote\OrderGoodsAmount;
 use CetechDeliveryEngine\Application\RateQuote\PriceRuleContext;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
@@ -100,7 +101,7 @@ class OrderDeliverySnapshotBuilder {
 			}
 
 			// The same way through the matching areas as the price at checkout: a wider area may hold the price.
-			$rule_context = PriceRuleContext::for_order( OrderGoodsAmount::in_cart() );
+			$rule_context = PriceRuleContext::for_order( OrderGoodsAmount::in_cart() )->with_closed_options();
 			// When the fee is agreed after the order no price was promised, so the line records the choice only.
 			foreach ( $fee_after_order ? [] : $this->line_destination_zone_ids( $order, $context ) as $zone_id ) {
 				$request = $this->shipping_rate_calculator->build_quote_request(
@@ -137,7 +138,8 @@ class OrderDeliverySnapshotBuilder {
 
 		$summary = is_array( $summary ) ? $summary : [];
 		$offer_label = $summary['delivery_offer_public_label'] ?? null;
-		$estimate    = $summary['estimate_text'] ?? null;
+		// The day of the order is over for this option, so its own words, such as "Today", no longer hold.
+		$estimate    = isset( $quote_result ) && null !== $quote_result->closed_today ? PromiseDateSurfaces::next_delivery_day() : ( $summary['estimate_text'] ?? null );
 		$group_id    = $context instanceof CustomerCartContext
 			? DeliveryGroupIdentity::forHistorical( $intent, $context )
 			: DeliveryGroupIdentity::fromIntent( $intent );
@@ -333,7 +335,7 @@ class OrderDeliverySnapshotBuilder {
 			$intent,
 			$context instanceof CustomerCartContext && $context->hasMatchingLocation() ? $context->toWcPackageDestination() : $this->order_destination( $order ),
 			$currency_code,
-			PriceRuleContext::for_order( OrderGoodsAmount::in_cart() )
+			PriceRuleContext::for_order( OrderGoodsAmount::in_cart() )->with_closed_options()
 		)->fee_after_order;
 	}
 

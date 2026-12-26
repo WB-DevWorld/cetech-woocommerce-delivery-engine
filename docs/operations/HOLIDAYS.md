@@ -23,7 +23,7 @@ A shop in Ghana has the button **Fill in Ghana's public holidays**. It fills in 
 
 ## What it does
 
-- A day without deliveries counts like a day the shop never delivers: the promised date moves to the next delivery day, and an option with "Only the same day" is hidden that day.
+- A day without deliveries counts like a day the shop never delivers: the promised date moves to the next delivery day, and an option with "Only the same day" is hidden while the product has another one that day.
 - "Deliveries available" makes it a normal day. It does not open a weekday on which the shop never delivers, such as Sunday.
 - It counts for every rule under **Delivery promises**, also for rules published before. Only promised dates use it, so it needs them on (`enable_promised_dates`) and a published rule. The page says so when one is missing.
 - A change counts for new orders. A date promised on an order stays.

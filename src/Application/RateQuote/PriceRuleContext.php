@@ -16,8 +16,17 @@ final class PriceRuleContext {
 		public readonly ?string $order_amount,
 		public readonly bool $enforce_minimum,
 		public readonly ?\DateTimeImmutable $at,
-		public readonly bool $any_day = false
+		public readonly bool $any_day = false,
+		public readonly bool $keeps_closed = false
 	) {
+	}
+
+	/**
+	 * The time and the day never close an option here: it keeps its price and arrives on a later day.
+	 * For whatever the customer has already chosen, so that no hour, Sunday or holiday stops an order.
+	 */
+	public function with_closed_options(): self {
+		return new self( $this->applies, $this->order_amount, $this->enforce_minimum, $this->at, $this->any_day, true );
 	}
 
 	/** @param \DateTimeImmutable|null $at Shop local time. Default: when this request started. */

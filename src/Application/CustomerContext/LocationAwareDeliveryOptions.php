@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Application\CustomerContext;
 
 use CetechDeliveryEngine\Application\Currency\ShopCurrency;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Application\Selector\CustomerVisibleDeliveryOptionGate;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
@@ -42,6 +43,7 @@ final class LocationAwareDeliveryOptions {
 		}
 
 		$filtered = [];
+		$unpriced = [];
 
 		foreach ( $options as $option ) {
 			if ( FulfilmentChoice::StorePickup->value === $option->fulfilment_choice ) {
@@ -78,6 +80,7 @@ final class LocationAwareDeliveryOptions {
 			if ( $this->price_quote instanceof ProductPageDeliveryPriceQuote && $quote_context instanceof ProductPageQuoteContext ) {
 				$price = $this->price_quote->price_for_option( $option, $quote_context, $location, $currency_code );
 				if ( ! $price instanceof CustomerFacingDeliveryPrice ) {
+					$unpriced[] = $option;
 					continue;
 				}
 				$priced = $option->withCustomerPrice( $price );
@@ -96,7 +99,41 @@ final class LocationAwareDeliveryOptions {
 			}
 		}
 
-		return array_values( $filtered );
+		$delivers = array_filter( $filtered, static fn ( ProductDeliveryOption $option ): bool => FulfilmentChoice::StorePickup->value !== $option->fulfilment_choice );
+
+		return [] === $delivers && [] !== $unpriced && $location instanceof MatchingLocation && $quote_context instanceof ProductPageQuoteContext
+			? [ ...$this->closed_today( $unpriced, $quote_context, $location, $currency_code ), ...$filtered ]
+			: array_values( $filtered );
+	}
+
+	/**
+	 * An order can always be placed: when the time or the day has closed every Delivery Option of the
+	 * product, they stay on offer for a later day instead of leaving none.
+	 *
+	 * @param list<ProductDeliveryOption> $options
+	 *
+	 * @return list<ProductDeliveryOption>
+	 */
+	private function closed_today( array $options, ProductPageQuoteContext $context, MatchingLocation $location, string $currency_code ): array {
+		$kept = [];
+
+		foreach ( $options as $option ) {
+			$price = $this->price_quote?->price_for_option( $option, $context, $location, $currency_code, true );
+
+			if ( ! $price instanceof CustomerFacingDeliveryPrice ) {
+				continue;
+			}
+
+			$option = $option->withCustomerPrice( $price );
+			// Its own estimate, such as "Today", no longer holds. A promised date already names the right day.
+			$option = PromiseDateSurfaces::is_promise_text( (string) $option->estimate_text ) ? $option : $option->withPromiseEstimate( PromiseDateSurfaces::next_delivery_day(), true );
+
+			if ( CustomerVisibleDeliveryOptionGate::is_selectable_pdp_card( $option ) ) {
+				$kept[] = $option;
+			}
+		}
+
+		return $kept;
 	}
 
 	public function delivery_requires_matching_location( array $options ): bool {

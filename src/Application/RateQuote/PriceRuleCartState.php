@@ -24,6 +24,19 @@ final class PriceRuleCartState {
 		return [] !== $this->source->all();
 	}
 
+	/** Whether any charge can close its option for the rest of a day. */
+	public function can_close(): bool {
+		foreach ( $this->source->all() as $rules ) {
+			$rules = PriceRules::from_array( is_array( $rules ) ? $rules : [] );
+
+			if ( null !== $rules->same_day_only || ( null !== $rules->order_by_time && null === $rules->late_amount ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	/** @return array{order_amount: ?string, times_passed: int, day?: string, parcel?: string}|null Null when no charge has rules. */
 	public function package_state(): ?array {
 		if ( ! $this->has_rules() ) {

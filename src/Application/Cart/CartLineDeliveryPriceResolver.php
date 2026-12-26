@@ -55,11 +55,12 @@ final class CartLineDeliveryPriceResolver {
 		$product_id   = (int) ( $cart_item['product_id'] ?? 0 );
 		$variation_id = (int) ( $cart_item['variation_id'] ?? 0 );
 		$quantity     = max( 1, (int) ( $cart_item['quantity'] ?? 1 ) );
+		// Only the chosen option: it keeps its price when today is over for it and others are still open.
 		$options      = $this->capture->assess_product_selection( $product_id, $variation_id )['options'] ?? [];
 		$available    = array_values(
 			array_filter(
 				is_array( $options ) ? $options : [],
-				static fn ( $option ): bool => $option instanceof ProductDeliveryOption && $option->is_available
+				static fn ( $option ): bool => $option instanceof ProductDeliveryOption && $option->is_available && $option->display_key === $display_key
 			)
 		);
 

@@ -6,7 +6,7 @@ namespace CetechDeliveryEngine\Tests\Unit\PromiseRules;
 
 use CetechDeliveryEngine\Application\DeliveryQuote\PromiseQuotePlacementActivation;
 use CetechDeliveryEngine\Application\PromiseDates\{FrozenOrderPromiseReader, NullFrozenOrderPromiseReader, NullPromiseDateProvider, PromiseDateProvider, PromiseDateRequest};
-use CetechDeliveryEngine\Application\PromiseRules\PromiseRulesDateProvider;
+use CetechDeliveryEngine\Application\PromiseRules\OrderByPromiseDates;
 use CetechDeliveryEngine\Application\ServicePromise\Configuration\PromiseConfigurationService;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Bootstrap\Module\PromiseRulesModule;
@@ -40,7 +40,7 @@ final class PromiseRulesModuleTest extends TestCase {
 
 	public function test_switch_on_binds_the_rules_provider_which_reads_nothing_without_configuration(): void {
 		$provider = self::container( true )->get( PromiseDateProvider::class );
-		self::assertInstanceOf( PromiseRulesDateProvider::class, $provider );
+		self::assertInstanceOf( OrderByPromiseDates::class, $provider );
 		self::assertNull( $provider->promise_for( new PromiseDateRequest( 41, 0, PromiseDateRequest::CHOICE_DELIVERY, 12, null, null, null, new \DateTimeImmutable( '2026-11-30 10:00:00', new \DateTimeZone( 'UTC' ) ) ) ) );
 	}
 

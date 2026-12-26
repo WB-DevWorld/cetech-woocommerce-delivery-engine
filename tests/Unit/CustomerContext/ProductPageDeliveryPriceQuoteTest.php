@@ -13,6 +13,7 @@ use CetechDeliveryEngine\Application\CustomerContext\ProductPageQuoteContext;
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolverInterface;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
+use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionIntent;
 use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionValidationResult;
 use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionValidatorInterface;
 use CetechDeliveryEngine\Application\Shipping\CartLineShippingAssessorInterface;
@@ -269,6 +270,40 @@ final class ProductPageDeliveryPriceQuoteTest extends TestCase {
 		);
 
 		self::assertSame( [], $filtered );
+	}
+
+	/** @dataProvider closed_options */
+	public function test_an_option_closed_for_today_is_hidden_only_while_another_is_left( array $late, array $shown ): void {
+		$cards = [];
+		foreach ( [ 11 => 'Same day', 12 => 'Next day' ] as $id => $label ) {
+			$cards[]   = [ 'price_rules' => in_array( $id, $late, true ) ? [ 'order_by_time' => '15:00' ] : [] ] + $this->card( $id, $id, 20, '50', RateCardChargeType::FixedPerShipment->value );
+			$options[] = new ProductDeliveryOption( 'in_store:delivery:' . $id, 'in_store', 'In Store', 'delivery', 'Delivery', $id, $label, null, 'Today', true, null );
+		}
+		$options[] = new ProductDeliveryOption( 'in_store:store_pickup:pickup', 'in_store', 'In Store', 'store_pickup', 'Store Pickup', null, 'Pickup', null, null, true, null, pickup_location_label: 'Shop' );
+		$validator = $this->createStub( ProductDeliverySelectionValidatorInterface::class );
+		$validator->method( 'validate' )->willReturnCallback( static fn ( int $product, ?int $variation, string $key ): ProductDeliverySelectionValidationResult => ProductDeliverySelectionValidationResult::valid( current( array_filter( $options, static fn ( ProductDeliveryOption $option ): bool => $key === $option->display_key ) ), new ProductDeliverySelectionIntent( '1', 16, null, 'product', 16, $key, 'in_store', 'delivery', (int) substr( $key, -2 ), null, '2027-01-08T16:00:00+00:00' ) ) );
+		$started                 = $_SERVER['REQUEST_TIME'];
+		$_SERVER['REQUEST_TIME'] = strtotime( '2027-01-08 16:00:00 UTC' );
+
+		try {
+			$filter = new LocationAwareDeliveryOptions(
+				new LocationOfferQuoteProbe( $this->createStub( PackageDestinationZoneResolverInterface::class ), new RateQuoteEngine( $this->cards( [] ) ) ),
+				new ProductPageDeliveryPriceQuote( $this->calculator( $cards, [ 20 ] ), $validator )
+			);
+			$kept   = $filter->filter( $options, \CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation::fromInput( [ 'country' => 'GH', 'state' => 'AA', 'city' => 'Accra' ] ), $this->store_currency(), ProductPageQuoteContext::from_request( 16, 0, 1 ) );
+		} finally {
+			$_SERVER['REQUEST_TIME'] = $started;
+		}
+
+		self::assertSame( $shown, array_map( static fn ( ProductDeliveryOption $option ): string => $option->delivery_offer_public_label . ': ' . $option->estimate_text, $kept ) );
+	}
+
+	/** @return array<string, array{list<int>, list<string>}> */
+	public static function closed_options(): array {
+		return [
+			'one closed'  => [ [ 11 ], [ 'Next day: Today', 'Pickup: ' ] ],
+			'both closed' => [ [ 11, 12 ], [ 'Same day: Next delivery day after Fri 8 Jan', 'Next day: Next delivery day after Fri 8 Jan', 'Pickup: ' ] ],
+		];
 	}
 
 	private function assert_pdp_matches_package(

@@ -12,10 +12,13 @@ use CetechDeliveryEngine\Application\PromiseDates\NullPromiseDateProvider;
 use CetechDeliveryEngine\Application\PromiseDates\PaymentDateOptions;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateProvider;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateRangeFormatter;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateRequest;
 use CetechDeliveryEngine\Application\PromiseRules\FrozenShipmentEstimate;
+use CetechDeliveryEngine\Application\PromiseRules\OrderByPromiseDates;
 use CetechDeliveryEngine\Application\PromiseRules\PromiseRulesDateProvider;
 use CetechDeliveryEngine\Application\PromiseRules\PromiseRuleWindowCalculator;
 use CetechDeliveryEngine\Application\PromiseRules\PromiseSiteTimezone;
+use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
 use CetechDeliveryEngine\Application\ServicePromise\Configuration\PromiseConfigurationService;
 use CetechDeliveryEngine\Application\Shipment\CashOnDeliveryGateways;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
@@ -93,13 +96,19 @@ final class PromiseRulesModule implements PluginModule {
 	private static function rules_provider( ServiceContainer $container ): PromiseDateProvider {
 		$connections = $container->has( OperationConnectionFactory::class ) ? $container->get( OperationConnectionFactory::class ) : new \CetechDeliveryEngine\Infrastructure\WordPress\OperationConnectionFactory();
 
-		return new PromiseRulesDateProvider(
+		$dates = new PromiseRulesDateProvider(
 			new StoredPromiseRuleSource( $connections ),
 			static fn (): bool => self::switched_on( $container ),
 			// Fixed offsets are normalized (+00:00 is UTC); a zone the engine cannot use gives no promise.
 			static fn (): \DateTimeZone => PromiseSiteTimezone::site() ?? throw new \RuntimeException( 'The site time zone cannot be used for promised dates.' ),
 			static fn (): array => ( new NativePromiseRuntimeCapture() )->capture(),
 			$container->get( PromiseRuleWindowCalculator::class )
+		);
+
+		return new OrderByPromiseDates(
+			$dates,
+			static fn ( PromiseDateRequest $request ): bool => null !== $request->delivery_offer_id && $container->has( RateQuoteEngine::class )
+				&& $container->get( RateQuoteEngine::class )->order_by_has_passed( $request->delivery_offer_id, $request->destination_zone_id, $request->at->setTimezone( wp_timezone() ) )
 		);
 	}
 }

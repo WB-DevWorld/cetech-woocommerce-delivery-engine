@@ -942,3 +942,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** One gap closed and several proposals written down, from one evening of reading.
 - **What we learned:** The drill compared tables, and every table was equal. It could not show that being equal to yesterday can be wrong.
 - **Recommendation:** Before you write up a lesson, search the other teams' files for the same subject. For every restore, ask what must not come back.
+
+### 81. Ask what is left when a rule hides something
+
+**Certainty:** Verified with orders on both checkouts on a throwaway shop, 26 December 2026.
+
+- **Context:** Since 25 December a Delivery Charge can hide its option after a time, or on days without delivery. The tests proved that it closed at exactly 15:00.
+- **Challenge:** A product offered only with "Same day" could not be ordered from 15:00 to midnight, or on a Sunday. A customer who paid at 15:01 was refused. Nobody had reported it; another team's question made us try it.
+- **Root cause:** We tested the option, not the customer. The admin guide even warned staff about it, so we knew and had turned a fault into an instruction.
+- **Action:** The last option of a product stays, with its next real date. A chosen option is never refused for the time.
+- **Outcome:** The same orders now go through on both checkouts, with and without promised dates.
+- **What we learned:** A warning such as "leave at least one option open" in a manual is a sign that the software should do it.
+- **Recommendation:** For every rule that hides, closes or refuses, add a test in which nothing else is left. Then read the manual for sentences that ask staff to prevent a fault.

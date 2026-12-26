@@ -255,6 +255,11 @@ final class DeliveryPriceConfirmation {
 			default         => __( 'Your order has not been placed. Check the new total and the new date, then place your order again to confirm.', 'cetech-woocommerce-delivery-engine' ),
 		};
 
+		if ( [] !== $dates ) {
+			// An option for today that now arrives later may cost more than the one meant for that day.
+			$ending .= ' ' . __( 'You can also choose another delivery option in your cart.', 'cetech-woocommerce-delivery-engine' );
+		}
+
 		return implode( ' ', [ ...$changes, ...$dates, $ending ] );
 	}
 
@@ -325,6 +330,13 @@ final class DeliveryPriceConfirmation {
 
 		foreach ( $current as $key => $line ) {
 			$earlier = $this->earlier_dates( $key, $before, $current );
+
+			// No date was shown, but the option was still open for today.
+			if ( [] === $earlier && isset( $before[ $key ], $line['dates'][ PromiseDateSurfaces::LATER ] ) ) {
+				/* translators: 1: delivery name, such as "Delivery to Accra", 2: "Next delivery day after Fri 8 Jan" */
+				$changes[] = sprintf( __( 'It is too late today for “%1$s”. New delivery day: %2$s.', 'cetech-woocommerce-delivery-engine' ), $line['label'], implode( ', ', $line['dates'] ) );
+				continue;
+			}
 
 			if ( [] === $earlier || array_keys( $earlier ) === array_keys( $line['dates'] ) ) {
 				continue;
@@ -452,7 +464,7 @@ final class DeliveryPriceConfirmation {
 				'display'   => $this->amount( $display ),
 				'fee_later' => FeeAfterOrder::is_marked_rate( $rate ),
 				'option'    => trim( (string) ( DeliveryGroupIdentity::package_meta( $package )['offer_public_label'] ?? '' ) ),
-				'dates'     => PromiseDateSurfaces::current()?->dates_for_cart_items( is_array( $package['contents'] ?? null ) ? $package['contents'] : [] ) ?? [],
+				'dates'     => PromiseDateSurfaces::dates_for_cart_items( is_array( $package['contents'] ?? null ) ? $package['contents'] : [] ),
 			];
 		}
 
