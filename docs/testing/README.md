@@ -62,26 +62,27 @@ These things are normal on staging:
 ### Create the shipment
 
 8. In the admin, open the order under **WooCommerce → Orders**. The box **Delivery information** must show the option and charge you wrote down.
-9. Open **Delivery Engine → Needs Attention**. Your order must be under **Cash on Delivery — action required**. Press **Create Shipment**.
-10. Check the order, the option and the items, then press **Create shipment**. The shipment opens. Its number is the order number with `-D1`, and its status is **Awaiting fulfilment**.
+9. Open **Delivery Engine → Delivery Work**. Your order must be under **New**. Press its button. (Before dev.34: open **Needs Attention** and press **Create Shipment**.)
+10. Check the order, the option and the items, then press **The order is right: start packing**. The page says that it is saved and opens the next step, **Pack the goods**. The number is the order number with `-D1`, and the status is **Processing**. (Before dev.34: press **Create shipment**; the status is then **Awaiting fulfilment**.)
 11. Open Needs Attention again. Your order must be gone from the Cash on Delivery list.
 
 **Pass when** there is exactly one shipment, with the right items, and the task is gone.
 
 ### Take it to the customer
 
-12. On the shipment page, under **Available actions**, press these one at a time. After each, open the order in My account in another tab and reload it.
+12. Press these one at a time. The page always shows only the next one filled. After each, open the order in My account in another tab and reload it.
 
 | Press | The customer's order page must say |
 | --- | --- |
-| Mark as Processing | Processing |
-| Mark as Dispatched | Dispatched |
-| Mark as Out for delivery | Out for delivery, "Your items are on the way to you." |
-| Mark as Delivered | Delivered |
+| (nothing yet; before dev.34: Mark as Processing) | Processing |
+| The goods are packed (new in dev.34) | Still Processing |
+| It has left the shop (before: Mark as Dispatched) | Dispatched |
+| The rider is on the way to the customer (before: Mark as Out for delivery) | Out for delivery, "Your items are on the way to you." |
+| The customer has the goods (before: Mark as Delivered) | Delivered |
 
 The page now shows the shipment under **Delivery shipments** instead of Delivery details. That is right.
 
-13. At the bottom of the shipment page, **History** must list every step with your name.
+13. At the bottom of the shipment page, **History: who did what** must list every step with your name.
 
 **Pass when** the customer's page followed every step and History is complete.
 
@@ -98,15 +99,15 @@ Staging stops the email from leaving, so a note may say *sent* or *failed*. Both
 3. If the shop has set opening hours and a preparation time for the location, you also see "Planned for" and a day. Check that it is not a closed day. No day shown means none is set up, which is not a fault.
 4. Fill in the TEST name, choose Cash on Delivery and place the order. Write down the order number.
 5. Open the order in My account. It must show the pickup location and its address.
-6. In Needs Attention, press **Create Shipment** for this order, check it, and press **Create shipment**. The number ends in `-P1`.
+6. In **Delivery Work**, under **New**, open this order. The number will end in `-P1`. Leave it open while you do the first line of the table. (Before dev.34: in Needs Attention, press **Create Shipment**, check it, and press **Create shipment**.)
 7. Take it through these steps, and reload the customer's page after each. At Ready for collection, stop and check that the shipment page says **Keep for the customer until**, with the day 7 days from today:
 
 | Press | The customer's order page must say |
 | --- | --- |
-| (nothing yet) | Awaiting fulfilment, "Not ready yet. Please wait until this says “Ready for collection” before you come." |
-| Mark as Processing | Processing, with the same "Not ready yet" sentence |
-| Mark as Ready for collection | Ready for collection, "Your items are set aside for you to collect." |
-| Mark as Collected | Collected |
+| (nothing yet) | No pickup record yet. Before dev.34: Awaiting fulfilment, "Not ready yet. Please wait until this says “Ready for collection” before you come." |
+| The order is right: set the goods aside (before: Mark as Processing) | Processing, "Not ready yet. Please wait until this says “Ready for collection” before you come." |
+| The goods are ready to collect (before: Mark as Ready for collection) | Ready for collection, "Your items are set aside for you to collect." |
+| The customer has collected the goods (before: Mark as Collected) | Collected |
 
 8. Look for one email, for Ready for collection, as in test 2. Collected makes none.
 
@@ -128,8 +129,8 @@ Do these only after tests 1 to 4. Each needs a new Cash on Delivery order with a
 
 | Test | Do | Must happen |
 | --- | --- | --- |
-| 5. Failed delivery | Take a delivery to Out for delivery. Fill in "What happened at the delivery attempt" and press **Record a failed delivery attempt**. Later press **Mark as Out for delivery** again, then **Mark as Delivered** | The shipment appears in Needs Attention under **Shipment operations**, and leaves it when it is out for delivery again. The customer never sees your reason |
-| 6. Delay | On a delivery that is Processing, fill in "Reason for delay or issue" and press **Mark as Delayed / issue**. Then fill in a reason and press **Resume as Processing** | It appears in Needs Attention, and leaves it when you resume. The customer never sees your reason |
+| 5. Failed delivery | Take a delivery to Out for delivery. Open **It could not be delivered**, write what happened and save. Later press **Try again: the rider is on the way**, then **The customer has the goods** | The shipment appears in Needs Attention under **Shipment operations**, and leaves it when it is out for delivery again. The customer never sees your reason |
+| 6. Delay | On a delivery that is being packed, open **Something else happened**, then **Record a delay or problem**, write a reason and save. Then write how it was solved and press **Solved: go back to packing** | It appears in Needs Attention, and leaves it when you resume. The customer never sees your reason |
 | 7. Keep a pickup longer | On a pickup that is Ready for collection, press **Keep for 7 days from today** | A message confirms it, and History says "Kept longer for collection". No email |
 | 8. Service or download | Buy a product marked *Virtual*, alone. Then buy it together with a delivered product | The virtual product never asks for a delivery option or adds a fee. Both orders can be placed. New in dev.10. Before you start, check that the product is rightly marked *Virtual*: staging has seven that are, wholly or for some options, and at least one looks like real goods. Write down each one that should be delivered |
 | 9. Product with choices | Press Add to cart on a product with options (size, colour) without choosing one. Then choose one | First you are asked to choose, with no error page. After you choose, the delivery options appear and the product can be added |
@@ -144,6 +145,7 @@ Do these only after tests 1 to 4. Each needs a new Cash on Delivery order with a
 | 18. Email about refused checkouts, new in dev.27. Only for an administrator | Under **Settings**, **Advanced settings**, **Refused checkouts**, enter your own address and save. Press **Send a test email**. Open **Read the last email** | The page says the test was handed over, and shows its text. Staging blocks email, so nothing arrives there unless technical support has allowed it |
 | 19. Delivery Report, new in dev.28 | Open **Delivery Engine → Delivery Report** and choose a period with a few test orders. Press **Download the orders behind them**. Count the same orders by hand under WooCommerce, Orders, and under Shipments | Orders, late and failed deliveries and delivery income are the same as your count. Without test orders in the period it says "No data yet" |
 | 20. Order confirmation by WhatsApp, new in dev.23. An administrator first ticks **Order confirmation by WhatsApp** under Settings, Advanced settings, and types a WhatsApp number the team reads | On a phone, start an order, write something in the field for the fulfilment team, and place the order. Press **Send Order Confirmation to Fulfilment via WhatsApp** and send the message | WhatsApp opens the chat of the right number with the order, the total, the delivery choice and what you wrote. The same text is on the order in WooCommerce. Pressing nothing also leaves a normal order |
+| 22. Delivery work without help, new in dev.34. For somebody who has never used the plugin. Nobody explains anything | Give them a login with **Manage shipments** and **Update shipment status**, three new test orders (one paid, one Cash on Delivery, one pickup) and one sentence: "Get these to the customer." Watch and write down each time they stop, ask or use the menu | They reach the end of all three alone. They can say at any moment where the order is, what to do and what comes next. Write down the time and every place where they hesitated |
 | 21. An order in French. Only for someone who reads French | Switch the shop to French and do test 2 up to placing the order. The French was written by machine | The order is placed, and the delivery option, place and fee are the same on every page. Write down each text that is wrong, odd or still in English, with the page |
 
 ## Results and faults

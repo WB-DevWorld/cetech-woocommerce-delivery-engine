@@ -16,6 +16,19 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 
+## 1.0.0-m3.0-dev.34, 26 December 2026 (development, database 16)
+
+Not on staging yet. `dev.33` is the work of [#368](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/368).
+
+- **Added:** **Delivery Work**, the first page of the menu while shipment records are on. It lists every order that still needs something from the shop, problems first, and each line opens the next step. The same work is on the dashboard, on each WooCommerce order and on the Overview ([how it works](docs/training/11-STAGE-14-SHIPMENTS.md#delivery-work-step-by-step)).
+- **Changed:** the page of a delivery or pickup leads through its steps. It says where the order is, what to do, who has the goods and what comes next, has one filled button, and offers the next order. An earlier step can be looked at without changing anything, or done again. The rest of the page is folded under "More about this order".
+- **Changed:** checking a Cash on Delivery order creates its shipment and opens packing in one press.
+- **Added:** staff record that a delivery is packed before it can be recorded as gone. It is a note in the history: no new status, nothing for the customer.
+- **Changed:** Today's Deliveries, Needs Attention, Riders and Returns open the right step and lead back to the same list. Returns show their steps too.
+- **Added:** when two people work on one order, the second is told what changed and gets their typed text back.
+- **Added:** the full pages that the Setup Guide opens lead back to it. Its finished steps can be opened again.
+- **Database:** no change. No change to checkout, prices, payments or permissions.
+
 ## 1.0.0-m3.0-dev.32, 26 December 2026 (development, database 16)
 
 Not on staging yet.
