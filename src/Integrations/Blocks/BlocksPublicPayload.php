@@ -8,6 +8,7 @@ use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidationResult;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidator;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
+use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Application\Selector\DeliveryEstimatePrecedence;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
@@ -104,8 +105,8 @@ final class BlocksPublicPayload {
 			$variation_id = (int) ( $cart_item['variation_id'] ?? 0 );
 			$assessment   = $capture->assess_product_selection( $product_id, $variation_id );
 
-			foreach ( $assessment['options'] as $option ) {
-				if ( ! $option instanceof ProductDeliveryOption || ! $option->is_available ) {
+			foreach ( PickupScheduleSurfaces::for_page( $assessment['options'] ) as $option ) {
+				if ( ! $option->is_available ) {
 					continue;
 				}
 

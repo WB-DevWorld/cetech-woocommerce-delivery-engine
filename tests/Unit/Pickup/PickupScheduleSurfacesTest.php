@@ -130,6 +130,39 @@ final class PickupScheduleSurfacesTest extends PickupScheduleTestCase {
 		self::assertStringNotContainsString( self::planned( '2026-12-01' ), $fragments['.cetech-de-delivery-plan'] );
 	}
 
+	public function test_the_product_page_shows_the_same_day_as_the_cart(): void {
+		$this->install();
+		$option = $this->option();
+		$shown  = PickupScheduleSurfaces::for_page( [ $option ] )[0];
+
+		self::assertSame( self::cart_text(), $shown->estimate_text );
+		self::assertSame( self::planned( '2026-12-01' ), $shown->estimate_text );
+		self::assertSame( self::READY, $option->estimate_text, 'What the cart keeps of the option stays as it was.' );
+		self::assertSame( [ 'estimate_text' => $shown->estimate_text ] + $option->toArray(), [ 'estimate_text' => $shown->estimate_text ] + $shown->toArray() );
+	}
+
+	public function test_a_product_page_that_may_be_cached_points_to_the_cart_also_when_the_location_is_full(): void {
+		$this->install( page_cacheable: true );
+		self::assertSame( 'Collection day shown in the cart', PickupScheduleSurfaces::for_page( [ $this->option() ] )[0]->estimate_text );
+
+		$this->fill();
+		$this->install( page_cacheable: true );
+		self::assertSame( 'Collection day shown in the cart', PickupScheduleSurfaces::for_page( [ $this->option() ] )[0]->estimate_text );
+	}
+
+	public function test_the_product_page_keeps_the_readiness_text_where_no_day_is_known(): void {
+		$keeps = fn ( int $location_id = 4 ): ?string => PickupScheduleSurfaces::for_page( [ $this->option( $location_id ) ] )[0]->estimate_text;
+		self::assertSame( self::READY, $keeps(), 'Switched off.' );
+
+		foreach ( [ false, true ] as $cacheable ) {
+			$this->install( page_cacheable: $cacheable );
+			self::assertSame( self::READY, $keeps( 9 ), 'A location without a schedule.' );
+			$this->store->broken = true;
+			self::assertSame( self::READY, $keeps(), 'A schedule that cannot be read.' );
+			$this->store->broken = false;
+		}
+	}
+
 	public function test_an_alternative_the_customer_has_not_chosen_is_not_remembered(): void {
 		$this->install();
 

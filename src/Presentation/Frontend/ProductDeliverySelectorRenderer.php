@@ -417,7 +417,7 @@ final class ProductDeliverySelectorRenderer {
 			return;
 		}
 
-		$options = $this->options_builder->buildFromResolution( $result );
+		$options = PickupScheduleSurfaces::for_page( $this->options_builder->buildFromResolution( $result ) );
 
 		if ( [] === $options ) {
 			$this->render_notice(
@@ -794,7 +794,7 @@ final class ProductDeliverySelectorRenderer {
 
 		$available = array_values(
 			array_filter(
-				$this->options_builder->buildFromResolution( $result ),
+				PickupScheduleSurfaces::for_page( $this->options_builder->buildFromResolution( $result ) ),
 				static fn ( ProductDeliveryOption $option ): bool => $option->is_available
 			)
 		);

@@ -1085,3 +1085,4 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** One order shows one promise, and a refund can't be missed.
 - **What we learned:** The copy was correct. What was missing was what had happened since.
 - **Recommendation:** When a page shows a saved copy, ask which later events change its meaning, and show them beside it. When a text changes for customers, search for every staff page that prints the same field.
+- **It happened again:** the same evening staging showed "ready in 5 hours" on the product page and Tuesday on the order. The day from the pickup hours had reached the cart and the order, but not the product page. Search the customer pages too, from the first page to the last.

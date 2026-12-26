@@ -62,6 +62,23 @@ final class PickupScheduleTexts {
 		return null === $day ? null : self::planned( $day );
 	}
 
+	/**
+	 * Product page: the same day as the cart, or null to keep the location's readiness text.
+	 *
+	 * @param bool $may_be_stored A page cache may show this page for hours, so it can't name a day.
+	 */
+	public function on_product_page( int $location_id, bool $may_be_stored ): ?string {
+		if ( ! $may_be_stored ) {
+			return $this->planned_for_alternative( $location_id );
+		}
+		$availability = $this->availability( $location_id );
+
+		// A full or closed location is not named as such here, but its readiness text would be wrong too.
+		return PickupAvailability::OPEN === $availability->state && null === $availability->day
+			? null
+			: __( 'Collection day shown in the cart', 'cetech-woocommerce-delivery-engine' );
+	}
+
 	/** @return array<int, string> */
 	public function shown_days(): array {
 		return array_filter( ( $this->read_shown )(), 'is_string' );

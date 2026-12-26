@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Application\Selector;
 
 use CetechDeliveryEngine\Application\Currency\ShopCurrency;
+use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlResponse;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
@@ -305,6 +306,8 @@ final class VariationDeliveryOptionsEndpoint {
 	 * @return array<string, mixed>
 	 */
 	private function public_option_array( ProductDeliveryOption $option ): array {
+		[ $option ] = PickupScheduleSurfaces::for_page( [ $option ] );
+
 		return [
 			'display_key'                       => $option->display_key,
 			'fulfilment_availability_label'     => $option->fulfilment_availability_label,
@@ -317,6 +320,7 @@ final class VariationDeliveryOptionsEndpoint {
 				(string) ( $option->estimate_text ?? '' ),
 				$option->fulfilment_choice
 			),
+			'estimate_label'                    => DeliveryPresentationLabels::estimate_label_for_choice( $option->fulfilment_choice, (string) $option->estimate_text ),
 			'is_available'                      => $option->is_available,
 			'unavailable_reason'                => $option->is_available ? null : $option->unavailable_reason,
 			'is_default'                        => $option->is_default,

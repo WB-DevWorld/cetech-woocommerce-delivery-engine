@@ -10880,10 +10880,6 @@ msgid "Help customers know when and how to collect their order."
 msgstr "Aidez les clients à savoir quand et comment retirer leur commande."
 
 #: src/Presentation/Admin/PickupLocationsPage.php
-msgid "Shown to customers as “Ready for pickup”. Example: 1–2 business days."
-msgstr "Affiché aux clients comme « Prêt à être retiré ». Exemple : 1–2 jours ouvrés."
-
-#: src/Presentation/Admin/PickupLocationsPage.php
 msgid "Shown to customers when they need to call about pickup."
 msgstr "Affiché aux clients lorsqu’ils doivent appeler au sujet du retrait."
 
@@ -20830,3 +20826,11 @@ msgstr "Tous les chiffres et leur mode de calcul"
 #, php-format
 msgid "Period before: %s"
 msgstr "Période précédente : %s"
+
+#: src/Application/Pickup/PickupScheduleTexts.php
+msgid "Collection day shown in the cart"
+msgstr "Jour de retrait indiqué dans le panier"
+
+#: src/Presentation/Admin/PickupLocationsPage.php
+msgid "Shown to customers as “Ready for pickup”. Example: 1–2 business days. Not used where pickup hours and a preparation time give a collection day: customers then see that day."
+msgstr "Affiché aux clients comme « Prêt à être retiré ». Exemple : 1–2 jours ouvrés. N’est pas utilisé lorsque les horaires de retrait et un délai de préparation donnent un jour de retrait : les clients voient alors ce jour."

@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Presentation\Frontend;
 
 use CetechDeliveryEngine\Application\Cart\CartDeliveryReselectionService;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
+use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Core\Requirements;
@@ -152,7 +153,7 @@ final class CartDeliveryReselectionRenderer {
 			. esc_html__( 'Delivery options for this item have changed. Choose an option to continue.', 'cetech-woocommerce-delivery-engine' )
 			. '</p>';
 
-		foreach ( $options as $option ) {
+		foreach ( PickupScheduleSurfaces::for_page( $options ) as $option ) {
 			$id    = 'cetech-de-cart-reselect-' . sanitize_html_class( $cart_item_key ) . '-' . md5( $option->display_key );
 			$label = $this->option_label( $option );
 			$html .= '<label class="cetech-de-cart-reselection__option" for="' . esc_attr( $id ) . '">';

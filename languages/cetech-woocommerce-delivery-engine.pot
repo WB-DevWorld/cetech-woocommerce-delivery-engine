@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the CETECH WooCommerce Delivery Engine plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.50\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.51\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T22:32:33+00:00\n"
+"POT-Creation-Date: 2026-12-26T22:45:56+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -2783,6 +2783,10 @@ msgstr ""
 
 #: src/Application/Pickup/PickupScheduleSurfaces.php
 msgid "this pickup location"
+msgstr ""
+
+#: src/Application/Pickup/PickupScheduleTexts.php
+msgid "Collection day shown in the cart"
 msgstr ""
 
 #: src/Application/Pickup/PickupScheduleTexts.php
@@ -12216,7 +12220,7 @@ msgid "Help customers know when and how to collect their order."
 msgstr ""
 
 #: src/Presentation/Admin/PickupLocationsPage.php
-msgid "Shown to customers as “Ready for pickup”. Example: 1–2 business days."
+msgid "Shown to customers as “Ready for pickup”. Example: 1–2 business days. Not used where pickup hours and a preparation time give a collection day: customers then see that day."
 msgstr ""
 
 #: src/Presentation/Admin/PickupLocationsPage.php

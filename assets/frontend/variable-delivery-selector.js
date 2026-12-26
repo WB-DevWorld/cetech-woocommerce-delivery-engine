@@ -575,7 +575,7 @@
 				rows.push([i18n.pickupAddress || 'Pickup address', option.pickup_address]);
 			}
 			if (option.estimate_text) {
-				rows.push([i18n.readyForPickup || 'Ready for pickup', String(option.estimate_text).replace(/^Estimated\s+/i, '').trim()]);
+				rows.push([option.estimate_label || i18n.readyForPickup || 'Ready for pickup', String(option.estimate_text).replace(/^Estimated\s+/i, '').trim()]);
 			}
 			if (option.pickup_instructions) {
 				rows.push([i18n.pickupInstructions || 'Pickup instructions', option.pickup_instructions]);
