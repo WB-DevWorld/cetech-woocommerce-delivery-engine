@@ -62,7 +62,7 @@ wp cache flush
 
 If the database itself is gone, make an empty one first (`wp db create`, or the host's panel) and leave out `wp db clean`.
 
-To prove that everything is back, run [`scripts/table-checksums.sh`](../../scripts/table-checksums.sh) just before the backup and just after the import, while orders are paused, and compare the two results with `diff`. Do it before step 6 and before anybody opens the shop.
+To prove that everything is back, run [`scripts/table-checksums.sh`](../../scripts/table-checksums.sh) just before the backup and just after the import, while orders are paused, and compare the two results with `diff`. If the script reports an error, there is no result to compare. Do it before step 6 and before anybody opens the shop.
 
 **Never** restore single tables, edit `cetech_de_db_version`, or put an older plugin on a newer database as a lasting fix.
 

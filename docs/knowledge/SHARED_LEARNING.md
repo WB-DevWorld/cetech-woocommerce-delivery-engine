@@ -33,6 +33,10 @@ Newest first. "Checked here" says what we found in this project, by reading the 
 
 | Date | Their lesson | Checked here | What we do |
 | --- | --- | --- | --- |
+| 26 December 2026 | ERPNext L-78 and DonLoft: a comparison of two empty answers says "the same" | **True here, tried.** When the database did not answer, [table-checksums.sh](../../scripts/table-checksums.sh) printed nothing and reported success, so two failed runs looked like a perfect restore | **Done:** it now stops with an error unless every table was read |
+| 26 December 2026 | ERPNext L-72: read numbers the way people type them ("12,50") | **Fine here.** A rider's cash accepts both forms, and a delivery price with a comma is refused, not misread | Nothing |
+| 26 December 2026 | POII L-43 and CashNarra 1: a lost answer is not a failed save. Three states: saved, not saved, not confirmed | **Not checked** for the riders' page, which is used on weak mobile connections | **To check** when riders first try it |
+| 26 December 2026 | POII L-46: check the tests themselves | **Partly.** The static check does not read `tests/` | **Proposed** |
 | 25 December 2026 | DonLoft 26, and Matlao's [recovery page](https://github.com/WB-DevWorld/ContentDomains/blob/main/docs/knowledge/INCIDENT_AND_RECOVERY.md): a restore can undo a decision | **Missing.** Our recovery page did not say that erased customers, stopped rider links and a checkout pause go back too | **Done:** [after any restore](../operations/BACKUP_AND_RECOVERY.md#after-any-restore-what-was-ended-must-stay-ended). By hand for now |
 | 25 December 2026 | DonLoft 28: a second browser engine finds other faults | **Missing.** Our automatic orders run in Chromium only, and nobody has tried a real iPhone | **Proposed:** run the browser orders in WebKit too |
 | 25 December 2026 | AccessLobby, on the noticeboard: restore into a new, empty database beside the one in use, compare, then swap | **Different here.** Our steps empty the shop's own database first. A damaged file is caught by its checksum, but not a backup that was already bad when it was made | **Proposed:** try their way in the next drill |
@@ -41,4 +45,4 @@ Newest first. "Checked here" says what we found in this project, by reading the 
 | 25 December 2026 | ERPNext L-42 and AccessLobby 2: the shared changelog is where parallel work collides | **The same here** ([lesson 20](../../LESSONS_LEARNED.md#20-shared-counts-and-numbers-cause-the-conflicts)). Numbers are now given out by one person, but everybody still edits one changelog | **Proposed:** one small file for each change, joined at release |
 | 25 December 2026 | DonLoft 32: show what will be deleted, and refuse if it has grown | **Already so** for unfinished orders in a [clean start](../operations/CLEAN_START.md): the server counts again | Nothing |
 
-Read on 25 December: the headings of every file above, and the advice itself for most of Medusa and large parts of DonLoft, AccessLobby, ERPNext and Matlao. **Not** read in full: POII, Tool Tracker and the CETECH shop. The next reviews do that.
+Read so far: the advice itself in POII's file and in the newest ERPNext lessons (26 December), and in most of Medusa's and large parts of DonLoft's, AccessLobby's, ERPNext's and Matlao's (25 December). **Not** read in full: Tool Tracker and the CETECH shop. The next reviews do that.
