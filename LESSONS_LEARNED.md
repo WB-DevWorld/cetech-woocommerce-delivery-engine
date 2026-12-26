@@ -17,7 +17,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | Theme | Lessons |
 | --- | --- |
 | [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77, 79, 82 to 85 |
-| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56, 87 |
+| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56, 87, 88 |
 | [Planning and scope](#planning-and-scope) | 14 to 19, 62 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
