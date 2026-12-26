@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the CETECH WooCommerce Delivery Engine plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.34\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.35\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T16:16:51+00:00\n"
+"POT-Creation-Date: 2026-12-26T16:23:04+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -466,6 +466,66 @@ msgstr ""
 
 #: cetech-woocommerce-delivery-engine.php
 msgid "CETECH Delivery Engine is missing required plugin files. Delete the existing plugin folder, then install the complete plugin ZIP."
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Finish the delivery setup"
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Edit the shop’s delivery defaults"
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Turn on delivery choices"
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Edit this product’s delivery settings"
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Edit this product’s older delivery rule"
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Add the product’s variations"
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Add a Delivery Area for this place"
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Add a Delivery Charge for this place"
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliverySetupReadModel.php
+msgid "The delivery setup of this shop is not finished."
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliverySetupReadModel.php
+msgid "The shop’s delivery defaults have no active Delivery Option or Pickup Location."
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliverySetupReadModel.php
+msgid "Delivery there depends on the exact place. Give the region and the town."
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliverySetupReadModel.php
+msgid "No Delivery Area reaches this place, so nothing is delivered there."
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliverySetupReadModel.php
+msgid "A Delivery Area may reach this place, but no Delivery Option has a price there, so nothing is delivered there."
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliverySetupReadModel.php
+msgid "Delivery choices are switched off for the whole shop."
+msgstr ""
+
+#: src/Application/Api/DeliverySetup/DeliverySetupReadModel.php
+msgid "This product has no variations yet, so there is nothing to buy."
 msgstr ""
 
 #: src/Application/Calculator/AdminRateCardTester.php
@@ -15805,6 +15865,22 @@ msgstr ""
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Optional. The customer never sees it."
+msgstr ""
+
+#. translators: %s: address of the other system, such as erp.example.com
+#: src/Presentation/Admin/ReturnToCaller.php
+#, php-format
+msgid "You came here from %s to put the delivery setup right. Save your changes, then go back."
+msgstr ""
+
+#. translators: %s: name of the page in the other system, such as "Togo, French"
+#: src/Presentation/Admin/ReturnToCaller.php
+#, php-format
+msgid "Back to %s"
+msgstr ""
+
+#: src/Presentation/Admin/ReturnToCaller.php
+msgid "Hide this"
 msgstr ""
 
 #: src/Presentation/Admin/Rider/RidersPage.php

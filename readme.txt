@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.34
+Stable tag: 1.0.0-m3.0-dev.35
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -63,6 +63,10 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.35 =
+* Added: a system that publishes products can ask over the API what the shop offers in a country or place. When something is missing, the answer says why and links to the page where staff put it right, and staff can go straight back.
+* Added: a shipment in the API names the steps that can follow.
 
 = 1.0.0-m3.0-dev.34 =
 * Added: Delivery Work, a list of every order that still needs something from the shop. It is the first page of the menu, and on the dashboard and each order.

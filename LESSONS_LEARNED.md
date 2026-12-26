@@ -1,6 +1,6 @@
 # Lessons learned
 
-The one list of lessons for this project. Each entry gives the context, the challenge, the root cause, what we did, the outcome, what we learned and what we recommend. Newest review: 25 December 2026.
+The one list of lessons for this project. Each entry gives the context, the challenge, the root cause, what we did, the outcome, what we learned and what we recommend. Newest review: 26 December 2026.
 
 If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2](#2-place-an-order-in-a-real-shop-before-calling-anything-done), [9](#9-hooks-pass-whatever-they-like), [14](#14-put-something-in-front-of-people-before-building-the-engine) and [21](#21-look-at-the-live-source-not-at-notes).
 
@@ -16,7 +16,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 | Theme | Lessons |
 | --- | --- |
-| [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77 |
+| [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77, 79 |
 | [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56 |
 | [Planning and scope](#planning-and-scope) | 14 to 19, 62 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
@@ -192,6 +192,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** The joined branch passed all checks in one run.
 - **What we learned:** A test that repeats the number of the code moves along with it.
 - **Recommendation:** When a version number changes, read each changed line instead of replacing all of them. Name a constant after its meaning, such as `signal.SIGTERM`.
+
+### 79. A link to "the page that fixes it" must follow the data, not the default
+
+**Certainty:** Verified on a throwaway shop, 26 December 2026.
+
+- **Context:** Another system shows staff why a product can't be published, with a button to the WordPress page that puts it right.
+- **Challenge:** Every unit test passed, but on a real shop the button opened the wrong delivery setup. The product used the shop's warehouse setup, which was empty, and the link opened the default one, which was fine.
+- **Root cause:** The test shop had one setup, so "the default" and "the one this product uses" were the same.
+- **Action:** The answer now names the setup that the product uses, and the link opens that one. The check on the real shop looks for it.
+- **Outcome:** The same product now leads to the setup that is empty.
+- **What we learned:** A wrong link is worse than none: staff find a page where everything looks right.
+- **Recommendation:** Test each "fix it" link with two of everything, where only one is broken.
 
 ## WordPress, WooCommerce and databases
 

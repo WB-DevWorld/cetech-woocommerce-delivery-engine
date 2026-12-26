@@ -17,9 +17,17 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.35, 26 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** `GET /delivery-setup` answers for a country or place: what the default setup offers there, and the countries of each Delivery Area. Both routes say in words what is missing and link to the page where staff put it right. The calling system can add its own address, and staff then see a button back to it ([how to use it](docs/api/README.md#before-a-product-is-published)).
+- **Added:** a shipment in the API names the steps that can follow (`next_steps`).
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.34, 26 December 2026 (development, database 16)
 
-Not on staging yet. `dev.33` is the work of [#368](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/368).
+Not on staging yet. The number `dev.33` was never used.
 
 - **Added:** **Delivery Work**, the first page of the menu while shipment records are on. It lists every order that still needs something from the shop, problems first, and each line opens the next step. The same work is on the dashboard, on each WooCommerce order and on the Overview ([how it works](docs/training/11-STAGE-14-SHIPMENTS.md#delivery-work-step-by-step)).
 - **Changed:** the page of a delivery or pickup leads through its steps. It says where the order is, what to do, who has the goods and what comes next, has one filled button, and offers the next order. An earlier step can be looked at without changing anything, or done again. The rest of the page is folded under "More about this order".

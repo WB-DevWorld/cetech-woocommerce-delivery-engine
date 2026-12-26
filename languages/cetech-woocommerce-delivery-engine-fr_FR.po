@@ -20339,3 +20339,79 @@ msgstr "Vérifier les nouvelles commandes"
 #: src/Presentation/Admin/TodaysDeliveriesPage.php
 msgid "Paid orders appear here by themselves. Pickups are under Delivery Work."
 msgstr "Les commandes payées apparaissent ici d’elles-mêmes. Les retraits sont sous Travail de livraison."
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Finish the delivery setup"
+msgstr "Terminer la configuration de livraison"
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Edit the shop’s delivery defaults"
+msgstr "Modifier les réglages de livraison par défaut de la boutique"
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Turn on delivery choices"
+msgstr "Activer les choix de livraison"
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Edit this product’s delivery settings"
+msgstr "Modifier les réglages de livraison de ce produit"
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Edit this product’s older delivery rule"
+msgstr "Modifier l’ancienne règle de livraison de ce produit"
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Add the product’s variations"
+msgstr "Ajouter les variations du produit"
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Add a Delivery Area for this place"
+msgstr "Ajouter une zone de livraison pour ce lieu"
+
+#: src/Application/Api/DeliverySetup/DeliveryFix.php
+msgid "Add a Delivery Charge for this place"
+msgstr "Ajouter un tarif de livraison pour ce lieu"
+
+#: src/Application/Api/DeliverySetup/DeliverySetupReadModel.php
+msgid "The delivery setup of this shop is not finished."
+msgstr "La configuration de livraison de cette boutique n’est pas terminée."
+
+#: src/Application/Api/DeliverySetup/DeliverySetupReadModel.php
+msgid "The shop’s delivery defaults have no active Delivery Option or Pickup Location."
+msgstr "Les réglages de livraison par défaut de la boutique n’ont ni mode de livraison actif ni point de retrait actif."
+
+#: src/Application/Api/DeliverySetup/DeliverySetupReadModel.php
+msgid "Delivery there depends on the exact place. Give the region and the town."
+msgstr "La livraison y dépend du lieu exact. Indiquez la région et la ville."
+
+#: src/Application/Api/DeliverySetup/DeliverySetupReadModel.php
+msgid "No Delivery Area reaches this place, so nothing is delivered there."
+msgstr "Aucune zone de livraison ne couvre ce lieu. Rien n’y est donc livré."
+
+#: src/Application/Api/DeliverySetup/DeliverySetupReadModel.php
+msgid "A Delivery Area may reach this place, but no Delivery Option has a price there, so nothing is delivered there."
+msgstr "Une zone de livraison couvre peut-être ce lieu, mais aucun mode de livraison n’y a de prix. Rien n’y est donc livré."
+
+#: src/Application/Api/DeliverySetup/DeliverySetupReadModel.php
+msgid "Delivery choices are switched off for the whole shop."
+msgstr "Les choix de livraison sont désactivés pour toute la boutique."
+
+#: src/Application/Api/DeliverySetup/DeliverySetupReadModel.php
+msgid "This product has no variations yet, so there is nothing to buy."
+msgstr "Ce produit n’a pas encore de variations. Il n’y a donc rien à acheter."
+
+#. translators: %s: address of the other system, such as erp.example.com
+#: src/Presentation/Admin/ReturnToCaller.php
+#, php-format
+msgid "You came here from %s to put the delivery setup right. Save your changes, then go back."
+msgstr "Vous venez de %s pour corriger la configuration de livraison. Enregistrez vos modifications, puis revenez."
+
+#. translators: %s: name of the page in the other system, such as "Togo, French"
+#: src/Presentation/Admin/ReturnToCaller.php
+#, php-format
+msgid "Back to %s"
+msgstr "Retour à %s"
+
+#: src/Presentation/Admin/ReturnToCaller.php
+msgid "Hide this"
+msgstr "Masquer ce message"
