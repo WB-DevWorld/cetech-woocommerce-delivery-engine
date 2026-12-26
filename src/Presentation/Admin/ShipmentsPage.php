@@ -11,6 +11,7 @@ use CetechDeliveryEngine\Application\Shipment\DeliveryWorkQuery;
 use CetechDeliveryEngine\Application\Shipment\ManualShipmentCreationMessages;
 use CetechDeliveryEngine\Application\Shipment\ManualShipmentCreationPreview;
 use CetechDeliveryEngine\Application\Shipment\ManualShipmentCreationPreviewFactory;
+use CetechDeliveryEngine\Application\Shipment\ManualShipmentPreviewGroup;
 use CetechDeliveryEngine\Application\Shipment\ShipmentActivityCursor;
 use CetechDeliveryEngine\Application\Shipment\ShipmentDispatchDate;
 use CetechDeliveryEngine\Application\Shipment\ShipmentEtaService;
@@ -23,6 +24,7 @@ use CetechDeliveryEngine\Application\Shipment\ShipmentTrackingInput;
 use CetechDeliveryEngine\Application\Shipment\ShipmentTrackingService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentWorkspaceDetail;
 use CetechDeliveryEngine\Application\Shipment\ShipmentWorkspaceQuery;
+use CetechDeliveryEngine\Application\Shipment\StationDeliveryOptions;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Shipment\Shipment;
@@ -245,7 +247,7 @@ final class ShipmentsPage {
 		$shipment_id = $this->posted_shipment_id();
 		$detail      = $this->query->detail( $shipment_id );
 		$journey     = null === $detail ? null : DeliveryJourney::from_history( $detail->shipment, $detail->events );
-		$target      = DeliveryJourney::status_at( $step );
+		$target      = DeliveryJourney::status_at( $step, true === $journey?->station );
 
 		if ( null === $detail || null === $journey || null === $target || $this->changed_meanwhile( $detail->shipment ) || ! ( $journey->is_done( $step ) || ( $journey->is_cancelled() && DeliveryJourney::CHECK === $step ) ) ) {
 			$this->flash_refusal( null, $shipment_id, $reason );
@@ -262,7 +264,7 @@ final class ShipmentsPage {
 
 		if ( $result->ok ) {
 			/* translators: %s: name of the step */
-			$this->actions->notices()->flash_success( sprintf( __( 'Saved: this order is back at "%s". The customer got no email about it.', 'cetech-woocommerce-delivery-engine' ), DeliveryTaskText::step( $step ) ) );
+			$this->actions->notices()->flash_success( sprintf( __( 'Saved: this order is back at "%s". The customer got no email about it.', 'cetech-woocommerce-delivery-engine' ), DeliveryTaskText::step( $step, $journey->station ) ) );
 		} else {
 			$this->flash_refusal( $result, $shipment_id, $reason );
 		}
@@ -303,7 +305,7 @@ final class ShipmentsPage {
 
 		if ( $result->ok ) {
 			$this->actions->notices()->flash_success(
-				null === $result->shipment || $correction ? $result->message : DeliveryTaskText::recorded( $target, $result->shipment->isPickup() )
+				null === $result->shipment || $correction ? $result->message : DeliveryTaskText::recorded( $target, $result->shipment->isPickup(), StationDeliveryOptions::serves( $result->shipment ) )
 			);
 		} else {
 			$this->flash_refusal( $result, $shipment_id, $reason );
@@ -347,7 +349,7 @@ final class ShipmentsPage {
 
 			if ( null !== $shipment ) {
 				/* translators: %s: shipment status */
-				$text = sprintf( __( 'Nothing was saved. This order changed while your page was open. It is now "%s". Look at the step below before you go on.', 'cetech-woocommerce-delivery-engine' ), $shipment->status->label() );
+				$text = sprintf( __( 'Nothing was saved. This order changed while your page was open. It is now "%s". Look at the step below before you go on.', 'cetech-woocommerce-delivery-engine' ), StationDeliveryOptions::status_label( $shipment ) );
 			} elseif ( '' === $text ) {
 				$text = __( 'That shipment could not be found.', 'cetech-woocommerce-delivery-engine' );
 			}
@@ -397,6 +399,8 @@ final class ShipmentsPage {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified by AdminActionHandler::verify_post().
 		$eta = isset( $_POST['eta_current'] ) ? (string) wp_unslash( (string) $_POST['eta_current'] ) : '';
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified by AdminActionHandler::verify_post().
+		$date = isset( $_POST['eta_date'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['eta_date'] ) ) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified by AdminActionHandler::verify_post().
 		$reason = isset( $_POST['eta_reason'] ) ? (string) wp_unslash( (string) $_POST['eta_reason'] ) : '';
 
 		if ( ! $this->flags->is_enabled( 'enable_shipment_records' ) ) {
@@ -412,10 +416,26 @@ final class ShipmentsPage {
 			$this->actions->redirect( self::SLUG, $this->return_args( $shipment_id ) );
 		}
 
+		if ( '' !== $date ) {
+			$eta = ShipmentDispatchDate::to_day_with_date( $date );
+
+			if ( '' === $eta ) {
+				$this->actions->notices()->flash_error( __( 'That date is not valid. Pick it again.', 'cetech-woocommerce-delivery-engine' ) );
+				$this->actions->redirect( self::SLUG, $this->return_args( $shipment_id ) );
+			}
+		}
+
 		$result = $this->eta->update_current( $shipment_id, $eta, $reason, $this->actor_id() );
 
 		if ( $result->ok ) {
-			$this->actions->notices()->flash_success( $result->message );
+			$now = trim( (string) $result->shipment?->eta_current );
+
+			if ( '' !== $now && 1 !== preg_match( '/\d/', $now ) ) {
+				/* translators: %s: the estimate as staff wrote it, such as "Monday" */
+				$this->actions->notices()->flash_warning( sprintf( __( 'Saved, but the customer now reads "%s" without a date. Pick a date to make it clear.', 'cetech-woocommerce-delivery-engine' ), $now ) );
+			} else {
+				$this->actions->notices()->flash_success( $result->message );
+			}
 		} else {
 			$this->actions->notices()->flash_error( $result->message );
 		}
@@ -717,13 +737,15 @@ final class ShipmentsPage {
 		$pickup  = [] === array_filter( $preview->groups, static fn ( $group ): bool => __( 'Store pickup', 'cetech-woocommerce-delivery-engine' ) !== $group->fulfilment_label );
 		$steps   = $pickup ? [ DeliveryJourney::CHECK, DeliveryJourney::PREPARE, DeliveryJourney::COLLECT ] : [ DeliveryJourney::CHECK, DeliveryJourney::PACK, DeliveryJourney::SEND, DeliveryJourney::DELIVER ];
 
+		$station = [] !== array_filter( $preview->groups, static fn ( ManualShipmentPreviewGroup $group ): bool => $group->to_station );
+
 		AdminPageLayout::open_page( 'cetech-de-guide' );
 		echo '<header class="cetech-de-guide-header"><p class="cetech-de-guide-back"><a href="' . esc_url( $back->url() ) . '"><span aria-hidden="true">←</span> ' . esc_html( $back->label() ) . '</a></p>';
 		/* translators: %s: order number */
 		echo '<h1>' . esc_html( sprintf( __( 'Order %s', 'cetech-woocommerce-delivery-engine' ), '' !== $preview->order_number ? $preview->order_number : (string) $order_id ) . ( '' !== $preview->customer_name ? ' · ' . $preview->customer_name : '' ) ) . '</h1></header>';
 
 		if ( $preview->can_create() ) {
-			ShipmentGuide::render_new_order_steps( $steps );
+			ShipmentGuide::render_new_order_steps( $steps, $station );
 		}
 
 		echo '<section class="cetech-de-task" aria-labelledby="cetech-de-task">';
@@ -753,8 +775,10 @@ final class ShipmentsPage {
 				[ __( 'Payment method', 'cetech-woocommerce-delivery-engine' ), esc_html( $preview->payment_method_label !== '' ? $preview->payment_method_label : '—' ) ],
 			];
 
-			if ( null !== $contact && '' !== $contact->customer_note ) {
-				$rows[] = [ __( 'Note from the customer', 'cetech-woocommerce-delivery-engine' ), '<strong>' . esc_html( $contact->customer_note ) . '</strong>' ];
+			$note = ShipmentPresentation::customer_note( $contact, $station );
+
+			if ( '' !== $note[1] ) {
+				$rows[] = $note;
 			}
 
 			if ( null !== $unpaid && $order instanceof \WC_Order ) {
@@ -911,7 +935,7 @@ final class ShipmentsPage {
 	}
 
 	private function status_html( Shipment $shipment ): string {
-		$label = $shipment->status->label();
+		$label = StationDeliveryOptions::status_label( $shipment );
 
 		return '<span class="' . esc_attr( ShipmentPresentation::status_badge_class( $shipment->status ) ) . '">' . esc_html( $label ) . '</span>';
 	}
@@ -1169,7 +1193,7 @@ final class ShipmentsPage {
 	}
 
 	private function render_eta_form( Shipment $shipment ): void {
-		AdminPageLayout::open_section( $shipment->isPickup() ? __( 'Estimated time to prepare', 'cetech-woocommerce-delivery-engine' ) : __( 'Estimated delivery', 'cetech-woocommerce-delivery-engine' ) );
+		AdminPageLayout::open_section( $shipment->isPickup() ? __( 'Estimated time to prepare', 'cetech-woocommerce-delivery-engine' ) : ( StationDeliveryOptions::serves( $shipment ) ? __( 'Estimated arrival at the station', 'cetech-woocommerce-delivery-engine' ) : __( 'Estimated delivery', 'cetech-woocommerce-delivery-engine' ) ) );
 		if ( ! PromiseShipmentLegacyEtaGuard::allows_text_edit( $shipment ) ) {
 			echo '<p>' . esc_html__( 'Read the original recorded delivery estimate and update its separate current estimate in the protected Service Promises editor.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 			echo '<p><a class="button" href="' . esc_url( add_query_arg( [ 'page' => PromiseConfigurationPage::SLUG, 'shipment_id' => (string) $shipment->id ], admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Open protected shipment estimate editor', 'cetech-woocommerce-delivery-engine' ) . '</a></p>';
@@ -1189,12 +1213,18 @@ final class ShipmentsPage {
 		echo StaffReturn::from_request()->field_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there.
 
 		echo '<table class="form-table cetech-de-form-table" role="presentation"><tbody>';
+		AdminFormHelper::date_field(
+			'eta_date',
+			__( 'New date', 'cetech-woocommerce-delivery-engine' ),
+			'',
+			__( 'Pick a date, and the customer reads the day with its date. The words below are then replaced.', 'cetech-woocommerce-delivery-engine' )
+		);
 		AdminFormHelper::text_field(
 			'eta_current',
-			__( 'Current estimate', 'cetech-woocommerce-delivery-engine' ),
+			__( 'Or in your own words', 'cetech-woocommerce-delivery-engine' ),
 			(string) $shipment->eta_current,
 			false,
-			__( 'Human-readable estimate text, matching the original checkout estimate format. This is not recalculated from current product settings.', 'cetech-woocommerce-delivery-engine' )
+			__( 'For more than one day, for example "28 to 30 December". The customer reads exactly this. Always write the date: "Monday" alone is wrong a week later.', 'cetech-woocommerce-delivery-engine' )
 		);
 		AdminFormHelper::textarea_field(
 			'eta_reason',
@@ -1265,6 +1295,7 @@ final class ShipmentsPage {
 			__( 'Tracking URL', 'cetech-woocommerce-delivery-engine' ),
 			(string) $shipment->tracking_url,
 			__( 'Full web address starting with http or https. Leave blank if there is no tracking page.', 'cetech-woocommerce-delivery-engine' )
+				. ( $this->flags->is_enabled( 'enable_tracking_links' ) ? '' : ' ' . __( 'Customers do not see this link now, only the carrier and the number. An administrator can change that under Delivery Engine → Settings, "Show tracking links to customers".', 'cetech-woocommerce-delivery-engine' ) )
 		);
 		AdminFormHelper::date_field(
 			'dispatch_date',

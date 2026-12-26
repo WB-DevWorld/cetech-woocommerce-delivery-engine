@@ -61,7 +61,7 @@ final class ShipmentStatusEmailContent {
 			[ __( 'Items', 'cetech-woocommerce-delivery-engine' ), $this->items_text( $items ) ],
 			...match ( $shipment->status ) {
 				ShipmentStatus::Dispatched => [
-					[ __( 'Estimated delivery', 'cetech-woocommerce-delivery-engine' ), $this->current_estimate( $shipment ) ],
+					[ StationDeliveryOptions::serves( $shipment ) ? __( 'Estimated arrival at the station', 'cetech-woocommerce-delivery-engine' ) : __( 'Estimated delivery', 'cetech-woocommerce-delivery-engine' ), $this->current_estimate( $shipment ) ],
 					[ __( 'Carrier', 'cetech-woocommerce-delivery-engine' ), (string) $shipment->tracking_carrier_display ],
 					[ __( 'Tracking number', 'cetech-woocommerce-delivery-engine' ), (string) $shipment->tracking_number ],
 				],

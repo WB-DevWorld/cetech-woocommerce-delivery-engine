@@ -11,6 +11,7 @@ use CetechDeliveryEngine\Application\Shipment\DayDeliveryRow;
 use CetechDeliveryEngine\Application\Shipment\DeliveryJourney;
 use CetechDeliveryEngine\Application\Shipment\DeliveryWorkQuery;
 use CetechDeliveryEngine\Application\Shipment\ShipmentBulkStatusService;
+use CetechDeliveryEngine\Application\Shipment\StationDeliveryOptions;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Bootstrap\Module\DeliveryLabelsModule;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
@@ -385,7 +386,7 @@ final class TodaysDeliveriesPage {
 			ShipmentPresentation::phone_html( $row->contact, $row->order_number ),
 			$this->items_html( $row ),
 			$this->when_html( $row ),
-			'<span class="' . esc_attr( ShipmentPresentation::status_badge_class( $shipment->status ) ) . '">' . esc_html( $shipment->status->label() ) . '</span>' . ( $journey->is_finished() ? '' : '<br /><a class="cetech-de-day-screen-only" href="' . esc_url( $detail ) . '">' . esc_html( DeliveryTaskText::open_button( $journey ) ) . '<span class="screen-reader-text"> ' . esc_html( $reference ) . '</span></a>' ),
+			'<span class="' . esc_attr( ShipmentPresentation::status_badge_class( $shipment->status ) ) . '">' . esc_html( StationDeliveryOptions::status_label( $shipment ) ) . '</span>' . ( $journey->is_finished() ? '' : '<br /><a class="cetech-de-day-screen-only" href="' . esc_url( $detail ) . '">' . esc_html( DeliveryTaskText::open_button( $journey ) ) . '<span class="screen-reader-text"> ' . esc_html( $reference ) . '</span></a>' ),
 		];
 
 		foreach ( self::columns() as $index => $label ) {
@@ -407,10 +408,14 @@ final class TodaysDeliveriesPage {
 	}
 
 	private function note_html( DayDeliveryRow $row ): string {
-		return null === $row->contact || '' === $row->contact->customer_note
-			? ''
-			/* translators: %s: what the customer wrote at checkout */
-			: '<br /><em>' . esc_html( sprintf( __( 'Customer: %s', 'cetech-woocommerce-delivery-engine' ), $row->contact->customer_note ) ) . '</em>';
+		if ( null === $row->contact || '' === $row->contact->customer_note ) {
+			return null !== $row->contact && StationDeliveryOptions::serves( $row->shipment )
+				? '<br /><em>' . esc_html__( 'The customer did not write which station.', 'cetech-woocommerce-delivery-engine' ) . '</em>'
+				: '';
+		}
+
+		/* translators: %s: what the customer wrote at checkout */
+		return '<br /><em>' . esc_html( sprintf( __( 'Customer: %s', 'cetech-woocommerce-delivery-engine' ), $row->contact->customer_note ) ) . '</em>';
 	}
 
 	private function items_html( DayDeliveryRow $row ): string {

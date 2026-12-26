@@ -16,7 +16,8 @@ final class ManualShipmentPreviewGroup {
 		public readonly bool $is_pickup,
 		public readonly bool $needs_creation,
 		public readonly ?string $existing_shipment_number,
-		public readonly ?int $existing_shipment_id = null
+		public readonly ?int $existing_shipment_id = null,
+		public readonly bool $to_station = false
 	) {
 	}
 }

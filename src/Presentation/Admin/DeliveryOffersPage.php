@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Admin;
 
+use CetechDeliveryEngine\Application\Shipment\StationDeliveryOptions;
 use CetechDeliveryEngine\Domain\Enum\CarrierVisibility;
 use CetechDeliveryEngine\Domain\Enum\DeliveryRoute;
 use CetechDeliveryEngine\Domain\Enum\RecordStatus;
@@ -224,6 +225,12 @@ final class DeliveryOffersPage {
 			(string) ( $record['route'] ?? '' ),
 			__( 'Whether this is home delivery or customer pickup.', 'cetech-woocommerce-delivery-engine' )
 		);
+		AdminFormHelper::checkbox_field(
+			'ends_at_station',
+			__( 'Ends at a bus or parcel station', 'cetech-woocommerce-delivery-engine' ),
+			! empty( $record['ends_at_station'] ),
+			__( 'Tick this when you take the parcel to a station and not to the customer’s address. Staff and customers then read about the station after the order. It changes no price and nothing at checkout. Ask customers in the description above to write the station in the order notes.', 'cetech-woocommerce-delivery-engine' )
+		);
 		AdminFormHelper::text_field(
 			'service_level',
 			__( 'Estimated delivery', 'cetech-woocommerce-delivery-engine' ),
@@ -338,6 +345,7 @@ final class DeliveryOffersPage {
 			: null;
 
 		$previous = $id > 0 ? $this->repository->findById( $id ) : null;
+		$previous = null === $previous ? null : $previous + [ 'ends_at_station' => StationDeliveryOptions::includes( $id ) ];
 
 		$payload = [
 			'id'                     => $id,
@@ -366,15 +374,20 @@ final class DeliveryOffersPage {
 			$this->action_handler->redirect( self::SLUG );
 		}
 
+		$station       = ! empty( $input['ends_at_station'] ) && DeliveryRoute::StorePickup->value !== (string) $input['route'];
+		$station_saved = StationDeliveryOptions::set( $saved_id, $station );
+
 		$audit_logged = $this->audit_logger->log(
 			$id > 0 ? 'updated' : 'created',
 			'delivery_offer',
 			$saved_id,
 			$previous,
-			$this->repository->findById( $saved_id )
+			( $this->repository->findById( $saved_id ) ?? [] ) + [ 'ends_at_station' => StationDeliveryOptions::includes( $saved_id ) ]
 		);
 
-		if ( $audit_logged ) {
+		if ( ! $station_saved ) {
+			$this->action_handler->notices()->flash_warning( __( 'Delivery Option saved, but not the tick for the station. Try again.', 'cetech-woocommerce-delivery-engine' ) );
+		} elseif ( $audit_logged ) {
 			$this->action_handler->notices()->flash_success(
 				$id > 0
 					? __( 'Delivery Option updated.', 'cetech-woocommerce-delivery-engine' )
@@ -462,6 +475,7 @@ final class DeliveryOffersPage {
 			$this->action_handler->redirect( self::SLUG );
 		}
 
+		StationDeliveryOptions::set( $id, false );
 		$audit_logged = $this->audit_logger->log( 'deleted', 'delivery_offer', $id, $previous, null );
 
 		if ( $audit_logged ) {
@@ -541,6 +555,7 @@ final class DeliveryOffersPage {
 			'final_mile_max_days'  => isset( $row['default_final_mile_max'] ) ? (int) $row['default_final_mile_max'] : null,
 			'display_priority'     => (int) ( $row['display_priority'] ?? 100 ),
 			'status'               => (string) ( $row['status'] ?? RecordStatus::Active->value ),
+			'ends_at_station'      => StationDeliveryOptions::includes( $id ),
 		];
 	}
 
@@ -566,6 +581,7 @@ final class DeliveryOffersPage {
 			'final_mile_max_days'  => $_POST['final_mile_max_days'] ?? '',
 			'display_priority'     => $_POST['display_priority'] ?? 100,
 			'status'               => isset( $_POST['status'] ) ? wp_unslash( (string) $_POST['status'] ) : '',
+			'ends_at_station'      => isset( $_POST['ends_at_station'] ) ? '1' : '',
 		];
 	}
 
@@ -586,6 +602,7 @@ final class DeliveryOffersPage {
 			'carrier_display_name' => (string) ( $draft['carrier_display_name'] ?? '' ),
 			'display_priority'     => AdminFormHelper::int_or_null( $draft['display_priority'] ?? 100 ) ?? 100,
 			'status'               => (string) ( $draft['status'] ?? RecordStatus::Active->value ),
+			'ends_at_station'      => ! empty( $draft['ends_at_station'] ),
 			'processing_min_days'  => AdminFormHelper::int_or_null( $draft['processing_min_days'] ?? null ),
 			'processing_max_days'  => AdminFormHelper::int_or_null( $draft['processing_max_days'] ?? null ),
 			'transit_min_days'     => AdminFormHelper::int_or_null( $draft['transit_min_days'] ?? null ),

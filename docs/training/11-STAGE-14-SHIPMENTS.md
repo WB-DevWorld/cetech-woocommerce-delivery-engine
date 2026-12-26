@@ -85,6 +85,20 @@ Good to know:
 
 ---
 
+### When the parcel goes to a station
+
+Some Delivery Options end at a bus or parcel station and not at the customer's address. Whoever manages Delivery Options ticks **Ends at a bus or parcel station** on each of them. The tick is never set by itself, and it changes no price and nothing at checkout. It also works for orders that are already open. Then:
+
+- **Check the order** asks whether you know the station. **Station, as the customer wrote it** shows the order note. If nothing is written, a warning says so: call the customer, and write the station in the customer's note on the order.
+- After **It has left the shop**, the next button is **The station has the parcel**. The status is then In transit, and staff pages call it **With the station**.
+- Record **The customer has the goods** only when you know it. Call the customer if you are not sure.
+- The customer's page and the emails say **Estimated arrival at the station**, and never that a rider is on the way to their address.
+- A rider sees **Take this to the station** and the button **The station has it**. The parcel then leaves the rider's list.
+
+If staff or another system record **Out for delivery** all the same, it reads **On the way to the station**. The list of statuses, the history and the API keep the general names.
+
+---
+
 ## Shipments menu
 
 When shipment records are on, authorised staff see **Delivery Engine → Shipments**. It lists every delivery and pickup, finished ones too. For what has to be done now, use **Delivery Work**.
@@ -337,7 +351,7 @@ Enter, when you have them:
 Customers get **Track shipment** only when:
 
 1. shipment records are on
-2. customer tracking links are on
+2. customer tracking links are on. While they are off, the tracking form says so, and customers see only the carrier and the number
 3. the stored URL is a safe http/https link
 
 No URL, or an unsafe URL, means **no** customer Track button.
@@ -349,7 +363,7 @@ This release does **not** poll carriers or update tracking automatically.
 ## Original vs current estimated delivery
 
 - **Original estimated delivery** is what the customer was given at checkout. It stays on the record.
-- **Current estimated delivery** may be updated later if the operational estimate changes.
+- **Current estimated delivery** may be updated later if the operational estimate changes. Pick the **New date**, and the customer reads the day with its date, such as Monday 28 December 2026. For more than one day, write it in your own words, with the dates. Words without a date are saved with a warning.
 
 Updating the current estimate does **not** overwrite the original. Customers may see that the estimate was updated. Internal reasons stay internal.
 

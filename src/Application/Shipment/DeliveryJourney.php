@@ -48,7 +48,9 @@ final class DeliveryJourney {
 		public readonly ShipmentStatus $status,
 		public readonly bool $pickup,
 		public readonly string $step,
-		public readonly string $stage
+		public readonly string $stage,
+		/** The delivery ends at a bus or parcel station, not at the customer's address. */
+		public readonly bool $station = false
 	) {
 	}
 
@@ -60,7 +62,7 @@ final class DeliveryJourney {
 		$pickup = $shipment->isPickup();
 		$status = $shipment->status;
 
-		return new self( $status, $pickup, self::step_for( ShipmentStatus::Delayed === $status ? ( $before_delay ?? ShipmentStatus::Processing ) : $status, $pickup, $packed ), self::stage_for( $status, $pickup, $packed ) );
+		return new self( $status, $pickup, self::step_for( ShipmentStatus::Delayed === $status ? ( $before_delay ?? ShipmentStatus::Processing ) : $status, $pickup, $packed ), self::stage_for( $status, $pickup, $packed ), StationDeliveryOptions::serves( $shipment ) );
 	}
 
 	/**
@@ -113,7 +115,8 @@ final class DeliveryJourney {
 		$next = match ( $this->status ) {
 			ShipmentStatus::AwaitingFulfilment, ShipmentStatus::ReturnedToStore => ShipmentStatus::Processing,
 			ShipmentStatus::Processing => $this->pickup ? ShipmentStatus::ReadyForCollection : ( self::SEND === $this->step ? ShipmentStatus::Dispatched : null ),
-			ShipmentStatus::Dispatched, ShipmentStatus::FailedAttempt => ShipmentStatus::OutForDelivery,
+			ShipmentStatus::Dispatched => $this->station ? ShipmentStatus::InTransit : ShipmentStatus::OutForDelivery,
+			ShipmentStatus::FailedAttempt => ShipmentStatus::OutForDelivery,
 			ShipmentStatus::InTransit, ShipmentStatus::OutForDelivery => ShipmentStatus::Delivered,
 			ShipmentStatus::ReadyForCollection => ShipmentStatus::Collected,
 			ShipmentStatus::Delayed => null !== $before_delay && $this->allows( $before_delay ) ? $before_delay : ShipmentStatus::Processing,
@@ -124,13 +127,21 @@ final class DeliveryJourney {
 	}
 
 	/**
+	 * Whether staff are offered this status now. A parcel for a station goes from the shop to the station,
+	 * and what the station does with it is not a rider's trip of ours. The status stays allowed elsewhere.
+	 */
+	public function offers( ShipmentStatus $target ): bool {
+		return ! $this->station || ShipmentStatus::OutForDelivery !== $target || ! in_array( $this->status, [ ShipmentStatus::Dispatched, ShipmentStatus::InTransit ], true );
+	}
+
+	/**
 	 * The status a shipment had while it was at this step. Used to go back when something was recorded by mistake.
 	 */
-	public static function status_at( string $step ): ?ShipmentStatus {
+	public static function status_at( string $step, bool $station = false ): ?ShipmentStatus {
 		return match ( $step ) {
 			self::CHECK => ShipmentStatus::AwaitingFulfilment,
 			self::PACK, self::PREPARE, self::SEND => ShipmentStatus::Processing,
-			self::DELIVER => ShipmentStatus::OutForDelivery,
+			self::DELIVER => $station ? ShipmentStatus::InTransit : ShipmentStatus::OutForDelivery,
 			self::COLLECT => ShipmentStatus::ReadyForCollection,
 			default => null,
 		};

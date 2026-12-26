@@ -188,7 +188,7 @@ final class CustomerShipmentRenderer {
 			return;
 		}
 
-		$label = __( 'Estimated delivery to your address', 'cetech-woocommerce-delivery-engine' );
+		$label = $card->to_station ? __( 'Estimated arrival at the station', 'cetech-woocommerce-delivery-engine' ) : __( 'Estimated delivery to your address', 'cetech-woocommerce-delivery-engine' );
 		$value = $card->eta_text;
 
 		if ( $card->eta_was_updated ) {

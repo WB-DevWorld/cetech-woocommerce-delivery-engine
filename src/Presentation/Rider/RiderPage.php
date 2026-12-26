@@ -11,6 +11,7 @@ use CetechDeliveryEngine\Application\Rider\RiderLinks;
 use CetechDeliveryEngine\Application\Rider\RiderPayment;
 use CetechDeliveryEngine\Application\Rider\RiderStop;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusTransitionPolicy;
+use CetechDeliveryEngine\Application\Shipment\StationDeliveryOptions;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Rider\Rider;
 use CetechDeliveryEngine\Presentation\Rest\RateLimit\PublicRateLimiter;
@@ -106,6 +107,7 @@ final class RiderPage {
 
 		return match ( self::text( $post, 'do' ) ) {
 			'start'     => $this->service->start( $rider, $shipment_id ),
+			'station'   => $this->service->at_station( $rider, $shipment_id ),
 			'delivered' => $this->service->delivered( $rider, $shipment_id, 'full' === self::text( $post, 'cash' ) ? $due : self::text( $post, 'amount' ), $due ),
 			'failed'    => $this->service->failed( $rider, $shipment_id, self::text( $post, 'reason' ), self::text( $post, 'note' ) ),
 			default     => RiderActionResult::NotPossible,
@@ -154,7 +156,12 @@ final class RiderPage {
 			return '';
 		}
 		$id   = $shipment->id;
-		$html = '<article id="d' . $id . '"><h2>' . esc_html( self::order_title( $stop ) ) . '<span class="tag">' . esc_html( $shipment->status->label() ) . '</span></h2>';
+		$html = '<article id="d' . $id . '"><h2>' . esc_html( self::order_title( $stop ) ) . '<span class="tag">' . esc_html( StationDeliveryOptions::status_label( $shipment ) ) . '</span></h2>';
+
+		$station = StationDeliveryOptions::serves( $shipment );
+		if ( $station ) {
+			$html .= '<p class="note"><strong>' . esc_html__( 'Take this to the station, not to the customer’s address.', 'cetech-woocommerce-delivery-engine' ) . '</strong>' . ( '' === $contact->customer_note ? ' ' . esc_html__( 'The customer did not write which station. Ask the shop.', 'cetech-woocommerce-delivery-engine' ) : '' ) . '</p>';
+		}
 
 		$html .= [] === $contact->address_lines
 			? '<p class="address">' . esc_html__( 'No address on the order. Ask the shop.', 'cetech-woocommerce-delivery-engine' ) . '</p>'
@@ -193,7 +200,9 @@ final class RiderPage {
 		}
 
 		$can = static fn ( ShipmentStatus $to ): bool => ShipmentStatusTransitionPolicy::allows_normal( $shipment->status, $to, $shipment->fulfilment_choice );
-		if ( $can( ShipmentStatus::OutForDelivery ) ) {
+		if ( $station && $can( ShipmentStatus::InTransit ) ) {
+			$html .= self::form( $id, 'station', '<button>' . esc_html__( 'The station has it', 'cetech-woocommerce-delivery-engine' ) . '</button>' );
+		} elseif ( $can( ShipmentStatus::OutForDelivery ) ) {
 			$html .= self::form( $id, 'start', '<button>' . esc_html( ShipmentStatus::FailedAttempt === $shipment->status ? __( 'Try again now', 'cetech-woocommerce-delivery-engine' ) : __( 'I am on my way', 'cetech-woocommerce-delivery-engine' ) ) . '</button>' );
 		}
 		if ( $can( ShipmentStatus::Delivered ) && RiderPayment::ASK_SHOP !== $payment->state ) {
@@ -270,6 +279,7 @@ final class RiderPage {
 		return match ( $result ) {
 			RiderActionResult::Started       => __( 'Saved. The shop sees that you are on your way.', 'cetech-woocommerce-delivery-engine' ),
 			RiderActionResult::Delivered     => __( 'Saved: delivered.', 'cetech-woocommerce-delivery-engine' ),
+			RiderActionResult::AtStation     => __( 'Saved: the station has it.', 'cetech-woocommerce-delivery-engine' ),
 			RiderActionResult::Failed        => __( 'Saved: not delivered. Keep the goods until you hear from the shop.', 'cetech-woocommerce-delivery-engine' ),
 			RiderActionResult::NotYours      => __( 'That delivery is not on your list any more.', 'cetech-woocommerce-delivery-engine' ),
 			RiderActionResult::NotPossible   => __( 'Not saved. The shop changed this delivery. Look at the list again, or call the shop.', 'cetech-woocommerce-delivery-engine' ),

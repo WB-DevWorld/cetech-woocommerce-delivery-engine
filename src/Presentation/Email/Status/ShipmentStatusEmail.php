@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Presentation\Email\Status;
 
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusEmailContent;
+use CetechDeliveryEngine\Application\Shipment\StationDeliveryOptions;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Shipment\Shipment;
 use WC_Email;
@@ -171,6 +172,11 @@ abstract class ShipmentStatusEmail extends WC_Email {
 
 	private function status_link(): string {
 		return null !== $this->shipment && $this->object instanceof WC_Order ? $this->details->status_link( $this->object ) : '';
+	}
+
+	/** False in WooCommerce's settings and preview, where there is no shipment. */
+	protected function goes_to_station(): bool {
+		return null !== $this->shipment && StationDeliveryOptions::serves( $this->shipment );
 	}
 
 	private function link_label(): string {

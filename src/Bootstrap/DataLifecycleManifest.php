@@ -152,6 +152,8 @@ final class DataLifecycleManifest {
 		'cetech_de_company_days_connection', 'cetech_de_company_days',
 		// Delivery Options whose date counts from the payment (PaymentDateOptions::OPTION).
 		'cetech_de_payment_date_options',
+		// Delivery Options that end at a station (StationDeliveryOptions::OPTION).
+		'cetech_de_station_options',
 	];
 	/** The counted Needs Attention list (NeedsAttentionSnapshotStore::option_names()). It is made again from the saved settings. */
 	public const ATTENTION_OPTIONS = [
@@ -478,6 +480,7 @@ final class DataLifecycleManifest {
 			self::UNINSTALL_INTENT => 'src/Presentation/Admin/DeliverySettingsPage.php',
 			self::FULL_DELETE_REQUEST => 'src/Bootstrap/FullDelete.php',
 			'cetech_de_payment_date_options' => 'src/Application/PromiseDates/PaymentDateOptions.php',
+			'cetech_de_station_options' => 'src/Application/Shipment/StationDeliveryOptions.php',
 			'cetech_de_company_days_connection' => 'src/Application/CompanyDays/CompanyDaysConnection.php',
 			'cetech_de_company_days' => 'src/Application/CompanyDays/CompanyDaysStore.php',
 			'cetech_de_holidays' => 'src/Application/Holiday/HolidayStore.php',

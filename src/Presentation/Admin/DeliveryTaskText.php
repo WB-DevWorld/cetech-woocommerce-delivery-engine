@@ -14,14 +14,14 @@ use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
  */
 final class DeliveryTaskText {
 
-	public static function step( string $step ): string {
+	public static function step( string $step, bool $station = false ): string {
 		return match ( $step ) {
 			DeliveryJourney::CHECK   => __( 'Check the order', 'cetech-woocommerce-delivery-engine' ),
 			DeliveryJourney::PACK    => __( 'Pack the goods', 'cetech-woocommerce-delivery-engine' ),
 			DeliveryJourney::SEND    => __( 'Send it out', 'cetech-woocommerce-delivery-engine' ),
 			DeliveryJourney::PREPARE => __( 'Set the goods aside', 'cetech-woocommerce-delivery-engine' ),
 			DeliveryJourney::COLLECT => __( 'Hand over to the customer', 'cetech-woocommerce-delivery-engine' ),
-			default                  => __( 'Deliver to the customer', 'cetech-woocommerce-delivery-engine' ),
+			default                  => $station ? __( 'Deliver through the station', 'cetech-woocommerce-delivery-engine' ) : __( 'Deliver to the customer', 'cetech-woocommerce-delivery-engine' ),
 		};
 	}
 
@@ -39,6 +39,15 @@ final class DeliveryTaskText {
 
 	/** The heading of the task that is open now. */
 	public static function title( DeliveryJourney $journey ): string {
+		return match ( $journey->station ? $journey->status : null ) {
+			ShipmentStatus::Dispatched     => __( 'Record when the station has the parcel', 'cetech-woocommerce-delivery-engine' ),
+			ShipmentStatus::InTransit      => __( 'Wait until the customer has the goods', 'cetech-woocommerce-delivery-engine' ),
+			ShipmentStatus::OutForDelivery => __( 'Wait until the customer has the goods', 'cetech-woocommerce-delivery-engine' ),
+			default                        => self::ordinary_title( $journey ),
+		};
+	}
+
+	private static function ordinary_title( DeliveryJourney $journey ): string {
 		return match ( $journey->status ) {
 			ShipmentStatus::Dispatched      => __( 'Say who is bringing it to the customer', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentStatus::InTransit       => __( 'Wait for the courier or station', 'cetech-woocommerce-delivery-engine' ),
@@ -49,11 +58,23 @@ final class DeliveryTaskText {
 			ShipmentStatus::Delivered       => __( 'Finished: the customer has the goods', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentStatus::Collected       => __( 'Finished: the customer collected the goods', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentStatus::Cancelled       => __( 'Cancelled: nothing more to do', 'cetech-woocommerce-delivery-engine' ),
-			default                         => self::step( $journey->step ),
+			default                         => self::step( $journey->step, $journey->station ),
 		};
 	}
 
 	public static function instruction( DeliveryJourney $journey ): string {
+		return match ( $journey->station ? $journey->status : null ) {
+			ShipmentStatus::AwaitingFulfilment => __( 'Read the order below. Check that the goods are in the shop, that the phone number is right, and that you know which station the customer wants.', 'cetech-woocommerce-delivery-engine' ),
+			ShipmentStatus::Dispatched         => __( 'The goods have left the shop for the station. Record it when the station has taken the parcel.', 'cetech-woocommerce-delivery-engine' ),
+			ShipmentStatus::InTransit          => __( 'The station has the parcel. Come back when you know that the customer has the goods. Call the customer if you are not sure.', 'cetech-woocommerce-delivery-engine' ),
+			ShipmentStatus::OutForDelivery     => __( 'The parcel is on the way to the station. Come back when you know that the customer has the goods. Call the customer if you are not sure.', 'cetech-woocommerce-delivery-engine' ),
+			default                            => DeliveryJourney::SEND === $journey->step && $journey->station && ShipmentStatus::Processing === $journey->status
+				? __( 'Take the parcel to the station, or give it to a rider who takes it there. Record it when the goods leave the shop.', 'cetech-woocommerce-delivery-engine' )
+				: self::ordinary_instruction( $journey ),
+		};
+	}
+
+	private static function ordinary_instruction( DeliveryJourney $journey ): string {
 		return match ( $journey->status ) {
 			ShipmentStatus::AwaitingFulfilment => $journey->pickup
 				? __( 'Read the order below. Check that the goods are in the shop and that you can reach the customer.', 'cetech-woocommerce-delivery-engine' )
@@ -83,7 +104,15 @@ final class DeliveryTaskText {
 	}
 
 	/** A button that records a status, named after what is then true. */
-	public static function button( ShipmentStatus $from, ShipmentStatus $to, bool $pickup ): string {
+	public static function button( ShipmentStatus $from, ShipmentStatus $to, bool $pickup, bool $station = false ): string {
+		if ( $station && in_array( $to, [ ShipmentStatus::InTransit, ShipmentStatus::OutForDelivery ], true ) ) {
+			$solved = ShipmentStatus::Delayed === $from;
+
+			return ShipmentStatus::InTransit === $to
+				? ( $solved ? __( 'Solved: the station has the parcel', 'cetech-woocommerce-delivery-engine' ) : __( 'The station has the parcel', 'cetech-woocommerce-delivery-engine' ) )
+				: ( $solved ? __( 'Solved: it is on the way to the station', 'cetech-woocommerce-delivery-engine' ) : __( 'Try again: it is on the way to the station', 'cetech-woocommerce-delivery-engine' ) );
+		}
+
 		if ( ShipmentStatus::Delayed === $from && ShipmentStatus::Cancelled !== $to ) {
 			return match ( $to ) {
 				ShipmentStatus::Processing         => $pickup ? __( 'Solved: set the goods aside', 'cetech-woocommerce-delivery-engine' ) : __( 'Solved: go back to packing', 'cetech-woocommerce-delivery-engine' ),
@@ -117,7 +146,15 @@ final class DeliveryTaskText {
 	}
 
 	/** The receipt after a status was saved. */
-	public static function recorded( ShipmentStatus $to, bool $pickup ): string {
+	public static function recorded( ShipmentStatus $to, bool $pickup, bool $station = false ): string {
+		return match ( $station ? $to : null ) {
+			ShipmentStatus::InTransit      => __( 'Saved: the station has the parcel.', 'cetech-woocommerce-delivery-engine' ),
+			ShipmentStatus::OutForDelivery => __( 'Saved: it is on the way to the station.', 'cetech-woocommerce-delivery-engine' ),
+			default                        => self::ordinary_recorded( $to, $pickup ),
+		};
+	}
+
+	private static function ordinary_recorded( ShipmentStatus $to, bool $pickup ): string {
 		return match ( $to ) {
 			ShipmentStatus::Processing         => $pickup ? __( 'Saved: the order is checked. Set the goods aside now.', 'cetech-woocommerce-delivery-engine' ) : __( 'Saved: the order is checked. Pack the goods now.', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentStatus::Dispatched         => __( 'Saved: it has left the shop.', 'cetech-woocommerce-delivery-engine' ),
@@ -136,6 +173,19 @@ final class DeliveryTaskText {
 
 	/** Where the goods are and whose turn it is. Somebody who may only look is not told that it is their turn. */
 	public static function holder( DeliveryJourney $journey, string $rider = '', bool $may_act = true ): string {
+		$station = match ( $journey->station ? $journey->status : null ) {
+			ShipmentStatus::Dispatched, ShipmentStatus::OutForDelivery => $may_act
+				? __( 'The goods are on the way to the station. You record what happens next.', 'cetech-woocommerce-delivery-engine' )
+				: __( 'The goods are on the way to the station.', 'cetech-woocommerce-delivery-engine' ),
+			ShipmentStatus::InTransit => $may_act
+				? __( 'The station has the goods. You record the result.', 'cetech-woocommerce-delivery-engine' )
+				: __( 'The station has the goods.', 'cetech-woocommerce-delivery-engine' ),
+			default => null,
+		};
+		if ( null !== $station ) {
+			return $station;
+		}
+
 		if ( ! $may_act ) {
 			$looking = match ( $journey->status ) {
 				ShipmentStatus::AwaitingFulfilment, ShipmentStatus::Processing, ShipmentStatus::ReturnedToStore => __( 'The shop has the goods.', 'cetech-woocommerce-delivery-engine' ),
@@ -175,12 +225,12 @@ final class DeliveryTaskText {
 	/** The button in a list that opens the task. */
 	public static function open_button( DeliveryJourney $journey ): string {
 		return match ( $journey->status ) {
-			ShipmentStatus::Dispatched => __( 'Say who has it', 'cetech-woocommerce-delivery-engine' ),
+			ShipmentStatus::Dispatched => $journey->station ? __( 'Record the station', 'cetech-woocommerce-delivery-engine' ) : __( 'Say who has it', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentStatus::InTransit, ShipmentStatus::OutForDelivery => __( 'Record the result', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentStatus::FailedAttempt, ShipmentStatus::ReturnedToStore, ShipmentStatus::Delayed => __( 'Solve the problem', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentStatus::ReadyForCollection => __( 'Hand over', 'cetech-woocommerce-delivery-engine' ),
 			ShipmentStatus::Delivered, ShipmentStatus::Collected, ShipmentStatus::Cancelled => __( 'Look at it', 'cetech-woocommerce-delivery-engine' ),
-			default => self::step( $journey->step ),
+			default => self::step( $journey->step, $journey->station ),
 		};
 	}
 
@@ -191,7 +241,7 @@ final class DeliveryTaskText {
 		}
 
 		/* translators: 1: number of the step, 2: number of steps, 3: name of the step */
-		return sprintf( __( 'Step %1$d of %2$d: %3$s', 'cetech-woocommerce-delivery-engine' ), $journey->number(), count( $journey->steps() ), self::step( $journey->step ) );
+		return sprintf( __( 'Step %1$d of %2$d: %3$s', 'cetech-woocommerce-delivery-engine' ), $journey->number(), count( $journey->steps() ), self::step( $journey->step, $journey->station ) );
 	}
 
 	public static function reason_label( ShipmentStatus $target ): string {

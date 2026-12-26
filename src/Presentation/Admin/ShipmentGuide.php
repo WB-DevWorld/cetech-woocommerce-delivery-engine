@@ -12,6 +12,7 @@ use CetechDeliveryEngine\Application\Shipment\ShipmentDispatchDate;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusTransitionPolicy;
 use CetechDeliveryEngine\Application\Shipment\ShipmentWorkspaceDetail;
 use CetechDeliveryEngine\Application\Shipment\ShipmentWorkspaceQuery;
+use CetechDeliveryEngine\Application\Shipment\StationDeliveryOptions;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Domain\Enum\ShipmentEventType;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
@@ -74,7 +75,7 @@ final class ShipmentGuide {
 		echo '<h1>' . esc_html( sprintf( __( '%1$s %2$s for %3$s', 'cetech-woocommerce-delivery-engine' ), $detail->shipment->isPickup() ? __( 'Pickup', 'cetech-woocommerce-delivery-engine' ) : __( 'Delivery', 'cetech-woocommerce-delivery-engine' ), ShipmentPresentation::staff_reference( $detail->shipment ), $detail->customer_label ) ) . '</h1>';
 		echo '<p class="cetech-de-guide-sub">';
 		echo null !== $detail->order_edit_url && '' !== $detail->order_edit_url ? '<a href="' . esc_url( $detail->order_edit_url ) . '">' . esc_html( $order ) . '</a>' : esc_html( $order );
-		echo ' <span class="' . esc_attr( ShipmentPresentation::status_badge_class( $detail->shipment->status ) ) . '">' . esc_html( $detail->shipment->status->label() ) . '</span>';
+		echo ' <span class="' . esc_attr( ShipmentPresentation::status_badge_class( $detail->shipment->status ) ) . '">' . esc_html( StationDeliveryOptions::status_label( $detail->shipment ) ) . '</span>';
 		echo '</p></header>';
 	}
 
@@ -94,7 +95,7 @@ final class ShipmentGuide {
 				default => [ 'is-later', __( 'Later', 'cetech-woocommerce-delivery-engine' ) ],
 			};
 
-			$name = '<span class="cetech-de-guide-step-name">' . esc_html( DeliveryTaskText::step( $step ) ) . '</span>';
+			$name = '<span class="cetech-de-guide-step-name">' . esc_html( DeliveryTaskText::step( $step, $journey->station ) ) . '</span>';
 			$url  = $done && $step !== $viewed ? $back->shipment_url( $shipment->id, [ 'step' => $step ] ) : ( $here && '' !== $viewed ? $back->shipment_url( $shipment->id ) : '' );
 
 			echo '<li class="' . esc_attr( $class . ( $step === $viewed ? ' is-viewed' : '' ) ) . '"' . ( $here ? ' aria-current="step"' : '' ) . '>';
@@ -111,10 +112,10 @@ final class ShipmentGuide {
 	 *
 	 * @param list<string> $steps
 	 */
-	public static function render_new_order_steps( array $steps ): void {
+	public static function render_new_order_steps( array $steps, bool $station = false ): void {
 		echo '<nav aria-label="' . esc_attr__( 'Steps of this order', 'cetech-woocommerce-delivery-engine' ) . '"><ol class="cetech-de-guide-steps">';
 		foreach ( $steps as $index => $step ) {
-			echo ( 0 === $index ? '<li class="is-here" aria-current="step">' : '<li class="is-later">' ) . '<span class="cetech-de-guide-step-mark" aria-hidden="true">' . esc_html( (string) ( $index + 1 ) ) . '</span><span class="cetech-de-guide-step-text"><span class="cetech-de-guide-step-name">' . esc_html( DeliveryTaskText::step( $step ) ) . '</span><span class="cetech-de-guide-step-state">' . esc_html( 0 === $index ? __( 'You are here', 'cetech-woocommerce-delivery-engine' ) : __( 'Later', 'cetech-woocommerce-delivery-engine' ) ) . '</span></span></li>';
+			echo ( 0 === $index ? '<li class="is-here" aria-current="step">' : '<li class="is-later">' ) . '<span class="cetech-de-guide-step-mark" aria-hidden="true">' . esc_html( (string) ( $index + 1 ) ) . '</span><span class="cetech-de-guide-step-text"><span class="cetech-de-guide-step-name">' . esc_html( DeliveryTaskText::step( $step, $station ) ) . '</span><span class="cetech-de-guide-step-state">' . esc_html( 0 === $index ? __( 'You are here', 'cetech-woocommerce-delivery-engine' ) : __( 'Later', 'cetech-woocommerce-delivery-engine' ) ) . '</span></span></li>';
 		}
 		echo '</ol></nav>';
 	}
@@ -224,6 +225,10 @@ final class ShipmentGuide {
 				$missing[] = __( 'There is no address on the order.', 'cetech-woocommerce-delivery-engine' );
 			}
 
+			if ( $journey->station && ShipmentStatus::InTransit !== $detail->shipment->status && '' === $detail->contact->customer_note ) {
+				$missing[] = __( 'The customer did not write which station.', 'cetech-woocommerce-delivery-engine' );
+			}
+
 			if ( '' === $detail->contact->phone ) {
 				$missing[] = __( 'There is no phone number on the order.', 'cetech-woocommerce-delivery-engine' );
 			}
@@ -306,8 +311,10 @@ final class ShipmentGuide {
 
 		self::fact( __( 'Phone', 'cetech-woocommerce-delivery-engine' ), ShipmentPresentation::phone_html( $detail->contact, $detail->order_number ) );
 
-		if ( null !== $detail->contact && '' !== $detail->contact->customer_note ) {
-			self::fact( __( 'Note from the customer', 'cetech-woocommerce-delivery-engine' ), '<strong>' . esc_html( $detail->contact->customer_note ) . '</strong>' );
+		[ $note_label, $note_html ] = ShipmentPresentation::customer_note( $detail->contact, $journey->station );
+
+		if ( '' !== $note_html ) {
+			self::fact( $note_label, $note_html );
 		}
 
 		echo '</dl></div><div><h3>' . esc_html( $shipment->isPickup() ? __( 'Pickup', 'cetech-woocommerce-delivery-engine' ) : __( 'Delivery', 'cetech-woocommerce-delivery-engine' ) ) . '</h3><dl>';
@@ -317,7 +324,7 @@ final class ShipmentGuide {
 			self::fact( __( 'Original estimate', 'cetech-woocommerce-delivery-engine' ), esc_html( (string) $shipment->eta_original ) );
 			self::fact( __( 'Current estimate', 'cetech-woocommerce-delivery-engine' ), esc_html( (string) $shipment->eta_current ) );
 		} else {
-			self::fact( $shipment->isPickup() ? __( 'Estimated time to prepare', 'cetech-woocommerce-delivery-engine' ) : __( 'Estimated delivery', 'cetech-woocommerce-delivery-engine' ), esc_html( ShipmentPresentation::list_eta_label( $shipment ) ) );
+			self::fact( $shipment->isPickup() ? __( 'Estimated time to prepare', 'cetech-woocommerce-delivery-engine' ) : ( $journey->station ? __( 'Estimated arrival at the station', 'cetech-woocommerce-delivery-engine' ) : __( 'Estimated delivery', 'cetech-woocommerce-delivery-engine' ) ), esc_html( ShipmentPresentation::list_eta_label( $shipment ) ) );
 		}
 
 		$last_day = ShipmentStatus::ReadyForCollection === $shipment->status ? CollectionHold::last_day( $detail->events ) : '';
@@ -360,7 +367,7 @@ final class ShipmentGuide {
 		$shipment = $detail->shipment;
 		$from     = $shipment->status;
 		$next     = $journey->next_status( DeliveryJourney::before_delay( $shipment, $detail->events ) );
-		$others   = array_filter( ShipmentStatusTransitionPolicy::normal_targets( $from, $shipment->fulfilment_choice ), static fn ( ShipmentStatus $target ): bool => $target !== $next );
+		$others   = array_filter( ShipmentStatusTransitionPolicy::normal_targets( $from, $shipment->fulfilment_choice ), static fn ( ShipmentStatus $target ): bool => $target !== $next && $journey->offers( $target ) );
 		$rare     = array_filter( $others, static fn ( ShipmentStatus $target ): bool => ShipmentStatus::Delayed === $from || in_array( $target, [ ShipmentStatus::Delayed, ShipmentStatus::Cancelled ], true ) );
 		$common   = array_diff_key( $others, $rare );
 
@@ -409,7 +416,7 @@ final class ShipmentGuide {
 
 	private function render_status_form( ShipmentWorkspaceDetail $detail, DeliveryJourney $journey, StaffReturn $back, ShipmentStatus $target, bool $primary ): void {
 		$shipment = $detail->shipment;
-		$label    = DeliveryTaskText::button( $shipment->status, $target, $shipment->isPickup() );
+		$label    = DeliveryTaskText::button( $shipment->status, $target, $shipment->isPickup(), $journey->station );
 		$reason   = ShipmentStatusTransitionPolicy::requires_reason( $shipment->status, $target, false );
 		$folded   = $reason && ! $primary;
 
@@ -459,12 +466,12 @@ final class ShipmentGuide {
 		$here  = $journey->is_finished()
 			? __( 'Return to the result', 'cetech-woocommerce-delivery-engine' )
 			/* translators: %s: name of the step */
-			: sprintf( __( 'Continue: %s', 'cetech-woocommerce-delivery-engine' ), DeliveryTaskText::step( $journey->step ) );
+			: sprintf( __( 'Continue: %s', 'cetech-woocommerce-delivery-engine' ), DeliveryTaskText::step( $journey->step, $journey->station ) );
 
 		echo '<section class="cetech-de-task" aria-labelledby="' . esc_attr( self::TASK_ID ) . '">';
 		/* translators: 1: number of the step, 2: number of steps */
 		echo '<p class="cetech-de-task-position">' . esc_html( sprintf( __( 'Step %1$d of %2$d, done', 'cetech-woocommerce-delivery-engine' ), $journey->number( $step ), count( $journey->steps() ) ) ) . '</p>';
-		echo '<h2 id="' . esc_attr( self::TASK_ID ) . '" tabindex="-1" data-cetech-de-focus>' . esc_html( DeliveryTaskText::step( $step ) ) . '</h2>';
+		echo '<h2 id="' . esc_attr( self::TASK_ID ) . '" tabindex="-1" data-cetech-de-focus>' . esc_html( DeliveryTaskText::step( $step, $journey->station ) ) . '</h2>';
 		echo '<p class="cetech-de-task-help">' . esc_html( null === $event ? __( 'This step is done.', 'cetech-woocommerce-delivery-engine' ) : self::who_and_when( $event ) ) . ' ' . esc_html__( 'You are only looking. Nothing changes.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		$this->render_facts( $detail, $journey );
 		echo '<p><a class="button button-primary button-hero" href="' . esc_url( $back->shipment_url( $detail->shipment->id ) ) . '">' . esc_html( $here ) . '</a></p>';
@@ -478,14 +485,14 @@ final class ShipmentGuide {
 
 	private function render_return_form( Shipment $shipment, DeliveryJourney $journey, StaffReturn $back, string $step, string $title ): void {
 		/* translators: %s: name of the step */
-		$label = sprintf( __( 'Go back to: %s', 'cetech-woocommerce-delivery-engine' ), DeliveryTaskText::step( $step ) );
+		$label = sprintf( __( 'Go back to: %s', 'cetech-woocommerce-delivery-engine' ), DeliveryTaskText::step( $step, $journey->station ) );
 
 		echo '<details class="cetech-de-task-choice"><summary class="button">' . esc_html( $title ) . '</summary>';
 		$this->open_form( ShipmentsPage::ACTION_RETURN_TO_STEP, $shipment, $journey, $back );
 		echo '<input type="hidden" name="step" value="' . esc_attr( $step ) . '" />';
 		echo '<p class="description">' . esc_html__( 'The customer gets no email about this. An email that was already sent stays sent, and the WooCommerce order itself is not changed.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		// Taking back "packed" is a note of its own and needs no explanation.
-		if ( DeliveryJourney::status_at( $step ) !== $shipment->status ) {
+		if ( DeliveryJourney::status_at( $step, $journey->station ) !== $shipment->status ) {
 			echo '<p><label for="cetech-de-return-reason">' . esc_html__( 'What was wrong', 'cetech-woocommerce-delivery-engine' ) . ' <span class="description">' . esc_html__( '(required, for staff only)', 'cetech-woocommerce-delivery-engine' ) . '</span></label><br /><textarea class="large-text" id="cetech-de-return-reason" name="status_reason" rows="2" required></textarea></p>';
 		}
 		$this->button( $label, false );

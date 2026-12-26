@@ -9,6 +9,7 @@ enum RiderActionResult: string {
 
 	case Started        = 'started';
 	case Delivered      = 'delivered';
+	case AtStation      = 'at_station';
 	case Failed         = 'failed';
 	case NotYours       = 'not_yours';
 	case NotPossible    = 'not_possible';
@@ -20,6 +21,6 @@ enum RiderActionResult: string {
 	case NotSaved       = 'not_saved';
 
 	public function ok(): bool {
-		return in_array( $this, [ self::Started, self::Delivered, self::Failed ], true );
+		return in_array( $this, [ self::Started, self::Delivered, self::AtStation, self::Failed ], true );
 	}
 }
