@@ -215,6 +215,8 @@ final class ShipmentGuide {
 			);
 		}
 
+		$this->render_changed_goods( $detail, $open, $order_url );
+
 		if ( null !== $detail->contact ) {
 			$missing = [];
 
@@ -242,6 +244,33 @@ final class ShipmentGuide {
 		}
 	}
 
+	/** The order was refunded in part, or edited, after this shipment was made. */
+	private function render_changed_goods( ShipmentWorkspaceDetail $detail, string $open, string $order_url ): void {
+		// A stopped order has its own warning, and nothing should go out at all.
+		if ( '' === $detail->order_status || in_array( $detail->order_status, self::STOPPED_ORDERS, true ) ) {
+			return;
+		}
+
+		if ( [] !== $detail->quantities_now ) {
+			AdminPageLayout::render_warning(
+				__( 'The order has changed: part of it was refunded or edited', 'cetech-woocommerce-delivery-engine' ),
+				__( 'Under "Goods" you see what the order has now. Pack that, not the earlier number.', 'cetech-woocommerce-delivery-engine' ),
+				$open,
+				$order_url
+			);
+		}
+
+		if ( [] !== $detail->not_on_a_shipment ) {
+			AdminPageLayout::render_warning(
+				/* translators: %s: goods, such as "1 × Tape, 2 × Drill" */
+				sprintf( __( 'On the order, but on none of its shipments: %s', 'cetech-woocommerce-delivery-engine' ), implode( ', ', $detail->not_on_a_shipment ) ),
+				__( 'Nobody is asked to send this. Ask whoever changed the order whether it goes with this delivery.', 'cetech-woocommerce-delivery-engine' ),
+				$open,
+				$order_url
+			);
+		}
+	}
+
 	private function render_facts( ShipmentWorkspaceDetail $detail, DeliveryJourney $journey ): void {
 		$shipment = $detail->shipment;
 
@@ -253,7 +282,12 @@ final class ShipmentGuide {
 			echo '<ul class="cetech-de-task-goods">';
 			foreach ( $detail->items as $item ) {
 				$facts = $detail->order_item_facts[ $item->order_item_id ] ?? [ 'name' => '', 'sku' => '', 'variation_id' => null ];
-				echo '<li><strong>' . esc_html( $item->quantity . ' ×' ) . '</strong> ' . esc_html( self::item_name( $item, $facts['name'] ) );
+				$now   = $detail->quantities_now[ $item->order_item_id ] ?? null;
+				echo '<li><strong>' . esc_html( ( $now ?? $item->quantity ) . ' ×' ) . '</strong> ' . esc_html( self::item_name( $item, $facts['name'] ) );
+				if ( null !== $now ) {
+					/* translators: %d: number of pieces */
+					echo ' <em>' . esc_html( sprintf( __( '(was %d)', 'cetech-woocommerce-delivery-engine' ), $item->quantity ) ) . '</em>';
+				}
 				if ( '' !== $facts['sku'] ) {
 					/* translators: %s: product code */
 					echo ' <span class="description">' . esc_html( sprintf( __( 'SKU %s', 'cetech-woocommerce-delivery-engine' ), $facts['sku'] ) ) . '</span>';

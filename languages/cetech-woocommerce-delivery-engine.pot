@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the CETECH WooCommerce Delivery Engine plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.42\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.43\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20463,4 +20463,32 @@ msgstr ""
 #: assets/blocks/shopping-destination/block.json
 msgctxt "block keyword"
 msgid "deliver to"
+msgstr ""
+
+#: src/Application/Diagnostics/ConfigurationHealthChecker.php
+msgid "Checkout refuses every order: no delivery method in WooCommerce"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "The order has changed: part of it was refunded or edited"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Under \"Goods\" you see what the order has now. Pack that, not the earlier number."
+msgstr ""
+
+#. translators: %s: goods, such as "1 × Tape, 2 × Drill"
+#: src/Presentation/Admin/ShipmentGuide.php
+#, php-format
+msgid "On the order, but on none of its shipments: %s"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
+msgid "Nobody is asked to send this. Ask whoever changed the order whether it goes with this delivery."
+msgstr ""
+
+#. translators: %d: number of pieces
+#: src/Presentation/Admin/ShipmentGuide.php
+#, php-format
+msgid "(was %d)"
 msgstr ""

@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.42
+Stable tag: 1.0.0-m3.0-dev.43
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -63,6 +63,11 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.43 =
+* Fixed: a shop without a location pack offered every shopper the options of every region, and refused some of them at checkout. The product page now asks for the region.
+* Fixed: after a partial refund or an edited order, the staff page still showed the first quantities to pack. It now shows what the order has now.
+* Added: the health check reports an error when the delivery method is in no WooCommerce shipping zone. Checkout refuses every order then.
 
 = 1.0.0-m3.0-dev.42 =
 * Added: another system can send the real dispatch time with the status Dispatched, as it already could with Delivered.

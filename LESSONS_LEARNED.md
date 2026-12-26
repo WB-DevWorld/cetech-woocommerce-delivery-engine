@@ -1014,3 +1014,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** Every line of the list can be found by its order number and by its customer.
 - **What we learned:** We had tried the staff pages at length by clicking from the list, and no trial record mentions a search for a waiting order. A search that wrongly finds nothing looks the same as an order that does not exist, so staff would not have reported it.
 - **Recommendation:** Take one line of each kind from a list and search for its number and its name. When a search finds nothing, say what was looked for, and check whether the thing exists at all.
+
+### 85. Rehearse the first day on a shop that already sells
+
+**Certainty:** Verified with browser orders on a throwaway shop, 26 December 2026. Not yet done on the live shop.
+
+- **Context:** The plugin was tested on staging, which had been set up step by step since autumn, and on clean test shops made by a script. The live shop has never had it.
+- **Challenge:** We installed it on a shop with old products, old orders and a flat rate, in the order a person would follow. Three faults showed in a few hours. Shoppers in Accra were offered the bus station option and then refused. With one WooCommerce setting forgotten, every order was refused, and the health check said nothing was wrong. After a partial refund, staff were told to pack the first quantity.
+- **Root cause:** Our test shops always had the town list and the delivery method, because the script adds them. So a missing step was never seen. The training page even said that the town list wasn't needed, which was not true for this case.
+- **Action:** The page asks for the region, the health check reports the missing method as an error, and the staff page shows what the order has now. The steps are in the [operations guide](docs/operations/OPERATIONS_GUIDE.md#first-install-on-a-shop-that-already-sells) in the order we tried them.
+- **Outcome:** The same shop then took a delivery order for Accra, one for Kumasi and a pickup order, and went back to its flat rate when the plugin was switched off.
+- **What we learned:** A set-up script hides the mistakes a person will make. A health check that never saw the mistake can't warn about it.
+- **Recommendation:** Before a go-live, rehearse the install on a shop with history. Leave out one step at a time, and check that something tells you which one is missing.

@@ -203,6 +203,30 @@ final class ShopperDeliveryLocationPrecisionTest extends TestCase {
 		self::assertSame( ShopperLocationPrecision::REASON_LEGACY_NO_PACK, $result->reason );
 	}
 
+	/** Without this, every shopper in Accra was offered the option for "Ghana except Greater Accra", and refused at checkout. */
+	public function test_without_a_pack_a_country_alone_still_asks_for_the_region_when_areas_differ_by_region(): void {
+		$fx = new ShopperLocationPrecisionFixture();
+		self::assertTrue( $fx->precision->evaluate( $fx->matching_country() )->sufficient );
+
+		$fx->add_active_zone( 4, 'Ghana except Greater Accra' );
+		$fx->groups->save_group(
+			[
+				'zone_id'          => 4,
+				'root_location_id' => $fx->geo->ghana->id,
+				'coverage_mode'    => CoverageMode::EntireExcept->value,
+				'status'           => RecordStatus::Active->value,
+				'members'          => [
+					[ 'location_id' => $fx->geo->greater_accra->id, 'membership' => 'exclude' ],
+				],
+			]
+		);
+
+		$result = $fx->precision->evaluate( $fx->matching_country() );
+		self::assertFalse( $result->sufficient );
+		self::assertSame( ShopperLocationPrecision::LEVEL_REGION, $result->required_level );
+		self::assertTrue( $fx->precision->evaluate( $fx->matching_greater_accra() )->sufficient );
+	}
+
 	public function test_does_not_walk_geography_tables(): void {
 		$fx = ( new ShopperLocationPrecisionFixture() )->with_usable_gh_pack();
 		$fx->add_greater_accra_entire_area();

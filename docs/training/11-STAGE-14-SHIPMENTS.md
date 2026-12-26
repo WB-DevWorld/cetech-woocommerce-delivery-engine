@@ -463,6 +463,7 @@ WooCommerce owns the refund money. Delivery Engine never changes what the custom
 - **Full item-quantity refund** of every item on a not-yet-dispatched shipment → that shipment can be auto-cancelled.
 - **Amount-only refund** (money refunded, no refund line quantities) → shipment status stays. **Needs Attention** asks for a physical fulfilment review.
 - **Partial quantity**, mixed, or unclear refunds → status stays; review required.
+- **What to pack after a partial refund or an edited order** → open the delivery in **Delivery Work**. "Goods" shows what the order has now, with the earlier number beside it: `1 × Tape (was 3)`. Pack that. If goods were added to the order after the shipment was made, the page names them. They are on no shipment, so ask whoever changed the order whether they go along.
 - **Any refund after dispatch / in transit / delivered** → do not auto-cancel. Review required.
 
 Never treat “order status = refunded” or a refund amount alone as proof that the physical goods were returned. Record that under [Returns](#returns).
