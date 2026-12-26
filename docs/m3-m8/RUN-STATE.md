@@ -113,7 +113,7 @@ Finished work is collected in `batch/m3-m8-2026-11`, one tested merge at a time.
 - A fresh Cash on Delivery order (#253).
 - An order for a product whose delivery settings name a supplier, an origin or a logistics profile (#266).
 - On the block checkout, a delivery order on a desktop screen and on a phone, with the address added from checkout.
-- From `dev.30`: the same goods with delivery in each currency of the switcher, on the product page, in the cart, at checkout and on the order. The delivery fee must be converted once. Where prices by weight or size are filled in, also a heavy product.
+- From `dev.30`: the same goods with delivery in each currency of the switcher, on the product page, in the cart, at checkout and on the order. The delivery fee must be converted once. Where prices by weight or size are filled in, also a heavy product. Passed on 26 December with `dev.32` in both currencies, without a heavy product. WoodMart's pop-up cart shows the delivery option and date, but no fee.
 - The product page, cart and checkout on a real iPhone and with the WoodMart theme (#277). They were tried only in Chromium with the Storefront theme.
 - An order paid online.
 - WP Rocket with promised dates and shortcodes switched on: a cached product page must not show one shopper's date or destination to another.

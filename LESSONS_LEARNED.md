@@ -910,7 +910,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 ### 76. Two plugins that both convert a price convert it twice
 
-**Certainty:** Verified on a throwaway shop with orders in a browser, 25 December 2026. Not on staging, and not with other switchers.
+**Certainty:** Verified on a throwaway shop with orders in a browser, 25 December 2026, and on staging with `dev.32` on 26 December. Other switchers: [82](#82-the-second-plugin-of-a-kind-shows-what-the-first-one-hid).
 
 - **Challenge:** Beside a currency switcher, a delivery fee was right on the product page and more than eleven times too high in the cart. The order was then refused.
 - **Root cause:** The plugin gave WooCommerce a fee in the shopper's currency. The switcher converts every shipping price and could not know that this one was done. The project had listed the switcher as "never tested" for months.
