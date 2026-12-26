@@ -62,6 +62,19 @@ final class CodAwaitingShipmentStore {
 		);
 	}
 
+	/** For an order that no longer exists. */
+	public function forget( int $order_id ): bool {
+		if ( ! in_array( $order_id, $this->awaiting_order_ids(), true ) ) {
+			return true;
+		}
+
+		return $this->mutate_index(
+			static fn ( array $ids ): array => array_values(
+				array_filter( $ids, static fn ( int $id ): bool => $id !== $order_id )
+			)
+		);
+	}
+
 	public function count(): int {
 		return count( $this->awaiting_order_ids() );
 	}

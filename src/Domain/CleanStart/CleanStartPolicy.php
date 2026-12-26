@@ -15,7 +15,7 @@ use CetechDeliveryEngine\Bootstrap\DataLifecycleManifest;
  */
 final class CleanStartPolicy {
 
-	public const VERSION = 6;
+	public const VERSION = 7;
 
 	/** The only mode so far: everything the plugin holds goes, installed locations stay. */
 	public const MODE = 'keep_location_packs';
@@ -78,6 +78,8 @@ final class CleanStartPolicy {
 		'cetech_de_data_lifecycle_uninstall_status', self::RECEIPTS_OPTION,
 		// The page stays in WordPress, and an access token is never shown again.
 		'cetech_de_delivery_status_page_id', 'cetech_de_whatsapp_connection',
+		// The company's days are not made in this shop, and the key is never shown again.
+		'cetech_de_company_days_connection', 'cetech_de_company_days',
 		// A decision about customers' data, not delivery setup.
 		'cetech_de_delivery_details_retention_months',
 		// Whom to tell when checkout refuses customers. Losing it would silence the emails without a word.
@@ -128,7 +130,7 @@ final class CleanStartPolicy {
 		'transient.delivery_status_client_bucket', 'transient.delivery_status_order_bucket',
 		'transient.storefront_options_rate_bucket', 'transient.api_rate_bucket', 'transient.search_terms', 'transient.product_message_types', 'transient.legacy_geography_response', DataLifecycleManifest::CACHE_CLASS,
 		'file.geography_generation_source', 'file.geography_incoming', 'file.geography_archive', 'file.external_source', 'file.clean_start_backup',
-		'queue.geography_tick', 'queue.geography_download', 'queue.geography_liveness', 'queue.schema6_tick', 'queue.data_lifecycle_tick', 'queue.events_run', 'queue.whatsapp_send', 'queue.refused_checkout_email',
+		'queue.geography_tick', 'queue.geography_download', 'queue.geography_liveness', 'queue.schema6_tick', 'queue.data_lifecycle_tick', 'queue.events_run', 'queue.whatsapp_send', 'queue.refused_checkout_email', 'queue.company_days_read',
 		'permissions.role_capabilities',
 	];
 

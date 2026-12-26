@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Bootstrap\Module;
 
-use CetechDeliveryEngine\Application\Holiday\HolidayStore;
+use CetechDeliveryEngine\Application\CompanyDays\ShopDeliveryDays;
 use CetechDeliveryEngine\Application\Order\{PromiseDateAfterPayment, PromiseOrderFreeze, PromiseOrderFreezeReader};
 use CetechDeliveryEngine\Application\PromiseDates\FrozenOrderPromiseReader;
 use CetechDeliveryEngine\Application\PromiseDates\NullFrozenOrderPromiseReader;
@@ -42,7 +42,7 @@ final class PromiseRulesModule implements PluginModule {
 	}
 
 	public function register( ServiceContainer $container ): void {
-		$container->singleton( PromiseRuleWindowCalculator::class, static fn ( ServiceContainer $c ): PromiseRuleWindowCalculator => new PromiseRuleWindowCalculator( $c->has( HolidayStore::class ) ? [ $c->get( HolidayStore::class ), 'days_without_delivery' ] : null ) );
+		$container->singleton( PromiseRuleWindowCalculator::class, static fn ( ServiceContainer $c ): PromiseRuleWindowCalculator => $c->has( ShopDeliveryDays::class ) ? new PromiseRuleWindowCalculator( [ $c->get( ShopDeliveryDays::class ), 'closed' ], [ $c->get( ShopDeliveryDays::class ), 'open' ] ) : new PromiseRuleWindowCalculator() );
 		// Switch off (or no switch service): no rule applies and every surface keeps the M2 duration.
 		$container->singleton( PromiseDateProvider::class, static fn ( ServiceContainer $c ): PromiseDateProvider => self::switched_on( $c ) ? self::rules_provider( $c ) : new NullPromiseDateProvider() );
 		$container->singleton( FrozenOrderPromiseReader::class, static fn ( ServiceContainer $c ): FrozenOrderPromiseReader => self::switched_on( $c ) ? $c->get( PromiseOrderFreezeReader::class ) : new NullFrozenOrderPromiseReader() );

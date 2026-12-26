@@ -101,14 +101,26 @@ final class ShipmentWritesTest extends RestTestCase {
 		self::assertSame( 422, $this->change( $shipment->id, [ 'status' => 'delivered' ] )->get_status() );
 	}
 
-	public function test_a_reported_dispatch_time_is_stored_and_a_missing_one_is_not_invented(): void {
+	public function test_a_reported_dispatch_time_is_stored_and_a_missing_one_is_now(): void {
 		$real     = time() - 5 * 3600;
 		$shipment = $this->shipment( ShipmentStatus::Processing );
 		$response = $this->change( $shipment->id, [ 'status' => 'dispatched', 'occurred_at' => gmdate( 'Y-m-d\TH:i:s', $real + 3600 ) . '+01:00' ] );
 		self::assertSame( [ 200, gmdate( 'Y-m-d\TH:i:s\Z', $real ), null ], [ $response->get_status(), $response->get_data()['dispatched_at'], $response->get_data()['delivered_at'] ] );
 
 		$other = $this->api->shipments->create( RestOrderFixtures::shipment( 4009, 'in_warehouse|delivery|1', ShipmentStatus::Processing, 1 ) );
-		self::assertNull( $this->change( $other->id, [ 'status' => 'dispatched' ], 'fixture-key-2001' )->get_data()['dispatched_at'] );
+		self::assertNotNull( $this->change( $other->id, [ 'status' => 'dispatched' ], 'fixture-key-2001' )->get_data()['dispatched_at'] );
+	}
+
+	public function test_a_typed_dispatch_date_stays_and_goods_that_came_back_get_a_new_one(): void {
+		$shipment = $this->shipment( ShipmentStatus::Processing );
+		$this->api->shipments->updateFieldsWithEvent( $shipment->id, [ 'dispatch_at' => '2026-11-21 08:00:00' ], [] );
+		self::assertSame( '2026-11-21T08:00:00Z', $this->change( $shipment->id, [ 'status' => 'dispatched' ], 'fixture-key-3001' )->get_data()['dispatched_at'] );
+
+		foreach ( [ 'out_for_delivery', 'failed_attempt', 'returned_to_store', 'processing' ] as $n => $status ) {
+			$response = $this->change( $shipment->id, [ 'status' => $status, 'reason' => 'x' ], 'fixture-key-301' . $n );
+		}
+		self::assertNull( $response->get_data()['dispatched_at'] );
+		self::assertNotNull( $this->change( $shipment->id, [ 'status' => 'dispatched' ], 'fixture-key-3020' )->get_data()['dispatched_at'] );
 	}
 
 	public function test_a_delivery_without_a_time_is_recorded_as_now_and_a_fast_clock_too(): void {

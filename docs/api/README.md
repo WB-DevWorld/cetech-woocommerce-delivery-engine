@@ -85,10 +85,11 @@ For a system that publishes products, such as the Commerce Bridge. Both routes o
   - `ready_for_collection` and `collected` exist only for `fulfilment_choice` `store_pickup`. The dispatch, transit, attempt, return and `delivered` statuses exist only for deliveries.
   - `occurred_at` is the real time of a dispatch or a delivery, because a request can arrive minutes or days later. It goes with `dispatched` and `delivered` only.
     - With `delivered` it becomes `delivered_at`. Without it, `delivered_at` is the time of the request.
-    - With `dispatched` it becomes `dispatched_at`, in place of a date staff typed before. Customers see its date on their order. Without it, `dispatched_at` stays as it is, so it is empty unless staff typed a date. Versions before `dev.42` refuse it here.
+    - With `dispatched` it becomes `dispatched_at`, in place of a date staff typed before. Customers see its date on their order. Without it, a date staff typed stays, and otherwise `dispatched_at` is the time of the request. Versions before `dev.42` refuse `occurred_at` here, and before `dev.46` an unreported time stays empty.
     - It must carry a time zone offset, and is refused with `cetech_de_rest_invalid_occurred_at` when it is in the future (5 minutes of clock difference are allowed) or more than 30 days ago.
     - The shipment history and the event's `timestamp` keep the time the change was recorded.
     - If the shipment already has the status, the request is accepted and the stored time stays as it is.
+  - `dispatched_at` is cleared when goods that left go back to `processing`, and set again at the next dispatch.
   - `delivered_at` is null for deliveries recorded before this field was filled. A correction that takes a shipment out of `delivered` clears it.
 - **Setting tracking details** covers `carrier`, `tracking_number` and `tracking_url`, with the rules of the shipment screen in WordPress. It is recorded in the shipment history under the calling user and raises `shipment.tracking_updated`.
   - Send only what should change. A field that is left out keeps its value; null or an empty text clears it.

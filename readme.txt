@@ -67,6 +67,15 @@ Restore the database backup and the older plugin folder together. An older versi
 = 1.0.0-m3.0-dev.48 =
 * Changed: the Delivery Report shows four answers first, then what needs someone, and keeps every figure with how it is counted closed until you open it. The figures and the files are the same.
 
+= 1.0.0-m3.0-dev.46 =
+* Changed: marking a delivery Dispatched fills in its dispatch date by itself. A date staff typed before stays.
+
+= 1.0.0-m3.0-dev.45 =
+* Changed: when an order is deleted for good, its shipments, returns and collection days are deleted too, so they no longer stay on the staff pages as open work. The trash changes nothing. If a rider still holds cash for the order, its records stay.
+
+= 1.0.0-m3.0-dev.44 =
+* Added: a shop can follow the closed and open days of its company in ERPNext. Optional and off; shops without ERPNext need nothing.
+
 = 1.0.0-m3.0-dev.43 =
 * Fixed: a shop without a location pack offered every shopper the options of every region, and refused some of them at checkout. The product page now asks for the region.
 * Fixed: after a partial refund or an edited order, the staff page still showed the first quantities to pack. It now shows what the order has now.

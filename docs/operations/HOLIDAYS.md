@@ -39,7 +39,7 @@ A shop in Ghana has the button **Fill in Ghana's public holidays**. It fills in 
 - It is not part of the configuration export.
 - At most 200 holidays. Those more than 400 days old leave the list at the next save.
 - Customers see the date they get, not a sentence about the holiday.
-- The shop's other systems (Medusa, the Bridge) do not read this list. The teams agree on theirs in [issue 285](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/285).
+- The shop's other systems (Medusa, the Bridge) do not read this list. A shop that uses ERPNext can [follow the company's days](COMPANY_DAYS.md) instead, and those win over this list.
 
 ## How it is built
 

@@ -73,7 +73,7 @@ final class DeliveryDetailsEraser {
 		$order->save_meta_data();
 	}
 
-	/** An order is being deleted for good: WooCommerce removes the order's fields, this the plugin's rows. */
+	/** Before an order is deleted for good, so its details are gone even if DeletedOrderHooks can't remove the rows afterwards. */
 	public function forget_deleted_order( int $order_id ): void {
 		if ( $order_id < 1 ) {
 			return;

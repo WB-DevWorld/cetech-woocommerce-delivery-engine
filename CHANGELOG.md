@@ -24,6 +24,27 @@ Not on staging yet. The number `dev.47` belongs to work that is not merged yet.
 - **Changed:** the Delivery Report reads at a glance. Four cards answer how many orders, how many late, how many failed and what delivery brought in. **Worth a look** lists what someone can still do, with a button to the right page. Every figure and how it is counted is below, closed until you open it, with currencies side by side. The figures, the rights and the downloaded files are the same.
 - **Database:** no change.
 
+## 1.0.0-m3.0-dev.46, 26 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Changed:** marking a delivery **Dispatched** stores that moment as its dispatch date, on every screen, on the rider's page and through the API. Customers see the date on their order. A date staff typed before stays, and a time sent through the API wins. When goods that left are prepared again, the date is cleared, so the next dispatch gets its own. The owner decided this on 26 December. Deliveries dispatched before this version keep an empty date.
+
+## 1.0.0-m3.0-dev.45, 26 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Changed:** when an order is deleted for good, its shipments with their items, history and promised dates, its returns and its collection days are deleted with it. Before, they stayed on Delivery Work and Shipments as open work for "Customer unavailable". The order also leaves the lists behind Needs Attention. **There is no undo except a backup.**
+- The trash changes nothing. While a rider holds cash for the order that was not handed in, its records stay, without the customer's details. The audit log and the events for other systems stay ([what goes and what stays](docs/operations/SECURITY_AND_PRIVACY.md#erase-export-and-keep-times)).
+- Orders deleted before this version keep their old records, and so do orders that are deleted directly in the database.
+
+## 1.0.0-m3.0-dev.44, 26 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** a shop can [follow the closed and open days of its company in ERPNext](docs/operations/COMPANY_DAYS.md). They are read once an hour, win over the shop's own holidays, and are shown on the Holidays page. When ERPNext can't be reached, the last days stay and customers go on ordering. New switch `enable_company_days`, off; the Activate button leaves it off. A shop without ERPNext changes in nothing.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.43, 26 December 2026 (development, database 16)
 
 Not on staging yet. Found while rehearsing a [first install](docs/operations/OPERATIONS_GUIDE.md#first-install-on-a-shop-that-already-sells) on a throwaway shop.

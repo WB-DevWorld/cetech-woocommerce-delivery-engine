@@ -66,6 +66,7 @@ final class DeliverySettingsPage {
 		'enable_returns',
 		'enable_product_messages',
 		'enable_refused_checkout_emails',
+		'enable_company_days',
 	];
 
 	public function __construct(
@@ -791,6 +792,11 @@ final class DeliverySettingsPage {
 				'flag'        => 'enable_product_messages',
 				'label'       => __( 'Messages with products', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Shows short messages with products, such as “Pre-order – Ready in 2 to 3 weeks”, on product pages, in lists, in the cart and on orders. Write them under Delivery Engine → Product Messages; until you do, nothing changes. They inform only: prices, stock and delivery stay as they are.', 'cetech-woocommerce-delivery-engine' ),
+			],
+			[
+				'flag'        => 'enable_company_days',
+				'label'       => __( 'Follow the company’s closed days in ERPNext', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'For companies that use ERPNext with the CETECH Commerce Bridge app. The shop reads every hour which days the company closes or keeps open, and uses them for promised dates; those days win over the shop’s own holidays. Set it up under Delivery Engine → Holidays; until you do, nothing changes. When ERPNext can’t be reached, the last days stay and customers can go on ordering. Shops without ERPNext leave this off.', 'cetech-woocommerce-delivery-engine' ),
 			],
 			[
 				'flag'        => 'enable_delivery_status_page',

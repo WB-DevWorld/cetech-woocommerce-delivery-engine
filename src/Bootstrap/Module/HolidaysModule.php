@@ -11,6 +11,7 @@ use CetechDeliveryEngine\Bootstrap\ServiceContainer;
 use CetechDeliveryEngine\Domain\Zone\DestinationZoneRepositoryInterface;
 use CetechDeliveryEngine\Presentation\Admin\AdminActionHandler;
 use CetechDeliveryEngine\Presentation\Admin\ConfigurationAuditLogger;
+use CetechDeliveryEngine\Presentation\Admin\Holidays\CompanyDaysSection;
 use CetechDeliveryEngine\Presentation\Admin\Holidays\HolidaysPage;
 use CetechDeliveryEngine\Presentation\Admin\PromiseRules\PromiseRuleSnapshot;
 use CetechDeliveryEngine\Presentation\Admin\PromiseRules\PromiseRulesScreenGateway;
@@ -37,7 +38,8 @@ final class HolidaysModule implements PluginModule {
 				$c->get( ConfigurationAuditLogger::class ),
 				static fn (): string => $c->get( ContextualEntityService::class )->store_country(),
 				static fn ( array $dates ): array => self::notes( $c, $dates ),
-				areas: static fn (): array => self::areas( $c )
+				areas: static fn (): array => self::areas( $c ),
+				company: CompanyDaysModule::switched_on( $c ) ? $c->get( CompanyDaysSection::class ) : null
 			)
 		);
 	}

@@ -14,6 +14,16 @@ interface DeliveryRecordStore {
 	public function erase_order( int $order_id ): void;
 
 	/**
+	 * Remove the shipments, returns and collection days of an order that no longer exists. All or nothing.
+	 *
+	 * Nothing is removed while the order still exists, or while a rider holds cash for it that was not
+	 * handed in. In the second case the customer's details go, as in erase_order().
+	 *
+	 * @return bool False when the records stay.
+	 */
+	public function remove_deleted_order( int $order_id ): bool;
+
+	/**
 	 * Orders with delivery details that have not been removed yet, that need no more delivery work and
 	 * were last changed before the given time.
 	 *
