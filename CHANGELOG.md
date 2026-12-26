@@ -17,6 +17,15 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.40, 26 December 2026 (development, database 16)
+
+Not on staging yet. The number `dev.39` belongs to other work.
+
+- **Fixed:** "Find" on Delivery Work did not find a cash on delivery order that nobody had started, although the order stood in the list. It now finds orders with and without a shipment.
+- **Added:** "Find" also takes `#54492`, `Order 54492`, the customer's name and the phone number, with or without the country code. When an order exists but has no delivery or pickup, the page says so and links to it.
+- **Changed:** each line on Delivery Work starts with the order number. The delivery's own number, such as `54492-D1`, stands below it.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.38, 26 December 2026 (development, database 16)
 
 Not on staging yet.

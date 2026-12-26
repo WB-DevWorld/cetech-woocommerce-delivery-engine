@@ -7,6 +7,7 @@ namespace CetechDeliveryEngine\Tests\Unit\Shipment;
 use CetechDeliveryEngine\Application\Shipment\DeliveryJourney;
 use CetechDeliveryEngine\Application\Shipment\DeliveryWorkQuery;
 use CetechDeliveryEngine\Application\Shipment\DeliveryWorkRow;
+use CetechDeliveryEngine\Application\Shipment\OrderFinder;
 use CetechDeliveryEngine\Application\Shipment\ShipmentOperationsIssueStore;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusChangeRequest;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
@@ -195,6 +196,44 @@ final class DeliveryWorkTest extends TestCase {
 		self::assertSame( $new, $this->work->next( [ 'new' ], $old )?->shipment->id );
 		self::assertNull( $this->work->next( [ 'problem' ], $problem ) );
 		self::assertSame( 'Blanket', $rows[1]->items[0]->product_name_snapshot );
+	}
+
+	public function test_an_order_is_found_by_its_number_however_it_is_typed_and_by_its_customer(): void {
+		$this->delivery( 54492 );
+		$this->delivery( 700, ShipmentStatus::Delivered );
+		$asked  = [];
+		$finder = new OrderFinder(
+			static function ( string $term ) use ( &$asked ): array {
+				$asked[] = $term;
+
+				return in_array( $term, [ 'Ama Mensah', '244000011' ], true ) ? [ 700, 701 ] : [];
+			}
+		);
+		$work   = new DeliveryWorkQuery( new InMemoryDeliveryWorkReader( $this->repository ), $this->repository, new ShipmentWorkspaceQuery( $this->repository ), $finder );
+		$found  = static fn ( string $typed ): array => array_map( static fn ( DeliveryWorkRow $row ): int => $row->shipment->order_id, $work->search( OrderFinder::clean( $typed ), 1 )['rows'] );
+
+		foreach ( [ '54492', '#54492', 'Order 54492', 'order #54492', 'Commande 54492', '54492-D1', 'Order 54492-D1' ] as $typed ) {
+			self::assertSame( [ 54492 ], $found( $typed ), $typed );
+		}
+		self::assertSame( [], $asked, 'An order number is not looked up among the customers.' );
+
+		foreach ( [ 'Ama Mensah', '0244000011', '+233 24 400 0011' ] as $typed ) {
+			self::assertSame( [ 700 ], $found( $typed ), $typed );
+		}
+		self::assertSame( [ 700, 701 ], $work->search( 'Ama Mensah', 1 )['order_ids'], 'An order that has no shipment yet is known too.' );
+		self::assertSame( [], $found( 'Nobody' ) );
+		self::assertSame( 'Order of Ama', OrderFinder::clean( ' Order of Ama ' ) );
+	}
+
+	public function test_a_shop_with_its_own_order_numbers_is_searched_by_them(): void {
+		$this->delivery( 81 );
+		$GLOBALS['cetech_de_test_filters']['woocommerce_shortcode_order_tracking_order_id'] = [ static fn ( $number ) => '2026005' === (string) $number ? 81 : $number ];
+
+		try {
+			self::assertSame( [ 81 ], ( new OrderFinder( static fn (): array => [] ) )->ids( '2026005' ) );
+		} finally {
+			unset( $GLOBALS['cetech_de_test_filters']['woocommerce_shortcode_order_tracking_order_id'] );
+		}
 	}
 
 	public function test_the_page_says_where_what_who_and_how_to_go_back_and_looking_changes_nothing(): void {

@@ -16,7 +16,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 | Theme | Lessons |
 | --- | --- |
-| [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77, 79, 82, 83 |
+| [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77, 79, 82, 83, 84 |
 | [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56 |
 | [Planning and scope](#planning-and-scope) | 14 to 19, 62 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
@@ -1002,3 +1002,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** One wrong alarm closed with evidence, one real fault repaired.
 - **What we learned:** On a fast test shop neither showed. Switching on the staging shop's setting, and slowing the answers down, showed both in minutes.
 - **Recommendation:** Give a test shop the same WooCommerce features as the real one. Try each step that loads something with an answer that takes several seconds, and with one that never comes.
+
+### 84. A list made of two sources needs its search tested with both
+
+**Certainty:** Verified on staging and on a throwaway shop, 26 December 2026.
+
+- **Context:** Delivery Work shows orders with a shipment, from our own table, and cash on delivery orders that have none yet, from a short list of order numbers.
+- **Challenge:** On staging, an order stood in the list under its number, and a search for that number answered that nothing matched.
+- **Root cause:** The search asked only our own table. The waiting orders were left out on purpose while searching, so as not to show ones that don't match. No test searched for a waiting order.
+- **Action:** The search now finds the order first, by number, name or phone number, and then shows what each of the two sources knows about it. Both kinds of line start with the order number.
+- **Outcome:** Every line of the list can be found by its order number and by its customer.
+- **What we learned:** We had tried the staff pages at length by clicking from the list, and no trial record mentions a search for a waiting order. A search that wrongly finds nothing looks the same as an order that does not exist, so staff would not have reported it.
+- **Recommendation:** Take one line of each kind from a list and search for its number and its name. When a search finds nothing, say what was looked for, and check whether the thing exists at all.

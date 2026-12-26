@@ -18,7 +18,8 @@ final class DeliveryWorkQuery {
 	public function __construct(
 		private readonly DeliveryWorkReaderInterface $reader,
 		private readonly ShipmentRepositoryInterface $shipments,
-		private readonly ShipmentWorkspaceQuery $workspace
+		private readonly ShipmentWorkspaceQuery $workspace,
+		private readonly OrderFinder $orders = new OrderFinder()
 	) {
 	}
 
@@ -39,14 +40,16 @@ final class DeliveryWorkQuery {
 	}
 
 	/**
-	 * Finds shipments by order number, shipment number or tracking number, finished ones included.
+	 * Finds shipments by order number, shipment number, tracking number, customer's name or phone number,
+	 * finished ones included.
 	 *
-	 * @return array{rows: list<DeliveryWorkRow>, total: int}
+	 * @return array{rows: list<DeliveryWorkRow>, total: int, order_ids: list<int>} The orders are there also when they have no shipment.
 	 */
 	public function search( string $search, int $page ): array {
-		$found = $this->shipments->list( [ 'search' => $search ], $page, self::PER_PAGE );
+		$orders = $this->orders->ids( $search );
+		$found  = $this->shipments->list( [ 'search' => $search, 'search_order_ids' => $orders ], $page, self::PER_PAGE );
 
-		return [ 'rows' => $this->rows( $found->items ), 'total' => $found->total ];
+		return [ 'rows' => $this->rows( $found->items ), 'total' => $found->total, 'order_ids' => $orders ];
 	}
 
 	/**
