@@ -26,6 +26,11 @@ Not on staging yet. The number `dev.39` belongs to other work.
 - **Changed:** each line on Delivery Work starts with the order number. The delivery's own number, such as `54492-D1`, stands below it.
 - **Database:** no change.
 
+## 1.0.0-m3.0-dev.39, 26 December 2026 (development, database 16)
+
+- **Added:** on the [Holidays](docs/operations/HOLIDAYS.md) page, a holiday can be different in some Delivery Areas, in both directions. The other areas follow the shop. It needs no other system.
+- **Fixed:** the product page takes the promised date of the place the customer asks for, like the price does. A typed town that was not picked from the list, and every product with variations, could show the date without the area's own rules.
+
 ## 1.0.0-m3.0-dev.38, 26 December 2026 (development, database 16)
 
 Not on staging yet.

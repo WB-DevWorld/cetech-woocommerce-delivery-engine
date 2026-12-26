@@ -8,6 +8,7 @@ use CetechDeliveryEngine\Application\Configuration\ContextualEntityService;
 use CetechDeliveryEngine\Application\Holiday\HolidayStore;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Bootstrap\ServiceContainer;
+use CetechDeliveryEngine\Domain\Zone\DestinationZoneRepositoryInterface;
 use CetechDeliveryEngine\Presentation\Admin\AdminActionHandler;
 use CetechDeliveryEngine\Presentation\Admin\ConfigurationAuditLogger;
 use CetechDeliveryEngine\Presentation\Admin\Holidays\HolidaysPage;
@@ -35,7 +36,8 @@ final class HolidaysModule implements PluginModule {
 				$c->get( AdminActionHandler::class ),
 				$c->get( ConfigurationAuditLogger::class ),
 				static fn (): string => $c->get( ContextualEntityService::class )->store_country(),
-				static fn ( array $dates ): array => self::notes( $c, $dates )
+				static fn ( array $dates ): array => self::notes( $c, $dates ),
+				areas: static fn (): array => self::areas( $c )
 			)
 		);
 	}
@@ -44,6 +46,17 @@ final class HolidaysModule implements PluginModule {
 		if ( is_admin() ) {
 			$container->get( HolidaysPage::class )->register();
 		}
+	}
+
+	/** @return array<int, string> */
+	private static function areas( ServiceContainer $container ): array {
+		$out = [];
+		foreach ( $container->has( DestinationZoneRepositoryInterface::class ) ? $container->get( DestinationZoneRepositoryInterface::class )->list( [ 'status' => 'active', 'limit' => 500 ] ) : [] as $row ) {
+			$out[ (int) $row['id'] ] = (string) $row['internal_name'];
+		}
+		asort( $out );
+
+		return $out;
 	}
 
 	/**

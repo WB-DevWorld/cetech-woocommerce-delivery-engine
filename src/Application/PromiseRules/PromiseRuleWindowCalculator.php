@@ -29,23 +29,23 @@ final class PromiseRuleWindowCalculator {
 
 	private \Closure $closed_days;
 
-	/** @param (callable(): list<string>)|null $closed_days The shop's holidays without delivery (Y-m-d). */
+	/** @param (callable(?int): list<string>)|null $closed_days The shop's holidays without delivery to a Delivery Area (Y-m-d). */
 	public function __construct( ?callable $closed_days = null ) {
-		$this->closed_days = \Closure::fromCallable( $closed_days ?? static fn(): array => [] );
+		$this->closed_days = \Closure::fromCallable( $closed_days ?? static fn( ?int $delivery_area_id ): array => [] );
 	}
 
 	/** @return list<string> */
-	public function closed_days(): array { return ( $this->closed_days )(); }
+	public function closed_days( ?int $delivery_area_id = null ): array { return ( $this->closed_days )( $delivery_area_id ); }
 
 	/**
 	 * @param list<BusinessCalendarVersion> $calendars
 	 * @param array{timezone_data_version: string, runtime_id: string, digest: string} $runtime
 	 * @return array{from: string, to: string}|null `Y-m-d` days in $zone.
 	 */
-	public function window( PromiseSiteBinding $binding, ServicePromisePolicy $policy, array $calendars, RuleTime $at, array $runtime, \DateTimeZone $zone ): ?array {
+	public function window( PromiseSiteBinding $binding, ServicePromisePolicy $policy, array $calendars, RuleTime $at, array $runtime, \DateTimeZone $zone, ?int $delivery_area_id = null ): ?array {
 		// Dates need an order-time anchor; a payment-relative rule keeps the M2 duration text.
 		if ( 'payment_confirmed' === $policy->anchor() || 'required' === $policy->capacity_mode() ) { return null; }
-		[ $policy, $calendars ] = PromiseHolidayOverlay::apply( $policy, $calendars, $this->closed_days(), self::day( $at, $zone ) );
+		[ $policy, $calendars ] = PromiseHolidayOverlay::apply( $policy, $calendars, $this->closed_days( $delivery_area_id ), self::day( $at, $zone ) );
 		$input = PromiseConfigurationService::hypothetical_input( $binding, $policy, $at, $runtime, self::PRINCIPAL );
 		$result = ( new DeterministicPromiseCalculator( $runtime ) )->calculate( $input, $calendars );
 		if ( 'absolute_window' !== $result->state() ) { return null; }

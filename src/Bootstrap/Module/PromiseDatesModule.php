@@ -99,16 +99,13 @@ final class PromiseDatesModule implements PluginModule {
 	}
 
 	/**
-	 * The product-page browsing location, as the destination the location-aware options use.
+	 * The place asked for in this request, or else the product-page browsing location, as the destination the location-aware options use.
 	 *
 	 * @return array<string, mixed>|null
 	 */
 	private static function shopper_destination( ServiceContainer $container ): ?array {
-		if ( ! $container->has( CustomerBrowsingLocationStore::class ) ) {
-			return null;
-		}
-
-		$location = $container->get( CustomerBrowsingLocationStore::class )->get();
+		$location = PromiseDateSurfaces::asked_location()
+			?? ( $container->has( CustomerBrowsingLocationStore::class ) ? $container->get( CustomerBrowsingLocationStore::class )->get() : null );
 		if ( ! $location instanceof MatchingLocation || ! $location->isPresent() ) {
 			return null;
 		}

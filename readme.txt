@@ -68,6 +68,10 @@ Restore the database backup and the older plugin folder together. An older versi
 * Fixed: "Find" on Delivery Work did not find a cash on delivery order that nobody had started. It now finds every order with a delivery or pickup by its number, and by the customer's name or phone number.
 * Changed: each line on Delivery Work starts with the order number.
 
+= 1.0.0-m3.0-dev.39 =
+* New: a holiday can be different in some Delivery Areas, for example deliveries in one region while the rest of the shop is closed. Areas without a choice of their own follow the shop.
+* Fixed: the product page shows the promised date of the town the customer typed. Until the town was picked from the list it could show the shop's general date.
+
 = 1.0.0-m3.0-dev.38 =
 * Fixed: "Add to cart" pressed while the delivery options were still loading was refused, and the shopper had to choose the place again. The button now waits for the options, at most 15 seconds.
 

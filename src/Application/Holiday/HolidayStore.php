@@ -42,9 +42,9 @@ final class HolidayStore {
 		return is_array( $saved ) ? max( 0, (int) ( $saved['revision'] ?? 0 ) ) : 0;
 	}
 
-	/** @return list<string> Dates (Y-m-d) without deliveries: "no", and holidays without a choice yet. */
-	public function days_without_delivery(): array {
-		return array_keys( array_filter( $this->all(), static fn ( Holiday $holiday ): bool => true !== $holiday->deliveries ) );
+	/** @return list<string> Dates (Y-m-d) without deliveries to an area: "no", and holidays without a choice yet. */
+	public function days_without_delivery( ?int $delivery_area_id = null ): array {
+		return array_keys( array_filter( $this->all(), static fn ( Holiday $holiday ): bool => ! $holiday->delivers( $delivery_area_id ) ) );
 	}
 
 	/** @return list<string> Dates (Y-m-d) on which customers cannot collect orders. */
