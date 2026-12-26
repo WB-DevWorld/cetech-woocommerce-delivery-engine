@@ -4,12 +4,12 @@ For shop staff. You place one delivery order and one pickup order on the staging
 
 | | |
 | --- | --- |
-| Version to test | `1.0.0-m3.0-dev.17`, database (schema) 15 |
+| Version to test | `1.0.0-m3.0-dev.35`, database (schema) 16 |
 | Where | The staging shop only, **never the live shop** |
 | Time | Plan about an hour for tests 1 to 4. The extra tests are for afterwards |
 | Report | Copy the [test report](TEST-REPORT.md) and fill it in as you go |
 
-`dev.17` is on staging since 25 December 2026. The steps were written from the plugin's source on 24 December and brought in line with `dev.17` on 25 December. The page for riders is switched off, so there is no Riders menu. Nobody has walked through them on staging yet. If a button has another name than here, write that down too: the guide may be wrong.
+**Wait until staging has `dev.35`.** Test 1 shows you the version. On 26 December 2026 staging had `dev.32`, which works but still has the older delivery screens, so the buttons in tests 2 to 6 have other names there. The steps were written from the plugin's source and brought in line with `dev.35` on 26 December. The page for riders is switched off, so there is no Riders menu. Staff have not walked through the steps on staging yet. If a button has another name than here, write that down too: the guide may be wrong.
 
 ## Rules
 
@@ -24,14 +24,14 @@ These things are normal on staging:
 
 - Visitors who aren't logged in see "Coming soon" or a shop with "No products", and guests can't check out. Log in before you look for a product, and stay logged in for every step.
 - In a list of products, the button says "Select options" and opens the product. You choose the delivery there.
-- The shop is also in French and Spanish. Do tests 1 to 19 in **English**.
+- The shop is also in French and Spanish. Do every test except 21 in **English**.
 - No email leaves the site. An empty inbox is not a fault. Test 2 shows where to look instead.
 - A Cash on Delivery order does **not** get its shipment by itself. Staff create it.
 
 ## Test 1: before you start
 
 1. Log in to staging. If the WP Rocket menu is in the bar at the top, use it to clear the cache.
-2. Open **Delivery Engine → Settings**. The line near the top must read `Delivery Engine 1.0.0-m3.0-dev.17 · schema 15`. Can't open Settings? Ask an administrator to read the line to you. Another version? Stop, and tell the coordinator.
+2. Open **Delivery Engine → Settings**. The line near the top must read `Delivery Engine 1.0.0-m3.0-dev.35 · schema 16`. Can't open Settings? Ask an administrator to read the line to you. Another version? Stop, and tell the coordinator.
 3. On the same page, an administrator checks that these are ticked:
    - Show delivery details on the customer’s order page
    - Keep shipment records
