@@ -21,7 +21,7 @@ namespace CetechDeliveryEngine\Presentation\Rest;
  * (plugins_loaded, priority 20), before core sets up the user; a plugin that resolves the user even
  * earlier would make a key fail here, and the order block on `/wc/v3/orders` stays the supported
  * path. CI signs in with a key on a clean site (`scripts/qualification/rest-woocommerce-key.php`);
- * staging, with its other plugins, is still to be tried.
+ * it also worked on staging with its other plugins on 26 December 2026. The live shop is untried.
  */
 final class WooCommerceKeyAuthentication {
 

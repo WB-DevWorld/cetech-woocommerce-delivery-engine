@@ -130,6 +130,9 @@ final class ShipmentStatusService {
 		} elseif ( ShipmentStatus::Delivered === $current->status ) {
 			// A correction: it was not delivered after all.
 			$fields['delivered_at'] = null;
+		} elseif ( ShipmentStatus::Dispatched === $target && null !== $request->occurred_at ) {
+			// Only a reported time. Without one the dispatch date stays as staff left it.
+			$fields['dispatch_at'] = $request->occurred_at;
 		}
 
 		try {

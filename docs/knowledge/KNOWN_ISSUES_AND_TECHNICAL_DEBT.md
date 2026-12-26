@@ -48,7 +48,7 @@ Written and passing automated tests, but not confirmed where it counts:
 - Delivery emails in a real inbox.
 - Delivery details for search engines in Google's Rich Results Test, which needs a public page, and next to an SEO plugin.
 - A webhook caused by a real checkout.
-- API sign-in with WooCommerce keys on staging or the live shop, with their other plugins. It works on a clean shop, and CI checks it there. The steps for the first test are in the [API guide](../api/README.md#first-test-from-another-system).
+- API sign-in with WooCommerce keys on the live shop. It works on staging (26 December 2026, `dev.35`) and on a clean shop, where CI checks it. The steps for a first test are in the [API guide](../api/README.md#first-test-from-another-system).
 - An upgrade with a copy of real shop data. The trials used sample data.
 
 ## Decisions waiting for the owner

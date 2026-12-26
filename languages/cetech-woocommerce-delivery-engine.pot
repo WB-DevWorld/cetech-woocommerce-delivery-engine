@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the CETECH WooCommerce Delivery Engine plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.38\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.42\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19927,7 +19927,7 @@ msgid "No order has this id."
 msgstr ""
 
 #: src/Presentation/Rest/RestErrors.php
-msgid "Send occurred_at only with the status delivered, as a date-time with a time zone offset such as 2026-11-28T09:30:00Z. It cannot be in the future or more than 30 days ago."
+msgid "Send occurred_at only with the status dispatched or delivered, as a date-time with a time zone offset such as 2026-11-28T09:30:00Z. It cannot be in the future or more than 30 days ago."
 msgstr ""
 
 #: src/Presentation/Rest/RestErrors.php

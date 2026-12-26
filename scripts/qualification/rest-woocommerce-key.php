@@ -146,7 +146,8 @@ $cetech_expect( $cetech_answer, 200, 'repeating the tracking request' );
 $cetech_check( $cetech_answer['replayed'], 'the repeated tracking request ran again' );
 $cetech_expect( $cetech_send( 'POST', $cetech_shipment . '/tracking', $cetech_write, [ 'tracking_number' => 'KEY-2', 'expected_tracking_number' => 'OTHER' ] ), 409, 'tracking somebody else changed', 'cetech_de_rest_tracking_conflict' );
 
-$cetech_expect( $cetech_send( 'POST', $cetech_shipment . '/status', $cetech_write, [ 'status' => 'dispatched', 'expected_status' => 'processing' ] ), 200, 'dispatched' );
+$cetech_left = time() - 3600;
+$cetech_expect( $cetech_send( 'POST', $cetech_shipment . '/status', $cetech_write, [ 'status' => 'dispatched', 'expected_status' => 'processing', 'occurred_at' => gmdate( 'Y-m-d\TH:i:s\Z', $cetech_left ) ] ), 200, 'dispatched' );
 $cetech_expect( $cetech_send( 'POST', $cetech_shipment . '/status', $cetech_write, [ 'status' => 'out_for_delivery', 'expected_status' => 'dispatched' ] ), 200, 'out for delivery' );
 $cetech_time = time() - 1800;
 $cetech_expect( $cetech_send( 'POST', $cetech_shipment . '/status', $cetech_write, [ 'status' => 'delivered', 'expected_status' => 'out_for_delivery', 'occurred_at' => gmdate( 'Y-m-d\TH:i:s\Z', $cetech_time ) ] ), 200, 'delivered' );
@@ -156,6 +157,7 @@ $cetech_expect( $cetech_answer, 200, 'reading the shipment back' );
 $cetech_check(
 	'delivered' === ( $cetech_answer['body']['status'] ?? null )
 	&& 'KEY-1' === ( $cetech_answer['body']['tracking_number'] ?? null )
+	&& $cetech_left === strtotime( (string) ( $cetech_answer['body']['dispatched_at'] ?? '' ) )
 	&& $cetech_time === strtotime( (string) ( $cetech_answer['body']['delivered_at'] ?? '' ) ),
 	'the shipment read back differs: ' . wp_json_encode( $cetech_answer['body'] )
 );
