@@ -222,6 +222,63 @@ final class ShipmentStatusService {
 		);
 	}
 
+	/**
+	 * Records that the goods of a delivery are packed, or that they are not packed after all. Written as
+	 * a history note, so no email, webhook or status change goes out.
+	 */
+	public function record_packed( int $shipment_id, bool $packed, ?int $actor_user_id ): ShipmentStatusChangeResult {
+		$current = $shipment_id > 0 ? $this->shipments->findById( $shipment_id ) : null;
+
+		if ( ! $current instanceof Shipment ) {
+			return ShipmentStatusChangeResult::failure(
+				__( 'That shipment could not be found.', 'cetech-woocommerce-delivery-engine' ),
+				'shipment_not_found'
+			);
+		}
+
+		if ( ShipmentStatus::Processing !== $current->status || $current->isPickup() ) {
+			return ShipmentStatusChangeResult::failure(
+				__( 'Packing can only be recorded while a delivery is being packed.', 'cetech-woocommerce-delivery-engine' ),
+				'transition_not_allowed'
+			);
+		}
+
+		$message = $packed
+			? __( 'The goods are recorded as packed.', 'cetech-woocommerce-delivery-engine' )
+			: __( 'The goods are recorded as not packed.', 'cetech-woocommerce-delivery-engine' );
+
+		if ( $packed === DeliveryJourney::is_packed( $current, $this->shipments->findEvents( $current->id ) ) ) {
+			return ShipmentStatusChangeResult::success( $current, $message, true );
+		}
+
+		$processing = [ 'status' => ShipmentStatus::Processing->value ];
+
+		try {
+			$saved = $this->shipments->updateFieldsWithEvent(
+				$current->id,
+				$processing,
+				$processing,
+				ShipmentEvent::create(
+					$current->id,
+					ShipmentEventType::NoteAdded,
+					ShipmentEventSource::Staff,
+					null,
+					null,
+					null,
+					$packed ? DeliveryJourney::NOTE_PACKED : DeliveryJourney::NOTE_NOT_PACKED,
+					$actor_user_id
+				)
+			);
+		} catch ( ShipmentConcurrentEditException ) {
+			return ShipmentStatusChangeResult::failure(
+				__( 'This shipment changed while you were editing it. Reload the page and try again.', 'cetech-woocommerce-delivery-engine' ),
+				'concurrent_edit'
+			);
+		}
+
+		return ShipmentStatusChangeResult::success( $saved, $message );
+	}
+
 	/** The status is already saved, so a failing listener must not report the change as failed. */
 	private function announce( Shipment $shipment ): void {
 		try {

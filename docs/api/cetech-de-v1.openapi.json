@@ -662,9 +662,72 @@
       "get": {
         "operationId": "getDeliverySetup",
         "summary": "The shop's default delivery setup",
-        "description": "What a new product gets when it has no delivery settings of its own, and the active Delivery Areas. Read-only. Its texts are for people; ask `GET /products/{id}/delivery` for the choices and prices of one product.",
+        "description": "What a new product gets when it has no delivery settings of its own, and what that offers in a country or place: the question of a person who prepares a listing for a market. When something is missing it gives the reason and the page where staff put it right. Read-only and without prices; ask `GET /products/{id}/delivery` about one product.",
         "tags": [
           "Delivery setup"
+        ],
+        "parameters": [
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "description": "Two-letter country code. Give a place to hear what is offered there.",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "Region or state code, as WooCommerce has it.",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "description": "Town or city.",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "postcode",
+            "in": "query",
+            "required": false,
+            "description": "Postcode.",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "return_url",
+            "in": "query",
+            "required": false,
+            "description": "The https address in your system that staff go back to. `fix.url` then opens with a button to it. The link works for seven days.",
+            "schema": {
+              "type": "string",
+              "pattern": "^https://",
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "return_label",
+            "in": "query",
+            "required": false,
+            "description": "The name of that page, for the button: \"Back to …\". Without it, the button names the host.",
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            }
+          }
         ],
         "responses": {
           "200": {
@@ -681,6 +744,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Unauthenticated"
@@ -732,7 +798,7 @@
             "name": "country",
             "in": "query",
             "required": false,
-            "description": "Two-letter country code. Give a place to get prices.",
+            "description": "Two-letter country code. Give a place to hear what is offered there.",
             "schema": {
               "type": "string",
               "maxLength": 100
@@ -766,6 +832,27 @@
             "schema": {
               "type": "string",
               "maxLength": 100
+            }
+          },
+          {
+            "name": "return_url",
+            "in": "query",
+            "required": false,
+            "description": "The https address in your system that staff go back to. `fix.url` then opens with a button to it. The link works for seven days.",
+            "schema": {
+              "type": "string",
+              "pattern": "^https://",
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "return_label",
+            "in": "query",
+            "required": false,
+            "description": "The name of that page, for the button: \"Back to …\". Without it, the button names the host.",
+            "schema": {
+              "type": "string",
+              "maxLength": 80
             }
           }
         ],
@@ -1189,6 +1276,45 @@
             "format": "date",
             "description": "The last day the store keeps a pickup, in the shop's time zone, as the customer reads it. Only while the status is `ready_for_collection`, otherwise null. Not in the GET /shipments list."
           },
+          "next_steps": {
+            "type": "array",
+            "description": "The statuses that staff or `POST /shipments/{id}/status` can record next. Empty when it is finished. Not in the GET /shipments list.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "status",
+                "status_label",
+                "needs_reason"
+              ],
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "awaiting_fulfilment",
+                    "processing",
+                    "dispatched",
+                    "in_transit",
+                    "delayed",
+                    "delivered",
+                    "cancelled",
+                    "out_for_delivery",
+                    "failed_attempt",
+                    "returned_to_store",
+                    "ready_for_collection",
+                    "collected"
+                  ]
+                },
+                "status_label": {
+                  "type": "string"
+                },
+                "needs_reason": {
+                  "type": "boolean",
+                  "description": "The change is refused without a `reason`."
+                }
+              }
+            }
+          },
           "items": {
             "type": "array",
             "description": "Not in the GET /shipments list.",
@@ -1334,8 +1460,12 @@
         "required": [
           "state",
           "ready",
+          "reason",
+          "fix",
           "default_setup",
           "setups",
+          "place",
+          "choices",
           "delivery_areas"
         ],
         "properties": {
@@ -1349,7 +1479,58 @@
           },
           "ready": {
             "type": "boolean",
-            "description": "True when a new product without settings of its own gets a delivery or pickup choice."
+            "description": "True when a new product without settings of its own gets a delivery or pickup choice. It speaks of the settings, not of one place."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For people: what is missing, in the shop or at the place that was asked about."
+          },
+          "fix": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Where staff put it right. Null when nothing is missing.",
+            "additionalProperties": false,
+            "required": [
+              "task",
+              "label",
+              "who",
+              "url"
+            ],
+            "properties": {
+              "task": {
+                "type": "string",
+                "enum": [
+                  "finish_setup",
+                  "edit_default_setup",
+                  "switch_on",
+                  "product_settings",
+                  "older_settings",
+                  "add_variations",
+                  "delivery_areas",
+                  "delivery_charges"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "description": "For a button, in the language of the shop."
+              },
+              "who": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The WordPress roles that may do it, by the name people see."
+              },
+              "url": {
+                "type": "string",
+                "description": "The page in WordPress. It asks a person to sign in when needed. With `return_url` it has a button back to your system."
+              }
+            }
           },
           "default_setup": {
             "type": [
@@ -1418,6 +1599,80 @@
               }
             }
           },
+          "place": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "served",
+              "pickup_only",
+              "not_served",
+              "incomplete",
+              null
+            ],
+            "description": "What the default setup does at the asked place. Null when no place was given, or the shop is not ready. For a country alone, `served` means at least a part of it. `pickup_only`: customers can only collect. `incomplete`: give the region and the town."
+          },
+          "choices": {
+            "type": "array",
+            "description": "What the default setup offers, at the asked place or everywhere. Only what is switched on. A product with settings of its own can differ.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "fulfilment_choice",
+                "delivery_option_id",
+                "label",
+                "description",
+                "estimate",
+                "delivery_areas"
+              ],
+              "properties": {
+                "fulfilment_choice": {
+                  "type": "string",
+                  "enum": [
+                    "delivery",
+                    "store_pickup"
+                  ]
+                },
+                "delivery_option_id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Null for pickup."
+                },
+                "label": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The name customers see. For pickup: the name of the pickup location."
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "For pickup: its public address."
+                },
+                "estimate": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "For people, not a date."
+                },
+                "delivery_areas": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Codes of the Delivery Areas with a price for it. Empty for pickup, for a fee agreed after the order, and when a region or town was asked."
+                }
+              }
+            }
+          },
           "delivery_areas": {
             "type": "array",
             "description": "The active Delivery Areas.",
@@ -1426,7 +1681,8 @@
               "additionalProperties": false,
               "required": [
                 "code",
-                "name"
+                "name",
+                "countries"
               ],
               "properties": {
                 "code": {
@@ -1435,6 +1691,16 @@
                 },
                 "name": {
                   "type": "string"
+                },
+                "countries": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Two-letter codes of the countries it lies in. Null when it is not limited to a country, empty when it reaches nobody."
                 }
               }
             }
@@ -1450,7 +1716,9 @@
           "state",
           "ready",
           "reason",
+          "fix",
           "settings_from",
+          "setup",
           "place",
           "choices",
           "variations_not_ready"
@@ -1485,7 +1753,51 @@
               "string",
               "null"
             ],
-            "description": "For people: what is still missing."
+            "description": "For people: what is still missing, for the product or at the asked place."
+          },
+          "fix": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Where staff put it right. Null when nothing is missing.",
+            "additionalProperties": false,
+            "required": [
+              "task",
+              "label",
+              "who",
+              "url"
+            ],
+            "properties": {
+              "task": {
+                "type": "string",
+                "enum": [
+                  "finish_setup",
+                  "edit_default_setup",
+                  "switch_on",
+                  "product_settings",
+                  "older_settings",
+                  "add_variations",
+                  "delivery_areas",
+                  "delivery_charges"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "description": "For a button, in the language of the shop."
+              },
+              "who": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The WordPress roles that may do it, by the name people see."
+              },
+              "url": {
+                "type": "string",
+                "description": "The page in WordPress. It asks a person to sign in when needed. With `return_url` it has a button back to your system."
+              }
+            }
           },
           "settings_from": {
             "type": [
@@ -1500,6 +1812,13 @@
               null
             ],
             "description": "`shop` is the default setup. `product` and `variation` have settings of their own. For all variations together: `variation` when at least one has its own. Null for a variable product without variations."
+          },
+          "setup": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Key of the setup that applies, as in `GET /delivery-setup`. Null with older rules, and for all variations together."
           },
           "place": {
             "type": [

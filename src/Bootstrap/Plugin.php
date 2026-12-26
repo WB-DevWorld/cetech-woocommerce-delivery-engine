@@ -203,6 +203,7 @@ use CetechDeliveryEngine\Infrastructure\Persistence\WpdbProductDeliveryRuleRepos
 use CetechDeliveryEngine\Infrastructure\Persistence\UnmeasuredProducts;
 use CetechDeliveryEngine\Infrastructure\Persistence\RateCardPriceRuleStore;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbRateCardRepository;
+use CetechDeliveryEngine\Infrastructure\Persistence\WpdbDeliveryWorkReader;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbShipmentRepository;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbSupplierRepository;
 use CetechDeliveryEngine\Integrations\Blocks\BlocksAddToCartBridge;
@@ -253,6 +254,8 @@ use CetechDeliveryEngine\Presentation\Admin\ProductExceptionsPage;
 use CetechDeliveryEngine\Presentation\Admin\TodaysDeliveriesPage;
 use CetechDeliveryEngine\Presentation\Admin\ShipmentsPage;
 use CetechDeliveryEngine\Presentation\Admin\DestinationZoneTestMatcher;
+use CetechDeliveryEngine\Presentation\Admin\DeliveryWorkEntrances;
+use CetechDeliveryEngine\Presentation\Admin\DeliveryWorkPage;
 use CetechDeliveryEngine\Presentation\Admin\DestinationZonesPage;
 use CetechDeliveryEngine\Presentation\Admin\LocationPacksPage;
 use CetechDeliveryEngine\Presentation\Admin\EffectiveConfigurationPreviewPage;
@@ -291,6 +294,7 @@ use CetechDeliveryEngine\Application\Shipment\DeliveredOrderCompletionSubscriber
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentQuery;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentStore;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentSubscriber;
+use CetechDeliveryEngine\Application\Shipment\DeliveryWorkQuery;
 use CetechDeliveryEngine\Application\Shipment\ManualShipmentCreationPreviewFactory;
 use CetechDeliveryEngine\Application\Shipment\ShipmentActivityCursor;
 use CetechDeliveryEngine\Application\Shipment\CustomerShipmentQuery;
@@ -526,6 +530,7 @@ final class Plugin {
 
 		if ( is_admin() ) {
 			$this->container->get( OrderDeliverySnapshotAdminDisplay::class )->register();
+			$this->container->get( DeliveryWorkEntrances::class )->register();
 		}
 
 		// M3–M8 lane modules add their hooks after the core runtime; each stays behind its own switch.
@@ -1894,7 +1899,38 @@ final class Plugin {
 				$container->get( ShipmentEtaService::class ),
 				$container->get( ShipmentActivityCursor::class ),
 				$container->get( ShipmentService::class ),
-				$container->get( ManualShipmentCreationPreviewFactory::class )
+				$container->get( ManualShipmentCreationPreviewFactory::class ),
+				$container->get( DeliveryWorkQuery::class )
+			)
+		);
+
+		$this->container->singleton(
+			DeliveryWorkQuery::class,
+			static fn ( ServiceContainer $container ): DeliveryWorkQuery => new DeliveryWorkQuery(
+				new WpdbDeliveryWorkReader(),
+				$container->get( ShipmentRepositoryInterface::class ),
+				$container->get( ShipmentWorkspaceQuery::class )
+			)
+		);
+
+		$this->container->singleton(
+			DeliveryWorkPage::class,
+			static fn ( ServiceContainer $container ): DeliveryWorkPage => new DeliveryWorkPage(
+				$container->get( FeatureFlags::class ),
+				$container->get( DeliveryWorkQuery::class ),
+				$container->get( CodAwaitingShipmentQuery::class ),
+				$container->get( ShipmentCreationIssueQuery::class ),
+				$container->get( AdminActionHandler::class )
+			)
+		);
+
+		$this->container->singleton(
+			DeliveryWorkEntrances::class,
+			static fn ( ServiceContainer $container ): DeliveryWorkEntrances => new DeliveryWorkEntrances(
+				$container->get( DeliveryWorkPage::class ),
+				$container->get( DeliveryWorkQuery::class ),
+				$container->get( ShipmentRepositoryInterface::class ),
+				$container->get( CodAwaitingShipmentEvaluator::class )
 			)
 		);
 
@@ -1910,7 +1946,8 @@ final class Plugin {
 				),
 				new ShipmentBulkStatusService( $container->get( ShipmentRepositoryInterface::class ), $container->get( ShipmentStatusService::class ) ),
 				$container->get( CodAwaitingShipmentQuery::class ),
-				$container->get( AdminActionHandler::class )
+				$container->get( AdminActionHandler::class ),
+				$container->get( DeliveryWorkQuery::class )
 			)
 		);
 
@@ -2253,7 +2290,8 @@ final class Plugin {
 				$container->get( ShipmentActivityCursor::class ),
 				$container->get( LocationPacksPage::class ),
 				$container->get( PromiseConfigurationPage::class ),
-				$container->get( TodaysDeliveriesPage::class )
+				$container->get( TodaysDeliveriesPage::class ),
+				$container->get( DeliveryWorkPage::class )
 			)
 		);
 

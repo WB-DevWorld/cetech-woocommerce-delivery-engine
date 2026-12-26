@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Presentation\Admin;
 
 use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\Shipment\DeliveryContact;
+use CetechDeliveryEngine\Application\Shipment\DeliveryJourney;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
 use CetechDeliveryEngine\Domain\Enum\ShipmentEventSource;
 use CetechDeliveryEngine\Domain\Enum\ShipmentEventType;
@@ -236,6 +237,12 @@ final class ShipmentPresentation {
 			return __( 'Kept longer for collection', 'cetech-woocommerce-delivery-engine' );
 		}
 
+		if ( DeliveryJourney::is_packing_note( $event ) ) {
+			return DeliveryJourney::NOTE_PACKED === $event->internal_note
+				? __( 'Goods packed', 'cetech-woocommerce-delivery-engine' )
+				: __( 'Goods not packed after all', 'cetech-woocommerce-delivery-engine' );
+		}
+
 		return self::event_type_label( $event->event_type->value );
 	}
 
@@ -359,6 +366,13 @@ final class ShipmentPresentation {
 		$display = trim( (string) ( $user->display_name ?? '' ) );
 
 		return '' !== $display ? $display : null;
+	}
+
+	/** Who did it, as a person would say it. History keeps the longer form with the account number. */
+	public static function actor_name( ShipmentEvent $event ): string {
+		return ShipmentEventSource::Staff === $event->source && null !== $event->actor_user_id
+			? self::staff_person_name( $event->actor_user_id ) ?? self::source_label( $event->source )
+			: self::source_label( $event->source );
 	}
 
 	private static function staff_display_name( int $user_id ): ?string {

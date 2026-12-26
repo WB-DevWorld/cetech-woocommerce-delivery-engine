@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Presentation\Admin;
 
 use CetechDeliveryEngine\Application\Shipment\ContactNumber;
+use CetechDeliveryEngine\Application\Shipment\DeliveryJourney;
 use CetechDeliveryEngine\Application\Shipment\DeliveryLabel;
 use CetechDeliveryEngine\Application\Shipment\DeliveryLabelQuery;
 use CetechDeliveryEngine\Application\Shipment\DeliveryLabels;
@@ -48,7 +49,8 @@ final class DeliveryLabelPage {
 
 	public function register(): void {
 		add_action( 'admin_post_' . self::ACTION, [ $this, 'render' ] );
-		add_action( ShipmentsPage::DETAIL_PANELS_ACTION, [ $this, 'render_shipment_panel' ], 5 );
+		add_action( ShipmentsPage::DETAIL_PANELS_ACTION, [ $this, 'render_shipment_panel' ], 5, 2 );
+		add_action( ShipmentGuide::TASK_TOOLS_ACTION, [ $this, 'render_task_tool' ], 5, 2 );
 	}
 
 	/**
@@ -78,7 +80,25 @@ final class DeliveryLabelPage {
 		echo '</p></form>';
 	}
 
-	public function render_shipment_panel( Shipment $shipment ): void {
+	/** The label goes on the parcel while it is packed, so the open task shows it there. */
+	private static function belongs_to_task( ?DeliveryJourney $journey ): bool {
+		return null !== $journey && ! $journey->is_finished() && in_array( $journey->step, [ DeliveryJourney::PACK, DeliveryJourney::PREPARE, DeliveryJourney::SEND ], true );
+	}
+
+	public function render_task_tool( Shipment $shipment, ?DeliveryJourney $journey = null ): void {
+		if ( self::belongs_to_task( $journey ) ) {
+			$this->render_label_link( $shipment );
+		}
+	}
+
+	/** At any other step the same link is under the task. */
+	public function render_shipment_panel( Shipment $shipment, ?DeliveryJourney $journey = null ): void {
+		if ( ! self::belongs_to_task( $journey ) ) {
+			$this->render_label_link( $shipment );
+		}
+	}
+
+	private function render_label_link( Shipment $shipment ): void {
 		AdminPageLayout::open_section( __( 'Parcel label', 'cetech-woocommerce-delivery-engine' ) );
 		echo '<p><a class="button" target="_blank" href="' . esc_url( self::url( [ $shipment->id ] ) ) . '">' . esc_html__( 'Print label', 'cetech-woocommerce-delivery-engine' ) . '</a></p>';
 		echo '<p class="description">' . esc_html__( 'Opens a page with the label. There you choose the paper and the number of parcels.', 'cetech-woocommerce-delivery-engine' ) . '</p>';

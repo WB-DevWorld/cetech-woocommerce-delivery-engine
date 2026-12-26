@@ -17,6 +17,8 @@ final class ShipmentWorkspaceDetail {
 	 * @param list<ShipmentItem>                                                    $items
 	 * @param list<ShipmentEvent>                                                   $events
 	 * @param array<int, array{name: string, sku: string, variation_id: int|null}> $order_item_facts
+	 * @param float|null $unpaid_amount What the whole order still has to pay, or null when nothing is open or the order is gone.
+	 * @param string     $order_status  WooCommerce's status without "wc-", or empty when the order is gone.
 	 */
 	public function __construct(
 		public readonly Shipment $shipment,
@@ -26,7 +28,11 @@ final class ShipmentWorkspaceDetail {
 		public readonly ?string $order_edit_url,
 		public readonly string $customer_label,
 		public readonly array $order_item_facts,
-		public readonly ?DeliveryContact $contact = null
+		public readonly ?DeliveryContact $contact = null,
+		public readonly ?float $unpaid_amount = null,
+		public readonly string $order_status = '',
+		public readonly bool $cash_on_delivery = false,
+		public readonly bool $has_email = false
 	) {
 	}
 }
