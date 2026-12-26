@@ -79,6 +79,8 @@ final class OpenApiDocumentTest extends RestTestCase {
 			'cetech-de/v1/shipments/(?P<id>[\d]+)/tracking' => [ '/shipments/{id}/tracking', 'Shipment', 'Shipment' ],
 			'cetech-de/v1/orders/(?P<id>[\d]+)/shipments' => [ '/orders/{id}/shipments', 'OrderShipments', 'OrderShipments' ],
 			'cetech-de/v1/delivery-options'              => [ '/delivery-options', 'DeliveryOption', 'DeliveryOptionList' ],
+			'cetech-de/v1/delivery-setup'                => [ '/delivery-setup', 'DeliverySetup', 'DeliverySetup' ],
+			'cetech-de/v1/products/(?P<id>[\d]+)/delivery' => [ '/products/{id}/delivery', 'ProductDelivery', 'ProductDelivery' ],
 		];
 		foreach ( $pairs as $route => [ $path, $item, $body ] ) {
 			$schema = ( $routes[ $route ]['schema'] )();
@@ -98,6 +100,14 @@ final class OpenApiDocumentTest extends RestTestCase {
 		self::assertSame( ShipmentChangeRequest::DEFAULT_PER_PAGE, $this->doc['components']['parameters']['per_page']['schema']['default'] );
 		$shipment_params = array_column( $this->doc['paths']['/shipments']['get']['parameters'], 'name' );
 		self::assertSame( [ 'changed_since', 'cursor' ], $shipment_params );
+
+		$product_args = $routes['cetech-de/v1/products/(?P<id>[\d]+)/delivery'][0]['args'];
+		unset( $product_args['id'] );
+		$documented = [];
+		foreach ( array_filter( $this->doc['paths']['/products/{id}/delivery']['get']['parameters'], static fn ( array $p ): bool => isset( $p['name'] ) ) as $parameter ) {
+			$documented[ $parameter['name'] ] = [ 'description' => $parameter['description'] ] + $parameter['schema'];
+		}
+		self::assertEquals( $product_args, $documented );
 	}
 
 	public function test_writes_document_the_idempotency_key_the_body_and_every_refusal(): void {
@@ -158,6 +168,10 @@ final class OpenApiDocumentTest extends RestTestCase {
 			'/cetech-de/v1/shipments'                                            => 'ShipmentList',
 			'/cetech-de/v1/shipments/' . $first->id                              => 'Shipment',
 			'/cetech-de/v1/delivery-options'                                     => 'DeliveryOptionList',
+			'/cetech-de/v1/delivery-setup'                                       => 'DeliverySetup',
+			'/cetech-de/v1/products/10/delivery'                                 => 'ProductDelivery',
+			'/cetech-de/v1/products/20/delivery'                                 => 'ProductDelivery',
+			'/cetech-de/v1/products/404/delivery'                                => 'Error',
 			'/cetech-de/v1/orders/404/delivery'                                  => 'Error',
 		];
 		foreach ( $cases as $path => $component ) {

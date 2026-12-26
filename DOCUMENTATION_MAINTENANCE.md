@@ -65,7 +65,7 @@ It cannot tell whether a sentence is true, and it does not check links to other 
 | When | Who | What |
 | --- | --- | --- |
 | Every pull request | Author, then reviewer | The table above |
-| About every three days while work is active | The scheduled lessons review | New lessons, decisions and issues since the last one. A line in the [review log](docs/knowledge/README.md#keeping-it-current) |
+| Every day while work is active | The scheduled lessons review | New lessons, decisions and issues since the last one, here and [at the other teams](docs/knowledge/SHARED_LEARNING.md). A line in the [review log](docs/knowledge/README.md#keeping-it-current) |
 | Before every release | Whoever builds it | Status, changelog, operations, risks, known issues, `readme.txt` |
 | After an incident | Whoever handled it | Lesson, troubleshooting row, test |
 | Every three months | Owner or deputy | [Standards](docs/knowledge/STANDARDS_ASSESSMENT.md), security and privacy, links to other sites, and pages that nobody needs |

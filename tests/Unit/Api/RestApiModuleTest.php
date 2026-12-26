@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Tests\Unit\Api;
 
 use CetechDeliveryEngine\Application\Api\PublicGroupReference;
+use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultsPolicyInterface;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentEvaluator;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentStore;
@@ -26,6 +27,7 @@ use CetechDeliveryEngine\Presentation\Rest\RestApi;
 use CetechDeliveryEngine\Presentation\Rest\WooCommerceKeyAuthentication;
 use CetechDeliveryEngine\Presentation\Rest\WooCommerceOrderResponse;
 use CetechDeliveryEngine\Support\Logger;
+use CetechDeliveryEngine\Tests\Support\Rest\DeliverySetupFixtures;
 use CetechDeliveryEngine\Tests\Support\Rest\InMemoryDeliveryOfferRepository;
 use CetechDeliveryEngine\Tests\Support\Rest\RestOrderFixtures;
 use CetechDeliveryEngine\Tests\Support\Rest\RestTestCase;
@@ -83,7 +85,7 @@ final class RestApiModuleTest extends RestTestCase {
 		self::assertSame( [], PluginModules::failures( $container )->all() );
 		do_action( 'rest_api_init' );
 		self::assertSame(
-			[ '/orders/(?P<id>[\d]+)/delivery', '/shipments', '/shipments/(?P<id>[\d]+)', '/shipments/(?P<id>[\d]+)/status', '/shipments/(?P<id>[\d]+)/tracking', '/orders/(?P<id>[\d]+)/shipments', '/delivery-options' ],
+			[ '/orders/(?P<id>[\d]+)/delivery', '/shipments', '/shipments/(?P<id>[\d]+)', '/shipments/(?P<id>[\d]+)/status', '/shipments/(?P<id>[\d]+)/tracking', '/orders/(?P<id>[\d]+)/shipments', '/delivery-options', '/delivery-setup', '/products/(?P<id>[\d]+)/delivery' ],
 			array_column( $GLOBALS['cetech_de_test_rest_routes'], 'route' )
 		);
 		self::assertSame( [ RestApi::NAMESPACE ], array_values( array_unique( array_column( $GLOBALS['cetech_de_test_rest_routes'], 'namespace' ) ) ) );
@@ -119,6 +121,7 @@ final class RestApiModuleTest extends RestTestCase {
 		$container->singleton( ShipmentService::class, static fn (): ShipmentService => new ShipmentService( $flags, $context, new HistoricalShipmentPlanner(), $shipments, new ShipmentCreationFailureStore(), new InMemoryAuditLogRepository(), new Logger(), $evaluator ) );
 		$container->singleton( DeliveryOfferRepositoryInterface::class, static fn (): DeliveryOfferRepositoryInterface => new InMemoryDeliveryOfferRepository() );
 		$container->singleton( DestinationZoneRepositoryInterface::class, static fn (): DestinationZoneRepositoryInterface => new InMemoryDestinationZoneRepository() );
+		$container->singleton( SiteWideDefaultsPolicyInterface::class, static fn (): SiteWideDefaultsPolicyInterface => new DeliverySetupFixtures() );
 
 		return $container;
 	}

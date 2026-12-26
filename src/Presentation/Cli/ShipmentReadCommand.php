@@ -130,7 +130,7 @@ final class ShipmentReadCommand extends CliCommand {
 			function ( CliArguments $input ): int {
 				$format   = $input->format();
 				$shipment = $this->find( $input );
-				$this->out->record( $format, $this->view()->detail( $shipment, $this->shipments()->findItems( $shipment->id ) ) );
+				$this->out->record( $format, $this->view()->detail( $shipment, $this->shipments()->findItems( $shipment->id ), $this->shipments()->findEvents( $shipment->id ) ) );
 
 				return 0;
 			}

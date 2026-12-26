@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Rest;
 
+use CetechDeliveryEngine\Application\Api\DeliverySetup\DeliverySetupReadModel;
 use CetechDeliveryEngine\Application\Api\OrderDelivery\OrderDeliveryBlockReader;
 use CetechDeliveryEngine\Application\Api\PublicGroupReference;
+use CetechDeliveryEngine\Application\CustomerContext\CustomerFacingDeliveryPrice;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 
 /**
@@ -31,6 +33,8 @@ final class RestSchemas {
 		'OrderShipments',
 		'DeliveryOption',
 		'DeliveryOptionList',
+		'DeliverySetup',
+		'ProductDelivery',
 		'Error',
 	];
 
@@ -53,6 +57,8 @@ final class RestSchemas {
 			'OrderShipments'     => self::order_shipments( $ref ),
 			'DeliveryOption'     => self::delivery_option(),
 			'DeliveryOptionList' => self::delivery_option_list( $ref ),
+			'DeliverySetup'      => self::delivery_setup(),
+			'ProductDelivery'    => self::product_delivery(),
 			'Error'              => self::error(),
 		];
 	}
@@ -200,6 +206,11 @@ final class RestSchemas {
 				'delivered_at'      => array_merge( $nullable_time, [ 'description' => 'When the delivery happened. Null until delivered, and for deliveries recorded by versions that did not store it.' ] ),
 				'created_at'        => $nullable_time,
 				'updated_at'        => array_merge( $nullable_time, [ 'description' => 'UTC, to the second. The changed-since list orders by this, then by id. Re-read with an overlap (for example changed_since two minutes before the last value seen): a row that commits late can carry an earlier time.' ] ),
+				'collect_by'        => [
+					'type'        => [ 'string', 'null' ],
+					'format'      => 'date',
+					'description' => 'The last day the store keeps a pickup, in the shop\'s time zone, as the customer reads it. Only while the status is `ready_for_collection`, otherwise null. Not in the GET /shipments list.',
+				],
 				'items'             => [
 					'type'        => 'array',
 					'description' => 'Not in the GET /shipments list.',
@@ -297,6 +308,105 @@ final class RestSchemas {
 					'type'  => 'array',
 					'items' => self::nested( 'DeliveryOption', self::delivery_option(), $ref ),
 				],
+			],
+		];
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public static function delivery_setup(): array {
+		$text = static fn ( string $description ): array => [ 'type' => [ 'string', 'null' ], 'description' => $description ];
+
+		return [
+			'type'                 => 'object',
+			'additionalProperties' => false,
+			'required'             => [ 'state', 'ready', 'default_setup', 'setups', 'delivery_areas' ],
+			'properties'           => [
+				'state'          => [ 'type' => 'string', 'enum' => DeliverySetupReadModel::SHOP_STATES ],
+				'ready'          => [ 'type' => 'boolean', 'description' => 'True when a new product without settings of its own gets a delivery or pickup choice.' ],
+				'default_setup'  => $text( 'Key of the setup that such a product gets.' ),
+				'setups'         => [
+					'type'  => 'array',
+					'items' => [
+						'type'                 => 'object',
+						'additionalProperties' => false,
+						'required'             => [ 'key', 'revision', 'label', 'is_default', 'configured', 'delivery_method', 'delivery_options', 'estimated_delivery' ],
+						'properties'           => [
+							'key'                => [ 'type' => 'string' ],
+							'revision'           => $text( 'Changes when the setup, one of its Delivery Options or its pickup location changes. Not when a price or a Delivery Area changes. Compare it, and read nothing from it. Null while the setup was never saved.' ),
+							'label'              => [ 'type' => 'string' ],
+							'is_default'         => [ 'type' => 'boolean' ],
+							'configured'         => [ 'type' => 'boolean', 'description' => 'It has a Delivery Option or a pickup location.' ],
+							'delivery_method'    => $text( 'For people: delivery, pickup or both.' ),
+							'delivery_options'   => $text( 'For people: the names of its Delivery Options.' ),
+							'estimated_delivery' => $text( 'For people.' ),
+						],
+					],
+				],
+				'delivery_areas' => [
+					'type'        => 'array',
+					'description' => 'The active Delivery Areas.',
+					'items'       => [
+						'type'                 => 'object',
+						'additionalProperties' => false,
+						'required'             => [ 'code', 'name' ],
+						'properties'           => [
+							'code' => [ 'type' => 'string', 'description' => 'As `delivery_area.code` on an order.' ],
+							'name' => [ 'type' => 'string' ],
+						],
+					],
+				],
+			],
+		];
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public static function product_delivery(): array {
+		return [
+			'type'                 => 'object',
+			'additionalProperties' => false,
+			'required'             => [ 'product_id', 'variation_id', 'state', 'ready', 'reason', 'settings_from', 'place', 'choices', 'variations_not_ready' ],
+			'properties'           => [
+				'product_id'           => [ 'type' => 'integer' ],
+				'variation_id'         => [ 'type' => [ 'integer', 'null' ] ],
+				'state'                => [ 'type' => 'string', 'enum' => DeliverySetupReadModel::PRODUCT_STATES ],
+				'ready'                => [ 'type' => 'boolean', 'description' => 'True for `ready` and `nothing_to_deliver`. It speaks of the settings, not of one place.' ],
+				'reason'               => [ 'type' => [ 'string', 'null' ], 'description' => 'For people: what is still missing.' ],
+				'settings_from'        => [ 'type' => [ 'string', 'null' ], 'enum' => [ ...DeliverySetupReadModel::SETTINGS_FROM, null ], 'description' => '`shop` is the default setup. `product` and `variation` have settings of their own. For all variations together: `variation` when at least one has its own. Null for a variable product without variations.' ],
+				'place'                => [ 'type' => [ 'string', 'null' ], 'enum' => [ ...DeliverySetupReadModel::PLACE_STATES, null ], 'description' => 'Null when no place was given, or the product is not ready. `served`: delivery is possible. `pickup_only`: it can only be collected. `incomplete`: a town or region is needed.' ],
+				'choices'              => [
+					'type'        => 'array',
+					'description' => 'With a place: what a shopper there can choose. Without one: every choice of the product, delivery without a price.',
+					'items'       => [
+						'type'                 => 'object',
+						'additionalProperties' => false,
+						'required'             => [ 'fulfilment_choice', 'delivery_option_id', 'label', 'description', 'estimate', 'price', 'is_available', 'is_default' ],
+						'properties'           => [
+							'fulfilment_choice'  => [ 'type' => 'string', 'enum' => [ 'delivery', 'store_pickup' ] ],
+							'delivery_option_id' => [ 'type' => [ 'integer', 'null' ], 'description' => 'As in `GET /delivery-options`. Null for pickup.' ],
+							'label'              => [ 'type' => [ 'string', 'null' ] ],
+							'description'        => [ 'type' => [ 'string', 'null' ] ],
+							'estimate'           => [ 'type' => [ 'string', 'null' ], 'description' => 'The delivery time as shoppers read it.' ],
+							'price'              => [
+								'type'                 => [ 'object', 'null' ],
+								'additionalProperties' => false,
+								'required'             => [ 'amount', 'currency', 'basis', 'text' ],
+								'properties'           => [
+									'amount'   => [ 'type' => [ 'string', 'null' ], 'description' => 'For the asked quantity. Null when the fee is agreed after the order.' ],
+									'currency' => [ 'type' => 'string' ],
+									'basis'    => [ 'type' => 'string', 'enum' => [ CustomerFacingDeliveryPrice::BASIS_FREE, CustomerFacingDeliveryPrice::BASIS_AFTER_ORDER, CustomerFacingDeliveryPrice::BASIS_PER_ITEM, CustomerFacingDeliveryPrice::BASIS_PER_SHIPMENT ] ],
+									'text'     => [ 'type' => [ 'string', 'null' ], 'description' => 'As shoppers read it, with a minimum order where there is one.' ],
+								],
+							],
+							'is_available'       => [ 'type' => 'boolean' ],
+							'is_default'         => [ 'type' => 'boolean' ],
+						],
+					],
+				],
+				'variations_not_ready' => [ 'type' => 'array', 'items' => [ 'type' => 'integer' ], 'description' => 'Only for a variable product asked without `variation_id`.' ],
 			],
 		];
 	}

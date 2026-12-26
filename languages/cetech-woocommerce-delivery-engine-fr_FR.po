@@ -19553,3 +19553,7 @@ msgstr "%s, puis le premier jour ouvré"
 #: src/Presentation/Admin/SetupWizardPage.php
 msgid "Towns, Areas, Charges & Holidays"
 msgstr "Villes, zones, frais et jours fériés"
+
+#: src/Presentation/Rest/RestErrors.php
+msgid "No product has this id, or the variation is not one of this product."
+msgstr "Aucun produit n’a cet identifiant, ou la variation n’appartient pas à ce produit."

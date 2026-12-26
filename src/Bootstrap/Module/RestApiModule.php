@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Bootstrap\Module;
 
 use CetechDeliveryEngine\Application\Api\DeliveryOptions\DeliveryOptionsReadModel;
+use CetechDeliveryEngine\Application\Api\DeliverySetup\DeliverySetupReadModel;
+use CetechDeliveryEngine\Application\Api\DeliverySetup\DeliverySetupRevision;
 use CetechDeliveryEngine\Application\Api\Idempotency\IdempotentWrites;
 use CetechDeliveryEngine\Application\Api\Idempotency\WpdbIdempotencyStore;
 use CetechDeliveryEngine\Application\Api\OrderDelivery\OrderDeliveryBlockReader;
@@ -14,20 +16,36 @@ use CetechDeliveryEngine\Application\Api\Shipments\ShipmentPublicView;
 use CetechDeliveryEngine\Application\Api\Shipments\ShipmentReadModel;
 use CetechDeliveryEngine\Application\Api\Shipments\ShipmentWriteModel;
 use CetechDeliveryEngine\Application\Api\Shipments\WpdbShipmentChangeFeed;
+use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
+use CetechDeliveryEngine\Application\Configuration\Catalog\CatalogInheritanceClassifier;
+use CetechDeliveryEngine\Application\Configuration\OperationalReadinessAssessor;
+use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultSummary;
+use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultsPolicyInterface;
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
+use CetechDeliveryEngine\Application\CustomerContext\LocationAwareDeliveryOptions;
+use CetechDeliveryEngine\Application\CustomerContext\ProductPageQuoteContext;
+use CetechDeliveryEngine\Application\CustomerContext\ShopperDeliveryLocationPrecision;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
 use CetechDeliveryEngine\Application\PromiseDates\FrozenOrderPromiseReader;
 use CetechDeliveryEngine\Application\PromiseDates\NullFrozenOrderPromiseReader;
+use CetechDeliveryEngine\Application\Runtime\ProductDeliveryConfigurationSourceInterface;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentEvaluator;
 use CetechDeliveryEngine\Application\Shipment\ShipmentService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentTrackingService;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Bootstrap\ServiceContainer;
+use CetechDeliveryEngine\Domain\Configuration\ScopedConfigurationRepositoryInterface;
+use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
 use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
+use CetechDeliveryEngine\Domain\Enum\ConfigurationScopeType;
+use CetechDeliveryEngine\Domain\Pickup\PickupLocationRepositoryInterface;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
 use CetechDeliveryEngine\Domain\Zone\DestinationZoneRepositoryInterface;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\DeliveryOptionsController;
+use CetechDeliveryEngine\Presentation\Rest\Controllers\DeliverySetupController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\OrderDeliveryController;
+use CetechDeliveryEngine\Presentation\Rest\Controllers\ProductDeliveryController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\ShipmentWritesController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\ShipmentsController;
 use CetechDeliveryEngine\Presentation\Rest\RateLimit\PublicRateLimiter;
@@ -99,6 +117,7 @@ final class RestApiModule implements PluginModule {
 			)
 		);
 		$container->singleton( DeliveryOptionsReadModel::class, static fn ( ServiceContainer $c ): DeliveryOptionsReadModel => new DeliveryOptionsReadModel( $c->get( DeliveryOfferRepositoryInterface::class ) ) );
+		$container->singleton( DeliverySetupReadModel::class, self::delivery_setup( ... ) );
 		$container->singleton( PublicRateLimiter::class, static fn (): PublicRateLimiter => new PublicRateLimiter( new WordPressRateLimitStore() ) );
 		$container->singleton( RestAuthorization::class, static fn ( ServiceContainer $c ): RestAuthorization => new RestAuthorization( $c->get( PublicRateLimiter::class ) ) );
 		$container->singleton( RequestIds::class, static fn (): RequestIds => new RequestIds() );
@@ -111,6 +130,8 @@ final class RestApiModule implements PluginModule {
 					new ShipmentsController( $c->get( RestAuthorization::class ), $c->get( ShipmentReadModel::class ) ),
 					new ShipmentWritesController( $c->get( RestAuthorization::class ), $c->get( ShipmentWriteModel::class ), $c->get( IdempotentWrites::class ) ),
 					new DeliveryOptionsController( $c->get( RestAuthorization::class ), $c->get( DeliveryOptionsReadModel::class ) ),
+					new DeliverySetupController( $c->get( RestAuthorization::class ), $c->get( DeliverySetupReadModel::class ) ),
+					new ProductDeliveryController( $c->get( RestAuthorization::class ), $c->get( DeliverySetupReadModel::class ) ),
 				]
 			)
 		);
@@ -148,6 +169,36 @@ final class RestApiModule implements PluginModule {
 			static fn ( mixed $response, mixed $order = null, mixed $request = null ): mixed => $container->get( WooCommerceOrderResponse::class )->filter( $response, $order, $request ),
 			10,
 			3
+		);
+	}
+
+	/** The shopper's own services, asked by a system that publishes products. */
+	private static function delivery_setup( ServiceContainer $c ): DeliverySetupReadModel {
+		return new DeliverySetupReadModel(
+			$c->get( FeatureFlags::class ),
+			$c->get( SiteWideDefaultsPolicyInterface::class ),
+			$c->get( DestinationZoneRepositoryInterface::class ),
+			static fn ( string $key ): array => $c->get( SiteWideDefaultSummary::class )->for_profile( $key ),
+			static fn ( string $key ): ?string => ( new DeliverySetupRevision( $c->get( ScopedConfigurationRepositoryInterface::class ), $c->get( DeliveryOfferRepositoryInterface::class ), $c->get( PickupLocationRepositoryInterface::class ) ) )->of( $key ),
+			static fn ( int $product_id, int $variation_id ): array => $c->get( CartDeliverySelectionCapture::class )->assess_product_selection( $product_id, $variation_id ),
+			static fn ( array $options, MatchingLocation $place, int $product_id, int $variation_id, int $quantity ): array => [
+				'complete' => $c->get( ShopperDeliveryLocationPrecision::class )->evaluate( $place )->sufficient,
+				'options'  => $c->get( LocationAwareDeliveryOptions::class )->filter( $options, $place, ShopCurrency::of_cart(), ProductPageQuoteContext::from_request( $product_id, $variation_id, $quantity ) ),
+			],
+			static function ( int $product_id, int $variation_id ) use ( $c ): string {
+				$source = $c->get( ProductDeliveryConfigurationSourceInterface::class );
+				if ( $variation_id > 0 ? ! $source->resolve( 'variation', $variation_id )->is_ecr() : ! $source->resolve( 'product', $product_id )->is_ecr() ) {
+					return 'older_rules';
+				}
+				$scopes = $c->get( ScopedConfigurationRepositoryInterface::class );
+				$custom = $c->get( CatalogInheritanceClassifier::class );
+				if ( $variation_id > 0 && $custom->has_custom_fields( $scopes->findByScope( ConfigurationScopeType::Variation, $variation_id ) ) ) {
+					return 'variation';
+				}
+
+				return $custom->has_custom_fields( $scopes->findByScope( ConfigurationScopeType::Product, $product_id ) ) ? 'product' : 'shop';
+			},
+			static fn ( int $product_id, int $variation_id ): ?string => $c->get( OperationalReadinessAssessor::class )->reason_for( $product_id, $variation_id > 0 ? $variation_id : null )
 		);
 	}
 

@@ -21,5 +21,10 @@ for table in "${tables[@]}"; do
 	names+="${names:+, }\`$table\`"
 done
 
+# Kept in variables, because a query that fails inside <( ) would go unnoticed: two empty lists are equal.
+rows="$(query "$counts")"
 # CHECKSUM TABLE answers with "database.table".
-join -t $'\t' <(query "$counts" | sed '/^$/d' | sort) <(query "CHECKSUM TABLE $names EXTENDED" | sed -e '/^$/d' -e 's/^[^.]*\.//' | sort)
+sums="$(query "CHECKSUM TABLE $names EXTENDED")"
+result="$(join -t $'\t' <(sed '/^$/d' <<<"$rows" | sort) <(sed -e '/^$/d' -e 's/^[^.]*\.//' <<<"$sums" | sort))"
+[[ "$(grep -c . <<<"$result")" -eq ${#tables[@]} ]] || { echo "Not every table of $SITE was read. Don't use this result." >&2; exit 1; }
+printf '%s\n' "$result"

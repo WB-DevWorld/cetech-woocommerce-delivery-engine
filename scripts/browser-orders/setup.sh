@@ -87,4 +87,5 @@ wp plugin activate woocommerce
 wp wc hpos enable --user=1
 wp plugin activate cetech-woocommerce-delivery-engine
 wp eval-file "$HERE/configure.php" --use-include --user=1
+wp eval-file "$HERE/check-delivery-setup.php" --use-include --user=1
 echo "Shop ready in $SITE"

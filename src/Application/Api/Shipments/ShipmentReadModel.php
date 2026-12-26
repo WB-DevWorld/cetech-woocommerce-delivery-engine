@@ -30,7 +30,7 @@ final class ShipmentReadModel {
 	public function get( int $id ): ?array {
 		$shipment = $id > 0 ? $this->shipments->findById( $id ) : null;
 
-		return null === $shipment ? null : $this->view->detail( $shipment, $this->shipments->findItems( $shipment->id ) );
+		return null === $shipment ? null : $this->view->detail( $shipment, $this->shipments->findItems( $shipment->id ), $this->shipments->findEvents( $shipment->id ) );
 	}
 
 	public function changes( ShipmentChangeRequest $request ): ApiCollectionPage {

@@ -27,6 +27,8 @@ final class PublicPayloadPrivacyTest extends RestTestCase {
 		yield 'shipments list' => [ '/cetech-de/v1/shipments' ];
 		yield 'shipment detail' => [ 'detail' ];
 		yield 'delivery options' => [ '/cetech-de/v1/delivery-options' ];
+		yield 'delivery setup' => [ '/cetech-de/v1/delivery-setup' ];
+		yield 'product delivery' => [ '/cetech-de/v1/products/10/delivery' ];
 	}
 
 	#[DataProvider( 'payload_paths' )]

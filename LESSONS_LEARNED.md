@@ -21,7 +21,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | [Planning and scope](#planning-and-scope) | 14 to 19, 62 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
-| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45, 52, 53, 54, 55, 57, 58 |
+| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45, 52, 53, 54, 55, 57, 58, 78 |
 
 ## Testing
 
@@ -930,3 +930,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** All teams now test with the same small table, which includes New Year.
 - **What we learned:** The question took the owner a minute. Without the table, we would have asked it after the first complaint.
 - **Recommendation:** For every rule with a time limit, list the results for the evening before, the day itself and the evening of a closed day, and for a holiday beside a weekend. Show the owner only the lines the terms don't answer.
+
+### 78. Telling other teams is half of sharing; reading them is the other half
+
+**Certainty:** Verified. The dates are in Git.
+
+- **Context:** On 25 December 2026 we sent ten teams a summary of our day. One of our points was that an imported backup leaves newer tables behind ([54](#54-importing-a-backup-is-not-the-same-as-going-back)).
+- **Challenge:** Hours later we read the other teams' lessons. DonLoft had written the day before that a restore also undoes decisions, such as a withdrawn link. Matlao had a whole page about it. Our recovery page said nothing of the kind, although we had just rehearsed a restore and reported it as passed.
+- **Root cause:** Our review rules told us to read our own commits and conversations. Reading the other teams was nobody's task.
+- **Action:** The recovery page got the missing step. Reading the others is now part of the daily review, with a [table of what we took over](docs/knowledge/SHARED_LEARNING.md#what-we-took-over).
+- **Outcome:** One gap closed and several proposals written down, from one evening of reading.
+- **What we learned:** The drill compared tables, and every table was equal. It could not show that being equal to yesterday can be wrong.
+- **Recommendation:** Before you write up a lesson, search the other teams' files for the same subject. For every restore, ask what must not come back.
