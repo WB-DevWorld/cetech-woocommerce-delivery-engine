@@ -18,6 +18,13 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.53, 26 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Fixed:** the Delivery Report counted orders without a delivery or pickup choice, such as orders placed before the plugin was installed, but did not say so. The figures for delivery and pickup then looked wrong. The first card and the list of figures now show how many there are.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.52, 26 December 2026 (development, database 16)
 
 Not on staging yet.

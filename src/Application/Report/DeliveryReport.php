@@ -24,6 +24,9 @@ final class DeliveryReport {
 
 	public int $with_pickup = 0;
 
+	/** Orders that hold neither a delivery nor a pickup choice: older than this plugin, or for services. */
+	public int $with_neither = 0;
+
 	/** Orders with a delivery and no delivery shipment, so nothing is known about when. */
 	public int $without_shipment = 0;
 

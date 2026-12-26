@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.52
+Stable tag: 1.0.0-m3.0-dev.53
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -63,6 +63,9 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.53 =
+* Fixed: the Delivery Report says how many orders have no delivery details, such as orders placed before the plugin was installed.
 
 = 1.0.0-m3.0-dev.52 =
 * Added: a tick on a Delivery Option, "Ends at a bus or parcel station". Staff, the customer's page and the emails then speak of the station and not of a rider to the customer's address. Prices and checkout stay the same.
