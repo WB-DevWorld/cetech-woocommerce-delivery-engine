@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (opening moved from 28 December 2026, no new date)
 
-**Last updated:** 26 Dec 2026, 19:13 Ghana time (UTC)
+**Last updated:** 26 Dec 2026, 19:28 Ghana time (UTC)
 **Last checked other teams:** 26 Dec 2026, 19:13
 **When the shop opens:** The opening has moved from Monday 28 December. No new date is set; the earliest is Tuesday 29 December, according to the [ERPNext, PIM and Bridge team's launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). Earlier, the 28 December date was as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (moved from 28 December, no new date yet). Tagged release
 
 ## Update log
 
+- 26 Dec 19:28: PR 380 now joins PRs 378, 379 and 381 as dev.43, and goes in only after the owner's yes to 378 and 381. No check has failed.
 - 26 Dec 19:13: our launch check of the WooCommerce shop is done: that shop is not ready to sell yet. Still missing are a payment test, a staff member handling orders without help, products with stock, and the first install on the live shop. This does not hold up the Medusa shops. PR 377 ("Find" on the delivery work screen) was merged into the batch at 19:06, every check passed. PRs 378 to 381 are open; none has failed. The Bridge team will name a day for the pick-up walk, probably with a fresh pick-up order; no hour is set yet.
 - 26 Dec 18:57: PR 381 (dev.43) is open on top of PR 380; it repairs three faults found by rehearsing a first install on a test shop, and waits for the owner's decision, as does PR 378. PRs 377 to 380 are open, their checks passed or running. No check has failed.
 - 26 Dec 18:56: the opening has moved from Monday 28 December. No new date is set; the earliest is Tuesday 29 December, according to the ERPNext, PIM and Bridge team's launch status. The history of the 28 December date is kept below.
