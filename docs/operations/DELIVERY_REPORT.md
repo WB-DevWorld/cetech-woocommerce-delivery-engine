@@ -10,7 +10,7 @@ From `dev.50` the page goes from the answer to the detail:
 
 1. **One sentence**: how the period went, from the late deliveries. Red when half or more were late, green when none was.
 2. **Four cards**: orders, late deliveries, failed deliveries, delivery income. The red part of a bar is the share that was late or failed. **Period before** is the same figure to compare with.
-   When some orders hold neither a delivery nor a pickup, the first card says how many. That is right for services and downloads. For goods that have to go out, the choice is missing.
+   From `dev.53` the first card also says how many orders are **without delivery details**: no delivery or pickup choice from Delivery Engine is stored. Right after the first install that is every older order. Orders for services and downloads are always like this. Nobody can say whether they were late or failed, so they are missing there. What the customer paid for shipping is in the delivery income.
 3. **Worth a look**: only what someone can still do about this period, such as a delivery past its promised day, with a button for each order. The first ten orders are listed. It is not there when nothing is open.
 4. **All figures and how they are counted**: closed. Open one to see every line and its rule. Currencies stand side by side and are never added.
 5. The two spreadsheet files.

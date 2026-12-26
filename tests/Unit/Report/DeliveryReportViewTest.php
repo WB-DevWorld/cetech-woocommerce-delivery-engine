@@ -32,7 +32,7 @@ final class DeliveryReportViewTest extends TestCase {
 		self::assertStringContainsString( 'Late deliveries No data yet No delivery with a promised day was due yet.', $text );
 		self::assertStringContainsString( 'Delivery income No data yet No payment is recorded yet.', $text );
 		self::assertStringNotContainsString( 'Worth a look', $text );
-		self::assertStringNotContainsString( 'without a delivery or a pickup', $text );
+		self::assertStringNotContainsString( 'without delivery details', $text );
 	}
 
 	public function test_late_deliveries_are_shown_out_of_all_that_were_due_and_what_is_open_is_named(): void {
@@ -44,7 +44,7 @@ final class DeliveryReportViewTest extends TestCase {
 		$report->with_neither                            = 1;
 		$text = self::text( $report, false );
 
-		self::assertStringContainsString( '4 with a delivery 0 with a pickup 1 without a delivery or a pickup', $text );
+		self::assertStringContainsString( '4 with a delivery 0 with a pickup 1 without delivery details', $text );
 		self::assertStringContainsString( 'Late deliveries 1 of 4 (25%) 3 on time', $text );
 		self::assertStringContainsString( 'Failed deliveries 0 of 4 (0%) No failed attempt was recorded.', $text );
 		self::assertStringContainsString( 'Worth a look 1 delivery is past its promised day', $text );

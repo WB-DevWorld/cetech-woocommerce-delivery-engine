@@ -35,7 +35,7 @@ final class DeliveryReportFigures {
 			$figures[] = self::number( __( 'With a delivery', 'cetech-woocommerce-delivery-engine' ), $report->with_delivery, __( 'At least one product is delivered.', 'cetech-woocommerce-delivery-engine' ) );
 			$figures[] = self::number( __( 'With a pickup', 'cetech-woocommerce-delivery-engine' ), $report->with_pickup, __( 'At least one product is collected by the customer. An order with both a delivery and a pickup is in both lines.', 'cetech-woocommerce-delivery-engine' ) );
 			if ( $report->with_neither > 0 ) {
-				$figures[] = self::number( __( 'With neither', 'cetech-woocommerce-delivery-engine' ), $report->with_neither, __( 'The order holds no delivery and no pickup from this plugin. That is right for services and downloads. If goods have to go out, the choice is missing: open the order.', 'cetech-woocommerce-delivery-engine' ) );
+				$figures[] = self::number( __( 'Without delivery details', 'cetech-woocommerce-delivery-engine' ), $report->with_neither, __( 'No delivery or pickup choice from Delivery Engine is stored. That is normal for orders placed before it was installed, and for services and downloads. Nobody can say whether these were late or failed. What the customer paid for shipping is in the delivery income.', 'cetech-woocommerce-delivery-engine' ) );
 			}
 		}
 

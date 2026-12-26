@@ -20830,3 +20830,17 @@ msgstr "Tous les chiffres et leur mode de calcul"
 #, php-format
 msgid "Period before: %s"
 msgstr "Période précédente : %s"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Without delivery details"
+msgstr "Sans détails de livraison"
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "No delivery or pickup choice from Delivery Engine is stored. That is normal for orders placed before it was installed, and for services and downloads. Nobody can say whether these were late or failed. What the customer paid for shipping is in the delivery income."
+msgstr "Aucun choix de livraison ou de retrait de Delivery Engine n’est enregistré. C’est normal pour les commandes passées avant son installation, et pour les services et les téléchargements. Personne ne peut dire si elles étaient en retard ou ont échoué. Ce que le client a payé pour l’expédition est dans le revenu des livraisons."
+
+#. translators: %s: number of orders
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+#, php-format
+msgid "%s without delivery details"
+msgstr "%s sans détails de livraison"
