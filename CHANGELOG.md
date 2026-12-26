@@ -43,14 +43,14 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.38, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+On staging since 26 December 2026, about 18:30 UTC.
 
 - **Fixed:** "Add to cart" pressed while the delivery options were still loading was refused, and the page came back without the chosen place. The button now waits for the options and then goes on. It works with themes that add to the cart in their own way. With several new options it shows them first. After 15 seconds, or when the options can't be loaded, it goes on without waiting and the server decides.
 - **Database:** no change.
 
 ## 1.0.0-m3.0-dev.37, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+On staging since 26 December 2026, about 18:30 UTC, as part of `dev.38`.
 
 - **Added:** delivery fees and limits are converted once beside seven more currency plugins: WPML's multicurrency (WCML), CURCY, YayCurrency, Currency Switcher by WP Wham, WPC Multi Currency, Price Based on Country and WooPayments. Tried with their free versions; WooPayments with a simulated account ([what was tried](docs/architecture/INTEGRATIONS.md)).
 - **Added:** a connection for Aelia Currency Switcher, a paid plugin. It follows its published instructions and was tried with a stand-in only.
@@ -61,7 +61,7 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.36, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+On staging since 26 December 2026, about 18:30 UTC, as part of `dev.38`.
 
 - **Fixed:** the hour, the weekday and holidays no longer stop an order. A product offered only with a same-day option could not be ordered after the "Order before" time or on a day without delivery. When no other Delivery Option is left, the option now stays and arrives on the next delivery day ([decision 53](docs/knowledge/TECHNICAL_DECISIONS.md)).
 - **Changed:** an option already in the cart keeps its price when its time passes. The customer is shown the new day once and confirms it. Before, the order was refused until they chose another option.

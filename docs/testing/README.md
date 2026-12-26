@@ -4,12 +4,12 @@ For shop staff. You place one delivery order and one pickup order on the staging
 
 | | |
 | --- | --- |
-| Version to test | `1.0.0-m3.0-dev.38`, or `dev.35` while staging still has that; database (schema) 16 |
+| Version to test | `1.0.0-m3.0-dev.38`, database (schema) 16 |
 | Where | The staging shop only, **never the live shop** |
 | Time | Plan about an hour for tests 1 to 4. The extra tests are for afterwards |
 | Report | Copy the [test report](TEST-REPORT.md) and fill it in as you go |
 
-**You can start.** Staging has `dev.35` since 26 December 2026, and `dev.38` comes next. The screens are the same in both. Test 1 shows you the version. If it changes while you test, note both numbers. The steps were written from the plugin's source and brought in line with `dev.35` on 26 December. The page for riders is switched off, so there is no Riders menu. Staff have not walked through the steps on staging yet. If a button has another name than here, write that down too: the guide may be wrong.
+**You can start.** Staging has `dev.38` since 26 December 2026. Test 1 shows you the version. If it changes while you test, note both numbers. The steps were written from the plugin's source and brought in line with `dev.35` on 26 December. The page for riders is switched off, so there is no Riders menu. Staff have not walked through the steps on staging yet. If a button has another name than here, write that down too: the guide may be wrong.
 
 ## Rules
 
@@ -31,7 +31,7 @@ These things are normal on staging:
 ## Test 1: before you start
 
 1. Log in to staging. If the WP Rocket menu is in the bar at the top, use it to clear the cache.
-2. Open **Delivery Engine → Settings**. The line near the top must read `Delivery Engine 1.0.0-m3.0-dev.38 · schema 16`, or `dev.35` in place of `dev.38`. Can't open Settings? Ask an administrator to read the line to you. Another version? Stop, and tell the coordinator.
+2. Open **Delivery Engine → Settings**. The line near the top must read `Delivery Engine 1.0.0-m3.0-dev.38 · schema 16`. Can't open Settings? Ask an administrator to read the line to you. Another version? Stop, and tell the coordinator.
 3. On the same page, an administrator checks that these are ticked:
    - Show delivery details on the customer’s order page
    - Keep shipment records
