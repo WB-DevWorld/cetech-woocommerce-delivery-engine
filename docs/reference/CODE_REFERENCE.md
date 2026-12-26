@@ -8,14 +8,14 @@ Built from the source by `php scripts/verify-docs.php --write`. CI fails when th
 
 | Item | Value |
 | --- | --- |
-| Plugin version | `1.0.0-m3.0-dev.43` |
+| Plugin version | `1.0.0-m3.0-dev.47` |
 | Database (schema) version | `16` |
 | WordPress, at least | 6.5 |
 | PHP, at least | 8.3 |
 | WooCommerce, at least | 8.0 |
 | Text domain | `cetech-woocommerce-delivery-engine` |
 
-## Feature switches (35)
+## Feature switches (36)
 
 Each switch is a WordPress option named `cetech_de_` plus the name below. The texts are the ones staff see.
 
@@ -56,6 +56,7 @@ Each switch is a WordPress option named `cetech_de_` plus the name below. The te
 | `enable_product_messages` | off | Messages with products | Shows short messages with products, such as “Pre-order – Ready in 2 to 3 weeks”, on product pages, in lists, in the cart and on orders. Write them under Delivery Engine → Product Messages; until you do, nothing changes. They inform only: prices, stock and delivery stay as they are. |
 | `enable_refused_checkout_emails` | off | Email staff when checkout refuses customers | Sends a short email to the addresses entered in Settings when the delivery check stops customers from ordering, so that somebody hears of it who is not in WordPress. At most one email an hour about the same problem, and one a day while checkout is paused. It holds no customer details. |
 | `enable_whatsapp_order_confirmation` | off | Order confirmation by WhatsApp | After ordering, customers can send you their order confirmation from their own WhatsApp, with a text they add themselves. It is a normal WhatsApp link: free, and no WhatsApp Business account is needed. Enter your WhatsApp number to start. |
+| `enable_company_days` | off | Follow the company’s closed days in ERPNext | For companies that use ERPNext with the CETECH Commerce Bridge app. The shop reads every hour which days the company closes or keeps open, and uses them for promised dates; those days win over the shop’s own holidays. Set it up under Delivery Engine → Holidays; until you do, nothing changes. When ERPNext can’t be reached, the last days stay and customers can go on ordering. Shops without ERPNext leave this off. |
 
 ## Migrations (16)
 
@@ -147,6 +148,8 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | wp_option | `cetech_de_product_messages` | configuration |  |
 | wp_option | `cetech_de_checkout_region_map` | configuration |  |
 | wp_option | `cetech_de_holidays` | configuration |  |
+| wp_option | `cetech_de_company_days_connection` | configuration |  |
+| wp_option | `cetech_de_company_days` | configuration |  |
 | wp_option | `cetech_de_payment_date_options` | configuration |  |
 | wp_option | `cetech_de_capabilities_version` | bootstrap |  |
 | wp_option | `cetech_de_delete_data_on_uninstall` | data_lifecycle |  |
@@ -232,6 +235,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | action_scheduler_api | `cetech_de_events_run` | owned_dispatch |  |
 | action_scheduler_api | `cetech_de_whatsapp_send` | owned_dispatch |  |
 | action_scheduler_api | `cetech_de_refused_checkout_email` | owned_dispatch |  |
+| action_scheduler_api | `cetech_de_company_days_read` | owned_dispatch |  |
 | action_scheduler_api | `action_scheduler_shared_storage` | shared_external |  |
 | object_cache_provider | `cetech_de_geography` | shared_external |  |
 | object_cache_provider | `cetech_de_geography_managed_v1` | shared_external |  |

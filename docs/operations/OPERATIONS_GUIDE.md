@@ -41,7 +41,7 @@ Then:
 8. If the site has French pages: have a French speaker read the texts customers see first. The French that comes with the plugin is machine-made.
 9. If the site uses the WoodMart theme: switch off its Estimate delivery feature (theme option `estimate_delivery_enabled`). It shows its own "Estimated delivery" dates, which contradict the plugin's. On the live shop, ask the owner first.
 
-On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-35).
+On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-36).
 
 **Delivery details for search engines** is one of these switches. The Activate button leaves it off. Before ticking it:
 
@@ -65,12 +65,16 @@ Rehearsed on 26 December 2026 on a throwaway shop with WordPress 7.2, WooCommerc
 2. Install and activate the plugin. Shoppers see no change: their switches start off. In the rehearsal old orders and totals stayed the same.
 3. Install the location pack for the country. Without it shoppers can choose a region but not a town.
 4. Go through the Setup Guide, then enter the areas, options and charges.
-5. In WooCommerce → Settings → Shipping, add the **Delivery** method to the zone of the country. **Without it checkout refuses every order**, also for pickup.
-6. Run `wp cetech-de doctor`, or open Needs Attention. Go on only with no errors.
-7. Press **Activate Delivery Engine**, at a quiet hour. Leave the old flat rate in the zone: it is not offered for products the plugin handles, and it is the way back.
+5. In WooCommerce → Settings → Shipping, make sure that every address you deliver to reaches a zone with the **Delivery** method. **Without it checkout refuses the order.**
+   - One zone for the country: add the method there and leave the old flat rate beside it.
+   - Several zones: make a new zone for the whole country with only the Delivery method, and drag it to the **top** of the list. WooCommerce uses the first zone that fits. Don't change the old zones, they are the way back.
+6. Run `wp cetech-de doctor`, or open Needs Attention. Go on only with no errors. "Checkout refuses deliveries to some regions" names the regions that reach a zone without the method.
+7. Press **Activate Delivery Engine**, at a quiet hour. Old rates are not offered for products the plugin handles.
 8. Place one delivery order in each area and one pickup order. Compare the fee at checkout, on the order and in the email.
 
-**The way back:** deactivate the plugin. In the rehearsal the shop offered its flat rate again at once, orders and their fees stayed as they were, and after activating it again the shipments were still there. Orders placed in between have no shipment, so staff send them as before. If the flat rate was removed or disabled, put it back **before** deactivating, or customers in that zone find no delivery.
+**The way back:** if you made a new zone at the top, delete that zone first. Otherwise customers find no delivery at all. Then deactivate the plugin. In the rehearsal the shop offered its flat rate again at once, orders and their fees stayed as they were, and after activating it again the shipments were still there. Orders placed in between have no shipment, so staff send them as before. If the flat rate was removed or disabled, put it back **before** deactivating, or customers in that zone find no delivery.
+
+**Also tried on that shop:** guest checkout switched off, so that the customer makes an account while ordering, and the script delay of WP Rocket, imitated with its own loader because the plugin is not free. Delivery and pickup orders went through with the first. With the second, the delivery choice worked on a computer and at phone width, and the fee at checkout was right. The real WP Rocket has not been tried for visitors who are not signed in.
 
 ## Delivery terms for Ghana
 

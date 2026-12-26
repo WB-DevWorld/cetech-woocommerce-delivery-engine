@@ -34,6 +34,7 @@ final class PluginModules {
 			new RiderPageModule(),
 			new ProductMessagesModule(),
 			new HolidaysModule(),
+			new CompanyDaysModule(),
 			new DeliveryLabelsModule(),
 			new ReturnsModule(),
 			new RefusedCheckoutEmailsModule(),

@@ -79,7 +79,7 @@ final class ShipmentWritesController extends RestReadController {
 						'maxLength'   => ShipmentStatusService::REASON_MAX,
 					],
 					'occurred_at'     => [
-						'description' => 'When it really happened, as an RFC 3339 date-time with an offset. Only with the status dispatched, where it becomes dispatched_at, or delivered, where it becomes delivered_at. Without it, dispatched_at stays as it is and delivered_at is the time of this request. Not in the future (5 minutes of clock difference are allowed) and not more than 30 days ago.',
+						'description' => 'When it really happened, as an RFC 3339 date-time with an offset. Only with the status dispatched, where it becomes dispatched_at, or delivered, where it becomes delivered_at. Without it, the time of this request is stored; a dispatch date that staff typed before stays. Not in the future (5 minutes of clock difference are allowed) and not more than 30 days ago.',
 						'type'        => 'string',
 					],
 				]

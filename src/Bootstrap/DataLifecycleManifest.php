@@ -106,6 +106,7 @@ final class DataLifecycleManifest {
 		'cetech_de_enable_delivery_status_page', 'cetech_de_enable_whatsapp_updates',
 		'cetech_de_enable_rider_page', 'cetech_de_enable_delivery_labels', 'cetech_de_enable_returns',
 		'cetech_de_enable_product_messages', 'cetech_de_enable_refused_checkout_emails', 'cetech_de_enable_whatsapp_order_confirmation',
+		'cetech_de_enable_company_days',
 	];
 
 	/** Original value/autoload disposition survives ordinary and explicit maintenance. */
@@ -147,6 +148,8 @@ final class DataLifecycleManifest {
 		'cetech_de_checkout_region_map',
 		// The shop's holidays (HolidayStore::OPTION).
 		'cetech_de_holidays',
+		// The company's ERPNext with its encrypted key, and the days it last gave (CompanyDaysConnection, CompanyDaysStore).
+		'cetech_de_company_days_connection', 'cetech_de_company_days',
 		// Delivery Options whose date counts from the payment (PaymentDateOptions::OPTION).
 		'cetech_de_payment_date_options',
 	];
@@ -334,12 +337,13 @@ final class DataLifecycleManifest {
 			'events_run' => [ 'cetech_de_events_run', 'cetech-delivery-engine-events' ],
 			'whatsapp_send' => [ 'cetech_de_whatsapp_send', 'cetech-delivery-engine-whatsapp' ],
 			'refused_checkout_email' => [ 'cetech_de_refused_checkout_email', 'cetech-delivery-engine-refused-checkouts' ],
+			'company_days_read' => [ 'cetech_de_company_days_read', 'cetech-delivery-engine-company-days' ],
 		] as $id => [ $hook, $group ] ) {
 			$protections = [ 'scheduler_storage_is_shared', 'no_global_drain_or_table_delete', 'only_owned_pending_dispatch_api' ];
 			if ( in_array( $id, [ 'geography_tick', 'geography_download' ], true ) ) { $protections[] = 'pack_group_suffix_is_bounded_owner_pack_id'; }
 			$entries[] = self::entry( 'queue.' . $id, 'owned_dispatch', 'action_scheduler_api', $hook, 'observe_owned_hook_group_v1', 'owned_action_arguments',
 				protections: $protections, hook: $hook, group: $group,
-				sources: [ 'src/Application/Bulk/Queue/ActionSchedulerQueue.php', 'src/Application/Geography/GeographyPackService.php', 'src/Application/Geography/Schema6CoverageUpgradeService.php', 'src/Infrastructure/Events/EventWorkerSchedule.php', 'src/Application/WhatsApp/WhatsAppSender.php', 'src/Application/Checkout/RefusedCheckoutEmails.php' ],
+				sources: [ 'src/Application/Bulk/Queue/ActionSchedulerQueue.php', 'src/Application/Geography/GeographyPackService.php', 'src/Application/Geography/Schema6CoverageUpgradeService.php', 'src/Infrastructure/Events/EventWorkerSchedule.php', 'src/Application/WhatsApp/WhatsAppSender.php', 'src/Application/Checkout/RefusedCheckoutEmails.php', 'src/Infrastructure/CompanyDays/CompanyDaysSchedule.php' ],
 				proofs: [ 'C06-01', 'C06-21', 'C06-24' ] );
 		}
 		foreach ( [
@@ -474,6 +478,8 @@ final class DataLifecycleManifest {
 			self::UNINSTALL_INTENT => 'src/Presentation/Admin/DeliverySettingsPage.php',
 			self::FULL_DELETE_REQUEST => 'src/Bootstrap/FullDelete.php',
 			'cetech_de_payment_date_options' => 'src/Application/PromiseDates/PaymentDateOptions.php',
+			'cetech_de_company_days_connection' => 'src/Application/CompanyDays/CompanyDaysConnection.php',
+			'cetech_de_company_days' => 'src/Application/CompanyDays/CompanyDaysStore.php',
 			'cetech_de_holidays' => 'src/Application/Holiday/HolidayStore.php',
 			'cetech_de_product_messages' => 'src/Application/ProductMessage/ProductMessageStore.php',
 			'cetech_de_wpml_texts' => 'src/Integrations/WPML/WpmlTextRegistration.php',

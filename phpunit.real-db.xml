@@ -35,6 +35,7 @@
             <group>rider-real-db</group>
             <group>delivery-report-real-db</group>
             <group>returns-real-db</group>
+            <group>deleted-order-real-db</group>
             <group>cor004-real-db</group>
             <group>cor005-real-db</group>
             <group>cor006-real-db</group>

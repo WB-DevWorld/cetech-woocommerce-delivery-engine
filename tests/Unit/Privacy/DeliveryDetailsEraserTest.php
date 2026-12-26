@@ -135,6 +135,10 @@ final class DeliveryDetailsEraserTest extends TestCase {
 				}
 			}
 
+			public function remove_deleted_order( int $order_id ): bool {
+				throw new \LogicException( 'Not used here.' );
+			}
+
 			public function finished_orders( string $before, int $after_id, int $limit ): array {
 				$this->cutoffs[] = $before;
 

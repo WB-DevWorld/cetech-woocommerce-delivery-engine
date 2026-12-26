@@ -134,7 +134,7 @@ final class ShipmentStatusWorkflowTest extends TestCase {
 			self::assertNotNull( $saved );
 			self::assertSame( $to, $saved->status );
 			self::assertSame( '25.00', $saved->customer_paid_shipping_amount );
-			self::assertNull( $saved->dispatch_at );
+			self::assertSame( ShipmentStatus::Dispatched === $to, null !== $saved->dispatch_at );
 
 			$events = $this->status_events( $shipment->id );
 			self::assertCount( 1, $events );

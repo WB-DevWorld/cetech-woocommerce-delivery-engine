@@ -8,8 +8,8 @@ namespace CetechDeliveryEngine\Application\Shipment;
  * Dispatch date is stored as a UTC datetime. The staff calendar date must
  * round-trip in the site timezone and must not shift a day because storage is UTC.
  *
- * Marking a shipment dispatched does not invent this date. An API client may report the real time
- * with the status change.
+ * Marking a shipment dispatched fills this in when it is empty (ShipmentStatusService). Saving a
+ * date here does not change the status.
  */
 final class ShipmentDispatchDate {
 

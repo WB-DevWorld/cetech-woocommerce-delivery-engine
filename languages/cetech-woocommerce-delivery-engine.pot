@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the CETECH WooCommerce Delivery Engine plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.43\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.47\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T19:10:31+00:00\n"
+"POT-Creation-Date: 2026-12-26T20:38:54+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -2396,6 +2396,16 @@ msgstr ""
 
 #: src/Application/Diagnostics/ConfigurationHealthChecker.php
 msgid "Checkout refuses every order: no delivery method in WooCommerce"
+msgstr ""
+
+#: src/Application/Diagnostics/ConfigurationHealthChecker.php
+msgid "Checkout refuses deliveries to some regions"
+msgstr ""
+
+#. translators: %s: names of regions, such as "Ashanti, Greater Accra"
+#: src/Application/Diagnostics/ConfigurationHealthChecker.php
+#, php-format
+msgid "WooCommerce uses the first shipping zone that fits an address. For these regions that zone has no Delivery method: %s. Add it there, or put a zone with the whole country and the Delivery method at the top of the list. If you never deliver there, change nothing."
 msgstr ""
 
 #: src/Application/Diagnostics/ConfigurationHealthChecker.php
@@ -8284,6 +8294,16 @@ msgid "Shows short messages with products, such as “Pre-order – Ready in 2 t
 msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Follow the company’s closed days in ERPNext"
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "For companies that use ERPNext with the CETECH Commerce Bridge app. The shop reads every hour which days the company closes or keeps open, and uses them for promised dates; those days win over the shop’s own holidays. Set it up under Delivery Engine → Holidays; until you do, nothing changes. When ERPNext can’t be reached, the last days stay and customers can go on ordering. Shops without ERPNext leave this off."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
 msgid "Let customers follow their delivery"
 msgstr ""
 
@@ -10554,6 +10574,148 @@ msgstr ""
 msgid "To update the plugin, upload the new version and choose to replace the current one. Do not delete the old version first: while this is confirmed, that deletes all the data."
 msgstr ""
 
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "The shop no longer follows ERPNext. Its own holidays decide alone."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "Not saved. The address must look like https://erp.example.com, with nothing after it. The API key and the API secret are both needed for a new address, and have only letters and numbers."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "The days were read from ERPNext. They count for new orders."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "ERPNext keeps this day open, so there are deliveries whatever you choose here."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "ERPNext closes this day, so there are no deliveries whatever you choose here."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "Days from ERPNext"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "This shop follows its company. A day that ERPNext closes or keeps open is final here. Your own list above decides all other days. Cut-off times and days of the week are still set in this shop."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "Nothing has been read from ERPNext yet, so only your own holidays count."
+msgstr ""
+
+#. translators: %s: date and time
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+#, php-format
+msgid "Last read on %s. The shop reads every hour, and keeps the last days when ERPNext does not answer."
+msgstr ""
+
+#. translators: 1: time zone of the company, 2: time zone of the shop
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+#, php-format
+msgid "ERPNext uses the time zone %1$s and this shop %2$s, so a day can begin at another moment."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "ERPNext has other days for some countries. This shop does not read those yet and uses the same days everywhere."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "ERPNext closes no day and keeps no special day open in the coming weeks."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Date"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "Name in ERPNext"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+#: src/Presentation/Admin/Report/DeliveryReportSheet.php
+#: src/Presentation/Rider/RiderPage.php
+msgid "Deliveries"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Deliveries available"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "No deliveries"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "Read now"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "Connection to ERPNext"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "Address of ERPNext"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "API key"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "API secret"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "The people who manage your ERPNext give you an API key and secret for this shop only. They are stored encrypted and never shown again. Leave both empty to keep the saved ones."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "Save and read"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "Stop following ERPNext"
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "The saved API key can’t be used on this site. Enter the key and the secret again."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "ERPNext refused the API key. It may be wrong or withdrawn."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "ERPNext knows the key, but this shop may not read the days yet. Ask the people who manage ERPNext to allow it on the shop’s connection."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "ERPNext answered, but doesn’t offer the days at this address. Check the address, or ask for the newest version of the Commerce Bridge app."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "ERPNext answered with something this shop can’t read, so it was left out."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "Enter the address and the API key of ERPNext first."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "ERPNext did not answer. It must have a public address."
+msgstr ""
+
+#: src/Presentation/Admin/Holidays/CompanyDaysSection.php
+msgid "Customers can go on ordering."
+msgstr ""
+
 #: src/Presentation/Admin/Holidays/HolidaysPage.php
 msgid "Holidays"
 msgstr ""
@@ -10617,17 +10779,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/Presentation/Admin/Holidays/HolidaysPage.php
-msgid "Date"
-msgstr ""
-
-#: src/Presentation/Admin/Holidays/HolidaysPage.php
 msgid "Holiday"
-msgstr ""
-
-#: src/Presentation/Admin/Holidays/HolidaysPage.php
-#: src/Presentation/Admin/Report/DeliveryReportSheet.php
-#: src/Presentation/Rider/RiderPage.php
-msgid "Deliveries"
 msgstr ""
 
 #: src/Presentation/Admin/Holidays/HolidaysPage.php
@@ -10640,14 +10792,6 @@ msgstr ""
 
 #: src/Presentation/Admin/Holidays/HolidaysPage.php
 msgid "Not chosen yet (no deliveries)"
-msgstr ""
-
-#: src/Presentation/Admin/Holidays/HolidaysPage.php
-msgid "No deliveries"
-msgstr ""
-
-#: src/Presentation/Admin/Holidays/HolidaysPage.php
-msgid "Deliveries available"
 msgstr ""
 
 #: src/Presentation/Admin/Holidays/HolidaysPage.php
@@ -17583,7 +17727,7 @@ msgid "Full web address starting with http or https. Leave blank if there is no 
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
-msgid "The date the shipment left, if known. This does not mark the shipment as dispatched."
+msgid "Filled in when the shipment is marked dispatched. A date you type here stays, and does not mark the shipment as dispatched."
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php

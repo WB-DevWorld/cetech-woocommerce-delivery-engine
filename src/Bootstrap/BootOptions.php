@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Bootstrap;
 
+use CetechDeliveryEngine\Application\CompanyDays\CompanyDaysStore;
 use CetechDeliveryEngine\Application\Geography\CountryIdentityReconciler;
 use CetechDeliveryEngine\Application\Geography\Schema6CoverageUpgradeService;
 use CetechDeliveryEngine\Application\Holiday\HolidayStore;
@@ -36,6 +37,7 @@ final class BootOptions {
 			CountryIdentityReconciler::OPTION_KEY,
 			ProductMessageStore::OPTION,
 			HolidayStore::OPTION,
+			CompanyDaysStore::OPTION,
 			PaymentDateOptions::OPTION,
 			...array_map( [ $flags, 'option_name' ], array_keys( $flags->defaults() ) ),
 		];

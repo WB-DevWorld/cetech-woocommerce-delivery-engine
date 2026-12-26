@@ -61,7 +61,7 @@ Customer addresses and phone numbers, prices at checkout, supplier and cost info
 | Network address | Counters that limit requests | 60 seconds |
 | Delivery details of orders removed by a [clean start](CLEAN_START.md) | A file in `uploads/cetech-delivery-engine/clean-start/` (encrypted) | 30 days, or until an administrator deletes it on the Clean Start page |
 
-The plugin sends nothing to CETECH. If the shop connects [WhatsApp](WHATSAPP_MESSAGES.md) and a customer asks for messages, WhatsApp receives the phone number, the order number and the link to the delivery status page. With the [order confirmation by WhatsApp](WHATSAPP_ORDER_CONFIRMATION.md), WhatsApp receives what the customer sends: order number, name, products, total, payment method and town. The plugin itself sends nothing there. The shop's privacy notice must say so. GitHub (for the CETECH place list) or GeoNames sees only the server that downloads a country file. Webhooks go only to addresses that staff add.
+The plugin sends nothing to CETECH. If the shop connects [WhatsApp](WHATSAPP_MESSAGES.md) and a customer asks for messages, WhatsApp receives the phone number, the order number and the link to the delivery status page. With the [order confirmation by WhatsApp](WHATSAPP_ORDER_CONFIRMATION.md), WhatsApp receives what the customer sends: order number, name, products, total, payment method and town. The plugin itself sends nothing there. The shop's privacy notice must say so. GitHub (for the CETECH place list) or GeoNames sees only the server that downloads a country file. Webhooks go only to addresses that staff add. A shop that [follows its company's days](COMPANY_DAYS.md) asks the ERPNext address that staff entered, with its key and without customer data.
 
 **Law (UNKNOWN, ask a lawyer):** in Ghana the [Data Protection Act, 2012 (Act 843)](https://ghalii.org/akn/gh/act/2012/843/eng@2012-05-18) applies to customer data, and a new bill was introduced in 2025. We could not confirm its state. Before going live, decide and write down: what the shop's privacy notice says about delivery, and who answers requests for access or removal.
 
@@ -83,12 +83,13 @@ It is public, so it is built as if the link may be passed on:
 | --- | --- |
 | Tools > Erase Personal Data | The address, recipient, tracking details and notes go, the two texts of a return, and the saved cart and destination. The option, price, dates and status stay. **Orders are included only when WooCommerce > Settings > Accounts & Privacy > "Remove personal data from orders on request" is ticked.** It is off in a new WooCommerce |
 | WooCommerce removes or anonymizes old orders (its own keep times, same page) | The same |
-| An order is deleted for good | Tracking details and notes of its shipments and returns go. Their rows stay, without them |
+| An order is deleted for good, by staff or when WooCommerce or WordPress empties the trash | Its shipments with their items, history and promised dates go, and its returns, collection days and rider entries. It also leaves the Delivery Report. **There is no undo except a backup.** An order in the trash keeps everything. While a rider holds cash for the order that was not handed in, the records stay, and only the customer's details go. An order deleted directly in the database is not noticed: everything stays |
 | The keep time in Delivery Engine > Settings > Advanced > Data tools is over | The same details go, and the order keeps its own address. It counts from the last change to the order, its shipments and its returns, and skips an order with an unfinished shipment or return. **It starts at "Keep them", which removes nothing.** The owner chose 5 years and 3 months for the CETECH shop. Only administrators can change it. It runs with WooCommerce's daily clean-up |
 | Tools > Export Personal Data | WooCommerce's order export also has the delivery address and recipient, tracking, the customer note, and returns with the message to the customer. Staff notes are left out |
 
 What stays, on purpose:
 
+- The audit log and the events for other systems, also of a deleted order. They hold order numbers and codes, not the customer's details. No event tells other systems that an order was deleted.
 - The name of the shipping line, as WooCommerce saved it. It can name a town.
 - The code that joins a shipment to its part of the order. It holds a shortened one-way hash of the address, no readable detail.
 - Backups, emails already sent, a clean start file, and what another system read through the API or a webhook. The shop must deal with those itself.

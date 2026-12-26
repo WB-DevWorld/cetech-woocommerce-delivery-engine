@@ -175,10 +175,66 @@ $cetech_check( 'Efua52' === wc_get_order( $cetech_other )->get_shipping_first_na
 $cetech_check( 0 === $cetech_eraser->erase_expired(), 'a cleaned order was cleaned again' );
 delete_option( DeliveryDetailsRetention::OPTION_NAME );
 
-// 3. An order deleted for good.
+// 3. An order deleted for good takes its own records with it, and no others.
+$cetech_rows = static function ( int $order_id ): array {
+	global $wpdb;
+	$shipments = TableNames::for( 'shipments' );
+	$count     = [];
+	foreach ( [ 'shipments', 'returns', 'pickup_reservations', 'shipment_promises' ] as $table ) {
+		$count[ $table ] = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM `' . TableNames::for( $table ) . '` WHERE order_id = %d', $order_id ) );
+	}
+	// The events and rider rows have no order number, so what has lost its shipment is counted.
+	foreach ( [ 'shipment_items', 'shipment_events', 'rider_deliveries' ] as $table ) {
+		$count[ $table ] = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM `' . TableNames::for( $table ) . "` t LEFT JOIN `{$shipments}` s ON s.id = t.shipment_id WHERE s.id IS NULL" );
+	}
+	$count['return_items'] = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM `' . TableNames::for( 'return_items' ) . '` t LEFT JOIN `' . TableNames::for( 'returns' ) . '` r ON r.id = t.return_id WHERE r.id IS NULL' );
+
+	return $count;
+};
+$cetech_fill = static function ( int $order_id, ?string $cash ): int {
+	global $wpdb;
+	$now      = gmdate( 'Y-m-d H:i:s' );
+	$shipment = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM `' . TableNames::for( 'shipments' ) . '` WHERE order_id = %d', $order_id ) );
+	$return   = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM `' . TableNames::for( 'returns' ) . '` WHERE order_id = %d', $order_id ) );
+	foreach ( [
+		'rider_deliveries'    => [ 'shipment_id' => $shipment, 'rider_id' => 1, 'assigned_at' => $now, 'cash_collected' => $cash ],
+		'pickup_reservations' => [ 'order_id' => $order_id, 'pickup_location_id' => 1, 'collection_date' => '2026-12-28', 'state' => 'booked', 'created_at' => $now, 'updated_at' => $now ],
+		'return_items'        => [ 'return_id' => $return, 'order_item_id' => $order_id, 'quantity' => 1 ],
+		'shipment_items'      => [ 'shipment_id' => $shipment, 'order_id' => $order_id, 'order_item_id' => $order_id, 'quantity' => 1 ],
+	] as $table => $row ) {
+		if ( 1 !== $wpdb->insert( TableNames::for( $table ), $row ) ) {
+			fwrite( STDERR, "Personal data erase: the test row for {$table} was refused: {$wpdb->last_error}\n" );
+			exit( 1 );
+		}
+	}
+
+	return $shipment;
+};
+$cetech_none  = $cetech_rows( 0 );
+$cetech_stays = $cetech_rows( $cetech_back );
+$cetech_fill( $cetech_new, null );
+( new \CetechDeliveryEngine\Application\Shipment\ShipmentOperationsIssueStore() )->add( $cetech_open_id, $cetech_new, 'refund_requires_review' );
+wc_get_order( $cetech_new )->delete( false );
+$cetech_check( 1 === $cetech_rows( $cetech_new )['shipments'], 'the trash removed a shipment' );
 wc_get_order( $cetech_new )->delete( true );
 $cetech_left = $cetech_search( [ 'TRACK74', 'Efua74' ] );
 $cetech_check( [] === $cetech_left, "left after deleting the order:\n" . implode( "\n", $cetech_left ) );
+$cetech_check( $cetech_none === $cetech_rows( $cetech_new ), 'left after deleting the order: ' . wp_json_encode( $cetech_rows( $cetech_new ) ) );
+$cetech_check( ! in_array( $cetech_new, array_column( ( new \CetechDeliveryEngine\Application\Shipment\ShipmentOperationsIssueStore() )->all(), 'order_id' ), true ), 'the deleted order is still on a list of open work' );
+$cetech_check( $cetech_stays === $cetech_rows( $cetech_back ), 'another order lost records' );
+
+// Cash that a rider still holds keeps the records, without the customer's details.
+[ $cetech_cash ] = $cetech_make( '87', 'cash87@example.com' );
+$cetech_fill( $cetech_cash, '50.00' );
+wc_get_order( $cetech_cash )->delete( true );
+$cetech_check( 1 === $cetech_rows( $cetech_cash )['shipments'], 'the record of cash with a rider is gone' );
+$cetech_left = $cetech_search( [ 'TRACK87', 'Efua87' ] );
+$cetech_check( [] === $cetech_left, "left after deleting an order with cash:\n" . implode( "\n", $cetech_left ) );
+
+// WordPress's own delete, as its trash clean-up does it. With order tables the order lives on.
+[ $cetech_post ] = $cetech_make( '19', 'post19@example.com' );
+wp_delete_post( $cetech_post, true );
+$cetech_check( ( OrderUtil::custom_orders_table_usage_is_enabled() ? 1 : 0 ) === $cetech_rows( $cetech_post )['shipments'], "WordPress's own delete was not followed" );
 
 // 4. A signed-in customer's saved cart and visit.
 $cetech_user = wp_insert_user( [ 'user_login' => 'privacy85', 'user_pass' => wp_generate_password(), 'user_email' => 'cart85@example.com', 'role' => 'customer' ] );

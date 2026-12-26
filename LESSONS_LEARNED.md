@@ -17,7 +17,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | Theme | Lessons |
 | --- | --- |
 | [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77, 79, 82 to 85 |
-| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56 |
+| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56, 87, 88 |
 | [Planning and scope](#planning-and-scope) | 14 to 19, 62 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
@@ -1026,3 +1026,39 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** The same shop then took a delivery order for Accra, one for Kumasi and a pickup order, and went back to its flat rate when the plugin was switched off.
 - **What we learned:** A set-up script hides the mistakes a person will make. A health check that never saw the mistake can't warn about it.
 - **Recommendation:** Before a go-live, rehearse the install on a shop with history. Leave out one step at a time, and check that something tells you which one is missing.
+
+### 86. Settle who decides before joining two lists
+
+**Certainty:** Verified with a stand-in for ERPNext on a throwaway shop, 26 December 2026. Not yet tried with a real ERPNext.
+
+- **Context:** Shops with ERPNext get a second list of closed days, next to the shop's own.
+- **Challenge:** Our first plan let the shop's own line win. The ERPNext team had planned the opposite, and both plans looked complete on their own. The first format also had only closed days, so it could not say "we do deliver this Sunday".
+- **Root cause:** Both teams had started with the format of the data. Nobody had written down what happens when the two lists disagree.
+- **Action:** The owner was asked who has the final say. The answer decided the format: a list of closed days, a list of open days, and "in neither" for what the shop decides. Nothing was built before that.
+- **Outcome:** The reading was written once. The rule fits in a table of three lines, and staff see it beside each day.
+- **What we learned:** A company's time zone and the shop's can have different names for the same clock ("Africa/Accra" and "+00:00"). Comparing names would have warned every shop in Ghana, which only a run on a real page showed.
+- **Recommendation:** When two systems hold the same kind of setting, write the table "A says, B says, result" first and let the owner confirm it. Compare what a value does, not how it is written.
+
+### 87. Follow a record to its end, not only through its life
+
+**Certainty:** Verified on a throwaway shop, 26 December 2026.
+
+- **Context:** Another team asked what happens to our records when a shop's orders are deleted.
+- **Challenge:** The customer's details went, as designed and tested. The shipments stayed, and Delivery Work showed them as open deliveries for "Customer unavailable".
+- **Root cause:** Deleting an order was built as a privacy question only: which details must go? Nobody asked what staff see the next day. Our privacy page even said "their rows stay".
+- **Action:** The records go with the order. The test now deletes orders in both ways that WooCommerce stores them, through WooCommerce and through WordPress, and counts the rows of every table.
+- **Outcome:** Nothing is left behind, except where a rider still holds cash. That record is money and has to stay.
+- **What we learned:** WordPress's own delete does not call WooCommerce's hook when orders are posts, so listening to one hook would have missed the trash clean-up. The other way round, WordPress can delete an old copy of an order that still exists, so the hook alone proves nothing.
+- **Recommendation:** For each thing the plugin records, try create, change, trash, restore and delete for good, and look at the staff pages after each. Before removing anything because of a hook, ask the database whether the order is really gone.
+
+### 88. "It is set up somewhere" is not "a customer reaches it"
+
+**Certainty:** Verified with browser orders on a throwaway shop, 26 December 2026.
+
+- **Context:** A day's work had just added an error for a shop where the delivery method is in no shipping zone.
+- **Challenge:** We copied the zones of a shop that has grown over years: several zones for cities, some for codes that the checkout no longer offers, and one for everywhere. With the method in the first of them, the health check showed no error, and checkout refused every delivery order.
+- **Root cause:** The check asked whether any zone has the method. WooCommerce asks which zone fits the address first. Our rehearsal shop had only one zone, where both questions have the same answer.
+- **Action:** The check now asks WooCommerce for the zone of each region and names the regions that miss the method.
+- **Outcome:** The same shop shows the error with the method in the wrong zone, and none with a zone for the whole country at the top. Orders then go through.
+- **What we learned:** The way back changed too. With the new zone at the top, switching the plugin off left customers without any delivery until that zone was deleted.
+- **Recommendation:** Rehearse with a copy of the real shop's settings, not with tidy ones. Let a health check follow the customer's path, and rehearse the way back again after each change to the steps.
