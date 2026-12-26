@@ -6,8 +6,10 @@ namespace CetechDeliveryEngine\Application\Shipment;
 
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Shipment\Shipment;
+use CetechDeliveryEngine\Domain\Shipment\ShipmentItem;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
 use WC_Order;
+use WC_Order_Item_Product;
 
 /**
  * Staff workspace reads. List queries stay paginated in the repository.
@@ -101,8 +103,81 @@ final class ShipmentWorkspaceQuery {
 			$order instanceof WC_Order ? DayDeliveriesQuery::unpaid_amount( $order ) : null,
 			$order instanceof WC_Order ? (string) $order->get_status() : '',
 			$order instanceof WC_Order && ( new CashOnDeliveryGateways() )->includes( (string) $order->get_payment_method() ),
-			$order instanceof WC_Order && '' !== trim( (string) $order->get_billing_email() )
+			$order instanceof WC_Order && '' !== trim( (string) $order->get_billing_email() ),
+			$order instanceof WC_Order ? self::quantities_now( $order, $items ) : [],
+			$order instanceof WC_Order ? $this->not_on_a_shipment( $order ) : []
 		);
+	}
+
+	/**
+	 * A shipment keeps the goods it was made with. Refunds and changes on the order come later, and
+	 * whoever packs must see them.
+	 *
+	 * @param list<ShipmentItem> $items
+	 *
+	 * @return array<int, int> Only the items whose quantity differs, keyed by order item.
+	 */
+	private static function quantities_now( WC_Order $order, array $items ): array {
+		$lines   = self::goods_lines( $order );
+		$changed = [];
+
+		foreach ( $items as $item ) {
+			$line = $lines[ $item->order_item_id ] ?? null;
+			$now  = null === $line ? 0 : self::quantity_left( $order, $line );
+
+			if ( $now !== $item->quantity ) {
+				$changed[ $item->order_item_id ] = $now;
+			}
+		}
+
+		return $changed;
+	}
+
+	/**
+	 * @return list<string>
+	 */
+	private function not_on_a_shipment( WC_Order $order ): array {
+		$ids   = array_map( static fn ( Shipment $shipment ): int => $shipment->id, $this->shipments->findByOrderId( (int) $order->get_id() ) );
+		$lines = self::goods_lines( $order );
+
+		foreach ( $this->shipments->findItemsByShipmentIds( $ids ) as $items ) {
+			foreach ( $items as $item ) {
+				unset( $lines[ $item->order_item_id ] );
+			}
+		}
+
+		$missing = [];
+
+		foreach ( $lines as $line ) {
+			$product = $line->get_product();
+			$left    = self::quantity_left( $order, $line );
+
+			// Services and downloads never go on a shipment.
+			if ( $left > 0 && ( ! is_object( $product ) || $product->needs_shipping() ) ) {
+				$missing[] = $left . ' × ' . $line->get_name();
+			}
+		}
+
+		return $missing;
+	}
+
+	/**
+	 * @return array<int, WC_Order_Item_Product> Keyed by order item.
+	 */
+	private static function goods_lines( WC_Order $order ): array {
+		$lines = [];
+
+		foreach ( $order->get_items() as $line ) {
+			if ( $line instanceof WC_Order_Item_Product ) {
+				$lines[ (int) $line->get_id() ] = $line;
+			}
+		}
+
+		return $lines;
+	}
+
+	private static function quantity_left( WC_Order $order, WC_Order_Item_Product $line ): int {
+		return max( 0, (int) $line->get_quantity() - abs( (int) $order->get_qty_refunded_for_item( (int) $line->get_id() ) ) );
 	}
 
 	/**

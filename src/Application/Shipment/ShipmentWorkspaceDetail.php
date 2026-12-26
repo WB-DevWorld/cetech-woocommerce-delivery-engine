@@ -18,6 +18,8 @@ final class ShipmentWorkspaceDetail {
 	 * @param list<ShipmentEvent>                                                   $events
 	 * @param array<int, array{name: string, sku: string, variation_id: int|null}> $order_item_facts
 	 * @param float|null $unpaid_amount What the whole order still has to pay, or null when nothing is open or the order is gone.
+	 * @param array<int, int> $quantities_now What the order has now of each shipment item, refunds taken off, where that differs. Keyed by order item.
+	 * @param list<string>    $not_on_a_shipment Goods on the order that none of its shipments holds, such as "1 × Tape".
 	 * @param string     $order_status  WooCommerce's status without "wc-", or empty when the order is gone.
 	 */
 	public function __construct(
@@ -32,7 +34,9 @@ final class ShipmentWorkspaceDetail {
 		public readonly ?float $unpaid_amount = null,
 		public readonly string $order_status = '',
 		public readonly bool $cash_on_delivery = false,
-		public readonly bool $has_email = false
+		public readonly bool $has_email = false,
+		public readonly array $quantities_now = [],
+		public readonly array $not_on_a_shipment = []
 	) {
 	}
 }

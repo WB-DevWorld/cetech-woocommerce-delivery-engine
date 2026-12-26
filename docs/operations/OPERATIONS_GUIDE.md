@@ -57,6 +57,21 @@ To let customers order for places that have no delivery price yet, see [Delivery
 
 To empty a test shop and set it up again without installing its locations again, use [Clean start](CLEAN_START.md). It deletes data, so never use it on staging or a live shop without the owner's yes.
 
+### First install on a shop that already sells
+
+Rehearsed on 26 December 2026 on a throwaway shop with WordPress 7.2, WooCommerce 11.4.1, products, old orders and a flat rate. Not yet done on a real shop. The live shop needs the owner's yes for each step.
+
+1. Make a [backup](BACKUP_AND_RECOVERY.md). Write down the version, the number of orders, and the shipping zones with their methods.
+2. Install and activate the plugin. Shoppers see no change: their switches start off. In the rehearsal old orders and totals stayed the same.
+3. Install the location pack for the country. Without it shoppers can choose a region but not a town.
+4. Go through the Setup Guide, then enter the areas, options and charges.
+5. In WooCommerce → Settings → Shipping, add the **Delivery** method to the zone of the country. **Without it checkout refuses every order**, also for pickup.
+6. Run `wp cetech-de doctor`, or open Needs Attention. Go on only with no errors.
+7. Press **Activate Delivery Engine**, at a quiet hour. Leave the old flat rate in the zone: it is not offered for products the plugin handles, and it is the way back.
+8. Place one delivery order in each area and one pickup order. Compare the fee at checkout, on the order and in the email.
+
+**The way back:** deactivate the plugin. In the rehearsal the shop offered its flat rate again at once, orders and their fees stayed as they were, and after activating it again the shipments were still there. Orders placed in between have no shipment, so staff send them as before. If the flat rate was removed or disabled, put it back **before** deactivating, or customers in that zone find no delivery.
+
 ## Delivery terms for Ghana
 
 The owner's terms of 23 and 25 December 2026, as settings. No code is needed. Checked with orders on both checkouts, on a throwaway shop with `dev.17`, `dev.22` and `dev.31`. A live shop still needs the owner's yes.

@@ -18,6 +18,7 @@ use CetechDeliveryEngine\Presentation\Email\CustomerOrderDeliveryEmailSummaryRen
 use CetechDeliveryEngine\Presentation\Frontend\CustomerOrderDeliverySummaryRenderer;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
 use CetechDeliveryEngine\Application\Shipping\ShippingRateCalculationGate;
+use CetechDeliveryEngine\Application\Shipping\WooCommerceShippingReadiness;
 use CetechDeliveryEngine\Application\Destination\DestinationZoneMatcher;
 use CetechDeliveryEngine\Application\Destination\OverlappingDeliveryAreaCoverage;
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolver;
@@ -72,7 +73,8 @@ final class ConfigurationHealthChecker {
 		private ProductTargetResolver $target_resolver,
 		private FeatureFlags $feature_flags,
 		private ?\CetechDeliveryEngine\Domain\Coverage\CoverageGroupRepositoryInterface $coverage_groups = null,
-		private ?UnmeasuredProducts $unmeasured_products = null
+		private ?UnmeasuredProducts $unmeasured_products = null,
+		private ?WooCommerceShippingReadiness $shipping_readiness = null
 	) {
 	}
 
@@ -1654,6 +1656,18 @@ final class ConfigurationHealthChecker {
 				'shipping_calculation_destination_resolver_unavailable',
 				$this->setting_missing_component_title( ShippingRateCalculationGate::SHIPPING_FLAG ),
 				$this->setting_missing_component_message( ShippingRateCalculationGate::SHIPPING_FLAG ),
+				'feature_flag'
+			);
+		}
+
+		if ( null !== $this->shipping_readiness && ! $this->shipping_readiness->is_ready() ) {
+			// Every delivery and pickup order is refused at checkout until this is done.
+			$this->add(
+				$diagnostics,
+				DiagnosticSeverity::Error,
+				'delivery_method_in_no_shipping_zone',
+				__( 'Checkout refuses every order: no delivery method in WooCommerce', 'cetech-woocommerce-delivery-engine' ),
+				$this->shipping_readiness->explanation(),
 				'feature_flag'
 			);
 		}

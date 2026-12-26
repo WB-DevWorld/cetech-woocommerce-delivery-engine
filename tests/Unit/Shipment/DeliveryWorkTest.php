@@ -255,6 +255,26 @@ final class DeliveryWorkTest extends TestCase {
 		self::assertCount( $events, $this->repository->findEvents( $id ) );
 	}
 
+	public function test_whoever_packs_sees_what_was_refunded_or_added_after_the_shipment_was_made(): void {
+		$shipment = $this->repository->create( Shipment::create( 31, 'g-31', ShipmentStatus::AwaitingFulfilment, delivery_offer_public_label: 'Standard', shipment_number: '31-D1' ) );
+		$this->repository->replaceItems( $shipment->id, [ ShipmentItem::create( $shipment->id, 31, 501, 3, 2, null, 'Tape' ) ] );
+		$tape = new \WC_Order_Item_Product( [ 'id' => 501, 'name' => 'Tape', 'quantity' => 3 ] );
+
+		$order = $GLOBALS['cetech_de_test_wc_orders'][31] = new \WC_Order( [ 'id' => 31, 'status' => 'processing', 'items' => [ $tape ] ] );
+		self::assertStringNotContainsString( 'The order has changed', $this->html( $shipment->id ) );
+
+		$order->set_refunded_qty( 501, -2 );
+		$html = $this->html( $shipment->id );
+		self::assertStringContainsString( 'The order has changed', $html );
+		self::assertStringContainsString( '<strong>1 ×</strong> Tape', $html );
+		self::assertStringContainsString( '(was 3)', $html );
+		self::assertStringNotContainsString( 'on none of its shipments', $html );
+
+		$GLOBALS['cetech_de_test_wc_orders'][31] = new \WC_Order( [ 'id' => 31, 'status' => 'processing', 'items' => [ $tape, new \WC_Order_Item_Product( [ 'id' => 502, 'name' => 'Drill', 'quantity' => 2 ] ) ] ] );
+		self::assertStringContainsString( 'on none of its shipments: 2 × Drill', $this->html( $shipment->id ) );
+		$GLOBALS['cetech_de_test_wc_orders'] = [];
+	}
+
 	public function test_somebody_who_may_only_look_gets_no_button_and_no_turn(): void {
 		$GLOBALS['cetech_de_test_caps']['update_shipment_status'] = false;
 		$html = $this->html( $this->delivery( 31 )->id );

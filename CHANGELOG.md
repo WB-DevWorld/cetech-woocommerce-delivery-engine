@@ -17,6 +17,15 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.43, 26 December 2026 (development, database 16)
+
+Not on staging yet. Found while rehearsing a [first install](docs/operations/OPERATIONS_GUIDE.md#first-install-on-a-shop-that-already-sells) on a throwaway shop.
+
+- **Fixed:** without a location pack, a shopper who had only a country was offered the options of every Delivery Area in it. With one price for a region and one for "the country except that region", the product page showed the wrong option, and checkout then refused the order. The page now asks for the region when an area needs it. Areas for a whole country still ask for nothing more.
+- **Fixed:** after a partial refund, or when staff edited the order, the staff page of a delivery still showed the first quantities. It now shows what the order has now, with the earlier number beside it, and names goods that are on none of the order's shipments. The shipment itself is not changed.
+- **Added:** Needs Attention's setup check and `wp cetech-de doctor` report an error when the delivery method is in no WooCommerce shipping zone. Every order is refused then, and nothing said so.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.42, 26 December 2026 (development, database 16)
 
 Not on staging yet. The number `dev.41` was never used.

@@ -45,7 +45,7 @@ final class ShopperDeliveryLocationPrecision {
 
 		$country = $matching->country_identity;
 		if ( ! $this->resolver->country_has_usable_pack( $country ) ) {
-			return ShopperLocationPrecision::sufficient( ShopperLocationPrecision::REASON_LEGACY_NO_PACK );
+			return $this->without_pack( $matching );
 		}
 
 		$resolved = $this->resolver->resolve_from_matching( $matching, CanonicalResolutionContext::ShopperSelector );
@@ -89,6 +89,26 @@ final class ShopperDeliveryLocationPrecision {
 		}
 
 		return ShopperLocationPrecision::sufficient();
+	}
+
+	/**
+	 * Without a town list nobody can be asked for a town, but WooCommerce still knows the regions.
+	 * A country alone is not enough when Delivery Areas differ by region: "Ghana except Greater
+	 * Accra" would match every shopper in Ghana, and checkout would then refuse those in Accra.
+	 */
+	private function without_pack( MatchingLocation $matching ): ShopperLocationPrecision {
+		$region_known = '' !== trim( $matching->state_identity ) || '' !== trim( $matching->state );
+		$country      = $region_known ? null : $this->locations->find_country( $matching->country_identity );
+		if ( $country instanceof CanonicalLocation && $country->isActive() ) {
+			foreach ( $this->usable_groups() as $group ) {
+				$trigger = $this->group_precision_trigger( $group, $country );
+				if ( null !== $trigger && ShopperLocationPrecision::LEVEL_REGION === $trigger['level'] ) {
+					return $this->insufficient( ShopperLocationPrecision::LEVEL_REGION, $trigger['reason'] );
+				}
+			}
+		}
+
+		return ShopperLocationPrecision::sufficient( ShopperLocationPrecision::REASON_LEGACY_NO_PACK );
 	}
 
 	/**
