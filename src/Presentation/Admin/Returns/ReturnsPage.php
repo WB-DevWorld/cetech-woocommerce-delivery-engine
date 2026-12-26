@@ -418,6 +418,7 @@ final class ReturnsPage {
 			__( 'Returns', 'cetech-woocommerce-delivery-engine' ),
 			$return->reference(),
 			self::state( $return ),
+			null,
 			[ 'label' => __( 'All returns', 'cetech-woocommerce-delivery-engine' ), 'url' => self::url() ]
 		);
 		self::render_steps( $return->status );
