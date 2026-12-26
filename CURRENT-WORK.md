@@ -18,6 +18,8 @@ Frank (`wbdevworld`) said on 2026-12-20 that the original M3–M8 scope is no lo
 
 - **Cross-workstream reassignment (Frank, 2026-12-22).** Pickup opening hours, closures and capacity move from WS2 to Claude. The work is PR #258 into the batch, from `claude/project-thread-u75hra`. It adds a database change (version 14). Frank approved the merge on 2026-12-22.
 
+- **Order confirmation by WhatsApp (Frank, 2026-12-25).** Built by Claude from `claude/project-thread-btr2sk` into the batch, as `dev.23`. It adds a field to both checkouts and a button to the order pages, all behind a switch that is off. The merge needs Frank's yes, because it touches the checkout.
+
 - **Delivery status page and WhatsApp messages (Frank, 2026-12-25: work through the open problems in parallel).** Built by Claude from `claude/project-thread-hgh8up`. Scope: `src/Application/{DeliveryStatus,WhatsApp}`, `DeliveryStatusPage`, and small additions to the shipment cards (WS1, Ben) and status emails (WS2, Emmanuel). Both switches are off. No database change.
 
 - **Cross-workstream reassignment (Frank, 2026-12-22, this work only).** The added delivery and pickup statuses, and the customer emails for them, are built by Claude. Scope for that work: `src/Application/Shipment` and `src/Presentation/Email` (WS2, Emmanuel), and the customer shipment pages in `src/Presentation/Frontend` and `assets/frontend` (WS1, Ben). Other work in those folders stays with its owners. It comes as two pull requests into the batch, statuses first, and each stops for Frank's approval. No database change.

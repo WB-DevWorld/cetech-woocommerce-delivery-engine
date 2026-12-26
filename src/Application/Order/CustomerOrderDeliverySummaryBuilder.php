@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Order;
 
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Application\Selector\DeliveryEstimatePrecedence;
@@ -146,7 +147,7 @@ final class CustomerOrderDeliverySummaryBuilder {
 		}
 
 		return DeliveryEstimatePrecedence::with_promise(
-			$promise_dates->frozen_text( $order_id, $snapshot->delivery_group_id, $snapshot->fulfilment_choice ),
+			$promise_dates->frozen_text( $order_id, $snapshot->delivery_group_id, $snapshot->fulfilment_choice, $snapshot->delivery_offer_id ),
 			$snapshot->estimate_text
 		);
 	}
@@ -207,7 +208,7 @@ final class CustomerOrderDeliverySummaryBuilder {
 
 	private function format_amount( string $amount, string $currency_code ): string {
 		if ( function_exists( 'wc_price' ) ) {
-			return wp_strip_all_tags( (string) wc_price( $amount, [ 'currency' => $currency_code ] ) );
+			return wp_strip_all_tags( ShopCurrency::price_html( $amount, $currency_code ) );
 		}
 
 		return trim( $amount . ' ' . $currency_code );

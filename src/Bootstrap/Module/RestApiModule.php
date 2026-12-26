@@ -21,6 +21,7 @@ use CetechDeliveryEngine\Application\Configuration\Catalog\CatalogInheritanceCla
 use CetechDeliveryEngine\Application\Configuration\OperationalReadinessAssessor;
 use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultSummary;
 use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultsPolicyInterface;
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\CustomerContext\LocationAwareDeliveryOptions;
 use CetechDeliveryEngine\Application\CustomerContext\ProductPageQuoteContext;
 use CetechDeliveryEngine\Application\CustomerContext\ShopperDeliveryLocationPrecision;
@@ -182,7 +183,7 @@ final class RestApiModule implements PluginModule {
 			static fn ( int $product_id, int $variation_id ): array => $c->get( CartDeliverySelectionCapture::class )->assess_product_selection( $product_id, $variation_id ),
 			static fn ( array $options, MatchingLocation $place, int $product_id, int $variation_id, int $quantity ): array => [
 				'complete' => $c->get( ShopperDeliveryLocationPrecision::class )->evaluate( $place )->sufficient,
-				'options'  => $c->get( LocationAwareDeliveryOptions::class )->filter( $options, $place, get_woocommerce_currency(), ProductPageQuoteContext::from_request( $product_id, $variation_id, $quantity ) ),
+				'options'  => $c->get( LocationAwareDeliveryOptions::class )->filter( $options, $place, ShopCurrency::of_cart(), ProductPageQuoteContext::from_request( $product_id, $variation_id, $quantity ) ),
 			],
 			static function ( int $product_id, int $variation_id ) use ( $c ): string {
 				$source = $c->get( ProductDeliveryConfigurationSourceInterface::class );

@@ -71,7 +71,7 @@ New install, incomplete setup, or **Settings → Run Setup Guide Again**.
 1. **Store Setup**  
 2. **Fulfilment Types** — In Warehouse, In Store, International (choose which the store uses; pick a primary default)  
 3. **Site-wide Defaults** — normal rules per selected type  
-4. **Towns, Areas & Charges** — the town list of the store’s country, Delivery Areas and Delivery Charges  
+4. **Towns, Areas, Charges & Holidays** — the town list of the store’s country, Delivery Areas, Delivery Charges, and the [holidays](../operations/HOLIDAYS.md)  
 5. **Apply to Products** — calculated catalogue counts, then **Save & Apply Site-wide**  
 6. **Finish** — setup is complete only here after a successful apply
 
@@ -230,6 +230,8 @@ Statuses: **Waiting to start**, **Loading**, **Ready**, **Needs attention**. Onl
 
 **Local names** — find a place and add the names people really use for it. See [14](14-LOCATION-PACKS-AND-GEOGRAPHY.md#add-a-local-name).
 
+**Cities at the checkout** — only shown when another plugin offers cities instead of regions at the checkout. Check the region of each city. See [14](14-LOCATION-PACKS-AND-GEOGRAPHY.md#match-cities-at-the-checkout).
+
 **Match older Delivery Areas to the town list**
 
 Button: **Match older areas now**.
@@ -335,7 +337,7 @@ Administrators / authorised staff.
 Pricing changes; new area + option combinations.
 
 **Key fields**  
-Delivery Area, Delivery Option, charge type (plain language: flat / per item / advanced), amount in the store currency. Internal charge-type codes are not the everyday label.
+Delivery Area, Delivery Option, charge type (plain language: flat / per item / advanced), amount in the currency of the charge. That is the store currency, unless your shop has a supported currency switcher: then you choose it for a new charge, and shoppers who pay in another currency see the price converted, prices by weight or size included. It can't be changed after saving. Internal charge-type codes are not the everyday label.
 
 **Recommended**  
 Every sellable area + option pair has an explicit charge. Never rely on silent $0. A configured numeric **0.00** is allowed only when you intentionally priced it that way.

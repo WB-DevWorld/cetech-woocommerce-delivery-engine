@@ -12,7 +12,7 @@ What is tested, where, and what green does not prove. Counts and results are fro
 | Real database | PHPUnit with `phpunit.real-db.xml` | MariaDB 11.4, 11.8, MySQL 8.4 | Queries, locks, races, migrations |
 | Real WordPress and WooCommerce | `scripts/ci-*.sh`, `scripts/qualification` | Every pull request that changes code | Install, upgrade, checkout through HTTP, order storage |
 | Package | `package-on-merge.yml` | Merges to `master` and the M2 line | The ZIP installs on two empty sites |
-| Real browser orders | Playwright, `scripts/browser-orders` | Every pull request that changes code | A guest can order, delivery and pickup, on both checkouts |
+| Real browser orders | Playwright, `scripts/browser-orders` | Every pull request that changes code | A guest can order, delivery and pickup, on both checkouts. The message for the WhatsApp confirmation is saved |
 | Admin screens in a browser | Playwright, `tests/playwright` | By hand | Few cases. Not in CI |
 | Throwaway shop | By hand, in a browser | Before each package | A person can buy something |
 | Staff acceptance | [Acceptance list](../../scripts/qualification/m2/acceptance-cases.md) | On training or staging | It works for the people who use it |
@@ -108,4 +108,4 @@ WordPress's own query count misses the plugin's separate connections, so the che
 | Nothing measures time, or the number of queries in the admin, on product pages, or with goods in the cart | Slow pages were found by staff | A large made-up catalogue with query limits |
 | No automated accessibility test | Keyboard and screen reader use rests on review | Add axe checks to the browser tests |
 | Coverage is not measured | Nobody knows what is never run | Measure once, then decide |
-| WoodMart, WP Rocket, WOOCS, B2BKing and Paystack are not in any test. One browser order has a small stand-in for a payment plugin | Only staging has them | Staging checks in [RUN-STATE.md](../m3-m8/RUN-STATE.md#checks-to-include-in-the-staging-test) |
+| WoodMart, WP Rocket, WOOCS, B2BKing and Paystack are not in any test. One browser order has a small stand-in for a payment plugin, and `DeliveryPriceCurrencyTest` one for a currency switcher | Only staging has them | Staging checks in [RUN-STATE.md](../m3-m8/RUN-STATE.md#checks-to-include-in-the-staging-test) |

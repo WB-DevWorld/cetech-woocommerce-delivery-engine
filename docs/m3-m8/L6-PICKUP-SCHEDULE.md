@@ -41,6 +41,8 @@ A pickup order has no delivery address, and WooCommerce matches a blank address 
 
 Changing hours or closures never moves a day an order already has; the form tells staff how many orders are affected.
 
+A holiday that staff mark "Closed" under Pickup in the shop's [holiday list](../operations/HOLIDAYS.md) closes that day at every location with a schedule (from `dev.31`). It is not stored in the schedule.
+
 ## Storage
 
 | Where | What |

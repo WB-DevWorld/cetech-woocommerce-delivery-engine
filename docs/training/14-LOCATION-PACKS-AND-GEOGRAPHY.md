@@ -93,7 +93,7 @@ Installing Ghana geography does **nothing** to Delivery Charges until you create
 
 You need the same permission used for Delivery Areas. If you cannot see the menu, ask an administrator.
 
-The page heading is **Location Packs**. The page explains that a location pack is the list of regions and towns of one country. It has four parts: **Get a town list**, **Your town lists**, **Local names** and **Match older Delivery Areas to the town list**.
+The page heading is **Location Packs**. The page explains that a location pack is the list of regions and towns of one country. It has four parts: **Get a town list**, **Your town lists**, **Local names** and **Match older Delivery Areas to the town list**. A fifth, **Cities at the checkout**, appears only when another plugin replaced the regions at the checkout with cities.
 
 Below **Your town lists**, the page shows the **credit** that the licences ask for. Copy it to a public page of the shop, for example "About" or "Legal".
 
@@ -140,6 +140,18 @@ People often use another name or spelling than the list. Under **Local names**:
 Shoppers can then find the place by that name, and an address typed with it matches. The place, its price and its delivery area do not change. A later update of the list keeps your names. **Remove** takes a staff name away again.
 
 A name that already belongs to another place there is refused, with the reason. Each change is in the change history.
+
+### Match cities at the checkout
+
+Some plugins replace the regions in the checkout form with their own list of cities. Delivery Areas and prices work with regions and towns, so the shop has to know where each city lies. While such a plugin is active, **Cities at the checkout** lists its cities:
+
+1. Look first at the cities marked **Needs a region**. They stand at the top, because two regions have a town of that name. Choose the region your customers mean.
+2. Check the ones marked **Suggested**, and correct the region or town where it is wrong. Leave the town empty when an entry stands for a whole region.
+3. Click **Save the cities**. The checkout uses the list at once.
+
+To go back to our suggestion, choose **Choose a region** and save. A customer who picks a city without a region can only order when they chose a town of the same name on the product.
+
+A customer may choose a small place on the product that is not on the plugin's list, such as Osu. They can then pick another town of the same region in the form. The delivery still goes to Osu: it is on the delivery line of the order, while the order's address names the town they picked.
 
 ### Your town lists
 
@@ -273,6 +285,7 @@ That is expected architecture. Do **not** present “I see Country and Region bu
 | “The file could not be saved.” | Wrong file type | Use the country `.txt` or `.zip` |
 | Review required on a Delivery Area | Old city text could not be proven | Install pack, run **Match older areas now**, then review the area |
 | GeoNames is refused for Ghana | The CETECH list is installed there | Load the CETECH list |
+| Orders are refused as “somewhere else” although the town is right | Another plugin offers cities instead of regions, and this city has no region or a wrong one | Correct it under **Cities at the checkout** |
 | A shopper cannot find a place under its everyday name | The list has another name for it | Add it under **Local names** |
 | Prices did not appear after install | Pack is not a price | Create/confirm Delivery Area, Coverage, Option, and Delivery Charge |
 

@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Application\Shipping;
 
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
 
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolverInterface;
 use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
 use CetechDeliveryEngine\Application\RateQuote\OrderGoodsAmount;
@@ -532,9 +533,7 @@ final class SelectedOfferShippingRateCalculator {
 	}
 
 	private function currency_code(): ?string {
-		$currency_code = function_exists( 'get_woocommerce_currency' )
-			? strtoupper( (string) get_woocommerce_currency() )
-			: '';
+		$currency_code = ShopCurrency::of_cart();
 
 		return '' !== $currency_code ? $currency_code : null;
 	}

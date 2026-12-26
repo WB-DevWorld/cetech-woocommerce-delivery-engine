@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Checkout;
 
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\CustomerContext\CustomerFacingDeliveryPrice;
 use CetechDeliveryEngine\Application\RateQuote\OrderGoodsAmount;
 use CetechDeliveryEngine\Application\RateQuote\PriceRuleCartState;
@@ -102,7 +103,7 @@ final class PriceRuleNotices {
 
 		if ( SelectedOfferShippingRateCalculator::BLOCK_BELOW_MINIMUM_ORDER === $result->block_reason ) {
 			$minimum  = (string) $result->price_rules?->minimum_amount;
-			$currency = (string) get_woocommerce_currency();
+			$currency = ShopCurrency::of_cart();
 
 			return sprintf(
 				/* translators: 1: delivery option, 2: minimum order amount, 3: amount still missing */

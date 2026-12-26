@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\CustomerContext;
 
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlResponse;
 
@@ -111,7 +112,7 @@ final class MatchingLocationOptionsEndpoint {
 		$assessment = $this->cart_capture->assess_product_selection( $product_id, $variation_id );
 		$all        = $assessment['options'];
 		$requires   = $this->location_options->delivery_requires_matching_location( $all );
-		$currency   = function_exists( 'get_woocommerce_currency' ) ? (string) get_woocommerce_currency() : 'GHS';
+		$currency   = ShopCurrency::of_cart( 'GHS' );
 		$context    = ProductPageQuoteContext::from_request( $product_id, $variation_id, $quantity );
 		$filtered   = $this->location_options->filter( $all, $location, $currency, $context );
 		$caps       = ProductDeliveryFulfilmentCapabilities::from_options( $all );

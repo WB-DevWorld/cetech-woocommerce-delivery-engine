@@ -27,7 +27,7 @@ Everything is about the **orders placed in the period**, in the shop's time zone
 - **Late** is counted out of the deliveries that can be judged by now, and **failed** out of those that left the shop.
 - **Refunds.** A refund with an amount on the shipping line lowers the income. A refund of the whole order gives all delivery money back. A refund of a part, entered as one amount, does not say what it is for: it is shown as not known and is not taken off.
 - **Cash on delivery** becomes income when WooCommerce records the payment, normally when the order is set to Completed. Until then it is under "Not paid yet".
-- **Currencies** are never added together. Each has its own figures.
+- **Currencies** are never added together. Each has its own figures. An amount is in the currency of its order and is never converted, also beside a currency switcher.
 - **"No data yet"** means that nothing was recorded. A 0 is a real zero.
 
 ## Checking it by hand

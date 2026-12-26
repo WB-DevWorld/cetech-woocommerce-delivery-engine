@@ -884,6 +884,53 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **What we learned:** Orders at the edge of a day show time zone faults only when the test shop is not in UTC. Ghana is, so a shop set to Accra hides them.
 - **Recommendation:** Write the expected figures before running the code. Test days and periods with a shop time zone other than UTC.
 
+### 76. Two plugins that both convert a price convert it twice
+
+**Certainty:** Verified on a throwaway shop with orders in a browser, 25 December 2026. Not on staging, and not with other switchers.
+
+- **Challenge:** Beside a currency switcher, a delivery fee was right on the product page and more than eleven times too high in the cart. The order was then refused.
+- **Root cause:** The plugin gave WooCommerce a fee in the shopper's currency. The switcher converts every shipping price and could not know that this one was done. The project had listed the switcher as "never tested" for months.
+- **Action:** One class converts, once, and puts the exact price back after the other plugins. Every place that compares or prints money was checked, not only the cart.
+- **Outcome:** Orders in two currencies pass on both checkouts, also when the currency changes half way, with limits, tax, coupons, emails and refunds.
+- **What we learned:** The last check at checkout kept shoppers from being overcharged. Limits hid a second fault: a converted limit rounded to the nearest cent let an order through just below it. Test shoppers shared one address, and the switcher remembered the currency per address, so parallel tests disturbed each other. Real shoppers can do the same.
+- **Recommendation:** Give an amount and its currency together, and convert in one place. Try each plugin the shop really uses on a throwaway shop before staging. Give each test shopper an address of its own.
+
+### 75. Other plugins can change what WooCommerce's own lists mean
+
+**Certainty:** Verified. Reproduced and repaired on a throwaway shop with such a plugin, 25 December 2026.
+
+- **Context:** A trial beside other plugins, after thousands of tests and many browser orders on clean shops.
+- **Challenge:** Every delivery order was refused with "your checkout address is somewhere else", although the customer had typed the right town.
+- **Root cause:** A cities plugin had replaced Ghana's 16 regions with 81 cities in the list behind `WC()->countries->get_states()`. We took that list for the regions of the country, at the checkout and in several other places. The clash was only written down in our documents, as "do not run it".
+- **Action:** One class now answers two different questions: what the checkout shows, and what the regions really are. A map that staff can correct joins the two.
+- **Outcome:** Twenty cases passed on both checkouts, half with the wrong address on purpose or with a town that is not on the list.
+- **What we learned:** A list that passes through a filter says what a form shows, not what is true. And a warning in a document protects no shop.
+- **Recommendation:** Before go-live, compare the shop's active plugins with [INTEGRATIONS.md](docs/architecture/INTEGRATIONS.md), and place one order of every kind on a copy with all of them on.
+
+### 69. A hook that has already fired runs nothing, and says nothing
+
+**Certainty:** Verified on a throwaway shop, 25 December 2026.
+
+- **Context:** The WhatsApp text field on the block checkout tells WooCommerce about its data on `woocommerce_blocks_loaded`, as WooCommerce's documentation shows.
+- **Challenge:** The field appeared and orders went through, but what the customer wrote was lost. There was no error in the browser or in the log. All unit tests passed.
+- **Root cause:** Our optional modules start later than that hook. A listener added after a hook has fired is never called.
+- **Action:** The module asks `did_action()` first and registers at once when the hook has passed.
+- **Outcome:** The text is on the order, from both checkouts. The browser check reads it back from the order.
+- **What we learned:** A field that shows is not a field that saves.
+- **Recommendation:** When a module listens to a WordPress or WooCommerce start-up hook, check that it has not fired yet. Test a form by reading what was saved, not by looking at the page.
+
+### 71. Read a time limit through a whole week and a holiday before calling it done
+
+**Certainty:** Verified on a throwaway shop with orders on both checkouts, 25 December 2026.
+
+- **Context:** The terms said "order by 5:00 pm for next day, otherwise the following delivery day", with deliveries from Monday to Saturday. We set it up with "1 working day" and every weekday was right.
+- **Challenge:** Orders from Saturday evening to Monday got Tuesday. The other shops' wording promised a Sunday. Nobody had said what a Sunday order gets.
+- **Root cause:** "Working days" and "the next day, moved to a delivery day" give the same date on five days of the week. They differ only beside a closed day.
+- **Action:** The calculator was run for every hour that matters around a Sunday and 1 January, and the owner was shown the one open case: Monday. The date rule got a way to count that gives it.
+- **Outcome:** All teams now test with the same small table, which includes New Year.
+- **What we learned:** The question took the owner a minute. Without the table, we would have asked it after the first complaint.
+- **Recommendation:** For every rule with a time limit, list the results for the evening before, the day itself and the evening of a closed day, and for a holiday beside a weekend. Show the owner only the lines the terms don't answer.
+
 ### 78. Telling other teams is half of sharing; reading them is the other half
 
 **Certainty:** Verified. The dates are in Git.

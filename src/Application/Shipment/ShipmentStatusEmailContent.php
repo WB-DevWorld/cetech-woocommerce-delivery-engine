@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Shipment;
 
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\FeeAfterOrder\FeeArrangementStore;
 use CetechDeliveryEngine\Application\DeliveryStatus\DeliveryStatusLinks;
 use CetechDeliveryEngine\Application\Order\CustomerOrderDeliveryLineSummary;
@@ -189,7 +190,7 @@ final class ShipmentStatusEmailContent {
 		}
 
 		return html_entity_decode(
-			wp_strip_all_tags( wc_price( $amount, [ 'currency' => $order->get_currency() ] ) ),
+			wp_strip_all_tags( ShopCurrency::price_html( $amount, $order->get_currency() ) ),
 			ENT_QUOTES,
 			'UTF-8'
 		);

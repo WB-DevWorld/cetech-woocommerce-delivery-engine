@@ -48,6 +48,7 @@ final class FeatureFlags {
 		'enable_returns'                   => false,
 		'enable_product_messages'          => false,
 		'enable_refused_checkout_emails'   => false,
+		'enable_whatsapp_order_confirmation' => false,
 	];
 
 	/** @var array<string, bool>|null */

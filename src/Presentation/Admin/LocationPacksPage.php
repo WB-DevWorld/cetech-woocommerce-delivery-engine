@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Admin;
 
+use CetechDeliveryEngine\Application\Destination\CheckoutRegionMap;
 use CetechDeliveryEngine\Application\Destination\WooCommerceCountryCatalog;
 use CetechDeliveryEngine\Application\Geography\AdminGeographyEndpoint;
 use CetechDeliveryEngine\Application\Geography\GeographyPackService;
@@ -11,6 +12,7 @@ use CetechDeliveryEngine\Application\Geography\GeographyPackSource;
 use CetechDeliveryEngine\Application\Geography\GeographyPackSourceException;
 use CetechDeliveryEngine\Application\Geography\LocalPlaceNames;
 use CetechDeliveryEngine\Application\Geography\Schema6CoverageUpgradeService;
+use CetechDeliveryEngine\Domain\CustomerContext\WooCommerceRegions;
 use CetechDeliveryEngine\Domain\Enum\GeographyPackStatus;
 use CetechDeliveryEngine\Domain\Enum\GeographyProvider;
 
@@ -28,12 +30,17 @@ final class LocationPacksPage {
 
 	private const ACTION_REMOVE_NAME = 'cetech_de_remove_local_place_name';
 
+	private const ACTION_SAVE_REGIONS = 'cetech_de_save_checkout_regions';
+
+	private const REGIONS_PER_PAGE = 100;
+
 	public function __construct(
 		private GeographyPackService $packs,
 		private AdminActionHandler $action_handler,
 		private ?Schema6CoverageUpgradeService $upgrade = null,
 		private ?LocalPlaceNames $place_names = null,
-		private ?ConfigurationAuditLogger $audit_logger = null
+		private ?ConfigurationAuditLogger $audit_logger = null,
+		private ?CheckoutRegionMap $regions = null
 	) {
 	}
 
@@ -44,6 +51,36 @@ final class LocationPacksPage {
 			$this->action_handler->notices()->flash_error( $exception->getMessage() );
 		}
 		$this->handle_name_actions();
+		$this->handle_region_actions();
+	}
+
+	private function handle_region_actions(): void {
+		if ( ! $this->regions instanceof CheckoutRegionMap || ! $this->action_handler->verify_post( self::ACTION_SAVE_REGIONS, self::ACTION_SAVE_REGIONS, 'manage_delivery_zones', self::SLUG ) ) {
+			return;
+		}
+		$country = $this->country_field( $_POST['region_country'] ?? '' );
+		$region  = is_array( $_POST['region'] ?? null ) ? wp_unslash( $_POST['region'] ) : [];
+		$town    = is_array( $_POST['town'] ?? null ) ? wp_unslash( $_POST['town'] ) : [];
+		$before  = $this->regions->entries( $country );
+		$changes = [];
+		foreach ( $before as $code => $entry ) {
+			if ( ! isset( $region[ $code ], $town[ $code ] ) ) {
+				continue;
+			}
+			$row = [
+				'region' => sanitize_text_field( (string) $region[ $code ] ),
+				'town'   => sanitize_text_field( (string) $town[ $code ] ),
+			];
+			if ( $row['region'] !== $entry['region'] || $row['town'] !== $entry['town'] ) {
+				$changes[ $code ] = $row;
+			}
+		}
+		if ( [] !== $changes ) {
+			$this->regions->save( $country, $changes );
+			$this->audit_logger?->log( 'updated', 'checkout_region_map', 0, array_intersect_key( $before, $changes ), $changes );
+		}
+		$this->action_handler->notices()->flash_success( __( 'The matching of cities to regions is saved. The checkout uses it from now on.', 'cetech-woocommerce-delivery-engine' ) );
+		$this->action_handler->redirect( self::SLUG, [ 'region_page' => max( 1, (int) ( $_POST['region_page'] ?? 1 ) ) ] );
 	}
 
 	private function handle_name_actions(): void {
@@ -299,6 +336,7 @@ final class LocationPacksPage {
 			echo '</ul>';
 		}
 
+		$this->render_checkout_regions();
 		$this->render_place_names();
 
 		echo '<h2>' . esc_html__( 'Match older Delivery Areas to the town list', 'cetech-woocommerce-delivery-engine' ) . '</h2>';
@@ -309,6 +347,69 @@ final class LocationPacksPage {
 		submit_button( __( 'Match older areas now', 'cetech-woocommerce-delivery-engine' ), 'secondary' );
 		echo '</form>';
 		echo '</div>';
+	}
+
+	/** Shown only while another plugin fills the region field of the checkout with its own list. */
+	private function render_checkout_regions(): void {
+		foreach ( $this->regions?->countries() ?? [] as $country ) {
+			$entries = $this->regions->entries( $country );
+			$open    = count( array_filter( $entries, static fn ( array $entry ): bool => '' === $entry['region'] ) );
+			// The ones that need a choice first.
+			uasort( $entries, static fn ( array $a, array $b ): int => [ '' !== $a['region'], $a['label'] ] <=> [ '' !== $b['region'], $b['label'] ] );
+			$pages = (int) ceil( count( $entries ) / self::REGIONS_PER_PAGE );
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading only.
+			$page  = min( $pages, max( 1, (int) ( $_GET['region_page'] ?? 1 ) ) );
+			$id    = 'cetech-de-checkout-regions-' . strtolower( $country );
+
+			/* translators: %s: country name */
+			echo '<h2 id="' . esc_attr( $id ) . '">' . esc_html( sprintf( __( 'Cities at the checkout: %s', 'cetech-woocommerce-delivery-engine' ), WooCommerceCountryCatalog::options()[ $country ] ?? $country ) ) . '</h2>';
+			echo '<p>' . esc_html__( 'Another plugin replaced the regions at the checkout with its own list of cities. Delivery Areas and prices work with regions and towns, so each city needs its region here. Check the suggestions and correct them where needed.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			if ( 0 < $open ) {
+				echo '<p><strong>' . esc_html(
+					sprintf(
+						/* translators: %d: number of cities */
+						_n( '%d city still needs a region. Customers who choose it can only order when they chose the same town on the product.', '%d cities still need a region. Customers who choose one of them can only order when they chose the same town on the product.', $open, 'cetech-woocommerce-delivery-engine' ),
+						$open
+					)
+				) . '</strong></p>';
+			}
+			echo '<form method="post">';
+			AdminFormHelper::nonce_field( self::ACTION_SAVE_REGIONS );
+			echo '<input type="hidden" name="cetech_de_action" value="' . esc_attr( self::ACTION_SAVE_REGIONS ) . '" />';
+			echo '<input type="hidden" name="region_country" value="' . esc_attr( $country ) . '" /><input type="hidden" name="region_page" value="' . esc_attr( (string) $page ) . '" />';
+			echo '<div style="overflow-x:auto"><table class="widefat striped"><thead><tr>';
+			echo '<th scope="col">' . esc_html__( 'City at the checkout', 'cetech-woocommerce-delivery-engine' ) . '</th>';
+			echo '<th scope="col">' . esc_html__( 'Region', 'cetech-woocommerce-delivery-engine' ) . '</th>';
+			echo '<th scope="col">' . esc_html__( 'Town', 'cetech-woocommerce-delivery-engine' ) . '</th>';
+			echo '<th scope="col">' . esc_html__( 'Status', 'cetech-woocommerce-delivery-engine' ) . '</th></tr></thead><tbody>';
+			foreach ( array_slice( $entries, ( $page - 1 ) * self::REGIONS_PER_PAGE, self::REGIONS_PER_PAGE, true ) as $code => $entry ) {
+				/* translators: %s: city name */
+				$region_label = sprintf( __( 'Region of %s', 'cetech-woocommerce-delivery-engine' ), $entry['label'] );
+				/* translators: %s: city name */
+				$town_label = sprintf( __( 'Town of %s', 'cetech-woocommerce-delivery-engine' ), $entry['label'] );
+				echo '<tr><td>' . esc_html( $entry['label'] ) . '</td>';
+				echo '<td><select name="region[' . esc_attr( (string) $code ) . ']" aria-label="' . esc_attr( $region_label ) . '"><option value="">' . esc_html__( 'Choose a region', 'cetech-woocommerce-delivery-engine' ) . '</option>';
+				foreach ( WooCommerceRegions::native( $country ) as $region => $name ) {
+					echo '<option value="' . esc_attr( (string) $region ) . '"' . ( (string) $region === $entry['region'] ? ' selected="selected"' : '' ) . '>' . esc_html( $name ) . '</option>';
+				}
+				echo '</select></td>';
+				echo '<td><input type="text" name="town[' . esc_attr( (string) $code ) . ']" value="' . esc_attr( $entry['town'] ) . '" aria-label="' . esc_attr( $town_label ) . '" /></td>';
+				echo '<td>' . esc_html(
+					match ( $entry['source'] ) {
+						'staff'     => __( 'Set by staff', 'cetech-woocommerce-delivery-engine' ),
+						'suggested' => __( 'Suggested', 'cetech-woocommerce-delivery-engine' ),
+						default     => __( 'Needs a region', 'cetech-woocommerce-delivery-engine' ),
+					}
+				) . '</td></tr>';
+			}
+			echo '</tbody></table></div>';
+			echo '<p class="description">' . esc_html__( 'Leave the town empty when an entry stands for a whole region. Choose no region to go back to our suggestion.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+			submit_button( __( 'Save the cities', 'cetech-woocommerce-delivery-engine' ), 'secondary' );
+			echo '</form>';
+			if ( 1 < $pages ) {
+				echo '<p>' . wp_kses_post( (string) paginate_links( [ 'base' => add_query_arg( 'region_page', '%#%' ), 'format' => '', 'current' => $page, 'total' => $pages ] ) ) . '</p>';
+			}
+		}
 	}
 
 	private function render_place_names(): void {

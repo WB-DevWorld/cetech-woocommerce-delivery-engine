@@ -33,6 +33,8 @@ The list is in [CleanStartPolicy.php](../../src/Domain/CleanStart/CleanStartPoli
 | Shipments and their history | Goes | See [orders](#orders-that-already-have-shipments) |
 | Delivery details on orders, delivery fees agreed after the order, saved destinations of customers | Goes | They name records that go. An order without them is treated like one from before the plugin |
 | Product messages, the choice of messages on products, and what orders kept of them | Goes | They tell customers about delivery settings that go |
+| WhatsApp number and texts for the order confirmation, and what customers wrote for it | Goes. The text also stays in WooCommerce's customer note | Set it again for the real shop |
+| The holiday list, and the choice of options whose date counts from the payment | Goes | They are part of the delivery setup, like the promise rules that use them |
 | Bulk jobs, recipes, history, operation records | Goes | They describe records that go. Undoing an old bulk job would bring old settings back |
 | Events not sent yet, and webhook deliveries | Goes | A message about a shipment that no longer exists misleads the receiver |
 | Carts and visits that hold a delivery choice | Goes | An old choice would bring back an option that no longer exists. Other carts stay |
@@ -41,6 +43,7 @@ The list is in [CleanStartPolicy.php](../../src/Domain/CleanStart/CleanStartPoli
 | When staff were last emailed about them, and that email | Goes | The same |
 | The addresses for those emails | **Stays** | Losing them would silence the emails without a word |
 | Location packs, places, spellings, links to the source, their files and revision | **Stays** | The point of this tool |
+| Which region and town each city at the checkout stands for (Location Packs) | **Stays** | It describes places, not deliveries |
 | Webhook addresses and their secrets | **Stays** | They describe another system. A secret is never shown again, so losing it breaks that system |
 | Feature switches (also **Delivered completes the order**), staff rights, database version, finished one-time updates | **Stays** | Without them an update would run again, or rights would change by surprise |
 | A checkout pause | **Stays** | A paused checkout must not open by itself |

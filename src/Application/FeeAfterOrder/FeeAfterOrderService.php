@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\FeeAfterOrder;
 
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\Shipment\CashOnDeliveryGateways;
 use CetechDeliveryEngine\Domain\Audit\AuditLogRepositoryInterface;
 use CetechDeliveryEngine\Domain\FeeAfterOrder\FeeArrangement;
@@ -380,7 +381,7 @@ final class FeeAfterOrderService {
 	}
 
 	public static function price( WC_Order $order, string $amount ): string {
-		return html_entity_decode( wp_strip_all_tags( wc_price( (float) $amount, [ 'currency' => $order->get_currency() ] ) ), ENT_QUOTES, 'UTF-8' );
+		return html_entity_decode( wp_strip_all_tags( ShopCurrency::price_html( (float) $amount, $order->get_currency() ) ), ENT_QUOTES, 'UTF-8' );
 	}
 
 	/**
