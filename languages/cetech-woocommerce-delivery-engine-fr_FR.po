@@ -5225,6 +5225,7 @@ msgstr "Mode de livraison"
 
 #: src/Presentation/Admin/BulkJobAdminCopy.php
 #: src/Presentation/Admin/DestinationZonesPage.php
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 #: src/Presentation/Admin/RateCardsPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
@@ -20436,3 +20437,35 @@ msgstr "C’est normal tant qu’elle n’est pas payée, ou si rien n’est à 
 #: src/Presentation/Admin/DeliveryWorkPage.php
 msgid "Check the number, or try the customer's name or phone number."
 msgstr "Vérifiez le numéro, ou essayez le nom ou le téléphone du client."
+
+#. translators: %s: name of a holiday
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+#, php-format
+msgid "Nothing was saved. Choose the Delivery Area that is different on %s."
+msgstr "Rien n’a été enregistré. Choisissez la zone de livraison qui est différente pour « %s »."
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Different for some Delivery Areas"
+msgstr "Différent pour certaines zones de livraison"
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Choose an area"
+msgstr "Choisir une zone"
+
+#. translators: %s: number of a Delivery Area
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+#, php-format
+msgid "Area %s (not in use)"
+msgstr "Zone %s (non utilisée)"
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Deliveries in this area"
+msgstr "Livraisons dans cette zone"
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "As above"
+msgstr "Comme ci-dessus"
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Areas without a choice of their own follow the choice above. Save to add another area."
+msgstr "Les zones sans choix propre suivent le choix ci-dessus. Enregistrez pour ajouter une autre zone."

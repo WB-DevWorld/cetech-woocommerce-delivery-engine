@@ -19,7 +19,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 ## 1.0.0-m3.0-dev.42, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+Not on staging yet. The number `dev.41` was never used.
 
 - **Added:** the delivery API accepts `occurred_at` with the status `dispatched` and stores it as `dispatched_at`, as it already did with `delivered`. Asked for after the Commerce Bridge's first trial on staging. Marking a delivery dispatched without a time still leaves the date empty. See the [API guide](docs/api/README.md#writes).
 - **Fixed:** saving tracking details on the shipment screen no longer resets the time of day of a dispatch date that was not changed.
@@ -27,7 +27,7 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.40, 26 December 2026 (development, database 16)
 
-Not on staging yet. The number `dev.39` belongs to other work.
+Not on staging yet.
 
 - **Fixed:** "Find" on Delivery Work did not find a cash on delivery order that nobody had started, although the order stood in the list. It now finds orders with and without a shipment.
 - **Added:** "Find" also takes `#54492`, `Order 54492`, the customer's name and the phone number, with or without the country code. When an order exists but has no delivery or pickup, the page says so and links to it.
@@ -35,6 +35,8 @@ Not on staging yet. The number `dev.39` belongs to other work.
 - **Database:** no change.
 
 ## 1.0.0-m3.0-dev.39, 26 December 2026 (development, database 16)
+
+Not on staging yet.
 
 - **Added:** on the [Holidays](docs/operations/HOLIDAYS.md) page, a holiday can be different in some Delivery Areas, in both directions. The other areas follow the shop. It needs no other system.
 - **Fixed:** the product page takes the promised date of the place the customer asks for, like the price does. A typed town that was not picked from the list, and every product with variations, could show the date without the area's own rules.
