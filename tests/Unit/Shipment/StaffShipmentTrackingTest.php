@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Tests\Unit\Shipment;
 
+use CetechDeliveryEngine\Application\Shipment\ShipmentDispatchDate;
 use CetechDeliveryEngine\Application\Shipment\ShipmentTrackingInput;
 use CetechDeliveryEngine\Application\Shipment\ShipmentTrackingService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentWorkspaceQuery;
@@ -132,6 +133,18 @@ final class StaffShipmentTrackingTest extends TestCase {
 		$types = array_map( static fn ( ShipmentEvent $event ): string => $event->event_type->value, $this->repository->findEvents( $shipment->id ) );
 		self::assertSame( 1, substr_count( implode( ' ', $types ), ShipmentEventType::TrackingAdded->value ) );
 		self::assertContains( ShipmentEventType::TrackingUpdated->value, $types );
+	}
+
+	public function test_an_unchanged_dispatch_date_keeps_its_time_of_day(): void {
+		$shipment = $this->store_shipment( 806 );
+		$this->repository->updateFieldsWithEvent( $shipment->id, [ 'dispatch_at' => '2026-08-18 14:25:10' ], [] );
+		$shown  = ShipmentDispatchDate::to_staff_date( '2026-08-18 14:25:10' );
+		$number = new ShipmentTrackingInput( 'DHL', 'ABC', '', $shown, '' );
+
+		self::assertSame( '2026-08-18 14:25:10', $this->tracking->save( $shipment->id, $number, 9 )->shipment?->dispatch_at );
+		self::assertTrue( $this->tracking->save( $shipment->id, $number, 9 )->unchanged );
+		$moved = $this->tracking->save( $shipment->id, new ShipmentTrackingInput( 'DHL', 'ABC', '', '2026-08-19', '' ), 9 );
+		self::assertSame( '2026-08-19', ShipmentDispatchDate::to_staff_date( $moved->shipment?->dispatch_at ) );
 	}
 
 	public function test_clearing_tracking_is_allowed_and_keeps_history(): void {

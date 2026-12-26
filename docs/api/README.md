@@ -83,17 +83,19 @@ For a system that publishes products, such as the Commerce Bridge. Both routes o
   - `collect_by` in the answer is the last day the store keeps a ready pickup, 7 days after it was made ready or after staff agreed to keep it longer. The customer's email says the same day. It can't be set through the API.
   - `next_steps` of a shipment names the statuses that can follow, with their words and whether a reason is needed. Show only those as buttons, and read the shipment again after each change.
   - `ready_for_collection` and `collected` exist only for `fulfilment_choice` `store_pickup`. The dispatch, transit, attempt, return and `delivered` statuses exist only for deliveries.
-  - `occurred_at` is the real time of a delivery, for a report that arrives late. It goes with `delivered` only and becomes `delivered_at`. Without it, `delivered_at` is the time of the request.
+  - `occurred_at` is the real time of a dispatch or a delivery, because a request can arrive minutes or days later. It goes with `dispatched` and `delivered` only.
+    - With `delivered` it becomes `delivered_at`. Without it, `delivered_at` is the time of the request.
+    - With `dispatched` it becomes `dispatched_at`, in place of a date staff typed before. Customers see its date on their order. Without it, `dispatched_at` stays as it is, so it is empty unless staff typed a date. Versions before `dev.42` refuse it here.
     - It must carry a time zone offset, and is refused with `cetech_de_rest_invalid_occurred_at` when it is in the future (5 minutes of clock difference are allowed) or more than 30 days ago.
     - The shipment history and the event's `timestamp` keep the time the change was recorded.
-    - If the shipment is already `delivered`, the request is accepted and its `delivered_at` stays as it is.
+    - If the shipment already has the status, the request is accepted and the stored time stays as it is.
   - `delivered_at` is null for deliveries recorded before this field was filled. A correction that takes a shipment out of `delivered` clears it.
 - **Setting tracking details** covers `carrier`, `tracking_number` and `tracking_url`, with the rules of the shipment screen in WordPress. It is recorded in the shipment history under the calling user and raises `shipment.tracking_updated`.
   - Send only what should change. A field that is left out keeps its value; null or an empty text clears it.
   - Send `expected_carrier`, `expected_tracking_number` or `expected_tracking_url` to be refused with 409 `cetech_de_rest_tracking_conflict` when somebody else changed that detail first. The answer gives the current values. Without them, the last write wins.
   - The link must be a full `http` or `https` address, without a user name or password.
   - **Set the tracking details first, then change the status to `dispatched`.** They are two requests, each with its own key. The customer's status email shows the details stored when the status changes.
-  - The dispatch date (`dispatched_at`) and the public note are not set here. Store pickups have no tracking details.
+  - The public note can't be set through the API. The dispatch date (`dispatched_at`) goes with the status `dispatched`, as `occurred_at`. Store pickups have no tracking details.
 - **Accept status codes you don't know.** New ones can be added without a new API version. Show `status_label` and treat the code as "not finished".
 - **Creating shipments** is for pay-on-delivery orders only. Prepaid orders get theirs when payment completes.
   - One shipment is created per delivery group, from the delivery record frozen on the order. Existing shipments are returned, never duplicated.
@@ -127,10 +129,10 @@ For the first real requests to a test shop. The answers below are those of a cle
 | 4 | `POST /shipments/{id}/tracking` `{"carrier":"Test courier","tracking_number":"TEST-1","tracking_url":"https://example.com/TEST-1"}` | 200 |
 | 5 | Call 4 again with the **same** `Idempotency-Key` | 200 with `Idempotency-Replayed: true` |
 | 6 | `POST /shipments/{id}/tracking` `{"tracking_number":"TEST-2","expected_tracking_number":"OTHER"}` | 409 `cetech_de_rest_tracking_conflict` |
-| 7 | `POST /shipments/{id}/status` `{"status":"dispatched","expected_status":"processing"}` | 200 |
+| 7 | `POST /shipments/{id}/status` `{"status":"dispatched","expected_status":"processing","occurred_at":"<an hour ago, with offset>"}` | 200 |
 | 8 | `POST /shipments/{id}/status` `{"status":"out_for_delivery","expected_status":"dispatched"}` | 200 |
 | 9 | `POST /shipments/{id}/status` `{"status":"delivered","expected_status":"out_for_delivery","occurred_at":"<half an hour ago, with offset>"}` | 200 |
-| 10 | `GET /shipments/{id}` | 200, `delivered`, `TEST-1`, and `delivered_at` equal to `occurred_at` |
+| 10 | `GET /shipments/{id}` | 200, `delivered`, `TEST-1`, and `dispatched_at` and `delivered_at` equal to the times sent |
 
 **If it fails**
 
@@ -165,7 +167,8 @@ Customer emails for these statuses go out if that switch is on and the shop can 
 - **WooCommerce REST keys on `cetech-de/v1`.**
   - Accepted only for requests whose REST route starts with `/cetech-de/`, in the `/wp-json/…` path or a `?rest_route=` query.
   - Proven over HTTP on a clean WordPress and WooCommerce, reads and writes, and checked there on every change (`scripts/qualification/rest-woocommerce-key.php`).
-  - Not yet proven on staging or the live shop: a plugin that resolves the current user very early defeats it. Until it is, the `/wc/v3/orders` block is the supported path for reads.
+  - Proven on staging with its other plugins on 26 December 2026 (`dev.35`): the Commerce Bridge took one delivery from `processing` to `delivered`, tracking details included, and every call was accepted.
+  - Not yet tried on the live shop. A plugin that resolves the current user very early defeats it; then the `/wc/v3/orders` block still serves reads.
 - **Privacy.** No payload carries supplier, origin or logistics-profile ids, internal costs, rate cards, notes, the customer's delivery address, the matching location or the internal group id. The town name is the one exception, in the order delivery block only (see the next point).
 - **Delivery Area and town.**
   - Each delivery group in the order delivery block carries `delivery_area` (`code`, `name`) and `place` (`name`, the town), so a reader can report orders by area and town. Both are null for pickup.

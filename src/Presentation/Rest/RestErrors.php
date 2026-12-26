@@ -92,7 +92,7 @@ final class RestErrors {
 			ApiWriteRefusal::SHIPMENT_NOT_FOUND        => [ 404, __( 'No shipment has this id.', 'cetech-woocommerce-delivery-engine' ) ],
 			ApiWriteRefusal::ORDER_NOT_FOUND           => [ 404, __( 'No order has this id.', 'cetech-woocommerce-delivery-engine' ) ],
 			ApiWriteRefusal::INVALID_STATUS            => [ 400, __( 'That shipment status is not recognised.', 'cetech-woocommerce-delivery-engine' ) ],
-			ApiWriteRefusal::INVALID_OCCURRED_AT       => [ 400, __( 'Send occurred_at only with the status delivered, as a date-time with a time zone offset such as 2026-11-28T09:30:00Z. It cannot be in the future or more than 30 days ago.', 'cetech-woocommerce-delivery-engine' ) ],
+			ApiWriteRefusal::INVALID_OCCURRED_AT       => [ 400, __( 'Send occurred_at only with the status dispatched or delivered, as a date-time with a time zone offset such as 2026-11-28T09:30:00Z. It cannot be in the future or more than 30 days ago.', 'cetech-woocommerce-delivery-engine' ) ],
 			ApiWriteRefusal::REASON_REQUIRED           => [ 400, __( 'This status change needs a reason.', 'cetech-woocommerce-delivery-engine' ) ],
 			ApiWriteRefusal::STATUS_CONFLICT           => [ 409, __( 'The shipment no longer has the expected status. Read it again before changing it.', 'cetech-woocommerce-delivery-engine' ) ],
 			ApiWriteRefusal::STATUS_CHANGE_NOT_ALLOWED => [ 409, __( 'The shipment cannot move from its current status to that one.', 'cetech-woocommerce-delivery-engine' ) ],

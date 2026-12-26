@@ -101,6 +101,16 @@ final class ShipmentWritesTest extends RestTestCase {
 		self::assertSame( 422, $this->change( $shipment->id, [ 'status' => 'delivered' ] )->get_status() );
 	}
 
+	public function test_a_reported_dispatch_time_is_stored_and_a_missing_one_is_not_invented(): void {
+		$real     = time() - 5 * 3600;
+		$shipment = $this->shipment( ShipmentStatus::Processing );
+		$response = $this->change( $shipment->id, [ 'status' => 'dispatched', 'occurred_at' => gmdate( 'Y-m-d\TH:i:s', $real + 3600 ) . '+01:00' ] );
+		self::assertSame( [ 200, gmdate( 'Y-m-d\TH:i:s\Z', $real ), null ], [ $response->get_status(), $response->get_data()['dispatched_at'], $response->get_data()['delivered_at'] ] );
+
+		$other = $this->api->shipments->create( RestOrderFixtures::shipment( 4009, 'in_warehouse|delivery|1', ShipmentStatus::Processing, 1 ) );
+		self::assertNull( $this->change( $other->id, [ 'status' => 'dispatched' ], 'fixture-key-2001' )->get_data()['dispatched_at'] );
+	}
+
 	public function test_a_delivery_without_a_time_is_recorded_as_now_and_a_fast_clock_too(): void {
 		foreach ( [ [], [ 'occurred_at' => gmdate( 'Y-m-d\TH:i:s\Z', time() + 200 ) ] ] as $n => $extra ) {
 			$shipment = $this->api->shipments->create( RestOrderFixtures::shipment( 4001 + $n, 'in_warehouse|delivery|1', ShipmentStatus::OutForDelivery, 1 ) );

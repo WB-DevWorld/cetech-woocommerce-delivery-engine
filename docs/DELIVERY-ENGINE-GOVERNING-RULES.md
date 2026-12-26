@@ -306,7 +306,7 @@ cancelled → (none)
 
 `delivered`, `collected` and `cancelled` are terminal for ordinary actions. Entering `failed_attempt` or `returned_to_store` needs an internal reason, like `delayed` and `cancelled`. Authorised staff may apply a **corrective** status change with a mandatory internal reason. Correction reasons are not customer-visible.
 
-Marking a shipment `dispatched` does **not** invent `dispatch_at`. A shipment may be dispatched with no dispatch date.
+Marking a shipment `dispatched` does **not** invent `dispatch_at`. A shipment may be dispatched with no dispatch date. An API client may report the real dispatch time with the status change (`occurred_at`); that is a reported time, not an invented one.
 
 WooCommerce remains the money authority. Shipment status never refunds, requotes, or edits paid shipping snapshots.
 

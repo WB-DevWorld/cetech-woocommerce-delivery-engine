@@ -44,7 +44,7 @@ final class ShipmentTrackingService {
 			$carrier  = null === $input->carrier ? $current->tracking_carrier_display : $this->sanitize_short_text( $input->carrier, self::CARRIER_MAX );
 			$number   = null === $input->tracking_number ? $current->tracking_number : $this->sanitize_tracking_number( $input->tracking_number );
 			$url      = null === $input->tracking_url ? $current->tracking_url : TrackingUrl::normalize( $input->tracking_url );
-			$dispatch = null === $input->dispatch_date ? $current->dispatch_at : ShipmentDispatchDate::from_staff_date( $input->dispatch_date );
+			$dispatch = $this->dispatch_at( $current, $input->dispatch_date );
 			$note     = null === $input->public_note ? $current->public_note : $this->sanitize_note( $input->public_note );
 		} catch ( \InvalidArgumentException $exception ) {
 			return ShipmentTrackingSaveResult::failure( $this->error_message( $exception->getMessage() ), ShipmentTrackingSaveResult::INVALID );
@@ -99,6 +99,15 @@ final class ShipmentTrackingService {
 			$saved,
 			__( 'Shipment tracking was saved.', 'cetech-woocommerce-delivery-engine' )
 		);
+	}
+
+	/** The staff form sends the shown date back with every save. An unchanged date keeps its stored time of day. */
+	private function dispatch_at( Shipment $current, ?string $staff_date ): ?string {
+		if ( null === $staff_date || ( '' !== trim( $staff_date ) && trim( $staff_date ) === ShipmentDispatchDate::to_staff_date( $current->dispatch_at ) ) ) {
+			return $current->dispatch_at;
+		}
+
+		return ShipmentDispatchDate::from_staff_date( $staff_date );
 	}
 
 	private function conflict(): ShipmentTrackingSaveResult {

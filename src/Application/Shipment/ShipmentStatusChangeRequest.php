@@ -10,7 +10,8 @@ final class ShipmentStatusChangeRequest {
 
 	/**
 	 * @param string|null $occurred_at When it really happened, as UTC `Y-m-d H:i:s`. Used only for
-	 *                                 `delivered`; null means now.
+	 *                                 `delivered`, where null means now, and for `dispatched`,
+	 *                                 where null leaves the dispatch date as it is.
 	 */
 	public function __construct(
 		public readonly ShipmentStatusChangeMode $mode,

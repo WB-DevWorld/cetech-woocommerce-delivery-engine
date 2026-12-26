@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.40
+Stable tag: 1.0.0-m3.0-dev.42
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -63,6 +63,10 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.42 =
+* Added: another system can send the real dispatch time with the status Dispatched, as it already could with Delivered.
+* Fixed: saving tracking details on the shipment screen keeps the time of day of an unchanged dispatch date.
 
 = 1.0.0-m3.0-dev.40 =
 * Fixed: "Find" on Delivery Work did not find a cash on delivery order that nobody had started. It now finds every order with a delivery or pickup by its number, and by the customer's name or phone number.
