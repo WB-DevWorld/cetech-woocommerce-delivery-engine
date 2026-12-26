@@ -16,12 +16,19 @@ use CetechDeliveryEngine\Presentation\Admin\FeeAfterOrder\DeliveryFeesPage;
  */
 final class DeliveryReportView {
 
+	/** Below this many deliveries one more or less changes the percentage too much to call a period better or worse. */
+	private const ENOUGH_TO_COMPARE = 10;
+
+	private const ORDERS_SHOWN = 10;
+
 	public function __construct( private readonly DeliveryReportFigures $figures ) {
 	}
 
-	public function render( DeliveryReport $report, bool $with_money ): void {
+	public function render( DeliveryReport $report, bool $with_money, ?DeliveryReport $before = null ): void {
+		$points = $this->open_points( $report, $with_money );
+		$this->verdict( $report, $before, count( $points ) );
 		echo '<div class="cetech-de-report-cards">';
-		$this->orders_card( $report );
+		$this->orders_card( $report, $before );
 		$this->share_card(
 			__( 'Late deliveries', 'cetech-woocommerce-delivery-engine' ),
 			$report->late(),
@@ -29,7 +36,8 @@ final class DeliveryReportView {
 			__( 'Every delivery that was due came on time.', 'cetech-woocommerce-delivery-engine' ),
 			__( 'No delivery with a promised day was due yet.', 'cetech-woocommerce-delivery-engine' ),
 			/* translators: %s: number of deliveries */
-			sprintf( __( '%s on time', 'cetech-woocommerce-delivery-engine' ), number_format_i18n( $report->timing( DeliveryTiming::OnTime ) ) )
+			sprintf( __( '%s on time', 'cetech-woocommerce-delivery-engine' ), number_format_i18n( $report->timing( DeliveryTiming::OnTime ) ) ),
+			self::share_before( $before?->late(), $before?->judged() )
 		);
 		$this->share_card(
 			__( 'Failed deliveries', 'cetech-woocommerce-delivery-engine' ),
@@ -38,49 +46,102 @@ final class DeliveryReportView {
 			__( 'No failed attempt was recorded.', 'cetech-woocommerce-delivery-engine' ),
 			__( 'No delivery has left the shop yet.', 'cetech-woocommerce-delivery-engine' ),
 			/* translators: %s: number of deliveries */
-			sprintf( __( '%s delivered at a later attempt', 'cetech-woocommerce-delivery-engine' ), number_format_i18n( $report->failed_then_delivered ) )
+			sprintf( __( '%s delivered at a later attempt', 'cetech-woocommerce-delivery-engine' ), number_format_i18n( $report->failed_then_delivered ) ),
+			self::share_before( $before?->failed, $before?->sent )
 		);
 		if ( $with_money ) {
-			$this->income_card( $report );
+			$this->income_card( $report, $before );
 		}
 		echo '</div>';
+		if ( null !== $before ) {
+			/* translators: 1: first day, 2: last day */
+			echo '<p class="cetech-de-report-before">' . esc_html( sprintf( __( 'Period before: orders placed from %1$s to %2$s.', 'cetech-woocommerce-delivery-engine' ), DeliveryReportFigures::day( $before->period->from ), DeliveryReportFigures::day( $before->period->to ) ) ) . '</p>';
+		}
 
-		$this->open_points( $report, $with_money );
+		$this->show_points( $points );
 		$this->details( $report, $with_money );
 	}
 
-	private function orders_card( DeliveryReport $report ): void {
+	/** How it went, in words, before any figure. */
+	private function verdict( DeliveryReport $report, ?DeliveryReport $before, int $open ): void {
+		$late = $report->late();
+		$all  = $report->judged();
+		$tone = 0 === $all || ( $late > 0 && 2 * $late < $all ) ? '' : ( 0 === $late ? ' is-good' : ' is-bad' );
+		$text = match ( true ) {
+			0 === $all        => __( 'It is not known yet whether these deliveries were on time.', 'cetech-woocommerce-delivery-engine' ),
+			0 === $late       => __( 'Every delivery that was due came on time.', 'cetech-woocommerce-delivery-engine' ),
+			$late === $all    => __( 'Every delivery that was due was late.', 'cetech-woocommerce-delivery-engine' ),
+			2 * $late > $all  => __( 'More than half of the deliveries were late.', 'cetech-woocommerce-delivery-engine' ),
+			2 * $late === $all => __( 'Half of the deliveries were late.', 'cetech-woocommerce-delivery-engine' ),
+			default           => __( 'Most deliveries came on time.', 'cetech-woocommerce-delivery-engine' ),
+		};
+
+		echo '<section class="cetech-de-report-verdict' . esc_attr( $tone ) . '"><h2>' . esc_html( $text ) . '</h2><p>';
+		if ( null !== $before && min( $all, $before->judged() ) >= self::ENOUGH_TO_COMPARE ) {
+			$change = 100 * $late / $all - 100 * $before->late() / $before->judged();
+			echo esc_html(
+				match ( true ) {
+					$change <= -5 => __( 'That is better than the period before.', 'cetech-woocommerce-delivery-engine' ),
+					$change >= 5  => __( 'That is worse than the period before.', 'cetech-woocommerce-delivery-engine' ),
+					default       => __( 'That is about the same as the period before.', 'cetech-woocommerce-delivery-engine' ),
+				}
+			) . ' ';
+		}
+		echo esc_html(
+			0 === $open
+				? __( 'Nothing in this report is waiting for you.', 'cetech-woocommerce-delivery-engine' )
+				/* translators: %s: number of points listed below */
+				: sprintf( _n( '%s point below is worth a look.', '%s points below are worth a look.', $open, 'cetech-woocommerce-delivery-engine' ), number_format_i18n( $open ) )
+		) . '</p></section>';
+	}
+
+	private function orders_card( DeliveryReport $report, ?DeliveryReport $before ): void {
 		$this->open_card( __( 'Orders', 'cetech-woocommerce-delivery-engine' ) );
 		echo '<p class="cetech-de-report-value">' . esc_html( number_format_i18n( $report->orders() ) ) . '</p>';
 		/* translators: %s: number of orders */
 		$this->note( sprintf( __( '%s with a delivery', 'cetech-woocommerce-delivery-engine' ), number_format_i18n( $report->with_delivery ) ) );
 		/* translators: %s: number of orders */
 		$this->note( sprintf( __( '%s with a pickup', 'cetech-woocommerce-delivery-engine' ), number_format_i18n( $report->with_pickup ) ) );
+		$this->before( null === $before ? null : number_format_i18n( $before->orders() ) );
 		echo '</section>';
 	}
 
 	/** Something that went wrong, out of all that could: the less, the better. */
-	private function share_card( string $title, int $wrong, int $all, string $none_wrong, string $nothing_known, string $rest ): void {
+	private function share_card( string $title, int $wrong, int $all, string $none_wrong, string $nothing_known, string $rest, ?string $before ): void {
 		$this->open_card( $title );
 
 		if ( $all < 1 ) {
 			echo '<p class="cetech-de-report-value is-unknown">' . esc_html( DeliveryReportFigures::no_data() ) . '</p>';
 			$this->note( $nothing_known );
+			$this->before( $before );
 			echo '</section>';
 			return;
 		}
 
 		$percentage = 100 * $wrong / $all;
 		echo '<p class="cetech-de-report-value">' . esc_html( number_format_i18n( $wrong ) ) . ' <small>';
-		/* translators: 1: number of all deliveries that were counted, 2: percentage */
-		echo esc_html( sprintf( __( 'of %1$s (%2$s%%)', 'cetech-woocommerce-delivery-engine' ), number_format_i18n( $all ), number_format_i18n( $percentage, 0 ) ) ) . '</small></p>';
+		echo esc_html( self::out_of( $wrong, $all ) ) . '</small></p>';
 		// The words beside it say the same.
 		echo '<span class="cetech-de-report-bar" aria-hidden="true"><span style="width:' . esc_attr( number_format( $percentage, 2, '.', '' ) ) . '%"></span></span>';
 		$this->note( 0 === $wrong ? $none_wrong : $rest );
+		$this->before( $before );
 		echo '</section>';
 	}
 
-	private function income_card( DeliveryReport $report ): void {
+	private static function out_of( int $wrong, int $all ): string {
+		/* translators: 1: number of all deliveries that were counted, 2: percentage */
+		return sprintf( __( 'of %1$s (%2$s%%)', 'cetech-woocommerce-delivery-engine' ), number_format_i18n( $all ), number_format_i18n( 100 * $wrong / $all, 0 ) );
+	}
+
+	private static function share_before( ?int $wrong, ?int $all ): ?string {
+		if ( null === $wrong || null === $all ) {
+			return null;
+		}
+
+		return $all < 1 ? DeliveryReportFigures::no_data() : number_format_i18n( $wrong ) . ' ' . self::out_of( $wrong, $all );
+	}
+
+	private function income_card( DeliveryReport $report, ?DeliveryReport $before ): void {
 		$this->open_card( __( 'Delivery income', 'cetech-woocommerce-delivery-engine' ) );
 		$known  = false;
 		$unpaid = [];
@@ -106,12 +167,26 @@ final class DeliveryReportView {
 			/* translators: %s: one or more amounts of money */
 			$this->note( sprintf( __( '%s not paid yet', 'cetech-woocommerce-delivery-engine' ), implode( ' + ', $unpaid ) ) );
 		}
+		if ( null !== $before ) {
+			$shown = [];
+			foreach ( array_keys( $before->money ) as $currency ) {
+				$income = $this->figures->income( $before, (string) $currency )[0];
+				if ( '' !== $income->plain ) {
+					$shown[] = $income->shown;
+				}
+			}
+			$this->before( [] === $shown ? DeliveryReportFigures::no_data() : implode( ' · ', $shown ) );
+		}
 		echo '</section>';
 	}
 
-	/** What someone can still do about this period. Nothing is shown when there is nothing to do. */
-	private function open_points( DeliveryReport $report, bool $with_money ): void {
-		$work   = [ __( 'Open Delivery Work', 'cetech-woocommerce-delivery-engine' ), DeliveryWorkPage::url() ];
+	/**
+	 * What someone can still do about this period.
+	 *
+	 * @return list<array{0: string, 1: string, 2: list<int>, 3: \Closure(\WC_Order): string, 4: string}> Title, text, orders, where an order opens, and a page for more orders than are shown.
+	 */
+	private function open_points( DeliveryReport $report, bool $with_money ): array {
+		$work   = static fn ( \WC_Order $order ): string => add_query_arg( 's', rawurlencode( (string) $order->get_order_number() ), DeliveryWorkPage::url() );
 		$points = [];
 		$late   = $report->timing( DeliveryTiming::Overdue );
 
@@ -120,7 +195,9 @@ final class DeliveryReportView {
 				/* translators: %s: number of deliveries */
 				sprintf( _n( '%s delivery is past its promised day', '%s deliveries are past their promised day', $late, 'cetech-woocommerce-delivery-engine' ), number_format_i18n( $late ) ),
 				__( 'If the goods did arrive, mark the delivery as delivered.', 'cetech-woocommerce-delivery-engine' ),
+				$report->overdue_orders,
 				$work,
+				DeliveryWorkPage::url(),
 			];
 		}
 		if ( $report->without_shipment > 0 ) {
@@ -128,7 +205,9 @@ final class DeliveryReportView {
 				/* translators: %s: number of orders */
 				sprintf( _n( '%s order has no delivery record', '%s orders have no delivery record', $report->without_shipment, 'cetech-woocommerce-delivery-engine' ), number_format_i18n( $report->without_shipment ) ),
 				__( 'Without a record, late or failed can\'t be counted. New cash on delivery orders are normal here until staff check them.', 'cetech-woocommerce-delivery-engine' ),
+				$report->orders_without_shipment,
 				$work,
+				DeliveryWorkPage::url(),
 			];
 		}
 		if ( $report->fee_not_agreed > 0 ) {
@@ -136,31 +215,56 @@ final class DeliveryReportView {
 				/* translators: %s: number of orders */
 				sprintf( _n( '%s order waits for its delivery fee to be agreed', '%s orders wait for their delivery fee to be agreed', $report->fee_not_agreed, 'cetech-woocommerce-delivery-engine' ), number_format_i18n( $report->fee_not_agreed ) ),
 				__( 'The fee is not in the delivery income yet.', 'cetech-woocommerce-delivery-engine' ),
-				[ __( 'Open Delivery Fees', 'cetech-woocommerce-delivery-engine' ), AdminPageRenderer::list_url( DeliveryFeesPage::SLUG ) ],
+				$report->orders_without_fee,
+				static fn ( \WC_Order $order ): string => DeliveryFeesPage::order_url( $order->get_id() ),
+				AdminPageRenderer::list_url( DeliveryFeesPage::SLUG ),
 			];
 		}
 		foreach ( $with_money ? $report->money : [] as $currency => $money ) {
 			if ( $money->unclear_refunds > 0 ) {
+				$orders = [];
+				foreach ( $report->lines as $line ) {
+					if ( $line->currency === (string) $currency && $line->money->unclear_refunds > 0 ) {
+						$orders[] = $line->order_id;
+					}
+				}
 				$points[] = [
 					/* translators: %s: amount of money */
 					sprintf( __( '%s was refunded without saying what for', 'cetech-woocommerce-delivery-engine' ), DeliveryReportFigures::shown_amount( $money->unclear_refunds, (string) $currency ) ),
 					__( 'It may hold delivery money, so the real delivery income can be lower.', 'cetech-woocommerce-delivery-engine' ),
-					null,
+					$orders,
+					static fn ( \WC_Order $order ): string => current_user_can( 'edit_shop_orders' ) ? (string) $order->get_edit_order_url() : '',
+					'',
 				];
 			}
 		}
 
+		return $points;
+	}
+
+	/** @param list<array{0: string, 1: string, 2: list<int>, 3: \Closure(\WC_Order): string, 4: string}> $points Nothing is shown when there is nothing to do. */
+	private function show_points( array $points ): void {
 		if ( [] === $points ) {
 			return;
 		}
 
 		echo '<section class="cetech-de-report-panel"><h2>' . esc_html__( 'Worth a look', 'cetech-woocommerce-delivery-engine' ) . '</h2><ul class="cetech-de-report-points">';
-		foreach ( $points as [ $title, $text, $link ] ) {
-			echo '<li><div><strong>' . esc_html( $title ) . '</strong><span>' . esc_html( $text ) . '</span></div>';
-			if ( null !== $link ) {
-				echo '<a class="button" href="' . esc_url( $link[1] ) . '">' . esc_html( $link[0] ) . '</a>';
+		foreach ( $points as [ $title, $text, $orders, $url, $more_url ] ) {
+			echo '<li><div><strong>' . esc_html( $title ) . '</strong><span>' . esc_html( $text ) . '</span></div><p class="cetech-de-report-orders">';
+			foreach ( array_slice( $orders, 0, self::ORDERS_SHOWN ) as $id ) {
+				$order = function_exists( 'wc_get_order' ) ? wc_get_order( $id ) : null;
+				/* translators: %s: order number */
+				$label = sprintf( __( 'Order %s', 'cetech-woocommerce-delivery-engine' ), $order instanceof \WC_Order ? $order->get_order_number() : (string) $id );
+				$link  = $order instanceof \WC_Order ? $url( $order ) : '';
+				echo '' === $link ? '<span>' . esc_html( $label ) . '</span> ' : '<a class="button" href="' . esc_url( $link ) . '">' . esc_html( $label ) . '</a> ';
 			}
-			echo '</li>';
+			$more = count( $orders ) - self::ORDERS_SHOWN;
+			if ( $more > 0 ) {
+				/* translators: %s: number of orders that are not listed */
+				$label = sprintf( __( 'and %s more', 'cetech-woocommerce-delivery-engine' ), number_format_i18n( $more ) );
+				echo '' === $more_url ? '<span>' . esc_html( $label ) . '</span>' : '<a href="' . esc_url( $more_url ) . '">' . esc_html( $label ) . '</a>';
+			}
+			echo '</p></li>';
 		}
 		echo '</ul></section>';
 	}
@@ -220,6 +324,13 @@ final class DeliveryReportView {
 
 	private function open_card( string $title ): void {
 		echo '<section class="cetech-de-report-card"><h2>' . esc_html( $title ) . '</h2>';
+	}
+
+	private function before( ?string $figure ): void {
+		if ( null !== $figure ) {
+			/* translators: %s: the same figure for the period before */
+			echo '<p class="cetech-de-report-note is-before">' . esc_html( sprintf( __( 'Period before: %s', 'cetech-woocommerce-delivery-engine' ), $figure ) ) . '</p>';
+		}
 	}
 
 	private function note( string $text ): void {

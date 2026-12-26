@@ -142,7 +142,7 @@ Good to know:
 **Delivery Engine → Delivery Report** shows how deliveries went: orders, late deliveries, failed deliveries and delivery income. It needs **Manage shipments**, and is not in versions before `1.0.0-m3.0-dev.28`. Delivery income is only shown to people who may see WooCommerce reports.
 
 1. Choose a period: a button such as **Last month**, or **Other dates**, two dates and **Show**. The dates are the days on which the orders were placed.
-2. Read the four cards. Then look under **Worth a look**: it lists what is still open, with a button to the right page. To see how a figure is counted, open it under **All figures and how they are counted**.
+2. Read the sentence at the top and the four cards. **Period before** shows the same figure for the period before. Then look under **Worth a look**: it lists what is still open, with a button for each order. To see how a figure is counted, open it under **All figures and how they are counted**.
 3. To check a figure, press **Download the orders behind them** and add up its column.
 
 The report is only as good as what staff record. Set shipments to **Delivered** on the same day, and use **Delivery attempt failed** when nobody was there. "No data yet" means that nothing was recorded, not that the figure is zero.

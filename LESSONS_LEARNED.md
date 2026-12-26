@@ -1070,6 +1070,6 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Context:** The first Delivery Report had to say how every figure is counted. So the page showed about 35 figures in five tables, each with its rule beside it.
 - **Challenge:** The owner found it chaotic and not understandable at a glance.
 - **Root cause:** We checked the figures against a hand count, and the page on a phone, in French and for each role. Nobody asked what a person sees in the first five seconds. Every line had the same weight, and the page never said what to do next.
-- **Action:** Four answers first, then what is still open with a button to it, then the rules, closed. The figures did not change.
-- **What we learned:** "Explain every figure" was met by showing every explanation at once. An explanation has to be easy to find, not always in view.
+- **Action:** Four answers first, then what is still open, then the rules, closed. The owner then asked: "is this really the best?" It was not. The page still left the judging to the reader, compared with nothing, and its buttons led to a general page. Now it opens with a plain sentence, shows the period before, and links each order that needs someone. The figures did not change.
+- **What we learned:** The first repair moved things around. Only the second asked what the reader has to decide. "Explain every figure" was met by showing every explanation at once. An explanation has to be easy to find, not always in view.
 - **Recommendation:** Before a page is called done, look at a picture of it for five seconds and write down what it told you. If that is not the question people open it for, change the order, not the wording.

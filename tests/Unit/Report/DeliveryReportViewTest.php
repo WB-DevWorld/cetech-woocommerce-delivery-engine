@@ -70,6 +70,45 @@ final class DeliveryReportViewTest extends TestCase {
 		}
 	}
 
+	public function test_the_verdict_says_better_or_worse_only_with_enough_deliveries(): void {
+		$now    = self::judged( 6, 4 );
+		$before = self::judged( 2, 8 );
+
+		$text = self::text( $now, false, $before );
+		self::assertStringStartsWith( 'More than half of the deliveries were late. That is worse than the period before. 1 point below is worth a look.', $text );
+		self::assertStringContainsString( 'Period before: 2 of 10 (20%)', $text );
+		self::assertStringContainsString( 'That is better than the period before.', self::text( $before, false, $now ) );
+		self::assertStringContainsString( 'That is about the same as the period before.', self::text( $now, false, $now ) );
+		self::assertStringNotContainsString( 'That is', self::text( $now, false, self::judged( 2, 7 ) ) );
+		self::assertStringNotContainsString( 'Period before', self::text( $now, false ) );
+	}
+
+	public function test_the_verdict_never_calls_unknown_good(): void {
+		self::assertStringStartsWith( 'It is not known yet whether these deliveries were on time. Nothing in this report is waiting for you.', self::text( self::judged( 0, 0 ), false ) );
+		self::assertStringStartsWith( 'Every delivery that was due came on time.', self::text( self::judged( 0, 1 ), false ) );
+		self::assertStringStartsWith( 'Every delivery that was due was late.', self::text( self::judged( 1, 0 ), false ) );
+		self::assertStringStartsWith( 'Half of the deliveries were late.', self::text( self::judged( 1, 1 ), false ) );
+		self::assertStringStartsWith( 'Most deliveries came on time.', self::text( self::judged( 1, 2 ), false ) );
+	}
+
+	public function test_the_orders_behind_a_point_are_named_and_a_long_list_is_cut(): void {
+		$report                 = self::judged( 12, 0 );
+		$report->overdue_orders = range( 101, 112 );
+		$text                   = self::text( $report, false );
+
+		self::assertStringContainsString( 'Order 101 ', $text );
+		self::assertStringContainsString( 'Order 110 and 2 more', $text );
+		self::assertStringNotContainsString( 'Order 111', $text );
+	}
+
+	private static function judged( int $overdue, int $on_time ): DeliveryReport {
+		$report                                          = self::report( new DeliveryMoney() );
+		$report->timing[ DeliveryTiming::Overdue->value ] = $overdue;
+		$report->timing[ DeliveryTiming::OnTime->value ]  = $on_time;
+
+		return $report;
+	}
+
 	private static function report( DeliveryMoney $money ): DeliveryReport {
 		$period = ReportPeriod::between( '2026-12-01', '2026-12-31', new \DateTimeZone( 'UTC' ) );
 		self::assertNotNull( $period );
@@ -80,9 +119,9 @@ final class DeliveryReportViewTest extends TestCase {
 		return $report;
 	}
 
-	private static function text( DeliveryReport $report, bool $with_money ): string {
+	private static function text( DeliveryReport $report, bool $with_money, ?DeliveryReport $before = null ): string {
 		ob_start();
-		( new DeliveryReportView( new DeliveryReportFigures() ) )->render( $report, $with_money );
+		( new DeliveryReportView( new DeliveryReportFigures() ) )->render( $report, $with_money, $before );
 
 		return trim( (string) preg_replace( '/\s+/', ' ', html_entity_decode( strip_tags( str_replace( '<', ' <', (string) ob_get_clean() ) ), ENT_QUOTES, 'UTF-8' ) ) );
 	}

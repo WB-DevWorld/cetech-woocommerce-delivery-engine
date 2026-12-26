@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T20:43:16+00:00\n"
+"POT-Creation-Date: 2026-12-26T20:46:22+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -3420,6 +3420,7 @@ msgstr ""
 #: src/Application/Shipment/OrderFinder.php
 #: src/Presentation/Admin/DeliveryWorkPage.php
 #: src/Presentation/Admin/NeedsAttentionPage.php
+#: src/Presentation/Admin/Report/DeliveryReportView.php
 #: src/Presentation/Admin/ShipmentGuide.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Frontend/DeliveryStatusPage.php
@@ -8901,7 +8902,6 @@ msgid "Start delivery work"
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryWorkEntrances.php
-#: src/Presentation/Admin/Report/DeliveryReportView.php
 msgid "Open Delivery Work"
 msgstr ""
 
@@ -15597,6 +15597,56 @@ msgstr ""
 msgid "%s delivered at a later attempt"
 msgstr ""
 
+#. translators: 1: first day, 2: last day
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+#, php-format
+msgid "Period before: orders placed from %1$s to %2$s."
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "It is not known yet whether these deliveries were on time."
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "Every delivery that was due was late."
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "More than half of the deliveries were late."
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "Half of the deliveries were late."
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "Most deliveries came on time."
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "That is better than the period before."
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "That is worse than the period before."
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "That is about the same as the period before."
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "Nothing in this report is waiting for you."
+msgstr ""
+
+#. translators: %s: number of points listed below
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+#, php-format
+msgid "%s point below is worth a look."
+msgid_plural "%s points below are worth a look."
+msgstr[0] ""
+msgstr[1] ""
+
 #. translators: %s: number of orders
 #: src/Presentation/Admin/Report/DeliveryReportView.php
 #, php-format
@@ -15665,10 +15715,6 @@ msgstr[1] ""
 msgid "The fee is not in the delivery income yet."
 msgstr ""
 
-#: src/Presentation/Admin/Report/DeliveryReportView.php
-msgid "Open Delivery Fees"
-msgstr ""
-
 #. translators: %s: amount of money
 #: src/Presentation/Admin/Report/DeliveryReportView.php
 #, php-format
@@ -15683,6 +15729,12 @@ msgstr ""
 msgid "Worth a look"
 msgstr ""
 
+#. translators: %s: number of orders that are not listed
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+#, php-format
+msgid "and %s more"
+msgstr ""
+
 #: src/Presentation/Admin/Report/DeliveryReportView.php
 msgid "All figures and how they are counted"
 msgstr ""
@@ -15693,6 +15745,12 @@ msgstr ""
 
 #: src/Presentation/Admin/Report/DeliveryReportView.php
 msgid "Delivery income is only shown to people who may see WooCommerce reports."
+msgstr ""
+
+#. translators: %s: the same figure for the period before
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+#, php-format
+msgid "Period before: %s"
 msgstr ""
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php

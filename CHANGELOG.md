@@ -21,7 +21,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 Not on staging yet.
 
-- **Changed:** the Delivery Report reads at a glance. Four cards answer how many orders, how many late, how many failed and what delivery brought in. **Worth a look** lists what someone can still do, with a button to the right page. Every figure and how it is counted is below, closed until you open it, with currencies side by side. The figures, the rights and the downloaded files are the same.
+- **Changed:** the Delivery Report reads at a glance. It opens with one plain sentence on how the period went. Four cards answer how many orders, how many late, how many failed and what delivery brought in, each with the figure of the period before. **Worth a look** lists what someone can still do, with a link to each order. Every figure and how it is counted is below, closed until you open it, with currencies side by side. The figures, the rights and the downloaded files are the same.
 - **Database:** no change.
 
 ## 1.0.0-m3.0-dev.47, 26 December 2026 (development, database 16)

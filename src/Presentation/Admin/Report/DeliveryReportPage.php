@@ -61,7 +61,7 @@ final class DeliveryReportPage {
 			__( 'Delivery Engine', 'cetech-woocommerce-delivery-engine' ),
 			__( 'Delivery Report', 'cetech-woocommerce-delivery-engine' ),
 			/* translators: 1: first day, 2: last day */
-			sprintf( __( 'Orders placed from %1$s to %2$s', 'cetech-woocommerce-delivery-engine' ), self::date_label( $period->from ), self::date_label( $period->to ) )
+			sprintf( __( 'Orders placed from %1$s to %2$s', 'cetech-woocommerce-delivery-engine' ), DeliveryReportFigures::day( $period->from ), DeliveryReportFigures::day( $period->to ) )
 		);
 
 		if ( null === $chosen ) {
@@ -85,7 +85,9 @@ final class DeliveryReportPage {
 		} elseif ( ! $report->has_orders() ) {
 			AdminPageLayout::render_empty_state( DeliveryReportFigures::no_data(), __( 'No order was placed in this period.', 'cetech-woocommerce-delivery-engine' ) );
 		} else {
-			$this->view->render( $report, self::may_see_money() );
+			$before = $this->read( $report->period->before() );
+			// Without it, or with too many orders in it, the page shows no comparison.
+			$this->view->render( $report, self::may_see_money(), null === $before || $before->too_many ? null : $before );
 			$this->render_downloads( $report->period );
 		}
 
@@ -159,8 +161,7 @@ final class DeliveryReportPage {
 	}
 
 	private function render_downloads( ReportPeriod $period ): void {
-		echo '<section class="cetech-de-report-panel"><h2>' . esc_html__( 'Download', 'cetech-woocommerce-delivery-engine' ) . '</h2>';
-		echo '<p class="description">' . esc_html__( 'Spreadsheet files (CSV) for Excel or Google Sheets. The second has one row for each order, without customer names, to check the figures with.', 'cetech-woocommerce-delivery-engine' ) . '</p><p class="cetech-de-report-choices">';
+		echo '<section class="cetech-de-report-downloads" aria-label="' . esc_attr__( 'Download', 'cetech-woocommerce-delivery-engine' ) . '"><p class="description">' . esc_html__( 'Spreadsheet files (CSV) for Excel or Google Sheets. The second has one row for each order, without customer names, to check the figures with.', 'cetech-woocommerce-delivery-engine' ) . '</p><p class="cetech-de-report-choices">';
 		foreach ( [
 			DeliveryReportSheet::FIGURES => __( 'Download these figures', 'cetech-woocommerce-delivery-engine' ),
 			DeliveryReportSheet::ORDERS  => __( 'Download the orders behind them', 'cetech-woocommerce-delivery-engine' ),
@@ -194,11 +195,5 @@ final class DeliveryReportPage {
 
 	private static function download_url( ReportPeriod $period, string $kind ): string {
 		return wp_nonce_url( add_query_arg( [ 'action' => self::DOWNLOAD, 'sheet' => $kind, 'from' => $period->from, 'to' => $period->to ], admin_url( 'admin-post.php' ) ), self::DOWNLOAD );
-	}
-
-	private static function date_label( string $day ): string {
-		$noon = new \DateTimeImmutable( $day . ' 12:00:00', new \DateTimeZone( 'UTC' ) );
-
-		return (string) wp_date( (string) get_option( 'date_format', 'Y-m-d' ), $noon->getTimestamp(), new \DateTimeZone( 'UTC' ) );
 	}
 }

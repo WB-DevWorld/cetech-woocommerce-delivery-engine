@@ -10249,6 +10249,7 @@ msgstr "Il faut créer une expédition pour ces commandes payables à la livrais
 #: src/Application/Shipment/OrderFinder.php
 #: src/Presentation/Admin/DeliveryWorkPage.php
 #: src/Presentation/Admin/NeedsAttentionPage.php
+#: src/Presentation/Admin/Report/DeliveryReportView.php
 #: src/Presentation/Admin/ShipmentGuide.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Frontend/DeliveryStatusPage.php
@@ -19861,7 +19862,6 @@ msgid "Start delivery work"
 msgstr "Commencer le travail de livraison"
 
 #: src/Presentation/Admin/DeliveryWorkEntrances.php
-#: src/Presentation/Admin/Report/DeliveryReportView.php
 msgid "Open Delivery Work"
 msgstr "Ouvrir le travail de livraison"
 
@@ -20685,7 +20685,7 @@ msgstr "%s avec un retrait"
 #: src/Presentation/Admin/Report/DeliveryReportView.php
 #, php-format
 msgid "of %1$s (%2$s%%)"
-msgstr "sur %1$s (%2$s %%)"
+msgstr "sur %1$s (%2$s %%)"
 
 #: src/Presentation/Admin/Report/DeliveryReportView.php
 msgid "No payment is recorded yet."
@@ -20737,10 +20737,6 @@ msgstr[1] "%s commandes attendent un accord sur leurs frais de livraison"
 msgid "The fee is not in the delivery income yet."
 msgstr "Ces frais ne sont pas encore dans le revenu des livraisons."
 
-#: src/Presentation/Admin/Report/DeliveryReportView.php
-msgid "Open Delivery Fees"
-msgstr "Ouvrir les frais de livraison"
-
 #. translators: %s: amount of money
 #: src/Presentation/Admin/Report/DeliveryReportView.php
 #, php-format
@@ -20758,3 +20754,65 @@ msgstr "À vérifier"
 #: src/Presentation/Admin/Report/DeliveryReportView.php
 msgid "All figures and how they are counted"
 msgstr "Tous les chiffres et leur mode de calcul"
+
+#. translators: 1: first day, 2: last day
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+#, php-format
+msgid "Period before: orders placed from %1$s to %2$s."
+msgstr "Période précédente : commandes passées du %1$s au %2$s."
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "It is not known yet whether these deliveries were on time."
+msgstr "On ne sait pas encore si ces livraisons étaient à l’heure."
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "Every delivery that was due was late."
+msgstr "Toutes les livraisons attendues étaient en retard."
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "More than half of the deliveries were late."
+msgstr "Plus de la moitié des livraisons étaient en retard."
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "Half of the deliveries were late."
+msgstr "La moitié des livraisons étaient en retard."
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "Most deliveries came on time."
+msgstr "La plupart des livraisons sont arrivées à l’heure."
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "That is better than the period before."
+msgstr "C’est mieux que la période précédente."
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "That is worse than the period before."
+msgstr "C’est moins bien que la période précédente."
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "That is about the same as the period before."
+msgstr "C’est à peu près comme la période précédente."
+
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+msgid "Nothing in this report is waiting for you."
+msgstr "Rien dans ce rapport n’attend une action de votre part."
+
+#. translators: %s: number of points listed below
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+#, php-format
+msgid "%s point below is worth a look."
+msgid_plural "%s points below are worth a look."
+msgstr[0] "%s point ci-dessous est à vérifier."
+msgstr[1] "%s points ci-dessous sont à vérifier."
+
+#. translators: %s: number of orders that are not listed
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+#, php-format
+msgid "and %s more"
+msgstr "et %s de plus"
+
+#. translators: %s: the same figure for the period before
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+#, php-format
+msgid "Period before: %s"
+msgstr "Période précédente : %s"

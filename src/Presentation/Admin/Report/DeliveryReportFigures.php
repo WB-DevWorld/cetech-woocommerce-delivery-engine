@@ -180,4 +180,11 @@ final class DeliveryReportFigures {
 
 		return new ReportFigure( $label, self::shown_amount( $amount, $currency ), $plain, $counted, $main );
 	}
+
+	/** A stored day the way the shop writes dates. */
+	public static function day( string $day ): string {
+		$noon = new \DateTimeImmutable( $day . ' 12:00:00', new \DateTimeZone( 'UTC' ) );
+
+		return (string) wp_date( (string) get_option( 'date_format', 'Y-m-d' ), $noon->getTimestamp(), new \DateTimeZone( 'UTC' ) );
+	}
 }
