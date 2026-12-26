@@ -281,7 +281,7 @@ final class ProductPageDeliveryPriceQuoteTest extends TestCase {
 		}
 		$options[] = new ProductDeliveryOption( 'in_store:store_pickup:pickup', 'in_store', 'In Store', 'store_pickup', 'Store Pickup', null, 'Pickup', null, null, true, null, pickup_location_label: 'Shop' );
 		$validator = $this->createStub( ProductDeliverySelectionValidatorInterface::class );
-		$validator->method( 'validate' )->willReturnCallback( static fn ( int $product, ?int $variation, string $key ): ProductDeliverySelectionValidationResult => ProductDeliverySelectionValidationResult::valid( current( array_filter( $options, static fn ( ProductDeliveryOption $option ): bool => $key === $option->display_key ) ), new ProductDeliverySelectionIntent( '1', 16, null, 'product', 16, $key, 'in_store', 'delivery', (int) substr( $key, -2 ), null, '2027-01-08T16:00:00+00:00' ) ) );
+		$validator->method( 'validate' )->willReturnCallback( static fn ( int $product, ?int $variation, string $key ): ProductDeliverySelectionValidationResult => ProductDeliverySelectionValidationResult::valid( current( array_filter( $options, static fn ( ProductDeliveryOption $option ): bool => $key === $option->display_key ) ), new ProductDeliverySelectionIntent( '1', 16, null, 'product', 16, $key, 'in_store', 'delivery', (int) substr( $key, -2 ), 44, '2027-01-08T16:00:00+00:00' ) ) );
 		$started                 = $_SERVER['REQUEST_TIME'];
 		$_SERVER['REQUEST_TIME'] = strtotime( '2027-01-08 16:00:00 UTC' );
 
