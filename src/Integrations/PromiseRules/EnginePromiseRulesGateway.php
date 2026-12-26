@@ -169,11 +169,11 @@ final class EnginePromiseRulesGateway implements PromiseRulesScreenGateway {
 			try { $engine = GuidedPromiseRuleMapper::to_engine( $rule, $binding->site_key(), $key, 1 ); } catch ( GuidedRuleInvalid $invalid ) { return PromiseRulesResult::invalid( $invalid->field_errors ); }
 			$at = RuleTime::parse( $placed->setTimezone( new \DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s.u' ) );
 			if ( $engine['policy']->effective_from()->compare( $at ) > 0 || ( null !== $engine['policy']->effective_until() && $engine['policy']->effective_until()->compare( $at ) <= 0 ) ) { return PromiseRulesResult::accepted( new PromiseRulePreview( $before, $before, [ ...$notes, 'not_effective' ] ) ); }
-			$days = $this->calculator->window( $binding, $engine['policy']->for_destination( $query->delivery_area_id, $query->fulfilment_profile ), $engine['calendars'], $at, $runtime, $zone );
+			$days = $this->calculator->window( $binding, $engine['policy']->for_destination( $query->delivery_area_id, $query->fulfilment_profile ), $engine['calendars'], $at, $runtime, $zone, $query->delivery_area_id );
 			$after = null === $days ? null : PromiseDisplay::window( $days['from'], $days['to'], $zone->getName(), 'promise:preview:draft' );
 			if ( null !== $after ) {
 				$closed = array_map( static fn( PromiseRuleClosure $closure ): array => [ $closure->first_day, $closure->last_day ], $rule->closures );
-				foreach ( $this->calculator->closed_days() as $day ) { $closed[] = [ $day, $day ]; }
+				foreach ( $this->calculator->closed_days( $query->delivery_area_id ) as $day ) { $closed[] = [ $day, $day ]; }
 				foreach ( $closed as [ $first, $last ] ) { if ( $first <= $after->to_date && $last >= $placed->setTimezone( $zone )->format( 'Y-m-d' ) ) { $notes[] = 'closure'; break; } }
 			}
 			return PromiseRulesResult::accepted( new PromiseRulePreview( $before, $after, $notes ) );

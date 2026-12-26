@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.36
+Stable tag: 1.0.0-m3.0-dev.39
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -63,6 +63,10 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.39 =
+* New: a holiday can be different in some Delivery Areas, for example deliveries in one region while the rest of the shop is closed. Areas without a choice of their own follow the shop.
+* Fixed: the product page shows the promised date of the town the customer typed. Until the town was picked from the list it could show the shop's general date.
 
 = 1.0.0-m3.0-dev.36 =
 * Fixed: customers can order at every hour of every day. A product offered only with an option such as "Same day" could not be ordered after its "Order before" time or on a day without delivery. Such an option now stays and arrives on the next delivery day.

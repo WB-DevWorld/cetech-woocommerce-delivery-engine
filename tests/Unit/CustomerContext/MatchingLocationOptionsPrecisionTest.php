@@ -89,6 +89,17 @@ final class MatchingLocationOptionsPrecisionTest extends TestCase {
 		self::assertNotSame( '50.0000', (string) ( $delivery[0]['price_amount'] ?? '' ) );
 	}
 
+	public function test_the_date_counts_for_the_place_asked_for_even_when_it_is_not_remembered(): void {
+		$fx    = $this->accra_fixture();
+		$typed = \CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation::fromInput( [ 'country' => 'GH', 'state' => 'AA', 'city' => 'Tema' ] );
+
+		$this->endpoint( $fx )->build_payload( PdpPrecisionTestKit::PRODUCT_ID, 0, $typed );
+		self::assertSame( $typed, \CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces::asked_location() );
+
+		$this->endpoint( $fx )->build_payload( PdpPrecisionTestKit::PRODUCT_ID, 0, null );
+		self::assertNull( \CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces::asked_location() );
+	}
+
 	public function test_an_unpublished_product_gets_no_answer_about_delivery(): void {
 		$GLOBALS['cetech_de_test_wc_products'][ PdpPrecisionTestKit::PRODUCT_ID ] = new class( [ 'id' => PdpPrecisionTestKit::PRODUCT_ID, 'type' => 'simple' ] ) extends \WC_Product {
 			public function get_status(): string {

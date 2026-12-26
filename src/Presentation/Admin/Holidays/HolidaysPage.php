@@ -32,11 +32,13 @@ final class HolidaysPage {
 	private \Closure $country;
 	private \Closure $today;
 	private \Closure $notes;
+	private \Closure $areas;
 
 	/**
 	 * @param callable(): string                         $country The store's country code.
 	 * @param (callable(): string)|null                  $today   Only for tests; Y-m-d in the shop's time zone.
 	 * @param (callable(list<string>): array{warnings: list<string>, closed: array<string, string>})|null $notes What staff should know about promised dates, and for each of these dates the date rule that closes it too.
+	 * @param (callable(): array<int, string>)|null $areas The Delivery Areas in use, by id.
 	 */
 	public function __construct(
 		private readonly HolidayStore $store,
@@ -44,8 +46,10 @@ final class HolidaysPage {
 		private readonly ConfigurationAuditLogger $audit,
 		callable $country,
 		?callable $notes = null,
-		?callable $today = null
+		?callable $today = null,
+		?callable $areas = null
 	) {
+		$this->areas   = \Closure::fromCallable( $areas ?? static fn (): array => [] );
 		$this->country = \Closure::fromCallable( $country );
 		$this->notes   = \Closure::fromCallable( $notes ?? static fn ( array $dates ): array => [ 'warnings' => [], 'closed' => [] ] );
 		$this->today   = \Closure::fromCallable( $today ?? static fn (): string => (string) wp_date( 'Y-m-d' ) );
@@ -100,7 +104,7 @@ final class HolidaysPage {
 	}
 
 	/**
-	 * @param list<array{date: string, name: string, deliveries: string, pickup: string, remove: string}> $rows
+	 * @param list<array{date: string, name: string, deliveries: string, pickup: string, remove: string, areas: list<array{area: string, deliveries: string}>}> $rows
 	 */
 	private function refuse( string $why, array $rows, bool $setup ): never {
 		set_transient( self::draft_name(), $rows, 60 );
@@ -118,20 +122,26 @@ final class HolidaysPage {
 
 	/**
 	 * @param array<mixed> $post
-	 * @return list<array{date: string, name: string, deliveries: string, pickup: string, remove: string}>
+	 * @return list<array{date: string, name: string, deliveries: string, pickup: string, remove: string, areas: list<array{area: string, deliveries: string}>}>
 	 */
 	private static function typed_rows( array $post ): array {
 		$rows = [];
 		foreach ( array_slice( is_array( $post['holidays'] ?? null ) ? array_values( $post['holidays'] ) : [], 0, 2 * HolidayStore::MAX ) as $row ) {
 			$text   = static fn ( string $key ): string => is_array( $row ) && is_string( $row[ $key ] ?? null ) ? trim( sanitize_text_field( $row[ $key ] ) ) : '';
-			$rows[] = [ 'date' => $text( 'date' ), 'name' => $text( 'name' ), 'deliveries' => $text( 'deliveries' ), 'pickup' => $text( 'pickup' ), 'remove' => $text( 'remove' ) ];
+			$areas  = [];
+			foreach ( is_array( $row ) && is_array( $row['areas'] ?? null ) ? $row['areas'] : [] as $area ) {
+				if ( is_array( $area ) && is_string( $area['area'] ?? null ) && is_string( $area['deliveries'] ?? null ) && ( absint( $area['area'] ) > 0 || '' !== $area['deliveries'] ) ) {
+					$areas[] = [ 'area' => absint( $area['area'] ) > 0 ? (string) absint( $area['area'] ) : '', 'deliveries' => sanitize_key( $area['deliveries'] ) ];
+				}
+			}
+			$rows[] = [ 'date' => $text( 'date' ), 'name' => $text( 'name' ), 'deliveries' => $text( 'deliveries' ), 'pickup' => $text( 'pickup' ), 'remove' => $text( 'remove' ), 'areas' => $areas ];
 		}
 
 		return $rows;
 	}
 
 	/**
-	 * @param list<array{date: string, name: string, deliveries: string, pickup: string, remove: string}> $rows
+	 * @param list<array{date: string, name: string, deliveries: string, pickup: string, remove: string, areas: list<array{area: string, deliveries: string}>}> $rows
 	 * @return list<Holiday>|string The holidays, or what is wrong with what was typed.
 	 */
 	public static function read( array $rows ): array|string {
@@ -140,8 +150,18 @@ final class HolidaysPage {
 			if ( '1' === $row['remove'] || ( '' === $row['date'] && '' === $row['name'] ) ) {
 				continue;
 			}
+			$areas = [];
+			foreach ( $row['areas'] ?? [] as $area ) {
+				if ( '' === $area['area'] ) {
+					/* translators: %s: name of a holiday */
+					return sprintf( __( 'Nothing was saved. Choose the Delivery Area that is different on %s.', 'cetech-woocommerce-delivery-engine' ), '' === $row['name'] ? $row['date'] : $row['name'] );
+				}
+				if ( in_array( $area['deliveries'], [ 'yes', 'no' ], true ) ) {
+					$areas[ (int) $area['area'] ] = 'yes' === $area['deliveries'];
+				}
+			}
 			try {
-				$holiday = new Holiday( $row['date'], $row['name'], match ( $row['deliveries'] ) { 'yes' => true, 'no' => false, default => null }, 'closed' === $row['pickup'] );
+				$holiday = new Holiday( $row['date'], $row['name'], match ( $row['deliveries'] ) { 'yes' => true, 'no' => false, default => null }, 'closed' === $row['pickup'], $areas );
 			} catch ( \InvalidArgumentException ) {
 				return '' === $row['name']
 					/* translators: %s: date */
@@ -195,7 +215,7 @@ final class HolidaysPage {
 			$rows = [];
 			foreach ( $this->store->all() as $holiday ) {
 				if ( $holiday->date >= $today ) {
-					$rows[] = [ 'date' => $holiday->date, 'name' => $holiday->name, 'deliveries' => match ( $holiday->deliveries ) { true => 'yes', false => 'no', null => '' }, 'pickup' => $holiday->closes_pickup ? 'closed' : '', 'remove' => '' ];
+					$rows[] = [ 'date' => $holiday->date, 'name' => $holiday->name, 'deliveries' => match ( $holiday->deliveries ) { true => 'yes', false => 'no', null => '' }, 'pickup' => $holiday->closes_pickup ? 'closed' : '', 'remove' => '', 'areas' => array_map( static fn ( int $area, bool $delivers ): array => [ 'area' => (string) $area, 'deliveries' => $delivers ? 'yes' : 'no' ], array_keys( $holiday->areas ), $holiday->areas ) ];
 				}
 			}
 			$open = count( array_keys( array_column( $rows, 'deliveries' ), '', true ) );
@@ -206,6 +226,7 @@ final class HolidaysPage {
 			$rows = $this->with_suggestions( $rows, $today );
 		}
 
+		$areas = ( $this->areas )();
 		$notes = ( $this->notes )( array_values( array_filter( array_column( $rows, 'date' ) ) ) );
 		foreach ( $notes['warnings'] as $warning ) {
 			AdminPageLayout::render_info_notice( $warning, 'warning' );
@@ -220,16 +241,19 @@ final class HolidaysPage {
 			echo '<th scope="col">' . esc_html( $header ) . '</th>';
 		}
 		echo '</tr></thead><tbody>';
-		foreach ( [ ...$rows, ...array_fill( 0, self::EMPTY_ROWS, [ 'date' => '', 'name' => '', 'deliveries' => '', 'pickup' => '', 'remove' => '' ] ) ] as $index => $row ) {
-			self::render_row( $index, $row, $notes['closed'][ $row['date'] ] ?? '' );
+		foreach ( [ ...$rows, ...array_fill( 0, self::EMPTY_ROWS, [ 'date' => '', 'name' => '', 'deliveries' => '', 'pickup' => '', 'remove' => '', 'areas' => [] ] ) ] as $index => $row ) {
+			self::render_row( $index, $row, $notes['closed'][ $row['date'] ] ?? '', $areas );
 		}
 		echo '</tbody></table></div>';
 		echo '<p class="description">' . esc_html__( 'Until you choose, a holiday counts as a day without deliveries. “Closed” under Pickup counts at Pickup Locations with opening hours or preparation days. A holiday that comes back next year is a new line, so you choose again.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		echo '<p><button type="submit" class="button ' . ( $setup ? 'button-secondary' : 'button-primary' ) . '">' . esc_html__( 'Save holidays', 'cetech-woocommerce-delivery-engine' ) . '</button></p></form>';
 	}
 
-	/** @param array{date: string, name: string, deliveries: string, pickup: string, remove: string} $row */
-	private static function render_row( int $index, array $row, string $closed_by_rule ): void {
+	/**
+	 * @param array{date: string, name: string, deliveries: string, pickup: string, remove: string, areas: list<array{area: string, deliveries: string}>} $row
+	 * @param array<int, string> $areas
+	 */
+	private static function render_row( int $index, array $row, string $closed_by_rule, array $areas ): void {
 		$name  = static fn ( string $key ): string => 'holidays[' . $index . '][' . $key . ']';
 		$label = static fn ( string $text ): string => ' aria-label="' . esc_attr( '' === $row['name'] ? $text : $text . ': ' . $row['name'] ) . '"';
 		echo '<tr><td><input type="date" name="' . esc_attr( $name( 'date' ) ) . '" value="' . esc_attr( $row['date'] ) . '"' . $label( __( 'Date', 'cetech-woocommerce-delivery-engine' ) ) . ' /></td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is made.
@@ -249,9 +273,47 @@ final class HolidaysPage {
 				/* translators: %s: name of a date rule */
 				echo '<p class="description"><strong>' . esc_html( sprintf( __( 'Still no deliveries: the date rule “%s” closes this day too. Remove it there.', 'cetech-woocommerce-delivery-engine' ), $closed_by_rule ) ) . '</strong></p>';
 			}
+			if ( 'deliveries' === $key ) {
+				self::render_areas( $name( 'areas' ), $row, $areas );
+			}
 			echo '</td>';
 		}
 		echo '<td><input type="checkbox" name="' . esc_attr( $name( 'remove' ) ) . '" value="1"' . checked( $row['remove'], '1', false ) . $label( __( 'Remove', 'cetech-woocommerce-delivery-engine' ) ) . ' /></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is made.
+	}
+
+	/**
+	 * The areas with a choice of their own, and room for one more. An area that is no longer in use stays visible, so nothing is lost by saving.
+	 *
+	 * @param array{date: string, name: string, deliveries: string, pickup: string, remove: string, areas: list<array{area: string, deliveries: string}>} $row
+	 * @param array<int, string> $areas
+	 */
+	private static function render_areas( string $field, array $row, array $areas ): void {
+		$own = $row['areas'] ?? [];
+		if ( [] === $own && ( [] === $areas || '' === $row['date'] ) ) {
+			return;
+		}
+		echo '<details' . ( [] === $own ? '' : ' open' ) . '><summary>' . esc_html__( 'Different for some Delivery Areas', 'cetech-woocommerce-delivery-engine' ) . '</summary>';
+		foreach ( in_array( '', array_column( $own, 'area' ), true ) ? $own : [ ...$own, [ 'area' => '', 'deliveries' => '' ] ] as $place => $choice ) {
+			$names = [ '' => __( 'Choose an area', 'cetech-woocommerce-delivery-engine' ) ] + $areas;
+			if ( '' !== $choice['area'] && ! isset( $names[ (int) $choice['area'] ] ) ) {
+				/* translators: %s: number of a Delivery Area */
+				$names[ (int) $choice['area'] ] = sprintf( __( 'Area %s (not in use)', 'cetech-woocommerce-delivery-engine' ), $choice['area'] );
+			}
+			$lists = [
+				'area'       => [ __( 'Delivery Area', 'cetech-woocommerce-delivery-engine' ), $names ],
+				'deliveries' => [ __( 'Deliveries in this area', 'cetech-woocommerce-delivery-engine' ), [ '' => __( 'As above', 'cetech-woocommerce-delivery-engine' ), 'no' => __( 'No deliveries', 'cetech-woocommerce-delivery-engine' ), 'yes' => __( 'Deliveries available', 'cetech-woocommerce-delivery-engine' ) ] ],
+			];
+			echo '<p>';
+			foreach ( $lists as $key => [ $title, $options ] ) {
+				echo '<select name="' . esc_attr( $field . '[' . $place . '][' . $key . ']' ) . '" aria-label="' . esc_attr( $title . ': ' . $row['name'] ) . '">';
+				foreach ( $options as $value => $text ) {
+					echo '<option value="' . esc_attr( (string) $value ) . '"' . selected( $choice[ $key ], (string) $value, false ) . '>' . esc_html( $text ) . '</option>';
+				}
+				echo '</select> ';
+			}
+			echo '</p>';
+		}
+		echo '<p class="description">' . esc_html__( 'Areas without a choice of their own follow the choice above. Save to add another area.', 'cetech-woocommerce-delivery-engine' ) . '</p></details>';
 	}
 
 	private function render_suggestion_link( bool $setup ): void {
@@ -272,8 +334,8 @@ final class HolidaysPage {
 	}
 
 	/**
-	 * @param list<array<string, string>> $rows
-	 * @return list<array<string, string>>
+	 * @param list<array{date: string, name: string, deliveries: string, pickup: string, remove: string, areas: list<array{area: string, deliveries: string}>}> $rows
+	 * @return list<array{date: string, name: string, deliveries: string, pickup: string, remove: string, areas: list<array{area: string, deliveries: string}>}>
 	 */
 	private function with_suggestions( array $rows, string $today ): array {
 		if ( ! self::suggesting() || GhanaHolidays::COUNTRY !== ( $this->country )() ) {
@@ -282,7 +344,7 @@ final class HolidaysPage {
 		$last = ( new \DateTimeImmutable( $today, new \DateTimeZone( 'UTC' ) ) )->modify( '+1 year -1 day' )->format( 'Y-m-d' );
 		$new  = array_diff_key( GhanaHolidays::between( $today, $last ), array_flip( array_column( $rows, 'date' ) ) );
 		foreach ( $new as $date => $name ) {
-			$rows[] = [ 'date' => $date, 'name' => $name, 'deliveries' => '', 'pickup' => '', 'remove' => '' ];
+			$rows[] = [ 'date' => $date, 'name' => $name, 'deliveries' => '', 'pickup' => '', 'remove' => '', 'areas' => [] ];
 		}
 		usort( $rows, static fn ( array $a, array $b ): int => strcmp( $a['date'], $b['date'] ) );
 

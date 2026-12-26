@@ -41,6 +41,29 @@ final class HolidayTest extends TestCase {
 		self::assertSame( [], ( new HolidayStore() )->all() );
 	}
 
+	public function test_an_area_can_differ_from_the_shop_in_both_directions(): void {
+		$store = new HolidayStore();
+		self::assertTrue( $store->replace( [ new Holiday( '2027-01-01', 'New Year', false, false, [ 7 => true ] ), new Holiday( '2027-05-02', 'Tema festival', true, false, [ 9 => false ] ) ], 0 ) );
+
+		self::assertSame( [ '2027-01-01' ], $store->days_without_delivery() );
+		self::assertSame( [], $store->days_without_delivery( 7 ) );
+		self::assertSame( [ '2027-01-01', '2027-05-02' ], $store->days_without_delivery( 9 ) );
+		self::assertSame( [ '2027-01-01' ], $store->days_without_delivery( 8 ), 'An area without a choice follows the shop.' );
+	}
+
+	public function test_damaged_area_choices_follow_the_shop(): void {
+		$holiday = Holiday::from_array( [ 'date' => '2027-01-01', 'name' => 'New Year', 'deliveries' => false, 'areas' => [ 7 => 'yes', 'x' => true, 0 => true, 8 => true ] ] );
+		self::assertSame( [ 8 => true ], $holiday?->areas );
+		self::assertArrayNotHasKey( 'areas', ( new Holiday( '2027-01-01', 'New Year' ) )->to_array(), 'A list without areas is saved as before.' );
+	}
+
+	public function test_typed_area_choices_are_read(): void {
+		$read = HolidaysPage::read( [ [ 'date' => '2027-01-01', 'name' => 'New Year', 'deliveries' => 'no', 'pickup' => '', 'remove' => '', 'areas' => [ [ 'area' => '7', 'deliveries' => 'yes' ], [ 'area' => '8', 'deliveries' => '' ] ] ] ] );
+		self::assertIsArray( $read );
+		self::assertSame( [ 7 => true ], $read[0]->areas );
+		self::assertStringContainsString( 'Choose the Delivery Area', (string) HolidaysPage::read( [ [ 'date' => '2027-01-01', 'name' => 'New Year', 'deliveries' => 'no', 'pickup' => '', 'remove' => '', 'areas' => [ [ 'area' => '', 'deliveries' => 'yes' ] ] ] ] ) );
+	}
+
 	public function test_ghana_list_has_the_moving_days_of_each_year(): void {
 		$year = GhanaHolidays::between( '2026-01-01', '2026-12-31' );
 		// The Ministry of the Interior's list for 2026, without the days it announces or moves.
