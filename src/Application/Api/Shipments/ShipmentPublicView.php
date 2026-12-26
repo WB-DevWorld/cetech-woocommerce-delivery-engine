@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Application\Api\Shipments;
 
 use CetechDeliveryEngine\Application\Api\PublicGroupReference;
 use CetechDeliveryEngine\Application\Shipment\CollectionHold;
+use CetechDeliveryEngine\Application\Shipment\ShipmentStatusTransitionPolicy;
 use CetechDeliveryEngine\Application\Shipment\TrackingUrl;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Shipment\Shipment;
@@ -72,6 +73,14 @@ final class ShipmentPublicView {
 	public function detail( Shipment $shipment, array $items, array $events ): array {
 		$detail               = $this->summary( $shipment );
 		$detail['collect_by'] = ShipmentStatus::ReadyForCollection === $shipment->status ? CollectionHold::last_date( $events ) : null;
+		$detail['next_steps'] = array_map(
+			static fn ( ShipmentStatus $next ): array => [
+				'status'       => $next->value,
+				'status_label' => $next->label(),
+				'needs_reason' => ShipmentStatusTransitionPolicy::requires_reason( $shipment->status, $next, false ),
+			],
+			ShipmentStatusTransitionPolicy::normal_targets( $shipment->status, $shipment->fulfilment_choice )
+		);
 		$detail['items']      = array_map(
 			static fn ( ShipmentItem $item ): array => [
 				'order_item_id' => $item->order_item_id,
