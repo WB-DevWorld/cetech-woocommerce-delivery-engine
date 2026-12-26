@@ -8,6 +8,7 @@ use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
 
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\Pickup\PickupLocationAddressFormatter;
 use CetechDeliveryEngine\Application\RateQuote\PriceRuleCartState;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
@@ -21,6 +22,9 @@ use CetechDeliveryEngine\Infrastructure\WooCommerce\Shipping\PickupZoneDestinati
  * Does not create shipment records.
  */
 final class ShippingPackageBuilder {
+
+	/** The shopper's currency and its rate, on a package in a shop with a currency switcher. */
+	public const CURRENCY_KEY = 'cetech_de_currency';
 
 	public function __construct(
 		private ShippingRateCalculationGate $gate,
@@ -78,11 +82,18 @@ final class ShippingPackageBuilder {
 	 * @return list<array<string, mixed>>
 	 */
 	private function with_price_rule_state( array $packages ): array {
-		$state = $this->price_rules?->package_state();
+		// Both make WooCommerce work out its saved rates again when they change.
+		$marks = array_filter(
+			[
+				PriceRuleCartState::PACKAGE_KEY => $this->price_rules?->package_state(),
+				self::CURRENCY_KEY              => ShopCurrency::fingerprint(),
+			],
+			static fn ( mixed $mark ): bool => null !== $mark
+		);
 
-		foreach ( null === $state ? [] : array_keys( $packages ) as $index ) {
+		foreach ( [] === $marks ? [] : array_keys( $packages ) as $index ) {
 			if ( DeliveryGroupIdentity::is_managed_package( $packages[ $index ] ) ) {
-				$packages[ $index ][ PriceRuleCartState::PACKAGE_KEY ] = $state;
+				$packages[ $index ] = array_merge( $packages[ $index ], $marks );
 			}
 		}
 

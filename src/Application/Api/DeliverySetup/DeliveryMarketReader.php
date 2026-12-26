@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Application\Api\DeliverySetup;
 
 use CetechDeliveryEngine\Application\Pickup\PickupLocationAddressFormatter;
+use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
 use CetechDeliveryEngine\Application\Selector\DeliveryEstimateFormatter;
 use CetechDeliveryEngine\Domain\Configuration\ConfigurationFieldKey;
 use CetechDeliveryEngine\Domain\Configuration\ConfigurationScope;
@@ -20,7 +21,6 @@ use CetechDeliveryEngine\Domain\Enum\RecordStatus;
 use CetechDeliveryEngine\Domain\FulfilmentProfile\FulfilmentProfileRegistry;
 use CetechDeliveryEngine\Domain\Geography\CanonicalLocationRepositoryInterface;
 use CetechDeliveryEngine\Domain\Pickup\PickupLocationRepositoryInterface;
-use CetechDeliveryEngine\Domain\RateCard\RateCardRepositoryInterface;
 use CetechDeliveryEngine\Domain\Zone\DestinationRuleRepositoryInterface;
 use CetechDeliveryEngine\Domain\Zone\DestinationZoneRepositoryInterface;
 
@@ -41,7 +41,7 @@ final class DeliveryMarketReader {
 	 * @param \Closure(MatchingLocation): bool      $complete    Whether the place is exact enough for the shop's Delivery Areas.
 	 * @param \Closure(int, MatchingLocation): bool $delivers    Whether a Delivery Option has a price there, or a fee agreed after the order.
 	 * @param \Closure(int, string): bool           $agreed_fee  Whether a Delivery Option without a price can be ordered in a country.
-	 * @param \Closure(): string                    $currency    The shop's currency.
+	 * @param \Closure(): string                    $currency    The currency of the cart.
 	 */
 	public function __construct(
 		private readonly ScopedConfigurationRepositoryInterface $scopes,
@@ -51,7 +51,7 @@ final class DeliveryMarketReader {
 		private readonly DestinationRuleRepositoryInterface $rules,
 		private readonly CoverageGroupRepositoryInterface $coverage,
 		private readonly CanonicalLocationRepositoryInterface $locations,
-		private readonly RateCardRepositoryInterface $rates,
+		private readonly RateQuoteEngine $prices,
 		private readonly \Closure $complete,
 		private readonly \Closure $delivers,
 		private readonly \Closure $agreed_fee,
@@ -169,7 +169,7 @@ final class DeliveryMarketReader {
 
 		return array_values( array_map(
 			static fn ( array $area ): string => $area['code'],
-			array_filter( $areas, fn ( array $area ): bool => [] !== $this->rates->listActiveForQuoteMatch( $option_id, $area['id'], $currency ) )
+			array_filter( $areas, fn ( array $area ): bool => $this->prices->has_charge( $option_id, $area['id'], $currency ) )
 		) );
 	}
 

@@ -16,6 +16,7 @@ use CetechDeliveryEngine\Application\Shipment\CashOnDeliveryGateways;
 use CetechDeliveryEngine\Application\Shipment\ContactNumber;
 use CetechDeliveryEngine\Application\Shipping\ShippingRateCalculationGate;
 use CetechDeliveryEngine\Application\Shipping\WooCommerceShippingReadiness;
+use CetechDeliveryEngine\Application\WhatsApp\OrderConfirmationSettings;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Bootstrap\Module\RefusedCheckoutEmailsModule;
 use CetechDeliveryEngine\Bootstrap\Uninstaller;
@@ -56,6 +57,7 @@ final class DeliverySettingsPage {
 		'enable_complete_order_on_delivery',
 		'enable_delivery_status_page',
 		'enable_whatsapp_updates',
+		'enable_whatsapp_order_confirmation',
 		'enable_clean_start',
 		'enable_search_delivery_details',
 		'enable_delivery_fee_after_order',
@@ -86,7 +88,8 @@ final class DeliverySettingsPage {
 		private DeliveryStatusSettings $delivery_status = new DeliveryStatusSettings(),
 		private DeliveryDetailsRetention $details_retention = new DeliveryDetailsRetention(),
 		private ?FullDeleteSettings $full_delete = null,
-		private RefusedCheckoutEmailSettings $refused_checkouts = new RefusedCheckoutEmailSettings()
+		private RefusedCheckoutEmailSettings $refused_checkouts = new RefusedCheckoutEmailSettings(),
+		private OrderConfirmationSettingsRows $order_confirmation = new OrderConfirmationSettingsRows()
 	) {
 	}
 
@@ -260,6 +263,17 @@ final class DeliverySettingsPage {
 		$this->refused_checkouts->render_rows( $flags[ RefusedCheckoutEmailsModule::SWITCH ] );
 		AdminPageLayout::close_form_panel();
 
+		AdminPageLayout::open_form_panel(
+			__( 'Order confirmation by WhatsApp', 'cetech-woocommerce-delivery-engine' ),
+			__( 'Customers send you their order confirmation from their own WhatsApp after they order. Always check the payment on the order itself, because a customer can change the message before sending it.', 'cetech-woocommerce-delivery-engine' )
+		);
+		$this->render_setting_checkbox(
+			[ 'flag' => OrderConfirmationSettings::FLAG ] + FeatureFlagLabels::describe( OrderConfirmationSettings::FLAG ),
+			$flags
+		);
+		$this->order_confirmation->render();
+		AdminPageLayout::close_form_panel();
+
 		$this->render_access_section();
 
 		AdminPageLayout::open_form_panel(
@@ -359,6 +373,12 @@ final class DeliverySettingsPage {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		foreach ( $this->delivery_status->save( wp_unslash( $_POST ), $this->feature_flags->is_enabled( 'enable_delivery_status_page' ) ) as $error ) {
 			$errors[] = $error;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$not_saved = $this->order_confirmation->save( wp_unslash( $_POST ) );
+		if ( '' !== $not_saved ) {
+			$errors[] = $not_saved;
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing

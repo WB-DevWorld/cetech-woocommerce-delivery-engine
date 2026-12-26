@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Checkout;
 
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlResponse;
 
@@ -278,7 +279,7 @@ final class CheckoutDeliverySelectionValidator {
 		}
 
 		$offer_id = $context->delivery_offer_id ?? 0;
-		$currency = function_exists( 'get_woocommerce_currency' ) ? (string) get_woocommerce_currency() : 'GHS';
+		$currency = ShopCurrency::of_cart( 'GHS' );
 		if (
 			$this->quote_probe instanceof LocationOfferQuoteProbe
 			&& $offer_id > 0

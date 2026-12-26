@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Presentation\Embeds;
 
 use CetechDeliveryEngine\Application\Geography\CanonicalLocationResolver;
 use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
+use CetechDeliveryEngine\Domain\CustomerContext\WooCommerceRegions;
 
 /**
  * The rules the product page already applies to a shopper's location, for the embeds.
@@ -58,9 +59,9 @@ final class EmbedLocationPolicy {
 			return null;
 		}
 
-		if ( '' !== $location->state && method_exists( $countries, 'get_states' ) ) {
-			$states = $countries->get_states( $location->country_identity );
-			if ( is_array( $states ) && [] !== $states && ! self::state_is_listed( $location->state, $states ) ) {
+		if ( '' !== $location->state ) {
+			$states = WooCommerceRegions::native( $location->country_identity );
+			if ( [] !== $states && ! self::state_is_listed( $location->state, $states ) ) {
 				return null;
 			}
 		}

@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Presentation\Frontend;
 
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
+use CetechDeliveryEngine\Domain\CustomerContext\WooCommerceRegions;
 
 /**
  * Matching-location fields (country/state/city/postcode) for Classic PDP and cart.
@@ -265,16 +266,6 @@ final class MatchingLocationFieldRenderer {
 	 * @return array<string, string>
 	 */
 	private static function states( string $country ): array {
-		if ( '' === $country || ! function_exists( 'WC' ) || ! is_object( WC() ) || ! isset( WC()->countries ) || ! is_object( WC()->countries ) ) {
-			return [];
-		}
-
-		if ( ! method_exists( WC()->countries, 'get_states' ) ) {
-			return [];
-		}
-
-		$states = WC()->countries->get_states( $country );
-
-		return is_array( $states ) ? $states : [];
+		return WooCommerceRegions::native( $country );
 	}
 }

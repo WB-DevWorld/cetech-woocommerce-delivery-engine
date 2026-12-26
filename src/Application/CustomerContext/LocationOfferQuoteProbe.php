@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\CustomerContext;
 
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolverInterface;
 use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
 use CetechDeliveryEngine\Application\RateQuote\PriceRuleContext;
@@ -54,7 +55,7 @@ final class LocationOfferQuoteProbe {
 		}
 
 		if ( '' === $currency_code ) {
-			$currency_code = function_exists( 'get_woocommerce_currency' ) ? (string) get_woocommerce_currency() : 'USD';
+			$currency_code = ShopCurrency::of_cart( 'USD' );
 		}
 
 		$zone_ids = $this->zone_resolver->resolve_zone_ids( $destination );

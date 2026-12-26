@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Admin;
 
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\Order\OrderDeliveryGroupSnapshot;
 use CetechDeliveryEngine\Application\Order\OrderDeliveryLineReadResult;
 use CetechDeliveryEngine\Application\Order\OrderDeliveryLineSnapshot;
@@ -544,9 +545,7 @@ final class OrderDeliverySnapshotAdminDisplay {
 		}
 
 		if ( function_exists( 'wc_price' ) ) {
-			$formatted = wc_price( $amount, [ 'currency' => $currency_code ] );
-
-			return wp_strip_all_tags( (string) $formatted );
+			return wp_strip_all_tags( ShopCurrency::price_html( $amount, $currency_code ) );
 		}
 
 		return trim( $amount . ' ' . $currency_code );

@@ -129,7 +129,7 @@ For International, use **Create Air or Sea Shipping option** and choose Air or S
 3. If you offer pickup, add a pickup location on this step (name, address, city, ready time) and select it.  
 4. Click **Save In Warehouse Default & Continue** (the button uses the type name).
 
-## How to do Step 4 — Towns, Areas & Charges
+## How to do Step 4 — Towns, Areas, Charges & Holidays
 
 ### Load the town list
 
@@ -156,6 +156,12 @@ You can pass this without loading. Customers can then choose a region but no tow
 6. **Delivery area:** Local delivery.  
 7. Click **Create charge**.  
 8. Click **Continue**.
+
+### Add the holidays
+
+1. Under **Holidays**, type a date and a name, or click **Fill in Ghana’s public holidays**.  
+2. Choose for each day: **No deliveries** or **Deliveries available**. Until you choose, there are no deliveries that day.  
+3. Click **Save holidays**. You can change the list later under **Delivery Engine → Holidays** ([how it works](../operations/HOLIDAYS.md)).
 
 ## How to do Step 5 — Apply to Products
 

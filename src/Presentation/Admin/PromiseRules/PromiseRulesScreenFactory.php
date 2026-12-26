@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Admin\PromiseRules;
 
+use CetechDeliveryEngine\Application\PromiseDates\PaymentDateOptions;
 use CetechDeliveryEngine\Application\ServicePromise\Configuration\PromiseConfigurationService;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Bootstrap\Module\PromiseRulesModule;
@@ -43,7 +44,9 @@ final class PromiseRulesScreenFactory {
 			);
 		}
 
-		return new PromiseRulesScreen( $gateway, $catalog, $actions );
+		$payment_dates = self::bound( $container, PaymentDateOptions::class );
+
+		return new PromiseRulesScreen( $gateway, $catalog, $actions, payment_dates: $payment_dates instanceof PaymentDateOptions ? $payment_dates : null );
 	}
 
 	/** @return callable(): bool */

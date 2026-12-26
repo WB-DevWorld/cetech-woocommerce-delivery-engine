@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Rider;
 
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\Rider\RiderActionResult;
 use CetechDeliveryEngine\Application\Rider\RiderDeliveryService;
 use CetechDeliveryEngine\Application\Rider\RiderLinks;
@@ -286,7 +287,7 @@ final class RiderPage {
 	}
 
 	public static function money( float $amount, string $currency ): string {
-		return trim( html_entity_decode( wp_strip_all_tags( wc_price( $amount, [ 'currency' => $currency ] ) ), ENT_QUOTES, 'UTF-8' ) );
+		return trim( html_entity_decode( wp_strip_all_tags( ShopCurrency::price_html( $amount, $currency ) ), ENT_QUOTES, 'UTF-8' ) );
 	}
 
 	private static function local_time( ?\DateTimeImmutable $at ): string {

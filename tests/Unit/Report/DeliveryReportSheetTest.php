@@ -60,6 +60,21 @@ final class DeliveryReportSheetTest extends TestCase {
 		self::assertSame( '0.00', $figures->income( self::with_an_order( 0, 0, 1 ), 'GHS' )[0]->plain );
 	}
 
+	public function test_each_currency_keeps_its_own_amounts(): void {
+		$report               = self::with_an_order( 50, 0, 1 );
+		$dollars              = new DeliveryMoney();
+		$dollars->paid_orders = 1;
+		$dollars->charged     = 4.37;
+		$report->money['USD'] = $dollars;
+		$figures              = new DeliveryReportFigures();
+		$text                 = ( new DeliveryReportSheet( $figures ) )->text( DeliveryReportSheet::FIGURES, $report, true );
+
+		self::assertSame( [ '50.00', '4.37' ], [ $figures->income( $report, 'GHS' )[0]->plain, $figures->income( $report, 'USD' )[0]->plain ] );
+		self::assertStringContainsString( '50.00,,GHS', $text );
+		self::assertStringContainsString( '4.37,,USD', $text );
+		self::assertStringNotContainsString( '54.37', $text );
+	}
+
 	public function test_both_files_leave_money_out_without_the_right_to_see_it(): void {
 		$sheet  = new DeliveryReportSheet( new DeliveryReportFigures() );
 		$report = self::with_an_order( 80, 20.5, 1 );

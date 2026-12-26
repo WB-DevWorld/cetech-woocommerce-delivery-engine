@@ -380,6 +380,7 @@ msgid "Doorstep"
 msgstr "Domicile"
 
 #: src/Presentation/Admin/PromiseConfigurationPage.php
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
 msgid "Pickup"
 msgstr "Retrait"
 
@@ -2463,6 +2464,7 @@ msgstr "Préfecture"
 
 #: src/Application/Geography/GeographyAdminLabels.php
 #: src/Presentation/Admin/DestinationZonesPage.php
+#: src/Presentation/Admin/LocationPacksPage.php
 #: src/Presentation/Admin/PickupLocationsPage.php
 #: src/Presentation/Admin/SuppliersOriginsPage.php
 #: src/Presentation/Embeds/ShoppingDestinationPrivacy.php
@@ -4198,6 +4200,7 @@ msgstr "Rétablir l’accès administrateur"
 #: src/Presentation/Admin/DestinationZonesPage.php
 #: src/Presentation/Admin/EffectiveConfigurationPreviewPage.php
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
 #: src/Presentation/Admin/NeedsAttentionPage.php
 #: src/Presentation/Admin/OverviewPage.php
 #: src/Presentation/Admin/PickupLocationsPage.php
@@ -5652,6 +5655,7 @@ msgstr "Ajouter"
 
 #. translators: %s: local place name
 #: src/Presentation/Admin/BulkToolsPage.php
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
 #: src/Presentation/Admin/LocationPacksPage.php
 msgid "Remove"
 msgstr "Retirer"
@@ -9485,6 +9489,7 @@ msgid "Collects instead"
 msgstr "Vient plutôt retirer"
 
 #: src/Presentation/Admin/FeeAfterOrder/FeeStatusText.php
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
 #: src/Presentation/Admin/Pickup/PickupScheduleSection.php
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Closed"
@@ -12839,10 +12844,6 @@ msgstr "Utilisé seulement si la règle s’applique à un seul mode de livraiso
 msgid "2. Working days and cut-off times"
 msgstr "2. Jours ouvrés et heures limites"
 
-#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
-msgid "Tick each day orders are prepared and dispatched. The cut-off is the latest time an order can be placed and still count on that day; later orders count from the next working day. Leave a cut-off blank to count every order placed that day."
-msgstr "Cochez chaque jour où les commandes sont préparées et expédiées. L’heure limite est la dernière heure à laquelle une commande compte encore pour ce jour ; les commandes plus tardives comptent à partir du jour ouvré suivant. Laissez l’heure limite vide pour compter toutes les commandes du jour."
-
 #. translators: %s: weekday name.
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 #, php-format
@@ -12904,10 +12905,6 @@ msgstr "Choisissez comment les jours sont comptés"
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 msgid "Working days: skips non-working days and closures"
 msgstr "Jours ouvrés : sans les jours non ouvrés ni les fermetures"
-
-#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
-msgid "Calendar days: every day counts"
-msgstr "Jours calendaires : chaque jour compte"
 
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 msgid "Default lead time: any Delivery Area and fulfilment profile"
@@ -15025,10 +15022,6 @@ msgid "Fulfilment Types"
 msgstr "Types de disponibilité"
 
 #: src/Presentation/Admin/SetupWizardPage.php
-msgid "Towns, Areas & Charges"
-msgstr "Villes, zones et tarifs"
-
-#: src/Presentation/Admin/SetupWizardPage.php
 msgid "Apply to Products"
 msgstr "Appliquer aux produits"
 
@@ -15378,6 +15371,7 @@ msgstr "Garder pour le client jusqu’au"
 msgid "Customer delivery charge"
 msgstr "Frais de livraison du client"
 
+#: src/Presentation/Admin/RateCardsPage.php
 #: src/Presentation/Admin/Report/DeliveryReportSheet.php
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Currency"
@@ -18244,6 +18238,7 @@ msgstr "Non enregistré. Choisissez ce qui s’est passé. Pour « Autre raison
 msgid "Not saved. Please try again."
 msgstr "Non enregistré. Veuillez réessayer."
 
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
 #: src/Presentation/Admin/Report/DeliveryReportSheet.php
 #: src/Presentation/Rider/RiderPage.php
 msgid "Deliveries"
@@ -19094,3 +19089,471 @@ msgstr "État de la commande"
 #: src/Presentation/Admin/Report/DeliveryReportSheet.php
 msgid "Refunds that do not say what for"
 msgstr "Remboursements sans précision"
+
+#. translators: 1: earlier currency, such as "GHS", 2: new currency
+#: src/Application/Checkout/DeliveryPriceConfirmation.php
+#, php-format
+msgid "The currency has changed from %1$s to %2$s."
+msgstr "La devise est passée de %1$s à %2$s."
+
+#: src/Application/Diagnostics/ConfigurationHealthChecker.php
+msgid "Another plugin changes the shop’s currency"
+msgstr "Une autre extension change la devise de la boutique"
+
+#: src/Application/Diagnostics/ConfigurationHealthChecker.php
+msgid "Delivery Engine doesn’t know this currency switcher, so it can’t convert delivery prices or order amounts such as “free delivery from”. Place a test order in every currency you sell in, and compare the delivery price with the Delivery Charge."
+msgstr "Delivery Engine ne connaît pas ce sélecteur de devise et ne peut donc convertir ni les prix de livraison ni les montants de commande tels que « Livraison gratuite à partir de ». Passez une commande de test dans chaque devise de vente et comparez le prix de livraison avec le tarif de livraison."
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Set when this charge was made"
+msgstr "Définie à la création de ce tarif"
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "All amounts of this charge are in this currency. Shoppers who pay in another one see the price converted. The currency can’t be changed after saving."
+msgstr "Tous les montants de ce tarif sont dans cette devise. Les clients qui paient dans une autre devise voient le prix converti. La devise ne peut plus être modifiée après l’enregistrement."
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "The matching of cities to regions is saved. The checkout uses it from now on."
+msgstr "L’association des villes aux régions est enregistrée. La commande l’utilise désormais."
+
+#. translators: %s: country name
+#: src/Presentation/Admin/LocationPacksPage.php
+#, php-format
+msgid "Cities at the checkout: %s"
+msgstr "Villes dans la commande : %s"
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Another plugin replaced the regions at the checkout with its own list of cities. Delivery Areas and prices work with regions and towns, so each city needs its region here. Check the suggestions and correct them where needed."
+msgstr "Une autre extension a remplacé les régions de la commande par sa propre liste de villes. Les zones de livraison et les prix fonctionnent avec des régions et des villes : chaque ville a donc besoin de sa région ici. Vérifiez les suggestions et corrigez-les si nécessaire."
+
+#. translators: %d: number of cities
+#: src/Presentation/Admin/LocationPacksPage.php
+#, php-format
+msgid "%d city still needs a region. Customers who choose it can only order when they chose the same town on the product."
+msgid_plural "%d cities still need a region. Customers who choose one of them can only order when they chose the same town on the product."
+msgstr[0] "%d ville n’a pas encore de région. Les clients qui la choisissent ne peuvent commander que s’ils ont choisi la même ville sur le produit."
+msgstr[1] "%d villes n’ont pas encore de région. Les clients qui en choisissent une ne peuvent commander que s’ils ont choisi la même ville sur le produit."
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "City at the checkout"
+msgstr "Ville dans la commande"
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Town"
+msgstr "Ville"
+
+#. translators: %s: city name
+#: src/Presentation/Admin/LocationPacksPage.php
+#, php-format
+msgid "Region of %s"
+msgstr "Région de %s"
+
+#. translators: %s: city name
+#: src/Presentation/Admin/LocationPacksPage.php
+#, php-format
+msgid "Town of %s"
+msgstr "Ville de %s"
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Choose a region"
+msgstr "Choisir une région"
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Set by staff"
+msgstr "Défini par le personnel"
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Suggested"
+msgstr "Suggéré"
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Needs a region"
+msgstr "Région à choisir"
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Leave the town empty when an entry stands for a whole region. Choose no region to go back to our suggestion."
+msgstr "Laissez la ville vide quand une entrée représente toute une région. Ne choisissez aucune région pour revenir à notre suggestion."
+
+#: src/Presentation/Admin/LocationPacksPage.php
+msgid "Save the cities"
+msgstr "Enregistrer les villes"
+
+#. translators: %d: number of products not listed
+#: src/Application/WhatsApp/OrderConfirmationMessage.php
+#, php-format
+msgid "and %d more product"
+msgid_plural "and %d more products"
+msgstr[0] "et %d autre produit"
+msgstr[1] "et %d autres produits"
+
+#: src/Application/WhatsApp/OrderConfirmationMessage.php
+msgid "paid"
+msgstr "payé"
+
+#: src/Application/WhatsApp/OrderConfirmationMessage.php
+msgid "payment not confirmed yet"
+msgstr "paiement pas encore confirmé"
+
+#: src/Application/WhatsApp/OrderConfirmationSettings.php
+msgid "Help us start on your order sooner"
+msgstr "Aidez-nous à préparer votre commande plus vite"
+
+#: src/Application/WhatsApp/OrderConfirmationSettings.php
+msgid "Send this confirmation to our fulfilment team on WhatsApp, so they can start preparing your order sooner."
+msgstr "Envoyez cette confirmation à notre équipe de préparation sur WhatsApp, pour qu’elle commence plus vite à préparer votre commande."
+
+#: src/Application/WhatsApp/OrderConfirmationSettings.php
+msgid "Send Order Confirmation to Fulfilment via WhatsApp"
+msgstr "Envoyer la confirmation de commande à l’équipe de préparation via WhatsApp"
+
+#. translators: Keep the words in {braces} exactly as they are, each on the same line.
+#: src/Application/WhatsApp/OrderConfirmationSettings.php
+msgid ""
+"Hello, I have placed order {order_number}.\n"
+"Name: {name}\n"
+"Items: {items}\n"
+"Total: {total}\n"
+"Payment: {payment}\n"
+"Delivery: {delivery}"
+msgstr ""
+"Bonjour, j’ai passé la commande {order_number}.\n"
+"Nom : {name}\n"
+"Articles : {items}\n"
+"Total : {total}\n"
+"Paiement : {payment}\n"
+"Livraison : {delivery}"
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Order confirmation by WhatsApp"
+msgstr "Confirmation de commande par WhatsApp"
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+msgid "Customers send you their order confirmation from their own WhatsApp after they order. Always check the payment on the order itself, because a customer can change the message before sending it."
+msgstr "Les clients vous envoient la confirmation depuis leur propre WhatsApp après leur commande. Vérifiez toujours le paiement dans la commande elle-même, car un client peut modifier le message avant de l’envoyer."
+
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "After ordering, customers can send you their order confirmation from their own WhatsApp, with a text they add themselves. It is a normal WhatsApp link: free, and no WhatsApp Business account is needed. Enter your WhatsApp number to start."
+msgstr "Après leur commande, les clients peuvent vous envoyer la confirmation depuis leur propre WhatsApp, avec un texte de leur choix. C’est un lien WhatsApp ordinaire : gratuit et sans compte WhatsApp Business. Saisissez votre numéro WhatsApp pour commencer."
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "WhatsApp number for order confirmations"
+msgstr "Numéro WhatsApp pour les confirmations de commande"
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Customers see nothing until you enter a number."
+msgstr "Les clients ne voient rien tant que vous n’avez pas saisi de numéro."
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Open this number in WhatsApp to check it."
+msgstr "Ouvrez ce numéro dans WhatsApp pour le vérifier."
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "With the country code, such as +233 20 000 0000. It must be a number that your team reads in WhatsApp."
+msgstr "Avec l’indicatif du pays, par exemple +233 20 000 0000. Votre équipe doit lire les messages WhatsApp de ce numéro."
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Text field at checkout for that message"
+msgstr "Champ de texte pour ce message lors de la commande"
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Customers can write something for your team before they place the order. It is saved with the order as the customer’s note and added to the WhatsApp message."
+msgstr "Les clients peuvent écrire quelque chose à votre équipe avant de passer la commande. Le texte est enregistré avec la commande comme note du client et ajouté au message WhatsApp."
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Title above the message"
+msgstr "Titre au-dessus du message"
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Text above the message"
+msgstr "Texte au-dessus du message"
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "Text on the WhatsApp button"
+msgstr "Texte du bouton WhatsApp"
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "WhatsApp message"
+msgstr "Message WhatsApp"
+
+#. translators: %s: list of words in braces, such as {order_number}
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+#, php-format
+msgid "These words are replaced with the details of the order: %s. A line without details is left out. Empty any text to get the standard one back."
+msgstr "Ces mots sont remplacés par les détails de la commande : %s. Une ligne sans détails est omise. Videz un texte pour retrouver le texte standard."
+
+#: src/Presentation/Admin/OrderConfirmationSettingsRows.php
+msgid "The WhatsApp number was not saved. Enter one number with its country code, such as +233 20 000 0000."
+msgstr "Le numéro WhatsApp n’a pas été enregistré. Saisissez un seul numéro avec l’indicatif du pays, par exemple +233 20 000 0000."
+
+#: src/Presentation/Frontend/WhatsAppOrderConfirmation.php
+msgid "Your message"
+msgstr "Votre message"
+
+#: src/Presentation/Frontend/WhatsAppOrderConfirmation.php
+msgid "WhatsApp opens with your message filled in. Press Send there. Your order is already placed, also when you don’t send it."
+msgstr "WhatsApp s’ouvre avec votre message déjà rempli. Appuyez-y sur Envoyer. Votre commande est déjà enregistrée, même si vous ne l’envoyez pas."
+
+#: src/Presentation/Frontend/WhatsAppOrderConfirmation.php
+msgid "Your message to our fulfilment team"
+msgstr "Votre message à notre équipe de préparation"
+
+#: src/Presentation/Frontend/WhatsAppOrderConfirmation.php
+msgid "After you place your order, you can send us the confirmation on WhatsApp so we can start preparing it sooner."
+msgstr "Après avoir passé votre commande, vous pourrez nous envoyer la confirmation sur WhatsApp pour que nous commencions plus vite à la préparer."
+
+#: src/Presentation/Frontend/WhatsAppOrderConfirmation.php
+msgid "Anything to add? (optional)"
+msgstr "Quelque chose à ajouter ? (facultatif)"
+
+#: src/Presentation/Privacy/PersonalDataHooks.php
+msgid "Text for the order confirmation by WhatsApp"
+msgstr "Texte pour la confirmation de commande par WhatsApp"
+
+#: src/Application/Order/PromiseDateAfterPayment.php
+msgid "We confirmed your payment after the time limit for the first date, so your delivery date has changed."
+msgstr "Nous avons confirmé votre paiement après l’heure limite de la première date : votre date de livraison a donc changé."
+
+#. translators: 1: the first promised date, 2: the new one, each such as "Delivery on Mon 11 Jan"
+#: src/Application/Order/PromiseDateAfterPayment.php
+#, php-format
+msgid "Before: %1$s. Now: %2$s."
+msgstr "Avant : %1$s. Maintenant : %2$s."
+
+#. translators: %s: a promised date, such as "Delivery on Mon 11 Jan"
+#: src/Application/PromiseDates/PromiseSurfaceTexts.php
+#, php-format
+msgid "%s (counts from when your payment is confirmed)"
+msgstr "%s (à compter de la confirmation de votre paiement)"
+
+#: src/Bootstrap/Module/HolidaysModule.php
+msgid "Promised dates are off, so customers see no delivery dates and this list changes nothing for deliveries yet."
+msgstr "Les dates promises sont désactivées : les clients ne voient aucune date de livraison et cette liste ne change encore rien pour les livraisons."
+
+#: src/Bootstrap/Module/HolidaysModule.php
+msgid "There is no published date rule yet, so this list changes nothing for deliveries. Make one under Delivery promises."
+msgstr "Aucune règle de date n’est encore publiée : cette liste ne change donc rien pour les livraisons. Créez-en une sous Promesses de livraison."
+
+#: src/Domain/Holiday/GhanaHolidays.php
+msgid "New Year’s Day"
+msgstr "Jour de l’An"
+
+#: src/Domain/Holiday/GhanaHolidays.php
+msgid "Constitution Day"
+msgstr "Jour de la Constitution"
+
+#: src/Domain/Holiday/GhanaHolidays.php
+msgid "Independence Day"
+msgstr "Fête de l’Indépendance"
+
+#: src/Domain/Holiday/GhanaHolidays.php
+msgid "Good Friday"
+msgstr "Vendredi saint"
+
+#: src/Domain/Holiday/GhanaHolidays.php
+msgid "Easter Monday"
+msgstr "Lundi de Pâques"
+
+#: src/Domain/Holiday/GhanaHolidays.php
+msgid "Labour Day"
+msgstr "Fête du Travail"
+
+#: src/Domain/Holiday/GhanaHolidays.php
+msgid "Republic Day"
+msgstr "Jour de la République"
+
+#: src/Domain/Holiday/GhanaHolidays.php
+msgid "Founder’s Day"
+msgstr "Jour du Fondateur"
+
+#: src/Domain/Holiday/GhanaHolidays.php
+msgid "Farmer’s Day"
+msgstr "Fête des agriculteurs"
+
+#: src/Domain/Holiday/GhanaHolidays.php
+msgid "Christmas Day"
+msgstr "Noël"
+
+#: src/Domain/Holiday/GhanaHolidays.php
+msgid "Boxing Day"
+msgstr "Lendemain de Noël"
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Holidays"
+msgstr "Jours fériés"
+
+#. translators: %d: highest number of holidays
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+#, php-format
+msgid "The list can hold at most %d holidays."
+msgstr "La liste peut contenir au plus %d jours fériés."
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Not saved: someone else changed the holidays while you had them open. Your changes are below. Compare them with the list and save again."
+msgstr "Non enregistré : une autre personne a modifié les jours fériés pendant que vous les aviez ouverts. Vos modifications sont ci-dessous. Comparez-les avec la liste et enregistrez de nouveau."
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "The holidays were saved. They count for new orders. Dates already promised to customers stay the same."
+msgstr "Les jours fériés ont été enregistrés. Ils comptent pour les nouvelles commandes. Les dates déjà promises aux clients ne changent pas."
+
+#. translators: %s: date
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+#, php-format
+msgid "Nothing was saved. Type a name for the holiday on %s."
+msgstr "Rien n’a été enregistré. Saisissez un nom pour le jour férié du %s."
+
+#. translators: 1: name of a holiday, 2: highest number of characters
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+#, php-format
+msgid "Nothing was saved. Check “%1$s”: it needs a real date and a name of at most %2$d characters."
+msgstr "Rien n’a été enregistré. Vérifiez « %1$s » : il faut une date réelle et un nom de %2$d caractères au plus."
+
+#. translators: 1 and 2: names of holidays
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+#, php-format
+msgid "Nothing was saved. “%1$s” and “%2$s” are on the same date. Keep one of them."
+msgstr "Rien n’a été enregistré. « %1$s » et « %2$s » sont à la même date. Gardez-en un seul."
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Coming holidays"
+msgstr "Jours fériés à venir"
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "You can add more later under Delivery Engine → Holidays."
+msgstr "Vous pourrez en ajouter plus tard sous Delivery Engine → Jours fériés."
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Say for each holiday whether you deliver that day. On a day without deliveries, the promised date moves to the next delivery day."
+msgstr "Indiquez pour chaque jour férié si vous livrez ce jour-là. Un jour sans livraison, la date promise passe au jour de livraison suivant."
+
+#. translators: %d: number of holidays
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+#, php-format
+msgid "%d holiday still needs your choice. Until then there are no deliveries that day."
+msgid_plural "%d holidays still need your choice. Until then there are no deliveries on those days."
+msgstr[0] "%d jour férié attend encore votre choix. D’ici là, pas de livraison ce jour-là."
+msgstr[1] "%d jours fériés attendent encore votre choix. D’ici là, pas de livraison ces jours-là."
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Date"
+msgstr "Date"
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Holiday"
+msgstr "Jour férié"
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Until you choose, a holiday counts as a day without deliveries. “Closed” under Pickup counts at Pickup Locations with opening hours or preparation days. A holiday that comes back next year is a new line, so you choose again."
+msgstr "Tant que vous n’avez pas choisi, un jour férié compte comme un jour sans livraison. « Fermé » sous Retrait s’applique aux points de retrait qui ont des horaires d’ouverture ou des jours de préparation. Un jour férié qui revient l’année suivante est une nouvelle ligne : vous choisissez de nouveau."
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Save holidays"
+msgstr "Enregistrer les jours fériés"
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Not chosen yet (no deliveries)"
+msgstr "Pas encore choisi (pas de livraison)"
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "No deliveries"
+msgstr "Pas de livraison"
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Deliveries available"
+msgstr "Livraisons possibles"
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "As usual"
+msgstr "Comme d’habitude"
+
+#. translators: %s: name of a date rule
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+#, php-format
+msgid "Still no deliveries: the date rule “%s” closes this day too. Remove it there."
+msgstr "Toujours pas de livraison : la règle de date « %s » ferme aussi ce jour. Retirez-le dans la règle."
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Ghana’s public holidays of the next 12 months are filled in below. Nothing is saved yet. Check the dates, choose for each day, then save. The government can move a holiday to a Friday or Monday, and announces Eid-ul-Fitr, Shaqq Day and Eid-ul-Adha each year: add those yourself."
+msgstr "Les jours fériés du Ghana des 12 prochains mois sont remplis ci-dessous. Rien n’est encore enregistré. Vérifiez les dates, choisissez pour chaque jour, puis enregistrez. Le gouvernement peut déplacer un jour férié au vendredi ou au lundi, et annonce chaque année l’Aïd el-Fitr, le Shaqq Day et l’Aïd el-Adha : ajoutez-les vous-même."
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Fill in Ghana’s public holidays"
+msgstr "Remplir avec les jours fériés du Ghana"
+
+#: src/Presentation/Admin/Holidays/HolidaysPage.php
+msgid "Past holidays"
+msgstr "Jours fériés passés"
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "The choice could not be saved. Try again."
+msgstr "Le choix n’a pas pu être enregistré. Réessayez."
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "Saved. All dates count from when the order is placed."
+msgstr "Enregistré. Toutes les dates comptent à partir du moment où la commande est passée."
+
+#. translators: %s: comma-separated Delivery Option names.
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+#, php-format
+msgid "Saved. The date counts from the payment for: %s."
+msgstr "Enregistré. La date compte à partir du paiement pour : %s."
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "Count from the payment"
+msgstr "Compter à partir du paiement"
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "Delivery Options whose date counts from the payment"
+msgstr "Options de livraison dont la date compte à partir du paiement"
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "If the payment is confirmed after the cut-off, the order gets a later date, and the customer is told by an order note and its email. A payment you confirm by hand counts from when you confirm it. Cash on delivery keeps the date of the order, and so does an order that already has a shipment."
+msgstr "Si le paiement est confirmé après l’heure limite, la commande reçoit une date plus tardive, et le client est prévenu par une note de commande et son e-mail. Un paiement que vous confirmez à la main compte à partir de votre confirmation. Le paiement à la livraison garde la date de la commande, tout comme une commande qui a déjà une expédition."
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "Save when the date starts"
+msgstr "Enregistrer le début du décompte"
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "Tick each day orders are prepared and dispatched. The cut-off is the latest time an order can be placed and still count on that day; later orders count from the next working day. Leave a cut-off blank to count every order placed that day. If you count “Every day, delivered on a working day” below, the cut-off also counts on the other days."
+msgstr "Cochez chaque jour où les commandes sont préparées et expédiées. L’heure limite est la dernière heure à laquelle une commande passée compte encore pour ce jour ; les commandes plus tardives comptent à partir du jour ouvré suivant. Laissez l’heure limite vide pour compter toutes les commandes passées ce jour-là. Si vous choisissez ci-dessous « Tous les jours, livraison un jour ouvré », l’heure limite compte aussi les autres jours."
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "Public holidays go in the shop’s holiday list, which counts for every rule. Use this only for days that close this rule alone."
+msgstr "Les jours fériés se saisissent dans la liste des jours fériés de la boutique, qui compte pour toutes les règles. N’utilisez ceci que pour les jours qui ferment cette seule règle."
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "Open the holiday list"
+msgstr "Ouvrir la liste des jours fériés"
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "Every day, delivered on a working day: an order on Sunday can arrive on Monday"
+msgstr "Tous les jours, livraison un jour ouvré : une commande du dimanche peut arriver le lundi"
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "Calendar days: every day counts, also for the delivery"
+msgstr "Jours calendaires : chaque jour compte, aussi pour la livraison"
+
+#: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
+msgid "The order is after the cut-off, so it counts from the next day."
+msgstr "La commande est passée après l’heure limite : elle compte à partir du lendemain."
+
+#. translators: %s: cut-off time such as 15:00.
+#: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
+#, php-format
+msgid "Other days: no deliveries, the same cut-off %s"
+msgstr "Autres jours : pas de livraison, même heure limite %s"
+
+#. translators: %s: number of days such as "1 calendar day" or "2 to 4 calendar days".
+#: src/Presentation/Admin/PromiseRules/PromiseRulesWording.php
+#, php-format
+msgid "%s, then the first working day"
+msgstr "%s, puis le premier jour ouvré"
+
+#: src/Presentation/Admin/SetupWizardPage.php
+msgid "Towns, Areas, Charges & Holidays"
+msgstr "Villes, zones, frais et jours fériés"
+
+#: src/Presentation/Rest/RestErrors.php
+msgid "No product has this id, or the variation is not one of this product."
+msgstr "Aucun produit n’a cet identifiant, ou la variation n’appartient pas à ce produit."

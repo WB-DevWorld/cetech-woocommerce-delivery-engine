@@ -7,6 +7,7 @@ namespace CetechDeliveryEngine\Tests\Support\Rest;
 use CetechDeliveryEngine\Application\Api\DeliverySetup\DeliveryMarketReader;
 use CetechDeliveryEngine\Application\Api\DeliverySetup\DeliverySetupReadModel;
 use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultsPolicyInterface;
+use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Domain\Configuration\CollectionFieldInstruction;
@@ -115,7 +116,7 @@ final class DeliverySetupFixtures implements SiteWideDefaultsPolicyInterface {
 			$this->rules,
 			$this->coverage,
 			$this->locations,
-			new InMemoryQuoteRateCardRepository( $this->charges ),
+			new RateQuoteEngine( new InMemoryQuoteRateCardRepository( $this->charges ) ),
 			fn ( MatchingLocation $place ): bool => $this->place_complete,
 			static fn ( int $option, MatchingLocation $place ): bool => 'Kumasi' !== $place->city,
 			fn ( int $option, string $country ): bool => $this->agreed_fee,

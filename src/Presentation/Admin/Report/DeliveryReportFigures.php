@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Admin\Report;
 
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\Report\DeliveryReport;
 use CetechDeliveryEngine\Domain\Report\DeliveryMoney;
 use CetechDeliveryEngine\Domain\Report\DeliveryTiming;
@@ -172,6 +173,6 @@ final class DeliveryReportFigures {
 	private static function money( string $label, float $amount, string $currency, string $counted, bool $main ): ReportFigure {
 		$plain = self::plain_amount( $amount );
 
-		return new ReportFigure( $label, html_entity_decode( wp_strip_all_tags( (string) wc_price( (float) $plain, [ 'currency' => $currency ] ) ), ENT_QUOTES, 'UTF-8' ), $plain, $counted, $main );
+		return new ReportFigure( $label, html_entity_decode( wp_strip_all_tags( ShopCurrency::price_html( (float) $plain, $currency ) ), ENT_QUOTES, 'UTF-8' ), $plain, $counted, $main );
 	}
 }

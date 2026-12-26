@@ -105,7 +105,7 @@ final class DataLifecycleManifest {
 		'cetech_de_enable_delivery_fee_after_order',
 		'cetech_de_enable_delivery_status_page', 'cetech_de_enable_whatsapp_updates',
 		'cetech_de_enable_rider_page', 'cetech_de_enable_delivery_labels', 'cetech_de_enable_returns',
-		'cetech_de_enable_product_messages', 'cetech_de_enable_refused_checkout_emails',
+		'cetech_de_enable_product_messages', 'cetech_de_enable_refused_checkout_emails', 'cetech_de_enable_whatsapp_order_confirmation',
 	];
 
 	/** Original value/autoload disposition survives ordinary and explicit maintenance. */
@@ -126,6 +126,8 @@ final class DataLifecycleManifest {
 		'cetech_de_refused_checkout_email_receivers', 'cetech_de_refused_checkout_email_state',
 		// The delivery status page, and the encrypted WhatsApp connection.
 		'cetech_de_delivery_status_page_id', 'cetech_de_whatsapp_connection',
+		// The shop's number and texts for the confirmation customers send (OrderConfirmationSettings::OPTION).
+		'cetech_de_whatsapp_order_confirmation',
 		// How long delivery details of finished orders are kept (DeliveryDetailsRetention::OPTION_NAME).
 		'cetech_de_delivery_details_retention_months',
 		// Receipts of clean starts (CleanStartPolicy::RECEIPTS_OPTION).
@@ -141,6 +143,12 @@ final class DataLifecycleManifest {
 		'cetech_de_wpml_texts',
 		// Short messages with products (ProductMessageStore::OPTION).
 		'cetech_de_product_messages',
+		// Cities that another plugin offers as regions, and what staff matched them to (CheckoutRegionMap::OPTION).
+		'cetech_de_checkout_region_map',
+		// The shop's holidays (HolidayStore::OPTION).
+		'cetech_de_holidays',
+		// Delivery Options whose date counts from the payment (PaymentDateOptions::OPTION).
+		'cetech_de_payment_date_options',
 	];
 	/** The counted Needs Attention list (NeedsAttentionSnapshotStore::option_names()). It is made again from the saved settings. */
 	public const ATTENTION_OPTIONS = [
@@ -166,6 +174,8 @@ final class DataLifecycleManifest {
 		'_cetech_de_pickup_collection',
 		// Whether the customer asked for WhatsApp messages (WhatsAppConsent::META_KEY).
 		'_cetech_de_whatsapp_consent',
+		// What the customer wrote at checkout for the order confirmation (OrderConfirmationNote::META_KEY).
+		'_cetech_de_whatsapp_note',
 		// When customer details were removed from the delivery record (DeliveryDetailsEraser::ERASED_META).
 		'_cetech_de_delivery_details_erased',
 		// Delivery fee agreed after the order (FeeArrangementStore), and its mark on the shipping line (FeeAfterOrder).
@@ -189,6 +199,7 @@ final class DataLifecycleManifest {
 		'cetech_de_delivery_prices_shown',
 		// Delivery prices on screen now (DeliveryPriceConfirmation::ON_SCREEN_SESSION_KEY).
 		'cetech_de_delivery_prices_on_screen',
+		'cetech_de_delivery_prices_currency',
 		// Marks a cart line that uses the checkout address (CustomerCartContext::FOLLOWS_CHECKOUT_KEY).
 		'cetech_de_follows_checkout_address',
 	];
@@ -431,6 +442,7 @@ final class DataLifecycleManifest {
 		if ( 'cetech_de_group_id' === $name ) { return 'src/Presentation/Admin/OrderShippingItemPresentationGuard.php'; }
 		if ( '_cetech_de_pickup_collection' === $name ) { return 'src/Application/Pickup/OrderCollectionDays.php'; }
 		if ( '_cetech_de_whatsapp_consent' === $name ) { return 'src/Application/WhatsApp/WhatsAppConsent.php'; }
+		if ( '_cetech_de_whatsapp_note' === $name ) { return 'src/Application/WhatsApp/OrderConfirmationNote.php'; }
 		if ( '_cetech_de_delivery_details_erased' === $name ) { return 'src/Application/Privacy/DeliveryDetailsEraser.php'; }
 		if ( '_cetech_de_promise_snapshot' === $name ) { return 'src/Application/PromiseDates/FrozenOrderPromiseReader.php'; }
 		if ( 'cetech_de_fee_after_order' === $name ) { return 'src/Application/FeeAfterOrder/FeeAfterOrder.php'; }
@@ -461,6 +473,8 @@ final class DataLifecycleManifest {
 			self::CAPABILITIES_MARKER => 'src/Core/Capabilities/Capabilities.php',
 			self::UNINSTALL_INTENT => 'src/Presentation/Admin/DeliverySettingsPage.php',
 			self::FULL_DELETE_REQUEST => 'src/Bootstrap/FullDelete.php',
+			'cetech_de_payment_date_options' => 'src/Application/PromiseDates/PaymentDateOptions.php',
+			'cetech_de_holidays' => 'src/Application/Holiday/HolidayStore.php',
 			'cetech_de_product_messages' => 'src/Application/ProductMessage/ProductMessageStore.php',
 			'cetech_de_wpml_texts' => 'src/Integrations/WPML/WpmlTextRegistration.php',
 			self::COORDINATOR_OPTION, self::UNINSTALL_STATUS => 'src/Bootstrap/DataLifecycleManifest.php',
@@ -471,6 +485,7 @@ final class DataLifecycleManifest {
 			'cetech_de_cod_awaiting_shipment_order_ids' => 'src/Application/Shipment/CodAwaitingShipmentStore.php',
 			'cetech_de_cash_on_delivery_gateways' => 'src/Application/Shipment/CashOnDeliveryGateways.php',
 			'cetech_de_contact_number' => 'src/Application/Shipment/ContactNumber.php',
+			'cetech_de_whatsapp_order_confirmation' => 'src/Application/WhatsApp/OrderConfirmationSettings.php',
 			'cetech_de_delivery_status_page_id' => 'src/Application/DeliveryStatus/DeliveryStatusLinks.php',
 			'cetech_de_whatsapp_connection' => 'src/Application/WhatsApp/WhatsAppSettings.php',
 			'cetech_de_shipment_ops_issues' => 'src/Application/Shipment/ShipmentOperationsIssueStore.php',

@@ -38,11 +38,12 @@ From talks on 4 and 5 December 2026. The build order made then was withdrawn on 
 | Admin decides whether the last delivery completes the order | Yes | Off by default | Yes: the setting "Delivered completes the order", off by default |
 | A code to prove handover | The idea | How it is checked | No |
 | WhatsApp beside email, with consent set per country | Yes | How it is built | Built, off and never used: it needs a [WhatsApp Business account](../operations/WHATSAPP_MESSAGES.md). Consent is per order, the same in every country |
+| Customers send their order confirmation to the shop on WhatsApp | Yes | | Built, off: [guide](../operations/WHATSAPP_ORDER_CONFIRMATION.md) |
 | Origin of imported goods hidden from customers by default | Yes | | Origin is private: yes. Import milestones: no |
 | Ready-made defaults and a guided setup that can be opened again | Yes | A tour | The Setup Guide: yes |
 | Cater for sellers who ship straight from a supplier | Yes | The features | Partly: suppliers and origins |
 | The test site acts like the live one but never contacts real customers | Yes | Removing personal data from it | Staging blocks email |
-| Separate charges per currency | Unclear | Four ways of working | Charges are read in the order's currency and never converted |
+| Separate charges per currency | Unclear | Four ways of working | A charge in the shopper's currency wins; otherwise it is converted at the shop's rate (`dev.30`) |
 | Location packs that do not depend on one server | Unclear | Signed, ready-made packs | No |
 
 ## Backlog

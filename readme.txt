@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.28
+Stable tag: 1.0.0-m3.0-dev.35
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -18,7 +18,7 @@ What it covers:
 
 * Delivery and pickup choices on the product page, cart and checkout (classic and block checkout)
 * Delivery Areas, Delivery Options and rates, set site-wide, per category, per product or per variation
-* Promised delivery dates, and pickup hours, closures and daily capacity
+* Promised delivery dates, a list of holidays, and pickup hours, closures and daily capacity
 * Shipment records, delivery and pickup statuses, and customer status emails
 * A delivery status page for customers, and optional WhatsApp messages
 * Records of goods that come back, with the shop's own returns policy
@@ -64,6 +64,24 @@ Restore the database backup and the older plugin folder together. An older versi
 
 == Changelog ==
 
+= 1.0.0-m3.0-dev.35 =
+* Added: a system that publishes products can ask over the API what the shop offers in a country or place. When something is missing, the answer says why and links to the page where staff put it right, and staff can go straight back.
+* Added: a shipment in the API names the steps that can follow.
+
+= 1.0.0-m3.0-dev.32 =
+* Added: systems that publish products can ask over the API whether a product can be sold with delivery or pickup, and what the shop's default delivery setup is. Read only, for staff accounts, and only while the API is switched on.
+* Added: a pickup in the API shows the last day the store keeps it.
+
+= 1.0.0-m3.0-dev.31 =
+* Added: one list of holidays for the shop. Staff say for each day whether deliveries are available, during the setup or later under Delivery Engine, Holidays.
+* Added: date rules can count every day and deliver on a working day, so a next-day order on Sunday can arrive on Monday.
+* Added: for chosen Delivery Options the date can count from the payment. The customer is told when a late payment moves it. Off by default.
+
+= 1.0.0-m3.0-dev.30 =
+* Fixed: beside the currency switcher WOOCS/FOX, a delivery fee was converted a second time in the cart and the order was refused. It is now converted once, and shoppers who pay in another currency can choose delivery.
+* Fixed: editing a Delivery Charge keeps the currency it was made in. Amounts of an order are shown in the currency of that order.
+* Added: System Status warns when a currency switcher is found that the plugin cannot work with.
+
 = 1.0.0-m3.0-dev.28 =
 * Added: Delivery Report, a staff page with the orders, late deliveries, failed deliveries and delivery income of a period, how each figure is counted, and two spreadsheet files to download. It comes with shipment records.
 
@@ -79,6 +97,13 @@ Restore the database backup and the older plugin folder together. An older versi
 * Returns: an administrator edits the reasons for a return and the ways goods come back: rename them, take them out of use, or add your own.
 * Returns: customers can read the shop's own sentence for a way back, and WPML can translate it and the texts of the returns policy.
 * No database change. Returns stay off until an administrator turns them on.
+
+= 1.0.0-m3.0-dev.29 =
+* Fixed: with a plugin that offers cities instead of regions at the checkout, every delivery order was refused. The checkout now reads such a city as its region and town. Staff can see and correct the list under Location Packs.
+* Fixed: a space in the town field of the product page chose the first suggestion, so a name such as "Cape Coast" could not be typed.
+
+= 1.0.0-m3.0-dev.23 =
+* Added: after an order, customers can send a ready-written confirmation to the shop on WhatsApp with one button, and write something for it at checkout. Off by default: Settings, Advanced settings.
 
 = 1.0.0-m3.0-dev.22 =
 * Added: a Delivery Charge can be for the same day only. The option is then hidden on days without delivery, such as Sundays and holidays. Off by default.

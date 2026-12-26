@@ -23,6 +23,7 @@ use CetechDeliveryEngine\Application\Configuration\EffectiveConfigurationResolve
 use CetechDeliveryEngine\Application\Configuration\OperationalReadinessAssessor;
 use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultsPolicyInterface;
 use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultSummary;
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\CustomerContext\LocationAwareDeliveryOptions;
 use CetechDeliveryEngine\Application\CustomerContext\LocationOfferQuoteProbe;
 use CetechDeliveryEngine\Application\CustomerContext\ProductPageQuoteContext;
@@ -31,6 +32,7 @@ use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
 use CetechDeliveryEngine\Application\PromiseDates\FrozenOrderPromiseReader;
 use CetechDeliveryEngine\Application\PromiseDates\NullFrozenOrderPromiseReader;
+use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
 use CetechDeliveryEngine\Application\Runtime\ProductDeliveryConfigurationSourceInterface;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentEvaluator;
 use CetechDeliveryEngine\Application\Shipment\ShipmentService;
@@ -47,7 +49,6 @@ use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
 use CetechDeliveryEngine\Domain\Enum\ConfigurationScopeType;
 use CetechDeliveryEngine\Domain\Geography\CanonicalLocationRepositoryInterface;
 use CetechDeliveryEngine\Domain\Pickup\PickupLocationRepositoryInterface;
-use CetechDeliveryEngine\Domain\RateCard\RateCardRepositoryInterface;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
 use CetechDeliveryEngine\Domain\Zone\DestinationRuleRepositoryInterface;
 use CetechDeliveryEngine\Domain\Zone\DestinationZoneRepositoryInterface;
@@ -197,7 +198,7 @@ final class RestApiModule implements PluginModule {
 			static fn ( int $product_id, int $variation_id ): array => $c->get( CartDeliverySelectionCapture::class )->assess_product_selection( $product_id, $variation_id ),
 			static fn ( array $options, MatchingLocation $place, int $product_id, int $variation_id, int $quantity ): array => [
 				'complete' => $c->get( ShopperDeliveryLocationPrecision::class )->evaluate( $place )->sufficient,
-				'options'  => $c->get( LocationAwareDeliveryOptions::class )->filter( $options, $place, get_woocommerce_currency(), ProductPageQuoteContext::from_request( $product_id, $variation_id, $quantity ) ),
+				'options'  => $c->get( LocationAwareDeliveryOptions::class )->filter( $options, $place, ShopCurrency::of_cart(), ProductPageQuoteContext::from_request( $product_id, $variation_id, $quantity ) ),
 			],
 			static function ( int $product_id, int $variation_id ) use ( $c ): string {
 				$source = $c->get( ProductDeliveryConfigurationSourceInterface::class );
@@ -232,11 +233,11 @@ final class RestApiModule implements PluginModule {
 			$c->get( DestinationRuleRepositoryInterface::class ),
 			$c->get( CoverageGroupRepositoryInterface::class ),
 			$c->get( CanonicalLocationRepositoryInterface::class ),
-			$c->get( RateCardRepositoryInterface::class ),
+			$c->get( RateQuoteEngine::class ),
 			static fn ( MatchingLocation $place ): bool => $c->get( ShopperDeliveryLocationPrecision::class )->evaluate( $place )->sufficient,
-			static fn ( int $option_id, MatchingLocation $place ): bool => $c->get( LocationOfferQuoteProbe::class )->offer_quotes_for_location( $option_id, $place, get_woocommerce_currency() ),
+			static fn ( int $option_id, MatchingLocation $place ): bool => $c->get( LocationOfferQuoteProbe::class )->offer_quotes_for_location( $option_id, $place, ShopCurrency::of_cart() ),
 			static fn ( int $option_id, string $country ): bool => FeeAfterOrder::covers( $option_id, [ 'country' => $country ] ),
-			static fn (): string => get_woocommerce_currency()
+			static fn (): string => ShopCurrency::of_cart()
 		);
 	}
 

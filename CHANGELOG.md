@@ -16,13 +16,45 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 
-## Next development version (not numbered yet)
+## 1.0.0-m3.0-dev.35, 26 December 2026 (development, database 16)
 
-- **Added:** a shipment in the API says `collect_by`, the last day the store keeps a ready pickup.
-- **Added:** two API routes for a system that publishes products: `GET /delivery-setup` (the shop's default delivery setup) and `GET /products/{id}/delivery` (whether a product can be sold with delivery or pickup, its choices and, for a place, their prices). They only read, need a staff account and exist only while the API switch is on ([how to use them](docs/api/README.md#before-a-product-is-published)).
+Not on staging yet.
+
 - **Added:** `GET /delivery-setup` answers for a country or place: what the default setup offers there, and the countries of each Delivery Area. Both routes say in words what is missing and link to the page where staff put it right. The calling system can add its own address, and staff then see a button back to it ([how to use it](docs/api/README.md#before-a-product-is-published)).
 - **Added:** a shipment in the API names the steps that can follow (`next_steps`).
 - **Database:** no change.
+
+## 1.0.0-m3.0-dev.32, 26 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** a shipment in the API says `collect_by`, the last day the store keeps a ready pickup.
+- **Added:** two API routes for a system that publishes products: `GET /delivery-setup` (the shop's default delivery setup) and `GET /products/{id}/delivery` (whether a product can be sold with delivery or pickup, its choices and, for a place, their prices). They only read, need a staff account and exist only while the API switch is on ([how to use them](docs/api/README.md#before-a-product-is-published)).
+- **Changed:** those prices are in the currency the cart uses beside a currency switcher (dev.30).
+- **Database:** no change.
+
+## 1.0.0-m3.0-dev.31, 25 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** a list of holidays for the whole shop, in the setup guide and under Delivery Engine → Holidays. Staff say for each day whether deliveries are available, and can close pickup too. Ghana's public holidays can be filled in with one button and are then checked by staff. An empty list changes nothing ([how it works](docs/operations/HOLIDAYS.md)). Asked for by the owner on 25 December.
+- **Added:** a third way to count lead time in a date rule, "Every day, delivered on a working day". The cut-off then counts on every day, so a next-day order from Friday evening to Sunday before 5:00 pm arrives on Monday. Existing rules keep the way they have.
+- **Added:** "Count from the payment", a tick per Delivery Option under Delivery promises. When the payment is confirmed after the cut-off, the order gets the later date and the customer is told by an order note and its email. Off for every option to begin with ([how it works](docs/operations/OPERATIONS_GUIDE.md#dates-that-count-from-the-payment)).
+- **Database:** no change.
+
+## 1.0.0-m3.0-dev.30, 25 December 2026 (development, database 16)
+
+Not on staging yet. Versions dev.23 to dev.25 and dev.27 to dev.29 are other work in progress.
+
+- **Fixed:** with a currency switcher that converts shipping prices itself (WOOCS/FOX), the cart showed the delivery fee converted twice, and the order was then refused. The fee is now converted once, everywhere.
+- **Fixed:** shoppers who pay in a currency without a Delivery Charge of its own could not choose delivery. The charge is now converted at the shop's rate. A charge in the shopper's own currency still wins.
+- **Changed:** "Free delivery from", "Minimum order" and the other amounts of a charge are compared in the currency the shopper sees. A converted limit is rounded up, so nobody passes below it.
+- **Added:** when the currency changes during checkout, the order stops once and names both currencies.
+- **Fixed:** opening and saving a Delivery Charge could turn 50 of one currency into 50 of another. A charge keeps its currency. A new one can choose it when the shop has a known switcher.
+- **Fixed:** staff pages, the rider page, delivery emails and agreed fees print an amount in the currency of its order.
+- **Added:** System Status warns about a switcher that the plugin does not know. The filter `cetech_de_currency_switcher` connects another one.
+- **Added:** prices by weight or size (dev.26) are converted with the fee, once. The weights and lengths themselves do not change.
+- **Unchanged:** shops without a currency switcher.
 
 ## 1.0.0-m3.0-dev.28, 25 December 2026 (development, database 16)
 
@@ -58,6 +90,24 @@ Not on staging yet.
 - **Added:** WPML can translate that sentence and the texts typed in the returns policy. A shop with WPML lists its texts again once after the update.
 - **Fixed:** a return whose reason or way back is unknown can still be opened. Before, it stopped the page.
 - **Database:** no change. The lists are one new setting, and a clean start keeps it.
+
+## 1.0.0-m3.0-dev.29, 25 December 2026 (development, database 16)
+
+Not on staging yet. The numbers 23 to 28 belong to other work that is being joined.
+
+- **Fixed:** a plugin that replaces a country's regions with a list of cities at the checkout made this plugin refuse every delivery order, because "GHACCRA" was compared with the region "AA". Such an entry is now read as its region and town, wherever an address is compared or priced: both checkouts, areas and charges, and orders. An address that is really somewhere else is still refused.
+- **Added:** "Cities at the checkout" under Location Packs, shown only while another plugin replaced the regions. It lists each city with its region and town. Larger towns of Ghana are suggested; a name that two regions share waits for staff ([how to use it](docs/training/14-LOCATION-PACKS-AND-GEOGRAPHY.md#match-cities-at-the-checkout)).
+- **Fixed:** loading a location pack, setting up areas and the product page use WooCommerce's own regions, also while another plugin replaced them.
+- **Fixed:** a space typed in the town field chose the first suggestion on the list, so "Medina Estates" or "Cape Coast" could become another town.
+- **Database:** no change. One new setting, `cetech_de_checkout_region_map`.
+
+## 1.0.0-m3.0-dev.23, 25 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** customers can send their order confirmation to the shop on WhatsApp. An optional text field at checkout, and after the order a ready-written message with the button "Send Order Confirmation to Fulfilment via WhatsApp", on the order-received page and in the customer's account. Staff set the number and can change every text. It is a normal WhatsApp link, so it needs no WhatsApp Business account. Behind the switch "Order confirmation by WhatsApp", which is off ([guide, and the same button for other shops](docs/operations/WHATSAPP_ORDER_CONFIRMATION.md)). Asked for by the owner on 25 December.
+- **Privacy:** the text from the checkout is part of the order's customer note, and is exported and erased with the delivery details.
+- **Database:** no change since `dev.20`. One option and one order field.
 
 ## 1.0.0-m3.0-dev.22, 25 December 2026 (development, database 16)
 

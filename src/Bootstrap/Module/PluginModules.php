@@ -17,6 +17,7 @@ final class PluginModules {
 	 */
 	public static function all(): array {
 		return [
+			new CurrencyModule(),
 			new PromiseRulesModule(),
 			new PromiseDatesModule(),
 			new EmergencyPauseModule(),
@@ -25,12 +26,14 @@ final class PluginModules {
 			new EventsModule(),
 			new PickupScheduleModule(),
 			new DeliveryStatusModule(),
+			new WhatsAppOrderConfirmationModule(),
 			new CleanStartModule(),
 			new PrivacyModule(),
 			new SearchDataModule(),
 			new FeeAfterOrderModule(),
 			new RiderPageModule(),
 			new ProductMessagesModule(),
+			new HolidaysModule(),
 			new DeliveryLabelsModule(),
 			new ReturnsModule(),
 			new RefusedCheckoutEmailsModule(),

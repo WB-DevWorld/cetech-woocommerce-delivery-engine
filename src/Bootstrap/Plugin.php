@@ -71,6 +71,7 @@ use CetechDeliveryEngine\Application\PromiseRules\SameDayArrival;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOptionsBuilder;
 use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionValidator;
 use CetechDeliveryEngine\Application\Calculator\AdminRateCardTester;
+use CetechDeliveryEngine\Application\Destination\CheckoutRegionMap;
 use CetechDeliveryEngine\Application\Destination\DestinationZoneMatcher;
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolver;
 use CetechDeliveryEngine\Application\Destination\RegionCodeLabelMatcher;
@@ -241,6 +242,7 @@ use CetechDeliveryEngine\Presentation\Admin\AdminNoticeService;
 use CetechDeliveryEngine\Presentation\Admin\AdminUxAssets;
 use CetechDeliveryEngine\Presentation\Admin\OverviewPage;
 use CetechDeliveryEngine\Presentation\Admin\ProductDeliveryPanel;
+use CetechDeliveryEngine\Presentation\Admin\Holidays\HolidaysPage;
 use CetechDeliveryEngine\Presentation\Admin\SetupWizardPage;
 use CetechDeliveryEngine\Presentation\Admin\ConfigurationAuditLogger;
 use CetechDeliveryEngine\Presentation\Admin\DeliveryOffersPage;
@@ -919,7 +921,15 @@ final class Plugin {
 		$this->container->singleton(
 			PackageDestinationZoneResolver::class,
 			static fn ( ServiceContainer $container ): PackageDestinationZoneResolver => new PackageDestinationZoneResolver(
-				$container->get( DestinationZoneMatcher::class )
+				$container->get( DestinationZoneMatcher::class ),
+				$container->get( CheckoutRegionMap::class )
+			)
+		);
+
+		$this->container->singleton(
+			CheckoutRegionMap::class,
+			static fn ( ServiceContainer $container ): CheckoutRegionMap => new CheckoutRegionMap(
+				$container->get( CanonicalLocationResolver::class )
 			)
 		);
 
@@ -1112,7 +1122,8 @@ final class Plugin {
 			static fn ( ServiceContainer $container ): ApplyCustomerContextToEligibleLinesService => new ApplyCustomerContextToEligibleLinesService(
 				$container->get( CartCustomerContextMutationService::class ),
 				$container->get( ProductDeliverySelectionValidator::class ),
-				$container->get( LocationOfferQuoteProbe::class )
+				$container->get( LocationOfferQuoteProbe::class ),
+				$container->get( CheckoutRegionMap::class )
 			)
 		);
 
@@ -1228,7 +1239,8 @@ final class Plugin {
 			CheckoutAddressCanonicalizer::class,
 			static fn ( ServiceContainer $container ): CheckoutAddressCanonicalizer => new CheckoutAddressCanonicalizer(
 				$container->get( CanonicalLocationResolver::class ),
-				$container->get( WooCommerceStateCatalogInterface::class )
+				$container->get( WooCommerceStateCatalogInterface::class ),
+				$container->get( CheckoutRegionMap::class )
 			)
 		);
 
@@ -1237,7 +1249,8 @@ final class Plugin {
 			static fn ( ServiceContainer $container ): CheckoutAddressPolicy => new CheckoutAddressPolicy(
 				$container->get( FeatureFlags::class ),
 				$container->get( Requirements::class ),
-				$container->get( CheckoutAddressCanonicalizer::class )
+				$container->get( CheckoutAddressCanonicalizer::class ),
+				$container->get( CheckoutRegionMap::class )
 			)
 		);
 
@@ -1664,7 +1677,8 @@ final class Plugin {
 					),
 					$container->get( GeographyPackService::class )
 				),
-				$container->get( ConfigurationAuditLogger::class )
+				$container->get( ConfigurationAuditLogger::class ),
+				$container->get( CheckoutRegionMap::class )
 			)
 		);
 
@@ -1988,7 +2002,8 @@ final class Plugin {
 				$container->get( WooCommerceShippingReadiness::class ),
 				$container->get( OperationalStateService::class ),
 				$container->get( NeedsAttentionSnapshotService::class ),
-				$container->get( GeographyPackService::class )
+				$container->get( GeographyPackService::class ),
+				$container->has( HolidaysPage::class ) ? $container->get( HolidaysPage::class ) : null
 			)
 		);
 
@@ -2469,7 +2484,7 @@ final class Plugin {
 			)
 		);
 
-		$this->container->singleton( ChosenPlacePrefill::class, static fn (): ChosenPlacePrefill => new ChosenPlacePrefill() );
+		$this->container->singleton( ChosenPlacePrefill::class, static fn ( ServiceContainer $container ): ChosenPlacePrefill => new ChosenPlacePrefill( $container->get( CheckoutRegionMap::class ) ) );
 
 		$this->container->singleton(
 			ServedPlaces::class,

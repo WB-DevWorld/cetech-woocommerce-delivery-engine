@@ -34,6 +34,7 @@ use CetechDeliveryEngine\Domain\FulfilmentProfile\FulfilmentProfileRegistry;
 use CetechDeliveryEngine\Domain\Pickup\PickupLocationRepositoryInterface;
 use CetechDeliveryEngine\Domain\RateCard\RateCardRepositoryInterface;
 use CetechDeliveryEngine\Domain\Zone\DestinationZoneRepositoryInterface;
+use CetechDeliveryEngine\Presentation\Admin\Holidays\HolidaysPage;
 
 /**
  * WordPress-native first-time setup wizard. Coordinates existing domain services.
@@ -69,7 +70,8 @@ final class SetupWizardPage {
 		private readonly WooCommerceShippingReadiness $shipping_readiness,
 		private readonly OperationalStateService $operational_state,
 		private readonly ?NeedsAttentionSnapshotService $attention_snapshot = null,
-		private readonly ?GeographyPackService $packs = null
+		private readonly ?GeographyPackService $packs = null,
+		private readonly ?HolidaysPage $holidays = null
 	) {
 	}
 
@@ -496,6 +498,7 @@ final class SetupWizardPage {
 		echo '</div></details></form>';
 
 		$this->render_create_charge_panel( $offers, 4 );
+		$this->holidays?->render_in_setup();
 
 		echo '<p class="cetech-de-button-group">';
 		echo '<a class="button" href="' . esc_url( AdminPageRenderer::list_url( DestinationZonesPage::SLUG ) ) . '">' . esc_html__( 'Open full Delivery Areas page', 'cetech-woocommerce-delivery-engine' ) . '</a> ';
@@ -1618,7 +1621,7 @@ final class SetupWizardPage {
 			[ 'number' => 1, 'label' => __( 'Store Setup', 'cetech-woocommerce-delivery-engine' ) ],
 			[ 'number' => 2, 'label' => __( 'Fulfilment Types', 'cetech-woocommerce-delivery-engine' ) ],
 			[ 'number' => 3, 'label' => __( 'Site-wide Defaults', 'cetech-woocommerce-delivery-engine' ) ],
-			[ 'number' => 4, 'label' => __( 'Towns, Areas & Charges', 'cetech-woocommerce-delivery-engine' ) ],
+			[ 'number' => 4, 'label' => __( 'Towns, Areas, Charges & Holidays', 'cetech-woocommerce-delivery-engine' ) ],
 			[ 'number' => 5, 'label' => __( 'Apply to Products', 'cetech-woocommerce-delivery-engine' ) ],
 			[ 'number' => 6, 'label' => __( 'Finish', 'cetech-woocommerce-delivery-engine' ) ],
 		];

@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Tests\Unit\Api;
 
+use CetechDeliveryEngine\Application\Currency\CurrencySwitcher;
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\Shipment\CollectionHold;
+use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
 use CetechDeliveryEngine\Domain\Enum\GeographyLocationType;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Shipment\Shipment;
@@ -169,6 +172,29 @@ final class DeliverySetupRoutesTest extends RestTestCase {
 
 		$this->api->setup->agreed_fee = true;
 		self::assertSame( 'served', $this->read( '/delivery-setup', [ 'country' => 'GH' ] )['place'], 'A fee agreed after the order delivers too.' );
+	}
+
+	public function test_a_charge_counts_when_checkout_can_use_it(): void {
+		$setup  = $this->api->setup;
+		$place  = fn (): ?string => $setup->model( $this->api->flags, $this->api->zones, $this->api->offers )->shop( MatchingLocation::fromInput( [ 'country' => 'GH' ] ) )['place'];
+		$charge = $setup->charges[0];
+
+		$setup->charges = [ [ 'effective_to' => '2020-01-01 00:00:00' ] + $charge ];
+		self::assertSame( 'not_served', $place(), 'A charge that has ended is no price.' );
+
+		$setup->charges = [ [ 'base_currency' => 'USD' ] + $charge ];
+		self::assertSame( 'not_served', $place(), 'Nothing converts dollars here.' );
+
+		$switcher = $this->createStub( CurrencySwitcher::class );
+		$switcher->method( 'rates' )->willReturn( [ 'USD' => 1.0, 'GHS' => 10.0 ] );
+		$switcher->method( 'base_currency' )->willReturn( 'USD' );
+		ShopCurrency::use_switcher( $switcher );
+
+		try {
+			self::assertSame( 'served', $place(), 'A currency switcher converts the charge, as at checkout.' );
+		} finally {
+			ShopCurrency::use_switcher( null );
+		}
 	}
 
 	public function test_a_market_that_can_only_collect_is_not_called_served(): void {

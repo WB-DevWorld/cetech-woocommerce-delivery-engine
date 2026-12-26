@@ -114,6 +114,25 @@ final class DeliveryPriceConfirmationTest extends TestCase {
 		self::assertNull( $this->place_classic() );
 	}
 
+	public function test_a_currency_that_changes_while_the_checkout_is_open_is_confirmed(): void {
+		$this->price( [ self::NEXT_DAY => 50 ] );
+		$this->prices->remember_shown();
+		$this->session->set( DeliveryPriceConfirmation::CURRENCY_SESSION_KEY, 'XTS' );
+
+		self::assertStringStartsWith( 'The currency has changed from XTS to ', (string) $this->place_classic() );
+		self::assertNull( $this->place_classic() );
+	}
+
+	public function test_a_page_opened_in_another_currency_starts_with_its_own_prices(): void {
+		$this->price( [ self::NEXT_DAY => 50 ] );
+		$this->prices->remember_shown();
+		$this->session->set( DeliveryPriceConfirmation::CURRENCY_SESSION_KEY, 'XTS' );
+		$this->price( [ self::NEXT_DAY => 5 ] );
+		$this->prices->remember_shown();
+
+		self::assertNull( $this->place_classic() );
+	}
+
 	public function test_a_lower_price_is_shown_first_too(): void {
 		$this->price( [ self::NEXT_DAY => 50 ] );
 		$this->prices->remember_shown();

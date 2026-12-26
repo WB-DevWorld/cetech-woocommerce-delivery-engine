@@ -8,6 +8,7 @@ use CetechDeliveryEngine\Application\Destination\WooCommerceCountryCatalog;
 use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrderService;
 use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrderSettings;
 use CetechDeliveryEngine\Application\FeeAfterOrder\FeeArrangementStore;
+use CetechDeliveryEngine\Domain\CustomerContext\LocationNormalizer;
 use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
 use CetechDeliveryEngine\Domain\Enum\DeliveryRoute;
 use CetechDeliveryEngine\Domain\Enum\RecordStatus;
@@ -271,10 +272,8 @@ final class DeliveryFeesPage {
 
 	private static function place( WC_Order $order ): string {
 		$country = $order->get_shipping_country();
-		$state   = $order->get_shipping_state();
-		$states  = '' !== $country ? WC()->countries->get_states( $country ) : [];
 
-		return implode( ', ', array_filter( [ $order->get_shipping_city(), (string) ( is_array( $states ) ? $states[ $state ] ?? $state : $state ), $country ] ) );
+		return implode( ', ', array_filter( [ $order->get_shipping_city(), LocationNormalizer::stateLabel( $country, $order->get_shipping_state() ), $country ] ) );
 	}
 
 	private function render_order( WC_Order $order ): void {

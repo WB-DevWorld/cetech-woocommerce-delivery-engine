@@ -12,7 +12,7 @@ use CetechDeliveryEngine\Domain\RuleLifecycle\RuleTime;
 use CetechDeliveryEngine\Domain\ServicePromise\{BusinessCalendarVersion, ServicePromisePolicy};
 use CetechDeliveryEngine\Domain\ServicePromise\Persistence\PromiseSiteBinding;
 use CetechDeliveryEngine\Integrations\ServicePromise\{NativePromiseRuntimeCapture, PromiseNativeServiceRegistry};
-use CetechDeliveryEngine\Presentation\Admin\PromiseRules\{PromiseRuleDraft, PromiseRuleForm, PromiseRulePreview, PromiseRulePreviewQuery, PromiseRuleScope, PromiseRuleSnapshot, PromiseRulesResult, PromiseRulesScreenGateway, PromiseRuleVersionSummary, PromiseRulesSetupRegistry};
+use CetechDeliveryEngine\Presentation\Admin\PromiseRules\{PromiseRuleClosure, PromiseRuleDraft, PromiseRuleForm, PromiseRulePreview, PromiseRulePreviewQuery, PromiseRuleScope, PromiseRuleSnapshot, PromiseRulesResult, PromiseRulesScreenGateway, PromiseRuleVersionSummary, PromiseRulesSetupRegistry};
 
 /**
  * Lane L2a's engine implementation of lane L2b's PromiseRulesScreenGateway.
@@ -36,7 +36,7 @@ final class EnginePromiseRulesGateway implements PromiseRulesScreenGateway {
 	private \Closure $now;
 
 	/** @param (callable(): \DateTimeImmutable)|null $now Only for tests. */
-	public function __construct( private PromiseRuleStore $service, private PromiseRulesScreenGateway $setup, private OperationConnectionFactory $connections, ?callable $now = null ) {
+	public function __construct( private PromiseRuleStore $service, private PromiseRulesScreenGateway $setup, private OperationConnectionFactory $connections, ?callable $now = null, private PromiseRuleWindowCalculator $calculator = new PromiseRuleWindowCalculator() ) {
 		$this->now = \Closure::fromCallable( $now ?? static fn(): \DateTimeImmutable => new \DateTimeImmutable( 'now', new \DateTimeZone( 'UTC' ) ) );
 	}
 
@@ -84,10 +84,13 @@ final class EnginePromiseRulesGateway implements PromiseRulesScreenGateway {
 			// The version's own calendar object (unique to this save) is created and published at once: nothing
 			// reads it until a published rule that names it is assigned. Then the draft rule. If the rule is
 			// refused, the calendar stays an unused orphan and the next save makes its own.
-			$calendar_id = $engine['calendar']->reference()->calendar_id();
-			$state = $this->lifecycle( $binding, 'promise.version.create', $engine['calendar'], null, $now, null, $note );
-			foreach ( [ 'promise.version.seal', 'promise.version.publish' ] as $operation ) {
-				if ( 'accepted' === $state ) { $state = $this->transition( $binding, 'calendar', $calendar_id, $this->service->inspect_version( $binding, 'calendar', $calendar_id, 1, [ 'kind' => 'global', 'target_id' => 0 ] ), $operation, $note ); }
+			$state = 'accepted';
+			foreach ( $engine['calendars'] as $calendar ) {
+				$calendar_id = $calendar->reference()->calendar_id();
+				if ( 'accepted' === $state ) { $state = $this->lifecycle( $binding, 'promise.version.create', $calendar, null, $now, null, $note ); }
+				foreach ( [ 'promise.version.seal', 'promise.version.publish' ] as $operation ) {
+					if ( 'accepted' === $state ) { $state = $this->transition( $binding, 'calendar', $calendar_id, $this->service->inspect_version( $binding, 'calendar', $calendar_id, 1, [ 'kind' => 'global', 'target_id' => 0 ] ), $operation, $note ); }
+				}
 			}
 			if ( 'accepted' === $state ) { $state = $this->lifecycle( $binding, 'promise.version.create', $engine['policy'], $head, $engine['policy']->effective_from()->sql(), $engine['policy']->effective_until()?->sql(), $note ); }
 			if ( 'accepted' !== $state ) { return $this->failure( $state, $binding, $rule->scope ); }
@@ -115,10 +118,12 @@ final class EnginePromiseRulesGateway implements PromiseRulesScreenGateway {
 				}
 			}
 			// Its own calendar first (published at save time; a calendar left in draft by an older save is published now).
-			$calendar_id = $policy->calendars()[0]->calendar_id();
-			foreach ( [ 'draft' => 'promise.version.seal', 'sealed' => 'promise.version.publish' ] as $from => $operation ) {
-				$calendar = $this->service->inspect_version( $binding, 'calendar', $calendar_id, 1, [ 'kind' => 'global', 'target_id' => 0 ] );
-				if ( $from === ( $calendar['version']['state'] ?? null ) ) { $state = $this->transition( $binding, 'calendar', $calendar_id, $calendar, $operation, $note ); if ( 'accepted' !== $state ) { return $this->failure( $state, $binding, $scope ); } }
+			foreach ( $policy->calendars() as $reference ) {
+				$calendar_id = $reference->calendar_id();
+				foreach ( [ 'draft' => 'promise.version.seal', 'sealed' => 'promise.version.publish' ] as $from => $operation ) {
+					$calendar = $this->service->inspect_version( $binding, 'calendar', $calendar_id, 1, [ 'kind' => 'global', 'target_id' => 0 ] );
+					if ( $from === ( $calendar['version']['state'] ?? null ) ) { $state = $this->transition( $binding, 'calendar', $calendar_id, $calendar, $operation, $note ); if ( 'accepted' !== $state ) { return $this->failure( $state, $binding, $scope ); } }
+				}
 			}
 			// Then the rule: sealed, then published now. Publishing cuts over from the previous published version.
 			$logical = GuidedPromiseRuleMapper::policy_logical_id( $scope );
@@ -156,7 +161,7 @@ final class EnginePromiseRulesGateway implements PromiseRulesScreenGateway {
 			try { $zone = new \DateTimeZone( PromiseSiteTimezone::normalize( $query->timezone ) ); } catch ( \InvalidArgumentException $error ) { return PromiseRulesResult::invalid( [ PromiseRuleForm::id( 'zone' ) => $error->getMessage() ] ); }
 			$placed = PromiseRuleDraft::local( $query->placed_at, $zone->getName() ); $binding = $this->binding(); $runtime = ( new NativePromiseRuntimeCapture() )->capture();
 			$request = new PromiseDateRequest( 1, 0, PromiseDateRequest::CHOICE_DELIVERY, $query->delivery_option_id, $query->delivery_area_id, null, $query->fulfilment_profile, $placed );
-			$before = ( new PromiseRulesDateProvider( new StoredPromiseRuleSource( $this->connections ), static fn(): bool => true, static fn(): \DateTimeZone => $zone, static fn(): array => $runtime ) )->promise_for( $request );
+			$before = ( new PromiseRulesDateProvider( new StoredPromiseRuleSource( $this->connections ), static fn(): bool => true, static fn(): \DateTimeZone => $zone, static fn(): array => $runtime, $this->calculator ) )->promise_for( $request );
 			$notes = self::notes( $rule, $placed->setTimezone( $zone ) );
 			$other_scope = ( ! $rule->scope->is_site() && $rule->scope->delivery_option_id !== $query->delivery_option_id ) || ( $rule->scope->is_site() && null !== $before && str_starts_with( $before->rule_reference, PromiseRulesDateProvider::REFERENCE_PREFIX . PromiseRuleKeys::SCOPE_DELIVERY_OPTION ) );
 			if ( $other_scope ) { return PromiseRulesResult::accepted( new PromiseRulePreview( $before, $before, [ ...$notes, 'other_scope' ] ) ); }
@@ -164,9 +169,13 @@ final class EnginePromiseRulesGateway implements PromiseRulesScreenGateway {
 			try { $engine = GuidedPromiseRuleMapper::to_engine( $rule, $binding->site_key(), $key, 1 ); } catch ( GuidedRuleInvalid $invalid ) { return PromiseRulesResult::invalid( $invalid->field_errors ); }
 			$at = RuleTime::parse( $placed->setTimezone( new \DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s.u' ) );
 			if ( $engine['policy']->effective_from()->compare( $at ) > 0 || ( null !== $engine['policy']->effective_until() && $engine['policy']->effective_until()->compare( $at ) <= 0 ) ) { return PromiseRulesResult::accepted( new PromiseRulePreview( $before, $before, [ ...$notes, 'not_effective' ] ) ); }
-			$days = ( new PromiseRuleWindowCalculator() )->window( $binding, $engine['policy']->for_destination( $query->delivery_area_id, $query->fulfilment_profile ), [ $engine['calendar'] ], $at, $runtime, $zone );
+			$days = $this->calculator->window( $binding, $engine['policy']->for_destination( $query->delivery_area_id, $query->fulfilment_profile ), $engine['calendars'], $at, $runtime, $zone );
 			$after = null === $days ? null : PromiseDisplay::window( $days['from'], $days['to'], $zone->getName(), 'promise:preview:draft' );
-			if ( null !== $after ) { foreach ( $rule->closures as $closure ) { if ( $closure->first_day <= $after->to_date && $closure->last_day >= $placed->setTimezone( $zone )->format( 'Y-m-d' ) ) { $notes[] = 'closure'; break; } } }
+			if ( null !== $after ) {
+				$closed = array_map( static fn( PromiseRuleClosure $closure ): array => [ $closure->first_day, $closure->last_day ], $rule->closures );
+				foreach ( $this->calculator->closed_days() as $day ) { $closed[] = [ $day, $day ]; }
+				foreach ( $closed as [ $first, $last ] ) { if ( $first <= $after->to_date && $last >= $placed->setTimezone( $zone )->format( 'Y-m-d' ) ) { $notes[] = 'closure'; break; } }
+			}
 			return PromiseRulesResult::accepted( new PromiseRulePreview( $before, $after, $notes ) );
 		} );
 	}
@@ -205,6 +214,7 @@ final class EnginePromiseRulesGateway implements PromiseRulesScreenGateway {
 		return $this->service->inspect_version( $binding, 'policy', GuidedPromiseRuleMapper::policy_logical_id( $scope ), $number, [ 'kind' => 'global', 'target_id' => 0 ] );
 	}
 
+	/** The rule's own calendar. It sorts before the one on which every day is open. */
 	private function calendar_of( PromiseSiteBinding $binding, ServicePromisePolicy $policy, PromiseRuleScope $scope ): BusinessCalendarVersion {
 		$read = $this->service->inspect_version( $binding, 'calendar', $policy->calendars()[0]->calendar_id(), $policy->calendars()[0]->version(), [ 'kind' => 'global', 'target_id' => 0 ] );
 		if ( null === $read['version'] ) { throw new \RuntimeException( 'The rule calendar is missing.' ); }
@@ -294,6 +304,10 @@ final class EnginePromiseRulesGateway implements PromiseRulesScreenGateway {
 	/** @return list<string> */
 	private static function notes( PromiseRuleDraft $rule, \DateTimeImmutable $placed_local ): array {
 		$notes = []; $day = strtolower( $placed_local->format( 'D' ) );
+		if ( PromiseRuleDraft::UNIT_DELIVERY_DAYS === $rule->day_unit ) {
+			$cutoff = array_values( $rule->cutoffs )[0] ?? null; // One time for every day.
+			return null !== $cutoff && $placed_local->format( 'H:i' ) >= $cutoff ? [ 'after_cutoff_any_day' ] : [];
+		}
 		if ( ! in_array( $day, $rule->working_days, true ) ) { $notes[] = 'non_working_day'; }
 		elseif ( isset( $rule->cutoffs[ $day ] ) && $placed_local->format( 'H:i' ) >= $rule->cutoffs[ $day ] ) { $notes[] = 'after_cutoff'; }
 		return $notes;

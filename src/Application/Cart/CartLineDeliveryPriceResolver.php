@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Cart;
 
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\CustomerContext\LocationAwareDeliveryOptions;
 use CetechDeliveryEngine\Application\CustomerContext\ProductPageQuoteContext;
 use CetechDeliveryEngine\Application\RateQuote\OrderGoodsAmount;
@@ -71,7 +72,7 @@ final class CartLineDeliveryPriceResolver {
 			&& $this->location_options instanceof LocationAwareDeliveryOptions
 			&& ( $is_pickup || $matching instanceof MatchingLocation )
 		) {
-			$currency = function_exists( 'get_woocommerce_currency' ) ? (string) get_woocommerce_currency() : '';
+			$currency = ShopCurrency::of_cart();
 			$priced   = $this->location_options->filter(
 				$available,
 				$matching,

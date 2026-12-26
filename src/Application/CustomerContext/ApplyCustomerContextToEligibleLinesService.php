@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\CustomerContext;
 
+use CetechDeliveryEngine\Application\Destination\CheckoutRegionMap;
 use CetechDeliveryEngine\Application\Cart\CartCustomerContextMutationService;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionValidatorInterface;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
 use CetechDeliveryEngine\Domain\CustomerContext\DeliveryAddress;
@@ -28,7 +30,8 @@ final class ApplyCustomerContextToEligibleLinesService {
 	public function __construct(
 		private CartCustomerContextMutationService $mutation,
 		private ProductDeliverySelectionValidatorInterface $selection_validator,
-		private LocationOfferQuoteProbe $quote_probe
+		private LocationOfferQuoteProbe $quote_probe,
+		private ?CheckoutRegionMap $regions = null
 	) {
 	}
 
@@ -140,7 +143,7 @@ final class ApplyCustomerContextToEligibleLinesService {
 
 			$offer_id = isset( $intent['delivery_offer_id'] ) ? (int) $intent['delivery_offer_id'] : 0;
 			$dest     = $location->toWcPackageDestination();
-			$currency = function_exists( 'get_woocommerce_currency' ) ? (string) get_woocommerce_currency() : 'USD';
+			$currency = ShopCurrency::of_cart( 'USD' );
 
 			if ( $offer_id <= 0 || ! $this->quote_probe->offer_quotes_for_destination( $offer_id, $dest, $currency ) ) {
 				$skipped[] = [
@@ -218,7 +221,7 @@ final class ApplyCustomerContextToEligibleLinesService {
 	public function followCheckoutAddress( array $contents, array $checkout_address ): array {
 		$address  = DeliveryAddress::fromInput( $checkout_address );
 		$abroad   = $this->destination_is_international( $address->matching->country_identity );
-		$currency = function_exists( 'get_woocommerce_currency' ) ? (string) get_woocommerce_currency() : 'GHS';
+		$currency = ShopCurrency::of_cart( 'GHS' );
 		$working  = $contents;
 		$changed  = false;
 		$refused  = [];
@@ -240,7 +243,7 @@ final class ApplyCustomerContextToEligibleLinesService {
 			$chosen   = null !== $follows ? MatchingLocation::fromArray( $follows ) : ( $context->matching_location ?? MatchingLocation::fromInput( [] ) );
 			$offer_id = $context->delivery_offer_id ?? (int) ( $intent['delivery_offer_id'] ?? 0 );
 			$is_abroad_service = FulfilmentAvailability::InternationalFulfilment->value === sanitize_key( (string) ( $intent['fulfilment_availability'] ?? '' ) );
-			$place    = $address->isComplete() ? $chosen->narrowedTo( $address->matching ) : null;
+			$place    = $address->isComplete() ? $chosen->narrowedTo( $this->regions?->settle( $chosen, $address->matching ) ?? $address->matching ) : null;
 			$reason   = match ( true ) {
 				! $address->isComplete() => self::REFUSED_INCOMPLETE,
 				! $place instanceof MatchingLocation => self::REFUSED_OTHER_PLACE,
@@ -392,7 +395,7 @@ final class ApplyCustomerContextToEligibleLinesService {
 			}
 
 			$offer_id = isset( $intent['delivery_offer_id'] ) ? (int) $intent['delivery_offer_id'] : 0;
-			$currency = function_exists( 'get_woocommerce_currency' ) ? (string) get_woocommerce_currency() : 'GHS';
+			$currency = ShopCurrency::of_cart( 'GHS' );
 
 			if ( $offer_id <= 0 || ! $this->quote_probe->offer_quotes_for_destination( $offer_id, $line_address->toWcPackageDestination(), $currency ) ) {
 				$skipped[] = [
