@@ -20,6 +20,9 @@ final class OverviewPage {
 
 	public const SLUG = AdminMenu::PARENT_SLUG;
 
+	/** Fires above the settings, for the work of today. */
+	public const DAILY_WORK_ACTION = 'cetech_de_overview_daily_work';
+
 	public function __construct(
 		private readonly SetupWizardPage $wizard,
 		private readonly SetupWizardProgress $progress,
@@ -96,6 +99,7 @@ final class OverviewPage {
 			$banner['action_url']   = AdminPageRenderer::list_url( EffectiveConfigurationPreviewPage::SLUG );
 		}
 		AdminPageLayout::render_status_banner( $banner );
+		do_action( self::DAILY_WORK_ACTION );
 
 		echo '<div class="cetech-de-overview-cards">';
 		$this->render_stat_card(

@@ -13,6 +13,7 @@ use CetechDeliveryEngine\Core\Versioning\SchemaVersion;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
 use CetechDeliveryEngine\Presentation\Admin\AdminActionHandler;
 use CetechDeliveryEngine\Presentation\Admin\AdminNoticeService;
+use CetechDeliveryEngine\Presentation\Admin\DeliveryWorkPage;
 use CetechDeliveryEngine\Presentation\Admin\ShipmentsPage;
 use CetechDeliveryEngine\Presentation\Frontend\DeliveryStatusPage;
 
@@ -53,7 +54,7 @@ final class ReturnsModuleTest extends ReturnTestCase {
 
 	public function test_on_it_adds_the_customer_part_and_the_screen_for_staff(): void {
 		self::assertSame( [ 'wp_enqueue_scripts', 'woocommerce_order_details_after_order_table', DeliveryStatusPage::ORDER_ACTION ], $this->boot( true ) );
-		self::assertSame( [ 'admin_menu', 'admin_init', ShipmentsPage::DETAIL_PANELS_ACTION ], $this->boot( true, admin: true ) );
+		self::assertSame( [ 'admin_menu', 'admin_init', ShipmentsPage::DETAIL_PANELS_ACTION, DeliveryWorkPage::NOTICES_ACTION ], $this->boot( true, admin: true ) );
 	}
 
 	public function test_it_stays_off_without_shipment_records_or_with_an_older_database(): void {

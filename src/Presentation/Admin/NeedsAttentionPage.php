@@ -362,8 +362,8 @@ final class NeedsAttentionPage {
 			}
 
 			if ( current_user_can( 'manage_shipments' ) ) {
-				$create = ShipmentsPage::create_from_order_url( $item['order_id'] );
-				$actions .= ( '' !== $actions ? ' ' : '' ) . '<a class="button button-primary" href="' . esc_url( $create ) . '">' . esc_html__( 'Create Shipment', 'cetech-woocommerce-delivery-engine' ) . '</a>';
+				$create = StaffReturn::to( StaffReturn::ATTENTION )->create_url( $item['order_id'] );
+				$actions .= ( '' !== $actions ? ' ' : '' ) . '<a class="button button-primary" href="' . esc_url( $create ) . '">' . esc_html__( 'Check the order', 'cetech-woocommerce-delivery-engine' ) . '</a>';
 			}
 
 			$rows[] = [
@@ -470,7 +470,8 @@ final class NeedsAttentionPage {
 		$rows = [];
 
 		foreach ( $issues as $issue ) {
-			$order = esc_html(
+			$review = StaffReturn::to( StaffReturn::ATTENTION )->shipment_url( $issue['shipment_id'] );
+			$order  = esc_html(
 				sprintf(
 					/* translators: %s: order number */
 					__( 'Order %s', 'cetech-woocommerce-delivery-engine' ),
@@ -483,10 +484,10 @@ final class NeedsAttentionPage {
 			}
 
 			$rows[] = [
-				'<a href="' . esc_url( $issue['shipment_url'] ) . '"><strong>' . esc_html( $issue['shipment_number'] ) . '</strong></a>',
+				'<a href="' . esc_url( $review ) . '"><strong>' . esc_html( $issue['shipment_number'] ) . '</strong></a>',
 				$order,
 				esc_html( implode( ' ', $issue['reasons'] ) ),
-				'<a class="button" href="' . esc_url( $issue['shipment_url'] ) . '">' . esc_html__( 'Review shipment', 'cetech-woocommerce-delivery-engine' ) . '</a>',
+				'<a class="button" href="' . esc_url( $review ) . '">' . esc_html__( 'Solve the problem', 'cetech-woocommerce-delivery-engine' ) . '</a>',
 			];
 		}
 
