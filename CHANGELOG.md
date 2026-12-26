@@ -27,20 +27,20 @@ Not on staging yet. The number `dev.48` was never used.
 
 ## 1.0.0-m3.0-dev.47, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+On the new staging shop since 26 December 2026, about 22:25 UTC.
 
 - **Added:** the setup check and `wp cetech-de doctor` name the regions where checkout would refuse a delivery. WooCommerce uses the first shipping zone that fits an address, so on a shop with several zones the Delivery method can be in a zone that no customer reaches. It is an error when no region of the shop's country is covered, and a warning when some aren't.
 - **Documentation:** the steps for a [first install](docs/operations/OPERATIONS_GUIDE.md#first-install-on-a-shop-that-already-sells) on a shop with several shipping zones, and a safer way back.
 
 ## 1.0.0-m3.0-dev.46, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+On the new staging shop since 26 December 2026, as part of `dev.47`.
 
 - **Changed:** marking a delivery **Dispatched** stores that moment as its dispatch date, on every screen, on the rider's page and through the API. Customers see the date on their order. A date staff typed before stays, and a time sent through the API wins. When goods that left are prepared again, the date is cleared, so the next dispatch gets its own. The owner decided this on 26 December. Deliveries dispatched before this version keep an empty date.
 
 ## 1.0.0-m3.0-dev.45, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+On the new staging shop since 26 December 2026, as part of `dev.47`.
 
 - **Changed:** when an order is deleted for good, its shipments with their items, history and promised dates, its returns and its collection days are deleted with it. Before, they stayed on Delivery Work and Shipments as open work for "Customer unavailable". The order also leaves the lists behind Needs Attention. **There is no undo except a backup.**
 - The trash changes nothing. While a rider holds cash for the order that was not handed in, its records stay, without the customer's details. The audit log and the events for other systems stay ([what goes and what stays](docs/operations/SECURITY_AND_PRIVACY.md#erase-export-and-keep-times)).
@@ -48,7 +48,7 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.44, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+On the new staging shop since 26 December 2026, as part of `dev.47`.
 
 - **Added:** a shop can [follow the closed and open days of its company in ERPNext](docs/operations/COMPANY_DAYS.md). They are read once an hour, win over the shop's own holidays, and are shown on the Holidays page. When ERPNext can't be reached, the last days stay and customers go on ordering. New switch `enable_company_days`, off; the Activate button leaves it off. A shop without ERPNext changes in nothing.
 - **Database:** no change.
