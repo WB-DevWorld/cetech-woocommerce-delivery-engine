@@ -17,6 +17,7 @@ Customer addresses and phone numbers, prices at checkout, supplier and cost info
 | Private supplier and cost data leaks | Left out of shopper pages, API, commands and logs. A guard checks API answers | **VERIFIED** in tests |
 | Repeated or racing requests | Unique keys, row locks, idempotency keys | **VERIFIED**, race tests |
 | Flooding public requests | 30 a minute for options over the API, 300 new place searches and 300 price answers for product and cart pages a minute per address. A shop whose proxy hides the shoppers' addresses raises the last one with the filter `cetech_de_storefront_options_per_minute`, because all shoppers then share it | **VERIFIED** in code |
+| Another system's link leads staff to a false site | The button back to a calling system is shown only for an https address signed by this shop, given by somebody with the staff right to read the API. The link works for seven days, the note names the site, and the address stays in a cookie for eight hours. Nothing is stored in the database | **VERIFIED** in tests and a browser |
 | A rider's link is guessed, changed or used too long | The link is signed with the site's own key, ends after 1, 7 or 30 days, and stops at once when staff stop or replace it or the rider leaves. After 30 wrong links in a minute, an address has to wait | **VERIFIED** in tests and on a throwaway shop |
 | A rider sees or changes another rider's delivery | Every read and every button checks that the delivery is theirs. The answer is the same as for one that does not exist | **VERIFIED** in tests and on a throwaway shop |
 | Forged webhooks | Signature and time on each message. Secrets are stored encrypted | **VERIFIED** in tests, not with a real receiver |
@@ -41,7 +42,7 @@ Customer addresses and phone numbers, prices at checkout, supplier and cost info
 | Data | Where | Kept |
 | --- | --- | --- |
 | Name, address, phone | WooCommerce order. A copy of the delivery address in the order's delivery record | With the order, or until [erased](#erase-export-and-keep-times) |
-| The same name, address and phone on the staff pages Today's Deliveries and Shipment | Read from the order each time and not stored again. Seen by staff with **Manage shipments** | A printed list lasts until the shop destroys it. **WhatsApp** gives the number to WhatsApp when staff press it |
+| The same name, address and phone on the staff pages Delivery Work, Today's Deliveries and Shipment | Read from the order each time and not stored again. Seen by staff with **Manage shipments** | A printed list lasts until the shop destroys it. **WhatsApp** gives the number to WhatsApp when staff press it |
 | Tracking number and link, carrier, notes on a shipment | Shipment tables. For a short time also the stored answer to an API write | The same |
 | Cart of a signed-in customer, with the address chosen for each product | User profile and session (WooCommerce) | Until ordered, emptied or erased |
 | Whether the customer asked for WhatsApp messages: yes or no, when, and a one-way fingerprint of the phone number | WooCommerce order | With the order, or until [erased](#erase-export-and-keep-times) |

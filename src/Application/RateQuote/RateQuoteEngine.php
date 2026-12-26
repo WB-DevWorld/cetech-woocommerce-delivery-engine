@@ -208,6 +208,24 @@ final class RateQuoteEngine {
 		);
 	}
 
+	/**
+	 * Whether an area has a charge that counts today, in this currency or in one that can be converted
+	 * to it. Says nothing about one order: its weight, value or time can still leave it without a price.
+	 */
+	public function has_charge( int $delivery_offer_id, int $destination_zone_id, string $currency ): bool {
+		$now = gmdate( 'Y-m-d H:i:s' );
+
+		foreach ( [ $currency, ...ShopCurrency::convertible_to( $currency ) ] as $code ) {
+			foreach ( $this->rate_card_repository->listActiveForQuoteMatch( $delivery_offer_id, $destination_zone_id, $code ) as $card ) {
+				if ( $this->is_effective( $card, $now ) ) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
 	/** @return list<array{card: array<string, mixed>, specificity: int}> Charges in this currency that fit the request. */
 	private function candidates( RateQuoteRequest $request, string $currency ): array {
 		$now        = gmdate( 'Y-m-d H:i:s' );

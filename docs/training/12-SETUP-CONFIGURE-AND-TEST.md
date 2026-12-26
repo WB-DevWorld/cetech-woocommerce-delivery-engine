@@ -35,7 +35,7 @@ If a menu name is not in the list below, stop and ask an administrator.
 10. Product Exceptions  
 11. Needs Attention  
 12. **Bulk Tools** (administrators / authorised catalog staff)  
-13. Today's Deliveries and Shipments (only after you turn that setting on)
+13. Delivery Work, Today's Deliveries and Shipments (only after you turn that setting on; they then come first)
 
 The product **Delivery** tab and **Preview Delivery** are plugin screens too. They live on the WooCommerce product editor, not in the left menu.
 
@@ -681,8 +681,8 @@ Opening this page does **not** clear the badge. Finishing the work does.
 Rows can include: Cash on Delivery waiting for a shipment, delayed shipment, cancel after the parcel already moved, refund that needs a goods review.
 
 1. Click the order or shipment link.  
-2. For COD: **Create shipment from order** (section 13) — do not mark the order paid just to force it.  
-3. For delayed: investigate, then use a **Resume as …** status button.  
+2. For COD: press **Check the order** in the row — do not mark the order paid just to force it.  
+3. For delayed: investigate, write how it was solved, and press the button that starts with **Solved**.  
 4. For refund/cancel review: decide the physical goods; do not auto-cancel a parcel already in transit.
 
 **Check:** The row disappears. The menu badge drops.
@@ -699,7 +699,7 @@ The work record for a delivery group already saved on the order. Not a new order
 
 ## How to run a day of deliveries
 
-Use **Delivery Engine → Today's Deliveries**. The steps are in [11 — Stage 14 shipments](11-STAGE-14-SHIPMENTS.md#todays-deliveries).
+Start at **Delivery Engine → Delivery Work**: [step by step](11-STAGE-14-SHIPMENTS.md#delivery-work-step-by-step). To plan a rider's round, use [Today's Deliveries](11-STAGE-14-SHIPMENTS.md#todays-deliveries).
 
 ## How to open a shipment
 
@@ -712,17 +712,17 @@ Use **Delivery Engine → Today's Deliveries**. The steps are in [11 — Stage 1
 
 Use only the buttons on the screen, in this happy path:
 
-**Awaiting fulfilment** → click **Mark as Processing** → **Mark as Dispatched** → **Mark as In transit** → **Mark as Delivered**.
+**The order is right: start packing** → **The goods are packed** → **It has left the shop** → **The rider is on the way to the customer** → **The customer has the goods**.
 
-If it is late: **Mark as Delayed / issue** and fill **Reason for delay or issue**. When it is moving again, use **Resume as In transit** (or the resume button shown).
+If it is late: open **Something else happened**, choose **Record a delay or problem** and write the reason. When it is solved, write how, and press the button that starts with **Solved**. It continues where it stopped.
 
-**Cancel shipment** needs a reason. Customers never see internal reasons.
+**Cancel this delivery** is under **Something else happened** and needs a reason. Customers never see internal reasons.
 
 Saving tracking does **not** change status.
 
 ## How to add tracking
 
-1. On the shipment, find **Tracking details**.  
+1. On the shipment, under **More about this order**, open **Tracking and note for the customer**.  
 2. **Carrier:** public name, for example `DHL`.  
 3. **Tracking number:** the carrier’s number (not the shipment reference).  
 4. **Tracking URL:** full address starting with `http` or `https`.  
@@ -734,18 +734,20 @@ Customers get **Track shipment** only if shipment records are on, tracking links
 
 ## How to update the current estimate
 
-1. Change **Current estimate** only.  
+1. Under **More about this order**, open **Change the estimate**. Change **Current estimate** only.  
 2. Fill **Reason for updating the estimate** (required when the text actually changes). That reason is internal.  
 3. Click **Update current estimate**.  
 4. Original estimate stays as at checkout.
 
 ## How to create a shipment for Cash on Delivery
 
+The order waits under **Delivery Work → New**. Press its button, check it, and press **The order is right: start packing**. Only when an order is missing there:
+
 1. On **Shipments**, find **Create shipment from order**.  
 2. Type the WooCommerce **Order ID**.  
 3. Click **Find order**.  
 4. Read the preview (order, payment method, destination, saved delivery option, items).  
-5. If it is the right historical job, confirm **Create shipment**.  
+5. If it is the right historical job, press **The order is right: start packing**.  
 6. Do not type a new price or regroup items.  
 7. Creating the same order twice shows the existing shipment.
 

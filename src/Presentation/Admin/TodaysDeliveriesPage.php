@@ -8,10 +8,13 @@ use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentQuery;
 use CetechDeliveryEngine\Application\Shipment\DayDeliveries;
 use CetechDeliveryEngine\Application\Shipment\DayDeliveriesQuery;
 use CetechDeliveryEngine\Application\Shipment\DayDeliveryRow;
+use CetechDeliveryEngine\Application\Shipment\DeliveryJourney;
+use CetechDeliveryEngine\Application\Shipment\DeliveryWorkQuery;
 use CetechDeliveryEngine\Application\Shipment\ShipmentBulkStatusService;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Bootstrap\Module\DeliveryLabelsModule;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
+use CetechDeliveryEngine\Domain\Shipment\Shipment;
 
 /**
  * The staff page to run a day of deliveries from: where each goes, how to reach the customer, one
@@ -35,7 +38,8 @@ final class TodaysDeliveriesPage {
 		private readonly DayDeliveriesQuery $query,
 		private readonly ShipmentBulkStatusService $bulk,
 		private readonly CodAwaitingShipmentQuery $awaiting,
-		private readonly AdminActionHandler $actions
+		private readonly AdminActionHandler $actions,
+		private readonly DeliveryWorkQuery $work
 	) {
 	}
 
@@ -157,8 +161,8 @@ final class TodaysDeliveriesPage {
 			$this->date_label( $this->query->now()->format( 'Y-m-d' ), 'l j F Y' ),
 			null,
 			[
-				'label' => __( 'All shipments', 'cetech-woocommerce-delivery-engine' ),
-				'url'   => add_query_arg( 'page', ShipmentsPage::SLUG, admin_url( 'admin.php' ) ),
+				'label' => __( 'Delivery Work', 'cetech-woocommerce-delivery-engine' ),
+				'url'   => DeliveryWorkPage::url(),
 			]
 		);
 
@@ -192,8 +196,11 @@ final class TodaysDeliveriesPage {
 			$this->render_bulk_form( $view, $area );
 		}
 
+		$back     = StaffReturn::to( StaffReturn::TODAY, self::url_args( $view, $area ) );
+		$journeys = $this->work->journeys( array_map( static fn ( DayDeliveryRow $row ): Shipment => $row->shipment, array_merge( ...array_values( $day->groups ) ) ) );
+
 		foreach ( $day->groups as $group => $rows ) {
-			$this->render_group( $group, $rows );
+			$this->render_group( $group, $rows, $back, $journeys );
 		}
 
 		AdminPageLayout::close_page();
@@ -214,9 +221,9 @@ final class TodaysDeliveriesPage {
 				_n( '%d cash on delivery order is not in this list yet', '%d cash on delivery orders are not in this list yet', $count, 'cetech-woocommerce-delivery-engine' ),
 				$count
 			),
-			__( 'Create the shipment first. The order then appears here.', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Open Needs Attention', 'cetech-woocommerce-delivery-engine' ),
-			add_query_arg( 'page', NeedsAttentionPage::SLUG, admin_url( 'admin.php' ) )
+			__( 'Check the order first. It then appears here.', 'cetech-woocommerce-delivery-engine' ),
+			__( 'Check new orders', 'cetech-woocommerce-delivery-engine' ),
+			DeliveryWorkPage::url( DeliveryJourney::STAGE_NEW )
 		);
 		echo '</div>';
 	}
@@ -276,7 +283,7 @@ final class TodaysDeliveriesPage {
 			],
 			default => [
 				__( 'Nothing to deliver today.', 'cetech-woocommerce-delivery-engine' ),
-				__( 'Paid orders appear here by themselves. Pickups are under Shipments.', 'cetech-woocommerce-delivery-engine' ),
+				__( 'Paid orders appear here by themselves. Pickups are under Delivery Work.', 'cetech-woocommerce-delivery-engine' ),
 			],
 		};
 
@@ -312,9 +319,10 @@ final class TodaysDeliveriesPage {
 	}
 
 	/**
-	 * @param list<DayDeliveryRow> $rows
+	 * @param list<DayDeliveryRow>        $rows
+	 * @param array<int, DeliveryJourney> $journeys
 	 */
-	private function render_group( string $group, array $rows ): void {
+	private function render_group( string $group, array $rows, StaffReturn $back, array $journeys ): void {
 		$title = match ( $group ) {
 			DayDeliveriesQuery::GROUP_LATE => __( 'Late', 'cetech-woocommerce-delivery-engine' ),
 			DayDeliveriesQuery::GROUP_TODAY => __( 'Today', 'cetech-woocommerce-delivery-engine' ),
@@ -338,7 +346,7 @@ final class TodaysDeliveriesPage {
 		}
 		echo '</tr></thead><tbody>';
 		foreach ( $rows as $row ) {
-			$this->render_row( $row, $tickable );
+			$this->render_row( $row, $tickable, $back, $journeys[ $row->shipment->id ] ?? DeliveryJourney::of( $row->shipment ) );
 		}
 		echo '</tbody></table></section>';
 	}
@@ -358,12 +366,12 @@ final class TodaysDeliveriesPage {
 		];
 	}
 
-	private function render_row( DayDeliveryRow $row, bool $tickable ): void {
+	private function render_row( DayDeliveryRow $row, bool $tickable, StaffReturn $back, DeliveryJourney $journey ): void {
 		$shipment  = $row->shipment;
 		$reference = ShipmentPresentation::staff_reference( $shipment );
-		$detail    = add_query_arg( [ 'page' => ShipmentsPage::SLUG, 'shipment' => (string) $shipment->id ], admin_url( 'admin.php' ) );
+		$detail    = $back->shipment_url( $shipment->id );
 
-		echo '<tr><td class="cetech-de-day-tick">';
+		echo '<tr id="' . esc_attr( StaffReturn::row_id( $shipment->id ) ) . '"><td class="cetech-de-day-tick">';
 		if ( $tickable ) {
 			/* translators: %s: shipment reference */
 			echo '<input type="checkbox" name="shipment_ids[]" form="' . esc_attr( self::BULK_FORM_ID ) . '" value="' . esc_attr( (string) $shipment->id ) . '" data-cetech-de-tick aria-label="' . esc_attr( sprintf( __( 'Tick delivery %s', 'cetech-woocommerce-delivery-engine' ), $reference ) ) . '" />';
@@ -377,7 +385,7 @@ final class TodaysDeliveriesPage {
 			ShipmentPresentation::phone_html( $row->contact, $row->order_number ),
 			$this->items_html( $row ),
 			$this->when_html( $row ),
-			'<span class="' . esc_attr( ShipmentPresentation::status_badge_class( $shipment->status ) ) . '">' . esc_html( $shipment->status->label() ) . '</span>',
+			'<span class="' . esc_attr( ShipmentPresentation::status_badge_class( $shipment->status ) ) . '">' . esc_html( $shipment->status->label() ) . '</span>' . ( $journey->is_finished() ? '' : '<br /><a class="cetech-de-day-screen-only" href="' . esc_url( $detail ) . '">' . esc_html( DeliveryTaskText::open_button( $journey ) ) . '<span class="screen-reader-text"> ' . esc_html( $reference ) . '</span></a>' ),
 		];
 
 		foreach ( self::columns() as $index => $label ) {

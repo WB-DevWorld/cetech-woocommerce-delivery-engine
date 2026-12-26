@@ -152,8 +152,8 @@ final class RestApiHarness {
 				new ShipmentsController( $auth, new ShipmentReadModel( $this->shipments, $feed, $view ) ),
 				new ShipmentWritesController( $auth, new ShipmentWriteModel( $flags, $this->shipments, new ShipmentStatusService( $this->shipments, new ShipmentOperationsIssueStore() ), new ShipmentTrackingService( $this->shipments ), $creation, $evaluator, new OrderDeliverySnapshotReader(), $view, fn ( int $id ): mixed => $this->orders[ $id ] ?? false ), new IdempotentWrites( $this->idempotency, fn (): int => $this->now ) ),
 				new DeliveryOptionsController( $auth, new DeliveryOptionsReadModel( $this->offers ) ),
-				new DeliverySetupController( $auth, $this->setup->model( $flags, $this->zones ) ),
-				new ProductDeliveryController( $auth, $this->setup->model( $flags, $this->zones ) ),
+				new DeliverySetupController( $auth, $this->setup->model( $flags, $this->zones, $this->offers ) ),
+				new ProductDeliveryController( $auth, $this->setup->model( $flags, $this->zones, $this->offers ) ),
 			]
 		);
 	}

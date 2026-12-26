@@ -4,30 +4,24 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Rest\Controllers;
 
-use CetechDeliveryEngine\Application\Api\DeliverySetup\DeliverySetupReadModel;
-use CetechDeliveryEngine\Presentation\Rest\RestAuthorization;
 use CetechDeliveryEngine\Presentation\Rest\RestErrors;
 use CetechDeliveryEngine\Presentation\Rest\RestSchemas;
 
 /**
- * `GET /cetech-de/v1/delivery-setup`: the shop's default delivery setup (staff read).
+ * `GET /cetech-de/v1/delivery-setup`: the shop's default delivery setup, and what it offers
+ * in a country or place (staff read).
  */
-final class DeliverySetupController extends RestReadController {
+final class DeliverySetupController extends DeliverySetupReadController {
 
 	public const ROUTE = '/delivery-setup';
 
-	public function __construct( RestAuthorization $authorization, private readonly DeliverySetupReadModel $setup ) {
-		parent::__construct( $authorization );
-	}
-
 	public function register_routes(): void {
-		$this->register_get( self::ROUTE, [ $this, 'get_item' ], [ $this->authorization, 'staff_read' ] );
+		$this->register_get( self::ROUTE, [ $this, 'get_item' ], [ $this->authorization, 'staff_read' ], self::shared_args() );
 	}
 
 	public function get_item( mixed $request ): \WP_REST_Response|\WP_Error {
-		unset( $request );
 		try {
-			return self::respond( $this->setup->shop() );
+			return self::respond( self::with_way_back( $this->setup->shop( self::place( $request ) ), $request ) );
 		} catch ( \Throwable ) {
 			return RestErrors::unavailable();
 		}

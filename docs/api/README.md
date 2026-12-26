@@ -28,9 +28,10 @@ The same order delivery block is also added to WooCommerce's own order response 
 
 For a system that publishes products, such as the Commerce Bridge. Both routes only read. Choosing or changing a setup is still done by staff in WordPress.
 
-1. **Ask the shop once:** `GET /delivery-setup`. `ready` is true when a new product without settings of its own gets a delivery or pickup choice. `state` is `ready`, `not_set_up` or `switched_off`. The answer also lists the setups and the active Delivery Areas.
+1. **Ask the shop for the market:** `GET /delivery-setup?country=TG`, with `state` and `city` for one place. `ready` is true when a new product without settings of its own gets a delivery or pickup choice. `state` is `ready`, `not_set_up` or `switched_off`. `place` says what happens in that market. Without a country, the answer is about the shop as a whole. It also lists the setups and the active Delivery Areas with their countries.
 2. **Create the product as a draft, then ask about it:** `GET /products/{id}/delivery`. Drafts are answered.
-3. **Publish when `ready` is true.** Otherwise keep the draft and show staff the `state` and `reason`.
+3. **Publish when `ready` is true.** Otherwise keep the draft and show staff the `reason` and a button to `fix.url`, with `fix.label` on it.
+4. **When staff come back, ask again.** Never take "they came back" as "it is fixed".
 
 | `state` | `ready` | Meaning |
 |---|---|---|
@@ -41,6 +42,20 @@ For a system that publishes products, such as the Commerce Bridge. Both routes o
 | `switched_off` | no | Delivery choices on product pages are off for the whole shop |
 | `no_variations` | no | A variable product without variations |
 
+**The market** (`place` in `GET /delivery-setup`, for the shop's default setup):
+
+| `place` | Meaning | `fix` |
+|---|---|---|
+| `served` | Something is delivered there. For a country alone: to at least a part of it, see `delivery_areas` of each choice | none |
+| `pickup_only` | Nothing is delivered there. Customers can only collect | where to add delivery, if you want it |
+| `not_served` | Nothing is delivered there, and customers can't collect | `delivery_areas` or `delivery_charges` |
+| `incomplete` | It depends on the exact place. Give the region and the town | none |
+
+- **`choices`** are the delivery and pickup choices of the default setup there: name, promise in words, and the areas. No prices.
+- **`ready` does not change with the place.** A shop can be ready and still deliver nothing to Togo, so look at both.
+- **`fix`** names the task, the WordPress roles that may do it (`who`) and the page (`url`). It is null when nothing is missing.
+- **The way back:** add `return_url` (https only) and `return_label`, such as "Togo, French". The page in WordPress then shows a button "Back to Togo, French" until staff use it, hide it, or eight hours pass. The link itself works for seven days, and only this shop can make one. Staff sign in to WordPress with their own account.
+- **`setup`**, in the answer about a product, is the key of the setup that the product uses.
 - **`revision`** of a setup, in `GET /delivery-setup`, changes when its settings, one of its Delivery Options or its pickup location change. A person's check of a setup holds while it stays the same. New prices and Delivery Areas don't change it. A plugin update may change it once.
 - **Pickup** is `store_pickup` in `fulfilment_choice`, everywhere in this API.
 - **`delivery_option_id`** stays the same when staff rename or change a Delivery Option. It belongs to one shop: a copy or a rebuilt shop can have other numbers.
@@ -66,6 +81,7 @@ For a system that publishes products, such as the Commerce Bridge. Both routes o
   - `delayed`, `failed_attempt`, `returned_to_store`, `cancelled` and leaving `delayed` need a `reason`. Corrections stay with staff in WordPress.
   - A pickup goes `awaiting_fulfilment`, `processing`, `ready_for_collection`, `collected`. No step can be skipped. The shop must record pickups (switch `enable_pickup_collection`).
   - `collect_by` in the answer is the last day the store keeps a ready pickup, 7 days after it was made ready or after staff agreed to keep it longer. The customer's email says the same day. It can't be set through the API.
+  - `next_steps` of a shipment names the statuses that can follow, with their words and whether a reason is needed. Show only those as buttons, and read the shipment again after each change.
   - `ready_for_collection` and `collected` exist only for `fulfilment_choice` `store_pickup`. The dispatch, transit, attempt, return and `delivered` statuses exist only for deliveries.
   - `occurred_at` is the real time of a delivery, for a report that arrives late. It goes with `delivered` only and becomes `delivered_at`. Without it, `delivered_at` is the time of the request.
     - It must carry a time zone offset, and is refused with `cetech_de_rest_invalid_occurred_at` when it is in the future (5 minutes of clock difference are allowed) or more than 30 days ago.

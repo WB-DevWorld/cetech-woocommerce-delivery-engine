@@ -11,6 +11,7 @@ use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentQuery;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentStore;
 use CetechDeliveryEngine\Application\Shipment\DayDeliveries;
 use CetechDeliveryEngine\Application\Shipment\DayDeliveriesQuery;
+use CetechDeliveryEngine\Application\Shipment\DeliveryWorkQuery;
 use CetechDeliveryEngine\Application\Shipment\DeliveryContact;
 use CetechDeliveryEngine\Application\Shipment\ShipmentBulkStatusService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentOperationsIssueStore;
@@ -27,6 +28,7 @@ use CetechDeliveryEngine\Presentation\Admin\ShipmentsPage;
 use CetechDeliveryEngine\Presentation\Admin\TodaysDeliveriesPage;
 use CetechDeliveryEngine\Tests\Unit\Runtime\InMemoryDestinationZoneRepository;
 use PHPUnit\Framework\Attributes\DataProvider;
+use CetechDeliveryEngine\Tests\Support\InMemoryDeliveryWorkReader;
 use PHPUnit\Framework\TestCase;
 use WC_Order;
 
@@ -105,7 +107,8 @@ final class TodaysDeliveriesTest extends TestCase {
 			$this->query,
 			new ShipmentBulkStatusService( $this->repository, $this->status ),
 			new CodAwaitingShipmentQuery( new CodAwaitingShipmentStore(), ( new \ReflectionClass( CodAwaitingShipmentEvaluator::class ) )->newInstanceWithoutConstructor() ),
-			new AdminActionHandler( new AdminNoticeService() )
+			new AdminActionHandler( new AdminNoticeService() ),
+			new DeliveryWorkQuery( new InMemoryDeliveryWorkReader( $this->repository ), $this->repository, new ShipmentWorkspaceQuery( $this->repository ) )
 		);
 		update_option( 'cetech_de_enable_shipment_records', 1 );
 	}

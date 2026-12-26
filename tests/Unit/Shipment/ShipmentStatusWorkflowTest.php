@@ -318,7 +318,7 @@ final class ShipmentStatusWorkflowTest extends TestCase {
 		self::assertNull( $cards[0]->public_note );
 	}
 
-	public function test_staff_page_shows_actions_not_an_ordinary_status_dropdown(): void {
+	public function test_staff_page_names_the_next_step_not_an_ordinary_status_dropdown(): void {
 		$shipment = $this->store_with_status( 4210, ShipmentStatus::Processing );
 		$page     = $this->page();
 
@@ -327,13 +327,15 @@ final class ShipmentStatusWorkflowTest extends TestCase {
 		$page->render();
 		$html = (string) ob_get_clean();
 
-		self::assertStringContainsString( 'Mark as Dispatched', $html );
-		self::assertStringContainsString( 'Mark as Delayed / issue', $html );
-		self::assertStringContainsString( 'Cancel shipment', $html );
+		self::assertStringContainsString( 'Step 2 of 4', $html );
+		self::assertStringContainsString( 'The goods are packed', $html );
+		self::assertStringNotContainsString( 'It has left the shop', $html );
+		self::assertStringContainsString( 'Record a delay or problem', $html );
+		self::assertStringContainsString( 'Cancel this delivery', $html );
+		self::assertSame( 1, substr_count( $html, 'button-primary' ) );
 		self::assertStringContainsString( 'Correct status', $html );
 		self::assertStringContainsString( 'cetech-de-correct-status', $html );
 		self::assertStringNotContainsString( 'name="status" id="cetech-de-workflow-status"', $html );
-		self::assertStringContainsString( 'Mark as Dispatched', $html );
 		self::assertStringNotContainsString( 'Invented processing days', $html );
 	}
 

@@ -9,6 +9,8 @@ use CetechDeliveryEngine\Application\Configuration\Catalog\NeedsAttentionCountQu
 use CetechDeliveryEngine\Application\Shipment\ShipmentActivityCursor;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Core\Capabilities\Capabilities;
+use CetechDeliveryEngine\Presentation\Admin\Returns\ReturnsPage;
+use CetechDeliveryEngine\Presentation\Admin\Rider\RidersPage;
 
 /**
  * Registers Delivery Engine admin menus for the WordPress-native RC.3 UX.
@@ -20,6 +22,16 @@ final class AdminMenu {
 	public const SYSTEM_STATUS_SLUG = 'cetech-delivery-engine-system-status';
 
 	public const HIDDEN_PARENT = 'options.php';
+
+	/** In the order of the working day. */
+	private const DAILY_PAGES = [
+		DeliveryWorkPage::SLUG,
+		TodaysDeliveriesPage::SLUG,
+		ShipmentsPage::SLUG,
+		NeedsAttentionPage::SLUG,
+		RidersPage::SLUG,
+		ReturnsPage::SLUG,
+	];
 
 	public function __construct(
 		private SystemStatusPage $system_status_page,
@@ -48,13 +60,16 @@ final class AdminMenu {
 		private ?ShipmentActivityCursor $shipment_activity = null,
 		private ?LocationPacksPage $location_packs_page = null,
 		private ?PromiseConfigurationPage $promise_configuration_page = null,
-		private ?TodaysDeliveriesPage $todays_deliveries_page = null
+		private ?TodaysDeliveriesPage $todays_deliveries_page = null,
+		private ?DeliveryWorkPage $delivery_work_page = null
 	) {
 	}
 
 	public function register(): void {
 		add_action( 'admin_menu', [ $this, 'add_menus' ] );
+		add_action( 'admin_menu', [ $this, 'put_daily_work_first' ], 999 );
 		add_filter( 'submenu_file', [ $this, 'highlight_setup_guide' ], 10, 2 );
+		( new SetupGuideReturn( $this->wizard_progress ) )->register();
 		add_action( 'admin_init', [ $this->system_status_page, 'handle_actions' ] );
 		add_action( 'admin_init', [ $this->delivery_settings_page, 'handle_actions' ] );
 		add_action( 'admin_init', [ $this->logistics_profiles_page, 'handle_actions' ] );
@@ -257,6 +272,17 @@ final class AdminMenu {
 		}
 
 		if ( $this->should_show_shipments_menu() ) {
+			if ( $this->delivery_work_page instanceof DeliveryWorkPage ) {
+				add_submenu_page(
+					$parent_slug,
+					__( 'Delivery Work', 'cetech-woocommerce-delivery-engine' ),
+					__( 'Delivery Work', 'cetech-woocommerce-delivery-engine' ),
+					'manage_shipments',
+					DeliveryWorkPage::SLUG,
+					[ $this->delivery_work_page, 'render' ]
+				);
+			}
+
 			if ( $this->todays_deliveries_page instanceof TodaysDeliveriesPage ) {
 				add_submenu_page(
 					$parent_slug,
@@ -328,6 +354,36 @@ final class AdminMenu {
 	}
 
 	/**
+	 * The pages of every day come first, so "Delivery Engine" opens the work and not the settings. During
+	 * the first set-up the Setup Guide stays first. Every page keeps its own address.
+	 */
+	public function put_daily_work_first(): void {
+		global $submenu;
+
+		$parent = current_user_can( 'manage_delivery_settings' ) && $this->wizard_progress->should_open_on_entry() ? null : self::PARENT_SLUG;
+
+		if ( null === $parent || ! $this->delivery_work_page instanceof DeliveryWorkPage || ! is_array( $submenu[ $parent ] ?? null ) ) {
+			return;
+		}
+
+		$daily = [];
+		$rest  = [];
+
+		foreach ( $submenu[ $parent ] as $item ) {
+			$place = array_search( $item[2] ?? '', self::DAILY_PAGES, true );
+			false === $place ? $rest[] = $item : $daily[ $place ] = $item;
+		}
+
+		if ( ! isset( $daily[0] ) ) {
+			return;
+		}
+
+		ksort( $daily );
+		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- WordPress has no function to order a submenu.
+		$submenu[ $parent ] = array_merge( array_values( $daily ), $rest );
+	}
+
+	/**
 	 * Setup Guide appears in the normal menu only while setup is incomplete
 	 * (or while an administrator has reopened it for review). Completed stores
 	 * reopen it from Settings → Run Setup Guide Again.
@@ -361,6 +417,7 @@ final class AdminMenu {
 			'Delivery Charges',
 			'Pickup Locations',
 			'Product Exceptions',
+			'Delivery Work',
 			"Today's Deliveries",
 			'Shipments',
 			'Needs Attention',
@@ -529,12 +586,18 @@ final class AdminMenu {
 	 * @return string|false
 	 */
 	public function highlight_setup_guide( $submenu_file, string $parent_file ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( (string) $_GET['page'] ) ) : '';
+
+		// An order opened from Delivery Work is still part of Delivery Work.
+		if ( ShipmentsPage::SLUG === $page && $this->delivery_work_page instanceof DeliveryWorkPage && ShipmentsPage::is_one_order() && StaffReturn::WORK === StaffReturn::from_request()->place ) {
+			return DeliveryWorkPage::SLUG;
+		}
+
 		if ( ! $this->wizard_progress->should_open_on_entry() ) {
 			return $submenu_file;
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( (string) $_GET['page'] ) ) : '';
 		if ( SetupWizardPage::SLUG === $page || SetupWizardPage::SLUG === $parent_file ) {
 			return SetupWizardPage::SLUG;
 		}

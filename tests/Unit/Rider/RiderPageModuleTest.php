@@ -11,6 +11,7 @@ use CetechDeliveryEngine\Bootstrap\ServiceContainer;
 use CetechDeliveryEngine\Core\Versioning\SchemaVersion;
 use CetechDeliveryEngine\Presentation\Admin\AdminActionHandler;
 use CetechDeliveryEngine\Presentation\Admin\AdminNoticeService;
+use CetechDeliveryEngine\Presentation\Admin\ShipmentGuide;
 use CetechDeliveryEngine\Presentation\Admin\ShipmentsPage;
 use CetechDeliveryEngine\Support\Logger;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentEvaluator;
@@ -59,7 +60,7 @@ final class RiderPageModuleTest extends RiderTestCase {
 
 	public function test_on_it_adds_the_page_for_riders_and_the_screen_for_staff(): void {
 		self::assertSame( [ 'wp_loaded' ], $this->boot( true ) );
-		self::assertSame( [ 'admin_menu', 'admin_init', ShipmentsPage::DETAIL_PANELS_ACTION ], $this->boot( true, admin: true ) );
+		self::assertSame( [ 'admin_menu', 'admin_init', ShipmentsPage::DETAIL_PANELS_ACTION, ShipmentGuide::TASK_TOOLS_ACTION ], $this->boot( true, admin: true ) );
 	}
 
 	public function test_it_stays_off_without_shipment_records_or_with_an_older_database(): void {

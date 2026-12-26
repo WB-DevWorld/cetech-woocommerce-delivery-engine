@@ -6,7 +6,7 @@ Last updated: 2026-12-24, from live GitHub and the batch source, together with t
 
 ## What the batch contains
 
-Source identity `1.0.0-m3.0-dev.32`, schema target 16. `master` has all of this except #292, #293, #295, #303, #309, working API writes (`dev.9`) and everything new from `dev.11` to `dev.32`, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events, 14 for pickup hours and capacity, 15 (`dev.14`) for riders, and 16 (`dev.20`) for returns. It holds `1.0.0-m2.6` and these additions:
+Source identity `1.0.0-m3.0-dev.35`, schema target 16. `master` has all of this except #292, #293, #295, #303, #309, working API writes (`dev.9`) and everything new from `dev.11` to `dev.35`, since #287 (2026-12-24, `d9286874`). Migration 13 is for delivery events, 14 for pickup hours and capacity, 15 (`dev.14`) for riders, and 16 (`dev.20`) for returns. It holds `1.0.0-m2.6` and these additions:
 
 | Area | Built | Switch (default off) | Pull requests |
 |---|---|---|---|
@@ -14,11 +14,12 @@ Source identity `1.0.0-m3.0-dev.32`, schema target 16. `master` has all of this 
 | Promise rules | Guided staff screen; saved rules are the ones the engine uses. A version takes effect when published; future start dates are refused | `enable_promised_dates` | #215, #219 |
 | Emergency pause | Administrators only, with reason, optional end time, banner and audit trail | `enable_emergency_pause_control` | #211, #218 |
 | Shortcodes and blocks | Delivery selector, delivery information, advisory shopping destination. The delivery status page has its own block (`dev.16`) | `enable_delivery_embeds` | #210, #223 |
-| REST API | `cetech-de/v1`: reads, three shipment writes with idempotency keys (change a status, with the real time of a late delivery report, not in `dev.7`; set the carrier, tracking number and link, not in `dev.7`; create the shipments of a pay-on-delivery order), and a delivery block on WooCommerce's order response | `enable_rest_api` | #209, #239, #247, #292, #295 |
+| REST API | `cetech-de/v1`: reads, three shipment writes with idempotency keys (change a status, with the real time of a late delivery report, not in `dev.7`; set the carrier, tracking number and link, not in `dev.7`; create the shipments of a pay-on-delivery order), a delivery block on WooCommerce's order response, and two reads for a system that publishes products: the shop's delivery setup, from `dev.35` also for a country or place with a link to the page that repairs a gap, and the delivery of one product (`dev.32`) | `enable_rest_api` | #209, #239, #247, #292, #295, #367, #368 |
 | Delivery events and webhooks | Events recorded in three new tables and sent as signed webhooks | `enable_webhooks` | #242 |
 | Bulk imports | Undo of a configuration import restores the earlier records; replace mode keeps every Delivery Area rule; every product CSV row is imported; an area rule that can never match is refused; pickup hours, closures and capacity travel in the configuration export | none | #243, #255, #267 |
 | Cash on Delivery | Staff can name other pay-on-delivery methods, not only WooCommerce's own | none | #253 |
 | Shipments | Every write moves `updated_at`, stamped from the database clock | none | #213, #248 |
+| Delivery Work | The staff's list of open orders and a guided page for each: four steps for a delivery, three for a pickup, one next action, a way back, the next order. Recording "packed" is a note in the history, not a status. New in `dev.34` | `enable_shipment_records` |
 | Today's Deliveries | Staff page for a day: address, call and WhatsApp buttons, area, one status change for many, printed list. After `dev.11` | `enable_shipment_records` | see [CHANGELOG](../../CHANGELOG.md) |
 | Delivery Report | Staff page and spreadsheet files: orders, late and failed deliveries and delivery income of a period, with how each is counted. Reads only. New in `dev.28` | `enable_shipment_records` | see [guide](../operations/DELIVERY_REPORT.md) |
 | Riders | A private, expiring link opens a phone page with one rider's own deliveries: address, call and WhatsApp, delivered or not, and the cash collected. Staff give out deliveries, stop links and mark cash as received. No payment or order is changed. Not in the Activate button. Adds two tables. New in `dev.14` | `enable_rider_page` (needs `enable_shipment_records`) | see [CHANGELOG](../../CHANGELOG.md) |
