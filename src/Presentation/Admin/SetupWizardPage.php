@@ -155,7 +155,13 @@ final class SetupWizardPage {
 			echo '<div class="notice notice-info" role="status"><p>' . esc_html( $this->prior_install_notice() ) . '</p></div>';
 		}
 
-		AdminPageLayout::render_step_indicator( $this->step_labels(), $step );
+		AdminPageLayout::render_step_indicator(
+			array_map(
+				fn ( array $entry ): array => $entry + [ 'url' => $this->url( [ 'step' => $entry['number'] ] ) ],
+				$this->step_labels()
+			),
+			$step
+		);
 
 		match ( $step ) {
 			1 => $this->render_step_store( $state ),

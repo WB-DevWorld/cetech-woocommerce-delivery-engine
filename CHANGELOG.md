@@ -19,14 +19,35 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 ## 1.0.0-m3.0-dev.38, 26 December 2026 (development, database 16)
 
-Not on staging yet. Versions dev.33 to dev.37 are other work in progress.
+Not on staging yet. Versions dev.36 and dev.37 are other work in progress.
 
 - **Fixed:** "Add to cart" pressed while the delivery options were still loading was refused, and the page came back without the chosen place. The button now waits for the options and then goes on. It works with themes that add to the cart in their own way. With several new options it shows them first. After 15 seconds, or when the options can't be loaded, it goes on without waiting and the server decides.
 - **Database:** no change.
 
-## 1.0.0-m3.0-dev.32, 26 December 2026 (development, database 16)
+## 1.0.0-m3.0-dev.35, 26 December 2026 (development, database 16)
 
 Not on staging yet.
+
+- **Added:** `GET /delivery-setup` answers for a country or place: what the default setup offers there, and the countries of each Delivery Area. Both routes say in words what is missing and link to the page where staff put it right. The calling system can add its own address, and staff then see a button back to it ([how to use it](docs/api/README.md#before-a-product-is-published)).
+- **Added:** a shipment in the API names the steps that can follow (`next_steps`).
+- **Database:** no change.
+
+## 1.0.0-m3.0-dev.34, 26 December 2026 (development, database 16)
+
+Not on staging yet. The number `dev.33` was never used.
+
+- **Added:** **Delivery Work**, the first page of the menu while shipment records are on. It lists every order that still needs something from the shop, problems first, and each line opens the next step. The same work is on the dashboard, on each WooCommerce order and on the Overview ([how it works](docs/training/11-STAGE-14-SHIPMENTS.md#delivery-work-step-by-step)).
+- **Changed:** the page of a delivery or pickup leads through its steps. It says where the order is, what to do, who has the goods and what comes next, has one filled button, and offers the next order. An earlier step can be looked at without changing anything, or done again. The rest of the page is folded under "More about this order".
+- **Changed:** checking a Cash on Delivery order creates its shipment and opens packing in one press.
+- **Added:** staff record that a delivery is packed before it can be recorded as gone. It is a note in the history: no new status, nothing for the customer.
+- **Changed:** Today's Deliveries, Needs Attention, Riders and Returns open the right step and lead back to the same list. Returns show their steps too.
+- **Added:** when two people work on one order, the second is told what changed and gets their typed text back.
+- **Added:** the full pages that the Setup Guide opens lead back to it. Its finished steps can be opened again.
+- **Database:** no change. No change to checkout, prices, payments or permissions.
+
+## 1.0.0-m3.0-dev.32, 26 December 2026 (development, database 16)
+
+On staging since 26 December 2026, about 16:30 UTC.
 
 - **Added:** a shipment in the API says `collect_by`, the last day the store keeps a ready pickup.
 - **Added:** two API routes for a system that publishes products: `GET /delivery-setup` (the shop's default delivery setup) and `GET /products/{id}/delivery` (whether a product can be sold with delivery or pickup, its choices and, for a place, their prices). They only read, need a staff account and exist only while the API switch is on ([how to use them](docs/api/README.md#before-a-product-is-published)).
@@ -35,7 +56,7 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.31, 25 December 2026 (development, database 16)
 
-Not on staging yet.
+On staging since 26 December 2026, as part of `dev.32`.
 
 - **Added:** a list of holidays for the whole shop, in the setup guide and under Delivery Engine → Holidays. Staff say for each day whether deliveries are available, and can close pickup too. Ghana's public holidays can be filled in with one button and are then checked by staff. An empty list changes nothing ([how it works](docs/operations/HOLIDAYS.md)). Asked for by the owner on 25 December.
 - **Added:** a third way to count lead time in a date rule, "Every day, delivered on a working day". The cut-off then counts on every day, so a next-day order from Friday evening to Sunday before 5:00 pm arrives on Monday. Existing rules keep the way they have.
@@ -44,7 +65,7 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.30, 25 December 2026 (development, database 16)
 
-Not on staging yet. Versions dev.23 to dev.25 and dev.27 to dev.29 are other work in progress.
+On staging since 26 December 2026, as part of `dev.32`.
 
 - **Fixed:** with a currency switcher that converts shipping prices itself (WOOCS/FOX), the cart showed the delivery fee converted twice, and the order was then refused. The fee is now converted once, everywhere.
 - **Fixed:** shoppers who pay in a currency without a Delivery Charge of its own could not choose delivery. The charge is now converted at the shop's rate. A charge in the shopper's own currency still wins.
@@ -58,14 +79,14 @@ Not on staging yet. Versions dev.23 to dev.25 and dev.27 to dev.29 are other wor
 
 ## 1.0.0-m3.0-dev.28, 25 December 2026 (development, database 16)
 
-Not on staging yet.
+On staging since 26 December 2026, as part of `dev.32`.
 
 - **Added:** Delivery Report, a staff page for a chosen period: orders, late deliveries, failed deliveries and delivery income. Each figure stands beside the words that say how it is counted, and what is not recorded is shown as not known, never as 0. Two spreadsheet files can be downloaded: the figures, and one row for each order to check them with. It comes with shipment records and has no switch of its own. Delivery income needs WooCommerce's right to see reports.
 - **Database:** no change.
 
 ## 1.0.0-m3.0-dev.27, 25 December 2026 (development, database 16)
 
-Not on staging yet. The numbers `dev.23` to `dev.26` belong to other work.
+On staging since 26 December 2026, as part of `dev.32`.
 
 - **Added:** an email to staff when checkout refuses customers, so that somebody hears of it who is not in WordPress. An administrator enters up to five addresses under Settings, Advanced settings, Refused checkouts, and can send a test. At most one email an hour about the same problem, and one a day while checkout is paused. It names the problem, what to do and the last reference, and holds no customer details. The switch "Email staff when checkout refuses customers" is off, and the Activate button leaves it off ([how it works](docs/operations/OPERATIONS_GUIDE.md#emails-about-refused-checkouts)). Asked for by the owner on 25 December.
 - **Fixed:** when one setting on the Settings page could not be saved, such as a contact number with letters, the page still said only "Delivery settings saved". It now names what was not saved.
@@ -73,7 +94,7 @@ Not on staging yet. The numbers `dev.23` to `dev.26` belong to other work.
 
 ## 1.0.0-m3.0-dev.26, 25 December 2026 (development, database 16)
 
-Not on staging yet.
+On staging since 26 December 2026, as part of `dev.32`.
 
 - **Added:** prices by weight or size on a Delivery Charge: "from 20 kg, 150". Blank by default, so no price changes until staff fill in a row. The customer sees the price on the product page, in the cart and on both checkouts. How it adds up is in the [admin guide](docs/training/02-COMPLETE-ADMIN-GUIDE.md).
 - **Added:** System Status and `wp cetech-de doctor` report products without a weight or size once a charge uses one. They pay the normal fee.
@@ -83,7 +104,7 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.24, 25 December 2026 (development, database 16)
 
-Not on staging yet.
+On staging since 26 December 2026, as part of `dev.32`.
 
 - **Added:** an administrator edits the list of reasons for a return and the list of ways goods come back, on the Returns page. Entries can be renamed, taken out of use, or added. A new entry works like one of the plugin's own, which decides who pays and which rules apply. Asked for by the owner on 25 December.
 - **Added:** a way back can have the shop's own sentence for the customer, shown while the shop waits for the goods.
@@ -93,7 +114,7 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.29, 25 December 2026 (development, database 16)
 
-Not on staging yet. The numbers 23 to 28 belong to other work that is being joined.
+On staging since 26 December 2026, as part of `dev.32`.
 
 - **Fixed:** a plugin that replaces a country's regions with a list of cities at the checkout made this plugin refuse every delivery order, because "GHACCRA" was compared with the region "AA". Such an entry is now read as its region and town, wherever an address is compared or priced: both checkouts, areas and charges, and orders. An address that is really somewhere else is still refused.
 - **Added:** "Cities at the checkout" under Location Packs, shown only while another plugin replaced the regions. It lists each city with its region and town. Larger towns of Ghana are suggested; a name that two regions share waits for staff ([how to use it](docs/training/14-LOCATION-PACKS-AND-GEOGRAPHY.md#match-cities-at-the-checkout)).
@@ -103,7 +124,7 @@ Not on staging yet. The numbers 23 to 28 belong to other work that is being join
 
 ## 1.0.0-m3.0-dev.23, 25 December 2026 (development, database 16)
 
-Not on staging yet.
+On staging since 26 December 2026, as part of `dev.32`.
 
 - **Added:** customers can send their order confirmation to the shop on WhatsApp. An optional text field at checkout, and after the order a ready-written message with the button "Send Order Confirmation to Fulfilment via WhatsApp", on the order-received page and in the customer's account. Staff set the number and can change every text. It is a normal WhatsApp link, so it needs no WhatsApp Business account. Behind the switch "Order confirmation by WhatsApp", which is off ([guide, and the same button for other shops](docs/operations/WHATSAPP_ORDER_CONFIRMATION.md)). Asked for by the owner on 25 December.
 - **Privacy:** the text from the checkout is part of the order's customer note, and is exported and erased with the delivery details.
@@ -111,7 +132,7 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.22, 25 December 2026 (development, database 16)
 
-Not on staging yet.
+On staging since 26 December 2026, as part of `dev.32`.
 
 - **Added:** "Only the same day", a tick on a Delivery Charge. The option is hidden when it cannot arrive on the day of the order, so "Same day" is no longer sold on a Sunday or a holiday with the date of the next delivery day. Off by default. It works only while promised dates are on.
 - **Added:** when the promised date moves while a customer is at the checkout, for example just after the cut-off, the order stops once and names the old and the new date. Placing it again confirms the new date. A price and a date that both change are shown together. Paying for an older order is not stopped.
@@ -119,14 +140,14 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.21, 25 December 2026 (development, database 16)
 
-Not on staging yet.
+On staging since 26 December 2026, as part of `dev.32`.
 
 - **Added:** short messages with products, such as "Pre-order – Ready in 2 to 3 weeks" or "Good news", on product pages, in lists, in the cart and checkout, and on orders and their emails. Staff write them under Delivery Engine → Product Messages, with a start and end, and choose the products by availability type, stock and category or one by one. An order keeps the words its customer was told. Behind the switch "Messages with products", which is off ([how to use it](docs/operations/PRODUCT_MESSAGES.md)). Asked for by the owner on 25 December. Not tried with WoodMart.
 - **Database:** no change since `dev.20`.
 
 ## 1.0.0-m3.0-dev.20, 25 December 2026 (development, database 16)
 
-Not on staging yet.
+On staging since 26 December 2026, as part of `dev.32`.
 
 - **Added:** staff record goods that come back after a delivery or pickup, and parcels that come back because a delivery failed or was refused: which products and how many, why, how they come back, who pays for the way back, whether they arrived and in what state, and how it ended. A new page **Returns** lists them, and each shipment shows its own. Never more can come back than was sent.
 - **Added:** the customer sees where a return stands, in My Account with the order and on the delivery status page.
@@ -138,7 +159,7 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.19, 25 December 2026 (development, database 15)
 
-Not on staging yet.
+On staging since 26 December 2026, as part of `dev.32`.
 
 - **Fixed:** with a payment plugin such as Paystack active, the block checkout refused every order with "Your delivery choices need to be checked again", also when the customer paid in cash. The Classic checkout was not affected. The plugin now accepts other plugins on WooCommerce's payment hook, as long as its own check runs first and WooCommerce's handler is there.
 - **Tests:** the browser orders place one order while a stand-in payment plugin is active.
@@ -146,7 +167,7 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.18, 25 December 2026 (development, database 15)
 
-Not on staging yet.
+On staging since 26 December 2026, as part of `dev.32`.
 
 - **Added:** staff print a label to stick on a parcel, for deliveries, bus station parcels and store pickups. It shows the shop, the delivery option, the customer's name, address and phone number, what is still to be paid, the order number and a QR code that opens the shipment for signed-in staff. Four labels on an A4 sheet, or one on a 100 × 150 mm label printer. Buttons are on Today's Deliveries, on a rider's page and on each shipment. Behind the switch "Printed parcel labels", which is off ([how to use it](docs/training/11-STAGE-14-SHIPMENTS.md#parcel-labels)). Asked for by the owner on 25 December.
 - **Database:** no change. Nothing is stored about labels.

@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Rest\Controllers;
 
-use CetechDeliveryEngine\Application\Api\DeliverySetup\DeliverySetupReadModel;
-use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
-use CetechDeliveryEngine\Presentation\Rest\RestAuthorization;
 use CetechDeliveryEngine\Presentation\Rest\RestErrors;
 use CetechDeliveryEngine\Presentation\Rest\RestSchemas;
 
@@ -15,50 +12,34 @@ use CetechDeliveryEngine\Presentation\Rest\RestSchemas;
  * pickup, and which choices a shopper gets (staff read). Drafts are answered too, because the
  * question comes before a product is published.
  */
-final class ProductDeliveryController extends RestReadController {
+final class ProductDeliveryController extends DeliverySetupReadController {
 
 	public const ROUTE = '/products/(?P<id>[\d]+)/delivery';
 
 	public const MAX_QUANTITY = 100000;
-
-	private const PLACE = [
-		'country'  => 'Two-letter country code. Give a place to get prices.',
-		'state'    => 'Region or state code, as WooCommerce has it.',
-		'city'     => 'Town or city.',
-		'postcode' => 'Postcode.',
-	];
-
-	public function __construct( RestAuthorization $authorization, private readonly DeliverySetupReadModel $setup ) {
-		parent::__construct( $authorization );
-	}
 
 	public function register_routes(): void {
 		$this->register_get( self::ROUTE, [ $this, 'get_item' ], [ $this->authorization, 'staff_read' ], self::id_arg() + self::args() );
 	}
 
 	public function get_item( mixed $request ): \WP_REST_Response|\WP_Error {
-		$place = [];
-		foreach ( array_keys( self::PLACE ) as $name ) {
-			$place[ $name ] = self::string_param( $request, $name ) ?? '';
-		}
 		try {
-			$location = MatchingLocation::fromInput( $place );
-			$answer   = $this->setup->product(
+			$answer = $this->setup->product(
 				self::int_param( $request, 'id', 0 ),
 				self::int_param( $request, 'variation_id', 0 ),
-				$location->isPresent() ? $location : null,
+				self::place( $request ),
 				self::int_param( $request, 'quantity', 1 )
 			);
 		} catch ( \Throwable ) {
 			return RestErrors::unavailable();
 		}
 
-		return null === $answer ? RestErrors::product_not_found() : self::respond( $answer );
+		return null === $answer ? RestErrors::product_not_found() : self::respond( self::with_way_back( $answer, $request ) );
 	}
 
 	/** @return array<string, array<string, mixed>> */
 	private static function args(): array {
-		$args = [
+		return [
 			'variation_id' => [
 				'description' => 'A variation of the product. Without it, a variable product is answered for all its variations together, without choices.',
 				'type'        => 'integer',
@@ -71,12 +52,7 @@ final class ProductDeliveryController extends RestReadController {
 				'minimum'     => 1,
 				'maximum'     => self::MAX_QUANTITY,
 			],
-		];
-		foreach ( self::PLACE as $name => $description ) {
-			$args[ $name ] = [ 'description' => $description, 'type' => 'string', 'maxLength' => 100 ];
-		}
-
-		return $args;
+		] + self::shared_args();
 	}
 
 	protected function schema_title(): string {

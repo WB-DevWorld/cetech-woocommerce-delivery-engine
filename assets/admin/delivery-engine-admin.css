@@ -1796,3 +1796,446 @@
 		content: none;
 	}
 }
+
+/* Delivery Work: the list of open orders. */
+.cetech-de-work-tabs ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 0 16px;
+}
+
+.cetech-de-work-tabs li {
+	margin: 0;
+}
+
+.cetech-de-work-tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	padding: 0 14px;
+	background: #fff;
+	border: 1px solid #8c8f94;
+	border-radius: 20px;
+	color: #1d2327;
+	text-decoration: none;
+}
+
+.cetech-de-work-tab.is-current {
+	background: #1d2327;
+	border-color: #1d2327;
+	color: #fff;
+	font-weight: 600;
+}
+
+.cetech-de-work-count {
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+}
+
+.cetech-de-work-search {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 16px;
+}
+
+.cetech-de-work-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.cetech-de-work-row {
+	display: grid;
+	grid-template-columns: 3fr 2fr 2fr auto;
+	gap: 8px 24px;
+	align-items: center;
+	margin: 0 0 8px;
+	padding: 14px 16px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	overflow-wrap: anywhere;
+	scroll-margin-top: 48px;
+}
+
+.cetech-de-work-row:target {
+	outline: 2px solid #2271b1;
+}
+
+.cetech-de-work-row :is(.cetech-de-work-title, .cetech-de-work-place, .cetech-de-work-now span) {
+	display: block;
+}
+
+.cetech-de-work-title {
+	margin: 6px 0 2px;
+	font-size: 14px;
+}
+
+.cetech-de-work-go .button {
+	min-height: 40px;
+	line-height: 38px;
+	white-space: normal;
+}
+
+.cetech-de-stage {
+	display: inline-block;
+	padding: 2px 8px;
+	background: var(--cetech-de-info-bg);
+	border: 1px solid var(--cetech-de-info-border);
+	border-radius: 4px;
+	color: var(--cetech-de-info-text);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.cetech-de-stage--problem {
+	background: var(--cetech-de-error-bg);
+	border-color: var(--cetech-de-error-border);
+	color: var(--cetech-de-error-text);
+}
+
+.cetech-de-stage--finished {
+	background: var(--cetech-de-success-bg);
+	border-color: var(--cetech-de-success-border);
+	color: var(--cetech-de-success-text);
+}
+
+.cetech-de-work-pages {
+	margin-top: 16px;
+}
+
+.cetech-de-work-pages span {
+	display: inline-block;
+	padding: 6px;
+}
+
+/* One order, step by step. */
+.cetech-de-guide {
+	max-width: 960px;
+}
+
+.cetech-de-guide .cetech-de-guide-header h1 {
+	display: block;
+	margin: 0;
+	padding: 0;
+	font-size: 23px;
+	font-weight: 600;
+	line-height: 1.3;
+	overflow-wrap: anywhere;
+}
+
+.cetech-de-guide-back {
+	margin: 8px 0;
+	font-size: 14px;
+}
+
+.cetech-de-guide-back a {
+	display: inline-block;
+	padding: 6px 0;
+}
+
+.cetech-de-guide-sub {
+	margin: 6px 0 0;
+}
+
+.cetech-de-guide-steps {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 16px 0;
+	padding: 0;
+	list-style: none;
+}
+
+.cetech-de-guide-steps li {
+	display: flex;
+	flex: 1 1 190px;
+	gap: 10px;
+	align-items: center;
+	margin: 0;
+	padding: 10px 12px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+}
+
+.cetech-de-guide-steps .is-here {
+	border-color: #2271b1;
+	box-shadow: inset 0 0 0 1px #2271b1;
+}
+
+.cetech-de-guide-steps .is-problem {
+	border-color: #8a2424;
+	box-shadow: inset 0 0 0 1px #8a2424;
+}
+
+.cetech-de-guide-steps .is-viewed {
+	background: #f0f6fc;
+}
+
+.cetech-de-guide-step-mark {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	background: #f0f0f1;
+	color: #50575e;
+	font-weight: 600;
+}
+
+.is-here .cetech-de-guide-step-mark {
+	background: #2271b1;
+	color: #fff;
+}
+
+.is-problem .cetech-de-guide-step-mark {
+	background: #8a2424;
+	color: #fff;
+}
+
+.is-done .cetech-de-guide-step-mark {
+	background: #007017;
+	color: #fff;
+}
+
+.cetech-de-guide-step-name {
+	display: block;
+	font-weight: 600;
+}
+
+.cetech-de-guide-step-state {
+	color: #50575e;
+	font-size: 12px;
+}
+
+.cetech-de-task {
+	padding: 20px 24px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 8px;
+}
+
+.cetech-de-task h2 {
+	margin: 0 0 8px;
+	font-size: 20px;
+	line-height: 1.3;
+	scroll-margin-top: 48px;
+}
+
+/* The page moves the reading position here. It is not a control, so it needs no focus ring. */
+.cetech-de-task h2:focus {
+	outline: none;
+}
+
+.cetech-de-task h3 {
+	margin: 0 0 8px;
+	font-size: 14px;
+}
+
+.cetech-de-task-position {
+	margin: 0 0 4px;
+	color: #50575e;
+	font-weight: 600;
+}
+
+.cetech-de-task :is(.cetech-de-task-help, .cetech-de-task-holder) {
+	margin: 0 0 12px;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.cetech-de-receipt {
+	margin: 0 0 16px;
+	padding: 10px 14px;
+	border: 1px solid;
+	border-radius: 4px;
+	font-size: 14px;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.cetech-de-receipt--good {
+	background: var(--cetech-de-success-bg);
+	border-color: var(--cetech-de-success-border);
+	color: var(--cetech-de-success-text);
+}
+
+.cetech-de-receipt--bad {
+	background: var(--cetech-de-error-bg);
+	border-color: var(--cetech-de-error-border);
+	color: var(--cetech-de-error-text);
+}
+
+.cetech-de-task-reason {
+	margin: 0 0 16px;
+	padding: 10px 14px;
+	background: #f6f7f7;
+	border-inline-start: 4px solid #8a2424;
+}
+
+.cetech-de-task-reason p {
+	margin: 0 0 4px;
+	font-size: 14px;
+}
+
+.cetech-de-task-facts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+	gap: 20px 28px;
+	margin: 16px 0;
+	padding: 16px 0;
+	border-block: 1px solid #dcdcde;
+	overflow-wrap: anywhere;
+}
+
+.cetech-de-task-facts :is(dl, dd, ul) {
+	margin: 0;
+}
+
+.cetech-de-task-facts dl > div {
+	margin-bottom: 10px;
+}
+
+.cetech-de-task-facts dt {
+	color: #50575e;
+	font-size: 12px;
+}
+
+.cetech-de-task-goods li {
+	margin: 0 0 8px;
+	font-size: 14px;
+}
+
+/* Tools of the open step, such as the label or the rider. */
+.cetech-de-task .cetech-de-admin-section {
+	margin: 0 0 12px;
+	padding: 0;
+}
+
+.cetech-de-task .cetech-de-section-head {
+	margin-bottom: 4px;
+}
+
+.cetech-de-task .cetech-de-section-title {
+	font-size: 14px;
+}
+
+.cetech-de-task-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: flex-start;
+}
+
+.cetech-de-task-submit {
+	margin: 0;
+}
+
+.cetech-de-task .button {
+	white-space: normal;
+}
+
+.cetech-de-task-actions .button:not(.button-hero) {
+	min-height: 46px;
+	line-height: 1.3;
+	padding-block: 12px;
+}
+
+.cetech-de-task-choice {
+	margin: 0 0 8px;
+}
+
+.cetech-de-task-choice > summary.button {
+	display: inline-block;
+}
+
+.cetech-de-task-choice[open] {
+	flex: 1 1 100%;
+	padding: 12px 14px;
+	background: #f6f7f7;
+	border-radius: 4px;
+}
+
+.cetech-de-task-else {
+	margin-top: 16px;
+}
+
+.cetech-de-task-else > summary {
+	padding: 10px 0;
+	color: #2271b1;
+	cursor: pointer;
+}
+
+.cetech-de-task-next {
+	margin-top: 20px;
+	padding-top: 12px;
+	border-top: 1px solid #dcdcde;
+}
+
+.cetech-de-guide-parts {
+	margin-top: 16px;
+}
+
+.cetech-de-guide-more {
+	margin-top: 28px;
+}
+
+.cetech-de-guide-more .cetech-de-advanced {
+	margin-top: 8px;
+}
+
+.cetech-de-guide-more .cetech-de-advanced:not([open]) {
+	padding-bottom: 0;
+}
+
+.cetech-de-guide-more .cetech-de-advanced > summary {
+	padding: 14px 0;
+}
+
+@media screen and (max-width: 782px) {
+	.cetech-de-work-row {
+		grid-template-columns: 1fr;
+	}
+
+	.cetech-de-work-go .button,
+	.cetech-de-task-actions,
+	.cetech-de-task-actions > *,
+	.cetech-de-task-submit .button,
+	.cetech-de-task-next .button {
+		box-sizing: border-box;
+		width: 100%;
+		text-align: center;
+	}
+
+	.cetech-de-task {
+		padding: 16px;
+	}
+
+	/* A slim list, so the task itself is on the first screen. */
+	.cetech-de-guide-steps {
+		gap: 0;
+		background: #fff;
+		border: 1px solid #dcdcde;
+		border-radius: 8px;
+	}
+
+	.cetech-de-guide-steps li {
+		flex: 1 1 100%;
+		padding: 6px 12px;
+		border: 0;
+	}
+
+	.cetech-de-guide-step-text {
+		display: flex;
+		flex: 1;
+		justify-content: space-between;
+		gap: 8px;
+	}
+}

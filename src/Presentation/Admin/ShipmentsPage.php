@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Admin;
 
-use CetechDeliveryEngine\Application\Shipment\CollectionHold;
+use CetechDeliveryEngine\Application\Shipment\DayDeliveriesQuery;
+use CetechDeliveryEngine\Application\Shipment\DeliveryContact;
+use CetechDeliveryEngine\Application\Shipment\DeliveryJourney;
+use CetechDeliveryEngine\Application\Shipment\DeliveryWorkQuery;
 use CetechDeliveryEngine\Application\Shipment\ManualShipmentCreationMessages;
 use CetechDeliveryEngine\Application\Shipment\ManualShipmentCreationPreview;
 use CetechDeliveryEngine\Application\Shipment\ManualShipmentCreationPreviewFactory;
@@ -14,8 +17,8 @@ use CetechDeliveryEngine\Application\Shipment\ShipmentEtaService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentListRow;
 use CetechDeliveryEngine\Application\Shipment\ShipmentService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusChangeRequest;
+use CetechDeliveryEngine\Application\Shipment\ShipmentStatusChangeResult;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
-use CetechDeliveryEngine\Application\Shipment\ShipmentStatusTransitionPolicy;
 use CetechDeliveryEngine\Application\Shipment\ShipmentTrackingInput;
 use CetechDeliveryEngine\Application\Shipment\ShipmentTrackingService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentWorkspaceDetail;
@@ -24,7 +27,6 @@ use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Shipment\Shipment;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentEvent;
-use CetechDeliveryEngine\Domain\Shipment\ShipmentItem;
 
 /**
  * WordPress-native staff Shipments list and detail workspace.
@@ -35,13 +37,15 @@ final class ShipmentsPage {
 
 	public const SLUG = 'cetech-delivery-engine-shipments';
 
-	/** Fires on a shipment's own page, after its status controls: ( Shipment $shipment ). */
+	/** Fires on a shipment's own page, under the open task: ( Shipment $shipment, DeliveryJourney $journey ). */
 	public const DETAIL_PANELS_ACTION = 'cetech_de_shipment_detail_panels';
 
 	public const ACTION_SAVE_TRACKING          = 'cetech_de_save_shipment_tracking';
 	public const ACTION_CHANGE_STATUS          = 'cetech_de_change_shipment_status';
 	public const ACTION_CORRECT_STATUS         = 'cetech_de_correct_shipment_status';
 	public const ACTION_KEEP_LONGER            = 'cetech_de_keep_pickup_longer';
+	public const ACTION_PACKED                 = 'cetech_de_record_goods_packed';
+	public const ACTION_RETURN_TO_STEP         = 'cetech_de_return_shipment_to_step';
 	public const ACTION_UPDATE_ETA             = 'cetech_de_update_shipment_eta';
 	public const ACTION_CREATE_FROM_ORDER      = 'cetech_de_create_shipment_from_order';
 
@@ -54,7 +58,8 @@ final class ShipmentsPage {
 		private readonly ?ShipmentEtaService $eta = null,
 		private readonly ?ShipmentActivityCursor $activity = null,
 		private readonly ?ShipmentService $creation = null,
-		private readonly ?ManualShipmentCreationPreviewFactory $preview = null
+		private readonly ?ManualShipmentCreationPreviewFactory $preview = null,
+		private readonly ?DeliveryWorkQuery $work = null
 	) {
 	}
 
@@ -68,6 +73,12 @@ final class ShipmentsPage {
 		);
 	}
 
+	/** Whether this request is about one order, not the list. */
+	public static function is_one_order(): bool {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reads which page is open.
+		return isset( $_GET['shipment'] ) || isset( $_GET[ ManualShipmentCreationPreviewFactory::ORDER_ID_QUERY ] );
+	}
+
 	public function handle_actions(): void {
 		if ( ! $this->actions instanceof AdminActionHandler ) {
 			return;
@@ -75,6 +86,8 @@ final class ShipmentsPage {
 
 		$this->handle_tracking_action();
 		$this->handle_status_action();
+		$this->handle_packed_action();
+		$this->handle_return_to_step_action();
 		$this->handle_correction_action();
 		$this->handle_keep_longer_action();
 		$this->handle_eta_action();
@@ -120,7 +133,7 @@ final class ShipmentsPage {
 
 		$this->actions->redirect(
 			self::SLUG,
-			[ 'shipment' => (string) max( 0, $shipment_id ) ]
+			$this->return_args( $shipment_id )
 		);
 	}
 
@@ -181,7 +194,7 @@ final class ShipmentsPage {
 			$this->actions->notices()->flash_error(
 				__( 'You do not have permission to perform this action.', 'cetech-woocommerce-delivery-engine' )
 			);
-			$this->actions->redirect( self::SLUG, [ 'shipment' => (string) max( 0, $shipment_id ) ] );
+			$this->actions->redirect( self::SLUG, $this->return_args( $shipment_id ) );
 		}
 
 		$result = $this->status->keep_for_collection( $shipment_id, $note, $this->actor_id() );
@@ -194,24 +207,77 @@ final class ShipmentsPage {
 
 		$this->actions->redirect(
 			self::SLUG,
-			[ 'shipment' => (string) max( 0, $shipment_id ) ]
+			$this->return_args( $shipment_id )
 		);
 	}
 
+	private function handle_packed_action(): void {
+		if ( ! $this->status instanceof ShipmentStatusService || ! $this->actions->verify_post( self::ACTION_PACKED, self::ACTION_PACKED, 'update_shipment_status', self::SLUG ) ) {
+			return;
+		}
+
+		$this->require_records();
+
+		$shipment_id = $this->posted_shipment_id();
+		$result      = $this->status->record_packed( $shipment_id, true, $this->actor_id() );
+
+		if ( $result->ok ) {
+			$this->actions->notices()->flash_success( __( 'Saved: the goods are packed.', 'cetech-woocommerce-delivery-engine' ) );
+		} else {
+			$this->flash_refusal( $result, $shipment_id, '' );
+		}
+
+		$this->actions->redirect( self::SLUG, $this->return_args( $shipment_id, $result->ok ) );
+	}
+
+	/** Staff go back to a finished step because it was recorded by mistake. It is a correction, so nobody gets an email. */
+	private function handle_return_to_step_action(): void {
+		if ( ! $this->status instanceof ShipmentStatusService || ! $this->actions->verify_post( self::ACTION_RETURN_TO_STEP, self::ACTION_RETURN_TO_STEP, 'update_shipment_status', self::SLUG ) ) {
+			return;
+		}
+
+		$this->require_records();
+
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified by AdminActionHandler::verify_post().
+		$step   = isset( $_POST['step'] ) ? sanitize_key( wp_unslash( (string) $_POST['step'] ) ) : '';
+		$reason = isset( $_POST['status_reason'] ) ? (string) wp_unslash( (string) $_POST['status_reason'] ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+		$shipment_id = $this->posted_shipment_id();
+		$detail      = $this->query->detail( $shipment_id );
+		$journey     = null === $detail ? null : DeliveryJourney::from_history( $detail->shipment, $detail->events );
+		$target      = DeliveryJourney::status_at( $step );
+
+		if ( null === $detail || null === $journey || null === $target || $this->changed_meanwhile( $detail->shipment ) || ! ( $journey->is_done( $step ) || ( $journey->is_cancelled() && DeliveryJourney::CHECK === $step ) ) ) {
+			$this->flash_refusal( null, $shipment_id, $reason );
+			$this->actions->redirect( self::SLUG, $this->return_args( $shipment_id ) );
+		}
+
+		$result = $target === $detail->shipment->status
+			? $this->status->record_packed( $shipment_id, DeliveryJourney::SEND === $step, $this->actor_id() )
+			: $this->status->change( $shipment_id, $target, ShipmentStatusChangeRequest::staff_correction( $reason, $this->actor_id() ) );
+
+		if ( $result->ok && DeliveryJourney::SEND === $step ) {
+			$this->status->record_packed( $shipment_id, true, $this->actor_id() );
+		}
+
+		if ( $result->ok ) {
+			/* translators: %s: name of the step */
+			$this->actions->notices()->flash_success( sprintf( __( 'Saved: this order is back at "%s". The customer got no email about it.', 'cetech-woocommerce-delivery-engine' ), DeliveryTaskText::step( $step ) ) );
+		} else {
+			$this->flash_refusal( $result, $shipment_id, $reason );
+		}
+
+		$this->actions->redirect( self::SLUG, $this->return_args( $shipment_id ) );
+	}
+
 	private function apply_status_post( bool $correction ): void {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified by AdminActionHandler::verify_post().
-		$shipment_id = isset( $_POST['shipment_id'] ) ? absint( wp_unslash( (string) $_POST['shipment_id'] ) ) : 0;
+		$shipment_id = $this->posted_shipment_id();
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified by AdminActionHandler::verify_post().
 		$target_raw = isset( $_POST['target_status'] ) ? sanitize_key( wp_unslash( (string) $_POST['target_status'] ) ) : '';
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified by AdminActionHandler::verify_post().
 		$reason = isset( $_POST['status_reason'] ) ? (string) wp_unslash( (string) $_POST['status_reason'] ) : '';
 
-		if ( ! $this->flags->is_enabled( 'enable_shipment_records' ) ) {
-			$this->actions->notices()->flash_error(
-				__( 'You do not have permission to perform this action.', 'cetech-woocommerce-delivery-engine' )
-			);
-			$this->actions->redirect( self::SLUG, [ 'shipment' => (string) max( 0, $shipment_id ) ] );
-		}
+		$this->require_records();
 
 		$target = $this->status->target_from_request( $target_raw );
 
@@ -219,7 +285,14 @@ final class ShipmentsPage {
 			$this->actions->notices()->flash_error(
 				__( 'That shipment status is not recognised.', 'cetech-woocommerce-delivery-engine' )
 			);
-			$this->actions->redirect( self::SLUG, [ 'shipment' => (string) max( 0, $shipment_id ) ] );
+			$this->actions->redirect( self::SLUG, $this->return_args( $shipment_id ) );
+		}
+
+		$current = $this->query->detail( $shipment_id )?->shipment;
+
+		if ( null !== $current && $target !== $current->status && $this->changed_meanwhile( $current ) ) {
+			$this->flash_refusal( null, $shipment_id, $reason );
+			$this->actions->redirect( self::SLUG, $this->return_args( $shipment_id ) );
 		}
 
 		$request = $correction
@@ -229,15 +302,80 @@ final class ShipmentsPage {
 		$result = $this->status->change( $shipment_id, $target, $request );
 
 		if ( $result->ok ) {
-			$this->actions->notices()->flash_success( $result->message );
+			$this->actions->notices()->flash_success(
+				null === $result->shipment || $correction ? $result->message : DeliveryTaskText::recorded( $target, $result->shipment->isPickup() )
+			);
 		} else {
-			$this->actions->notices()->flash_error( $result->message );
+			$this->flash_refusal( $result, $shipment_id, $reason );
 		}
 
-		$this->actions->redirect(
-			self::SLUG,
-			[ 'shipment' => (string) max( 0, $shipment_id ) ]
-		);
+		$this->actions->redirect( self::SLUG, $this->return_args( $shipment_id, $result->ok && ! $correction ) );
+	}
+
+	private function posted_shipment_id(): int {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified by AdminActionHandler::verify_post().
+		return isset( $_POST['shipment_id'] ) ? absint( wp_unslash( (string) $_POST['shipment_id'] ) ) : 0;
+	}
+
+	private function require_records(): void {
+		if ( ! $this->flags->is_enabled( 'enable_shipment_records' ) ) {
+			$this->actions->notices()->flash_error(
+				__( 'You do not have permission to perform this action.', 'cetech-woocommerce-delivery-engine' )
+			);
+			$this->actions->redirect( self::SLUG, $this->return_args( $this->posted_shipment_id() ) );
+		}
+	}
+
+	/** Whether somebody else moved the shipment on while this person's page was open. */
+	private function changed_meanwhile( Shipment $current ): bool {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified by AdminActionHandler::verify_post().
+		$expected = isset( $_POST['expected_status'] ) ? sanitize_key( wp_unslash( (string) $_POST['expected_status'] ) ) : '';
+
+		return '' !== $expected && $expected !== $current->status->value;
+	}
+
+	/**
+	 * Says why nothing was saved, what the shipment is now, and gives back what the person typed.
+	 *
+	 * @param ShipmentStatusChangeResult|null $result Null when somebody else was faster.
+	 */
+	private function flash_refusal( ?ShipmentStatusChangeResult $result, int $shipment_id, string $typed ): void {
+		$text = null === $result ? '' : $result->message;
+
+		if ( null === $result || in_array( $result->code, [ 'concurrent_edit', 'transition_not_allowed' ], true ) ) {
+			$shipment = $this->query->detail( $shipment_id )?->shipment;
+
+			if ( null !== $shipment ) {
+				/* translators: %s: shipment status */
+				$text = sprintf( __( 'Nothing was saved. This order changed while your page was open. It is now "%s". Look at the step below before you go on.', 'cetech-woocommerce-delivery-engine' ), $shipment->status->label() );
+			} elseif ( '' === $text ) {
+				$text = __( 'That shipment could not be found.', 'cetech-woocommerce-delivery-engine' );
+			}
+		}
+
+		$typed = trim( sanitize_textarea_field( $typed ) );
+
+		if ( '' !== $typed ) {
+			/* translators: %s: what the person typed */
+			$text .= ' ' . sprintf( __( 'You had typed: "%s"', 'cetech-woocommerce-delivery-engine' ), $typed );
+		}
+
+		$this->actions->notices()->flash_error( $text );
+	}
+
+	/**
+	 * Back to the same shipment, still knowing the list the person came from.
+	 *
+	 * @param bool $moved_on Whether the order just left a step, so the page can offer the next order of that list.
+	 *
+	 * @return array<string, string>
+	 */
+	private function return_args( int $shipment_id, bool $moved_on = false ): array {
+		$args = [ 'shipment' => (string) max( 0, $shipment_id ) ] + StaffReturn::from_request()->args();
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified by AdminActionHandler::verify_post().
+		$from = $moved_on && isset( $_POST['from_stage'] ) ? sanitize_key( wp_unslash( (string) $_POST['from_stage'] ) ) : '';
+
+		return in_array( $from, DeliveryJourney::OPEN_STAGES, true ) ? $args + [ 'from' => $from ] : $args;
 	}
 
 	private function handle_eta_action(): void {
@@ -265,13 +403,13 @@ final class ShipmentsPage {
 			$this->actions->notices()->flash_error(
 				__( 'You do not have permission to perform this action.', 'cetech-woocommerce-delivery-engine' )
 			);
-			$this->actions->redirect( self::SLUG, [ 'shipment' => (string) max( 0, $shipment_id ) ] );
+			$this->actions->redirect( self::SLUG, $this->return_args( $shipment_id ) );
 		}
 
 		$detail = $this->query->detail( $shipment_id );
 		if ( null === $detail || ! PromiseShipmentLegacyEtaGuard::allows_text_edit( $detail->shipment ) ) {
 			$this->actions->notices()->flash_error( __( 'This shipment requires the protected current estimate editor under Service Promises.', 'cetech-woocommerce-delivery-engine' ) );
-			$this->actions->redirect( self::SLUG, [ 'shipment' => (string) max( 0, $shipment_id ) ] );
+			$this->actions->redirect( self::SLUG, $this->return_args( $shipment_id ) );
 		}
 
 		$result = $this->eta->update_current( $shipment_id, $eta, $reason, $this->actor_id() );
@@ -284,7 +422,7 @@ final class ShipmentsPage {
 
 		$this->actions->redirect(
 			self::SLUG,
-			[ 'shipment' => (string) max( 0, $shipment_id ) ]
+			$this->return_args( $shipment_id )
 		);
 	}
 
@@ -326,7 +464,14 @@ final class ShipmentsPage {
 			? [ 'shipment' => (string) $first->id ]
 			: [ ManualShipmentCreationPreviewFactory::ORDER_ID_QUERY => (string) $order_id ];
 
+		$redirect_args += StaffReturn::from_request()->args();
+
 		if ( \CetechDeliveryEngine\Domain\Enum\ShipmentCreationOutcome::Created === $outcome ) {
+			if ( $this->start_created( $result->shipments ) && null !== $first ) {
+				$this->actions->notices()->flash_success( DeliveryTaskText::recorded( ShipmentStatus::Processing, $first->isPickup() ) );
+				$this->actions->redirect( self::SLUG, $redirect_args + [ 'from' => DeliveryJourney::STAGE_NEW ] );
+			}
+
 			$this->actions->notices()->flash_success( ManualShipmentCreationMessages::created( [] !== array_filter( $result->shipments, static fn ( Shipment $shipment ): bool => $shipment->isPickup() ) ) );
 			$this->actions->redirect( self::SLUG, $redirect_args );
 		}
@@ -352,8 +497,27 @@ final class ShipmentsPage {
 		$this->actions->notices()->flash_error( $message );
 		$this->actions->redirect(
 			self::SLUG,
-			[ ManualShipmentCreationPreviewFactory::ORDER_ID_QUERY => (string) $order_id ]
+			[ ManualShipmentCreationPreviewFactory::ORDER_ID_QUERY => (string) $order_id ] + StaffReturn::from_request()->args()
 		);
+	}
+
+	/**
+	 * The person has just checked the order, so its parts go straight on to packing.
+	 *
+	 * @param list<Shipment> $shipments
+	 */
+	private function start_created( array $shipments ): bool {
+		if ( [] === $shipments || ! $this->can_change_status() ) {
+			return false;
+		}
+
+		$started = true;
+
+		foreach ( $shipments as $shipment ) {
+			$started = $this->status->change( $shipment->id, ShipmentStatus::Processing, ShipmentStatusChangeRequest::staff_normal( '', $this->actor_id() ) )->ok && $started;
+		}
+
+		return $started;
 	}
 
 	private function actor_id(): ?int {
@@ -410,15 +574,14 @@ final class ShipmentsPage {
 		AdminPageLayout::render_page_header(
 			__( 'Delivery Engine', 'cetech-woocommerce-delivery-engine' ),
 			__( 'Shipments', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Review delivery shipments created from paid WooCommerce orders, or create a shipment from a Cash on Delivery order using the historical order record.', 'cetech-woocommerce-delivery-engine' ),
+			__( 'Every delivery and pickup, finished ones too. To see what has to be done now, open Delivery Work.', 'cetech-woocommerce-delivery-engine' ),
 			null,
 			[
-				'label' => __( "Today's deliveries", 'cetech-woocommerce-delivery-engine' ),
-				'url'   => TodaysDeliveriesPage::url(),
+				'label' => __( 'Delivery Work', 'cetech-woocommerce-delivery-engine' ),
+				'url'   => DeliveryWorkPage::url(),
 			]
 		);
 
-		$this->render_create_from_order_lookup();
 		$this->render_filters( $search, $status );
 
 		if ( [] === $result->rows ) {
@@ -434,14 +597,17 @@ final class ShipmentsPage {
 				);
 			}
 
+			$this->render_create_from_order_lookup();
 			AdminPageLayout::close_page();
 			return;
 		}
 
-		$rows = [];
+		$rows     = [];
+		$back     = StaffReturn::to( StaffReturn::SHIPMENTS, [ 's' => $search, 'status' => $status, 'paged' => $page > 1 ? $page : '' ] );
+		$journeys = $this->work?->journeys( array_map( static fn ( ShipmentListRow $row ): Shipment => $row->shipment, $result->rows ) ) ?? [];
 
 		foreach ( $result->rows as $row ) {
-			$rows[] = $this->list_row_cells( $row );
+			$rows[] = $this->list_row_cells( $row, $back, $journeys[ $row->shipment->id ] ?? DeliveryJourney::of( $row->shipment ) );
 		}
 
 		AdminPageRenderer::render_table(
@@ -461,99 +627,76 @@ final class ShipmentsPage {
 		);
 
 		$this->render_pagination( $result->page, $result->total_pages(), $search, $status );
+		$this->render_create_from_order_lookup();
 
 		AdminPageLayout::close_page();
 	}
 
 	private function render_detail( int $shipment_id ): void {
-		$detail = $this->query->detail( $shipment_id );
+		$detail  = $this->query->detail( $shipment_id );
+		$back    = StaffReturn::from_request();
+		$receipt = $this->actions?->notices()->take_notice();
 
-		AdminPageLayout::open_page();
-		if ( $this->actions instanceof AdminActionHandler ) {
-			$this->actions->notices()->render_notices();
-		}
-		AdminPageLayout::render_page_header(
-			__( 'Delivery Engine', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Shipment', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Shipment details from the historical paid-order record. Tracking, status, and the current estimate can be updated here. The original checkout estimate and paid delivery charge stay unchanged.', 'cetech-woocommerce-delivery-engine' ),
-			null,
-			[
-				'label' => __( 'Back to shipments', 'cetech-woocommerce-delivery-engine' ),
-				'url'   => $this->list_url(),
-			]
-		);
+		AdminPageLayout::open_page( 'cetech-de-guide' );
 
 		if ( null === $detail ) {
 			AdminPageLayout::render_empty_state(
 				__( 'Shipment not found.', 'cetech-woocommerce-delivery-engine' ),
-				__( 'That shipment record is not available.', 'cetech-woocommerce-delivery-engine' )
+				__( 'That shipment record is not available.', 'cetech-woocommerce-delivery-engine' ),
+				$back->label(),
+				$back->url()
 			);
 			AdminPageLayout::close_page();
 			return;
 		}
 
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- chooses what to show, changes nothing.
+		$viewed = isset( $_GET['step'] ) ? sanitize_key( wp_unslash( (string) $_GET['step'] ) ) : '';
+		$from   = isset( $_GET['from'] ) ? sanitize_key( wp_unslash( (string) $_GET['from'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 		$shipment = $detail->shipment;
+		$journey  = DeliveryJourney::from_history( $shipment, $detail->events );
 
-		AdminPageLayout::open_section( __( 'Shipment summary', 'cetech-woocommerce-delivery-engine' ) );
-		$this->render_definition_table(
-			[
-				[ __( 'Shipment', 'cetech-woocommerce-delivery-engine' ), esc_html( ShipmentPresentation::staff_reference( $shipment ) ) ],
-				[ __( 'Status', 'cetech-woocommerce-delivery-engine' ), $this->status_html( $shipment ) ],
-				[ __( 'Order', 'cetech-woocommerce-delivery-engine' ), $this->order_html( $detail->order_number, $detail->order_edit_url ) ],
-				[ __( 'Customer', 'cetech-woocommerce-delivery-engine' ), esc_html( $detail->customer_label ) ],
-				[ __( 'Created', 'cetech-woocommerce-delivery-engine' ), esc_html( ShipmentPresentation::timestamp( $shipment->created_at ) ) ],
-				[ __( 'Updated', 'cetech-woocommerce-delivery-engine' ), esc_html( ShipmentPresentation::timestamp( $shipment->updated_at ) ) ],
-			]
-		);
-		AdminPageLayout::close_section();
+		( new ShipmentGuide( $this->flags, $this->query, $this->work ) )->render( $detail, $back, $receipt, $viewed, $from, $this->can_change_status() );
 
-		AdminPageLayout::open_section( __( 'Delivery', 'cetech-woocommerce-delivery-engine' ) );
-		$this->render_definition_table( $this->delivery_rows( $detail ) );
-		AdminPageLayout::close_section();
+		do_action( self::DETAIL_PANELS_ACTION, $shipment, $journey );
 
-		if ( $this->can_change_status() ) {
-			$this->render_status_controls( $shipment );
-		}
+		echo '<div class="cetech-de-guide-more"><h2>' . esc_html__( 'More about this order', 'cetech-woocommerce-delivery-engine' ) . '</h2>';
 
-		do_action( self::DETAIL_PANELS_ACTION, $shipment );
+		AdminPageLayout::open_advanced( $shipment->isPickup() ? __( 'Note for the customer', 'cetech-woocommerce-delivery-engine' ) : __( 'Tracking and note for the customer', 'cetech-woocommerce-delivery-engine' ) );
+		$this->can_edit_tracking() ? $this->render_tracking_form( $shipment ) : $this->render_definition_table( $this->tracking_rows( $shipment ) );
+		AdminPageLayout::close_advanced();
 
 		if ( $this->can_update_eta() ) {
+			AdminPageLayout::open_advanced( __( 'Change the estimate', 'cetech-woocommerce-delivery-engine' ) );
 			$this->render_eta_form( $shipment );
+			AdminPageLayout::close_advanced();
 		}
 
-		AdminPageLayout::open_section( __( 'Items', 'cetech-woocommerce-delivery-engine' ) );
-		$this->render_items( $detail );
-		AdminPageLayout::close_section();
+		AdminPageLayout::open_advanced( __( 'Charge and internal details', 'cetech-woocommerce-delivery-engine' ) );
+		$this->render_definition_table( $this->record_rows( $detail ) );
+		AdminPageLayout::close_advanced();
 
-		AdminPageLayout::open_section( $shipment->isPickup() ? __( 'Customer note', 'cetech-woocommerce-delivery-engine' ) : __( 'Tracking', 'cetech-woocommerce-delivery-engine' ) );
-		if ( $this->can_edit_tracking() ) {
-			$this->render_tracking_form( $shipment );
-		} else {
-			$this->render_definition_table( $this->tracking_rows( $shipment ) );
-		}
-		AdminPageLayout::close_section();
-
-		$operations = $this->operations_rows( $shipment );
-
-		if ( [] !== $operations ) {
-			AdminPageLayout::open_section( __( 'Operations', 'cetech-woocommerce-delivery-engine' ) );
-			$this->render_definition_table( $operations );
-			AdminPageLayout::close_section();
-		}
-
-		AdminPageLayout::open_section( __( 'History', 'cetech-woocommerce-delivery-engine' ) );
+		AdminPageLayout::open_advanced( __( 'History: who did what', 'cetech-woocommerce-delivery-engine' ) );
 		$this->render_history( $detail );
-		AdminPageLayout::close_section();
+		AdminPageLayout::close_advanced();
 
+		if ( $this->can_change_status() ) {
+			AdminPageLayout::open_advanced( __( 'Correct status', 'cetech-woocommerce-delivery-engine' ) );
+			$this->render_correction_form( $shipment );
+			AdminPageLayout::close_advanced();
+		}
+
+		echo '</div>';
 		AdminPageLayout::close_page();
 	}
 
 	private function render_create_from_order_lookup(): void {
 		$requested = $this->requested_create_order_id();
 
+		AdminPageLayout::open_advanced( __( 'Create shipment from order', 'cetech-woocommerce-delivery-engine' ) );
 		echo '<div class="cetech-de-create-from-order">';
-		echo '<h2>' . esc_html__( 'Create shipment from order', 'cetech-woocommerce-delivery-engine' ) . '</h2>';
-		echo '<p class="description">' . esc_html__( 'Look up a WooCommerce order and create its delivery shipment from the historical Delivery Engine record. Current product settings are not used.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Only for an order that is missing. Paid orders come by themselves, and cash on delivery orders wait in Delivery Work.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		echo '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '">';
 		echo '<input type="hidden" name="page" value="' . esc_attr( self::SLUG ) . '" />';
 		echo '<label for="cetech-de-create-order-id">' . esc_html__( 'WooCommerce Order ID', 'cetech-woocommerce-delivery-engine' ) . '</label> ';
@@ -561,27 +704,36 @@ final class ShipmentsPage {
 		echo '<button type="submit" class="button">' . esc_html__( 'Find order', 'cetech-woocommerce-delivery-engine' ) . '</button>';
 		echo '</form>';
 		echo '</div>';
+		AdminPageLayout::close_advanced();
 	}
 
+	/**
+	 * The first step of a cash on delivery order: check it. The same frame as every other step.
+	 */
 	private function render_create_preview( int $order_id ): void {
 		$preview = $this->preview->from_order_id( $order_id );
+		$back    = StaffReturn::from_request();
+		$receipt = $this->actions?->notices()->take_notice();
+		$pickup  = [] === array_filter( $preview->groups, static fn ( $group ): bool => __( 'Store pickup', 'cetech-woocommerce-delivery-engine' ) !== $group->fulfilment_label );
+		$steps   = $pickup ? [ DeliveryJourney::CHECK, DeliveryJourney::PREPARE, DeliveryJourney::COLLECT ] : [ DeliveryJourney::CHECK, DeliveryJourney::PACK, DeliveryJourney::SEND, DeliveryJourney::DELIVER ];
 
-		AdminPageLayout::open_page();
-		if ( $this->actions instanceof AdminActionHandler ) {
-			$this->actions->notices()->render_notices();
+		AdminPageLayout::open_page( 'cetech-de-guide' );
+		echo '<header class="cetech-de-guide-header"><p class="cetech-de-guide-back"><a href="' . esc_url( $back->url() ) . '"><span aria-hidden="true">←</span> ' . esc_html( $back->label() ) . '</a></p>';
+		/* translators: %s: order number */
+		echo '<h1>' . esc_html( sprintf( __( 'Order %s', 'cetech-woocommerce-delivery-engine' ), '' !== $preview->order_number ? $preview->order_number : (string) $order_id ) . ( '' !== $preview->customer_name ? ' · ' . $preview->customer_name : '' ) ) . '</h1></header>';
+
+		if ( $preview->can_create() ) {
+			ShipmentGuide::render_new_order_steps( $steps );
 		}
-		AdminPageLayout::render_page_header(
-			__( 'Delivery Engine', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Create shipment from order', 'cetech-woocommerce-delivery-engine' ),
-			__( 'Confirm the historical order details before creating a delivery shipment. Customer payment and totals stay in WooCommerce.', 'cetech-woocommerce-delivery-engine' ),
-			null,
-			[
-				'label' => __( 'Back to shipments', 'cetech-woocommerce-delivery-engine' ),
-				'url'   => $this->list_url(),
-			]
-		);
 
-		echo '<p>' . esc_html( $preview->message ) . '</p>';
+		echo '<section class="cetech-de-task" aria-labelledby="cetech-de-task">';
+
+		if ( null !== $receipt ) {
+			echo '<p class="cetech-de-receipt cetech-de-receipt--' . ( 'error' === $receipt['type'] ? 'bad' : 'good' ) . '" role="' . ( 'error' === $receipt['type'] ? 'alert' : 'status' ) . '">' . esc_html( $receipt['message'] ) . '</p>';
+		}
+
+		echo '<h2 id="cetech-de-task" tabindex="-1">' . esc_html( $preview->can_create() ? DeliveryTaskText::step( DeliveryJourney::CHECK ) : __( 'Nothing to start here', 'cetech-woocommerce-delivery-engine' ) ) . '</h2>';
+		echo '<p class="cetech-de-task-help">' . esc_html( $preview->can_create() ? __( 'Read the order below. Check that the goods are in the shop and that you can reach the customer. Customer payment and totals stay in WooCommerce.', 'cetech-woocommerce-delivery-engine' ) : $preview->message ) . '</p>';
 
 		if ( null !== $preview->order_id ) {
 			$order_cell = esc_html( $preview->order_number );
@@ -590,17 +742,27 @@ final class ShipmentsPage {
 				$order_cell = '<a href="' . esc_url( $preview->order_url ) . '">' . $order_cell . '</a>';
 			}
 
-			AdminPageLayout::open_section( __( 'Order', 'cetech-woocommerce-delivery-engine' ) );
-			$this->render_definition_table(
-				[
-					[ __( 'WooCommerce order', 'cetech-woocommerce-delivery-engine' ), $order_cell ],
-					[ __( 'Customer', 'cetech-woocommerce-delivery-engine' ), esc_html( $preview->customer_name !== '' ? $preview->customer_name : '—' ) ],
-					[ __( 'Order date', 'cetech-woocommerce-delivery-engine' ), esc_html( $preview->order_date !== '' ? $preview->order_date : '—' ) ],
-					[ __( 'Payment method', 'cetech-woocommerce-delivery-engine' ), esc_html( $preview->payment_method_label !== '' ? $preview->payment_method_label : '—' ) ],
-					[ __( 'Destination', 'cetech-woocommerce-delivery-engine' ), esc_html( $preview->destination_summary !== '' ? $preview->destination_summary : '—' ) ],
-				]
-			);
-			AdminPageLayout::close_section();
+			$order   = function_exists( 'wc_get_order' ) ? wc_get_order( $preview->order_id ) : null;
+			$contact = $order instanceof \WC_Order ? DeliveryContact::from_order( $order ) : null;
+			$unpaid  = $order instanceof \WC_Order ? DayDeliveriesQuery::unpaid_amount( $order ) : null;
+			$rows    = [
+				[ __( 'WooCommerce order', 'cetech-woocommerce-delivery-engine' ), $order_cell ],
+				[ __( 'Order date', 'cetech-woocommerce-delivery-engine' ), esc_html( $preview->order_date !== '' ? $preview->order_date : '—' ) ],
+				[ __( 'Destination', 'cetech-woocommerce-delivery-engine' ), null === $contact || [] === $contact->address_lines ? esc_html( $preview->destination_summary !== '' ? $preview->destination_summary : '—' ) : ShipmentPresentation::address_html( $contact ) ],
+				[ __( 'Phone', 'cetech-woocommerce-delivery-engine' ), ShipmentPresentation::phone_html( $contact, $preview->order_number ) ],
+				[ __( 'Payment method', 'cetech-woocommerce-delivery-engine' ), esc_html( $preview->payment_method_label !== '' ? $preview->payment_method_label : '—' ) ],
+			];
+
+			if ( null !== $contact && '' !== $contact->customer_note ) {
+				$rows[] = [ __( 'Note from the customer', 'cetech-woocommerce-delivery-engine' ), '<strong>' . esc_html( $contact->customer_note ) . '</strong>' ];
+			}
+
+			if ( null !== $unpaid && $order instanceof \WC_Order ) {
+				/* translators: %s: amount of money */
+				$rows[] = [ __( 'Payment', 'cetech-woocommerce-delivery-engine' ), '<strong>' . esc_html( sprintf( __( 'Collect %s from the customer, for the whole order', 'cetech-woocommerce-delivery-engine' ), ShipmentPresentation::amount( $unpaid, (string) $order->get_currency() ) ) ) . '</strong>' ];
+			}
+
+			$this->render_definition_table( $rows );
 		}
 
 		if ( [] !== $preview->groups ) {
@@ -679,14 +841,22 @@ final class ShipmentsPage {
 		}
 
 		if ( $preview->can_create() && $this->creation instanceof ShipmentService ) {
-			echo '<form method="post" action="">';
+			echo '<form method="post" action="" data-cetech-de-once>';
 			echo AdminFormHelper::nonce_field_html( self::ACTION_CREATE_FROM_ORDER );
 			echo '<input type="hidden" name="cetech_de_action" value="' . esc_attr( self::ACTION_CREATE_FROM_ORDER ) . '" />';
 			echo '<input type="hidden" name="order_id" value="' . esc_attr( (string) $preview->order_id ) . '" />';
-			echo '<p><button type="submit" class="button button-primary">' . esc_html__( 'Create shipment', 'cetech-woocommerce-delivery-engine' ) . '</button></p>';
+			echo $back->field_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there.
+			echo '<p class="cetech-de-task-submit"><button type="submit" class="button button-primary button-hero">' . esc_html(
+				$this->can_change_status()
+					? DeliveryTaskText::button( ShipmentStatus::AwaitingFulfilment, ShipmentStatus::Processing, $pickup )
+					: __( 'Create shipment', 'cetech-woocommerce-delivery-engine' )
+			) . '</button></p>';
 			echo '</form>';
+		} else {
+			echo '<p><a class="button button-primary" href="' . esc_url( $back->url() ) . '">' . esc_html( $back->label() ) . '</a></p>';
 		}
 
+		echo '</section>';
 		AdminPageLayout::close_page();
 	}
 
@@ -717,10 +887,10 @@ final class ShipmentsPage {
 	/**
 	 * @return list<string>
 	 */
-	private function list_row_cells( ShipmentListRow $row ): array {
+	private function list_row_cells( ShipmentListRow $row, StaffReturn $back, DeliveryJourney $journey ): array {
 		$shipment  = $row->shipment;
 		$reference = ShipmentPresentation::staff_reference( $shipment );
-		$detail    = $this->detail_url( $shipment->id );
+		$detail    = $back->shipment_url( $shipment->id );
 		$eta       = esc_html( ShipmentPresentation::list_eta_label( $shipment ) );
 
 		if ( ShipmentPresentation::eta_original_and_current_differ( $shipment ) ) {
@@ -728,12 +898,12 @@ final class ShipmentsPage {
 		}
 
 		return [
-			'<a href="' . esc_url( $detail ) . '"><strong>' . esc_html( $reference ) . '</strong></a>',
+			'<a id="' . esc_attr( StaffReturn::row_id( $shipment->id ) ) . '" href="' . esc_url( $detail ) . '"><strong>' . esc_html( $reference ) . '</strong></a>',
 			$this->order_html( $row->order_number, $row->order_edit_url ),
 			esc_html( $row->customer_label ),
 			esc_html( ShipmentPresentation::delivery_option_label( $shipment ) ),
 			esc_html( ShipmentPresentation::item_count_label( $row->item_count ) ),
-			$this->status_html( $shipment ),
+			$this->status_html( $shipment ) . ( $journey->is_finished() ? '' : '<br /><span class="description">' . esc_html( DeliveryTaskText::position( $journey ) ) . '</span>' ),
 			$eta,
 			esc_html( ShipmentPresentation::tracking_state_label( $shipment ) ),
 			esc_html( ShipmentPresentation::timestamp( $shipment->updated_at ) ),
@@ -763,36 +933,9 @@ final class ShipmentsPage {
 	/**
 	 * @return list<array{0: string, 1: string}>
 	 */
-	private function delivery_rows( ShipmentWorkspaceDetail $detail ): array {
+	private function record_rows( ShipmentWorkspaceDetail $detail ): array {
 		$shipment = $detail->shipment;
-		$rows     = [];
-
-		if ( ! $shipment->isPickup() ) {
-			$rows[] = [ __( 'Delivery address', 'cetech-woocommerce-delivery-engine' ), ShipmentPresentation::address_html( $detail->contact ) ];
-		}
-
-		$rows[] = [ __( 'Phone', 'cetech-woocommerce-delivery-engine' ), ShipmentPresentation::phone_html( $detail->contact, $detail->order_number ) ];
-
-		if ( null !== $detail->contact && '' !== $detail->contact->customer_note ) {
-			$rows[] = [ __( 'Note from the customer', 'cetech-woocommerce-delivery-engine' ), esc_html( $detail->contact->customer_note ) ];
-		}
-
-		$rows[] = [ __( 'Delivery Option', 'cetech-woocommerce-delivery-engine' ), esc_html( ShipmentPresentation::delivery_option_label( $shipment ) ) ];
-
-		if ( ShipmentPresentation::eta_original_and_current_differ( $shipment ) ) {
-			$rows[] = [ __( 'Original estimate', 'cetech-woocommerce-delivery-engine' ), esc_html( (string) $shipment->eta_original ) ];
-			$rows[] = [ __( 'Current estimate', 'cetech-woocommerce-delivery-engine' ), esc_html( (string) $shipment->eta_current ) ];
-		} else {
-			$rows[] = [ $shipment->isPickup() ? __( 'Estimated time to prepare', 'cetech-woocommerce-delivery-engine' ) : __( 'Estimated delivery', 'cetech-woocommerce-delivery-engine' ), esc_html( ShipmentPresentation::list_eta_label( $shipment ) ) ];
-		}
-
-		$last_day = ShipmentStatus::ReadyForCollection === $shipment->status ? CollectionHold::last_day( $detail->events ) : '';
-
-		if ( '' !== $last_day ) {
-			$rows[] = [ __( 'Keep for the customer until', 'cetech-woocommerce-delivery-engine' ), esc_html( $last_day ) ];
-		}
-
-		$rows[] = [ __( 'Customer delivery charge', 'cetech-woocommerce-delivery-engine' ), ShipmentPresentation::customer_delivery_charge( $shipment ) ];
+		$rows     = [ [ __( 'Customer delivery charge', 'cetech-woocommerce-delivery-engine' ), ShipmentPresentation::customer_delivery_charge( $shipment ) ] ];
 
 		if ( '' !== $shipment->currency_code ) {
 			$rows[] = [ __( 'Currency', 'cetech-woocommerce-delivery-engine' ), esc_html( $shipment->currency_code ) ];
@@ -805,6 +948,10 @@ final class ShipmentsPage {
 		if ( ShipmentPresentation::can_view_private_notes() && null !== $shipment->private_note && '' !== $shipment->private_note ) {
 			$rows[] = [ __( 'Private note', 'cetech-woocommerce-delivery-engine' ), esc_html( $shipment->private_note ) ];
 		}
+
+		$rows   = array_merge( $rows, $this->operations_rows( $shipment ) );
+		$rows[] = [ __( 'Created', 'cetech-woocommerce-delivery-engine' ), esc_html( ShipmentDispatchDate::to_display_with_time( $shipment->created_at ) ) ];
+		$rows[] = [ __( 'Updated', 'cetech-woocommerce-delivery-engine' ), esc_html( ShipmentDispatchDate::to_display_with_time( $shipment->updated_at ) ) ];
 
 		return $rows;
 	}
@@ -884,64 +1031,6 @@ final class ShipmentsPage {
 		return $rows;
 	}
 
-	private function render_items( ShipmentWorkspaceDetail $detail ): void {
-		if ( [] === $detail->items ) {
-			echo '<p>' . esc_html__( 'No items were recorded on this shipment.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
-			return;
-		}
-
-		$rows = [];
-
-		foreach ( $detail->items as $item ) {
-			$facts = $detail->order_item_facts[ $item->order_item_id ] ?? [ 'name' => '', 'sku' => '', 'variation_id' => null ];
-			$rows[] = [
-				esc_html( $this->item_name( $item, $facts ) ),
-				esc_html( $this->item_variation( $item, $facts ) ),
-				esc_html( $facts['sku'] !== '' ? $facts['sku'] : '—' ),
-				esc_html( (string) $item->quantity ),
-			];
-		}
-
-		AdminPageRenderer::render_table(
-			[
-				__( 'Product', 'cetech-woocommerce-delivery-engine' ),
-				__( 'Variation', 'cetech-woocommerce-delivery-engine' ),
-				__( 'SKU', 'cetech-woocommerce-delivery-engine' ),
-				__( 'Quantity', 'cetech-woocommerce-delivery-engine' ),
-			],
-			$rows,
-			true
-		);
-	}
-
-	/**
-	 * @param array{name: string, sku: string, variation_id: int|null} $facts
-	 */
-	private function item_name( ShipmentItem $item, array $facts ): string {
-		if ( '' !== trim( $item->product_name_snapshot ) ) {
-			return $item->product_name_snapshot;
-		}
-
-		if ( '' !== trim( $facts['name'] ) ) {
-			return $facts['name'];
-		}
-
-		return __( 'Item unavailable', 'cetech-woocommerce-delivery-engine' );
-	}
-
-	/**
-	 * @param array{name: string, sku: string, variation_id: int|null} $facts
-	 */
-	private function item_variation( ShipmentItem $item, array $facts ): string {
-		$variation_id = $item->variation_id ?? $facts['variation_id'];
-
-		if ( null === $variation_id || $variation_id <= 0 ) {
-			return '—';
-		}
-
-		return (string) $variation_id;
-	}
-
 	private function render_history( ShipmentWorkspaceDetail $detail ): void {
 		if ( [] === $detail->events ) {
 			echo '<p>' . esc_html__( 'No shipment history has been recorded yet.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
@@ -958,7 +1047,7 @@ final class ShipmentsPage {
 			$event_cell .= '<br /><span class="description">' . ShipmentPresentation::history_actor_html( $event ) . '</span>';
 
 			$rows[] = [
-				esc_html( ShipmentPresentation::timestamp( $event->event_at ) ),
+				esc_html( ShipmentDispatchDate::to_display_with_time( $event->event_at ) ),
 				$event_cell,
 				'' !== $note ? $note : '—',
 			];
@@ -1038,96 +1127,22 @@ final class ShipmentsPage {
 			$parts[] = esc_html( $event->public_note );
 		}
 
-		if ( null !== $event->internal_note && '' !== $event->internal_note ) {
+		if ( null !== $event->internal_note && '' !== $event->internal_note && ! DeliveryJourney::is_packing_note( $event ) ) {
 			$parts[] = esc_html( ShipmentPresentation::operational_reason_label( $event->internal_note ) );
 		}
 
 		return implode( '<br />', $parts );
 	}
 
-	private function render_status_controls( Shipment $shipment ): void {
-		AdminPageLayout::open_section( __( 'Status', 'cetech-woocommerce-delivery-engine' ) );
-		echo '<p><strong>' . esc_html__( 'Current status', 'cetech-woocommerce-delivery-engine' ) . ':</strong> ';
-		echo $this->status_html( $shipment );
-		echo '</p>';
-
-		$targets = ShipmentStatusTransitionPolicy::normal_targets( $shipment->status, $shipment->fulfilment_choice );
-
-		if ( [] !== $targets ) {
-			echo '<h3>' . esc_html__( 'Available actions', 'cetech-woocommerce-delivery-engine' ) . '</h3>';
-			echo '<div class="cetech-de-shipment-actions">';
-
-			foreach ( $targets as $target ) {
-				$this->render_normal_status_form( $shipment, $target );
-			}
-
-			echo '</div>';
-		} else {
-			echo '<p class="description">' . esc_html__( 'Delivered, collected and cancelled records have no ordinary next step. Use Correct status only if the recorded status is wrong.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
-		}
-
-		if ( ShipmentStatus::ReadyForCollection === $shipment->status ) {
-			$this->render_keep_longer_form( $shipment );
-		}
-
-		$this->render_correction_form( $shipment );
-		AdminPageLayout::close_section();
-	}
-
-	private function render_normal_status_form( Shipment $shipment, ShipmentStatus $target ): void {
-		$needs_reason = ShipmentStatusTransitionPolicy::requires_reason( $shipment->status, $target, false );
-
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin.php' ) ) . '" class="cetech-de-shipment-ops-form">';
-		echo '<input type="hidden" name="page" value="' . esc_attr( self::SLUG ) . '" />';
-		echo '<input type="hidden" name="shipment_id" value="' . esc_attr( (string) $shipment->id ) . '" />';
-		echo '<input type="hidden" name="cetech_de_action" value="' . esc_attr( self::ACTION_CHANGE_STATUS ) . '" />';
-		echo '<input type="hidden" name="target_status" value="' . esc_attr( $target->value ) . '" />';
-		AdminFormHelper::nonce_field( self::ACTION_CHANGE_STATUS );
-
-		if ( $needs_reason ) {
-			$reason_id = 'status_reason_' . $target->value;
-			echo '<p>';
-			echo '<label for="' . esc_attr( $reason_id ) . '">' . esc_html( $this->status_reason_label( $target ) );
-			echo ' <span class="description">' . esc_html__( '(required)', 'cetech-woocommerce-delivery-engine' ) . '</span></label><br />';
-			echo '<textarea class="large-text" id="' . esc_attr( $reason_id ) . '" name="status_reason" rows="3" required></textarea>';
-			echo '</p>';
-		}
-
-		$destructive = ShipmentStatus::Cancelled === $target;
-		$class       = $destructive ? 'button button-secondary cetech-de-delete-link' : 'button button-secondary';
-
-		echo '<p class="submit">';
-		echo '<button type="submit" class="' . esc_attr( $class ) . '">' . esc_html( $this->status_action_label( $shipment->status, $target ) ) . '</button>';
-		echo '</p>';
-		echo '</form>';
-	}
-
-	private function render_keep_longer_form( Shipment $shipment ): void {
-		echo '<h3>' . esc_html__( 'Keep longer', 'cetech-woocommerce-delivery-engine' ) . '</h3>';
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin.php' ) ) . '" class="cetech-de-shipment-ops-form">';
-		echo '<input type="hidden" name="page" value="' . esc_attr( self::SLUG ) . '" />';
-		echo '<input type="hidden" name="shipment_id" value="' . esc_attr( (string) $shipment->id ) . '" />';
-		echo '<input type="hidden" name="cetech_de_action" value="' . esc_attr( self::ACTION_KEEP_LONGER ) . '" />';
-		AdminFormHelper::nonce_field( self::ACTION_KEEP_LONGER );
-		echo '<p><label for="cetech-de-keep-note">' . esc_html__( 'Internal note (optional)', 'cetech-woocommerce-delivery-engine' ) . '</label><br />';
-		echo '<input type="text" class="regular-text" id="cetech-de-keep-note" name="keep_note" /></p>';
-		echo '<p class="submit"><button type="submit" class="button">' . esc_html(
-			/* translators: %d: number of days */
-			sprintf( __( 'Keep for %d days from today', 'cetech-woocommerce-delivery-engine' ), CollectionHold::DAYS )
-		) . '</button></p>';
-		echo '<p class="description">' . esc_html__( 'Use this when the customer asks for more time. The customer gets no email about it.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
-		echo '</form>';
-	}
-
 	private function render_correction_form( Shipment $shipment ): void {
 		echo '<div class="cetech-de-shipment-correction">';
-		echo '<h3>' . esc_html__( 'Correct status', 'cetech-woocommerce-delivery-engine' ) . '</h3>';
 		echo '<p class="description">' . esc_html__( 'Use this only to fix a status that was recorded incorrectly. This is not a normal workflow action. The reason stays internal and is not shown to the customer.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin.php' ) ) . '" class="cetech-de-shipment-ops-form">';
 		echo '<input type="hidden" name="page" value="' . esc_attr( self::SLUG ) . '" />';
 		echo '<input type="hidden" name="shipment_id" value="' . esc_attr( (string) $shipment->id ) . '" />';
 		echo '<input type="hidden" name="cetech_de_action" value="' . esc_attr( self::ACTION_CORRECT_STATUS ) . '" />';
 		AdminFormHelper::nonce_field( self::ACTION_CORRECT_STATUS );
+		echo StaffReturn::from_request()->field_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there.
 
 		echo '<p>';
 		echo '<label for="cetech-de-correct-status">' . esc_html__( 'Corrected status', 'cetech-woocommerce-delivery-engine' ) . '</label><br />';
@@ -1171,6 +1186,7 @@ final class ShipmentsPage {
 		echo '<input type="hidden" name="shipment_id" value="' . esc_attr( (string) $shipment->id ) . '" />';
 		echo '<input type="hidden" name="cetech_de_action" value="' . esc_attr( self::ACTION_UPDATE_ETA ) . '" />';
 		AdminFormHelper::nonce_field( self::ACTION_UPDATE_ETA );
+		echo StaffReturn::from_request()->field_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there.
 
 		echo '<table class="form-table cetech-de-form-table" role="presentation"><tbody>';
 		AdminFormHelper::text_field(
@@ -1190,68 +1206,10 @@ final class ShipmentsPage {
 		);
 		echo '</tbody></table>';
 		echo '<p class="submit">';
-		echo '<button type="submit" class="button button-primary">' . esc_html__( 'Update current estimate', 'cetech-woocommerce-delivery-engine' ) . '</button>';
+		echo '<button type="submit" class="button">' . esc_html__( 'Update current estimate', 'cetech-woocommerce-delivery-engine' ) . '</button>';
 		echo '</p>';
 		echo '</form>';
 		AdminPageLayout::close_section();
-	}
-
-	private function status_action_label( ShipmentStatus $from, ShipmentStatus $to ): string {
-		if ( ShipmentStatus::Delayed === $from ) {
-			return match ( $to ) {
-				ShipmentStatus::Processing => __( 'Resume as Processing', 'cetech-woocommerce-delivery-engine' ),
-				ShipmentStatus::Dispatched => __( 'Resume as Dispatched', 'cetech-woocommerce-delivery-engine' ),
-				ShipmentStatus::InTransit => __( 'Resume as In transit', 'cetech-woocommerce-delivery-engine' ),
-				ShipmentStatus::OutForDelivery => __( 'Resume as Out for delivery', 'cetech-woocommerce-delivery-engine' ),
-				ShipmentStatus::Delivered => __( 'Mark as Delivered', 'cetech-woocommerce-delivery-engine' ),
-				ShipmentStatus::Cancelled => __( 'Cancel shipment', 'cetech-woocommerce-delivery-engine' ),
-				default => sprintf(
-					/* translators: %s: shipment status label */
-					__( 'Mark as %s', 'cetech-woocommerce-delivery-engine' ),
-					$to->label()
-				),
-			};
-		}
-
-		if ( ShipmentStatus::ReturnedToStore === $from && ShipmentStatus::Processing === $to ) {
-			return __( 'Prepare to send again', 'cetech-woocommerce-delivery-engine' );
-		}
-
-		return match ( $to ) {
-			ShipmentStatus::FailedAttempt => __( 'Record a failed delivery attempt', 'cetech-woocommerce-delivery-engine' ),
-			ShipmentStatus::ReturnedToStore => __( 'Mark as Returned to store', 'cetech-woocommerce-delivery-engine' ),
-			ShipmentStatus::Processing => __( 'Mark as Processing', 'cetech-woocommerce-delivery-engine' ),
-			ShipmentStatus::Dispatched => __( 'Mark as Dispatched', 'cetech-woocommerce-delivery-engine' ),
-			ShipmentStatus::InTransit => __( 'Mark as In transit', 'cetech-woocommerce-delivery-engine' ),
-			ShipmentStatus::Delayed => __( 'Mark as Delayed / issue', 'cetech-woocommerce-delivery-engine' ),
-			ShipmentStatus::Delivered => __( 'Mark as Delivered', 'cetech-woocommerce-delivery-engine' ),
-			ShipmentStatus::Cancelled => __( 'Cancel shipment', 'cetech-woocommerce-delivery-engine' ),
-			default => sprintf(
-				/* translators: %s: shipment status label */
-				__( 'Mark as %s', 'cetech-woocommerce-delivery-engine' ),
-				$to->label()
-			),
-		};
-	}
-
-	private function status_reason_label( ShipmentStatus $target ): string {
-		if ( ShipmentStatus::Delayed === $target ) {
-			return __( 'Reason for delay or issue', 'cetech-woocommerce-delivery-engine' );
-		}
-
-		if ( ShipmentStatus::FailedAttempt === $target ) {
-			return __( 'What happened at the delivery attempt', 'cetech-woocommerce-delivery-engine' );
-		}
-
-		if ( ShipmentStatus::ReturnedToStore === $target ) {
-			return __( 'Why the goods came back', 'cetech-woocommerce-delivery-engine' );
-		}
-
-		if ( ShipmentStatus::Cancelled === $target ) {
-			return __( 'Reason for cancelling this shipment', 'cetech-woocommerce-delivery-engine' );
-		}
-
-		return __( 'Reason for this status change', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	private function render_tracking_form( Shipment $shipment ): void {
@@ -1260,6 +1218,7 @@ final class ShipmentsPage {
 		echo '<input type="hidden" name="shipment_id" value="' . esc_attr( (string) $shipment->id ) . '" />';
 		echo '<input type="hidden" name="cetech_de_action" value="' . esc_attr( self::ACTION_SAVE_TRACKING ) . '" />';
 		AdminFormHelper::nonce_field( self::ACTION_SAVE_TRACKING );
+		echo StaffReturn::from_request()->field_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there.
 
 		if ( $shipment->isPickup() ) {
 			AdminPageLayout::open_form_panel(
@@ -1276,7 +1235,7 @@ final class ShipmentsPage {
 			AdminPageLayout::close_form_panel();
 
 			echo '<p class="submit">';
-			echo '<button type="submit" class="button button-primary">' . esc_html__( 'Save note', 'cetech-woocommerce-delivery-engine' ) . '</button>';
+			echo '<button type="submit" class="button">' . esc_html__( 'Save note', 'cetech-woocommerce-delivery-engine' ) . '</button>';
 			echo '</p>';
 			echo '</form>';
 
@@ -1323,7 +1282,7 @@ final class ShipmentsPage {
 		AdminPageLayout::close_form_panel();
 
 		echo '<p class="submit">';
-		echo '<button type="submit" class="button button-primary">' . esc_html__( 'Save tracking', 'cetech-woocommerce-delivery-engine' ) . '</button>';
+		echo '<button type="submit" class="button">' . esc_html__( 'Save tracking', 'cetech-woocommerce-delivery-engine' ) . '</button>';
 		echo '</p>';
 		echo '</form>';
 	}
@@ -1340,16 +1299,6 @@ final class ShipmentsPage {
 		}
 
 		return add_query_arg( $args, admin_url( 'admin.php' ) );
-	}
-
-	private function detail_url( int $shipment_id ): string {
-		return add_query_arg(
-			[
-				'page'     => self::SLUG,
-				'shipment' => $shipment_id,
-			],
-			admin_url( 'admin.php' )
-		);
 	}
 
 	/**

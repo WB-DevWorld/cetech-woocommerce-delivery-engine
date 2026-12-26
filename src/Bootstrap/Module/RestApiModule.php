@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Bootstrap\Module;
 
 use CetechDeliveryEngine\Application\Api\DeliveryOptions\DeliveryOptionsReadModel;
+use CetechDeliveryEngine\Application\Api\DeliverySetup\DeliveryMarketReader;
 use CetechDeliveryEngine\Application\Api\DeliverySetup\DeliverySetupReadModel;
 use CetechDeliveryEngine\Application\Api\DeliverySetup\DeliverySetupRevision;
 use CetechDeliveryEngine\Application\Api\Idempotency\IdempotentWrites;
@@ -18,16 +19,20 @@ use CetechDeliveryEngine\Application\Api\Shipments\ShipmentWriteModel;
 use CetechDeliveryEngine\Application\Api\Shipments\WpdbShipmentChangeFeed;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Application\Configuration\Catalog\CatalogInheritanceClassifier;
+use CetechDeliveryEngine\Application\Configuration\EffectiveConfigurationResolver;
 use CetechDeliveryEngine\Application\Configuration\OperationalReadinessAssessor;
-use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultSummary;
 use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultsPolicyInterface;
+use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultSummary;
 use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\CustomerContext\LocationAwareDeliveryOptions;
+use CetechDeliveryEngine\Application\CustomerContext\LocationOfferQuoteProbe;
 use CetechDeliveryEngine\Application\CustomerContext\ProductPageQuoteContext;
 use CetechDeliveryEngine\Application\CustomerContext\ShopperDeliveryLocationPrecision;
+use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
 use CetechDeliveryEngine\Application\PromiseDates\FrozenOrderPromiseReader;
 use CetechDeliveryEngine\Application\PromiseDates\NullFrozenOrderPromiseReader;
+use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
 use CetechDeliveryEngine\Application\Runtime\ProductDeliveryConfigurationSourceInterface;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentEvaluator;
 use CetechDeliveryEngine\Application\Shipment\ShipmentService;
@@ -35,19 +40,26 @@ use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentTrackingService;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Bootstrap\ServiceContainer;
+use CetechDeliveryEngine\Domain\Configuration\ConfigurationFieldKey;
+use CetechDeliveryEngine\Domain\Configuration\EffectiveConfigurationRequest;
 use CetechDeliveryEngine\Domain\Configuration\ScopedConfigurationRepositoryInterface;
+use CetechDeliveryEngine\Domain\Coverage\CoverageGroupRepositoryInterface;
 use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
 use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
 use CetechDeliveryEngine\Domain\Enum\ConfigurationScopeType;
+use CetechDeliveryEngine\Domain\Geography\CanonicalLocationRepositoryInterface;
 use CetechDeliveryEngine\Domain\Pickup\PickupLocationRepositoryInterface;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
+use CetechDeliveryEngine\Domain\Zone\DestinationRuleRepositoryInterface;
 use CetechDeliveryEngine\Domain\Zone\DestinationZoneRepositoryInterface;
+use CetechDeliveryEngine\Presentation\Admin\DeliveryFixLinks;
+use CetechDeliveryEngine\Presentation\Admin\ReturnToCaller;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\DeliveryOptionsController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\DeliverySetupController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\OrderDeliveryController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\ProductDeliveryController;
-use CetechDeliveryEngine\Presentation\Rest\Controllers\ShipmentWritesController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\ShipmentsController;
+use CetechDeliveryEngine\Presentation\Rest\Controllers\ShipmentWritesController;
 use CetechDeliveryEngine\Presentation\Rest\RateLimit\PublicRateLimiter;
 use CetechDeliveryEngine\Presentation\Rest\RateLimit\WordPressRateLimitStore;
 use CetechDeliveryEngine\Presentation\Rest\RequestIds;
@@ -152,6 +164,9 @@ final class RestApiModule implements PluginModule {
 		if ( ! self::switched_on( $container ) ) {
 			return;
 		}
+		if ( is_admin() ) {
+			( new ReturnToCaller() )->register();
+		}
 		add_action(
 			'rest_api_init',
 			static function () use ( $container ): void {
@@ -177,7 +192,7 @@ final class RestApiModule implements PluginModule {
 		return new DeliverySetupReadModel(
 			$c->get( FeatureFlags::class ),
 			$c->get( SiteWideDefaultsPolicyInterface::class ),
-			$c->get( DestinationZoneRepositoryInterface::class ),
+			static fn (): DeliveryMarketReader => self::delivery_market( $c ),
 			static fn ( string $key ): array => $c->get( SiteWideDefaultSummary::class )->for_profile( $key ),
 			static fn ( string $key ): ?string => ( new DeliverySetupRevision( $c->get( ScopedConfigurationRepositoryInterface::class ), $c->get( DeliveryOfferRepositoryInterface::class ), $c->get( PickupLocationRepositoryInterface::class ) ) )->of( $key ),
 			static fn ( int $product_id, int $variation_id ): array => $c->get( CartDeliverySelectionCapture::class )->assess_product_selection( $product_id, $variation_id ),
@@ -198,7 +213,31 @@ final class RestApiModule implements PluginModule {
 
 				return $custom->has_custom_fields( $scopes->findByScope( ConfigurationScopeType::Product, $product_id ) ) ? 'product' : 'shop';
 			},
-			static fn ( int $product_id, int $variation_id ): ?string => $c->get( OperationalReadinessAssessor::class )->reason_for( $product_id, $variation_id > 0 ? $variation_id : null )
+			static function ( int $product_id, int $variation_id ) use ( $c ): ?string {
+				$used = $c->get( EffectiveConfigurationResolver::class )->resolve( new EffectiveConfigurationRequest( $product_id, $variation_id > 0 ? $variation_id : null, '', $variation_id > 0 ? $product_id : null ) );
+				$key  = $used->scalar( ConfigurationFieldKey::FULFILMENT_AVAILABILITY )?->value;
+
+				return is_string( $key ) && '' !== $key ? $key : null;
+			},
+			static fn ( int $product_id, int $variation_id ): ?string => $c->get( OperationalReadinessAssessor::class )->reason_for( $product_id, $variation_id > 0 ? $variation_id : null ),
+			DeliveryFixLinks::fix( ... )
+		);
+	}
+
+	private static function delivery_market( ServiceContainer $c ): DeliveryMarketReader {
+		return new DeliveryMarketReader(
+			$c->get( ScopedConfigurationRepositoryInterface::class ),
+			$c->get( DeliveryOfferRepositoryInterface::class ),
+			$c->get( PickupLocationRepositoryInterface::class ),
+			$c->get( DestinationZoneRepositoryInterface::class ),
+			$c->get( DestinationRuleRepositoryInterface::class ),
+			$c->get( CoverageGroupRepositoryInterface::class ),
+			$c->get( CanonicalLocationRepositoryInterface::class ),
+			$c->get( RateQuoteEngine::class ),
+			static fn ( MatchingLocation $place ): bool => $c->get( ShopperDeliveryLocationPrecision::class )->evaluate( $place )->sufficient,
+			static fn ( int $option_id, MatchingLocation $place ): bool => $c->get( LocationOfferQuoteProbe::class )->offer_quotes_for_location( $option_id, $place, ShopCurrency::of_cart() ),
+			static fn ( int $option_id, string $country ): bool => FeeAfterOrder::covers( $option_id, [ 'country' => $country ] ),
+			static fn (): string => ShopCurrency::of_cart()
 		);
 	}
 

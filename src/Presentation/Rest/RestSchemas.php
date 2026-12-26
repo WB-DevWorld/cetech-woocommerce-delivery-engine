@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Presentation\Rest;
 
+use CetechDeliveryEngine\Application\Api\DeliverySetup\DeliveryFix;
 use CetechDeliveryEngine\Application\Api\DeliverySetup\DeliverySetupReadModel;
 use CetechDeliveryEngine\Application\Api\OrderDelivery\OrderDeliveryBlockReader;
 use CetechDeliveryEngine\Application\Api\PublicGroupReference;
@@ -211,6 +212,20 @@ final class RestSchemas {
 					'format'      => 'date',
 					'description' => 'The last day the store keeps a pickup, in the shop\'s time zone, as the customer reads it. Only while the status is `ready_for_collection`, otherwise null. Not in the GET /shipments list.',
 				],
+				'next_steps'        => [
+					'type'        => 'array',
+					'description' => 'The statuses that staff or `POST /shipments/{id}/status` can record next. Empty when it is finished. Not in the GET /shipments list.',
+					'items'       => [
+						'type'                 => 'object',
+						'additionalProperties' => false,
+						'required'             => [ 'status', 'status_label', 'needs_reason' ],
+						'properties'           => [
+							'status'       => self::status(),
+							'status_label' => [ 'type' => 'string' ],
+							'needs_reason' => [ 'type' => 'boolean', 'description' => 'The change is refused without a `reason`.' ],
+						],
+					],
+				],
 				'items'             => [
 					'type'        => 'array',
 					'description' => 'Not in the GET /shipments list.',
@@ -321,10 +336,12 @@ final class RestSchemas {
 		return [
 			'type'                 => 'object',
 			'additionalProperties' => false,
-			'required'             => [ 'state', 'ready', 'default_setup', 'setups', 'delivery_areas' ],
+			'required'             => [ 'state', 'ready', 'reason', 'fix', 'default_setup', 'setups', 'place', 'choices', 'delivery_areas' ],
 			'properties'           => [
 				'state'          => [ 'type' => 'string', 'enum' => DeliverySetupReadModel::SHOP_STATES ],
-				'ready'          => [ 'type' => 'boolean', 'description' => 'True when a new product without settings of its own gets a delivery or pickup choice.' ],
+				'ready'          => [ 'type' => 'boolean', 'description' => 'True when a new product without settings of its own gets a delivery or pickup choice. It speaks of the settings, not of one place.' ],
+				'reason'         => $text( 'For people: what is missing, in the shop or at the place that was asked about.' ),
+				'fix'            => self::delivery_fix(),
 				'default_setup'  => $text( 'Key of the setup that such a product gets.' ),
 				'setups'         => [
 					'type'  => 'array',
@@ -344,19 +361,56 @@ final class RestSchemas {
 						],
 					],
 				],
+				'place'          => [ 'type' => [ 'string', 'null' ], 'enum' => [ ...DeliverySetupReadModel::PLACE_STATES, null ], 'description' => 'What the default setup does at the asked place. Null when no place was given, or the shop is not ready. For a country alone, `served` means at least a part of it. `pickup_only`: customers can only collect. `incomplete`: give the region and the town.' ],
+				'choices'        => [
+					'type'        => 'array',
+					'description' => 'What the default setup offers, at the asked place or everywhere. Only what is switched on. A product with settings of its own can differ.',
+					'items'       => [
+						'type'                 => 'object',
+						'additionalProperties' => false,
+						'required'             => [ 'fulfilment_choice', 'delivery_option_id', 'label', 'description', 'estimate', 'delivery_areas' ],
+						'properties'           => [
+							'fulfilment_choice'  => [ 'type' => 'string', 'enum' => [ 'delivery', 'store_pickup' ] ],
+							'delivery_option_id' => [ 'type' => [ 'integer', 'null' ], 'description' => 'Null for pickup.' ],
+							'label'              => $text( 'The name customers see. For pickup: the name of the pickup location.' ),
+							'description'        => $text( 'For pickup: its public address.' ),
+							'estimate'           => $text( 'For people, not a date.' ),
+							'delivery_areas'     => [ 'type' => 'array', 'items' => [ 'type' => 'string' ], 'description' => 'Codes of the Delivery Areas with a price for it. Empty for pickup, for a fee agreed after the order, and when a region or town was asked.' ],
+						],
+					],
+				],
 				'delivery_areas' => [
 					'type'        => 'array',
 					'description' => 'The active Delivery Areas.',
 					'items'       => [
 						'type'                 => 'object',
 						'additionalProperties' => false,
-						'required'             => [ 'code', 'name' ],
+						'required'             => [ 'code', 'name', 'countries' ],
 						'properties'           => [
-							'code' => [ 'type' => 'string', 'description' => 'As `delivery_area.code` on an order.' ],
-							'name' => [ 'type' => 'string' ],
+							'code'      => [ 'type' => 'string', 'description' => 'As `delivery_area.code` on an order.' ],
+							'name'      => [ 'type' => 'string' ],
+							'countries' => [ 'type' => [ 'array', 'null' ], 'items' => [ 'type' => 'string' ], 'description' => 'Two-letter codes of the countries it lies in. Null when it is not limited to a country, empty when it reaches nobody.' ],
 						],
 					],
 				],
+			],
+		];
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	private static function delivery_fix(): array {
+		return [
+			'type'                 => [ 'object', 'null' ],
+			'description'          => 'Where staff put it right. Null when nothing is missing.',
+			'additionalProperties' => false,
+			'required'             => [ 'task', 'label', 'who', 'url' ],
+			'properties'           => [
+				'task'  => [ 'type' => 'string', 'enum' => array_column( DeliveryFix::cases(), 'value' ) ],
+				'label' => [ 'type' => 'string', 'description' => 'For a button, in the language of the shop.' ],
+				'who'   => [ 'type' => 'array', 'items' => [ 'type' => 'string' ], 'description' => 'The WordPress roles that may do it, by the name people see.' ],
+				'url'   => [ 'type' => 'string', 'description' => 'The page in WordPress. It asks a person to sign in when needed. With `return_url` it has a button back to your system.' ],
 			],
 		];
 	}
@@ -368,14 +422,16 @@ final class RestSchemas {
 		return [
 			'type'                 => 'object',
 			'additionalProperties' => false,
-			'required'             => [ 'product_id', 'variation_id', 'state', 'ready', 'reason', 'settings_from', 'place', 'choices', 'variations_not_ready' ],
+			'required'             => [ 'product_id', 'variation_id', 'state', 'ready', 'reason', 'fix', 'settings_from', 'setup', 'place', 'choices', 'variations_not_ready' ],
 			'properties'           => [
 				'product_id'           => [ 'type' => 'integer' ],
 				'variation_id'         => [ 'type' => [ 'integer', 'null' ] ],
 				'state'                => [ 'type' => 'string', 'enum' => DeliverySetupReadModel::PRODUCT_STATES ],
 				'ready'                => [ 'type' => 'boolean', 'description' => 'True for `ready` and `nothing_to_deliver`. It speaks of the settings, not of one place.' ],
-				'reason'               => [ 'type' => [ 'string', 'null' ], 'description' => 'For people: what is still missing.' ],
+				'reason'               => [ 'type' => [ 'string', 'null' ], 'description' => 'For people: what is still missing, for the product or at the asked place.' ],
+				'fix'                  => self::delivery_fix(),
 				'settings_from'        => [ 'type' => [ 'string', 'null' ], 'enum' => [ ...DeliverySetupReadModel::SETTINGS_FROM, null ], 'description' => '`shop` is the default setup. `product` and `variation` have settings of their own. For all variations together: `variation` when at least one has its own. Null for a variable product without variations.' ],
+				'setup'                => [ 'type' => [ 'string', 'null' ], 'description' => 'Key of the setup that applies, as in `GET /delivery-setup`. Null with older rules, and for all variations together.' ],
 				'place'                => [ 'type' => [ 'string', 'null' ], 'enum' => [ ...DeliverySetupReadModel::PLACE_STATES, null ], 'description' => 'Null when no place was given, or the product is not ready. `served`: delivery is possible. `pickup_only`: it can only be collected. `incomplete`: a town or region is needed.' ],
 				'choices'              => [
 					'type'        => 'array',
