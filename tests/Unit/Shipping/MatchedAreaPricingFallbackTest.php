@@ -167,13 +167,13 @@ final class MatchedAreaPricingFallbackTest extends TestCase {
 		self::assertSame( SelectedOfferShippingRateCalculator::BLOCK_QUOTE_FAILED, $result->block_reason );
 	}
 
-	public function test_an_area_that_is_closed_or_needs_a_larger_order_does_not_fall_back_to_a_broader_area(): void {
+	public function test_an_area_with_its_own_rules_does_not_fall_back_to_a_broader_area_and_no_hour_stops_an_order(): void {
 		foreach (
 			[
-				SelectedOfferShippingRateCalculator::BLOCK_ORDER_BY_PASSED     => [ 'order_by_time' => '00:01' ],
-				SelectedOfferShippingRateCalculator::BLOCK_NOT_SAME_DAY        => [ 'same_day_only' => '1' ],
-				SelectedOfferShippingRateCalculator::BLOCK_BELOW_MINIMUM_ORDER => [ 'minimum_amount' => '500' ],
-			] as $reason => $rules
+				[ [ 'order_by_time' => '00:01' ], null ],
+				[ [ 'same_day_only' => '1' ], null ],
+				[ [ 'minimum_amount' => '500' ], SelectedOfferShippingRateCalculator::BLOCK_BELOW_MINIMUM_ORDER ],
+			] as [ $rules, $reason ]
 		) {
 			$started                 = $_SERVER['REQUEST_TIME'];
 			$_SERVER['REQUEST_TIME'] = strtotime( '2027-01-15 12:00:00 UTC' );
@@ -191,8 +191,9 @@ final class MatchedAreaPricingFallbackTest extends TestCase {
 				$_SERVER['REQUEST_TIME'] = $started;
 			}
 
-			self::assertFalse( $result->success );
 			self::assertSame( $reason, $result->block_reason );
+			self::assertSame( null === $reason ? '120.0000' : null, $result->total_amount );
+			self::assertSame( null === $reason, $result->closed_today );
 		}
 	}
 

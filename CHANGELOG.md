@@ -17,6 +17,32 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.38, 26 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Fixed:** "Add to cart" pressed while the delivery options were still loading was refused, and the page came back without the chosen place. The button now waits for the options and then goes on. It works with themes that add to the cart in their own way. With several new options it shows them first. After 15 seconds, or when the options can't be loaded, it goes on without waiting and the server decides.
+- **Database:** no change.
+
+## 1.0.0-m3.0-dev.37, 26 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** delivery fees and limits are converted once beside seven more currency plugins: WPML's multicurrency (WCML), CURCY, YayCurrency, Currency Switcher by WP Wham, WPC Multi Currency, Price Based on Country and WooPayments. Tried with their free versions; WooPayments with a simulated account ([what was tried](docs/architecture/INTEGRATIONS.md)).
+- **Added:** a connection for Aelia Currency Switcher, a paid plugin. It follows its published instructions and was tried with a stand-in only.
+- **Fixed:** rounding rules of a currency plugin, such as prices that end in .99, no longer change a delivery fee.
+- **Fixed:** with a currency plugin that is not known, a second conversion could still make a fee lower. The shopper now always gets the fee of the Delivery Charge, or no delivery when no charge fits the currency. A price that another plugin made free stays free. A discount on delivery by another plugin is lost there, because nothing tells it from a conversion.
+- **Changed:** a class for the filter `cetech_de_currency_switcher` needs two more methods, `converted_shipping_cost()` and `connect()`.
+- **Unchanged:** shops without a currency plugin, and WOOCS/FOX.
+
+## 1.0.0-m3.0-dev.36, 26 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Fixed:** the hour, the weekday and holidays no longer stop an order. A product offered only with a same-day option could not be ordered after the "Order before" time or on a day without delivery. When no other Delivery Option is left, the option now stays and arrives on the next delivery day ([decision 53](docs/knowledge/TECHNICAL_DECISIONS.md)).
+- **Changed:** an option already in the cart keeps its price when its time passes. The customer is shown the new day once and confirms it. Before, the order was refused until they chose another option.
+- **Fixed:** a promised date never names today once the "Order before" time of the Delivery Charge has passed, also when the date rule has no cut-off. An option without promised dates says "Next delivery day after Fri 8 Jan".
+
 ## 1.0.0-m3.0-dev.35, 26 December 2026 (development, database 16)
 
 Not on staging yet.

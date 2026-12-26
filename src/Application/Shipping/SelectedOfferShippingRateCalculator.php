@@ -128,7 +128,7 @@ final class SelectedOfferShippingRateCalculator {
 		}
 
 		$state = $package[ PriceRuleCartState::PACKAGE_KEY ] ?? null;
-		$rules = PriceRuleContext::for_order( is_array( $state ) ? $state['order_amount'] : OrderGoodsAmount::in_cart() );
+		$rules = PriceRuleContext::for_order( is_array( $state ) ? $state['order_amount'] : OrderGoodsAmount::in_cart() )->with_closed_options();
 
 		if ( is_array( $meta ) && ! empty( $meta['managed'] ) ) {
 			return $this->calculate_managed_group( $contents, $meta, $zone_ids, $currency_code, $rules, $destination );
@@ -320,7 +320,8 @@ final class SelectedOfferShippingRateCalculator {
 					$quote_result->amount->amount(),
 					$currency_code,
 					$quote_result->charge_type,
-					$quote_result->price_rules
+					$quote_result->price_rules,
+					null !== $quote_result->closed_today
 				);
 			}
 

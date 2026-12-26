@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -1821,5 +1821,114 @@ describe('Shop in another language', () => {
 		expect(html).toContain('Livraison à Lomé');
 		expect(html).toContain('estimate">2 à 4 jours<');
 		expect(html).not.toContain('Delivery to');
+	});
+});
+
+describe('Add to cart pressed while the options are loading', () => {
+	const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+	const option = (id, isDefault = false) => ({ is_available: true, display_key: `in_store:delivery:${id}`, fulfilment_choice: 'delivery', delivery_offer_public_label: `Offer ${id}`, estimate_line: 'Estimated delivery: 1 day', is_default: isDefault });
+	const answer = (options, rest = {}) => ({ success: true, data: { status: 'ok', options, default_key: options.length ? options[0].display_key : '', has_delivery: true, has_pickup: false, ...rest } });
+	let reply;
+	let added;
+
+	function start() {
+		document.body.innerHTML = `
+			<form class="cart">
+				<fieldset data-cetech-de-selector="1" data-product-id="16" data-cetech-de-active-choice="delivery" data-cetech-de-has-delivery="1" data-cetech-de-has-pickup="0">
+					<div data-cetech-de-location-panel="1"><fieldset data-cetech-de-matching-location="1">
+						<input type="hidden" name="cetech_de_matching_country" value="GH" /><input type="text" name="cetech_de_matching_city" value="" />
+					</fieldset></div>
+					<div data-cetech-de-status></div><div data-cetech-de-options></div>
+				</fieldset>
+				<button type="submit" class="single_add_to_cart_button">Add to cart</button>
+				<button type="button" class="theme-wishlist">Save</button>
+			</form>`;
+		window.cetechDeMatchingLocation = { ajaxUrl: '/ajax', action: 'options', nonce: 'n', productId: 16, i18n: { loading: 'Updating', error: 'Try again', choose: 'Choose a delivery option.', needLocation: 'Where?' } };
+		window.fetch = () => new Promise((resolve, reject) => { reply = { with: (data) => resolve({ json: async () => data }), fail: reject }; });
+		loadSelector().bindAll(document);
+		added = 0;
+		// As a theme does: on the click itself, not on the form's submit.
+		document.querySelector('.single_add_to_cart_button').addEventListener('click', (event) => { event.preventDefault(); added += 1; });
+	}
+
+	const button = () => document.querySelector('.single_add_to_cart_button');
+	const status = () => document.querySelector('[data-cetech-de-status]').textContent;
+	function choosePlace() {
+		const city = document.querySelector('[name="cetech_de_matching_city"]');
+		city.value = 'Accra';
+		city.dispatchEvent(new Event('change', { bubbles: true }));
+	}
+
+	beforeEach(() => { delete window.CetechDeDeliveryStore; });
+
+	it('waits, and adds once with the only option chosen', async () => {
+		start();
+		choosePlace();
+		button().click();
+		button().click();
+		expect(added).toBe(0);
+		expect(button().getAttribute('aria-busy')).toBe('true');
+		reply.with(answer([option(11)]));
+		await wait(10);
+		expect(added).toBe(1);
+		expect(button().hasAttribute('aria-busy')).toBe(false);
+		expect(document.querySelector('[name="cetech_de_delivery_option_key"]:checked').value).toBe('in_store:delivery:11');
+	});
+
+	it('shows several new options instead of taking one', async () => {
+		start();
+		choosePlace();
+		button().click();
+		reply.with(answer([option(11), option(12)]));
+		await wait(10);
+		expect(added).toBe(0);
+		expect(status()).toBe('Choose a delivery option.');
+		button().click();
+		expect(added).toBe(1);
+	});
+
+	it('leaves the message on the page when more of the address is needed', async () => {
+		start();
+		choosePlace();
+		button().click();
+		reply.with(answer([], { status: 'need_precision', message: 'Select your town' }));
+		await wait(10);
+		expect(added).toBe(0);
+		expect(status()).toBe('Select your town');
+	});
+
+	it('goes on when the options cannot be loaded', async () => {
+		start();
+		choosePlace();
+		button().click();
+		reply.fail(new Error('network'));
+		await wait(10);
+		expect(added).toBe(1);
+	});
+
+	it('goes on when the server does not answer in time', () => {
+		vi.useFakeTimers();
+		try {
+			start();
+			choosePlace();
+			button().click();
+			vi.advanceTimersByTime(14000);
+			expect(added).toBe(0);
+			vi.advanceTimersByTime(1500);
+			expect(added).toBe(1);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('holds no other button, and nothing when no options are loading', () => {
+		start();
+		let saved = 0;
+		document.querySelector('.theme-wishlist').addEventListener('click', () => { saved += 1; });
+		button().click();
+		expect(added).toBe(1);
+		choosePlace();
+		document.querySelector('.theme-wishlist').click();
+		expect(saved).toBe(1);
 	});
 });

@@ -8,6 +8,7 @@ use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Domain\Enum\RateCardChargeType;
 use CetechDeliveryEngine\Domain\RateCard\PriceRules;
 use CetechDeliveryEngine\Domain\RateCard\RateCardRepositoryInterface;
+use CetechDeliveryEngine\Domain\ValueObject\CurrencyCode;
 use CetechDeliveryEngine\Domain\ValueObject\Money;
 
 /**
@@ -142,18 +143,19 @@ final class RateQuoteEngine {
 		$time = $rules->is_empty() ? '' : $at->format( 'H:i' );
 		$late = $rules->is_late( $time );
 
-		if ( $late && null === $rules->late_amount ) {
-			return RateQuoteResult::failure(
-				self::ERROR_ORDER_BY_PASSED,
-				__( 'The order-by time of the matched Delivery Charge has passed for today.', 'cetech-woocommerce-delivery-engine' ),
-				$rules
-			);
-		}
+		// Closed for today: the time has passed, or it would arrive on another day than the order.
+		$closed = match ( true ) {
+			$late && null === $rules->late_amount => self::ERROR_ORDER_BY_PASSED,
+			null !== $rules->same_day_only && ! $context->any_day && null !== $this->arrives_same_day && false === ( $this->arrives_same_day )( $request, $at ) => self::ERROR_NOT_SAME_DAY,
+			default                               => null,
+		};
 
-		if ( null !== $rules->same_day_only && ! $context->any_day && null !== $this->arrives_same_day && false === ( $this->arrives_same_day )( $request, $at ) ) {
+		if ( null !== $closed && ! $context->keeps_closed ) {
 			return RateQuoteResult::failure(
-				self::ERROR_NOT_SAME_DAY,
-				__( 'An order placed now would not arrive today, and the matched Delivery Charge is only for the same day.', 'cetech-woocommerce-delivery-engine' ),
+				$closed,
+				self::ERROR_ORDER_BY_PASSED === $closed
+					? __( 'The order-by time of the matched Delivery Charge has passed for today.', 'cetech-woocommerce-delivery-engine' )
+					: __( 'An order placed now would not arrive today, and the matched Delivery Charge is only for the same day.', 'cetech-woocommerce-delivery-engine' ),
 				$rules
 			);
 		}
@@ -168,7 +170,7 @@ final class RateQuoteEngine {
 
 		$explanation = $this->build_explanation( $winner, (int) $candidates[0]['specificity'], count( $candidates ) );
 
-		if ( $late ) {
+		if ( $late && null !== $rules->late_amount ) {
 			$base_amount  = (string) $charge_rules->late_amount;
 			$explanation .= ' ' . __( 'The fee after the order-by time applies.', 'cetech-woocommerce-delivery-engine' );
 		}
@@ -204,7 +206,8 @@ final class RateQuoteEngine {
 			(string) ( $winner['internal_code'] ?? '' ),
 			$charge_type,
 			$explanation,
-			$rules
+			$rules,
+			$closed
 		);
 	}
 
@@ -224,6 +227,33 @@ final class RateQuoteEngine {
 		}
 
 		return false;
+	}
+
+	/**
+	 * Whether the "Order before" time has passed for an option in an area, with no fee for later orders.
+	 * A charge that belongs to a wider area is not found by this area's id, so then every charge of the option decides.
+	 */
+	public function order_by_has_passed( int $delivery_offer_id, ?int $destination_zone_id, \DateTimeImmutable $at ): bool {
+		if ( null !== $destination_zone_id ) {
+			$result = $this->quote(
+				new RateQuoteRequest( $delivery_offer_id, $destination_zone_id, 1, new CurrencyCode( ShopCurrency::of_cart( 'GHS' ) ), price_rules: PriceRuleContext::on_any_day( null, $at )->with_closed_options() )
+			);
+
+			if ( self::ERROR_NO_MATCHING_RATE_CARD !== $result->error_code ) {
+				return self::ERROR_ORDER_BY_PASSED === $result->closed_today;
+			}
+		}
+
+		$passed = [];
+
+		foreach ( $this->rate_card_repository->list( [ 'status' => 'active' ] ) as $card ) {
+			if ( $delivery_offer_id === (int) ( $card['delivery_offer_id'] ?? 0 ) ) {
+				$rules    = PriceRules::from_row( $card );
+				$passed[] = null === $rules->late_amount && $rules->is_late( $at->format( 'H:i' ) );
+			}
+		}
+
+		return [] !== $passed && ! in_array( false, $passed, true );
 	}
 
 	/** @return list<array{card: array<string, mixed>, specificity: int}> Charges in this currency that fit the request. */

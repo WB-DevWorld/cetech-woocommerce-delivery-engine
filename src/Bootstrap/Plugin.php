@@ -116,6 +116,7 @@ use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotGate;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotIntegrity;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotPersister;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
+use CetechDeliveryEngine\Application\Shipping\ClosedTodayOptions;
 use CetechDeliveryEngine\Application\Shipping\DefaultCartLineShippingAssessor;
 use CetechDeliveryEngine\Application\Shipping\SelectedOfferShippingIntegration;
 use CetechDeliveryEngine\Application\Shipping\SelectedOfferShippingRateCalculator;
@@ -283,6 +284,7 @@ use CetechDeliveryEngine\Presentation\Frontend\CartCustomerContextEditorRenderer
 use CetechDeliveryEngine\Presentation\Frontend\CheckoutDeliveryPlanRenderer;
 use CetechDeliveryEngine\Presentation\Frontend\ProductDeliverySelectorRenderer;
 use CetechDeliveryEngine\Presentation\Frontend\ProductListButton;
+use CetechDeliveryEngine\Presentation\Frontend\PromiseDates\PromiseCartLineScope;
 use CetechDeliveryEngine\Presentation\Frontend\ShopperPageCacheGuard;
 use CetechDeliveryEngine\Presentation\Frontend\VariableDeliverySelectorAssets;
 use CetechDeliveryEngine\Application\Selector\VariationDeliveryOptionsEndpoint;
@@ -312,6 +314,7 @@ use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentTrackingService;
 use CetechDeliveryEngine\Application\PromiseDates\FrozenOrderPromiseReader;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateProvider;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Application\Shipment\DayDeliveriesQuery;
 use CetechDeliveryEngine\Application\Shipment\ShipmentBulkStatusService;
 use CetechDeliveryEngine\Application\Shipment\ShipmentWorkspaceQuery;
@@ -501,6 +504,9 @@ final class Plugin {
 		$this->container->get( CheckoutDeliverySelectionValidator::class )->register();
 		$this->container->get( DeliveryPriceConfirmation::class )->register();
 		$this->container->get( PriceRuleNotices::class )->register();
+		// Built on first use, so a request that shows no delivery copy builds nothing.
+		PromiseDateSurfaces::install_closed_today( fn ( array $cart_item, ?int $option = null ): bool => ( new ClosedTodayOptions( $this->container->get( SelectedOfferShippingRateCalculator::class ), $this->container->get( PriceRuleCartState::class ) ) )->includes( $cart_item, $option ) );
+		( new PromiseCartLineScope() )->register();
 		$this->container->get( CheckoutAddressPolicy::class )->register();
 		$this->container->get( CheckoutAddressFollower::class )->register();
 		$this->container->get( ChosenPlacePrefill::class )->register();

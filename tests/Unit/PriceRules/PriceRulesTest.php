@@ -65,6 +65,37 @@ final class PriceRulesTest extends TestCase {
 		];
 	}
 
+	/** @dataProvider times_around_the_order_by_time */
+	public function test_an_option_the_customer_has_chosen_stays_open_at_every_hour( string $time, bool $open ): void {
+		$at     = new \DateTimeImmutable( '2027-01-15 ' . $time, new \DateTimeZone( 'UTC' ) );
+		$rules  = [ 'order_by_time' => '15:00', 'same_day_only' => '1', 'free_from_amount' => '500', 'free_until_time' => '13:00' ];
+		$result = $this->engine( $rules, 'fixed_per_shipment', static fn (): bool => $open )->quote( $this->request( PriceRuleContext::for_order( '600', $at )->with_closed_options() ) );
+
+		self::assertTrue( $result->success );
+		self::assertSame( $open ? null : RateQuoteEngine::ERROR_ORDER_BY_PASSED, $result->closed_today );
+		self::assertSame( $time < '13:00' ? '0.0000' : '80.0000', $result->amount?->amount() );
+	}
+
+	public function test_a_closed_day_keeps_a_chosen_option_but_a_small_order_still_does_not(): void {
+		$engine  = $this->engine( [ 'same_day_only' => '1', 'minimum_amount' => '200' ], 'fixed_per_shipment', static fn (): bool => false );
+		$context = static fn ( string $amount ): PriceRuleContext => PriceRuleContext::for_order( $amount )->with_closed_options();
+
+		self::assertSame( RateQuoteEngine::ERROR_NOT_SAME_DAY, $engine->quote( $this->request( $context( '200' ) ) )->closed_today );
+		self::assertSame( RateQuoteEngine::ERROR_BELOW_MINIMUM_ORDER, $engine->quote( $this->request( $context( '199' ) ) )->error_code );
+	}
+
+	public function test_the_order_by_time_is_found_for_an_area_and_through_a_wider_one(): void {
+		$at     = static fn ( string $time ): \DateTimeImmutable => new \DateTimeImmutable( '2027-01-15 ' . $time, new \DateTimeZone( 'UTC' ) );
+		$engine = $this->engine( [ 'order_by_time' => '15:00' ] );
+
+		foreach ( [ 3, 99, null ] as $area ) {
+			self::assertFalse( $engine->order_by_has_passed( 2, $area, $at( '14:59' ) ) );
+			self::assertTrue( $engine->order_by_has_passed( 2, $area, $at( '15:00' ) ) );
+		}
+		self::assertFalse( $engine->order_by_has_passed( 7, null, $at( '15:00' ) ), 'another option' );
+		self::assertFalse( $this->engine( [ 'order_by_time' => '15:00', 'late_amount' => '90' ] )->order_by_has_passed( 2, null, $at( '15:00' ) ) );
+	}
+
 	public function test_an_option_can_change_its_price_instead_of_closing(): void {
 		$rules = [ 'order_by_time' => '15:00', 'late_amount' => '120' ];
 

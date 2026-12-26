@@ -87,7 +87,7 @@ final class IntegrationStatusCatalog {
 			__( 'WooCommerce Multilingual', 'cetech-woocommerce-delivery-engine' ),
 			$version,
 			$active,
-			__( 'No Delivery Engine multi-currency adapter is implemented in this release. Quotes still match the store currency exactly and fail closed on mismatch.', 'cetech-woocommerce-delivery-engine' )
+			__( 'When its multicurrency is on, each delivery price is converted once, at its exchange rate.', 'cetech-woocommerce-delivery-engine' )
 		);
 	}
 

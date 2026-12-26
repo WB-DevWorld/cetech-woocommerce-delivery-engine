@@ -39,6 +39,7 @@ Then:
 6. Turn on the rest one at a time in Settings, and write down when and with what result.
 7. Before customers order: set the keep time for delivery details to 5 years and 3 months, the owner's choice, and tick WooCommerce's setting for erase requests ([personal data](SECURITY_AND_PRIVACY.md#erase-export-and-keep-times)).
 8. If the site has French pages: have a French speaker read the texts customers see first. The French that comes with the plugin is machine-made.
+9. If the site uses the WoodMart theme: switch off its Estimate delivery feature (theme option `estimate_delivery_enabled`). It shows its own "Estimated delivery" dates, which contradict the plugin's. On the live shop, ask the owner first.
 
 On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-35).
 
@@ -78,11 +79,11 @@ The owner's terms of 23 and 25 December 2026, as settings. No code is needed. Ch
 What to know:
 
 - A free amount counts from exactly that amount, so "over 10,000" is `10000.01`.
-- The 5:00 pm limit belongs in the date rule. As "Order before" on the charge, it would leave Accra with no delivery from 5:00 pm to midnight.
+- The 5:00 pm limit belongs in the date rule. As "Order before" on the charge, it would hide next day from the product page for the evening.
 - "Payment confirmed before 1:00 pm" is not possible for the free price. The time that counts is when the order is placed.
 - Customers do not see an option's description. What they must know about one option goes in its name.
 - Next day from Friday 5:00 pm to Sunday 5:00 pm arrives on Monday, and later on Sunday on Tuesday (the owner, 25 December). With "Working days", the only choice before `dev.31`, every order from Saturday 5:00 pm to Monday 5:00 pm arrives on Tuesday.
-- "Only the same day" hides that option on Sundays, holidays and after its cut-off. It follows the date rule, so it works only while promised dates are on.
+- "Only the same day" hides that option on Sundays, holidays and after its cut-off, as long as the product has another Delivery Option. [Customers can always order](../training/02-COMPLETE-ADMIN-GUIDE.md#customers-can-always-order) (from `dev.36`). It follows the date rule, so it works only while promised dates are on.
 - A customer who sees one date and orders after it has moved, for example just after 5:00 pm, is stopped once, sees both dates and confirms.
 - Products that take longer need their own options. Otherwise they promise the same dates.
 
@@ -205,12 +206,16 @@ The plugin brings its own words in each language it ships. What staff type, such
 
 ## More than one currency
 
-From `dev.30`, with the switcher WOOCS/FOX:
+With WOOCS/FOX (from `dev.30`), or with WPML's multicurrency, CURCY, YayCurrency, Currency Switcher by WP Wham, WPC Multi Currency, Price Based on Country, WooPayments or Aelia (from `dev.37`):
 
 1. Type each Delivery Charge once, in the currency you decide prices in. A new charge lets you choose it. It can't be changed after saving.
-2. Shoppers who pay in another currency see it converted at the switcher's rate. For a round price in that currency, add a second charge in it: it wins over the converted one.
+2. Shoppers who pay in another currency see it converted at the switcher's rate. For a round price in that currency, add a second charge in it: it wins over the converted one. Rounding rules of the currency plugin are for its product prices and don't change a delivery fee.
 3. "Free delivery from" and "Minimum order" are typed in the charge's currency and compared with the amount the shopper sees.
 4. If **System Status** says that the currency switcher is not supported, place one test order in each currency before you sell.
+
+Some plugins show prices in one currency and take payment in the shop's own, such as CURCY and YayCurrency with their checkout setting off. The fee then changes currency at checkout together with the goods. Price Based on Country picks the currency from the shopper's address, so it can change when they type it.
+
+Use one currency plugin at a time. With Aelia, a paid plugin that we could not try, place one test order in each currency first.
 
 WOOCS with its storage set to "transient" remembers the currency per internet address. Shoppers behind the same address can then change each other's currency. Consider its session storage.
 

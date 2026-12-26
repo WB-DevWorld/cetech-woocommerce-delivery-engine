@@ -28,7 +28,8 @@ final class ProductPageDeliveryPriceQuote {
 		ProductDeliveryOption $option,
 		ProductPageQuoteContext $context,
 		?MatchingLocation $location,
-		string $currency_code
+		string $currency_code,
+		bool $also_when_closed = false
 	): ?CustomerFacingDeliveryPrice {
 		if ( ! $option->is_available ) {
 			return null;
@@ -55,6 +56,10 @@ final class ProductPageDeliveryPriceQuote {
 		$destination = $location->toWcPackageDestination();
 		$destination['resolution_context'] = CanonicalResolutionContext::ShopperSelector->value;
 
+		$rules = PriceRuleContext::while_shopping(
+			$context->order_amount ?? OrderGoodsAmount::in_cart_with( $context->product_id, $context->variation_id, $context->quantity )
+		);
+
 		return $this->price_for_intent(
 			$validation->intent,
 			[
@@ -64,9 +69,7 @@ final class ProductPageDeliveryPriceQuote {
 			],
 			$destination,
 			$currency_code,
-			PriceRuleContext::while_shopping(
-				$context->order_amount ?? OrderGoodsAmount::in_cart_with( $context->product_id, $context->variation_id, $context->quantity )
-			)
+			$also_when_closed ? $rules->with_closed_options() : $rules
 		);
 	}
 

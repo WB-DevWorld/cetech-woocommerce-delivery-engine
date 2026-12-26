@@ -17,6 +17,7 @@ final class ShopCurrency {
 
 	public static function use_switcher( ?CurrencySwitcher $switcher ): void {
 		self::$switcher = $switcher;
+		$switcher?->connect();
 	}
 
 	public static function switcher(): ?CurrencySwitcher {

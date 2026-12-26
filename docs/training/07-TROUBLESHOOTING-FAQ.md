@@ -139,6 +139,14 @@ Pickup needs an In Store (or explicitly customized) path, an active Store pickup
 
 ---
 
+## The customer pressed "Add to cart" and it kept turning
+
+The delivery options for the chosen place were still loading. The button waits for them, for at most 15 seconds, and then adds the product. If there is more than one new option, the page shows them and the customer chooses first.
+
+If this happens often, the site is slow. Tell support which product and what time.
+
+---
+
 ## Wrong delivery option appears
 
 **What it means:** Options do not match what you expected for this product/variation.

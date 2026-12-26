@@ -1006,6 +1006,7 @@ final class RateCardsPage {
 			__( 'Leave blank for free delivery at any time of day.', 'cetech-woocommerce-delivery-engine' ) . ' ' . $time_note
 		);
 
+		$always_open = __( 'Customers can always order: an option already in the cart, or the last one left for a product, stays and arrives on the next delivery day.', 'cetech-woocommerce-delivery-engine' );
 		$charges = '' !== trim( (string) ( $rules['late_amount'] ?? '' ) );
 		$choices = '<br /><label><input type="radio" name="after_order_by" value="hide" ' . checked( $charges, false, false ) . ' /> '
 			. esc_html__( 'After that time, hide this option until midnight', 'cetech-woocommerce-delivery-engine' ) . '</label>'
@@ -1015,13 +1016,13 @@ final class RateCardsPage {
 		$this->price_rule_row(
 			__( 'Order before', 'cetech-woocommerce-delivery-engine' ),
 			$this->rule_time_input( 'order_by_time', $rules, __( 'Order before', 'cetech-woocommerce-delivery-engine' ) ) . $choices,
-			__( 'With 15:00, an order at 14:59 is in time and an order at 15:00 is not.', 'cetech-woocommerce-delivery-engine' ) . ' ' . $time_note
+			__( 'With 15:00, an order at 14:59 is in time and an order at 15:00 is not.', 'cetech-woocommerce-delivery-engine' ) . ' ' . $time_note . ' ' . $always_open
 		);
 		$this->price_rule_row(
 			__( 'Only the same day', 'cetech-woocommerce-delivery-engine' ),
 			'<label><input type="checkbox" name="same_day_only" id="same_day_only" value="1" ' . checked( '1' === ( $rules['same_day_only'] ?? '' ), true, false ) . ' /> '
 				. esc_html__( 'Hide this option when it cannot arrive on the day of the order', 'cetech-woocommerce-delivery-engine' ) . '</label>',
-			__( 'For “Same day”: customers do not see it on Sundays, holidays or other days without delivery. This follows the working days, closures and cut-off under Delivery promises, and works only while promised dates are on.', 'cetech-woocommerce-delivery-engine' )
+			__( 'For “Same day”: customers do not see it on Sundays, holidays or other days without delivery. This follows the working days, closures and cut-off under Delivery promises, and works only while promised dates are on.', 'cetech-woocommerce-delivery-engine' ) . ' ' . $always_open
 		);
 		$this->price_rule_row(
 			__( 'Minimum order', 'cetech-woocommerce-delivery-engine' ),

@@ -537,6 +537,121 @@
 		form.setAttribute('data-cetech-de-pdp-submit', '1');
 	}
 
+	/*
+	 * "Add to cart" pressed while the options for a new place, size or quantity are still loading.
+	 * The server would refuse it and the page would come back without the place, so the press waits.
+	 */
+
+	var HOLD_LIMIT = 15000;
+	var heldPress = null;
+	var releasing = false;
+
+	function setOptionsLoading(root, loading, answered) {
+		if (!root) {
+			return;
+		}
+		root.setAttribute('data-cetech-de-options-loading', loading ? '1' : '0');
+		if (!loading && heldPress && heldPress.root === root) {
+			settlePress(!!answered);
+		}
+	}
+
+	function loadingSelectorOf(form) {
+		var roots = Array.prototype.slice.call(form.querySelectorAll('[data-cetech-de-selector]'));
+		if (form.id) {
+			roots = roots.concat(Array.prototype.filter.call(document.querySelectorAll('[data-cetech-de-form-owner]'), function (root) {
+				return root.getAttribute('data-cetech-de-form-owner') === form.id;
+			}));
+		}
+		return roots.filter(function (root) {
+			return root.getAttribute('data-cetech-de-options-loading') === '1';
+		})[0] || null;
+	}
+
+	function checkedOption(root) {
+		return root.querySelector('input[name="cetech_de_delivery_option_key"]:checked:not([disabled])');
+	}
+
+	function holdPress(event) {
+		var button = !releasing && event.target && event.target.closest
+			? event.target.closest('button, input[type="submit"], .single_add_to_cart_button')
+			: null;
+		var form = button ? button.form || button.closest('form') : null;
+		if (!form || button.disabled || button.classList.contains('disabled') || button.closest('[data-cetech-de-selector]')) {
+			return;
+		}
+		if (button.type !== 'submit' && !button.classList.contains('single_add_to_cart_button')) {
+			return;
+		}
+		var root = loadingSelectorOf(form);
+		if (!root) {
+			return;
+		}
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		if (heldPress) {
+			return;
+		}
+		var checked = checkedOption(root);
+		button.setAttribute('aria-busy', 'true');
+		button.classList.add('loading');
+		heldPress = {
+			root: root,
+			button: button,
+			before: checked ? checked.value : '',
+			// A server that never answers must not block the purchase.
+			timer: window.setTimeout(function () { settlePress(false); }, HOLD_LIMIT)
+		};
+	}
+
+	/** Goes on with the held press, unless the shopper has something to read or choose first. */
+	function settlePress(answered) {
+		var held = heldPress;
+		if (!held) {
+			return;
+		}
+		heldPress = null;
+		window.clearTimeout(held.timer);
+		held.button.removeAttribute('aria-busy');
+		held.button.classList.remove('loading');
+
+		if (answered && !readyToAdd(held)) {
+			return;
+		}
+		if (!document.contains(held.button)) {
+			return;
+		}
+		releasing = true;
+		try {
+			held.button.click();
+		} finally {
+			releasing = false;
+		}
+	}
+
+	function readyToAdd(held) {
+		var root = held.root;
+		var status = root.querySelector('[data-cetech-de-status]');
+		var checked = checkedOption(root);
+		var offered = root.querySelectorAll('input[name="cetech_de_delivery_option_key"]:not([disabled])').length;
+		var asks = !!root.querySelector('[data-cetech-de-choice-switch]') || !!(status && status.textContent);
+		if (checked ? offered < 2 || checked.value === held.before : !asks) {
+			return true;
+		}
+		if (status && !status.textContent) {
+			var i18n = (window.cetechDeMatchingLocation || {}).i18n || {};
+			var needsPlace = !offered && root.getAttribute('data-cetech-de-active-choice') === 'delivery';
+			status.textContent = (needsPlace ? i18n.needLocation : i18n.choose) || ((window.cetechDeVariableDelivery || {}).i18n || {}).choose || '';
+		}
+		if (checked) {
+			expandChooser(root);
+		}
+		if (root.scrollIntoView) {
+			root.scrollIntoView({ block: 'nearest' });
+		}
+		return false;
+	}
+
 	function bindLocation(root) {
 		if (!root || root.getAttribute('data-cetech-de-location-bound') === '1') {
 			return;
@@ -587,7 +702,7 @@
 			var status = root.querySelector('[data-cetech-de-status]');
 			var optionsEl = root.querySelector('[data-cetech-de-options]');
 			var token = ++requestToken;
-			root.setAttribute('data-cetech-de-options-loading', '1');
+			setOptionsLoading(root, true);
 			if (status) {
 				status.textContent = (config.i18n && config.i18n.loading) || '';
 			}
@@ -608,7 +723,6 @@
 				if (token !== requestToken) {
 					return;
 				}
-				root.setAttribute('data-cetech-de-options-loading', '0');
 				var data = payload && payload.data ? payload.data : payload;
 				if (!data) {
 					throw new Error('empty');
@@ -661,14 +775,15 @@
 					writePayload(root);
 					syncSelectionLine(root);
 				}
+				setOptionsLoading(root, false, true);
 			}).catch(function () {
 				if (token !== requestToken) {
 					return;
 				}
-				root.setAttribute('data-cetech-de-options-loading', '0');
 				if (status) {
 					status.textContent = (config.i18n && config.i18n.error) || '';
 				}
+				setOptionsLoading(root, false, false);
 			});
 		}
 	}
@@ -1524,7 +1639,9 @@
 		placeChoiceFirst: placeChoiceFirst,
 		bridgeForm: bridgeForm,
 		bridgedForm: bridgedForm,
-		cartFormFor: cartFormFor
+		cartFormFor: cartFormFor,
+		setOptionsLoading: setOptionsLoading,
+		holdPress: holdPress
 	};
 
 	function storeApiExtensions() {
@@ -1582,6 +1699,16 @@
 
 	function boot() {
 		bindAll(document);
+		if (!window.cetechDeHoldsPress) {
+			// Before every other listener: a theme may add to the cart on the click itself.
+			window.cetechDeHoldsPress = true;
+			window.addEventListener('click', function (event) {
+				var selector = window.CetechDeProductDeliverySelector;
+				if (selector) {
+					selector.holdPress(event);
+				}
+			}, true);
+		}
 		attachStoreApiAddItem();
 	}
 
