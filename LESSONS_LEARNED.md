@@ -18,6 +18,9 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | --- | --- |
 | [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77, 79, 82 to 85 |
 | [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56 |
+
+| [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77, 79, 82, 83, 84 |
+| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56, 87 |
 | [Planning and scope](#planning-and-scope) | 14 to 19, 62 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
@@ -1038,3 +1041,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** The reading was written once. The rule fits in a table of three lines, and staff see it beside each day.
 - **What we learned:** A company's time zone and the shop's can have different names for the same clock ("Africa/Accra" and "+00:00"). Comparing names would have warned every shop in Ghana, which only a run on a real page showed.
 - **Recommendation:** When two systems hold the same kind of setting, write the table "A says, B says, result" first and let the owner confirm it. Compare what a value does, not how it is written.
+
+### 87. Follow a record to its end, not only through its life
+
+**Certainty:** Verified on a throwaway shop, 26 December 2026.
+
+- **Context:** Another team asked what happens to our records when a shop's orders are deleted.
+- **Challenge:** The customer's details went, as designed and tested. The shipments stayed, and Delivery Work showed them as open deliveries for "Customer unavailable".
+- **Root cause:** Deleting an order was built as a privacy question only: which details must go? Nobody asked what staff see the next day. Our privacy page even said "their rows stay".
+- **Action:** The records go with the order. The test now deletes orders in both ways that WooCommerce stores them, through WooCommerce and through WordPress, and counts the rows of every table.
+- **Outcome:** Nothing is left behind, except where a rider still holds cash. That record is money and has to stay.
+- **What we learned:** WordPress's own delete does not call WooCommerce's hook when orders are posts, so listening to one hook would have missed the trash clean-up. The other way round, WordPress can delete an old copy of an order that still exists, so the hook alone proves nothing.
+- **Recommendation:** For each thing the plugin records, try create, change, trash, restore and delete for good, and look at the staff pages after each. Before removing anything because of a hook, ask the database whether the order is really gone.

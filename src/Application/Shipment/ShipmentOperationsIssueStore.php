@@ -60,6 +60,17 @@ final class ShipmentOperationsIssueStore {
 		);
 	}
 
+	/** For an order that no longer exists. */
+	public function forget_order( int $order_id ): bool {
+		if ( ! in_array( $order_id, array_column( $this->all(), 'order_id' ), true ) ) {
+			return true;
+		}
+
+		return $this->mutate_index(
+			static fn ( array $index ): array => array_filter( $index, static fn ( array $row ): bool => $order_id !== $row['order_id'] )
+		);
+	}
+
 	public function remove_code( int $shipment_id, string $code ): bool {
 		return $this->mutate_index(
 			static function ( array $index ) use ( $shipment_id, $code ): array {
