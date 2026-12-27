@@ -21,21 +21,21 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 ## 1.0.0-m3.0-dev.54, 27 December 2026 (development, database 16)
 
-Not on staging yet.
+On the new staging shop since 27 December 2026, 17:27 UTC.
 
 - **Fixed:** on the riders' page and in the correction of a rider's cash, an amount with a space in the wrong place, such as "12 50", was read as 1250. It is now refused with a message that shows how to write it. "1 200.50" and "1,200.50" still work.
 - **Database:** no change.
 
 ## 1.0.0-m3.0-dev.53, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+On staging as part of `dev.54`.
 
 - **Fixed:** the Delivery Report counted orders without a delivery or pickup choice, such as orders placed before the plugin was installed, but did not say so. The figures for delivery and pickup then looked wrong. The first card and the list of figures now show how many there are.
 - **Database:** no change.
 
 ## 1.0.0-m3.0-dev.52, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+On staging as part of `dev.54`.
 
 - **Added:** a tick on a Delivery Option, **Ends at a bus or parcel station**. After the order, staff pages, the customer's page, the emails and the rider's page then speak of the station, and staff record that the station has the parcel. Tick it on each such option after the install; nothing is ticked by itself. It changes no price and nothing at checkout.
 - **Added:** for a station, staff see which station the customer wrote in the order note, or a warning that nothing was written.
@@ -45,14 +45,14 @@ Not on staging yet.
 
 ## 1.0.0-m3.0-dev.51, 26 December 2026 (development, database 16)
 
-Not on staging yet.
+On staging as part of `dev.54`.
 
 - **Fixed:** the product page could promise something else than the order. It showed the free text of a Pickup Location, such as "Ready in 5 hours", while the cart and the order showed the day from the pickup hours. Where the hours give a collection day, the product page now shows that day. On a page that a page cache may store it says that the day is shown in the cart. Locations without a preparation time keep their text. See [one promise](docs/m3-m8/L6-PICKUP-SCHEDULE.md#one-promise-also-on-the-product-page) and decision 60.
 - **Database:** no change.
 
 ## 1.0.0-m3.0-dev.50, 26 December 2026 (development, database 16)
 
-On the new staging shop since 26 December 2026, about 23:30 UTC.
+On the new staging shop from 26 December 2026, about 23:30 UTC, to 27 December 2026.
 
 - **Changed:** the Delivery Report reads at a glance. It opens with one plain sentence on how the period went. Four cards answer how many orders, how many late, how many failed and what delivery brought in, each with the figure of the period before. **Worth a look** lists what someone can still do, with a link to each order. Every figure and how it is counted is below, closed until you open it, with currencies side by side. The figures, the rights and the downloaded files are the same.
 - **Database:** no change.
