@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (opening moved from 28 December 2026, no new date)
 
-**Last updated:** 27 Dec 2026, 01:05 Ghana time (UTC)
+**Last updated:** 27 Dec 2026, 01:20 Ghana time (UTC)
 **Last checked other teams:** 27 Dec 2026, 01:05
 **When the shop opens:** The opening has moved from Monday 28 December. No new date is set; the earliest is Tuesday 29 December, according to the [ERPNext, PIM and Bridge team's launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). Earlier, the 28 December date was as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (moved from 28 December, no new date yet). Tagged release
 
 ## Update log
 
+- 27 Dec 01:20: no change; dev.53 on staging waits for the owner's OK. No pull request is open, and no check has failed.
 - 27 Dec 01:05: no change on our side; dev.53 on staging waits for the owner's OK. The Bridge released 0.34.0: it sends the time the goods left with "dispatched", which our plugin takes from dev.42 on, and changes nothing in the pick-up steps. The Bridge confirmed the pick-up walk at 14:00 and will write each step on its issue 96. No pull request is open, and no check has failed.
 - 27 Dec 00:49: PR 395 was merged into the batch at 00:45 with PRs 393 (deliveries to a station speak of the station, and estimates show real dates) and 394 (the delivery report names orders without delivery details), every check passed. Its package dev.53 is built, with no database change, and passed both trial installs. It is not on staging: it waits for the owner's OK and is planned after today's pick-up walk. PR 396 (the mobile money guide, with the result of the staging trial) was merged at 00:43. No pull request is open, and no check has failed.
 - 27 Dec 00:33: PR 392 (mobile money 0.1.1) was merged at 00:19, every check passed. Tonight's tests on the fresh staging shop ended at about 00:30 and "finished" stands on AccessLobby issue 413: dev.50 passed a pick-up order and the look in dollars, and mobile money passed its first checks. Still to try there: the staff's confirm and reject screen, the extra 15 minutes, the limit of 10 pieces, and the report's order buttons and downloads; the mobile money points follow after today's pick-up walk. PRs 393 to 396 are open; none has failed.
