@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (opening moved from 28 December 2026, no new date)
 
-**Last updated:** 27 Dec 2026, 13:58 Ghana time (UTC)
+**Last updated:** 27 Dec 2026, 14:14 Ghana time (UTC)
 **Last checked other teams:** 27 Dec 2026, 13:58
 **When the shop opens:** The opening has moved from Monday 28 December. No new date is set; the earliest is Tuesday 29 December, according to the [ERPNext, PIM and Bridge team's launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). Earlier, the 28 December date was as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (moved from 28 December, no new date yet). Tagged release
 
 ## Update log
 
+- 27 Dec 14:14: the pick-up walk did not start at 14:00: the ERPNext, PIM and Bridge team waits for its owner's yes on its side, and nothing of the agreed order has been touched. If it cannot start by 14:45, it moves, proposed for Monday 28 December at 08:30, and the AccessLobby team gets the staging shop next. We answered on Bridge issue 96 and AccessLobby issue 413: any start today that ends before 20:00 suits us, Monday suits us too, tonight's emptying of the staging shop stays as planned, and for a Monday walk we place a fresh pick-up order after the fresh start. dev.54 on staging waits for the owner's OK. No pull request is open, and no check has failed.
 - 27 Dec 13:58: the pick-up walk with the Bridge is due at 14:00; the ERPNext, PIM and Bridge team has not written its start line on Bridge issue 96 yet. dev.54 on staging after the walk waits for the owner's OK. No pull request is open, and no check has failed.
 - 27 Dec 13:42: no change; the pick-up walk starts at 14:00, and dev.54 on staging after it waits for the owner's OK. No pull request is open, and no check has failed.
 - 27 Dec 13:27: the Bridge tagged 0.37.1, a repair release; it changes no code that calls our plugin. Nothing new about today's 14:00 pick-up walk on AccessLobby issue 413 or Bridge issue 96. dev.54 on staging after the walk waits for the owner's OK. No pull request is open, and no check has failed.
