@@ -39,13 +39,16 @@ let shopper = 0;
 const run = Date.now().toString().slice( -6 );
 const newId = () => `${ run }${ String( ++shopper ).padStart( 5, '0' ) }`;
 
-async function order( page, slug = 'classic-checkout', person = ++shopper ) {
+async function order( page, slug = 'classic-checkout', person = ++shopper, pieces = 1 ) {
 	wp( `update_option( 'woocommerce_checkout_page_id', get_page_by_path( '${ slug }' )->ID );` );
 	await page.goto( '/product/test-blanket/' );
 	await page.getByRole( 'radio', { name: 'Delivery' } ).check();
 	await expect( page.locator( 'form.cart' ).getByText( /Standard Delivery.*50\.00/ ).first() ).toBeVisible();
+	if ( pieces > 1 ) {
+		await page.getByRole( 'spinbutton' ).first().fill( String( pieces ) );
+	}
 	await page.getByRole( 'button', { name: 'Add to cart', exact: true } ).click();
-	await expect( page.getByText( 'has been added to your cart' ).first() ).toBeVisible();
+	await expect( page.getByText( /ha(s|ve) been added to your cart/ ).first() ).toBeVisible();
 	await page.goto( `/${ slug }/` );
 	await expect( page.getByRole( 'button', { name: 'Place order' } ) ).toBeEnabled();
 	await page.waitForLoadState( 'networkidle' );
@@ -259,6 +262,30 @@ test.describe( 'Manual MoMo', () => {
 			wc_get_order( ${ id } )->update_status( 'processing' );` );
 		expect( manager_saves ).toBe( '0200000000' );
 		expect( ORDER( id ) ).toMatchObject( { order: 'processing', payment: 'confirmed', by: 'momo-manager', by_hand: true } );
+	} );
+
+	test( 'too many pieces are refused, and fewer go through when stock is low', async ( { page } ) => {
+		// So many can be bought. Unpaid orders of other tests may hold some more.
+		const stock = ( pieces ) => wp( `$p = wc_get_product( get_page_by_path( 'test-blanket', OBJECT, 'product' )->ID ); $p->set_stock_quantity( ${ pieces } + wc_get_held_stock_quantity( $p ) ); $p->save(); echo wp_json_encode( $p->get_stock_quantity() );` );
+		const before = stock( 15 );
+		try {
+			await order( page, 'classic-checkout', undefined, 11 );
+			await expect( page.getByText( 'at most 10 pieces of one product' ) ).toBeVisible();
+			await page.goto( '/cart/' );
+			// The cart saves the number a moment after it was typed.
+			const saved = page.waitForResponse( ( response ) => /wc\/store\/v1\/(batch|cart)/.test( decodeURIComponent( response.url() ) ) && response.request().method() === 'POST' );
+			await page.getByRole( 'spinbutton' ).first().fill( '10' );
+			await saved;
+			await expect( page.getByRole( 'spinbutton' ).first() ).toHaveValue( '10' );
+			await page.goto( '/classic-checkout/' );
+			await page.waitForLoadState( 'networkidle' );
+			await page.locator( 'label', { hasText: NAME } ).click();
+			await page.waitForLoadState( 'networkidle' );
+			await page.getByRole( 'button', { name: 'Place order' } ).click();
+			expect( ORDER( await received( page ) ) ).toMatchObject( { order: 'on-hold', payment: 'awaiting', stock: before - 10 } );
+		} finally {
+			stock( 100 );
+		}
 	} );
 
 	test( 'only an administrator chooses the staff', async ( { browser } ) => {
