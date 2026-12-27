@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (target: the WooCommerce shops sell from Monday 28 December 2026, 11:00 Ghana time)
 
-**Last updated:** 27 Dec 2026, 23:02 Ghana time (UTC)
+**Last updated:** 27 Dec 2026, 23:17 Ghana time (UTC)
 **Last checked other teams:** 27 Dec 2026, 23:02
 **When the shop opens:** **A target, not a promise:** on 27 Dec at 18:38 the owner set that the CETECH Ghana and FLAIROC (Ghana) WooCommerce shops are to sell from Monday 28 December, 11:00 Ghana time (UTC). Our part is the Delivery Engine and the manual mobile money plugin on both. Nothing of ours is installed on a live shop, and every step there waits for the owner's own yes. Who does what, and when, is proposed on [CETECH-ERPNext issue 265](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/265) and [AccessLobby issue 413](https://github.com/WB-DevWorld/AccessLobby/issues/413). The new CETECH shop on the Medusa platform opens in January 2028, as the owner decided on 27 Dec. Before this target, the opening had moved from Monday 28 December with no new date (the earliest was Tuesday 29 December, by the [ERPNext, PIM and Bridge team's launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md)); the 28 December date had come from the Medusa team's report of the owner's word on 24 Dec ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)). The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (moved from 28 December, no new date yet). Tagged release
 
 ## Update log
 
+- 27 Dec 23:17: draft pull request 408 updates the JavaScript test tools; nothing of it is in the plugin package, and it merges only after the opening. Dependabot alerts are now on for the repository. Nothing new is installed.
 - 27 Dec 23:02: no change on our side: nothing merged and nothing new installed. The Bridge team's new shop helper, so that a card payment takes the goods off the stock once, acts only on the card payment's own two addresses and leaves our mobile money plugin alone.
 - 27 Dec 22:45: no change: nothing merged and nothing new installed.
 - 27 Dec 22:30: no change on our side: no open pull requests, nothing new installed. The Bridge's two new changes to how it reads shop orders (after its 0.37.3 release) send nothing to our plugin.
