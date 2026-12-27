@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Application\CustomerContext;
 
 use CetechDeliveryEngine\Application\Currency\ShopCurrency;
+use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlResponse;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
@@ -120,7 +121,7 @@ final class MatchingLocationOptionsEndpoint {
 		$caps       = ProductDeliveryFulfilmentCapabilities::from_options( $all );
 		$public     = [];
 
-		foreach ( $filtered as $option ) {
+		foreach ( PickupScheduleSurfaces::for_page( $filtered ) as $option ) {
 			$row = $option->toArray();
 			$row['estimate_line'] = \CetechDeliveryEngine\Presentation\Shared\CustomerStorefrontCopy::compact_estimate(
 				(string) ( $option->estimate_text ?? '' )

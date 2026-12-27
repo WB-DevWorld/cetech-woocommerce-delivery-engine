@@ -257,7 +257,7 @@ final class PickupLocationsPage {
 			__( 'Pickup readiness', 'cetech-woocommerce-delivery-engine' ),
 			(string) ( $record['readiness_estimate'] ?? '' ),
 			false,
-			__( 'Shown to customers as “Ready for pickup”. Example: 1–2 business days.', 'cetech-woocommerce-delivery-engine' )
+			__( 'Shown to customers as “Ready for pickup”. Example: 1–2 business days. Not used where pickup hours and a preparation time give a collection day: customers then see that day.', 'cetech-woocommerce-delivery-engine' )
 		);
 		AdminFormHelper::text_field(
 			'contact_phone',

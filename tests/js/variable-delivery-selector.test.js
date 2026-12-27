@@ -464,6 +464,29 @@ describe('Variable delivery selector controller', () => {
 		expect(pickupPanel.querySelector('input[name="cetech_de_delivery_option_key"]').checked).toBe(true);
 	});
 
+	it('labels a planned collection day as the server does, not as "ready"', async () => {
+		const { $form, ajax, controller } = loadController();
+		const payload = okPayload(11, 'Offer A');
+		payload.data.options = [
+			{
+				display_key: 'in_store:store_pickup:pickup',
+				fulfilment_choice: 'store_pickup',
+				delivery_offer_public_label: 'Store pickup',
+				estimate_text: 'Planned for Tue 29 Dec, 09:00–17:00',
+				estimate_label: 'Collection',
+				is_available: true,
+				pickup_location_label: 'Main showroom',
+			},
+		];
+		ajax.mockReturnValue(createDeferred({ type: 'success', payload }));
+
+		$form.trigger('found_variation', { variation_id: 11 });
+		await flush();
+
+		expect(controller.optionsEl.textContent).toContain('Collection Planned for Tue 29 Dec, 09:00–17:00');
+		expect(controller.optionsEl.textContent).not.toContain('Ready for pickup');
+	});
+
 	it('includes matching location in the variation option request', async () => {
 		const { $form, ajax } = loadController();
 		ajax.mockReturnValue(createDeferred({ type: 'success', payload: okPayload(11, 'Offer A') }));

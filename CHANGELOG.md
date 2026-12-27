@@ -18,6 +18,13 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.51, 26 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Fixed:** the product page could promise something else than the order. It showed the free text of a Pickup Location, such as "Ready in 5 hours", while the cart and the order showed the day from the pickup hours. Where the hours give a collection day, the product page now shows that day. On a page that a page cache may store it says that the day is shown in the cart. Locations without a preparation time keep their text. See [one promise](docs/m3-m8/L6-PICKUP-SCHEDULE.md#one-promise-also-on-the-product-page) and decision 60.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.50, 26 December 2026 (development, database 16)
 
 Not on staging yet.

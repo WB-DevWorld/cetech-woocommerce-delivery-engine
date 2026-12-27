@@ -82,6 +82,31 @@ final class PickupScheduleSurfaces {
 	}
 
 	/**
+	 * The options as a page prints them. Where the pickup hours give a collection day, that day takes
+	 * the place of the location's readiness text, so the page and the order make one promise.
+	 *
+	 * Only for printing: what the cart keeps of an option stays as the options builder made it.
+	 *
+	 * @param list<ProductDeliveryOption> $options
+	 * @return list<ProductDeliveryOption>
+	 */
+	public static function for_page( array $options ): array {
+		if ( null === self::$texts ) {
+			return $options;
+		}
+		$may_be_stored = null !== self::$page_cacheable && ( self::$page_cacheable )();
+
+		return array_map(
+			static function ( ProductDeliveryOption $option ) use ( $may_be_stored ): ProductDeliveryOption {
+				$text = null === $option->pickup_location_id || ! $option->is_available ? null : ( self::$texts )()->on_product_page( $option->pickup_location_id, $may_be_stored );
+
+				return null === $text ? $option : $option->withPromiseEstimate( $text, true );
+			},
+			$options
+		);
+	}
+
+	/**
 	 * Why a cart line's pickup location cannot take the order now, or null.
 	 *
 	 * @param array<string, mixed>       $cart_item

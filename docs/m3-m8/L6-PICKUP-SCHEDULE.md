@@ -13,7 +13,7 @@ On each Pickup Location, all optional: weekly opening hours, closed periods, pre
 | Not set | What happens |
 | --- | --- |
 | Weekly hours | Every day counts as open; no times are shown |
-| Preparation time | No collection day is shown or counted; the readiness text stays |
+| Preparation time | No collection day is shown or counted; the readiness text is shown instead |
 | Orders per day | No limit |
 | How far ahead | The next free day is used, up to 366 days ahead |
 
@@ -21,7 +21,7 @@ A daily limit needs a preparation time, so that every order counts on one known 
 
 ## What customers get
 
-- The engine plans the first open day with room. The cart, both checkouts, the order page and emails say "Planned for Tue 22 Dec, 09:00–17:00". It is never worded as ready; only staff can say that.
+- The engine plans the first open day with room. The product page, the cart, both checkouts, the order page and emails say "Planned for Tue 22 Dec, 09:00–17:00". It is never worded as ready; only staff can say that.
 - A closed or fully booked location stays in the list with its reason and cannot be chosen.
 - When every option of a product is a closed or fully booked location, the shop says so when the customer tries to add it.
 - A product page that a page cache may store says nothing about closed or full. Adding to the cart, the cart and the checkout always check.
@@ -67,3 +67,17 @@ A configuration package carries schedules in the section `pickup_schedules`, one
 
 - One opening interval per day. Capacity counts orders, not items or parcels.
 - Marking an order as collected does not free its place on that day.
+
+## One promise, also on the product page
+
+Found on the new staging shop on 26 December 2026 with `dev.47`: the product page said "ready in 5 hours", the order said Tuesday. The page showed the free text "Pickup readiness" of the Pickup Location. The cart and the order showed the day from the pickup hours.
+
+Since `dev.51` ([decision 60](../knowledge/TECHNICAL_DECISIONS.md)):
+
+- Where the pickup hours and a preparation time give a collection day, the product page shows that day, the same as the cart.
+- A page that a page cache may store says "Collection day shown in the cart", because a stored day would go out of date.
+- The free text is still shown for a location without a preparation time, and when the hours can't be read. The form of the Pickup Location says so.
+- The list of new choices for a cart line whose option has gone shows the same day.
+- The cart keeps the text of the option as before. Placed orders, the API for the product's delivery setup and the preview for staff don't change.
+
+With an older version, empty the free text of every Pickup Location that has a preparation time.
