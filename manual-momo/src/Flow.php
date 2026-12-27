@@ -248,7 +248,7 @@ final class Flow {
 			/* translators: 1: order number, 2: amount */
 			__( 'The customer of order %1$s says that %2$s was sent. Look for it in the MoMo wallet, then confirm or reject it.', 'cetech-manual-momo' ),
 			esc_html( $order->get_order_number() ),
-			wc_price( (float) $order->get_total(), [ 'currency' => $order->get_currency() ] )
+			esc_html( Rules::cedis( $order->get_total() ) )
 		);
 		$link = '<p><a href="' . esc_url( StaffPage::url() ) . '">' . esc_html__( 'Open MoMo payments', 'cetech-manual-momo' ) . '</a></p>';
 		try {

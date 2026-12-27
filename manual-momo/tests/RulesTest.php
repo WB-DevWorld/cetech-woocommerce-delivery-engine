@@ -112,6 +112,11 @@ final class RulesTest extends TestCase {
 		self::assertEquals( new \DateTimeImmutable( '2027-01-11 09:30' ), Rules::checked_by( $monday_evening, '08:30', '17:00', [ 1 ] ) );
 	}
 
+	public function test_an_amount_is_always_in_cedis(): void {
+		self::assertSame( '₵150.00', Rules::cedis( '150' ) );
+		self::assertSame( '₵12,345.60', Rules::cedis( 12345.6 ) );
+	}
+
 	public function test_time(): void {
 		self::assertSame( '08:30', Rules::time( '8:30' ) );
 		self::assertSame( '17:00', Rules::time( ' 17:00 ' ) );

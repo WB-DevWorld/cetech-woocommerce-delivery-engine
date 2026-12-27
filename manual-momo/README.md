@@ -2,7 +2,7 @@
 
 A small WooCommerce payment method, separate from the Delivery Engine. The customer sends Mobile Money from their own phone and gives the transaction ID. Staff look in the MoMo wallet, then confirm or reject. It follows the [Matlao shop's flow](https://github.com/WB-DevWorld/CETECH_Medusa/blob/main/docs/handover/MANUAL-MOMO.md).
 
-**State on 26 December 2026:** version 0.1.0, tried on a throwaway shop. Not on staging, not in a live shop.
+**State on 26 December 2026:** version 0.1.1, tried on a throwaway shop. Not on staging, not in a live shop.
 
 It shares no code, table or setting with the Delivery Engine. Either one can be updated, switched off or deleted alone.
 
@@ -26,7 +26,7 @@ Nothing the customer does can mark an order as paid.
 - **Small orders only:** at most 10 pieces of one product, and one unpaid MoMo order per person (same account, email or phone). The number of pieces is a setting.
 - **The picture is optional.** A setting makes it needed.
 - **The page never asks for a PIN or a one-time code,** and says so.
-- **Ghana cedi only.** In another currency the method is not shown.
+- **Ghana cedi only.** While the shopper has another currency on screen, the method is not shown. The amount to send is always printed in cedis, also when the shopper changes the currency after ordering. `Rules::cedis()` prints it, never `wc_price()`, because a switcher can put its own sign in front.
 - **Who may confirm:** administrators, and the accounts they add at the bottom of the list. The list and the order's notes show who decided, and when.
 - **Who may change the MoMo name, number and network:** administrators only. Other people who manage the shop can change the rest.
 
@@ -68,11 +68,11 @@ The method's ID is `cetech_momo`. Until staff confirm, the order is `on-hold`, i
 
 ```bash
 # from the repository's root, from a commit
-git archive --format=zip --prefix=cetech-manual-momo/ -o /tmp/cetech-manual-momo-0.1.0.zip HEAD:manual-momo \
+git archive --format=zip --prefix=cetech-manual-momo/ -o /tmp/cetech-manual-momo-0.1.1.zip HEAD:manual-momo \
   cetech-manual-momo.php uninstall.php src assets README.md
 vendor/bin/phpunit --testsuite Manual-MoMo
 ```
 
 The browser tests are in `scripts/browser-orders/momo.spec.mjs` and run in CI ([how to run them](../docs/engineering/TESTING_STRATEGY.md#real-browser-orders)).
 
-**Not tried:** the live theme, caches and currency switcher, a real MoMo payment, and real email.
+**Not tried:** the live theme and caches, a real MoMo payment, and real email. FOX 1.5.9 and the free WPML currency plugin were tried by hand on the classic checkout of a throwaway shop on 26 December 2026.

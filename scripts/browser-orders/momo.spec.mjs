@@ -89,7 +89,10 @@ async function sendDetails( page, transaction, picture ) {
 	if ( picture ) {
 		await page.getByLabel( /Picture of the payment/ ).setInputFiles( picture );
 	}
-	await page.getByRole( 'button', { name: 'I have made payment' } ).click();
+	const button = page.getByRole( 'button', { name: 'I have made payment' } );
+	// Storefront's fixed bar at the bottom of a phone can lie over the button. Without JavaScript the click then never gets through.
+	await button.evaluate( ( element ) => element.scrollIntoView( { block: 'center', behavior: 'instant' } ) );
+	await button.click();
 }
 
 async function staff( browser, login ) {
