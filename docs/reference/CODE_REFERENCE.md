@@ -8,7 +8,7 @@ Built from the source by `php scripts/verify-docs.php --write`. CI fails when th
 
 | Item | Value |
 | --- | --- |
-| Plugin version | `1.0.0-m3.0-dev.56` |
+| Plugin version | `1.0.0-m3.0-dev.57` |
 | Database (schema) version | `16` |
 | WordPress, at least | 6.5 |
 | PHP, at least | 8.3 |
@@ -194,6 +194,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | woo_session | `cetech_de_quote_payment_continuation` | customer_context |  |
 | woo_session | `cetech_de_browsing_matching_location` | customer_context |  |
 | woo_session | `cetech_de_pickup_days_shown` | customer_context |  |
+| woo_session | `cetech_de_pickup_orders` | customer_context |  |
 | woo_session | `cetech_de_delivery_selection` | customer_context |  |
 | woo_session | `cetech_de_delivery_selection_summary` | customer_context |  |
 | woo_session | `cetech_de_delivery_selection_hash` | customer_context |  |

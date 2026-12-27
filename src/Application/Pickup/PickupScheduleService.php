@@ -21,7 +21,7 @@ final class PickupScheduleService {
 
 	private \Closure $site_zone;
 	private \Closure $clock;
-	private \Closure $own_order;
+	private \Closure $own_orders;
 	private \Closure $holidays;
 
 	/** @var array<int, PickupSchedule>|null */
@@ -32,29 +32,28 @@ final class PickupScheduleService {
 
 	/**
 	 * @param callable(): \DateTimeZone               $site_zone
-	 * @param (callable(): int)|null                  $own_order The unpaid order this customer is still checking out, or 0.
-	 * @param (callable(): \DateTimeImmutable)|null   $clock     Only for tests.
-	 * @param (callable(): list<string>)|null         $holidays  Days (Y-m-d) on which the shop's holiday list closes pickup.
+	 * @param (callable(): list<int>)|null            $own_orders Orders this customer placed and has not paid, newest last. Never found by a typed email.
+	 * @param (callable(): \DateTimeImmutable)|null   $clock      Only for tests.
+	 * @param (callable(): list<string>)|null         $holidays   Days (Y-m-d) on which the shop's holiday list closes pickup.
 	 */
-	public function __construct( private readonly PickupScheduleStore $store, callable $site_zone, ?callable $own_order = null, ?callable $clock = null, ?callable $holidays = null ) {
-		$this->site_zone = \Closure::fromCallable( $site_zone );
-		$this->own_order = \Closure::fromCallable( $own_order ?? static fn (): int => 0 );
-		$this->clock     = \Closure::fromCallable( $clock ?? static fn (): \DateTimeImmutable => new \DateTimeImmutable( 'now', new \DateTimeZone( 'UTC' ) ) );
-		$this->holidays  = \Closure::fromCallable( $holidays ?? static fn (): array => [] );
+	public function __construct( private readonly PickupScheduleStore $store, callable $site_zone, ?callable $own_orders = null, ?callable $clock = null, ?callable $holidays = null ) {
+		$this->site_zone  = \Closure::fromCallable( $site_zone );
+		$this->own_orders = \Closure::fromCallable( $own_orders ?? static fn (): array => [] );
+		$this->clock      = \Closure::fromCallable( $clock ?? static fn (): \DateTimeImmutable => new \DateTimeImmutable( 'now', new \DateTimeZone( 'UTC' ) ) );
+		$this->holidays   = \Closure::fromCallable( $holidays ?? static fn (): array => [] );
 	}
 
 	/**
 	 * Read once per page request. A place held by the customer's own unpaid order counts as theirs, so
-	 * a second attempt after a failed payment is not told that the last place is taken.
+	 * a second attempt after a failed payment is not told that the last place is taken. secure() follows
+	 * the same rule.
 	 */
 	public function availability( int $location_id ): PickupAvailability {
 		if ( ! isset( $this->availability[ $location_id ] ) ) {
 			$this->schedules                  ??= $this->store->schedules();
 			$schedule                           = $this->schedules[ $location_id ] ?? null;
-			$order_id                           = null === $schedule?->daily_capacity ? 0 : ( $this->own_order )();
-			$own                                = $order_id > 0 ? ( $this->store->reservations( $order_id )[ $location_id ] ?? null ) : null;
-			$is_own                             = null !== $own?->held_until && $own->counts( ( $this->clock )() );
-			$this->availability[ $location_id ] = $this->decide( $schedule, $is_own ? $order_id : 0, $is_own ? $own->date : null );
+			$own                                = null === $schedule?->daily_capacity ? [] : $this->unpaid_places( ( $this->own_orders )(), $location_id );
+			$this->availability[ $location_id ] = $this->decide( $schedule, array_keys( $own ), [] === $own ? null : end( $own )->date );
 		}
 
 		return $this->availability[ $location_id ];
@@ -64,19 +63,28 @@ final class PickupScheduleService {
 	 * Holds a collection day for an order at each of its Pickup Locations, or refuses the whole
 	 * order. Asking again for the same order moves its hold; it never takes a second place.
 	 *
+	 * When only the customer's own unpaid order stands in the way, that order gives its place to this
+	 * one in the same transaction. Paid and accepted orders, and orders of other customers, never do.
+	 *
 	 * @param list<int>          $location_ids
 	 * @param array<int, string> $shown      The day (Y-m-d) the customer last saw per location.
 	 * @param \DateTimeImmutable $held_until When an order that is never confirmed gives its place back.
+	 * @param list<int>          $gave_way   Filled with the customer's unpaid orders that gave their places away.
 	 * @return array<int, PickupCollectionDay> Keyed by location; a location without a worked-out day is absent.
 	 * @throws PickupRefusal
 	 */
-	public function secure( int $order_id, array $location_ids, array $shown, \DateTimeImmutable $held_until ): array {
+	public function secure( int $order_id, array $location_ids, array $shown, \DateTimeImmutable $held_until, array &$gave_way = [] ): array {
 		$location_ids = array_values( array_unique( $location_ids ) );
 		$previous     = $this->store->reservations( $order_id );
-		$days         = $this->store->locked(
-			array_values( array_unique( [ ...$location_ids, ...array_keys( $previous ) ] ) ),
-			function ( array $schedules ) use ( $order_id, $location_ids, $shown, $held_until, $previous ): array {
-				$days = [];
+		$own_orders   = array_values( array_diff( ( $this->own_orders )(), [ $order_id ] ) );
+		$own_places   = array_map( fn ( int $id ): array => array_keys( $this->store->reservations( $id ) ), $own_orders );
+		$locked       = array_values( array_unique( [ ...$location_ids, ...array_keys( $previous ), ...array_merge( ...$own_places ) ] ) );
+
+		[ $days, $gave_way ] = $this->store->locked(
+			$locked,
+			function ( array $schedules ) use ( $order_id, $location_ids, $shown, $held_until, $previous, $own_orders, $locked ): array {
+				$days     = [];
+				$gave_way = [];
 				foreach ( $location_ids as $id ) {
 					$own = $previous[ $id ] ?? null;
 					if ( ! isset( $shown[ $id ] ) && isset( $schedules[ $id ] ) && true === $own?->counts( ( $this->clock )() ) ) {
@@ -85,7 +93,21 @@ final class PickupScheduleService {
 						$days[ $id ] = $this->day_of( $schedules[ $id ], $own->date );
 						continue;
 					}
-					$decision = $this->decide( $schedules[ $id ] ?? null, $order_id, $shown[ $id ] ?? $own?->date );
+					$wanted   = $shown[ $id ] ?? $own?->date;
+					$decision = $this->decide( $schedules[ $id ] ?? null, [ $order_id ], $wanted );
+					if ( ! $decision->can_choose() || ( null !== $wanted && null !== $decision->day && $wanted !== $decision->day->date ) ) {
+						$places  = null === ( $schedules[ $id ] ?? null )?->daily_capacity ? [] : $this->unpaid_places( $own_orders, $id );
+						$without = [] === $places ? $decision : $this->decide( $schedules[ $id ], [ $order_id, ...array_keys( $places ) ], $wanted );
+						if ( null !== $without->day && $without->day->date !== $decision->day?->date ) {
+							foreach ( array_keys( array_filter( $places, static fn ( PickupReservation $place ): bool => $place->date === $without->day->date ) ) as $own_order_id ) {
+								foreach ( array_intersect( array_keys( $this->store->reservations( $own_order_id ) ), $locked ) as $place_id ) {
+									$this->store->release( $own_order_id, $place_id );
+								}
+								$gave_way[] = $own_order_id;
+							}
+							$decision = $without;
+						}
+					}
 					if ( ! $decision->can_choose() ) {
 						throw new PickupRefusal( $id, $decision->state );
 					}
@@ -102,7 +124,7 @@ final class PickupScheduleService {
 					$this->store->release( $order_id, $id );
 				}
 
-				return $days;
+				return [ $days, $gave_way ];
 			}
 		);
 		$this->forget();
@@ -137,7 +159,7 @@ final class PickupScheduleService {
 						$this->store->hold( new PickupReservation( $order_id, $id, $reservation->date ) );
 						continue;
 					}
-					$day  = $this->decide( $schedules[ $id ], $order_id, $reservation->date )->day;
+					$day  = $this->decide( $schedules[ $id ], [ $order_id ], $reservation->date )->day;
 					$over = null === $day;
 					$day ??= $this->day_of( $schedules[ $id ], $reservation->date );
 					$this->store->hold( new PickupReservation( $order_id, $id, $day->date ) );
@@ -150,6 +172,11 @@ final class PickupScheduleService {
 		$this->forget();
 
 		return $changes;
+	}
+
+	/** Whether the order still has a collection place that counts. */
+	public function holds( int $order_id ): bool {
+		return [] !== array_filter( $this->store->reservations( $order_id ), fn ( PickupReservation $r ): bool => $r->counts( ( $this->clock )() ) );
 	}
 
 	/** Gives the order's days back to other customers. */
@@ -183,11 +210,30 @@ final class PickupScheduleService {
 		return $booked;
 	}
 
-	private function decide( ?PickupSchedule $schedule, int $except_order_id = 0, ?string $preferred = null ): PickupAvailability {
+	/**
+	 * The places these orders hold at a location while they are neither paid nor accepted.
+	 *
+	 * @param list<int> $order_ids
+	 * @return array<int, PickupReservation> Keyed by order id, in the order given.
+	 */
+	private function unpaid_places( array $order_ids, int $location_id ): array {
+		$places = [];
+		foreach ( $order_ids as $order_id ) {
+			$place = $this->store->reservations( $order_id )[ $location_id ] ?? null;
+			if ( null !== $place?->held_until && $place->counts( ( $this->clock )() ) ) {
+				$places[ $order_id ] = $place;
+			}
+		}
+
+		return $places;
+	}
+
+	/** @param list<int> $except_order_ids Orders whose places count as free. */
+	private function decide( ?PickupSchedule $schedule, array $except_order_ids = [], ?string $preferred = null ): PickupAvailability {
 		$now    = ( $this->clock )();
 		$booked = null === $schedule || null === $schedule->daily_capacity
 			? []
-			: $this->store->booked( $schedule->location_id, $this->today( $schedule ), $now, $except_order_id );
+			: $this->store->booked( $schedule->location_id, $this->today( $schedule ), $now, $except_order_ids );
 
 		return PickupAvailability::decide( $schedule?->with_holidays( ( $this->holidays )() ), $booked, $now, ( $this->site_zone )(), $preferred );
 	}

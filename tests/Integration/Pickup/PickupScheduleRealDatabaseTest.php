@@ -63,8 +63,8 @@ final class PickupScheduleRealDatabaseTest extends TestCase {
 	}
 
 	/** @return resource */
-	private function customer( int $order_id, float $start ) {
-		$process = proc_open( [ PHP_BINARY, __DIR__ . '/place-order.php', self::PREFIX, '4', (string) $order_id, sprintf( '%.3F', $start ) ], [ 1 => [ 'pipe', 'w' ], 2 => [ 'pipe', 'w' ] ], $pipes );
+	private function customer( int $order_id, float $start, string $extra = '' ) {
+		$process = proc_open( [ PHP_BINARY, __DIR__ . '/place-order.php', self::PREFIX, '4', (string) $order_id, sprintf( '%.3F', $start ), $extra ], [ 1 => [ 'pipe', 'w' ], 2 => [ 'pipe', 'w' ] ], $pipes );
 		self::assertIsResource( $process );
 		$this->pipes[ $order_id ] = $pipes;
 
@@ -138,6 +138,40 @@ final class PickupScheduleRealDatabaseTest extends TestCase {
 
 		self::assertSame( [ 2 => 'full' ], $this->answers( [ 2 => $second ] ) );
 		self::assertSame( [], $this->store->reservations( 2 ) );
+	}
+
+	public function test_a_customers_new_order_gets_their_own_place_while_others_race_for_it(): void {
+		$this->store->save( new PickupSchedule( 4, daily_capacity: 1, preparation_days: 1, booking_window_days: 1 ) );
+		$this->service()->secure( 1, [ 4 ], [], new \DateTimeImmutable( '+1 hour' ) );
+		$start     = microtime( true ) + 1.0;
+		$processes = [ 2 => $this->customer( 2, $start, '1' ) ];
+		for ( $order_id = 3; $order_id <= 8; ++$order_id ) {
+			$processes[ $order_id ] = $this->customer( $order_id, $start );
+		}
+		$answers = $this->answers( $processes );
+
+		self::assertSame( gmdate( 'Y-m-d', time() + 86400 ), $answers[2] );
+		unset( $answers[2] );
+		self::assertSame( [ 'full' ], array_values( array_unique( $answers ) ) );
+		self::assertFalse( $this->store->reservations( 1 )[4]->held );
+		self::assertSame( [ 1 ], array_values( $this->service()->upcoming( 4 ) ) );
+	}
+
+	/** Whoever comes first, the paid order ends with a place and is never left without one. */
+	public function test_paying_the_earlier_order_while_a_new_one_is_placed_never_loses_the_paid_place(): void {
+		$this->store->save( new PickupSchedule( 4, daily_capacity: 1, preparation_days: 1, booking_window_days: 1 ) );
+		for ( $round = 0; $round < 6; ++$round ) {
+			[ $earlier, $new ] = [ 10 * $round + 1, 10 * $round + 2 ];
+			$this->service()->secure( $earlier, [ 4 ], [], new \DateTimeImmutable( '+1 hour' ) );
+			$start   = microtime( true ) + 0.4;
+			$answers = $this->answers( [ $earlier => $this->customer( $earlier, $start, 'pay' ), $new => $this->customer( $new, $start, (string) $earlier ) ] );
+
+			$paid = $this->store->reservations( $earlier )[4];
+			self::assertSame( [ 'paid', true, null ], [ $answers[ $earlier ], $paid->held, $paid->held_until ] );
+			self::assertSame( 'full' !== $answers[ $new ], isset( $this->store->reservations( $new )[4] ) );
+			$this->service()->release( $earlier );
+			$this->service()->release( $new );
+		}
 	}
 
 	public function test_holds_end_and_paid_or_released_places_are_counted_correctly(): void {

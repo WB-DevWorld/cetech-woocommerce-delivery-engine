@@ -22,6 +22,7 @@ use CetechDeliveryEngine\Support\Logger;
  *   order that cannot hold them is refused there, so nobody pays for a place they did not get.
  * - An unpaid order holds its days as long as WooCommerce holds stock for it (one hour if the shop
  *   holds stock without a limit). Paying or accepting the order keeps them.
+ * - A customer's next order takes the place of their own unpaid order when it needs it.
  * - Cancelling, refunding, failing, trashing or deleting the order gives them back.
  */
 final class PickupScheduleCheckoutHooks {
@@ -30,12 +31,14 @@ final class PickupScheduleCheckoutHooks {
 
 	private const GIVES_BACK = [ 'cancelled', 'refunded', 'failed' ];
 
-	private const NOT_ACCEPTED_YET = [ 'pending', 'checkout-draft', 'auto-draft', 'draft' ];
+	/** An order in one of these is neither paid nor accepted. */
+	public const NOT_ACCEPTED_YET = [ 'pending', 'checkout-draft', 'auto-draft', 'draft' ];
 
 	public function __construct(
 		private readonly PickupScheduleService $schedules,
 		private readonly PickupScheduleTexts $texts,
-		private readonly Logger $logger
+		private readonly Logger $logger,
+		private readonly ?\Closure $remember_order = null
 	) {
 	}
 
@@ -155,8 +158,9 @@ final class PickupScheduleCheckoutHooks {
 			return null;
 		}
 
+		$gave_way = [];
 		try {
-			$days = $this->schedules->secure( $order->get_id(), array_keys( $names ), array_intersect_key( $shown, $names ), $this->hold_ends() );
+			$days = $this->schedules->secure( $order->get_id(), array_keys( $names ), array_intersect_key( $shown, $names ), $this->hold_ends(), $gave_way );
 		} catch ( PickupRefusal $refusal ) {
 			return $this->texts->refusal( $refusal, $names[ $refusal->location_id ] );
 		} catch ( \Throwable $error ) {
@@ -169,8 +173,30 @@ final class PickupScheduleCheckoutHooks {
 		if ( [] !== $days || OrderCollectionDays::has( $order ) ) {
 			OrderCollectionDays::write( $order, $days );
 		}
+		if ( [] !== $days && null !== $this->remember_order ) {
+			( $this->remember_order )( $order->get_id() );
+		}
+		foreach ( $gave_way as $earlier_id ) {
+			$this->tell_earlier_order( $earlier_id, $order );
+		}
 
 		return null;
+	}
+
+	/** The new order is safe already, so a failure here is only logged. */
+	private function tell_earlier_order( int $earlier_id, \WC_Order $order ): void {
+		try {
+			$earlier = wc_get_order( $earlier_id );
+			// Paid in this very moment? Then it has a place again and keeps showing it.
+			if ( ! $earlier instanceof \WC_Order || $this->schedules->holds( $earlier_id ) ) {
+				return;
+			}
+			OrderCollectionDays::write( $earlier, OrderCollectionDays::read( $earlier, true ), false );
+			/* translators: %s: order number */
+			$earlier->add_order_note( sprintf( __( 'The customer placed a new order, %s, before paying this one. The new order took over the collection place. If this order is still paid, it gets a place again when there is room.', 'cetech-woocommerce-delivery-engine' ), $order->get_order_number() ) );
+		} catch ( \Throwable $error ) {
+			$this->logger->error( 'An unpaid order could not be told that its collection place went to a newer order.', [ 'order_id' => $earlier_id, 'error' => $error->getMessage() ] );
+		}
 	}
 
 	private function keep( \WC_Order $order ): void {

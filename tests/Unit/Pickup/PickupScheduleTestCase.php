@@ -25,6 +25,9 @@ abstract class PickupScheduleTestCase extends TestCase {
 	/** @var array<int, string> */
 	protected array $shown = [];
 
+	/** @var list<int> The customer's own unpaid orders. */
+	protected array $own_orders = [];
+
 	/** @var array<string, mixed> */
 	private array $saved = [];
 
@@ -56,7 +59,7 @@ abstract class PickupScheduleTestCase extends TestCase {
 
 	/** As on a new page request: nothing remembered from the last one. */
 	protected function new_service(): PickupScheduleService {
-		return new PickupScheduleService( $this->store, static fn (): \DateTimeZone => new \DateTimeZone( 'UTC' ), null, fn (): \DateTimeImmutable => $this->now );
+		return new PickupScheduleService( $this->store, static fn (): \DateTimeZone => new \DateTimeZone( 'UTC' ), fn (): array => $this->own_orders, fn (): \DateTimeImmutable => $this->now );
 	}
 
 	protected function new_texts( PickupScheduleService $service ): PickupScheduleTexts {
@@ -100,6 +103,20 @@ final class PickupTestOrder extends \WC_Order {
 
 	/** @var list<string> */
 	public array $notes = [];
+
+	public int $customer_id = 0;
+
+	public ?string $date_paid = null;
+
+	public function get_customer_id(): int {
+		return $this->customer_id;
+	}
+
+	public function get_date_paid( $context = 'view' ): ?string {
+		unset( $context );
+
+		return $this->date_paid;
+	}
 
 	public function needs_payment(): bool {
 		return in_array( $this->get_status(), [ 'pending', 'failed' ], true );

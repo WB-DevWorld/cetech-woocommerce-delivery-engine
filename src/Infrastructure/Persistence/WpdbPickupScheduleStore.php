@@ -69,13 +69,13 @@ final class WpdbPickupScheduleStore implements PickupScheduleStore {
 		CatalogReadinessSignal::changed( 'pickup_location' );
 	}
 
-	public function booked( int $location_id, string $from_date, \DateTimeImmutable $now, int $except_order_id = 0 ): array {
+	public function booked( int $location_id, string $from_date, \DateTimeImmutable $now, array $except_order_ids = [] ): array {
+		$except = array_map( 'intval', [] === $except_order_ids ? [ 0 ] : $except_order_ids );
 		$rows = $this->rows(
-			'SELECT collection_date, order_id FROM `' . TableNames::for( PickupScheduleSchema::RESERVATIONS ) . '` WHERE pickup_location_id = %d AND collection_date >= %s AND state = %s AND order_id <> %d AND (held_until IS NULL OR held_until > %s)' . ( $this->locking ? ' FOR UPDATE' : '' ),
+			'SELECT collection_date, order_id FROM `' . TableNames::for( PickupScheduleSchema::RESERVATIONS ) . '` WHERE pickup_location_id = %d AND collection_date >= %s AND state = %s AND order_id NOT IN (' . implode( ',', $except ) . ') AND (held_until IS NULL OR held_until > %s)' . ( $this->locking ? ' FOR UPDATE' : '' ),
 			$location_id,
 			$from_date,
 			self::HELD,
-			$except_order_id,
 			self::utc( $now )
 		);
 
@@ -84,7 +84,7 @@ final class WpdbPickupScheduleStore implements PickupScheduleStore {
 
 	public function reservations( int $order_id ): array {
 		$out = [];
-		foreach ( $this->rows( 'SELECT * FROM `' . TableNames::for( PickupScheduleSchema::RESERVATIONS ) . '` WHERE order_id = %d ORDER BY pickup_location_id', $order_id ) as $row ) {
+		foreach ( $this->rows( 'SELECT * FROM `' . TableNames::for( PickupScheduleSchema::RESERVATIONS ) . '` WHERE order_id = %d ORDER BY pickup_location_id' . ( $this->locking ? ' FOR UPDATE' : '' ), $order_id ) as $row ) {
 			$out[ (int) $row['pickup_location_id'] ] = new PickupReservation(
 				$order_id,
 				(int) $row['pickup_location_id'],

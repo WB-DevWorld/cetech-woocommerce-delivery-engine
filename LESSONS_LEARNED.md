@@ -17,7 +17,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | Theme | Lessons |
 | --- | --- |
 | [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77, 79, 82 to 85, 93 |
-| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56, 87 to 91, 94, 96, 97 |
+| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56, 87 to 91, 94 to 97 |
 | [Planning and scope](#planning-and-scope) | 14 to 19, 62, 92 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
@@ -1132,6 +1132,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Action:** The plugin asks for the role Administrator, and for the person's own entry on the staff list. The browser tests give another role more rights and check that nothing opens.
 - **What we learned:** A rule that names people needs a check that names people. A general right answers another question.
 - **Recommendation:** For money, check the narrowest thing the rule means. Test permissions with a role that has more rights than usual, not only with the default roles.
+
+### 95. The page and the order must count the same way
+
+**Certainty:** Verified with both checkouts on a throwaway shop, 27 December 2026.
+
+- **Context:** One order a day can be collected at a location. An unpaid order holds its day for an hour.
+- **Challenge:** After a refused payment and a changed cart, the checkout showed Tuesday. Placing the order said that Tuesday "has just been taken".
+- **Root cause:** The page left the customer's own unpaid order out of the count. The code that takes the place left out only the new order itself. The tests covered a second try with the same order, but not with a new one.
+- **Action:** Both use one rule for whose places count, and the place changes hands inside the lock.
+- **Outcome:** The day on the page is the day the order gets. Paid orders and orders of other customers are not touched.
+- **What we learned:** WooCommerce makes a new order when the cart changes after a failed payment. Everything that an unpaid order holds is then held twice by one customer.
+- **Recommendation:** When a page shows what is free and other code takes it, let both ask the same function. Test the second try after a failed payment with a changed cart.
 
 ### 96. The page offered what the checkout refused
 

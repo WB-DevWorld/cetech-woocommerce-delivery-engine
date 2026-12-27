@@ -13,9 +13,14 @@ use CetechDeliveryEngine\Support\Logger;
 /** Collection days through an order's life, on the hooks WooCommerce fires. */
 final class PickupScheduleCheckoutHooksTest extends PickupScheduleTestCase {
 
+	/** @var list<int> */
+	private array $remembered = [];
+
 	protected function setUp(): void {
 		parent::setUp();
-		$hooks = new PickupScheduleCheckoutHooks( $this->service, $this->texts, new Logger() );
+		$hooks = new PickupScheduleCheckoutHooks( $this->service, $this->texts, new Logger(), function ( int $order_id ): void {
+			$this->remembered[] = $order_id;
+		} );
 		$hooks->register_checkout();
 		$hooks->register_order_life();
 	}
@@ -70,6 +75,23 @@ final class PickupScheduleCheckoutHooksTest extends PickupScheduleTestCase {
 		self::assertFalse( OrderCollectionDays::has( $order ) );
 		self::assertNull( $this->place( $order ), 'Placing it again accepts the day it named.' );
 		self::assertSame( '2026-12-02', self::day( $order ) );
+	}
+
+	public function test_a_changed_cart_after_a_refused_payment_keeps_the_day(): void {
+		$first = self::order( 1, [ 4 => 'Main showroom' ] );
+		$this->place( $first );
+		$this->own_orders = $this->remembered;
+		$this->texts->planned_for( 4 );
+		$second = self::order( 2, [ 4 => 'Main showroom' ] );
+
+		self::assertNull( $this->place( $second ) );
+		self::assertSame( [ null, '2026-12-01' ], [ self::day( $first ), self::day( $second ) ], 'The earlier order no longer promises a day.' );
+		self::assertStringContainsString( 'The customer placed a new order, 2, before paying this one.', $first->notes[0] );
+		self::assertSame( [ [], [ 1, 2 ] ], [ $second->notes, $this->remembered ] );
+
+		$this->move_to( $first, 'processing' );
+		self::assertSame( [ '2026-12-02', '2026-12-01' ], [ self::day( $first ), self::day( $second ) ], 'Paid after all: the next day with room.' );
+		self::assertStringContainsString( 'Please tell the customer.', $first->notes[1] );
 	}
 
 	public function test_a_refused_classic_order_makes_woocommerce_redraw_the_checkout(): void {

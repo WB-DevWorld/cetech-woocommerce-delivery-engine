@@ -77,9 +77,39 @@ final class PickupScheduleModuleTest extends PickupScheduleTestCase {
 		}
 	}
 
+	public function test_only_unpaid_orders_of_this_session_and_account_are_the_customers_own(): void {
+		$session = new class() {
+			/** @var array<string, mixed> */
+			public array $data = [];
+
+			public function get( string $key ): mixed {
+				return $this->data[ $key ] ?? null;
+			}
+
+			public function set( string $key, mixed $value ): void {
+				$this->data[ $key ] = $value;
+			}
+		};
+		$GLOBALS['cetech_de_test_wc'] = (object) [ 'session' => $session ];
+		foreach ( [ 1 => 'pending', 2 => 'on-hold', 3 => 'processing', 4 => 'checkout-draft', 5 => 'cancelled', 6 => 'pending', 7 => 'pending', 8 => 'pending' ] as $id => $status ) {
+			$order = self::order( $id, [ 4 => 'Main showroom' ], $status );
+			$order->customer_id = 6 === $id ? 77 : 0;
+			$order->date_paid   = 7 === $id ? '2026-12-01' : null;
+			PickupScheduleModule::remember_order( $id );
+		}
+
+		self::assertSame( [ 4, 5, 6, 7, 8 ], $session->data[ PickupScheduleModule::ORDERS_SESSION_KEY ], 'The latest five.' );
+		$session->data[ PickupScheduleModule::ORDERS_SESSION_KEY ] = [ 1, 2, 3, 4, 5, 6, 7, 999, 'x' ];
+		self::assertSame( [ 1, 4 ], PickupScheduleModule::own_orders(), 'Not paid, on hold, cancelled, unknown or of another account.' );
+		$session->data = [ 'order_awaiting_payment' => 8 ];
+		self::assertSame( [ 8 ], PickupScheduleModule::own_orders() );
+		$GLOBALS['cetech_de_test_wc'] = null;
+		self::assertSame( [], PickupScheduleModule::own_orders() );
+	}
+
 	public function test_everything_it_stores_is_registered(): void {
 		$json = (string) wp_json_encode( DataLifecycleManifest::definitions() );
-		foreach ( [ 'pickup_schedules', 'pickup_reservations', OrderCollectionDays::META_KEY, PickupScheduleModule::SHOWN_SESSION_KEY ] as $key ) {
+		foreach ( [ 'pickup_schedules', 'pickup_reservations', OrderCollectionDays::META_KEY, PickupScheduleModule::SHOWN_SESSION_KEY, PickupScheduleModule::ORDERS_SESSION_KEY ] as $key ) {
 			self::assertStringContainsString( $key, $json );
 		}
 	}

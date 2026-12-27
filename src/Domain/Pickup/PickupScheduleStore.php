@@ -22,13 +22,14 @@ interface PickupScheduleStore {
 	public function delete_schedule( int $location_id ): void;
 
 	/**
-	 * Orders holding each day from $from_date on, leaving one order out.
+	 * Orders holding each day from $from_date on, leaving some orders out.
 	 *
+	 * @param list<int> $except_order_ids
 	 * @return array<string, int> Keyed by Y-m-d.
 	 */
-	public function booked( int $location_id, string $from_date, \DateTimeImmutable $now, int $except_order_id = 0 ): array;
+	public function booked( int $location_id, string $from_date, \DateTimeImmutable $now, array $except_order_ids = [] ): array;
 
-	/** @return array<int, PickupReservation> The order's reservations, keyed by Pickup Location id. */
+	/** @return array<int, PickupReservation> The order's reservations, keyed by Pickup Location id. Inside locked() this is what is saved now. */
 	public function reservations( int $order_id ): array;
 
 	/**

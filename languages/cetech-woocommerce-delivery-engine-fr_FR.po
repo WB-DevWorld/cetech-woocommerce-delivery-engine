@@ -21029,3 +21029,9 @@ msgstr "Aucun choix de livraison ou de retrait de Delivery Engine n’est enregi
 #, php-format
 msgid "%s without delivery details"
 msgstr "%s sans détails de livraison"
+
+#. translators: %s: order number
+#: src/Integrations/Pickup/PickupScheduleCheckoutHooks.php
+#, php-format
+msgid "The customer placed a new order, %s, before paying this one. The new order took over the collection place. If this order is still paid, it gets a place again when there is room."
+msgstr "Le client a passé une nouvelle commande, %s, avant de payer celle-ci. La nouvelle commande a repris la place de retrait. Si cette commande est tout de même payée, elle reçoit de nouveau une place s’il en reste."

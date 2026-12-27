@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the CETECH WooCommerce Delivery Engine plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.56\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.57\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T07:31:21+00:00\n"
+"POT-Creation-Date: 2026-12-27T19:48:06+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -1778,6 +1778,14 @@ msgstr ""
 
 #: src/Application/CustomerContext/ApplyCustomerContextToEligibleLinesService.php
 msgid "This item uses Store Pickup."
+msgstr ""
+
+#: src/Application/CustomerContext/ApplyCustomerContextToEligibleLinesService.php
+msgid "This item uses International Air/Sea fulfilment."
+msgstr ""
+
+#: src/Application/CustomerContext/ApplyCustomerContextToEligibleLinesService.php
+msgid "This item uses local fulfilment and cannot take an international destination."
 msgstr ""
 
 #: src/Application/CustomerContext/ApplyCustomerContextToEligibleLinesService.php
@@ -4406,6 +4414,12 @@ msgstr ""
 
 #: src/Integrations/Pickup/PickupScheduleCheckoutHooks.php
 msgid "We could not confirm your collection day. Your order has not been placed. Please try again."
+msgstr ""
+
+#. translators: %s: order number
+#: src/Integrations/Pickup/PickupScheduleCheckoutHooks.php
+#, php-format
+msgid "The customer placed a new order, %s, before paying this one. The new order took over the collection place. If this order is still paid, it gets a place again when there is room."
 msgstr ""
 
 #. translators: %s: a day and opening hours.
