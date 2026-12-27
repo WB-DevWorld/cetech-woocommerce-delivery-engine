@@ -11,7 +11,7 @@ Status: **Good**, **Partly**, **Weak**, or **Not applied**.
 | [WCAG 2.2](https://www.w3.org/TR/WCAG22/) AA | Shoppers must be able to order with a keyboard or screen reader | Partly | Question 6 in the pull request template, labels and radio buttons in the code. No test record of the whole journey | One manual test with keyboard and screen reader, then automatic checks | High |
 | Personal data law (Ghana Act 843, others by country) | Addresses and phone numbers | Partly | Little data is stored. Export, erase and a keep time cover it. The owner chose 5 years and 3 months; no shop is set to it yet | Legal advice, a privacy notice: [privacy](../operations/SECURITY_AND_PRIVACY.md#personal-data) | High |
 | Automated tests and CI | Every change goes through it | Good | [Testing](../engineering/TESTING_STRATEGY.md) | Purchases in a browser, four forgotten classes | High |
-| Secure development and DevSecOps | One pipeline builds what customers run | Partly | Reviews, secret scan, protected tags, checksums | Dependabot, actions pinned by commit, code scan, list of parts (SBOM) | Medium |
+| Secure development and DevSecOps | One pipeline builds what customers run | Partly | Reviews, secret scan, protected tags, checksums | Actions pinned by commit, code scan, list of parts (SBOM) | Medium |
 | [Semantic Versioning](https://semver.org/) | Shops must know what they run | Good | [Version rules](../engineering/CI_CD_AND_RELEASE.md#version-numbers) | Before 1.0, a new `dev` build may change anything | Low |
 | [Conventional Commits](https://www.conventionalcommits.org/) | Readable history | Partly | Most commits since October | Not checked. Do not add a gate until people miss it | Low |
 | GitHub practice | Shared, public work | Partly | Templates, code owners, rulesets, eight checks | A regular second reviewer, and one set of branch rules instead of two | High |
@@ -30,7 +30,7 @@ Only the sources with a link were opened during this review. ISO texts are not f
 | --- | --- |
 | A01 Broken access control | Capability and nonce on admin actions, separate rights for private costs, sellers kept out. No outside test |
 | A02 Security misconfiguration | API, webhooks and embeds are off by default. The package ships internal documents |
-| A03 Software supply chain failures | No runtime packages. Actions pinned by tag, alerts off, test tools with known advisories |
+| A03 Software supply chain failures | No runtime packages. Dependabot alerts on. Actions pinned by tag |
 | A04 Cryptographic failures | Webhook secrets encrypted, messages signed. Everything else rests on the shop's HTTPS |
 | A05 Injection | Prepared statements and an extra SQL guard. Output is escaped |
 | A06 Insecure design | Server decides, missing price is refused, pause for emergencies |
