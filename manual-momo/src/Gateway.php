@@ -54,7 +54,7 @@ final class Gateway extends \WC_Payment_Gateway {
 	}
 
 	public function init_form_fields(): void {
-		$wallet_note       = current_user_can( 'manage_options' ) ? '' : ' ' . __( 'Only an administrator can change this.', 'cetech-manual-momo' );
+		$wallet_note       = StaffPage::is_administrator() ? '' : ' ' . __( 'Only an administrator can change this.', 'cetech-manual-momo' );
 		$this->form_fields = [
 			'enabled'        => [
 				'title'   => __( 'Switch on', 'cetech-manual-momo' ),
@@ -171,7 +171,7 @@ final class Gateway extends \WC_Payment_Gateway {
 	 * @return mixed
 	 */
 	public static function keep_wallet_for_administrators( $new, $old ) {
-		if ( ! is_array( $new ) || 0 === get_current_user_id() || current_user_can( 'manage_options' ) ) {
+		if ( ! is_array( $new ) || 0 === get_current_user_id() || StaffPage::is_administrator() ) {
 			return $new;
 		}
 		foreach ( self::WALLET as $key ) {

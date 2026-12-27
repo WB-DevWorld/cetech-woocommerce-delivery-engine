@@ -2,7 +2,7 @@
 
 A small WooCommerce payment method, separate from the Delivery Engine. The customer sends Mobile Money from their own phone and gives the transaction ID. Staff look in the MoMo wallet, then confirm or reject. It follows the [Matlao shop's flow](https://github.com/WB-DevWorld/CETECH_Medusa/blob/main/docs/handover/MANUAL-MOMO.md).
 
-**State on 27 December 2026:** version 0.1.1, tried on a copy of the live shop with a test wallet. Not in a live shop.
+**State on 27 December 2026:** version 0.1.2. Version 0.1.1 was tried on a copy of the live shop with a test wallet. Not in a live shop.
 
 It shares no code, table or setting with the Delivery Engine. Either one can be updated, switched off or deleted alone.
 
@@ -27,8 +27,8 @@ Nothing the customer does can mark an order as paid.
 - **The picture is optional.** A setting makes it needed.
 - **The page never asks for a PIN or a one-time code,** and says so.
 - **Ghana cedi only.** While the shopper has another currency on screen, the method is not shown. The amount to send is always printed in cedis, also when the shopper changes the currency after ordering. `Rules::cedis()` prints it, never `wc_price()`, because a switcher can put its own sign in front.
-- **Who may confirm:** administrators, and the accounts they add at the bottom of the list. The list and the order's notes show who decided, and when.
-- **Who may change the MoMo name, number and network:** administrators only. Other people who manage the shop can change the rest.
+- **Who may confirm:** people with the role Administrator, and the accounts they add by name at the bottom of the list. Other rights of a role don't count, however many it has. Only administrators choose the staff. The list and the order's notes show who decided, and when.
+- **Who may change the MoMo name, number and network:** people with the role Administrator only. Other people who manage the shop can change the rest.
 
 ## Set up
 
@@ -68,7 +68,7 @@ The method's ID is `cetech_momo`. Until staff confirm, the order is `on-hold`, i
 
 ```bash
 # from the repository's root, from a commit
-git archive --format=zip --prefix=cetech-manual-momo/ -o /tmp/cetech-manual-momo-0.1.1.zip HEAD:manual-momo \
+git archive --format=zip --prefix=cetech-manual-momo/ -o /tmp/cetech-manual-momo-0.1.2.zip HEAD:manual-momo \
   cetech-manual-momo.php uninstall.php src assets README.md
 vendor/bin/phpunit --testsuite Manual-MoMo
 ```

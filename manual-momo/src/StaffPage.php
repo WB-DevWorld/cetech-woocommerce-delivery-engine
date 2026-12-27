@@ -23,7 +23,7 @@ final class StaffPage {
 	];
 
 	public static function hooks(): void {
-		add_filter( 'user_has_cap', [ self::class, 'administrators_may' ] );
+		add_filter( 'user_has_cap', [ self::class, 'give_right' ], 10, 4 );
 		add_filter( 'woocommerce_prevent_admin_access', [ self::class, 'let_in' ] );
 		add_action( 'admin_menu', [ self::class, 'menu' ] );
 		add_action( 'admin_post_cetech_momo_decide', [ self::class, 'decide' ] );
@@ -39,15 +39,25 @@ final class StaffPage {
 	}
 
 	/**
+	 * Administrators, and people who were chosen by name. Not a whole role: shops and other plugins
+	 * give roles more rights than they need, and nobody would see it in the list.
+	 *
 	 * @param array<string, bool> $rights
+	 * @param array<int, string>  $asked
+	 * @param array<int, mixed>   $context
 	 * @return array<string, bool>
 	 */
-	public static function administrators_may( array $rights ): array {
-		if ( ! empty( $rights['manage_options'] ) ) {
-			$rights[ self::RIGHT ] = true;
-		}
+	public static function give_right( array $rights, array $asked, array $context, \WP_User $user ): array {
+		$rights[ self::RIGHT ] = self::is_administrator( $user ) || ! empty( $user->caps[ self::RIGHT ] );
 
 		return $rights;
+	}
+
+	/** Asks for the role. The right manage_options is no proof, because another role can have it too. */
+	public static function is_administrator( ?\WP_User $user = null ): bool {
+		$user ??= wp_get_current_user();
+
+		return in_array( 'administrator', $user->roles, true ) || ( is_multisite() && is_super_admin( $user->ID ) );
 	}
 
 	/** WooCommerce keeps people who can't write posts out of the admin. A chosen cashier may be one of them. */
@@ -100,7 +110,7 @@ final class StaffPage {
 		}
 		echo '</tbody></table>';
 		echo '<div class="tablenav"><div class="tablenav-pages">' . wp_kses_post( (string) paginate_links( [ 'base' => self::url( [ 'view' => $view ] ) . '&paged=%#%', 'format' => '', 'current' => $page, 'total' => max( 1, (int) ceil( $total / self::PER_PAGE ) ) ] ) ) . '</div></div>';
-		if ( current_user_can( 'manage_options' ) ) {
+		if ( self::is_administrator() ) {
 			self::staff_form();
 		}
 		echo '</div>';
@@ -192,7 +202,7 @@ final class StaffPage {
 
 	public static function decide(): void {
 		$order_id = absint( $_POST['order'] ?? 0 );
-		self::require_right( 'cetech_momo_decide_' . $order_id );
+		self::allow_only( current_user_can( self::RIGHT ), 'cetech_momo_decide_' . $order_id );
 		$order = wc_get_order( $order_id );
 		if ( ! $order instanceof \WC_Order || Gateway::ID !== $order->get_payment_method() ) {
 			self::back( [ 'error' => __( 'This order is gone, or it is paid another way now.', 'cetech-manual-momo' ) ] );
@@ -210,7 +220,7 @@ final class StaffPage {
 
 	/** Shows the picture to staff with the right, and to nobody else. */
 	public static function picture(): void {
-		self::require_right( 'cetech_momo_picture' );
+		self::allow_only( current_user_can( self::RIGHT ), 'cetech_momo_picture' );
 		$picture = Payments::picture( absint( $_GET['order'] ?? 0 ) );
 		if ( null === $picture ) {
 			wp_die( esc_html__( 'There is no picture.', 'cetech-manual-momo' ), '', [ 'response' => 404 ] );
@@ -239,7 +249,7 @@ final class StaffPage {
 	}
 
 	public static function staff(): void {
-		self::require_right( 'cetech_momo_staff', 'manage_options' );
+		self::allow_only( self::is_administrator(), 'cetech_momo_staff' );
 		$remove = get_userdata( absint( $_POST['remove'] ?? 0 ) );
 		if ( $remove instanceof \WP_User ) {
 			$remove->remove_cap( self::RIGHT );
@@ -258,7 +268,7 @@ final class StaffPage {
 
 	/** @return list<\WP_User> */
 	private static function chosen(): array {
-		return array_values( get_users( [ 'capability' => self::RIGHT ] ) );
+		return array_values( array_filter( get_users( [ 'capability' => self::RIGHT ] ), static fn( \WP_User $user ): bool => ! empty( $user->caps[ self::RIGHT ] ) ) );
 	}
 
 	/** @param \WC_Order $order */
@@ -282,8 +292,8 @@ final class StaffPage {
 		return [ '<a href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=checkout&section=' . Gateway::ID ) ) . '">' . esc_html__( 'Settings', 'cetech-manual-momo' ) . '</a>', ...$links ];
 	}
 
-	private static function require_right( string $nonce, string $right = self::RIGHT ): void {
-		if ( ! current_user_can( $right ) ) {
+	private static function allow_only( bool $allowed, string $nonce ): void {
+		if ( ! $allowed ) {
 			wp_die( esc_html__( 'You may not do this.', 'cetech-manual-momo' ), '', [ 'response' => 403 ] );
 		}
 		check_admin_referer( $nonce );
