@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Tries shop-delivery.php with example.json on a throwaway shop. Never point it at a real shop.
+#   bash test.sh <folder of the shop> <wp-cli.phar>
+set -euo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+SITE="$1"
+PHAR="$2"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+
+wp() {
+	php -d memory_limit=512M "$PHAR" --allow-root --path="$SITE" "$@" 2>&1
+}
+fail() {
+	echo "FAILED: $1" >&2
+	exit 1
+}
+# expect <text> <what is tested> <arguments of the script>
+expect() {
+	local text="$1" what="$2" out
+	shift 2
+	out="$(wp eval-file "$HERE/shop-delivery.php" "$@" --user=1 || true)"
+	grep -qF "$text" <<<"$out" || { echo "$out" | tail -30 >&2; fail "$what"; }
+	echo "ok: $what"
+}
+# Everything a customer's price comes from, without the date and time of the last change.
+active() {
+	wp eval 'global $wpdb; foreach ( [ "delivery_offers", "destination_zones", "rate_cards" ] as $table ) {
+		echo implode( ",", $wpdb->get_col( "SELECT internal_code FROM {$wpdb->prefix}delivery_engine_{$table} WHERE status = \"active\" ORDER BY id" ) ), "\n";
+	}' | tail -3
+}
+
+URL="$(wp option get home | tail -1)"
+sed "s#https://shop.example#$URL#" "$HERE/example.json" >"$WORK/shop.json"
+sed 's/"amount": "11"/"amount": 11/; s/"holidays"/"holiday"/; s/free_from_amount/free_form_amount/' "$WORK/shop.json" >"$WORK/wrong.json"
+BEFORE="$(active)"
+
+expect 'The settings file is for https://shop.example' 'a file for another shop is refused' check "$HERE/example.json"
+expect 'unknown entries: holiday; charge 0: amount as text, such as "50"; charge 0: unknown rules free_form_amount' 'wrong entries are named' apply "$WORK/wrong.json" "$WORK/record.json"
+[[ ! -e "$WORK/record.json" && "$(active)" == "$BEFORE" ]] || fail 'a refused file must change nothing'
+expect 'Ready to apply.' 'check' check "$WORK/shop.json"
+expect 'Success: Applied.' 'apply' apply "$WORK/shop.json" "$WORK/record.json"
+[[ "$(active)" == $'ex_next_day,ex_other\nex_near,ex_far\nex_next_day,ex_other' ]] || fail "after apply: $(active)"
+expect 'These settings are already here.' 'applying twice is refused' apply "$WORK/shop.json" "$WORK/second.json"
+expect 'Success: Undone.' 'undo' undo "$WORK/shop.json" "$WORK/record.json"
+[[ "$(active)" == "$BEFORE" ]] || fail "after undo: $(active)"
+echo 'The setup script works.'
