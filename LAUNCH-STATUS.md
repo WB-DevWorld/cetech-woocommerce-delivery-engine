@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (opening moved from 28 December 2026, no new date)
 
-**Last updated:** 27 Dec 2026, 09:05 Ghana time (UTC)
+**Last updated:** 27 Dec 2026, 09:20 Ghana time (UTC)
 **Last checked other teams:** 27 Dec 2026, 09:05
 **When the shop opens:** The opening has moved from Monday 28 December. No new date is set; the earliest is Tuesday 29 December, according to the [ERPNext, PIM and Bridge team's launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). Earlier, the 28 December date was as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (moved from 28 December, no new date yet). Tagged release
 
 ## Update log
 
+- 27 Dec 09:20: we answered the AccessLobby team on its issue 413: both of its steps are fine after the walk; we may take the staging shop first for about 60 to 90 minutes (dev.54 and the last mobile money checks, if the owner says yes), and write "free" when we are done, by 19:30 at the latest. AccessLobby agreed: if we are free by 18:00 it does both steps before tonight, otherwise only its sign-in plugin. No pull request is open, and no check has failed.
 - 27 Dec 09:05: the AccessLobby team took our points into tonight's steps for the fresh start of the staging shop, and asks us on its issue 413 for one line when today's pick-up walk is over and the shop is free, so that it can set up its language and sign-in plugins before 20:00. The Bridge released 0.37.0; it changes no code that calls our plugin. dev.54 on staging after the walk waits for the owner's OK. No pull request is open, and no check has failed.
 - 27 Dec 08:48: no change; dev.54 on staging after today's walk waits for the owner's OK. No pull request is open, and no check has failed.
 - 27 Dec 08:33: no change on our side; dev.54 on staging after today's walk waits for the owner's OK. Nothing in the other teams' work since the last check asks anything of us. No pull request is open, and no check has failed.
