@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (opening moved from 28 December 2026, no new date)
 
-**Last updated:** 27 Dec 2026, 15:34 Ghana time (UTC)
+**Last updated:** 27 Dec 2026, 15:49 Ghana time (UTC)
 **Last checked other teams:** 27 Dec 2026, 15:34
 **When the shop opens:** The opening has moved from Monday 28 December. No new date is set; the earliest is Tuesday 29 December, according to the [ERPNext, PIM and Bridge team's launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). Earlier, the 28 December date was as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (moved from 28 December, no new date yet). Tagged release
 
 ## Update log
 
+- 27 Dec 15:49: no change; the AccessLobby team has the staging shop, and dev.54 there after its "finished" tonight waits for the owner's OK. No pull request is open, and no check has failed.
 - 27 Dec 15:34: the AccessLobby team took the staging shop at 15:02 and sets up its sign-in and language plugins; it asks that the earlier staging shop stays exactly as it is, as its way back, and checks our three points before writing "finished". dev.54 there after that waits for the owner's OK. No pull request is open, and no check has failed.
 - 27 Dec 15:17: no change; the AccessLobby team has the staging shop, and dev.54 there after its "finished" tonight waits for the owner's OK. No pull request is open, and no check has failed.
 - 27 Dec 15:02: since about 14:48 the AccessLobby team has the staging shop; we wrote on its issue 413 that we don't take our turn today, keep cash on delivery on until Monday's walk, and install nothing before its "finished". dev.54 comes after that, if the owner says yes. On Bridge issue 96 we agreed to the walk on Monday 28 December at 08:30 and asked the Bridge team to try its key once more before it. No pull request is open, and no check has failed.
