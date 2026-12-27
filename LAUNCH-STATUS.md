@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (opening moved from 28 December 2026, no new date)
 
-**Last updated:** 27 Dec 2026, 07:29 Ghana time (UTC)
+**Last updated:** 27 Dec 2026, 07:45 Ghana time (UTC)
 **Last checked other teams:** 27 Dec 2026, 07:29
 **When the shop opens:** The opening has moved from Monday 28 December. No new date is set; the earliest is Tuesday 29 December, according to the [ERPNext, PIM and Bridge team's launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). Earlier, the 28 December date was as the Medusa team reported the owner's word on 24 Dec 17:21 ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)); we have not had it from the owner directly. It was 26 December before that. The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (moved from 28 December, no new date yet). Tagged release
 
 ## Update log
 
+- 27 Dec 07:45: pull request 397 (an unclear cash amount from a rider is refused) was merged at 07:30 with all 13 checks passed. Pull request 398 is open: it numbers the next version dev.54, and its checks are running. dev.53 on staging still waits for the owner's OK.
 - 27 Dec 07:29: pull request 397 is still open; 11 checks passed and the long WordPress and WooCommerce check is still running. dev.53 on staging waits for the owner's OK. Nothing in the other teams' work since the last check asks anything of us.
 - 27 Dec 07:13: pull request 397 is still open; 11 checks passed and the long WordPress and WooCommerce check is still running. dev.53 on staging waits for the owner's OK.
 - 27 Dec 06:57: pull request 397 is open: a rider's cash amount written unclearly, such as "12 50", is now refused instead of read as another number, plus the lessons review of 27 December. Its checks are running. dev.53 on staging waits for the owner's OK. Nothing in the other teams' work since the last check asks anything of us.
