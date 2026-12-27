@@ -92,9 +92,9 @@ abstract class RiderTestCase extends TestCase {
 	}
 
 	/** @param array<string, mixed> $order */
-	protected function delivery( int $order_id, ?int $rider_id, ShipmentStatus $status = ShipmentStatus::OutForDelivery, array $order = [], string $group = 'g1', ?string $delivered_at = null, string $choice = 'delivery' ): Shipment {
+	protected function delivery( int $order_id, ?int $rider_id, ShipmentStatus $status = ShipmentStatus::OutForDelivery, array $order = [], string $group = 'g1', ?string $delivered_at = null, string $choice = 'delivery', ?int $option = null ): Shipment {
 		$shipment = $this->shipments->ensureCompleteAggregate(
-			Shipment::create( $order_id, $group, $status, 'in_warehouse', $choice, currency_code: 'GHS', delivered_at: $delivered_at ),
+			Shipment::create( $order_id, $group, $status, 'in_warehouse', $choice, delivery_offer_id: $option, currency_code: 'GHS', delivered_at: $delivered_at ),
 			[ ShipmentItem::create( 0, $order_id, 500 + $order_id, 2, 10, null, 'Widget' ) ]
 		)->shipment;
 		$GLOBALS['cetech_de_test_wc_orders'][ $order_id ] ??= new WC_Order(

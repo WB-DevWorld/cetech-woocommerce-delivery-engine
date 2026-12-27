@@ -281,7 +281,7 @@ No status claims more than staff have confirmed: paid is not ready, ready is not
 
 `ready_for_collection` and `collected` belong to pickups only. `dispatched`, `in_transit`, `out_for_delivery`, `failed_attempt`, `returned_to_store` and `delivered` belong to deliveries only. No path, corrections included, may mix them.
 
-Human labels are presentation only. Initial status: `awaiting_fulfilment`.
+Human labels are presentation only. A delivery whose Delivery Option ends at a station reads "With the station" for `in_transit` and "On the way to the station" for `out_for_delivery`; the codes and the transitions stay the same. Initial status: `awaiting_fulfilment`.
 
 `processing` is a **shipment** code. Never compare it to WooCommerce order status `processing` as if they were the same thing.
 

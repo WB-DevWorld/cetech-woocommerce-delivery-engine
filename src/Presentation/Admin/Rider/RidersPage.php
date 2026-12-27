@@ -10,6 +10,7 @@ use CetechDeliveryEngine\Application\Shipment\DayDeliveriesQuery;
 use CetechDeliveryEngine\Application\Shipment\DeliveryContact;
 use CetechDeliveryEngine\Application\Shipment\DeliveryJourney;
 use CetechDeliveryEngine\Application\Shipment\ShipmentWorkspaceQuery;
+use CetechDeliveryEngine\Application\Shipment\StationDeliveryOptions;
 use CetechDeliveryEngine\Domain\Rider\Rider;
 use CetechDeliveryEngine\Domain\Rider\RiderDelivery;
 use CetechDeliveryEngine\Domain\Rider\RiderStore;
@@ -247,7 +248,7 @@ final class RidersPage {
 			$number = $this->workspace->order_number( $shipment, $order );
 			/* translators: %s: order number */
 			echo '<tr><td><input type="checkbox" name="shipment_ids[]" value="' . esc_attr( (string) $shipment->id ) . '" aria-label="' . esc_attr( sprintf( __( 'Choose order %s', 'cetech-woocommerce-delivery-engine' ), $number ) ) . '" /></td>';
-			echo '<td>' . self::shipment_link( $shipment, $number ) . '</td><td>' . esc_html( null === $order ? '—' : implode( ', ', DeliveryContact::from_order( $order )->address_lines ) ) . '</td><td>' . esc_html( $shipment->status->label() ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in shipment_link().
+			echo '<td>' . self::shipment_link( $shipment, $number ) . '</td><td>' . esc_html( null === $order ? '—' : implode( ', ', DeliveryContact::from_order( $order )->address_lines ) ) . '</td><td>' . esc_html( StationDeliveryOptions::status_label( $shipment ) ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in shipment_link().
 		}
 		self::close_table();
 		self::rider_select( $riders, 0 );
@@ -325,7 +326,7 @@ final class RidersPage {
 			self::open_table( [ __( 'Order', 'cetech-woocommerce-delivery-engine' ), __( 'Deliver to', 'cetech-woocommerce-delivery-engine' ), __( 'Status', 'cetech-woocommerce-delivery-engine' ), '' ] );
 			foreach ( $rows as $shipment ) {
 				$order = $orders[ $shipment->order_id ] ?? null;
-				echo '<tr><td>' . self::shipment_link( $shipment, $this->workspace->order_number( $shipment, $order ) ) . '</td><td>' . esc_html( null === $order ? '—' : implode( ', ', DeliveryContact::from_order( $order )->address_lines ) ) . '</td><td>' . esc_html( $shipment->status->label() ) . '</td><td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in shipment_link().
+				echo '<tr><td>' . self::shipment_link( $shipment, $this->workspace->order_number( $shipment, $order ) ) . '</td><td>' . esc_html( null === $order ? '—' : implode( ', ', DeliveryContact::from_order( $order )->address_lines ) ) . '</td><td>' . esc_html( StationDeliveryOptions::status_label( $shipment ) ) . '</td><td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in shipment_link().
 				$this->open_form( 'take_back', $rider->id, $rider->id );
 				echo '<input type="hidden" name="shipment_id" value="' . esc_attr( (string) $shipment->id ) . '" />';
 				submit_button( __( 'Take back', 'cetech-woocommerce-delivery-engine' ), 'small', 'submit', false );

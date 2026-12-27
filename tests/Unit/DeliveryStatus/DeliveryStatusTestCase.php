@@ -99,9 +99,9 @@ abstract class DeliveryStatusTestCase extends TestCase {
 		return $order;
 	}
 
-	protected function shipment( \WC_Order $order, ShipmentStatus $status = ShipmentStatus::AwaitingFulfilment, string $choice = 'delivery' ): Shipment {
+	protected function shipment( \WC_Order $order, ShipmentStatus $status = ShipmentStatus::AwaitingFulfilment, string $choice = 'delivery', ?int $option = null ): Shipment {
 		return $this->shipments->ensureCompleteAggregate(
-			Shipment::create( $order->get_id(), 'group-' . $choice, $status, 'in_warehouse', $choice, delivery_offer_public_label: 'Next day', currency_code: 'GHS' ),
+			Shipment::create( $order->get_id(), 'group-' . $choice, $status, 'in_warehouse', $choice, delivery_offer_id: $option, delivery_offer_public_label: 'Next day', currency_code: 'GHS' ),
 			[ ShipmentItem::create( 0, $order->get_id(), 1, 2, product_name_snapshot: 'Drill' ) ]
 		)->shipment;
 	}

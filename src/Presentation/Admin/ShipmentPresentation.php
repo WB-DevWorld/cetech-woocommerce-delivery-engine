@@ -81,6 +81,25 @@ final class ShipmentPresentation {
 		return $html;
 	}
 
+	/**
+	 * What the customer wrote at checkout. For a station it says where the parcel goes, so staff are told
+	 * when nothing is there.
+	 *
+	 * @return array{0: string, 1: string} Label, and escaped HTML that is empty when there is nothing to show.
+	 */
+	public static function customer_note( ?DeliveryContact $contact, bool $station ): array {
+		$note  = null === $contact ? '' : $contact->customer_note;
+		$label = $station
+			? __( 'Station, as the customer wrote it', 'cetech-woocommerce-delivery-engine' )
+			: __( 'Note from the customer', 'cetech-woocommerce-delivery-engine' );
+
+		if ( '' !== $note ) {
+			return [ $label, '<strong>' . esc_html( $note ) . '</strong>' ];
+		}
+
+		return [ $label, $station && null !== $contact ? esc_html__( 'Nothing written. Call the customer and ask which station.', 'cetech-woocommerce-delivery-engine' ) : '' ];
+	}
+
 	public static function item_count_label( int $count ): string {
 		$count = max( 0, $count );
 

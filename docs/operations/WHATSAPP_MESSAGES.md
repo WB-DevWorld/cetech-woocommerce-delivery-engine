@@ -34,6 +34,7 @@ The texts live in `src/Application/WhatsApp/WhatsAppMessages.php`. A change ther
 ## Rules built in
 
 - **No answer means no.** Nothing is sent unless the customer pressed "Yes, message me on WhatsApp" for that order. A new phone number on the order needs a new answer.
+- **No rider message for a station.** When the Delivery Option ends at a bus or parcel station, "Out for delivery" sends no message, because the approved text speaks of a rider on the way to the customer.
 - **Stopping always works,** also while the connection is broken. Every message says where to stop.
 - **What WhatsApp receives:** the phone number, the order number and the link to the status page. No name, address or price.
 - **No second try.** An unclear answer may mean the message arrived, and each one costs money. The order notes say what happened.

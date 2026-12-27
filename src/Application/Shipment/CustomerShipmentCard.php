@@ -29,7 +29,8 @@ final class CustomerShipmentCard {
 		public readonly bool $is_pickup = false,
 		public readonly string $status_help = '',
 		public readonly array $steps = [],
-		public readonly string $keep_until = ''
+		public readonly string $keep_until = '',
+		public readonly bool $to_station = false
 	) {
 	}
 }

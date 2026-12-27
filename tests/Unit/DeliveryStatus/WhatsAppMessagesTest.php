@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Tests\Unit\DeliveryStatus;
 
 use CetechDeliveryEngine\Application\Webhooks\WebhookResponse;
 use CetechDeliveryEngine\Application\Webhooks\WebhookTransport;
+use CetechDeliveryEngine\Application\Shipment\StationDeliveryOptions;
 use CetechDeliveryEngine\Application\WhatsApp\WhatsAppConsent;
 use CetechDeliveryEngine\Application\WhatsApp\WhatsAppMessages;
 use CetechDeliveryEngine\Application\WhatsApp\WhatsAppSender;
@@ -43,6 +44,21 @@ final class WhatsAppMessagesTest extends DeliveryStatusTestCase {
 		self::assertSame( [ '41', $this->links->url_for( $order ) ], array_column( $body['template']['components'][0]['parameters'], 'text' ) );
 		self::assertStringNotContainsString( 'Ama', (string) json_encode( $body ) );
 		self::assertCount( 1, $order->notes );
+	}
+
+	public function test_no_message_says_that_a_rider_comes_when_the_parcel_goes_to_a_station(): void {
+		$order    = $this->order( 41 );
+		$shipment = $this->shipment( $order, ShipmentStatus::OutForDelivery, option: 31 );
+		$sender   = $this->sender( $this->whatsapp() );
+		WhatsAppConsent::record( $order, true );
+
+		update_option( StationDeliveryOptions::OPTION, [ 31 ] );
+		$sender->send( $shipment->id, 'out_for_delivery' );
+		self::assertSame( [], $this->sent );
+
+		update_option( StationDeliveryOptions::OPTION, [] );
+		$sender->send( $shipment->id, 'out_for_delivery' );
+		self::assertCount( 1, $this->sent );
 	}
 
 	/** @dataProvider reasons_not_to_send */

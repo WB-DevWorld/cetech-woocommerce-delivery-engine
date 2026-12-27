@@ -8,7 +8,7 @@ Built from the source by `php scripts/verify-docs.php --write`. CI fails when th
 
 | Item | Value |
 | --- | --- |
-| Plugin version | `1.0.0-m3.0-dev.51` |
+| Plugin version | `1.0.0-m3.0-dev.53` |
 | Database (schema) version | `16` |
 | WordPress, at least | 6.5 |
 | PHP, at least | 8.3 |
@@ -151,6 +151,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | wp_option | `cetech_de_company_days_connection` | configuration |  |
 | wp_option | `cetech_de_company_days` | configuration |  |
 | wp_option | `cetech_de_payment_date_options` | configuration |  |
+| wp_option | `cetech_de_station_options` | configuration |  |
 | wp_option | `cetech_de_capabilities_version` | bootstrap |  |
 | wp_option | `cetech_de_delete_data_on_uninstall` | data_lifecycle |  |
 | wp_option | `cetech_de_attention_catalog_snapshot` | configuration |  |

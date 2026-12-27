@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Application\WhatsApp;
 
 use CetechDeliveryEngine\Application\DeliveryStatus\DeliveryStatusLinks;
 use CetechDeliveryEngine\Application\Shipment\ShipmentStatusService;
+use CetechDeliveryEngine\Application\Shipment\StationDeliveryOptions;
 use CetechDeliveryEngine\Application\Webhooks\WebhookTransport;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
@@ -94,6 +95,11 @@ final class WhatsAppSender {
 
 		$shipment = $this->shipments->findById( $shipment_id );
 		$order    = null !== $shipment && $status === $shipment->status ? wc_get_order( $shipment->order_id ) : null;
+
+		// The approved text for this status says that a rider is on the way to the customer.
+		if ( null !== $shipment && ShipmentStatus::OutForDelivery === $status && StationDeliveryOptions::serves( $shipment ) ) {
+			return null;
+		}
 
 		if ( ! $order instanceof WC_Order || ! WhatsAppConsent::given( $order ) ) {
 			return null;

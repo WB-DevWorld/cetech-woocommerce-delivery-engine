@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the CETECH WooCommerce Delivery Engine plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.51\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.53\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T22:45:56+00:00\n"
+"POT-Creation-Date: 2026-12-26T23:41:08+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -3122,6 +3122,10 @@ msgid "on the way to the customer"
 msgstr ""
 
 #: src/Application/Rider/RiderDeliveryService.php
+msgid "gave it to the station"
+msgstr ""
+
+#: src/Application/Rider/RiderDeliveryService.php
 msgid "delivered, nothing to collect"
 msgstr ""
 
@@ -3316,6 +3320,14 @@ msgstr ""
 
 #: src/Application/Shipment/CustomerShipmentQuery.php
 msgid "Not ready yet. Please wait until this says “Ready for collection” before you come."
+msgstr ""
+
+#: src/Application/Shipment/CustomerShipmentQuery.php
+msgid "The station has your items."
+msgstr ""
+
+#: src/Application/Shipment/CustomerShipmentQuery.php
+msgid "Your items are on the way to the station."
 msgstr ""
 
 #: src/Application/Shipment/CustomerShipmentQuery.php
@@ -3514,6 +3526,13 @@ msgid "Items"
 msgstr ""
 
 #: src/Application/Shipment/ShipmentStatusEmailContent.php
+#: src/Presentation/Admin/ShipmentGuide.php
+#: src/Presentation/Admin/ShipmentsPage.php
+#: src/Presentation/Frontend/CustomerShipmentRenderer.php
+msgid "Estimated arrival at the station"
+msgstr ""
+
+#: src/Application/Shipment/ShipmentStatusEmailContent.php
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Frontend/CustomerShipmentRenderer.php
 msgid "Carrier"
@@ -3671,6 +3690,14 @@ msgstr ""
 
 #: src/Application/Shipment/ShipmentWorkspaceQuery.php
 msgid "Guest"
+msgstr ""
+
+#: src/Application/Shipment/StationDeliveryOptions.php
+msgid "With the station"
+msgstr ""
+
+#: src/Application/Shipment/StationDeliveryOptions.php
+msgid "On the way to the station"
 msgstr ""
 
 #. translators: %s: city or locality
@@ -7331,6 +7358,14 @@ msgid "Whether this is home delivery or customer pickup."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryOffersPage.php
+msgid "Ends at a bus or parcel station"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryOffersPage.php
+msgid "Tick this when you take the parcel to a station and not to the customer’s address. Staff and customers then read about the station after the order. It changes no price and nothing at checkout. Ask customers in the description above to write the station in the order notes."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryOffersPage.php
 msgid "Inactive delivery options are hidden from new checkout selections."
 msgstr ""
 
@@ -7401,6 +7436,10 @@ msgstr ""
 
 #: src/Presentation/Admin/DeliveryOffersPage.php
 msgid "Unable to save Delivery Option."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryOffersPage.php
+msgid "Delivery Option saved, but not the tick for the station. Try again."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryOffersPage.php
@@ -8502,6 +8541,10 @@ msgid "Hand over to the customer"
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Deliver through the station"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
 msgid "Deliver to the customer"
 msgstr ""
 
@@ -8527,6 +8570,14 @@ msgstr ""
 
 #: src/Presentation/Admin/DeliveryTaskText.php
 msgid "Finished"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Record when the station has the parcel"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Wait until the customer has the goods"
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryTaskText.php
@@ -8563,6 +8614,26 @@ msgstr ""
 
 #: src/Presentation/Admin/DeliveryTaskText.php
 msgid "Cancelled: nothing more to do"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Read the order below. Check that the goods are in the shop, that the phone number is right, and that you know which station the customer wants."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The goods have left the shop for the station. Record it when the station has taken the parcel."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The station has the parcel. Come back when you know that the customer has the goods. Call the customer if you are not sure."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The parcel is on the way to the station. Come back when you know that the customer has the goods. Call the customer if you are not sure."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Take the parcel to the station, or give it to a rider who takes it there. Record it when the goods leave the shop."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryTaskText.php
@@ -8627,6 +8698,22 @@ msgstr ""
 
 #: src/Presentation/Admin/DeliveryTaskText.php
 msgid "The goods are packed"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Solved: the station has the parcel"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The station has the parcel"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Solved: it is on the way to the station"
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Try again: it is on the way to the station"
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryTaskText.php
@@ -8714,6 +8801,14 @@ msgid "Cancel this delivery"
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Saved: the station has the parcel."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Saved: it is on the way to the station."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
 msgid "Saved: the order is checked. Set the goods aside now."
 msgstr ""
 
@@ -8768,6 +8863,22 @@ msgstr ""
 #: src/Presentation/Admin/DeliveryTaskText.php
 #: src/Presentation/Embeds/EmbedCopy.php
 msgid "Saved."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The goods are on the way to the station. You record what happens next."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The goods are on the way to the station."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The station has the goods. You record the result."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "The station has the goods."
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryTaskText.php
@@ -8840,6 +8951,10 @@ msgstr ""
 
 #: src/Presentation/Admin/DeliveryTaskText.php
 msgid "Nobody has to do anything."
+msgstr ""
+
+#: src/Presentation/Admin/DeliveryTaskText.php
+msgid "Record the station"
 msgstr ""
 
 #: src/Presentation/Admin/DeliveryTaskText.php
@@ -15257,6 +15372,14 @@ msgid "At least one product is collected by the customer. An order with both a d
 msgstr ""
 
 #: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "Without delivery details"
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
+msgid "No delivery or pickup choice from Delivery Engine is stored. That is normal for orders placed before it was installed, and for services and downloads. Nobody can say whether these were late or failed. What the customer paid for shipping is in the delivery income."
+msgstr ""
+
+#: src/Presentation/Admin/Report/DeliveryReportFigures.php
 msgid "Left out: waiting for payment"
 msgstr ""
 
@@ -15675,6 +15798,12 @@ msgstr ""
 #: src/Presentation/Admin/Report/DeliveryReportView.php
 #, php-format
 msgid "%s with a pickup"
+msgstr ""
+
+#. translators: %s: number of orders
+#: src/Presentation/Admin/Report/DeliveryReportView.php
+#, php-format
+msgid "%s without delivery details"
 msgstr ""
 
 #. translators: 1: number of all deliveries that were counted, 2: percentage
@@ -17316,6 +17445,11 @@ msgid "There is no address on the order."
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentGuide.php
+#: src/Presentation/Admin/TodaysDeliveriesPage.php
+msgid "The customer did not write which station."
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentGuide.php
 msgid "There is no phone number on the order."
 msgstr ""
 
@@ -17370,11 +17504,6 @@ msgstr ""
 #: src/Presentation/Admin/ShipmentGuide.php
 #: src/Presentation/Shared/CustomerStorefrontCopy.php
 msgid "Delivery address"
-msgstr ""
-
-#: src/Presentation/Admin/ShipmentGuide.php
-#: src/Presentation/Admin/ShipmentsPage.php
-msgid "Note from the customer"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentGuide.php
@@ -17526,6 +17655,18 @@ msgid "WhatsApp"
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentPresentation.php
+msgid "Station, as the customer wrote it"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentPresentation.php
+msgid "Note from the customer"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentPresentation.php
+msgid "Nothing written. Call the customer and ask which station."
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentPresentation.php
 msgid "Tracking available"
 msgstr ""
 
@@ -17650,6 +17791,16 @@ msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "This shipment requires the protected current estimate editor under Service Promises."
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentsPage.php
+msgid "That date is not valid. Pick it again."
+msgstr ""
+
+#. translators: %s: the estimate as staff wrote it, such as "Monday"
+#: src/Presentation/Admin/ShipmentsPage.php
+#, php-format
+msgid "Saved, but the customer now reads \"%s\" without a date. Pick a date to make it clear."
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
@@ -17868,7 +18019,19 @@ msgid "The original checkout estimate cannot be changed. Update only the current
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
-msgid "Human-readable estimate text, matching the original checkout estimate format. This is not recalculated from current product settings."
+msgid "New date"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentsPage.php
+msgid "Pick a date, and the customer reads the day with its date. The words below are then replaced."
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentsPage.php
+msgid "Or in your own words"
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentsPage.php
+msgid "For more than one day, for example \"28 to 30 December\". The customer reads exactly this. Always write the date: \"Monday\" alone is wrong a week later."
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
@@ -17917,6 +18080,10 @@ msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
 msgid "Full web address starting with http or https. Leave blank if there is no tracking page."
+msgstr ""
+
+#: src/Presentation/Admin/ShipmentsPage.php
+msgid "Customers do not see this link now, only the carrier and the number. An administrator can change that under Delivery Engine → Settings, \"Show tracking links to customers\"."
 msgstr ""
 
 #: src/Presentation/Admin/ShipmentsPage.php
@@ -19664,11 +19831,23 @@ msgid "Order out for delivery"
 msgstr ""
 
 #: src/Presentation/Email/Status/OutForDeliveryEmail.php
+msgid "Your order {order_number} is on the way to the station"
+msgstr ""
+
+#: src/Presentation/Email/Status/OutForDeliveryEmail.php
 msgid "Your order {order_number} is out for delivery"
 msgstr ""
 
 #: src/Presentation/Email/Status/OutForDeliveryEmail.php
+msgid "Your order is on the way to the station"
+msgstr ""
+
+#: src/Presentation/Email/Status/OutForDeliveryEmail.php
 msgid "Your order is out for delivery"
+msgstr ""
+
+#: src/Presentation/Email/Status/OutForDeliveryEmail.php
+msgid "Your items are on the way to the station. Please keep your phone close in case we or the station need to reach you."
 msgstr ""
 
 #: src/Presentation/Email/Status/OutForDeliveryEmail.php
@@ -20459,6 +20638,14 @@ msgid "This link works until %s. Do not share it."
 msgstr ""
 
 #: src/Presentation/Rider/RiderPage.php
+msgid "Take this to the station, not to the customer’s address."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "The customer did not write which station. Ask the shop."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
 msgid "No address on the order. Ask the shop."
 msgstr ""
 
@@ -20478,6 +20665,10 @@ msgstr ""
 
 #: src/Presentation/Rider/RiderPage.php
 msgid "This order comes in more than one delivery."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "The station has it"
 msgstr ""
 
 #: src/Presentation/Rider/RiderPage.php
@@ -20546,6 +20737,10 @@ msgstr ""
 
 #: src/Presentation/Rider/RiderPage.php
 msgid "Saved: delivered."
+msgstr ""
+
+#: src/Presentation/Rider/RiderPage.php
+msgid "Saved: the station has it."
 msgstr ""
 
 #: src/Presentation/Rider/RiderPage.php
