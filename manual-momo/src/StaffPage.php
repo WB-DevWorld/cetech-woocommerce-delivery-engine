@@ -116,7 +116,7 @@ final class StaffPage {
 		$sent  = 'awaiting' !== $payment['status'] && $payment['submitted_at'] > 0;
 		$cells = [
 			self::order_cell( $payment['order_id'], $order ),
-			null === $order ? '' : '<strong>' . wc_price( (float) $order->get_total(), [ 'currency' => $order->get_currency() ] ) . '</strong>',
+			null === $order ? '' : '<strong>' . esc_html( Rules::cedis( $order->get_total() ) ) . '</strong>',
 			$sent ? '<code>' . esc_html( $payment['transaction_id'] ) . '</code>' . ( '' === $payment['picture_type'] ? '' : '<br><a target="_blank" rel="noopener" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cetech_momo_picture&order=' . $payment['order_id'] ), 'cetech_momo_picture' ) ) . '">' . esc_html__( 'See the picture', 'cetech-manual-momo' ) . '</a>' ) : '',
 			$sent ? esc_html( $payment['payer_number'] ) . ( '' === $payment['whatsapp'] ? '' : '<br><a target="_blank" rel="noopener" href="' . esc_url( 'https://wa.me/' . $payment['whatsapp'] ) . '">' . esc_html( 'WhatsApp +' . $payment['whatsapp'] ) . '</a>' ) : '',
 			self::state( $payment ),
@@ -174,13 +174,13 @@ final class StaffPage {
 		$start  = static fn( string $decision ): string => '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="cetech_momo_decide"><input type="hidden" name="order" value="' . $id . '"><input type="hidden" name="decision" value="' . $decision . '">' . wp_nonce_field( 'cetech_momo_decide_' . $id, '_wpnonce', false, false );
 		$html   = '';
 		if ( 'submitted' === $payment['status'] ) {
-			$amount = wp_strip_all_tags( wc_price( (float) $order->get_total(), [ 'currency' => $order->get_currency() ] ) );
+			$amount = Rules::cedis( $order->get_total() );
 			/* translators: %s: order number */
 			$html .= '<details><summary aria-label="' . esc_attr( sprintf( __( 'Confirm the payment of order %s', 'cetech-manual-momo' ), $number ) ) . '">' . esc_html__( 'Confirm', 'cetech-manual-momo' ) . '</summary>' . $start( 'confirm' )
 				. '<input type="hidden" name="total" value="' . esc_attr( (string) $order->get_total() ) . '">'
 				. '<p><label for="momo-id-' . $id . '">' . esc_html__( 'Transaction ID as it stands in the wallet', 'cetech-manual-momo' ) . '</label><br><input type="text" id="momo-id-' . $id . '" name="transaction_id" required maxlength="60" value="' . esc_attr( $payment['transaction_id'] ) . '"></p>'
 				/* translators: %s: amount */
-				. '<p><button class="button button-primary">' . esc_html( sprintf( __( 'I saw %s in the wallet', 'cetech-manual-momo' ), html_entity_decode( $amount ) ) ) . '</button></p></form></details>';
+				. '<p><button class="button button-primary">' . esc_html( sprintf( __( 'I saw %s in the wallet', 'cetech-manual-momo' ), $amount ) ) . '</button></p></form></details>';
 		}
 		/* translators: %s: order number */
 		$html .= '<details><summary aria-label="' . esc_attr( sprintf( __( 'Reject the payment of order %s', 'cetech-manual-momo' ), $number ) ) . '">' . esc_html__( 'Reject', 'cetech-manual-momo' ) . '</summary>' . $start( 'reject' )
