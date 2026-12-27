@@ -6,6 +6,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 ## Not in the plugin package
 
+- **Added:** a [setup script](scripts/shop-setup/README.md) that gives a shop its delivery options, areas, prices, dates and holidays from a settings file, and can put them back. Each shop has its own file.
 - **Added:** [Manual MoMo](manual-momo/README.md) 0.1.3, a separate payment plugin in `manual-momo/`: the customer pays from their own phone and sends the transaction ID, chosen staff confirm or reject. Off until it is installed and set up.
 - **Fixed:** Manual MoMo 0.1.1 always prints the amount to send in cedis. With a currency switcher on dollars, 0.1.0 showed an order of 150 cedis as "$150.00".
 - **Fixed:** Manual MoMo 0.1.3 lets go of the pieces of an order that it refuses. With low stock, a customer who was refused for too many pieces couldn't order the allowed number for up to an hour.

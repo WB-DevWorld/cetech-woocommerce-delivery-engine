@@ -51,6 +51,8 @@ On a site that is **already active**, the button does not switch on new features
 
 If an SEO plugin prints its own product data in place of WooCommerce's, the details do not appear.
 
+To give a second shop its own options, areas, prices and dates in one step, fill in a settings file for the [setup script](../../scripts/shop-setup/README.md). It checks that it runs on the right shop, and it can put everything back.
+
 To copy a setup to another site, use `wp cetech-de config export` and `config import`. Try it with `config validate` first.
 
 To let customers order for places that have no delivery price yet, see [Delivery fee after the order](DELIVERY_FEE_AFTER_ORDER.md).
@@ -75,6 +77,15 @@ Rehearsed on 26 December 2026 on a throwaway shop with WordPress 7.2, WooCommerc
 **The way back:** if you made a new zone at the top, delete that zone first. Otherwise customers find no delivery at all. Then deactivate the plugin. In the rehearsal the shop offered its flat rate again at once, orders and their fees stayed as they were, and after activating it again the shipments were still there. Orders placed in between have no shipment, so staff send them as before. If the flat rate was removed or disabled, put it back **before** deactivating, or customers in that zone find no delivery.
 
 **Also tried on that shop:** guest checkout switched off, so that the customer makes an account while ordering, and the script delay of WP Rocket, imitated with its own loader because the plugin is not free. Delivery and pickup orders went through with the first. With the second, the delivery choice worked on a computer and at phone width, and the fee at checkout was right. The real WP Rocket has not been tried for visitors who are not signed in.
+
+### A shop that has an old version of the plugin
+
+Read the version and the database version first: `wp cetech-de status`, or `wp option get cetech_de_db_version` where the old version doesn't know that command yet. An old setup can hold test prices that are still switched on.
+
+1. Make a [backup](BACKUP_AND_RECOVERY.md), then install the new version over the old one. [What was tried](BACKUP_AND_RECOVERY.md#what-has-been-tried), from database version 4 on.
+2. **The new version is active at once if the old one was.** Customers see the old options and prices until you replace them, so do both in the same quiet hour, or while the shop is closed.
+3. Replace the old setup with the [setup script](../../scripts/shop-setup/README.md) or by hand. It switches the old records off and keeps them for old orders.
+4. Go on with step 5 of the first install.
 
 ## Delivery terms for Ghana
 

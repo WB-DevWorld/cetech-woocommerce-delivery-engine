@@ -720,6 +720,8 @@ jobs:
       - name: Place the orders
         working-directory: scripts/browser-orders
         run: npm test
+      - name: Try the setup script for another shop
+        run: bash scripts/shop-setup/test.sh "$RUNNER_TEMP/cetech-de-browser-orders/site" "$RUNNER_TEMP/cetech-de-browser-orders/downloads/wp-cli.phar"
       - name: Keep screenshots of failed orders
         if: failure()
         uses: actions/upload-artifact@v4

@@ -101,6 +101,7 @@ Every switch that is new since M2 stays off. The upgrade does not start recordin
 | **25 December 2026, on the staging server, with a copy of a staging shop's database**: import into a separate database and compare. Details [below](#a-restore-beside-the-running-shop) | Every table came back. A few differed, most of them because the shop was in use | **VERIFIED**, database only |
 | The same with a copy of the live shop | | **Not done.** Do it before going live |
 | **25 December 2026, tried on a throwaway shop**, not on staging or live: upgrade, restore and way back with about 300 orders. Details below | Everything back, nothing lost | **VERIFIED** |
+| **27 December 2026, tried on a throwaway shop**: upgrade from `1.0.0-rc.5` straight to dev.54 (database version 4 to 16), with two orders, one of them with a paid delivery and its shipment | Under 1 second. Every row of the old tables was still there, fees unchanged. New orders in both areas went through. Way back by restoring the database and the old plugin folder: rc.5 took a new order | **VERIFIED** |
 | Staging restored over itself, files and database | | **Not done** |
 | Restore of a live shop from its host's backup | | **UNKNOWN** |
 
