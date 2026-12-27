@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Integrations\Currency;
 
+use CetechDeliveryEngine\Application\CustomerContext\MatchingLocationOptionsEndpoint;
+use CetechDeliveryEngine\Application\Selector\VariationDeliveryOptionsEndpoint;
 use CetechDeliveryEngine\Infrastructure\WooCommerce\Shipping\SelectedOfferShippingMethod;
+use CetechDeliveryEngine\Presentation\Embeds\EmbedNames;
 
 /**
  * The multicurrency part of WPML Multilingual & Multicurrency for WooCommerce (WCML).
@@ -38,10 +41,18 @@ final class WcmlCurrencySwitcher extends StoreCurrencySwitcher {
 	}
 
 	public function connect(): void {
+		// In admin-ajax.php it works in the shop's own currency, except for the actions on this list.
+		// Without ours, the product page would show the delivery fee in another currency than the price.
+		add_filter( 'wcml_multi_currency_ajax_actions', [ $this, 'convert_our_answers_too' ] );
 		// Around its own steps, which are at 10 and 11.
 		add_filter( 'woocommerce_package_rates', [ $this, 'forget_converted_costs' ], 9 );
 		add_filter( 'woocommerce_shipping_packages', [ $this, 'remember_costs' ], 9 );
 		add_filter( 'woocommerce_shipping_packages', [ $this, 'put_costs_back' ], 12 );
+	}
+
+	/** @return array<array-key, mixed> */
+	public function convert_our_answers_too( mixed $actions ): array {
+		return [ ...( is_array( $actions ) ? $actions : [] ), MatchingLocationOptionsEndpoint::ACTION, VariationDeliveryOptionsEndpoint::ACTION, EmbedNames::OPTIONS_ACTION ];
 	}
 
 	/** It keeps a converted cost by rate id for the whole request, also when the delivery price has changed since. */

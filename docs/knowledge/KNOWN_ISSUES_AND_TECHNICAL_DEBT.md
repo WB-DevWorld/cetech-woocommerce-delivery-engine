@@ -22,6 +22,7 @@ Only the first of these is known to stop an order on the current version.
 | Package contents | Packages up to `dev.10` hold internal folders (`docs/`, `scripts/` and, from `dev.8`, `hq/`). Repaired for the next version. See [builds](../engineering/CI_CD_AND_RELEASE.md#known-problems) | Verified in the script. No ZIP opened |
 | Needs Attention in another language | The counted list stores each reason as a finished sentence. Staff who use another language read it in the language it was counted in, until the next count. The repair is to store a code and translate it when shown | Found by reading |
 | REST switch text | Staff read "read-only", but the API can also change a status, create shipments and set tracking details | Verified |
+| Delivery dates as a range | A date rule with two different numbers of days and "Every day, delivered on a working day" shows customers no date. The preview for staff shows none either, but doesn't say why. Use "Working days" for a range | Verified, 27 December 2026 |
 
 ## Known limits
 

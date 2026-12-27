@@ -33,11 +33,13 @@ If staff changed settings after "apply", compare first. "Undo" puts back the val
 | `replace_routes` | Old options of these routes are switched off: `local_delivery`, `air`, `sea`. Without the entry, local delivery only |
 | `delivery_days` | `mon` to `sun` |
 | `no_date_text` | Shown where no date applies. All options of a product share it, so it must be true for each |
-| `options` | Under a code of your own: `name` and `text` as customers read them, `order` in the list, `route`. With `order_by` (`"17:00"`) and `days` (0 is the same day) customers see a date. `from_payment` counts that date from the payment |
-| `areas` | Under a code of your own: `name`, `order`, and either `regions` or `except_regions`. An empty `except_regions` is the whole country |
-| `charges` | One for each `option` and `area`: `amount` as text (`"50"`), and `rules` from the list below |
+| `options` | Under a code of your own: `name` and `text` as customers read them, `order` in the list, `route`. With `order_by` (`"17:00"`) and `days` (0 is the same day) customers see a date. With `days_to` as well they see a range, and both numbers count delivery days: 7 and 14 is "7 to 14 working days". `from_payment` counts that date from the payment |
+| `areas` | Under a code of your own: `name`, `order`, and either `regions` or `except_regions`. An empty `except_regions` is the whole country. `country` (`"US"`) is needed for a country other than the shop's. WooCommerce must ship to it |
+| `charges` | One for each `option` and `area`: `amount` as text (`"50"`), and `rules` from the list below. `currency` (`"GHS"`) is for a charge in another currency than the shop's, and needs a currency plugin with a rate |
 | `holidays` | `date` and `name` of days without deliveries. Days already in the shop's list stay as they are |
 | `pickup` | `name` and `ready_text` of the pickup place. It is made from the shop address in WooCommerce, and only when the shop has no active place. `retire` lists the codes of old test places |
+
+For goods that lie in the shop's own warehouse or store, `route` stays `local_delivery`, also when they go abroad by air: customers read the option's name, not the route. `air` and `sea` are for the kind `international`.
 
 Every area needs an option with a charge, or customers there can't order. Give every shop the same codes in all its files and copies.
 

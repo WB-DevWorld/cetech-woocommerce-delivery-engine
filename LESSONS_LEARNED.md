@@ -17,7 +17,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | Theme | Lessons |
 | --- | --- |
 | [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77, 79, 82 to 85, 93 |
-| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56, 87 to 91, 94 |
+| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56, 87 to 91, 94, 96, 97 |
 | [Planning and scope](#planning-and-scope) | 14 to 19, 62, 92 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
@@ -1132,3 +1132,26 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Action:** The plugin asks for the role Administrator, and for the person's own entry on the staff list. The browser tests give another role more rights and check that nothing opens.
 - **What we learned:** A rule that names people needs a check that names people. A general right answers another question.
 - **Recommendation:** For money, check the narrowest thing the rule means. Test permissions with a role that has more rights than usual, not only with the default roles.
+
+### 96. The page offered what the checkout refused
+
+**Certainty:** Verified with browser orders on a throwaway shop, 27 December 2026.
+
+- **Context:** A shop with its own stock wants to sell to five countries.
+- **Challenge:** The product page, the cart and the checkout showed the right fee for New York. "Place order" then refused the address with the advice to choose another delivery option, and there was none.
+- **Root cause:** Two rules answered the same question. The pages asked the Delivery Charges. The last step also compared the customer's country with the shop's, a rule from the time when only imported goods crossed a border. A unit test guarded that rule, so everything was green. Every order we had placed was inside one country.
+- **Action:** The last step asks the Delivery Charges only. The test now says that the charge decides, and still checks that a place without a charge is refused.
+- **Outcome:** Orders to the US and the UK went through with the fee that was shown.
+- **What we learned:** A test can guard a rule that is no longer wanted.
+- **Recommendation:** Place one whole order for every country a shop sells to. When two places answer the same question, let both ask one source.
+
+### 97. The currency doesn't say where the customer is
+
+**Certainty:** Verified with browser orders on a throwaway shop, 27 December 2026.
+
+- **Context:** Mobile money is for customers in Ghana. Manual MoMo was offered whenever the checkout was in cedis.
+- **Challenge:** A shop that shows dollars and takes every payment in cedis offered mobile money to a customer in New York.
+- **Root cause:** Cedis stood in for "customer in Ghana". That was true for every shop we had.
+- **Action:** Manual MoMo 0.1.4 asks for the billing country as well as the currency, on the server, also when an existing order is paid.
+- **What we learned:** A stand-in for a fact holds until the next shop.
+- **Recommendation:** Ask for the fact itself. Look for such stand-ins before a second shop starts.
