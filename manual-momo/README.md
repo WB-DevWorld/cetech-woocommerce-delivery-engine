@@ -83,7 +83,6 @@ The browser tests are in `scripts/browser-orders/momo.spec.mjs` and run in CI ([
 - a rejected order: cancelled, and the reason is in the note to the customer
 - a pickup order that ran out of time: cancelled, stock and the place on the pickup day given back. The clean-up was started by hand, because background jobs are off on that shop
 - an order with US dollars on screen: MoMo offered, order and payment page in cedis
-
 - the staff list: a picture opened, Confirm and Reject pressed, and a payment refused when the order's total had changed or another order had used the ID
 - the button "Add 15 minutes", and the limit: 11 pieces refused, 10 accepted
 - with 0.1.3: updated over 0.1.1 with the wallet kept, a shop manager who isn't on the list kept out, and with 14 pieces in stock 11 refused and then 10 ordered
