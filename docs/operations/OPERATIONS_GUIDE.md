@@ -2,7 +2,7 @@
 
 Installing, setting up, watching and updating the plugin on a real site. For staff at work the [training guides](../training/README.md) are the place to go, though they describe rc.12 and lack everything newer.
 
-**State on 26 December 2026:** the live shop does not run the plugin. The new staging shop runs dev.50, the first one dev.43. What is installed where is in [STATUS_CURRENT.md](../STATUS_CURRENT.md).
+**State on 27 December 2026:** the live shop does not run the plugin. The new staging shop runs dev.54, the first one dev.43. What is installed where is in [STATUS_CURRENT.md](../STATUS_CURRENT.md).
 
 ## Before any install
 
