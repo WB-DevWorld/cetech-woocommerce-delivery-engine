@@ -48,6 +48,9 @@ final class Flow {
 	public static function place( \WC_Order $order ): void {
 		$refusal = self::refusal( $order );
 		if ( null !== $refusal ) {
+			// WooCommerce already holds the pieces for this order. A customer who then asks for fewer gets a new order,
+			// and would be told that too little is left. Trying this order again holds them again.
+			wc_release_stock_for_order( $order );
 			throw new \Exception( esc_html( $refusal ) );
 		}
 		$minutes = absint( Gateway::option( 'hold_minutes' ) );
