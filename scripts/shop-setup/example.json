@@ -1,0 +1,25 @@
+{
+  "shop": "Example Shop",
+  "site": "https://shop.example",
+  "country": "GH",
+  "currency": "GHS",
+  "timezone": "Africa/Accra",
+  "kinds": ["in_warehouse", "in_store"],
+  "replace_routes": ["local_delivery"],
+  "delivery_days": ["mon", "tue", "wed", "thu", "fri"],
+  "no_date_text": "Monday to Friday",
+  "options": {
+    "ex_next_day": { "name": "Next day delivery", "text": "Orders after 4:00 pm move to the following delivery day.", "order": 10, "order_by": "16:00", "days": 1, "from_payment": true },
+    "ex_other": { "name": "Delivery to other regions", "order": 20 }
+  },
+  "areas": {
+    "ex_near": { "name": "Greater Accra", "order": 10, "regions": ["Greater Accra"] },
+    "ex_far": { "name": "Rest of the country", "order": 20, "except_regions": ["Greater Accra"] }
+  },
+  "charges": [
+    { "option": "ex_next_day", "area": "ex_near", "amount": "11", "rules": { "free_from_amount": "999" } },
+    { "option": "ex_other", "area": "ex_far", "amount": "22" }
+  ],
+  "holidays": [{ "date": "2027-12-25", "name": "Christmas Day" }],
+  "pickup": { "name": "Example Shop", "ready_text": "We tell you when it is ready", "retire": [] }
+}

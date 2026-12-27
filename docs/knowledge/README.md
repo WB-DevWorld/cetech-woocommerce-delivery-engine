@@ -60,5 +60,6 @@ Reviewed every day since 25 December 2026, and about every three days before tha
 | 26 December 2026 | The noticeboard of all teams, POII's lessons and ERPNext's newest | [What we took over](SHARED_LEARNING.md#what-we-took-over): the restore check no longer passes on an empty answer |
 | 27 December 2026 | The noticeboard of all teams and Tool Tracker's lessons | Lesson 93 added, and eight rows in [what we took over](SHARED_LEARNING.md#what-we-took-over). A rider's cash with a space in the wrong place is now refused |
 | 27 December 2026 | A refused payment on a pickup order with one place a day | Lesson 95 and decision 62 added |
+| 27 December 2026 | Trials for a shop that sells to five countries | Lessons 96 and 97, decision 63 |
 
 Lessons that also help the team building the shared storefront are sent to [Complicated-Storefront](https://github.com/WB-DevWorld/Complicated-Storefront), rewritten for that project.

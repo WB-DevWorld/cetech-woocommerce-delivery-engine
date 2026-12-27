@@ -70,9 +70,9 @@ Other rules:
 
 1. Complete per-item `DeliveryAddress`: never change.
 2. Pickup: never change.
-3. Incomplete Delivery with no meaningful matching destination: checkout address may be applied if the current option quotes there and local/international fulfilment is not crossed.
+3. Incomplete Delivery with no meaningful matching destination: checkout address may be applied if the current option quotes there.
 4. Incomplete matching compatible with checkout (same matching identity): complete the street address only.
-5. International vs local: never cross-convert (store-base country vs checkout country XOR line `InternationalFulfilment`).
+5. Whether an address in another country is served is decided by the Delivery Charge, as at home. Until `dev.56` goods from the shop's own stock were refused abroad and `InternationalFulfilment` goods at home, whatever the charges said ([decision 63](knowledge/TECHNICAL_DECISIONS.md)).
 
 No GH-matching + Accra-street hybrid address is created.
 

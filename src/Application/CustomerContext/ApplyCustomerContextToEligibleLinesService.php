@@ -220,7 +220,6 @@ final class ApplyCustomerContextToEligibleLinesService {
 	 */
 	public function followCheckoutAddress( array $contents, array $checkout_address ): array {
 		$address  = DeliveryAddress::fromInput( $checkout_address );
-		$abroad   = $this->destination_is_international( $address->matching->country_identity );
 		$currency = ShopCurrency::of_cart( 'GHS' );
 		$working  = $contents;
 		$changed  = false;
@@ -242,12 +241,10 @@ final class ApplyCustomerContextToEligibleLinesService {
 
 			$chosen   = null !== $follows ? MatchingLocation::fromArray( $follows ) : ( $context->matching_location ?? MatchingLocation::fromInput( [] ) );
 			$offer_id = $context->delivery_offer_id ?? (int) ( $intent['delivery_offer_id'] ?? 0 );
-			$is_abroad_service = FulfilmentAvailability::InternationalFulfilment->value === sanitize_key( (string) ( $intent['fulfilment_availability'] ?? '' ) );
 			$place    = $address->isComplete() ? $chosen->narrowedTo( $this->regions?->settle( $chosen, $address->matching ) ?? $address->matching ) : null;
 			$reason   = match ( true ) {
 				! $address->isComplete() => self::REFUSED_INCOMPLETE,
 				! $place instanceof MatchingLocation => self::REFUSED_OTHER_PLACE,
-				$this->has_store_country() && $is_abroad_service !== $abroad,
 				! $this->quote_probe->offer_quotes_for_destination( $offer_id, $place->toWcPackageDestination(), $currency ) => self::REFUSED_NOT_SERVED,
 				default => '',
 			};
@@ -325,7 +322,6 @@ final class ApplyCustomerContextToEligibleLinesService {
 		$preserved = [];
 		$skipped   = [];
 		$working   = $contents;
-		$checkout_is_international = $this->destination_is_international( $address->matching->country_identity );
 
 		foreach ( array_keys( $contents ) as $key ) {
 			$item = $working[ $key ] ?? null;
@@ -344,7 +340,6 @@ final class ApplyCustomerContextToEligibleLinesService {
 
 			$name       = $this->line_name( $item );
 			$choice     = sanitize_key( (string) ( $intent['fulfilment_choice'] ?? '' ) );
-			$availability = sanitize_key( (string) ( $intent['fulfilment_availability'] ?? '' ) );
 
 			if ( FulfilmentChoice::StorePickup->value === $choice ) {
 				$preserved[] = [
@@ -364,18 +359,6 @@ final class ApplyCustomerContextToEligibleLinesService {
 					'key'    => (string) $key,
 					'name'   => $name,
 					'reason' => __( 'This item already has its own delivery address.', 'cetech-woocommerce-delivery-engine' ),
-				];
-				continue;
-			}
-
-			$line_is_international = FulfilmentAvailability::InternationalFulfilment->value === $availability;
-			if ( $this->has_store_country() && $line_is_international !== $checkout_is_international ) {
-				$skipped[] = [
-					'key'    => (string) $key,
-					'name'   => $name,
-					'reason' => $line_is_international
-						? __( 'This item uses International Air/Sea fulfilment.', 'cetech-woocommerce-delivery-engine' )
-						: __( 'This item uses local fulfilment and cannot take an international destination.', 'cetech-woocommerce-delivery-engine' ),
 				];
 				continue;
 			}
@@ -527,30 +510,6 @@ final class ApplyCustomerContextToEligibleLinesService {
 		}
 
 		return $rows;
-	}
-
-	private function has_store_country(): bool {
-		return '' !== $this->store_country();
-	}
-
-	private function store_country(): string {
-		if ( ! function_exists( 'wc_get_base_location' ) ) {
-			return '';
-		}
-
-		$base = wc_get_base_location();
-		if ( ! is_array( $base ) ) {
-			return '';
-		}
-
-		return strtoupper( (string) ( $base['country'] ?? '' ) );
-	}
-
-	private function destination_is_international( string $country_identity ): bool {
-		$store = $this->store_country();
-		$dest  = strtoupper( $country_identity );
-
-		return '' !== $store && '' !== $dest && $dest !== $store;
 	}
 
 	/**

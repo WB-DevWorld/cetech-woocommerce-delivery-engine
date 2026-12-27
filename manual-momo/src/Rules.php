@@ -32,6 +32,11 @@ final class Rules {
 		return null;
 	}
 
+	/** Whether a customer with this billing country may pay with MoMo. The country is empty until they choose one. */
+	public static function from_ghana( string $country ): bool {
+		return in_array( strtoupper( $country ), [ '', 'GH' ], true );
+	}
+
 	/** A WhatsApp number with its country code and without "+". It may be from any country; a number without a code is from Ghana. */
 	public static function whatsapp_number( string $raw ): ?string {
 		$ghana = self::momo_number( $raw );

@@ -12,7 +12,8 @@
 		ariaLabel: title,
 		content: createElement( Text ),
 		edit: createElement( Text ),
-		canMakePayment: () => true,
+		canMakePayment: ( { billingAddress } = {} ) =>
+			! billingAddress?.country || billingAddress.country === 'GH',
 		supports: { features: settings.supports || [ 'products' ] },
 	} );
 } )();

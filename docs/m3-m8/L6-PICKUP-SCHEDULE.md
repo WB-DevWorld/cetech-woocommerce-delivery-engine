@@ -35,7 +35,7 @@ A pickup order has no delivery address, and WooCommerce matches a blank address 
 `PickupScheduleService::secure()` runs in the placement hooks (priority 30), after the delivery details are saved and before payment. It locks the location's schedule row, counts, and writes the reservation in one transaction. The second customer waits, then gets the next day or is refused. If the day differs from the one they were shown, the order is refused with the new day, and placing it again accepts it.
 
 - An unpaid order holds its day as long as WooCommerce holds stock (`woocommerce_hold_stock_minutes`, or 60 minutes when that is empty).
-- A customer's next order takes the place of their own unpaid order when it needs it (from `dev.55`, see below).
+- A customer's next order takes the place of their own unpaid order when it needs it (from `dev.57`, see below).
 - Paid or accepted orders (processing, on hold, completed) keep it.
 - Cancelled, refunded, failed, trashed and deleted orders give it back.
 - An order accepted after its hold ended gets its day again if there is room, else the next free day, else it keeps its day over the limit. When the day moves or goes over the limit, an order note tells staff.
@@ -46,7 +46,7 @@ A holiday that staff mark "Closed" under Pickup in the shop's [holiday list](../
 
 ## A customer's own unpaid order
 
-When a payment is refused or left halfway, the order stays Pending and holds its day. If the customer then changes the cart, WooCommerce makes a new order. Up to `dev.54` the new order was told that the day "has just been taken", by the customer's own old order. Since `dev.55` ([decision 62](../knowledge/TECHNICAL_DECISIONS.md)):
+When a payment is refused or left halfway, the order stays Pending and holds its day. If the customer then changes the cart, WooCommerce makes a new order. Up to `dev.56` the new order was told that the day "has just been taken", by the customer's own old order. Since `dev.57` ([decision 62](../knowledge/TECHNICAL_DECISIONS.md)):
 
 - The new order takes the place over when only the customer's own unpaid order stands in the way. If there is room for both, both keep their days until the older hold ends.
 - An order is the customer's own when it was placed in the same WooCommerce session: the same signed-in account, or the same guest cookie. A typed email never counts, and an order of another account is left out.

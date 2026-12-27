@@ -6,8 +6,12 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 ## Not in the plugin package
 
-- **Added:** [Manual MoMo](manual-momo/README.md) 0.1.2, a separate payment plugin in `manual-momo/`: the customer pays from their own phone and sends the transaction ID, chosen staff confirm or reject. Off until it is installed and set up.
+- **Added:** a [setup script](scripts/shop-setup/README.md) that gives a shop its delivery options, areas, prices, dates and holidays from a settings file, and can put them back. Each shop has its own file.
+- **Added:** [Manual MoMo](manual-momo/README.md) 0.1.4, a separate payment plugin in `manual-momo/`: the customer pays from their own phone and sends the transaction ID, chosen staff confirm or reject. Off until it is installed and set up.
+- **Changed:** Manual MoMo 0.1.4 is offered only to customers with a billing address in Ghana. Before, the cedi alone decided, and a shop that takes cedis from everybody offered it abroad.
+- **Changed:** the setup script takes areas in other countries, charges in a second currency and delivery times as a range, and says when customers would never see an option.
 - **Fixed:** Manual MoMo 0.1.1 always prints the amount to send in cedis. With a currency switcher on dollars, 0.1.0 showed an order of 150 cedis as "$150.00".
+- **Fixed:** Manual MoMo 0.1.3 lets go of the pieces of an order that it refuses. With low stock, a customer who was refused for too many pieces couldn't order the allowed number for up to an hour.
 - **Changed:** Manual MoMo 0.1.2 goes by the role Administrator and by the names on the staff list, not by the rights of a role, when it decides who may confirm payments, choose the staff or change the wallet.
 - **Added:** Delivery HQ, a separate plugin in `hq/`, off and not deployed ([#288](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/288)).
 - **Added:** Delivery HQ's rule sets can keep battery, flammable, fragile or oversize goods from a delivery offer, or ask for a staff quote. No such rule is set ([#302](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/302)).
@@ -20,12 +24,20 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
-## 1.0.0-m3.0-dev.55, 27 December 2026 (development, database 16)
+## 1.0.0-m3.0-dev.57, 27 December 2026 (development, database 16)
 
 Not on staging yet.
 
 - **Fixed:** a customer whose payment was refused, and who then changed the cart, could be told that their collection day "has just been taken", by their own unpaid order. The new order now takes over that place. Paid and accepted orders, and orders of other customers, never lose theirs. See [a customer's own unpaid order](docs/m3-m8/L6-PICKUP-SCHEDULE.md#a-customers-own-unpaid-order) and decision 62.
 - **Database:** no change. One new entry in the checkout session; the clean start clears it (policy version 9).
+
+## 1.0.0-m3.0-dev.56, 27 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Fixed:** an order to another country was refused at the last step when the goods came from the shop's own warehouse or store, although the country had a Delivery Charge and the fee was shown. Now the charge decides. A country without a charge is still refused. The same holds for "International" goods to an address in the shop's own country.
+- **Fixed:** with the currency part of WPML, the product page showed a delivery fee in the shop's currency beside a price in the shopper's, such as $4.35 beside a price in cedis. Cart, checkout and order were right.
+- **Database:** no change.
 
 ## 1.0.0-m3.0-dev.54, 27 December 2026 (development, database 16)
 

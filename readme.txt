@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.55
+Stable tag: 1.0.0-m3.0-dev.57
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -64,8 +64,12 @@ Restore the database backup and the older plugin folder together. An older versi
 
 == Changelog ==
 
-= 1.0.0-m3.0-dev.55 =
+= 1.0.0-m3.0-dev.57 =
 * Fixed: after a refused payment and a changed cart, a customer keeps their collection day and is no longer told that it has just been taken.
+
+= 1.0.0-m3.0-dev.56 =
+* Fixed: an order to another country with a Delivery Charge is no longer refused at the last step for goods from the shop's own stock.
+* Fixed: with WPML's multicurrency, the delivery fee on the product page is in the same currency as the price.
 
 = 1.0.0-m3.0-dev.54 =
 * Fixed: a rider's cash typed with a space in the wrong place, such as "12 50", is refused and no longer read as 1250.
