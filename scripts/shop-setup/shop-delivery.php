@@ -20,6 +20,7 @@
 use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultsService;
 use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultsSettings;
 use CetechDeliveryEngine\Application\Coverage\CoverageConfigurationValidator;
+use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\Geography\WooCommerceGeographyBootstrap;
 use CetechDeliveryEngine\Application\Holiday\HolidayStore;
 use CetechDeliveryEngine\Application\PromiseDates\PaymentDateOptions;
@@ -36,6 +37,7 @@ use CetechDeliveryEngine\Domain\Enum\ConfigurationScopeType;
 use CetechDeliveryEngine\Domain\Enum\GeographyLocationType;
 use CetechDeliveryEngine\Domain\Enum\ScalarConfigurationMode;
 use CetechDeliveryEngine\Domain\Holiday\Holiday;
+use CetechDeliveryEngine\Domain\FulfilmentProfile\FulfilmentProfileRegistry;
 use CetechDeliveryEngine\Domain\Geography\CanonicalLocationRepositoryInterface;
 use CetechDeliveryEngine\Domain\Pickup\PickupLocationRepositoryInterface;
 use CetechDeliveryEngine\Domain\RateCard\PriceRules;
@@ -119,15 +121,18 @@ final class Cetech_Shop_Delivery {
 		foreach ( $s['options'] as $code => $option ) {
 			$need( 1 === preg_match( '/^[a-z][a-z0-9_]{1,30}$/', (string) $code ) && $text( $option['name'] ?? null ), "option $code: code and name" );
 			$need( ! isset( $option['order_by'] ) || ( 1 === preg_match( $time, $option['order_by'] ) && is_int( $option['days'] ?? null ) && $option['days'] >= 0 ), "option $code: order_by and days" );
+			$need( ! isset( $option['days_to'] ) || ( isset( $option['order_by'] ) && is_int( $option['days_to'] ) && $option['days_to'] >= ( $option['days'] ?? 0 ) ), "option $code: days_to can't be less than days, and needs order_by" );
 			$need( in_array( $code, array_column( $s['charges'], 'option' ), true ), "option $code has no charge" );
 		}
 		foreach ( $s['areas'] as $code => $area ) {
 			$need( 1 === preg_match( '/^[a-z][a-z0-9_]{1,30}$/', (string) $code ) && $text( $area['name'] ?? null ), "area $code: code and name" );
 			$need( isset( $area['regions'] ) xor isset( $area['except_regions'] ), "area $code: either regions or except_regions" );
+			$need( ! isset( $area['country'] ) || ( is_string( $area['country'] ) && isset( WC()->countries->get_countries()[ $area['country'] ] ) ), "area $code: country as two letters, such as US" );
 		}
 		foreach ( $s['charges'] as $n => $charge ) {
 			$need( isset( $s['options'][ $charge['option'] ?? '' ], $s['areas'][ $charge['area'] ?? '' ] ), "charge $n: option and area" );
 			$need( is_string( $charge['amount'] ?? null ) && 1 === preg_match( '/^\d+(\.\d{1,2})?$/', $charge['amount'] ), "charge $n: amount as text, such as \"50\"" );
+			$need( ! isset( $charge['currency'] ) || ( is_string( $charge['currency'] ) && isset( get_woocommerce_currencies()[ $charge['currency'] ] ) ), "charge $n: currency as three letters, such as USD" );
 			// The plugin passes over a rule it does not know, so a typing mistake would change the price.
 			try {
 				PriceRules::from_array( (array) ( $charge['rules'] ?? [] ) );
@@ -158,6 +163,26 @@ final class Cetech_Shop_Delivery {
 		WP_CLI::log( 'Kinds of product in use: ' . implode( ', ', $settings['active_profiles'] ) );
 		if ( $this->s['currency'] !== get_option( 'woocommerce_currency' ) ) {
 			$stops[] = 'The shop currency is not ' . $this->s['currency'] . '.';
+		}
+		foreach ( array_unique( array_filter( array_column( $this->s['charges'], 'currency' ) ) ) as $currency ) {
+			if ( $currency !== $this->s['currency'] && ! in_array( $this->s['currency'], ShopCurrency::convertible_to( $currency ), true ) ) {
+				$stops[] = 'There are charges in ' . $currency . ', but no currency switcher with a rate for it is active.';
+			}
+		}
+		$routes = [];
+		foreach ( array_intersect( $this->s['kinds'], $settings['active_profiles'] ) as $kind ) {
+			$routes = [ ...$routes, ...( FulfilmentProfileRegistry::get( $kind )?->allowed_routes ?? [] ) ];
+		}
+		foreach ( $this->s['options'] as $code => $option ) {
+			if ( ! in_array( $option['route'] ?? 'local_delivery', $routes, true ) ) {
+				$stops[] = "Customers would never see the option $code: no kind of product in use allows its route.";
+			}
+		}
+		$sells_to = array_keys( WC()->countries->get_shipping_countries() );
+		foreach ( array_unique( array_map( $this->country( ... ), $this->s['areas'] ) ) as $country ) {
+			if ( ! in_array( $country, $sells_to, true ) ) {
+				$stops[] = 'WooCommerce does not ship to ' . $country . '. Add it under WooCommerce, Settings, General.';
+			}
 		}
 		$now = new DateTimeImmutable( 'now' );
 		if ( ( new DateTimeZone( $this->s['timezone'] ) )->getOffset( $now ) !== wp_timezone()->getOffset( $now ) ) {
@@ -255,11 +280,12 @@ final class Cetech_Shop_Delivery {
 		}
 		$areas = [];
 		foreach ( $this->s['areas'] as $code => $area ) {
-			$label  = $area['name'];
-			$groups = isset( $area['regions'] )
-				? array_map( fn ( int $id ): array => [ 'country' => $this->s['country'], 'root_location_id' => $id, 'coverage_mode' => 'entire_area' ], $places[ $code ] )
-				: [ [ 'country' => $this->s['country'], 'root_location_id' => $places['country'], 'coverage_mode' => [] === $places[ $code ] ? 'entire_area' : 'entire_except' ] + ( [] === $places[ $code ] ? [] : [ 'exclusions' => $places[ $code ] ] ) ];
-			$valid  = $this->c->get( CoverageConfigurationValidator::class )->validate( $groups, $this->s['country'] );
+			$label   = $area['name'];
+			$country = $this->country( $area );
+			$groups  = isset( $area['regions'] )
+				? array_map( static fn ( int $id ): array => [ 'country' => $country, 'root_location_id' => $id, 'coverage_mode' => 'entire_area' ], $places[ $code ] )
+				: [ [ 'country' => $country, 'root_location_id' => $places[ 'country ' . $country ], 'coverage_mode' => [] === $places[ $code ] ? 'entire_area' : 'entire_except' ] + ( [] === $places[ $code ] ? [] : [ 'exclusions' => $places[ $code ] ] ) ];
+			$valid   = $this->c->get( CoverageConfigurationValidator::class )->validate( $groups, $country );
 			if ( ! $valid['ok'] ) {
 				$this->stop( implode( ' ', $valid['errors'] ) );
 			}
@@ -269,7 +295,7 @@ final class Cetech_Shop_Delivery {
 		foreach ( $this->s['charges'] as $charge ) {
 			// One charge for each option and area, so the two codes together are the charge's own code.
 			$code = 1 === count( array_keys( array_column( $this->s['charges'], 'option' ), $charge['option'], true ) ) ? $charge['option'] : $charge['option'] . '_' . $charge['area'];
-			$this->created( 'charges', $rates->save( [ 'id' => 0, 'internal_code' => $code, 'delivery_offer_id' => $options[ $charge['option'] ], 'destination_zone_id' => $areas[ $charge['area'] ], 'charge_type' => 'fixed_per_shipment', 'base_amount' => $charge['amount'], 'base_currency' => $this->s['currency'], 'priority' => 100, 'effective_from' => '', 'effective_to' => '', 'status' => 'active', 'price_rules' => $charge['rules'] ?? [] ] ) );
+			$this->created( 'charges', $rates->save( [ 'id' => 0, 'internal_code' => $code, 'delivery_offer_id' => $options[ $charge['option'] ], 'destination_zone_id' => $areas[ $charge['area'] ], 'charge_type' => 'fixed_per_shipment', 'base_amount' => $charge['amount'], 'base_currency' => $charge['currency'] ?? $this->s['currency'], 'priority' => 100, 'effective_from' => '', 'effective_to' => '', 'status' => 'active', 'price_rules' => $charge['rules'] ?? [] ] ) );
 		}
 
 		$pickup = in_array( 'in_store', $active, true ) ? $this->pickup_place() : 0;
@@ -386,25 +412,32 @@ final class Cetech_Shop_Delivery {
 		return new ScopedConfiguration( $now->scope, $scalars, $collections );
 	}
 
-	/** @return array<string, int|list<int>> The country, and for each area the regions its settings name. */
+	private function country( array $area ): string {
+		return $area['country'] ?? $this->s['country'];
+	}
+
+	/** @return array<string, int|list<int>> The countries, and for each area the regions its settings name. */
 	private function places(): array {
 		$places = $this->c->get( CanonicalLocationRepositoryInterface::class );
-		// Without a town list the regions come from WooCommerce. Doing this twice changes nothing.
-		$this->c->get( WooCommerceGeographyBootstrap::class )->bootstrap_country( $this->s['country'] );
-		$country = $places->find_country( $this->s['country'] );
-		if ( null === $country ) {
-			$this->stop( 'The country ' . $this->s['country'] . ' was not found in the shop\'s place list.' );
-		}
 		$short = static fn ( string $name ): string => (string) preg_replace( '/ region$/', '', strtolower( trim( $name ) ) );
 		$ids   = [];
-		foreach ( $places->list_children( $country->id, GeographyLocationType::Administrative, 200 ) as $region ) {
-			$ids[ $short( $region->canonical_name ) ] = $region->id;
+		$found = [];
+		foreach ( array_unique( array_map( $this->country( ... ), $this->s['areas'] ) ) as $code ) {
+			// Without a town list the regions come from WooCommerce. Doing this twice changes nothing.
+			$this->c->get( WooCommerceGeographyBootstrap::class )->bootstrap_country( $code );
+			$country = $places->find_country( $code );
+			if ( null === $country ) {
+				$this->stop( 'The country ' . $code . ' was not found in the shop\'s place list.' );
+			}
+			$found[ 'country ' . $code ] = $country->id;
+			foreach ( $places->list_children( $country->id, GeographyLocationType::Administrative, 200 ) as $region ) {
+				$ids[ $code ][ $short( $region->canonical_name ) ] = $region->id;
+			}
 		}
-		$found = [ 'country' => $country->id ];
 		foreach ( $this->s['areas'] as $code => $area ) {
 			$found[ $code ] = [];
 			foreach ( $area['regions'] ?? $area['except_regions'] as $name ) {
-				$found[ $code ][] = $ids[ $short( $name ) ] ?? $this->stop( 'The region ' . $name . ' was not found in the shop\'s place list.' );
+				$found[ $code ][] = $ids[ $this->country( $area ) ][ $short( $name ) ] ?? $this->stop( 'The region ' . $name . ' was not found in the shop\'s place list.' );
 			}
 		}
 
@@ -457,7 +490,9 @@ final class Cetech_Shop_Delivery {
 			$week  = $this->s['delivery_days'];
 			$rule  = new PromiseRuleDraft(
 				$option['name'], PromiseRuleScope::delivery_option( $options[ $code ] ), $week, array_fill_keys( $week, $option['order_by'] ), [],
-				PromiseRuleDraft::UNIT_DELIVERY_DAYS, new PromiseRuleLeadTime( null, null, $option['days'], $option['days'] ), [], wp_date( 'Y-m-d 00:00' ), null, wp_timezone_string()
+				// The plugin shows no date for a range that counts every day.
+				( $option['days_to'] ?? $option['days'] ) > $option['days'] ? PromiseRuleDraft::UNIT_WORKING_DAYS : PromiseRuleDraft::UNIT_DELIVERY_DAYS,
+				new PromiseRuleLeadTime( null, null, $option['days'], $option['days_to'] ?? $option['days'] ), [], wp_date( 'Y-m-d 00:00' ), null, wp_timezone_string()
 			);
 			$draft = $this->accepted( $gateway->save_draft( $rule, '', $this->s['shop'] ), 'saving the dates of ' . $code );
 			$this->accepted( $gateway->publish( $draft->key, $draft->revision, $this->s['shop'] ), 'publishing the dates of ' . $code );

@@ -112,6 +112,12 @@ final class RulesTest extends TestCase {
 		self::assertEquals( new \DateTimeImmutable( '2027-01-11 09:30' ), Rules::checked_by( $monday_evening, '08:30', '17:00', [ 1 ] ) );
 	}
 
+	public function test_only_customers_in_ghana(): void {
+		self::assertTrue( Rules::from_ghana( 'GH' ) );
+		self::assertTrue( Rules::from_ghana( '' ), 'no country chosen yet' );
+		self::assertFalse( Rules::from_ghana( 'US' ) );
+	}
+
 	public function test_an_amount_is_always_in_cedis(): void {
 		self::assertSame( '₵150.00', Rules::cedis( '150' ) );
 		self::assertSame( '₵12,345.60', Rules::cedis( 12345.6 ) );

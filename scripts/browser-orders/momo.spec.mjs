@@ -167,6 +167,22 @@ test.describe( 'Manual MoMo', () => {
 		} );
 	}
 
+	test( 'only customers with a billing address in Ghana see it', async ( { page } ) => {
+		wp( `update_option( 'woocommerce_checkout_page_id', get_page_by_path( 'classic-checkout' )->ID );` );
+		await page.goto( '/product/test-blanket/' );
+		await page.getByRole( 'radio', { name: 'Delivery' } ).check();
+		await expect( page.locator( 'form.cart' ).getByText( /Standard Delivery.*50\.00/ ).first() ).toBeVisible();
+		await page.getByRole( 'button', { name: 'Add to cart', exact: true } ).click();
+		await expect( page.getByText( /ha(s|ve) been added to your cart/ ).first() ).toBeVisible();
+		await page.goto( '/classic-checkout/' );
+		const method = page.locator( '#payment label', { hasText: NAME } );
+		for ( const [ country, times ] of [ [ 'GH', 1 ], [ 'US', 0 ], [ 'GH', 1 ] ] ) {
+			await page.waitForLoadState( 'networkidle' );
+			await page.locator( '#billing_country' ).selectOption( country, { force: true } );
+			await expect( method ).toHaveCount( times );
+		}
+	} );
+
 	test( 'rejected with a reason, and a used transaction ID', async ( { page, browser } ) => {
 		await order( page );
 		const first = await received( page );

@@ -215,7 +215,7 @@ final class CheckoutMultiDestinationStabilizationTest extends TestCase {
 		self::assertTrue( $delivery_after?->hasCompleteDeliveryAddress() );
 	}
 
-	public function test_f_international_and_local_never_cross_convert(): void {
+	public function test_f_a_charge_and_not_the_kind_of_goods_decides_about_an_address_abroad(): void {
 		$local = $this->named_line( 101, 'Local Accra', PerItemContextFixtures::incompleteContext( 10, PerItemContextFixtures::matchingAccra() ) );
 		$intl  = $this->named_line(
 			404,
@@ -243,8 +243,20 @@ final class CheckoutMultiDestinationStabilizationTest extends TestCase {
 			[ 'empty' => $empty_local ],
 			$this->checkout_boston()
 		);
-		self::assertSame( [], $empty_us['updated'] );
-		self::assertFalse( CustomerCartContext::fromCartItem( $empty_us['contents']['empty'] )?->hasMatchingLocation() );
+		self::assertSame( [ 'Empty local' ], array_column( $empty_us['updated'], 'name' ), 'option 10 has a charge for Boston' );
+
+		$intl_without_charge = $this->named_line(
+			405,
+			'No charge in Accra',
+			PerItemContextFixtures::emptyMatchingContext( 30 ),
+			$this->intent( 405, 30, FulfilmentAvailability::InternationalFulfilment->value, 'delivery' )
+		);
+		$refused = $this->service->applyCheckoutAddressToIncomplete(
+			[ 'empty' => $intl_without_charge ],
+			$this->checkout_accra()
+		);
+		self::assertSame( [], $refused['updated'] );
+		self::assertFalse( CustomerCartContext::fromCartItem( $refused['contents']['empty'] )?->hasMatchingLocation() );
 	}
 
 	public function test_g_cart_keys_and_quantities_remain_correct_after_blocked_flatten(): void {

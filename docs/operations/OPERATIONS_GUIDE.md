@@ -249,6 +249,17 @@ Use one currency plugin at a time. With Aelia, a paid plugin that we could not t
 
 WOOCS with its storage set to "transient" remembers the currency per internet address. Shoppers behind the same address can then change each other's currency. Consider its session storage.
 
+**A currency can change at checkout by design:** a shop can show dollars and take every payment in cedis. The delivery fee is then converted once, with the goods. Tried with WPML's currency plugin 5.9.3 without WPML itself, on a throwaway shop, 27 December 2026. Payment methods that look at the currency only are then offered to customers abroad too, so check who sees which method.
+
+## Sell to other countries
+
+From `dev.56`, goods from the shop's own stock can go abroad:
+
+1. Add the countries in **WooCommerce > Settings > General**, and a WooCommerce shipping zone for them with our delivery method.
+2. Make a Delivery Area for each country, or one for several, and a Delivery Charge for it. A country without a charge can't order.
+3. Use prices by weight. The highest step reached is the price, and it stays the same above the last step. A product without a weight pays the lowest price. A price per kilogram and the volumetric weight of light, bulky goods are not built.
+4. Place one whole order for each country.
+
 ## Pause checkout
 
 With `enable_emergency_pause_control` on, an administrator can stop all checkouts with a reason and an end time, from the admin or with `wp cetech-de pause start --reason="..." --user=<login>`. Resume with `pause resume`. Every change is recorded. See [INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md).
