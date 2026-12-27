@@ -196,6 +196,31 @@ for ( const [ name, slug ] of [ [ 'Blocks', BLOCKS ], [ 'Classic', CLASSIC ] ] )
 	} );
 }
 
+/** The server refuses an empty choice at the top of the page, out of sight. The page must say it at the button. */
+test( 'Add to cart with nothing chosen says so at the button', async ( { page } ) => {
+	for ( const [ product, size ] of [ [ 'test-blanket' ], [ 'test-shirt', 'Large' ] ] ) {
+		await page.goto( `/product/${ product }/` );
+		if ( size ) {
+			await page.getByLabel( 'Size', { exact: true } ).selectOption( size );
+			await expect( page.getByRole( 'radio', { name: 'Delivery' } ) ).toBeVisible();
+		}
+		const button = page.getByRole( 'button', { name: 'Add to cart', exact: true } );
+		await expect( button ).not.toHaveClass( /\bdisabled\b/ );
+		await button.click();
+		const message = page.locator( 'form.cart' ).getByRole( 'alert' ).getByText( 'Please select a delivery option for this product.' );
+		await expect( message ).toBeInViewport();
+		await expect( button ).toBeInViewport();
+		await expect( page.getByRole( 'radio', { name: 'Delivery' } ) ).toBeFocused();
+		await expect( page.locator( '.woocommerce-error' ) ).toHaveCount( 0 );
+
+		await page.getByRole( 'radio', { name: 'Delivery' } ).check();
+		await expect( message ).toHaveCount( 0 );
+		await expect( page.locator( 'form.cart' ).getByText( /Standard Delivery.*50\.00/ ).first() ).toBeVisible();
+		await button.click();
+		await expect( page.getByText( 'has been added to your cart' ).first() ).toBeVisible();
+	}
+} );
+
 /**
  * A theme made only of blocks, whose product page uses WooCommerce's "Add to Cart + Options" block.
  * That block sends none of the browser events of the classic form.

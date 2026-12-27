@@ -19,6 +19,13 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.54.1, 27 December 2026 (development, database 16)
+
+A repair of `dev.54` for the launch, on a branch of its own. It is not merged: the same repair is in `dev.58`.
+
+- **Fixed:** "Add to cart" without a delivery choice looked as if it did nothing, because the message stood at the top of the page. The page now says above the button what is missing, and goes to that field. Only the script and the style file of the product page differ from `dev.54`.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.54, 27 December 2026 (development, database 16)
 
 Not on staging yet.

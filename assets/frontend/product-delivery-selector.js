@@ -418,6 +418,7 @@
 			syncSelectionLine(root);
 		}
 		root.addEventListener('change', onOptionInteraction);
+		root.addEventListener('change', function () { clearAsk(root); });
 		root.addEventListener('click', function (event) {
 			var change = event.target && event.target.closest ? event.target.closest('[data-cetech-de-change]') : null;
 			if (change && root.contains(change)) {
@@ -556,14 +557,18 @@
 		}
 	}
 
-	function loadingSelectorOf(form) {
+	function selectorsOf(form) {
 		var roots = Array.prototype.slice.call(form.querySelectorAll('[data-cetech-de-selector]'));
 		if (form.id) {
 			roots = roots.concat(Array.prototype.filter.call(document.querySelectorAll('[data-cetech-de-form-owner]'), function (root) {
 				return root.getAttribute('data-cetech-de-form-owner') === form.id;
 			}));
 		}
-		return roots.filter(function (root) {
+		return roots;
+	}
+
+	function loadingSelectorOf(form) {
+		return selectorsOf(form).filter(function (root) {
 			return root.getAttribute('data-cetech-de-options-loading') === '1';
 		})[0] || null;
 	}
@@ -585,6 +590,12 @@
 		}
 		var root = loadingSelectorOf(form);
 		if (!root) {
+			root = selectorsOf(form).filter(needsChoice)[0];
+			if (root) {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				askForChoice(root);
+			}
 			return;
 		}
 		event.preventDefault();
@@ -645,11 +656,70 @@
 		}
 		if (checked) {
 			expandChooser(root);
+		} else if (needsChoice(root)) {
+			askForChoice(root);
+			return false;
 		}
 		if (root.scrollIntoView) {
 			root.scrollIntoView({ block: 'nearest' });
 		}
 		return false;
+	}
+
+	/*
+	 * "Add to cart" pressed with nothing chosen. The server refuses it, but its message stands at the
+	 * top of the page, out of sight of the button. So the page says it above the button and goes to the
+	 * field that is missing. Only when this selector offers a choice the shopper can see and make;
+	 * in every other case the server answers, as it does without JavaScript.
+	 */
+
+	function isShown(node) {
+		return !!node && node.getClientRects().length > 0;
+	}
+
+	function needsChoice(root) {
+		if (checkedOption(root) || root.getAttribute('data-cetech-de-no-delivery') === '1' || !isShown(root)) {
+			return false;
+		}
+		return !!root.querySelector('[data-cetech-de-choice-switch]:not([disabled])');
+	}
+
+	function askForChoice(root) {
+		var i18n = (window.cetechDeMatchingLocation || {}).i18n || {};
+		var choice = root.querySelector('[data-cetech-de-choice-switch]:checked');
+		var target = choice
+			? root.querySelector('input[name="cetech_de_delivery_option_key"]:not([disabled])')
+			: root.querySelector('[data-cetech-de-choice-switch]:not([disabled])');
+		var needsPlace = false;
+		if (!target) {
+			var fields = ['country', 'state', 'city'].map(function (name) {
+				return root.querySelector('[name="cetech_de_matching_' + name + '"]');
+			}).filter(isShown);
+			var empty = fields.filter(function (field) { return !field.value; })[0];
+			needsPlace = !!empty;
+			target = empty || fields[fields.length - 1] || choice;
+		}
+
+		clearAsk(root);
+		var message = document.createElement('p');
+		message.className = 'cetech-de-delivery-selector__ask';
+		message.setAttribute('data-cetech-de-ask', '1');
+		message.setAttribute('role', 'alert');
+		message.textContent = (needsPlace ? i18n.enterLocation : i18n.selectOption) || '';
+		root.appendChild(message);
+
+		if (target.scrollIntoView) {
+			// Not under a theme's fixed header or bar.
+			target.scrollIntoView({ block: 'center' });
+		}
+		target.focus({ preventScroll: true });
+	}
+
+	function clearAsk(root) {
+		var message = root.querySelector('[data-cetech-de-ask]');
+		if (message) {
+			message.parentNode.removeChild(message);
+		}
 	}
 
 	function bindLocation(root) {
