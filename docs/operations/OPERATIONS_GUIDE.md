@@ -89,11 +89,11 @@ Read the version and the database version first: `wp cetech-de status`, or `wp o
 
 ## Delivery terms for Ghana
 
-The owner's terms of 23 and 25 December 2026, as settings. No code is needed. Checked with orders on both checkouts, on a throwaway shop with `dev.17`, `dev.22` and `dev.31`. A live shop still needs the owner's yes.
+The owner's terms of 23, 25 and 27 December 2026, as settings. No code is needed. Checked with orders on both checkouts, on a throwaway shop with `dev.17`, `dev.22` and `dev.31`. A live shop still needs the owner's yes.
 
 | Delivery Option | Delivery Area | Delivery Charge | Everyday rules on the charge |
 | --- | --- | --- | --- |
-| Same day delivery | Greater Accra, whole region, priority 10 | 80 | Free from `10000.01`, only before `13:00`. Order before `15:00`, then hidden. **Only the same day** ticked (from `dev.22`) |
+| Same day delivery | Greater Accra, whole region, priority 10 | 80 | Free from `10000.01`, only before `12:00`. Order before `15:00`, then hidden. **Only the same day** ticked (from `dev.22`) |
 | Next day delivery | The same | 50 | Free from `10000.01`. Leave both times blank |
 | To a bus station (write which one in the order notes; the station calls you with the price for the rest of the way) | Ghana except Greater Accra, priority 20 | 30 | None |
 
@@ -110,7 +110,8 @@ What to know:
 
 - A free amount counts from exactly that amount, so "over 10,000" is `10000.01`.
 - The 5:00 pm limit belongs in the date rule. As "Order before" on the charge, it would hide next day from the product page for the evening.
-- "Payment confirmed before 1:00 pm" is not possible for the free price. The time that counts is when the order is placed.
+- Free same-day delivery needs the payment confirmed before 1:00 pm (the owner, 23 and 27 December). A price is fixed when the order is placed and can't wait for the payment, so the setting is one hour earlier, `12:00`. Payments by hand should therefore be checked within the hour, orders above 10,000 first. When one is confirmed after 1:00 pm, the order still promises the same day: staff call the customer, agree on the next delivery day and write it in a note to the customer. The delivery stays free.
+- Leave **Same day delivery** unticked under **Count from the payment**. An order confirmed after 3:00 pm would move to the next day, but keep the price of 80 instead of 50.
 - Customers do not see an option's description. What they must know about one option goes in its name.
 - Next day from Friday 5:00 pm to Sunday 5:00 pm arrives on Monday, and later on Sunday on Tuesday (the owner, 25 December). With "Working days", the only choice before `dev.31`, every order from Saturday 5:00 pm to Monday 5:00 pm arrives on Tuesday.
 - "Only the same day" hides that option on Sundays, holidays and after its cut-off, as long as the product has another Delivery Option. [Customers can always order](../training/02-COMPLETE-ADMIN-GUIDE.md#customers-can-always-order) (from `dev.36`). It follows the date rule, so it works only while promised dates are on.
