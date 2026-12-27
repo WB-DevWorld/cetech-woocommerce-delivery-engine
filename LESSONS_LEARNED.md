@@ -17,7 +17,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | Theme | Lessons |
 | --- | --- |
 | [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77, 79, 82 to 85, 93 |
-| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56, 87 to 91, 95 |
+| [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56, 87 to 91, 94, 95 |
 | [Planning and scope](#planning-and-scope) | 14 to 19, 62, 92 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
@@ -1121,6 +1121,17 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** An order to a station went from start to finish in a browser without a word about an address or a rider to the customer. An ordinary delivery reads as before.
 - **What we learned:** Working buttons do not show that the words are true. A walk with one kind of order says nothing about the others.
 - **Recommendation:** Walk one order for every Delivery Option the shop really sells, and read each sentence as the customer. When a fact changes what people read, store it as a fact.
+
+### 94. A right is not a role
+
+**Certainty:** Verified with browser tests on a throwaway shop, 27 December 2026.
+
+- **Context:** In the Manual MoMo plugin, only administrators choose the staff who confirm payments.
+- **Challenge:** The code asked for WordPress's right `manage_options` and called whoever has it an administrator. Roles can be changed, by hand or by another plugin, so another role can have that right too.
+- **Root cause:** We tested with the roles as WordPress and WooCommerce ship them. Shops change them.
+- **Action:** The plugin asks for the role Administrator, and for the person's own entry on the staff list. The browser tests give another role more rights and check that nothing opens.
+- **What we learned:** A rule that names people needs a check that names people. A general right answers another question.
+- **Recommendation:** For money, check the narrowest thing the rule means. Test permissions with a role that has more rights than usual, not only with the default roles.
 
 ### 95. The page and the order must count the same way
 

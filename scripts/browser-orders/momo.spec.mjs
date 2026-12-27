@@ -111,15 +111,20 @@ test.describe( 'Manual MoMo', () => {
 	test.beforeAll( () => {
 		wp( `
 			update_option( 'woocommerce_cetech_momo_settings', [ 'enabled' => 'yes', 'account_name' => 'TEST ACCOUNT', 'account_number' => '0200000000' ] );
-			foreach ( [ 'momo-cashier' => 'customer', 'momo-manager' => 'shop_manager' ] as $login => $role ) {
+			foreach ( [ 'momo-cashier' => 'customer', 'momo-manager' => 'shop_manager', 'momo-administrator' => 'administrator' ] as $login => $role ) {
 				if ( ! username_exists( $login ) ) { wp_insert_user( [ 'user_login' => $login, 'user_pass' => '${ PASSWORD }', 'user_email' => "$login@example.com", 'role' => $role ] ); }
 			}
 			get_user_by( 'login', 'momo-cashier' )->add_cap( 'confirm_cetech_momo' );
+			// A shop can give this role more rights than WooCommerce does. It must not matter.
+			get_role( 'shop_manager' )->add_cap( 'manage_options' );
+			get_role( 'shop_manager' )->add_cap( 'confirm_cetech_momo' );
 			$p = wc_get_product( get_page_by_path( 'test-blanket', OBJECT, 'product' )->ID ); $p->set_manage_stock( true ); $p->set_stock_quantity( 100 ); $p->save();` );
 	} );
 	test.afterAll( () => {
 		wp( `
 			update_option( 'woocommerce_cetech_momo_settings', [ 'enabled' => 'no' ] );
+			get_role( 'shop_manager' )->remove_cap( 'manage_options' );
+			get_role( 'shop_manager' )->remove_cap( 'confirm_cetech_momo' );
 			$p = wc_get_product( get_page_by_path( 'test-blanket', OBJECT, 'product' )->ID ); $p->set_manage_stock( false ); $p->save();` );
 	} );
 
@@ -254,5 +259,29 @@ test.describe( 'Manual MoMo', () => {
 			wc_get_order( ${ id } )->update_status( 'processing' );` );
 		expect( manager_saves ).toBe( '0200000000' );
 		expect( ORDER( id ) ).toMatchObject( { order: 'processing', payment: 'confirmed', by: 'momo-manager', by_hand: true } );
+	} );
+
+	test( 'only an administrator chooses the staff', async ( { browser } ) => {
+		const chooses = async ( visitor, form ) => ( await visitor.request.post( '/wp-admin/admin-post.php', { form: { action: 'cetech_momo_staff', ...form } } ) ).text();
+		const manager = await staff( browser, 'momo-manager' );
+		expect( await chooses( manager, { add: 'momo-manager' } ) ).toContain( 'You may not do this.' );
+
+		const administrator = await staff( browser, 'momo-administrator' );
+		await administrator.goto( '/wp-admin/admin.php?page=cetech-momo' );
+		await expect( administrator.getByRole( 'button', { name: 'Remove momo-manager' } ) ).toHaveCount( 0 );
+		await administrator.getByLabel( 'Username or email of a staff account' ).fill( 'momo-manager' );
+		await administrator.getByRole( 'button', { name: 'Add', exact: true } ).click();
+		await expect( administrator.getByText( 'momo-manager can now confirm payments.' ) ).toBeVisible();
+
+		// On the list: the payments, but not the choice of staff.
+		await manager.goto( '/wp-admin/admin.php?page=cetech-momo' );
+		await expect( manager.getByRole( 'heading', { name: 'MoMo payments' } ) ).toBeVisible();
+		await expect( manager.getByText( 'Who may confirm payments' ) ).toHaveCount( 0 );
+		expect( await chooses( manager, { add: 'momo-cashier' } ) ).toContain( 'You may not do this.' );
+
+		await administrator.getByRole( 'button', { name: 'Remove momo-manager' } ).click();
+		await expect( administrator.getByText( 'momo-manager can\'t confirm payments any more.' ) ).toBeVisible();
+		await manager.reload();
+		await expect( manager.getByText( 'Sorry, you are not allowed to access this page.' ) ).toBeVisible();
 	} );
 } );
