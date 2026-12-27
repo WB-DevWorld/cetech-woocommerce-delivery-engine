@@ -130,10 +130,10 @@ final class RiderDeliveryServiceTest extends RiderTestCase {
 	}
 
 	public function test_amounts_are_read_the_way_people_write_them(): void {
-		foreach ( [ '1200' => 1200.0, '1,200' => 1200.0, '1 200.50' => 1200.5, '120,5' => 120.5, '1,200.50' => 1200.5, ' 0 ' => 0.0 ] as $typed => $amount ) {
+		foreach ( [ '1200' => 1200.0, '1,200' => 1200.0, '1 200.50' => 1200.5, '1 200,50' => 1200.5, "1\u{00A0}200" => 1200.0, "12\u{202F}000" => 12000.0, '120,5' => 120.5, '1,200.50' => 1200.5, ' 0 ' => 0.0 ] as $typed => $amount ) {
 			self::assertSame( $amount, RiderDeliveryService::parse_amount( (string) $typed ), (string) $typed );
 		}
-		foreach ( [ '1.200.300', '12,00,0', '1.234', '٣', '1200 GHS', '9999999999' ] as $typed ) {
+		foreach ( [ '1.200.300', '12,00,0', '1.234', '٣', '1200 GHS', '9999999999', '12 50', '1 2', '1200 50', '12 .50', '1  200', '1 200,500', '1,200 300', "12\xA0" ] as $typed ) {
 			self::assertNull( RiderDeliveryService::parse_amount( $typed ), $typed );
 		}
 	}
