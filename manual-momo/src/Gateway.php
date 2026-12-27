@@ -181,9 +181,19 @@ final class Gateway extends \WC_Payment_Gateway {
 		return $new;
 	}
 
-	/** Cedi only: a MoMo wallet can't take the amount in another currency. */
+	/** Cedi only: a MoMo wallet can't take the amount in another currency. And only for customers in Ghana. */
 	public function is_available(): bool {
-		return parent::is_available() && self::is_ready() && 'GHS' === get_woocommerce_currency();
+		return parent::is_available() && self::is_ready() && 'GHS' === get_woocommerce_currency() && Rules::from_ghana( self::billing_country() );
+	}
+
+	/** The currency doesn't show where the customer is: a shop can take cedis for every order. */
+	private static function billing_country(): string {
+		$order = is_checkout_pay_page() ? wc_get_order( absint( get_query_var( 'order-pay' ) ) ) : null;
+		if ( $order instanceof \WC_Order ) {
+			return $order->get_billing_country();
+		}
+
+		return WC()->customer instanceof \WC_Customer ? WC()->customer->get_billing_country() : '';
 	}
 
 	public static function is_ready(): bool {

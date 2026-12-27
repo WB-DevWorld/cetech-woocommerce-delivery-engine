@@ -80,6 +80,15 @@ final class CurrencySwitcherPluginsTest extends TestCase {
 		self::assertNull( ShopCurrency::switcher() );
 	}
 
+	public function test_wpml_converts_the_prices_that_the_product_page_asks_for_later(): void {
+		$this->shop_with( 'wcml' );
+
+		self::assertSame(
+			[ 'other_plugin', 'cetech_de_matching_location_options', 'cetech_de_variation_delivery_options', 'cetech_de_embed_delivery_options' ],
+			apply_filters( 'wcml_multi_currency_ajax_actions', [ 'other_plugin' ] )
+		);
+	}
+
 	public function test_wpml_rounds_twice_and_the_shopper_still_pays_the_exact_price(): void {
 		$this->shop_with( 'wcml' );
 		self::assertSame( '3.0000', ConvertedShippingRates::hand_over( 'ours', '30.0000' ) );
