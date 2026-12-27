@@ -62,7 +62,7 @@ From talks on 4 and 5 December 2026. The build order made then was withdrawn on 
 | Marketplaces | One shared joint, then WCFM, Dokan and others. Sellers never get the plugin's own rights | no issue |
 | Central delivery service | A test server, answers from the other teams | [hq/README.md](../../hq/README.md) |
 | Open place list in the plugin | Connect [cetech-open-places](https://github.com/WB-DevWorld/cetech-open-places) as a location source | no issue |
-| Cash on delivery for a parcel that goes to a station | The rider's page still says to collect the cash, though the customer is not at the station (`dev.52`). Checkout still offers cash on delivery there. Whether it should is the owner's decision | no issue |
+| Cash on delivery for a parcel that goes to a station | The rider's page still says to collect the cash, though the customer is not at the station (`dev.52`). The shop opens without cash on delivery (the owner, 26 December), so this doesn't come up at launch. **Settle it before cash on delivery is ever switched on:** should checkout offer it for a station at all? | no issue |
 
 The full list of wishes is the [requirement register](../product/CAPABILITY-REGISTRY.md). It is a list to choose from, not a list to build ([lesson 14](../../LESSONS_LEARNED.md#14-put-something-in-front-of-people-before-building-the-engine)).
 
