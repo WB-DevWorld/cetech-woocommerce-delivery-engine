@@ -2,7 +2,7 @@
 
 A small WooCommerce payment method, separate from the Delivery Engine. The customer sends Mobile Money from their own phone and gives the transaction ID. Staff look in the MoMo wallet, then confirm or reject. It follows the [Matlao shop's flow](https://github.com/WB-DevWorld/CETECH_Medusa/blob/main/docs/handover/MANUAL-MOMO.md).
 
-**State on 27 December 2026:** version 0.1.4. Version 0.1.1 was tried on a copy of the live shop with a test wallet. Not in a live shop.
+**State on 27 December 2026:** version 0.1.4. Version 0.1.3 was tried on a copy of the live shop with a test wallet. Not in a live shop.
 
 It shares no code, table or setting with the Delivery Engine. Either one can be updated, switched off or deleted alone.
 
@@ -83,7 +83,10 @@ The browser tests are in `scripts/browser-orders/momo.spec.mjs` and run in CI ([
 - a rejected order: cancelled, and the reason is in the note to the customer
 - a pickup order that ran out of time: cancelled, stock and the place on the pickup day given back. The clean-up was started by hand, because background jobs are off on that shop
 - an order with US dollars on screen: MoMo offered, order and payment page in cedis
+- the staff list: a picture opened, Confirm and Reject pressed, and a payment refused when the order's total had changed or another order had used the ID
+- the button "Add 15 minutes", and the limit: 11 pieces refused, 10 accepted
+- with 0.1.3: updated over 0.1.1 with the wallet kept, a shop manager who isn't on the list kept out, and with 14 pieces in stock 11 refused and then 10 ordered
 
-**Open on staging, for a second round:** the staff screen itself (the decisions above were made by command), that a shop manager without the right is kept out, the button "Add 15 minutes", and the limit of 10 pieces. On a throwaway shop the browser tests cover the first three, and the limit was tried by hand (10 pieces accepted, 11 refused).
+**Only on a throwaway shop:** adding and removing staff (browser tests), and a shop manager who changes the wallet's number on the settings screen, which is not kept (by hand, and a test of the saved setting).
 
 **Not tried anywhere:** WP Rocket's delayed scripts, the background job on a shop with real visitors, a real MoMo payment, and real email. FOX 1.5.9 and the free WPML currency plugin were also tried by hand on a throwaway shop.
