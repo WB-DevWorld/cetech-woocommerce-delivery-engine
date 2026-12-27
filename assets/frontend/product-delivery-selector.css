@@ -312,6 +312,17 @@
 	border-inline-start-color: #b32d2e;
 }
 
+.cetech-de-product-delivery-selector .cetech-de-delivery-selector__ask {
+	margin: 0.75em 0 0;
+	padding: 0.6rem 0.75rem;
+	border-inline-start: 3px solid #b32d2e;
+	border-radius: 0.25rem;
+	background: #fcf0f1;
+	color: #8a2424;
+	font-weight: 600;
+	line-height: 1.5;
+}
+
 .cetech-de-matching-location {
 	margin: 0 0 0.65em;
 	display: grid;

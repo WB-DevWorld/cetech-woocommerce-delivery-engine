@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.57
+Stable tag: 1.0.0-m3.0-dev.58
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -63,6 +63,9 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.58 =
+* Fixed: "Add to cart" with no delivery choice made now says so above the button and goes to the missing field.
 
 = 1.0.0-m3.0-dev.57 =
 * Fixed: after a refused payment and a changed cart, a customer keeps their collection day and is no longer told that it has just been taken.

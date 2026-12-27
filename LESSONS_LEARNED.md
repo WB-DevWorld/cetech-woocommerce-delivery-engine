@@ -1167,3 +1167,14 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Action:** Manual MoMo 0.1.4 asks for the billing country as well as the currency, on the server, also when an existing order is paid.
 - **What we learned:** A stand-in for a fact holds until the next shop.
 - **Recommendation:** Ask for the fact itself. Look for such stand-ins before a second shop starts.
+
+### 98. A refusal nobody sees looks like a broken button
+
+**Certainty:** Verified in a browser on a throwaway shop with the Storefront theme, on phone and desktop widths, 27 December 2026. WoodMart itself was not in the test.
+
+- **Context:** A product needs a delivery choice before it goes into the cart. The server refuses it without one.
+- **Challenge:** Another team tried the shop as a guest, pressed "Add to cart" without a region, and saw nothing happen. The message was at the top of the page. In the quick view of the theme the choice isn't there at all, so it always failed.
+- **Root cause:** Our tests checked that the refusal comes and what it says, not where the shopper looks at that moment.
+- **Action:** The page says it above the button and moves to the missing field. The server's check is unchanged. A browser order test asks that both the message and the button are on the screen.
+- **What we learned:** A right message in the wrong place is no message.
+- **Recommendation:** For every refusal, test that the words are visible from the button that was pressed. Try each place of a theme that has "Add to cart", also the quick view and a bar that stays on screen.

@@ -24,6 +24,8 @@ Start with **Delivery Engine, Needs Attention**, then `wp cetech-de doctor`, the
 | Upgrade does not finish | A migration failed | `wp option get cetech_de_last_migration_status`, then [BACKUP_AND_RECOVERY.md](../operations/BACKUP_AND_RECOVERY.md). Do not edit the version by hand |
 | Status emails do not arrive | The switch is off, or the site blocks mail, as staging does | Settings, then WooCommerce, Settings, Emails |
 | Status emails come a minute late, or some are missing after quick changes | WooCommerce's "Deferred emails" is on (Settings, Advanced, Features). It sends from a queue. An email whose status is over by then is left out on purpose | Normal. The order notes name every email that was made. In a test, wait until the queue is empty: `wp action-scheduler action list --hook=woocommerce_send_queued_transactional_email --status=pending` |
+| "Add to cart" seems to do nothing | Up to `1.0.0-m3.0-dev.57`, a press without a delivery choice was answered only at the top of the page | Newer packages say it above the button |
+| "Add to cart" in the quick view of a theme such as WoodMart always fails | The quick view opens in a product list, and the delivery choice is only on the product page | Switch the quick view off in the theme (WoodMart: Theme Settings, Shop, Quick View). Customers then open the product |
 | "Please select a delivery option" though the shopper chose a place | Up to `1.0.0-m3.0-dev.37`, "Add to cart" was pressed before the options had loaded | Newer packages wait for them. If it stays slow, look at how long `admin-ajax.php` takes |
 
 ## In development and CI

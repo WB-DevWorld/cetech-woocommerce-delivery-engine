@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -1930,5 +1930,116 @@ describe('Add to cart pressed while the options are loading', () => {
 		choosePlace();
 		document.querySelector('.theme-wishlist').click();
 		expect(saved).toBe(1);
+	});
+});
+
+describe('Add to cart pressed with nothing chosen', () => {
+	const card = (key) => `<label><input type="radio" name="cetech_de_delivery_option_key" value="${key}" /> ${key}</label>`;
+	let added;
+
+	function start({ choice = '', cards = '', region = '', noDelivery = false, choices = true, sticky = '' } = {}) {
+		const pick = (value) => `<input type="radio" name="cetech_de_fulfilment_ui" value="${value}" data-cetech-de-choice-switch="1"${choice === value ? ' checked' : ''} />`;
+		document.body.innerHTML = `
+			<form class="cart">
+				<fieldset data-cetech-de-selector="1" data-product-id="16" data-cetech-de-active-choice="${choice}"${noDelivery ? ' data-cetech-de-no-delivery="1"' : ''}>
+					<div data-cetech-de-location-panel="1"><fieldset data-cetech-de-matching-location="1">
+						<input type="hidden" name="cetech_de_matching_country" value="GH" />
+						<select name="cetech_de_matching_state"><option value="">Select</option><option value="AA"${region ? ' selected' : ''}>Greater Accra</option></select>
+					</fieldset></div>
+					<div data-cetech-de-status></div>
+					<div data-cetech-de-options>
+						${choices ? `<div class="cetech-de-fulfilment-choice">${pick('delivery')}${pick('store_pickup')}</div>` : ''}
+						<div data-cetech-de-choice-panel="delivery">${cards}</div>
+					</div>
+				</fieldset>
+				<button type="submit" class="single_add_to_cart_button">Add to cart</button>
+			</form>${sticky}`;
+		window.cetechDeMatchingLocation = { i18n: { selectOption: 'Please select', enterLocation: 'Please enter a place' } };
+		loadSelector().bindAll(document);
+		added = 0;
+		document.querySelectorAll('.single_add_to_cart_button').forEach((node) => node.addEventListener('click', (event) => { event.preventDefault(); added += 1; }));
+	}
+
+	const press = () => document.querySelector('.single_add_to_cart_button').click();
+	const asked = () => Array.from(document.querySelectorAll('[data-cetech-de-ask]')).map((node) => node.textContent);
+
+	// jsdom has no layout: everything outside a hidden element counts as shown.
+	beforeEach(() => {
+		vi.spyOn(window.Element.prototype, 'getClientRects').mockImplementation(function () {
+			return this.type === 'hidden' || this.closest('[hidden]') ? [] : [{}];
+		});
+	});
+	afterEach(() => vi.restoreAllMocks());
+
+	it('asks for delivery or pickup, once, above the button', () => {
+		start();
+		press();
+		press();
+		expect(added).toBe(0);
+		expect(asked()).toEqual(['Please select']);
+		expect(document.querySelector('[data-cetech-de-ask]').getAttribute('role')).toBe('alert');
+		expect(document.querySelector('[data-cetech-de-selector]').lastElementChild.hasAttribute('data-cetech-de-ask')).toBe(true);
+		expect(document.activeElement.value).toBe('delivery');
+	});
+
+	it('goes to the region when delivery is chosen without a place', () => {
+		start({ choice: 'delivery' });
+		press();
+		expect(added).toBe(0);
+		expect(asked()).toEqual(['Please enter a place']);
+		expect(document.activeElement.name).toBe('cetech_de_matching_state');
+		document.activeElement.dispatchEvent(new Event('change', { bubbles: true }));
+		expect(asked()).toEqual([]);
+	});
+
+	it('asks for an option when the place has several, and adds once one is chosen', () => {
+		start({ choice: 'delivery', region: 'AA', cards: card('one') + card('two') });
+		press();
+		expect(added).toBe(0);
+		expect(asked()).toEqual(['Please select']);
+		expect(document.activeElement.value).toBe('one');
+		document.activeElement.click();
+		expect(asked()).toEqual([]);
+		press();
+		expect(added).toBe(1);
+	});
+
+	it('stays on the place when nothing is delivered there', () => {
+		start({ choice: 'delivery', region: 'AA' });
+		press();
+		expect(asked()).toEqual(['Please select']);
+		expect(document.activeElement.name).toBe('cetech_de_matching_state');
+	});
+
+	it.each([
+		['offers no choice, such as an unavailable product', { choices: false }],
+		['needs no delivery, such as a download', { noDelivery: true }],
+	])('leaves the press alone when the selector %s', (_name, options) => {
+		start(options);
+		press();
+		expect(added).toBe(1);
+		expect(asked()).toEqual([]);
+	});
+
+	it('leaves the press alone when the selector is hidden', () => {
+		start();
+		document.querySelector('[data-cetech-de-selector]').hidden = true;
+		press();
+		expect(added).toBe(1);
+	});
+
+	it('leaves WooCommerce to ask for a size', () => {
+		start();
+		document.querySelector('.single_add_to_cart_button').classList.add('disabled');
+		press();
+		expect(added).toBe(1);
+		expect(asked()).toEqual([]);
+	});
+
+	it('leaves another form on the page alone, such as a bar that stays on screen', () => {
+		start({ sticky: '<form class="cart"><button type="submit" class="single_add_to_cart_button bar">Add to cart</button></form>' });
+		document.querySelector('.bar').click();
+		expect(added).toBe(1);
+		expect(asked()).toEqual([]);
 	});
 });
