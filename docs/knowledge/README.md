@@ -58,5 +58,6 @@ Reviewed every day since 25 December 2026, and about every three days before tha
 | 25 December 2026 | Joining five pull requests, and a wrong number in a check | Lesson 77 added |
 | 25 December 2026, night | The lessons of the ten other teams | [Shared learning](SHARED_LEARNING.md), lesson 78, and the step [after any restore](../operations/BACKUP_AND_RECOVERY.md#after-any-restore-what-was-ended-must-stay-ended) added |
 | 26 December 2026 | The noticeboard of all teams, POII's lessons and ERPNext's newest | [What we took over](SHARED_LEARNING.md#what-we-took-over): the restore check no longer passes on an empty answer |
+| 27 December 2026 | The noticeboard of all teams and Tool Tracker's lessons | Lesson 93 added, and eight rows in [what we took over](SHARED_LEARNING.md#what-we-took-over). A rider's cash with a space in the wrong place is now refused |
 
 Lessons that also help the team building the shared storefront are sent to [Complicated-Storefront](https://github.com/WB-DevWorld/Complicated-Storefront), rewritten for that project.

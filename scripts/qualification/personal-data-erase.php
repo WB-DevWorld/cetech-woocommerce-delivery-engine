@@ -30,6 +30,9 @@ $cetech_check = static function ( bool $ok, string $what ): void {
 		exit( 1 );
 	}
 };
+// It writes orders and erases a customer, so it looks at the address and does not trust the person who starts it.
+$cetech_host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+$cetech_check( in_array( $cetech_host, [ '127.0.0.1', 'localhost' ], true ), "refused: {$cetech_host} is not a throwaway site on this computer" );
 global $wpdb;
 wp_set_current_user( (int) get_users( [ 'role' => 'administrator', 'fields' => 'ID', 'number' => 1 ] )[0] );
 $cetech_shipments = Plugin::instance()->container()->get( ShipmentRepositoryInterface::class );
