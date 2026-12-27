@@ -35,6 +35,7 @@ A pickup order has no delivery address, and WooCommerce matches a blank address 
 `PickupScheduleService::secure()` runs in the placement hooks (priority 30), after the delivery details are saved and before payment. It locks the location's schedule row, counts, and writes the reservation in one transaction. The second customer waits, then gets the next day or is refused. If the day differs from the one they were shown, the order is refused with the new day, and placing it again accepts it.
 
 - An unpaid order holds its day as long as WooCommerce holds stock (`woocommerce_hold_stock_minutes`, or 60 minutes when that is empty).
+- A customer's next order takes the place of their own unpaid order when it needs it (from `dev.55`, see below).
 - Paid or accepted orders (processing, on hold, completed) keep it.
 - Cancelled, refunded, failed, trashed and deleted orders give it back.
 - An order accepted after its hold ended gets its day again if there is room, else the next free day, else it keeps its day over the limit. When the day moves or goes over the limit, an order note tells staff.
@@ -42,6 +43,16 @@ A pickup order has no delivery address, and WooCommerce matches a blank address 
 Changing hours or closures never moves a day an order already has; the form tells staff how many orders are affected.
 
 A holiday that staff mark "Closed" under Pickup in the shop's [holiday list](../operations/HOLIDAYS.md) closes that day at every location with a schedule (from `dev.31`). It is not stored in the schedule.
+
+## A customer's own unpaid order
+
+When a payment is refused or left halfway, the order stays Pending and holds its day. If the customer then changes the cart, WooCommerce makes a new order. Up to `dev.54` the new order was told that the day "has just been taken", by the customer's own old order. Since `dev.55` ([decision 62](../knowledge/TECHNICAL_DECISIONS.md)):
+
+- The new order takes the place over when only the customer's own unpaid order stands in the way. If there is room for both, both keep their days until the older hold ends.
+- An order is the customer's own when it was placed in the same WooCommerce session: the same signed-in account, or the same guest cookie. A typed email never counts, and an order of another account is left out.
+- An order that is paid, On hold or accepted in any other way never gives its place away.
+- The change happens under the same lock as every reservation. If the new order is refused after all, the old one keeps its day. Other customers can't get in between.
+- The older order stops showing its day and gets an order note for staff. If it is paid after all, it gets its day again if there is room, or the next day with room, as after a hold that ended.
 
 ## Storage
 
@@ -51,6 +62,7 @@ A holiday that staff mark "Closed" under Pickup in the shop's [holiday list](../
 | `pickup_reservations` | One row per order and location |
 | Order meta `_cetech_de_pickup_collection` | The day, time zone and hours the order was given; order views read only this |
 | Session key `cetech_de_pickup_days_shown` | The day the customer last saw |
+| Session key `cetech_de_pickup_orders` | The last five orders of this session that were given a day |
 
 Turning the switch off stops the checks and the texts at checkout. Orders placed before that still show, keep and give back their days.
 

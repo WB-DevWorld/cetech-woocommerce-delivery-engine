@@ -34,6 +34,11 @@ final class PickupScheduleModule implements PluginModule {
 
 	public const SHOWN_SESSION_KEY = 'cetech_de_pickup_days_shown';
 
+	/** The latest orders this checkout session holds a collection day for. */
+	public const ORDERS_SESSION_KEY = 'cetech_de_pickup_orders';
+
+	private const ORDERS_KEPT = 5;
+
 	public function id(): string {
 		return 'pickup_schedule';
 	}
@@ -42,7 +47,7 @@ final class PickupScheduleModule implements PluginModule {
 		$container->singleton( PickupScheduleStore::class, static fn (): PickupScheduleStore => new WpdbPickupScheduleStore() );
 		$container->singleton(
 			PickupScheduleService::class,
-			static fn ( ServiceContainer $c ): PickupScheduleService => new PickupScheduleService( $c->get( PickupScheduleStore::class ), static fn (): \DateTimeZone => wp_timezone(), self::own_order( ... ), holidays: $c->has( HolidayStore::class ) ? [ $c->get( HolidayStore::class ), 'days_without_pickup' ] : null )
+			static fn ( ServiceContainer $c ): PickupScheduleService => new PickupScheduleService( $c->get( PickupScheduleStore::class ), static fn (): \DateTimeZone => wp_timezone(), self::own_orders( ... ), holidays: $c->has( HolidayStore::class ) ? [ $c->get( HolidayStore::class ), 'days_without_pickup' ] : null )
 		);
 		$container->singleton(
 			PickupScheduleTexts::class,
@@ -50,7 +55,7 @@ final class PickupScheduleModule implements PluginModule {
 		);
 		$container->singleton(
 			PickupScheduleCheckoutHooks::class,
-			static fn ( ServiceContainer $c ): PickupScheduleCheckoutHooks => new PickupScheduleCheckoutHooks( $c->get( PickupScheduleService::class ), $c->get( PickupScheduleTexts::class ), $c->get( Logger::class ) )
+			static fn ( ServiceContainer $c ): PickupScheduleCheckoutHooks => new PickupScheduleCheckoutHooks( $c->get( PickupScheduleService::class ), $c->get( PickupScheduleTexts::class ), $c->get( Logger::class ), self::remember_order( ... ) )
 		);
 		$container->singleton(
 			PickupScheduleSection::class,
@@ -113,11 +118,45 @@ final class PickupScheduleModule implements PluginModule {
 		return version_compare( (string) get_option( SchemaVersion::OPTION_NAME, '0' ), PickupScheduleSchema::VERSION, '>=' );
 	}
 
-	/** Classic and Blocks checkout each remember the order a customer has started but not paid. */
-	private static function own_order(): int {
+	/**
+	 * The orders placed in this checkout session that are neither paid nor accepted, newest last.
+	 *
+	 * WooCommerce keeps the session on the server, per signed-in account or per guest cookie. An order is
+	 * never matched by a typed email, because anybody can type one. An order of another account is left
+	 * out, for a browser that more people use.
+	 *
+	 * @return list<int>
+	 */
+	public static function own_orders(): array {
 		$session = self::session();
+		if ( null === $session ) {
+			return [];
+		}
+		$saved = $session->get( self::ORDERS_SESSION_KEY );
+		$ids   = array_filter( array_map( 'intval', [ $session->get( 'store_api_draft_order' ), $session->get( 'order_awaiting_payment' ), ...( is_array( $saved ) ? array_filter( $saved, 'is_numeric' ) : [] ) ] ), static fn ( int $id ): bool => $id > 0 );
 
-		return null === $session ? 0 : max( 0, (int) ( $session->get( 'order_awaiting_payment' ) ?: $session->get( 'store_api_draft_order' ) ) );
+		return array_values(
+			array_filter(
+				array_unique( $ids ),
+				static function ( int $id ): bool {
+					$order = wc_get_order( $id );
+
+					return $order instanceof \WC_Order && $order->has_status( PickupScheduleCheckoutHooks::NOT_ACCEPTED_YET ) && null === $order->get_date_paid()
+						&& in_array( (int) $order->get_customer_id(), [ 0, get_current_user_id() ], true );
+				}
+			)
+		);
+	}
+
+	/** Blocks checkout forgets an unpaid order as soon as the cart changes, so the session keeps its own short list. */
+	public static function remember_order( int $order_id ): void {
+		$session = self::session();
+		if ( null === $session ) {
+			return;
+		}
+		$saved = $session->get( self::ORDERS_SESSION_KEY );
+		$ids   = [ ...array_diff( array_map( 'intval', is_array( $saved ) ? array_filter( $saved, 'is_numeric' ) : [] ), [ $order_id ] ), $order_id ];
+		$session->set( self::ORDERS_SESSION_KEY, array_slice( $ids, -self::ORDERS_KEPT ) );
 	}
 
 	/** @return array<int, string> */

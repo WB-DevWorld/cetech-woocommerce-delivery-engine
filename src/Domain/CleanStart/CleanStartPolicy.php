@@ -15,7 +15,7 @@ use CetechDeliveryEngine\Bootstrap\DataLifecycleManifest;
  */
 final class CleanStartPolicy {
 
-	public const VERSION = 8;
+	public const VERSION = 9;
 
 	/** The only mode so far: everything the plugin holds goes, installed locations stay. */
 	public const MODE = 'keep_location_packs';
@@ -116,7 +116,7 @@ final class CleanStartPolicy {
 
 	/** A session or saved cart holding any of these is removed whole; other sessions and carts are not touched. */
 	public const CLEARED_SESSION_KEYS = [
-		'cetech_de_quote_payment_continuation', 'cetech_de_browsing_matching_location', 'cetech_de_pickup_days_shown',
+		'cetech_de_quote_payment_continuation', 'cetech_de_browsing_matching_location', 'cetech_de_pickup_days_shown', 'cetech_de_pickup_orders',
 		'cetech_de_delivery_selection', 'cetech_de_delivery_selection_summary', 'cetech_de_delivery_selection_hash',
 		'cetech_de_needs_reselection', 'cetech_de_customer_context', 'cetech_de_customer_location',
 		'cetech_de_shopping_destination', 'cetech_de_delivery_prices_shown', 'cetech_de_delivery_prices_on_screen', 'cetech_de_delivery_prices_currency', 'cetech_de_follows_checkout_address',

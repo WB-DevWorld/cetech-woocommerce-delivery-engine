@@ -19,6 +19,13 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.55, 27 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Fixed:** a customer whose payment was refused, and who then changed the cart, could be told that their collection day "has just been taken", by their own unpaid order. The new order now takes over that place. Paid and accepted orders, and orders of other customers, never lose theirs. See [a customer's own unpaid order](docs/m3-m8/L6-PICKUP-SCHEDULE.md#a-customers-own-unpaid-order) and decision 62.
+- **Database:** no change. One new entry in the checkout session; the clean start clears it (policy version 9).
+
 ## 1.0.0-m3.0-dev.54, 27 December 2026 (development, database 16)
 
 On the new staging shop since 27 December 2026, 17:27 UTC.

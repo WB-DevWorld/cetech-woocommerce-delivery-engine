@@ -49,11 +49,11 @@ final class InMemoryPickupScheduleStore implements PickupScheduleStore {
 		unset( $this->schedules[ $location_id ] );
 	}
 
-	public function booked( int $location_id, string $from_date, \DateTimeImmutable $now, int $except_order_id = 0 ): array {
+	public function booked( int $location_id, string $from_date, \DateTimeImmutable $now, array $except_order_ids = [] ): array {
 		$this->check();
 		$out = [];
 		foreach ( $this->reservations as $r ) {
-			if ( $location_id === $r->location_id && $r->date >= $from_date && $except_order_id !== $r->order_id && $r->counts( $now ) ) {
+			if ( $location_id === $r->location_id && $r->date >= $from_date && ! in_array( $r->order_id, $except_order_ids, true ) && $r->counts( $now ) ) {
 				$out[ $r->date ] = ( $out[ $r->date ] ?? 0 ) + 1;
 			}
 		}

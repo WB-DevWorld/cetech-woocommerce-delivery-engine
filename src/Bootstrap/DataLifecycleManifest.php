@@ -195,7 +195,7 @@ final class DataLifecycleManifest {
 	];
 	public const WOO_SESSION_KEYS = [
 		'cetech_de_quote_payment_continuation',
-		'cetech_de_browsing_matching_location', 'cetech_de_pickup_days_shown', 'cetech_de_delivery_selection',
+		'cetech_de_browsing_matching_location', 'cetech_de_pickup_days_shown', 'cetech_de_pickup_orders', 'cetech_de_delivery_selection',
 		'cetech_de_delivery_selection_summary', 'cetech_de_delivery_selection_hash',
 		'cetech_de_needs_reselection', 'cetech_de_customer_context', 'cetech_de_customer_location',
 		// Guest's advisory destination (EmbedNames::DESTINATION_SESSION_KEY).
