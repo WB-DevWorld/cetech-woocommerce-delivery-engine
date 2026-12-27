@@ -19,6 +19,11 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## Next development build
+
+- **Fixed:** on the riders' page and in the correction of a rider's cash, an amount with a space in the wrong place, such as "12 50", was read as 1250. It is now refused with a message that shows how to write it. "1 200.50" and "1,200.50" still work.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.53, 26 December 2026 (development, database 16)
 
 Not on staging yet.

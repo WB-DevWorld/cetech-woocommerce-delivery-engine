@@ -235,11 +235,16 @@ final class RiderDeliveryService {
 		return array_replace( $ids, $this->riders->deliveries( array_keys( $ids ) ) );
 	}
 
-	/** "1,200", "1200.5" and "1200,50" are amounts; anything else is not. */
+	/**
+	 * "1,200", "1 200.50", "1200.5" and "1200,50" are amounts; anything else is not. A space counts only
+	 * between thousands: "12 50" may mean 12.50, so it is refused and never read as 1250.
+	 */
 	public static function parse_amount( string $typed ): ?float {
-		$text = (string) preg_replace( '/[\s\x{00A0}]+/u', '', $typed );
+		$text = (string) preg_replace( '/\A[\s\x{00A0}\x{202F}]+|[\s\x{00A0}\x{202F}]+\z/u', '', $typed );
 		if ( 1 === preg_match( '/\A[0-9]{1,3}(,[0-9]{3})+(\.[0-9]{1,2})?\z/D', $text ) ) {
 			$text = str_replace( ',', '', $text );
+		} elseif ( 1 === preg_match( '/\A[0-9]{1,3}([ \x{00A0}\x{202F}][0-9]{3})+([.,][0-9]{1,2})?\z/Du', $text ) ) {
+			$text = (string) preg_replace( '/[ \x{00A0}\x{202F}]/u', '', $text );
 		}
 		if ( 1 !== preg_match( '/\A[0-9]{1,9}([.,][0-9]{1,2})?\z/D', $text ) ) {
 			return null;

@@ -1,6 +1,6 @@
 # Lessons learned
 
-The one list of lessons for this project. Each entry gives the context, the challenge, the root cause, what we did, the outcome, what we learned and what we recommend. Newest review: 26 December 2026.
+The one list of lessons for this project. Each entry gives the context, the challenge, the root cause, what we did, the outcome, what we learned and what we recommend. Newest review: 27 December 2026.
 
 If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2](#2-place-an-order-in-a-real-shop-before-calling-anything-done), [9](#9-hooks-pass-whatever-they-like), [14](#14-put-something-in-front-of-people-before-building-the-engine) and [21](#21-look-at-the-live-source-not-at-notes).
 
@@ -16,7 +16,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 | Theme | Lessons |
 | --- | --- |
-| [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77, 79, 82 to 85 |
+| [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77, 79, 82 to 85, 93 |
 | [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56, 87 to 91 |
 | [Planning and scope](#planning-and-scope) | 14 to 19, 62, 92 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
@@ -204,6 +204,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** The same product now leads to the setup that is empty.
 - **What we learned:** A wrong link is worse than none: staff find a page where everything looks right.
 - **Recommendation:** Test each "fix it" link with two of everything, where only one is broken.
+
+### 93. We checked their example, not their idea
+
+**Certainty:** Verified in code and with unit tests, 27 December 2026. The page is off by default, and the live shop does not run the plugin yet.
+
+- **Context:** On 26 December we read the ERPNext team's lesson about numbers as people type them. We checked their example, "12,50", on the riders' cash field, and wrote "Fine here".
+- **Challenge:** Matlao and CashNarra then reported "12 50", with a space. Our field read that as 1250.
+- **Root cause:** The field removed every space first and looked at the number afterwards. After that, an unclear amount and a clear one look the same. Our own tests held "1 200.50", which is right, and nothing with a space in a wrong place.
+- **Action:** A space now counts only between thousands. "1 200.50" passes. "12 50" is refused, and the rider reads how to write it. The highest amount, which is what the customer owes, stays as a second guard.
+- **Outcome:** Eight unclear forms are now in the test, beside the ones that must pass.
+- **What we learned:** "Fine here" was written after one example. The lesson was about all the ways people type a number.
+- **Recommendation:** Check an input before you tidy it. When you take over a lesson, write down three more cases of the same kind and try those too.
 
 ## WordPress, WooCommerce and databases
 
