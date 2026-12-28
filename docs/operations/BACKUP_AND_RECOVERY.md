@@ -51,14 +51,18 @@ rm -rf wp-content/plugins/cetech-woocommerce-delivery-engine
 tar -C wp-content/plugins -xzf "$BACKUP/plugin.tar.gz"
 tar -C wp-content/uploads -xzf "$BACKUP/packs.tar.gz"
 wp db clean --yes                            # removes every table of this shop
-wp db import "$BACKUP/db.sql"
+wp db import "$BACKUP/db.sql" > "$BACKUP/import.log" 2>&1   # never on the screen, see below
+grep -oE '^ERROR [0-9]+ \([0-9A-Z]+\) at line [0-9]+' "$BACKUP/import.log" || echo "no error line"
+rm "$BACKUP/import.log"
 wp db query "ALTER TABLE wp_posts AUTO_INCREMENT = 5000"   # your prefix, and a number above the last order
 wp cache flush
 ```
 
 **Do not leave out `wp db clean`.** An import puts back the tables that are in the backup and leaves every other table as it was. Going back from the M3 line to M2 left 19 newer tables behind. After the next upgrade the plugin used their old rows: 12 new orders got the numbers of lost orders, and no delivery event was recorded for them. `wp db clean` removes only tables with this shop's prefix. `wp db reset` removes everything in the database, also what belongs to another site.
 
-**Read the output of `wp db import`.** It says "Success" even when the SQL breaks halfway (WP-CLI, seen on 25 December 2026). Look for a line that starts with `ERROR`, or compare the tables as described below.
+**`wp db import` says "Success" even when the SQL breaks halfway** (WP-CLI, seen on 25 December 2026). Look for a line that starts with `ERROR`, as the commands above do, and compare the tables as described below.
+
+**When an import breaks, the database client prints the rows it was working on: customers' names, addresses and phone numbers.** So its output goes into the private backup folder, only the error's number and line are shown, and the file is deleted. Don't open it on a shared screen, paste it into a chat, or let a build log or an AI session read it. Tried on 28 December 2026 with 500 invented people and MariaDB's client 10.11: a double row, a syntax error and a cut-off file each printed hundreds of them ([lesson 99](../../LESSONS_LEARNED.md#99-the-error-message-was-the-leak)).
 
 If the database itself is gone, make an empty one first (`wp db create`, or the host's panel) and leave out `wp db clean`.
 
@@ -130,7 +134,7 @@ This shows whether a backup can really be read, how long that takes, and whether
 
 1. Make an empty database on the same server, with its own user. The shop's own user must not be needed.
 2. Make a private folder outside every web folder (`umask 077`), with a copy of WordPress and the plugins, and a `wp-config.php` that names the new database. Turn off email, scheduled jobs and outgoing connections there **before** the first command. Otherwise the copy can write to real customers or call the payment provider. Don't give it a web address. If the shop uses Redis, leave the object cache out, or the copy and the shop share one.
-3. Import the backup, and read the output for a line that starts with `ERROR`.
+3. Import the backup with its output in a private file, and show only the error's number, as in the [commands above](#go-back-after-a-bad-update). The output of a broken import holds customers' details.
 4. Run `wp cetech-de status`, and read some open orders and their shipments. Place no orders.
 5. Compare with [`scripts/table-checksums.sh`](../../scripts/table-checksums.sh). A shop in use keeps changing, so some tables will differ. Look at each one that does: sessions, scheduled jobs and logs are normal, orders and shipments need an explanation.
 6. Delete the database, its user, the folder and the backup copy. They hold customers' names and addresses.

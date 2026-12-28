@@ -1,6 +1,6 @@
 # Lessons learned
 
-The one list of lessons for this project. Each entry gives the context, the challenge, the root cause, what we did, the outcome, what we learned and what we recommend. Newest review: 27 December 2026.
+The one list of lessons for this project. Each entry gives the context, the challenge, the root cause, what we did, the outcome, what we learned and what we recommend. Newest review: 28 December 2026.
 
 If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2](#2-place-an-order-in-a-real-shop-before-calling-anything-done), [9](#9-hooks-pass-whatever-they-like), [14](#14-put-something-in-front-of-people-before-building-the-engine) and [21](#21-look-at-the-live-source-not-at-notes).
 
@@ -16,12 +16,12 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 | Theme | Lessons |
 | --- | --- |
-| [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77, 79, 82 to 85, 93 |
+| [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77, 79, 82 to 85, 93, 98 |
 | [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56, 87 to 91, 94 to 97 |
 | [Planning and scope](#planning-and-scope) | 14 to 19, 62, 92 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
-| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45, 52, 53, 54, 55, 57, 58, 78 |
+| [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45, 52, 53, 54, 55, 57, 58, 78, 99 |
 
 ## Testing
 
@@ -1178,3 +1178,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Action:** The page says it above the button and moves to the missing field. The server's check is unchanged. A browser order test asks that both the message and the button are on the screen.
 - **What we learned:** A right message in the wrong place is no message.
 - **Recommendation:** For every refusal, test that the words are visible from the button that was pressed. Try each place of a theme that has "Add to cart", also the quick view and a bar that stays on screen.
+
+### 99. The error message was the leak
+
+**Certainty:** Verified with invented people and MariaDB's client, 28 December 2026. We know of no real customer's details that got out this way.
+
+- **Context:** Our recovery page said: read the output of the import, because it reports success even when it breaks halfway.
+- **Challenge:** The AccessLobby team found that a broken import prints the rows it was working on. We tried it with 500 invented people. A double row and a syntax error printed all 500, a cut-off file 297.
+- **Root cause:** We had thought about where the backup file may lie, and not about where its contents go when something fails. Our script for the training site already kept that output on the server. The page for people did not say it.
+- **Action:** The commands on the page now put the output in a private file, show only the error's number and line, and delete the file.
+- **Outcome:** The same broken files now show one line without a person in it. Tried with the database client itself, not yet through `wp db import` in a real drill.
+- **What we learned:** The advice to look closely was right, and it was also the way out for the data.
+- **Recommendation:** For every step that handles customers' details, make it fail once with invented ones and read what it prints. When a script gets a safeguard, look for the page that tells people to do the same by hand.
