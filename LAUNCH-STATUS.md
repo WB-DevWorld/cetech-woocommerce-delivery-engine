@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (target: the WooCommerce shops sell from Monday 28 December 2026, 15:00 Ghana time, aiming for 11:00)
 
-**Last updated:** 28 Dec 2026, 07:33 Ghana time (UTC)
+**Last updated:** 28 Dec 2026, 07:49 Ghana time (UTC)
 **Last checked other teams:** 28 Dec 2026, 07:33
 **When the shop opens:** **A target, not a promise:** on 27 Dec at 23:47 the owner set that the CETECH Ghana and FLAIROC (Ghana) WooCommerce shops are to sell from Monday 28 December, 15:00 Ghana time (UTC), with 11:00 still the aim (the target set at 18:38 was 11:00). Our part is the Delivery Engine and the manual mobile money plugin on both. Nothing of ours is installed on a live shop, and every step there waits for the owner's own yes. Who does what, and when, is proposed on [CETECH-ERPNext issue 265](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/265) and [AccessLobby issue 413](https://github.com/WB-DevWorld/AccessLobby/issues/413). The new CETECH shop on the Medusa platform opens in January 2028, as the owner decided on 27 Dec. Before this target, the opening had moved from Monday 28 December with no new date (the earliest was Tuesday 29 December, by the [ERPNext, PIM and Bridge team's launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md)); the 28 December date had come from the Medusa team's report of the owner's word on 24 Dec ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)). The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (moved from 28 December, no new date yet). Tagged release
 
 ## Update log
 
+- 28 Dec 07:49: no change: nothing merged and nothing new installed. dev.54.1 waits for its test on the staging shop.
 - 28 Dec 07:33: no change to our plugin; dev.54.1 waits for its test on the staging shop. We answered the ERPNext, PIM and Bridge team's question on AccessLobby issue 413 at 07:02: WooCommerce asks for street, town and phone number for every delivery, bus station deliveries too, and refuses an order without them (tested on our practice shop). Nothing else in the other teams' work since 07:01 asks for a change in our plugin or its API.
 - 28 Dec 07:17: no change: nothing merged and nothing new installed. dev.54.1 waits for its test on the staging shop.
 - 28 Dec 07:01: no change to our plugin; dev.54.1 waits for its test on the staging shop. The ERPNext, PIM and Bridge team asked on AccessLobby issue 413 whether street and town are obligatory at the checkout, for bus station deliveries too; our answer is due there.
