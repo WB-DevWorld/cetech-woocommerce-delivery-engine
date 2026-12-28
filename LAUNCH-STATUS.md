@@ -179,7 +179,7 @@ Not part of the launch (moved from 28 December, no new date yet). Tagged release
 
 ## Update log
 
-- 28 Dec 08:21: no change: nothing merged and nothing new installed. dev.54.1 waits for its test on the staging shop.
+- 28 Dec 08:21: pull request 411 is open (documents only: the pick-up trial with the Bridge on staging, reported as passed by the Bridge team). Nothing merged and nothing new installed. dev.54.1 waits for its test on the staging shop.
 - 28 Dec 08:05: no change on our side; dev.54.1 waits for its test on the staging shop. Nothing new from the other teams since 07:33.
 - 28 Dec 07:49: no change: nothing merged and nothing new installed. dev.54.1 waits for its test on the staging shop.
 - 28 Dec 07:33: no change to our plugin; dev.54.1 waits for its test on the staging shop. We answered the ERPNext, PIM and Bridge team's question on AccessLobby issue 413 at 07:02: WooCommerce asks for street, town and phone number for every delivery, bus station deliveries too, and refuses an order without them (tested on our practice shop). Nothing else in the other teams' work since 07:01 asks for a change in our plugin or its API.
