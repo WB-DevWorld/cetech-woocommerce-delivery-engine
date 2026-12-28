@@ -1,6 +1,6 @@
 # Delivery Engine team: launch status (target: the WooCommerce shops sell from Monday 28 December 2026, 15:00 Ghana time, aiming for 11:00)
 
-**Last updated:** 28 Dec 2026, 09:42 Ghana time (UTC)
+**Last updated:** 28 Dec 2026, 09:58 Ghana time (UTC)
 **Last checked other teams:** 28 Dec 2026, 09:42
 **When the shop opens:** **A target, not a promise:** on 27 Dec at 23:47 the owner set that the CETECH Ghana and FLAIROC (Ghana) WooCommerce shops are to sell from Monday 28 December, 15:00 Ghana time (UTC), with 11:00 still the aim (the target set at 18:38 was 11:00). Our part is the Delivery Engine and the manual mobile money plugin on both. Nothing of ours is installed on a live shop, and every step there waits for the owner's own yes. Who does what, and when, is proposed on [CETECH-ERPNext issue 265](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/265) and [AccessLobby issue 413](https://github.com/WB-DevWorld/AccessLobby/issues/413). The new CETECH shop on the Medusa platform opens in January 2028, as the owner decided on 27 Dec. Before this target, the opening had moved from Monday 28 December with no new date (the earliest was Tuesday 29 December, by the [ERPNext, PIM and Bridge team's launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md)); the 28 December date had come from the Medusa team's report of the owner's word on 24 Dec ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)). The owner's rule of 23 Dec still stands: the shop opens once production passes every test ([Matlao's status](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), 23 Dec 21:14; [Medusa's status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)). This replaces the 18:00 decision time this file used before. The storefront team's own targets for today and tomorrow at 18:00 are theirs, as they wrote them.
 
@@ -179,6 +179,7 @@ Not part of the launch (moved from 28 December, no new date yet). Tagged release
 
 ## Update log
 
+- 28 Dec 09:58: the trial of the launch steps on the CETECH staging shop began at 09:55; it stopped after a minute on a wrong folder setting, with nothing changed, and is being started again. The opening is still planned for 15:00 Ghana time.
 - 28 Dec 09:42: no change: nothing merged and nothing new installed; pull requests 410 and 411 and draft 408 are open. Since the last check only the storefront team published, two documents about its own platform; nothing needs us.
 - 28 Dec 09:25: no change: nothing merged and nothing new installed.
 - 28 Dec 09:10: no change: nothing merged and nothing new installed; pull requests 410 and 411 and draft 408 are open. The other teams have published no new code since the last check.
