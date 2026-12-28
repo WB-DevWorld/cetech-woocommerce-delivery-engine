@@ -168,7 +168,7 @@ Customer emails for these statuses go out if that switch is on and the shop can 
 - **WooCommerce REST keys on `cetech-de/v1`.**
   - Accepted only for requests whose REST route starts with `/cetech-de/`, in the `/wp-json/…` path or a `?rest_route=` query.
   - Proven over HTTP on a clean WordPress and WooCommerce, reads and writes, and checked there on every change (`scripts/qualification/rest-woocommerce-key.php`).
-  - Proven on staging with its other plugins on 26 December 2026 (`dev.35`): the Commerce Bridge took one delivery from `processing` to `delivered`, tracking details included, and every call was accepted.
+  - Proven on staging with its other plugins on 26 December 2026 (`dev.35`): the Commerce Bridge took one delivery from `processing` to `delivered`, tracking details included, and every call was accepted. On 27 December it did the same with a store pickup, up to `collected`, as that team reports. Riders' trips and part deliveries were not tried.
   - Not yet tried on the live shop. A plugin that resolves the current user very early defeats it; then the `/wc/v3/orders` block still serves reads.
 - **Privacy.** No payload carries supplier, origin or logistics-profile ids, internal costs, rate cards, notes, the customer's delivery address, the matching location or the internal group id. The town name is the one exception, in the order delivery block only (see the next point).
 - **Delivery Area and town.**
