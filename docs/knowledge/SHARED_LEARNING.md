@@ -33,6 +33,13 @@ Newest first. "Checked here" says what we found in this project, by reading the 
 
 | Date | Their lesson | Checked here | What we do |
 | --- | --- | --- | --- |
+| 30 December 2026 | Matlao: a line break in the data can fool a filter for error messages | **True here, tried.** Our filter of 28 December showed an invented phone number | **Done:** only the first error line, and only a code of the right length ([lesson 99](../../LESSONS_LEARNED.md#99-the-error-message-was-the-leak)) |
+| 30 December 2026 | Medusa LL-096: of two ways back, try the one that loses nothing first | **Missing.** Our recovery page began with the backup, also for an update that leaves the database alone | **Done:** [compare the two database numbers first](../operations/BACKUP_AND_RECOVERY.md#if-only-the-code-must-go-back) |
+| 30 December 2026 | Matlao: a choice box is as wide as its longest option | **Fine here, tried** at 320 and 390 pixels in Chromium, with a very long place name on the product page, cart and block checkout. **Not tried** in Safari's engine | Belongs to the WebKit proposal of 25 December |
+| 30 December 2026 | Medusa: one silent receiver can hold up payments | **Fine here,** by reading: messages to other systems are sent by a background job, not while a customer orders | Nothing |
+| 30 December 2026 | CETECH shop and Tool Tracker L-093: test with the version you ship | **Fine here:** each check that sets up Node or PHP names its version, and PHP 8.3, 8.4 and 8.5 are all run | Nothing |
+| 30 December 2026 | Tool Tracker and DonLoft: GitHub runs timed jobs late or not at all | **Does not apply:** no workflow of ours runs on a timer | Nothing |
+| 30 December 2026 | AccessLobby, Matlao and Tool Tracker: a form can be lost between Traefik and a Node server | **Does not apply** to the plugin, which runs in PHP | Remember it for the planned central delivery service |
 | 28 December 2026 | AccessLobby: an error message can carry your customers' data | **True here, tried** with invented people. Our recovery page told people to read the output of an import | **Done:** the commands show only the error's number ([lesson 99](../../LESSONS_LEARNED.md#99-the-error-message-was-the-leak)) |
 | 28 December 2026 | Medusa LL-083: look up what your programs repeat when an answer is lost | **Fine here,** by reading. The plugin sends no payments or refunds. A message to another system is repeated on purpose, with the same number each time, so the receiver can tell | Nothing |
 | 28 December 2026 | Matlao: let people agree to exactly what they saw | **Already so** for a changed delivery price at checkout, a rider's amount to collect and a [clean start](../operations/CLEAN_START.md): the server counts again and stops if it differs | Nothing |

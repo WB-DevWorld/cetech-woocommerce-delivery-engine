@@ -32,7 +32,7 @@ cp wp-config.php "$BACKUP/"
 
 ## Go back after a bad update
 
-1. Decide: is the fault worse than losing the orders placed since the backup? If not, switch the feature off or pause checkout, and fix forward.
+1. Decide: did the update change the database number? If not, [the plugin folder alone](#if-only-the-code-must-go-back) may be enough, and no order is lost. If it did: is the fault worse than losing the orders placed since the backup? If not, switch the feature off or pause checkout, and fix forward.
 2. Pause checkout or put the shop in maintenance.
 3. Save the present state too, in another folder. You will need it to enter newer orders again. Note the highest order number.
 4. Check that the backup files are undamaged (first command below).
@@ -52,7 +52,7 @@ tar -C wp-content/plugins -xzf "$BACKUP/plugin.tar.gz"
 tar -C wp-content/uploads -xzf "$BACKUP/packs.tar.gz"
 wp db clean --yes                            # removes every table of this shop
 wp db import "$BACKUP/db.sql" > "$BACKUP/import.log" 2>&1   # never on the screen, see below
-grep -oE '^ERROR [0-9]+ \([0-9A-Z]+\) at line [0-9]+' "$BACKUP/import.log" || echo "no error line"
+grep -m1 -oE '^(Error:|ERROR( [0-9]{4} \([0-9A-Z]{5}\))?( at line [0-9]+)?)' "$BACKUP/import.log" || echo "no error line"
 rm "$BACKUP/import.log"
 wp db query "ALTER TABLE wp_posts AUTO_INCREMENT = 5000"   # your prefix, and a number above the last order
 wp cache flush
@@ -86,7 +86,11 @@ If the database itself was lost, there is no present state to compare with. Then
 
 ### If only the code must go back
 
-Tried from version 14 to dev.2: its screens opened and it took an order, but its shipment list failed as soon as a shipment held a newer status. Set such shipments to an old status first (`wp cetech-de shipment set-status`).
+**First compare the two database numbers** (`wp option get cetech_de_db_version`, and `TARGET` in `src/Core/Versioning/SchemaVersion.php` of the version you go back to). If they are the same, putting back only the plugin folder loses no orders. Pause checkout, take a backup, change the folder, clear the caches, then open an old order and place a test order. This was tried on a test shop on 28 December 2026, between two versions with the same number: data and settings stayed as they were. Try it on a copy first for other versions, because a new setting can also be something an older version does not know.
+
+If the numbers differ, restore folder and database together, as above.
+
+Code alone across different numbers was tried from version 14 to dev.2: its screens opened and it took an order, but its shipment list failed as soon as a shipment held a newer status. Set such shipments to an old status first (`wp cetech-de shipment set-status`).
 
 ### On the training site
 
