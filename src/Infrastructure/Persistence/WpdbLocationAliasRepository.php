@@ -40,7 +40,7 @@ final class WpdbLocationAliasRepository implements LocationAliasRepositoryInterf
 		}
 		$sql .= ' LIMIT 2';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, ...$args ), ARRAY_A );
+		$rows = PageReadReuse::results( $wpdb->prepare( $sql, ...$args ) );
 		if ( ! is_array( $rows ) || 1 !== count( $rows ) ) {
 			return null;
 		}

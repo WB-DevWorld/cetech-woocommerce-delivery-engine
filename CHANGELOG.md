@@ -24,6 +24,14 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.60, 31 December 2026 (development, database 16)
+
+Not on staging yet. The number dev.59 is kept for other work.
+
+- **Changed:** a page with goods in the cart is made with far fewer database questions. On a test shop with four published date rules, a cart with one product asked the plugin's questions 427 times and now about 50 times, and one look at the date rules takes about 180 statements instead of about 690. Prices, dates and refusals are the same. How it works: [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md#start-up) and decision 64.
+- **Added:** a message for administrators, on the dashboard and on every Delivery Engine page, when published date rules were made with other time zone data than the website uses. Customers then see no date. The message says how to bring the dates back. See [TROUBLESHOOTING.md](docs/engineering/TROUBLESHOOTING.md#in-a-shop).
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.58, 27 December 2026 (development, database 16)
 
 Not on staging yet.

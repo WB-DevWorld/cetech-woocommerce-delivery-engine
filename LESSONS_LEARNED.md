@@ -1178,3 +1178,14 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Action:** The page says it above the button and moves to the missing field. The server's check is unchanged. A browser order test asks that both the message and the button are on the screen.
 - **What we learned:** A right message in the wrong place is no message.
 - **Recommendation:** For every refusal, test that the words are visible from the button that was pressed. Try each place of a theme that has "Add to cart", also the quick view and a bar that stays on screen.
+
+### 100. A test shop is not the shop
+
+**Certainty:** Verified on throwaway shops, 30 December 2026. Both faults were made to happen and then repaired there.
+
+- **Context:** The full setup had passed on test shops many times, with orders, prices and dates.
+- **Challenge:** In a trial closer to a real host, with another theme and two versions of PHP, two things failed that no test had shown. No date appeared, and a bar of the theme printed the delivery form a second time and squeezed it.
+- **Root cause:** Date rules were published from the command line. Its PHP was another version than the website's and had other time zone data, and a rule made with other data is refused. In our tests both were the same PHP. The tests also used the Storefront theme, which has no such bar.
+- **Action:** Administrators now get a message when a rule and the website don't match. The filled cart was also measured, and asked far fewer questions afterwards.
+- **What we learned:** A refusal without a message looks the same as "not set up". Two programs on one server aren't one environment. And counting only WordPress's own queries hid the larger half of the work, which went over the plugin's own connection.
+- **Recommendation:** Publish with the PHP that serves the website, and compare the two versions first. Look at the shop as a customer, with the real theme, on a phone and on a computer, before calling a setup done. When a page is slow, count the questions on every connection.

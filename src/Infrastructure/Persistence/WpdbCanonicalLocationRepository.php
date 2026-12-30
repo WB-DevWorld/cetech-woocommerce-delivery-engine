@@ -40,7 +40,7 @@ final class WpdbCanonicalLocationRepository extends AbstractWpdbRepository imple
 		$table = $this->table_name();
 		$sql   = "SELECT * FROM `{$table}` WHERE location_key = %s LIMIT 1";
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$row = $wpdb->get_row( $wpdb->prepare( $sql, $location_key ), ARRAY_A );
+		$row = PageReadReuse::row( $wpdb->prepare( $sql, $location_key ) );
 
 		return is_array( $row ) ? CanonicalLocation::fromRow( $row ) : null;
 	}
@@ -56,7 +56,7 @@ final class WpdbCanonicalLocationRepository extends AbstractWpdbRepository imple
 		$in     = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 		$sql    = "SELECT * FROM `{$table}` WHERE id IN ({$in})";
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, ...$ids ), ARRAY_A );
+		$rows = PageReadReuse::results( $wpdb->prepare( $sql, ...$ids ) );
 		$out  = [];
 		foreach ( is_array( $rows ) ? $rows : [] as $row ) {
 			$location = CanonicalLocation::fromRow( $row );
@@ -82,10 +82,7 @@ final class WpdbCanonicalLocationRepository extends AbstractWpdbRepository imple
 		}
 		$sql .= ' ORDER BY status ASC, id ASC LIMIT 1';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$row = $wpdb->get_row(
-			$wpdb->prepare( $sql, ...$args ),
-			ARRAY_A
-		);
+		$row = PageReadReuse::row( $wpdb->prepare( $sql, ...$args ) );
 
 		return is_array( $row ) ? CanonicalLocation::fromRow( $row ) : null;
 	}
@@ -95,7 +92,7 @@ final class WpdbCanonicalLocationRepository extends AbstractWpdbRepository imple
 		$table = $this->table_name();
 		$sql   = "SELECT * FROM `{$table}` WHERE location_type = %s AND parent_location_id IS NULL ORDER BY country_code ASC, id ASC";
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, GeographyLocationType::Country->value ), ARRAY_A );
+		$rows = PageReadReuse::results( $wpdb->prepare( $sql, GeographyLocationType::Country->value ) );
 		$out  = [];
 		foreach ( is_array( $rows ) ? $rows : [] as $row ) {
 			$out[] = CanonicalLocation::fromRow( $row );
@@ -137,7 +134,7 @@ final class WpdbCanonicalLocationRepository extends AbstractWpdbRepository imple
 		}
 		$sql .= ' LIMIT 1';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$row = $wpdb->get_row( $wpdb->prepare( $sql, ...$args ), ARRAY_A );
+		$row = PageReadReuse::row( $wpdb->prepare( $sql, ...$args ) );
 
 		return is_array( $row ) ? CanonicalLocation::fromRow( $row ) : null;
 	}
@@ -171,7 +168,7 @@ final class WpdbCanonicalLocationRepository extends AbstractWpdbRepository imple
 		}
 		$sql .= ' LIMIT 2';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, ...$args ), ARRAY_A );
+		$rows = PageReadReuse::results( $wpdb->prepare( $sql, ...$args ) );
 		if ( ! is_array( $rows ) || 1 !== count( $rows ) ) {
 			return null;
 		}
@@ -198,7 +195,7 @@ final class WpdbCanonicalLocationRepository extends AbstractWpdbRepository imple
 		$args[] = $limit;
 		$args[] = $offset;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, ...$args ), ARRAY_A );
+		$rows = PageReadReuse::results( $wpdb->prepare( $sql, ...$args ) );
 		$out  = [];
 		foreach ( is_array( $rows ) ? $rows : [] as $row ) {
 			$out[] = CanonicalLocation::fromRow( $row );
@@ -334,7 +331,7 @@ final class WpdbCanonicalLocationRepository extends AbstractWpdbRepository imple
 		$args[] = $limit;
 		$args[] = $offset;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, ...$args ), ARRAY_A );
+		$rows = PageReadReuse::results( $wpdb->prepare( $sql, ...$args ) );
 		$out  = [];
 		foreach ( is_array( $rows ) ? $rows : [] as $row ) {
 			$out[] = CanonicalLocation::fromRow( $row );
@@ -403,7 +400,7 @@ final class WpdbCanonicalLocationRepository extends AbstractWpdbRepository imple
 		$sql   .= ' ORDER BY location_type ASC, canonical_name ASC LIMIT %d';
 		$args[] = $limit;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, ...$args ), ARRAY_A );
+		$rows = PageReadReuse::results( $wpdb->prepare( $sql, ...$args ) );
 		$out  = [];
 		foreach ( is_array( $rows ) ? $rows : [] as $row ) {
 			$out[] = CanonicalLocation::fromRow( $row );

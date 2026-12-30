@@ -391,7 +391,7 @@ abstract class AbstractWpdbRepository {
 		$sql   = "SELECT * FROM `{$table}` WHERE id = %d LIMIT 1";
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$row = $wpdb->get_row( $wpdb->prepare( $sql, $id ), ARRAY_A );
+		$row = PageReadReuse::row( $wpdb->prepare( $sql, $id ) );
 
 		return is_array( $row ) ? $row : null;
 	}
@@ -406,7 +406,7 @@ abstract class AbstractWpdbRepository {
 		$sql   = "SELECT * FROM `{$table}` WHERE internal_code = %s LIMIT 1";
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$row = $wpdb->get_row( $wpdb->prepare( $sql, $code ), ARRAY_A );
+		$row = PageReadReuse::row( $wpdb->prepare( $sql, $code ) );
 
 		return is_array( $row ) ? $row : null;
 	}
@@ -432,7 +432,7 @@ abstract class AbstractWpdbRepository {
 		$args[] = max( 1, min( 500, $limit ) );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, ...$args ), ARRAY_A );
+		$rows = PageReadReuse::results( $wpdb->prepare( $sql, ...$args ) );
 
 		return is_array( $rows ) ? $rows : [];
 	}
@@ -461,7 +461,7 @@ abstract class AbstractWpdbRepository {
 		$args[] = max( 1, min( 250, $limit ) );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, ...$args ), ARRAY_A );
+		$rows = PageReadReuse::results( $wpdb->prepare( $sql, ...$args ) );
 
 		return is_array( $rows ) ? $rows : [];
 	}

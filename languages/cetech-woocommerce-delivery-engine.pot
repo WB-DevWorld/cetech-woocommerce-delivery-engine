@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the CETECH WooCommerce Delivery Engine plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.58\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.60\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T19:48:06+00:00\n"
+"POT-Creation-Date: 2026-12-30T23:48:49+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -13676,6 +13676,26 @@ msgstr ""
 
 #: src/Presentation/Admin/PromiseConfigurationPage.php
 msgid "The adoption change was not confirmed. Check its current saved status and revision before another decision."
+msgstr ""
+
+#: src/Presentation/Admin/PromiseRules/DateRulesClockNotice.php
+msgid "Delivery dates are missing in your shop."
+msgstr ""
+
+#. translators: %d: number of published date rules.
+#: src/Presentation/Admin/PromiseRules/DateRulesClockNotice.php
+#, php-format
+msgid "%d published date rule was made with other time zone data than this website uses now, so it is not applied. Customers can still order."
+msgid_plural "%d published date rules were made with other time zone data than this website uses now, so they are not applied. Customers can still order."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Presentation/Admin/PromiseRules/DateRulesClockNotice.php
+msgid "To repair it, choose “Edit as a new draft” beside each published rule, choose Save draft without changing anything, and publish that draft."
+msgstr ""
+
+#: src/Presentation/Admin/PromiseRules/DateRulesClockNotice.php
+msgid "Open Delivery promises"
 msgstr ""
 
 #: src/Presentation/Admin/PromiseRules/FrozenPromiseOrderMetaBox.php
