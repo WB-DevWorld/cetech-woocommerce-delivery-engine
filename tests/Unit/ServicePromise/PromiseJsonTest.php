@@ -37,4 +37,10 @@ final class PromiseJsonTest extends TestCase {
 		$value = new class implements \JsonSerializable { public bool $called = false; public function jsonSerialize(): mixed { $this->called = true; return 'secret'; } };
 		try { PromiseJson::encode( [ 'private' => $value ] ); self::fail( 'A custom object must refuse.' ); } catch ( \InvalidArgumentException ) { self::assertFalse( $value->called ); }
 	}
+
+	public function test_a_text_read_again_gives_the_same_value_and_still_obeys_the_smaller_limit(): void {
+		$json = '{"reused":{"a":[1,2]}}'; $first = PromiseJson::decode( $json ); $first['reused']['a'][] = 3;
+		self::assertSame( [ 'reused' => [ 'a' => [ 1, 2 ] ] ], PromiseJson::decode( $json ) );
+		$this->expectException( \InvalidArgumentException::class ); PromiseJson::decode( $json, 5 );
+	}
 }

@@ -129,4 +129,14 @@ final class PromiseMetadataSession implements OperationSession {
 	public function get_row( string $sql ): array|null|false { return $this->active && ! $this->retired ? $this->db->get_row( $sql ) : false; }
 	public function get_results( string $sql ): array|false { return $this->active && ! $this->retired ? $this->db->get_results( $sql ) : false; }
 	public function prepare( string $sql, mixed ...$args ): string { return $this->db->prepare( $sql, ...$args ); } public function errno(): int { return '' === $this->db->last_error ? 0 : 1; } public function insert_id(): int { return 0; }
+
+	public function test_customers_reads_check_the_recorded_version_without_inspecting_tables(): void {
+		$db = new PromiseMetadataWpdb(); ( new PromiseStorageReadiness( $db ) )->assert_recorded();
+		self::assertSame( [], array_values( array_filter( $db->queries, static fn( string $sql ): bool => str_starts_with( $sql, 'SHOW' ) ) ) );
+		foreach ( [ 'cetech_de_db_version' => '9', 'cetech_de_migration_status' => 'broken' ] as $option => $value ) {
+			$db = new PromiseMetadataWpdb(); self::assertArrayHasKey( $option, $db->options ); $db->options[$option] = $value;
+			try { ( new PromiseStorageReadiness( $db ) )->assert_recorded(); } catch ( \RuntimeException $e ) { self::assertSame( 'Promise storage could not be verified.', $e->getMessage() ); continue; }
+			self::fail( 'Accepted an unconfirmed database: ' . $option );
+		}
+	}
 }

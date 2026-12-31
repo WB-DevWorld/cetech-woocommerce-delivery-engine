@@ -19,6 +19,14 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.54.6, 31 December 2026 (development, database 16)
+
+`dev.54.5` plus the first half of `dev.60`, for the shop after its opening, on a branch of its own. It is not merged: the same work is in `dev.60`. It takes the place of `dev.54.3`, which was installed nowhere.
+
+- **Changed:** a page with goods in the cart is made with far fewer database questions, and one look at the date rules takes about 180 statements instead of about 690. On a test shop a change of region, "Add to cart", the cart and the checkout took about 0.3 seconds each instead of 1.2. Prices, dates and refusals are the same.
+- **Added:** a message for administrators when published date rules were made with other time zone data than the website uses, so that customers see no date. It is in English only in this version.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.54.5, 31 December 2026 (development, database 16)
 
 `dev.54.2` with one check more, on the same branch of its own. Not merged. `dev.54.3` is `dev.54.2` with fewer database questions; this version does not hold that part. `dev.54.4` was this check without the rule for parts of names, and was installed nowhere.
