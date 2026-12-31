@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.54.2
+Stable tag: 1.0.0-m3.0-dev.54.3
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -63,6 +63,10 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.54.3 =
+* Changed: a page with goods in the cart asks the database far fewer questions.
+* Added: administrators are told when delivery dates are missing because the server's time zone data changed, and how to bring them back.
 
 = 1.0.0-m3.0-dev.54.2 =
 * Fixed: goods added after a visit to the checkout no longer show a second delivery fee on the cart page. The order never charged it.

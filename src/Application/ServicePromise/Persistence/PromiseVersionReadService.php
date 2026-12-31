@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Application\ServicePromise\Persistence;
 use CetechDeliveryEngine\Application\Operation\{OperationReadiness, OperationStorageException};
 use CetechDeliveryEngine\Domain\Contracts\OperationIdentity;
-use CetechDeliveryEngine\Domain\Operation\{OperationConnectionFactory, OperationRefusal, OperationSession};
+use CetechDeliveryEngine\Domain\Operation\{OperationConnectionFactory, OperationReadSession, OperationRefusal, OperationSession};
 use CetechDeliveryEngine\Domain\RuleLifecycle\RuleTime;
 use CetechDeliveryEngine\Domain\ServicePromise\{PromiseCalendarReference, PromisePolicyReference};
 use CetechDeliveryEngine\Domain\ServicePromise\Persistence\{PromiseAssignmentCommand, PromiseEffectiveAssignment, PromisePersistenceAuthorizer, PromiseSiteBinding, PromiseStoredAssignment, PromiseStoredObject, PromiseStoredVersion, PromiseVersionCommand};
@@ -57,7 +57,7 @@ final class PromiseVersionReadService {
 		}
 		$result = $this->owned( $checked[0][0], function ( WpdbPromiseRepository $repo ) use ( $checked, $at, $lock ): array {
 			$out = []; foreach ( $checked as [ , $key ] ) { $out[] = $this->capture_in( $repo, $key, $at, $lock ); } return $out;
-		} );
+		}, ! $lock );
 		foreach ( $checked as [ $identity, , $scope ] ) { $this->authorize( $identity, $scope ); }
 		return $result;
 	}
@@ -77,14 +77,14 @@ final class PromiseVersionReadService {
 		return new PromiseEffectiveAssignment( 'assigned', $assignment, $body, $calendars, $at, $stored->row()['version_uuid'] );
 	}
 	private function authorize( OperationIdentity $identity, array $scope ): void { if ( $identity->site_id !== $this->binding->site_id() || true !== $this->authority->authorize( $identity, $this->binding, $scope, 0 ) ) { self::refuse(); } }
-	private function owned( OperationIdentity $identity, callable $read ): mixed {
+	private function owned( OperationIdentity $identity, callable $read, bool $snapshot = false ): mixed {
 		$session = null;
 		try {
 			$session = $this->connections->open(); $this->binding->assert_session( $session );
 			if ( $session->in_transaction() || $session->is_retired() ) { throw new OperationStorageException(); }
-			( $this->readiness ?? new PromiseOperationReadiness() )->assert_ready( $session );
-			if ( ! $session->begin() ) { throw new OperationStorageException(); }
-			$result = $read( new WpdbPromiseRepository( $session, $this->binding ) );
+			( $this->readiness ?? ( $snapshot ? new PromiseReadReadiness() : new PromiseOperationReadiness() ) )->assert_ready( $session );
+			if ( ! ( $snapshot && $session instanceof OperationReadSession ? $session->begin_read() : $session->begin() ) ) { throw new OperationStorageException(); }
+			$result = $read( new WpdbPromiseRepository( $session, $this->binding, $snapshot ) );
 			if ( ! $session->rollback() || ! $session->retire() ) { throw new OperationStorageException(); } return $result;
 		} catch ( OperationRefusal $error ) { throw $error; }
 		catch ( \Throwable $error ) { throw new OperationStorageException(); }

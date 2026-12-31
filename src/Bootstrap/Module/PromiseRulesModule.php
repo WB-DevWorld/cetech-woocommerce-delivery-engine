@@ -13,6 +13,7 @@ use CetechDeliveryEngine\Application\PromiseDates\PaymentDateOptions;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateProvider;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateRangeFormatter;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateRequest;
+use CetechDeliveryEngine\Application\PromiseRules\DateRulesClockCheck;
 use CetechDeliveryEngine\Application\PromiseRules\FrozenShipmentEstimate;
 use CetechDeliveryEngine\Application\PromiseRules\OrderByPromiseDates;
 use CetechDeliveryEngine\Application\PromiseRules\PromiseRulesDateProvider;
@@ -23,11 +24,13 @@ use CetechDeliveryEngine\Application\ServicePromise\Configuration\PromiseConfigu
 use CetechDeliveryEngine\Application\Shipment\CashOnDeliveryGateways;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Bootstrap\ServiceContainer;
+use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
+use CetechDeliveryEngine\Domain\Enum\RecordStatus;
 use CetechDeliveryEngine\Domain\Operation\OperationConnectionFactory;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
 use CetechDeliveryEngine\Integrations\PromiseRules\{ConfigurationServicePromiseRuleStore, EnginePromiseRulesGateway, StoredPromiseRuleSource};
 use CetechDeliveryEngine\Integrations\ServicePromise\NativePromiseRuntimeCapture;
-use CetechDeliveryEngine\Presentation\Admin\PromiseRules\{FrozenPromiseOrderMetaBox, NativePromiseRulesGateway, PromiseRulesScreenGateway};
+use CetechDeliveryEngine\Presentation\Admin\PromiseRules\{DateRulesClockNotice, FrozenPromiseOrderMetaBox, NativePromiseRulesGateway, PromiseRulesScreenGateway};
 
 /**
  * Owned by lane L2 (promise rules, engine and order freeze); see docs/m3-m8/LANE-PLAN.md.
@@ -78,7 +81,12 @@ final class PromiseRulesModule implements PluginModule {
 		if ( ! self::switched_on( $container ) || ! function_exists( 'add_action' ) ) { return; }
 		$container->get( PromiseOrderFreeze::class )->register();
 		if ( $container->has( PaymentDateOptions::class ) && $container->has( ShipmentRepositoryInterface::class ) ) { $container->get( PromiseDateAfterPayment::class )->register(); }
-		if ( function_exists( 'is_admin' ) && is_admin() ) { $container->get( FrozenPromiseOrderMetaBox::class )->register(); }
+		if ( function_exists( 'is_admin' ) && is_admin() ) {
+			$container->get( FrozenPromiseOrderMetaBox::class )->register();
+			if ( $container->has( DeliveryOfferRepositoryInterface::class ) ) {
+				( new DateRulesClockNotice( new DateRulesClockCheck( new StoredPromiseRuleSource( self::connections( $container ) ), static fn (): array => self::options_in_use( $container ) ) ) )->register();
+			}
+		}
 	}
 
 	private static function formatter( ServiceContainer $container ): PromiseDateRangeFormatter {
@@ -93,16 +101,26 @@ final class PromiseRulesModule implements PluginModule {
 		}
 	}
 
-	private static function rules_provider( ServiceContainer $container ): PromiseDateProvider {
-		$connections = $container->has( OperationConnectionFactory::class ) ? $container->get( OperationConnectionFactory::class ) : new \CetechDeliveryEngine\Infrastructure\WordPress\OperationConnectionFactory();
+	/** @return list<int> Delivery Options that are switched on. */
+	private static function options_in_use( ServiceContainer $container ): array {
+		$rows = $container->get( DeliveryOfferRepositoryInterface::class )->list( [ 'status' => RecordStatus::Active->value ] );
 
+		return array_values( array_map( static fn ( array $row ): int => (int) $row['id'], $rows ) );
+	}
+
+	private static function connections( ServiceContainer $container ): OperationConnectionFactory {
+		return $container->has( OperationConnectionFactory::class ) ? $container->get( OperationConnectionFactory::class ) : new \CetechDeliveryEngine\Infrastructure\WordPress\OperationConnectionFactory();
+	}
+
+	private static function rules_provider( ServiceContainer $container ): PromiseDateProvider {
 		$dates = new PromiseRulesDateProvider(
-			new StoredPromiseRuleSource( $connections ),
+			new StoredPromiseRuleSource( self::connections( $container ) ),
 			static fn (): bool => self::switched_on( $container ),
 			// Fixed offsets are normalized (+00:00 is UTC); a zone the engine cannot use gives no promise.
 			static fn (): \DateTimeZone => PromiseSiteTimezone::site() ?? throw new \RuntimeException( 'The site time zone cannot be used for promised dates.' ),
 			static fn (): array => ( new NativePromiseRuntimeCapture() )->capture(),
-			$container->get( PromiseRuleWindowCalculator::class )
+			$container->get( PromiseRuleWindowCalculator::class ),
+			in_use: $container->has( DeliveryOfferRepositoryInterface::class ) ? static fn (): array => self::options_in_use( $container ) : null
 		);
 
 		return new OrderByPromiseDates(
