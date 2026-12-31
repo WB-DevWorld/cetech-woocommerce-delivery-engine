@@ -218,17 +218,19 @@ Good to know:
 
 Goods that come back: after a delivery or pickup, or because a delivery failed or was refused. The page is there only after an Administrator turns on **Returns** in Settings, under Advanced settings. It needs **Manage shipments**, and is not in versions up to `1.0.0-m3.0-dev.19`.
 
-**A return never moves money or stock.** You make the refund on the WooCommerce order, as always.
+**A return moves no money by itself.** A person always confirms a refund.
+
+**A customer asked for it online?** Then the return is already there, under **Requests from customers** on the Returns page. Read why, choose how the goods come back and press **Accept the return**, or write why not and press **Refuse the request**. The customer reads your message. Then go on with step 3. This is there from `1.0.0-m3.0-dev.64`, if an Administrator turned it on.
 
 1. Open the shipment and press **Record a return**. Enter how many of each product come back, the reason and how they come back. A message at the top says until which day the customer may return the order, if the shop's policy has a number of days.
 2. Write to the customer in **Message to the customer**, for example when you will collect the goods. Write everything that is not for them in **Note for staff**.
 3. When the goods travel, press **They are on the way back**. You can skip this step.
 4. When they arrive, count and check them. Open the return under **Delivery Engine → Returns**, enter how many arrived and their condition, and press **The goods arrived**.
-5. Decide what happens. To give money back, first make the refund on the WooCommerce order. There you also choose whether the goods go back into stock. Then choose that refund on the return and press **Finish the return**.
+5. Decide what happens. To give money back, use **Give money back** (from `1.0.0-m3.0-dev.64`): choose the goods, press **Work out the refund**, check the amount and confirm. Read whether the payment method sends the money or **you must pay the customer yourself**, as with Mobile Money by hand and cash. You also choose there whether the goods go back into stock. If you made the refund on the WooCommerce order, or for a replacement, use **Finish the return** instead.
 
 Good to know:
 
-- The customer sees the return with their order in My Account, and on the delivery status page: the status, the goods, who pays for the way back and your message. They get no email about it, so call them.
+- The customer sees the return with their order in My Account, and on the delivery status page: the status, the goods, who pays for the way back and your message. They get an email at each step only if customers can ask for returns online in your shop. Otherwise, call them.
 - For a parcel that could not be delivered, also set the shipment to **Returned to store**. The return reminds you.
 - When a customer refuses the onward price at a station, choose that reason. If the shop has the rule, the return tells you to give back everything they paid, the delivery included.
 - You can record a return after the last day, or for goods that the policy leaves out. The page warns you, and the decision is yours.

@@ -8,14 +8,14 @@ Built from the source by `php scripts/verify-docs.php --write`. CI fails when th
 
 | Item | Value |
 | --- | --- |
-| Plugin version | `1.0.0-m3.0-dev.58` |
+| Plugin version | `1.0.0-m3.0-dev.64` |
 | Database (schema) version | `16` |
 | WordPress, at least | 6.5 |
 | PHP, at least | 8.3 |
 | WooCommerce, at least | 8.0 |
 | Text domain | `cetech-woocommerce-delivery-engine` |
 
-## Feature switches (36)
+## Feature switches (37)
 
 Each switch is a WordPress option named `cetech_de_` plus the name below. The texts are the ones staff see.
 
@@ -52,7 +52,8 @@ Each switch is a WordPress option named `cetech_de_` plus the name below. The te
 | `enable_delivery_fee_after_order` | off | Agree the delivery fee after the order | For places without a delivery price: the customer orders and pays for the products, staff send a delivery fee, and the customer accepts it or collects the goods. Choose which Delivery Options under Delivery Engine → Delivery Fees. Needs “Save delivery details on the order”. |
 | `enable_rider_page` | off | Riders and their phone page | Adds Delivery Engine → Riders. Staff give deliveries to a rider and send them a private link. The rider sees addresses and phone numbers on their phone, and records what was delivered and the cash collected. Turning this off closes every rider link. Needs shipment records. |
 | `enable_delivery_labels` | off | Printed parcel labels | Adds a “Print labels” button to Today’s deliveries, to a rider’s page and to each shipment. Staff print a label with the customer’s name, address and phone number, the order number, what is still to be paid and a code that opens the shipment for staff. On A4 paper or on a label printer. Needs shipment records. |
-| `enable_returns` | off | Returns | Adds Delivery Engine → Returns. Staff record goods that come back after a delivery or pickup, or because a delivery failed: why, which items, how they come back, whether they arrived and how it ended. The customer sees where the return stands with their order. Refunds are still made in WooCommerce. Needs shipment records. |
+| `enable_returns` | off | Returns | Adds Delivery Engine → Returns. Staff record goods that come back after a delivery or pickup, or because a delivery failed: why, which items, how they come back, whether they arrived and how it ended. The customer sees where the return stands with their order. Staff can start the WooCommerce refund from the return; a person always confirms the amount. Needs shipment records. |
+| `enable_return_requests` | off | Customers can ask for a return online | Customers who received an order can ask for a return themselves, with a “Request a return” button on the order in their account and on the delivery status page. Staff accept or refuse each request under Delivery Engine → Returns, and the customer gets an email at each step. Off: customers contact the shop, and staff record the return. Needs Returns, and a number of days in your returns policy. |
 | `enable_product_messages` | off | Messages with products | Shows short messages with products, such as “Pre-order – Ready in 2 to 3 weeks”, on product pages, in lists, in the cart and on orders. Write them under Delivery Engine → Product Messages; until you do, nothing changes. They inform only: prices, stock and delivery stay as they are. |
 | `enable_refused_checkout_emails` | off | Email staff when checkout refuses customers | Sends a short email to the addresses entered in Settings when the delivery check stops customers from ordering, so that somebody hears of it who is not in WordPress. At most one email an hour about the same problem, and one a day while checkout is paused. It holds no customer details. |
 | `enable_whatsapp_order_confirmation` | off | Order confirmation by WhatsApp | After ordering, customers can send you their order confirmation from their own WhatsApp, with a text they add themselves. It is a normal WhatsApp link: free, and no WhatsApp Business account is needed. Enter your WhatsApp number to start. |
@@ -180,6 +181,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | woo_crud_meta | `_cetech_de_pickup_collection` | order_snapshot |  |
 | woo_crud_meta | `_cetech_de_whatsapp_consent` | order_snapshot |  |
 | woo_crud_meta | `_cetech_de_whatsapp_note` | order_snapshot |  |
+| woo_crud_meta | `_cetech_de_return_requests` | order_snapshot |  |
 | woo_crud_meta | `_cetech_de_delivery_details_erased` | order_snapshot |  |
 | woo_crud_meta | `_cetech_de_fee_arrangement` | order_snapshot |  |
 | woo_crud_meta | `_cetech_de_fee_status` | order_snapshot |  |

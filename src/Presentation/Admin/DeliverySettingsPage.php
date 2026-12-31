@@ -64,6 +64,7 @@ final class DeliverySettingsPage {
 		'enable_rider_page',
 		'enable_delivery_labels',
 		'enable_returns',
+		'enable_return_requests',
 		'enable_product_messages',
 		'enable_refused_checkout_emails',
 		'enable_company_days',
@@ -786,7 +787,12 @@ final class DeliverySettingsPage {
 			[
 				'flag'        => 'enable_returns',
 				'label'       => __( 'Returns', 'cetech-woocommerce-delivery-engine' ),
-				'description' => __( 'Adds Delivery Engine → Returns. Staff record goods that come back after a delivery or pickup, or because a delivery failed: why, which items, how they come back, whether they arrived and how it ended. The customer sees where the return stands with their order. Refunds are still made in WooCommerce. Needs shipment records.', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Adds Delivery Engine → Returns. Staff record goods that come back after a delivery or pickup, or because a delivery failed: why, which items, how they come back, whether they arrived and how it ended. The customer sees where the return stands with their order. Staff can start the WooCommerce refund from the return; a person always confirms the amount. Needs shipment records.', 'cetech-woocommerce-delivery-engine' ),
+			],
+			[
+				'flag'        => 'enable_return_requests',
+				'label'       => __( 'Customers can ask for a return online', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Customers who received an order can ask for a return themselves, with a “Request a return” button on the order in their account and on the delivery status page. Staff accept or refuse each request under Delivery Engine → Returns, and the customer gets an email at each step. Off: customers contact the shop, and staff record the return. Needs Returns, and a number of days in your returns policy.', 'cetech-woocommerce-delivery-engine' ),
 			],
 			[
 				'flag'        => 'enable_product_messages',

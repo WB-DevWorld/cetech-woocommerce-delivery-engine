@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Tests\Unit\Returns;
 
 use CetechDeliveryEngine\Application\Returns\ReturnPolicy;
+use CetechDeliveryEngine\Application\Returns\ReturnRefund;
 use CetechDeliveryEngine\Application\Shipment\ShipmentWorkspaceQuery;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
 use CetechDeliveryEngine\Domain\Returns\ReturnPayer;
@@ -12,6 +13,7 @@ use CetechDeliveryEngine\Domain\Returns\ReturnReason;
 use CetechDeliveryEngine\Domain\Returns\ReturnStatus;
 use CetechDeliveryEngine\Presentation\Admin\AdminActionHandler;
 use CetechDeliveryEngine\Presentation\Admin\AdminNoticeService;
+use CetechDeliveryEngine\Presentation\Admin\Returns\ReturnRefundPanel;
 use CetechDeliveryEngine\Presentation\Admin\Returns\ReturnsPage;
 
 final class ReturnsPageTest extends ReturnTestCase {
@@ -25,7 +27,7 @@ final class ReturnsPageTest extends ReturnTestCase {
 		$GLOBALS['cetech_de_test_logged_in']  = true;
 		$GLOBALS['cetech_de_test_user_id']    = 9;
 		$GLOBALS['cetech_de_test_transients'] = [];
-		$this->page                           = new ReturnsPage( $this->returns, $this->service, $this->policies, $this->shipments, new ShipmentWorkspaceQuery( $this->shipments ), new AdminActionHandler( new AdminNoticeService() ) );
+		$this->page                           = new ReturnsPage( $this->returns, $this->service, $this->policies, $this->shipments, new ShipmentWorkspaceQuery( $this->shipments ), new AdminActionHandler( new AdminNoticeService() ), new ReturnRefundPanel( new ReturnRefund( $this->service ) ) );
 	}
 
 	/** @param array<string, mixed> $fields */
@@ -127,9 +129,9 @@ final class ReturnsPageTest extends ReturnTestCase {
 	public function test_the_refund_rule_for_a_refused_station_price_is_shown_only_when_chosen(): void {
 		$shipment = $this->shipment( ShipmentStatus::InTransit, [ 'date_created' => new \DateTimeImmutable( '2026-12-18' ) ], null );
 		$this->record( $shipment, reason: ReturnReason::FeeRefused );
-		self::assertStringNotContainsString( 'the delivery included. Make', $this->render( [ 'return' => '1' ] ) );
+		self::assertStringNotContainsString( 'give back everything they paid', $this->render( [ 'return' => '1' ] ) );
 		$this->policies->save( new ReturnPolicy( refund_all_if_fee_refused: true ), 1, 9 );
-		self::assertStringContainsString( 'the delivery included. Make', $this->render( [ 'return' => '1' ] ) );
+		self::assertStringContainsString( 'give back everything they paid', $this->render( [ 'return' => '1' ] ) );
 	}
 
 	public function test_only_settings_staff_change_the_policy(): void {
@@ -161,5 +163,46 @@ final class ReturnsPageTest extends ReturnTestCase {
 		self::assertSame( 'error', $this->post( 'record', [ 'reason' => 'other' ] + $this->form( $shipment->id ) ) );
 		self::assertSame( 'success', $this->post( 'record', [ 'reason' => 'own_1' ] + $this->form( $shipment->id ) ) );
 		self::assertStringContainsString( 'Rusty &quot;top&quot;', $this->render( [ 'return' => '1' ] ) );
+	}
+
+	private function requested(): int {
+		require_once dirname( __DIR__, 2 ) . '/Support/Returns/wc-refund-stubs.php';
+		$this->policies->save( new ReturnPolicy( 7, true, ReturnPolicy::PAYER_BY_FAULT ), 1, 9 );
+		$shipment = $this->shipment( order: [ 'date_created' => new \DateTimeImmutable( '2026-12-18' ) ] );
+		$order    = $GLOBALS['cetech_de_test_wc_orders'][7];
+
+		return $this->service->ask( $order, $shipment->id, 'damaged', ReturnPayer::Shop, [ self::DRILL => 1 ], 'It <b>fell</b>' )->id;
+	}
+
+	public function test_staff_see_and_accept_a_customers_request(): void {
+		$id = (string) $this->requested();
+		self::assertStringContainsString( 'Requests from customers: accept or refuse', $this->render() );
+		$html = $this->render( [ 'return' => $id ] );
+		self::assertStringContainsString( 'It &lt;b&gt;fell&lt;/b&gt;', $html );
+		self::assertStringContainsString( 'Accept the return', $html );
+		self::assertStringNotContainsString( 'The goods arrived', $html );
+		ob_start();
+		$this->page->render_waiting_returns();
+		self::assertStringContainsString( '1 customer asks for a return', (string) ob_get_clean() );
+
+		self::assertSame( 'error', $this->post( 'accept', [ 'return_id' => $id, 'revision' => '1', 'payer' => 'shop' ] ), 'No way back chosen.' );
+		self::assertSame( 'error', $this->post( 'refuse', [ 'return_id' => $id, 'revision' => '1' ] ), 'The customer must read why.' );
+		self::assertSame( 'success', $this->post( 'accept', [ 'return_id' => $id, 'revision' => '1', 'method' => 'customer_brings', 'payer' => 'shop' ] ) );
+		self::assertSame( [ ReturnStatus::Expected, 'customer_brings' ], [ $this->returns->find( (int) $id )?->status, $this->returns->find( (int) $id )?->method_key ] );
+	}
+
+	public function test_a_refused_request_says_so(): void {
+		$id = (string) $this->requested();
+		self::assertSame( 'success', $this->post( 'refuse', [ 'return_id' => $id, 'revision' => '1', 'customer_note' => 'It was used.' ] ) );
+		self::assertStringContainsString( 'Request refused', $this->render( [ 'return' => $id ] ) );
+	}
+
+	public function test_a_refund_needs_the_right_to_refund_orders(): void {
+		require_once dirname( __DIR__, 2 ) . '/Support/Returns/wc-refund-stubs.php';
+		$return = $this->record( $this->shipment( order: [ 'date_paid' => 'x' ] ) );
+		$this->service->arrived( $return->id, 1, [ self::DRILL => 1 ], [ self::DRILL => \CetechDeliveryEngine\Domain\Returns\ItemCondition::Good ] );
+		self::assertStringNotContainsString( 'Give money back', $this->render( [ 'return' => '1' ] ) );
+		self::assertSame( 'error', $this->post( 'refund', [ 'return_id' => '1', 'revision' => '2', 'refund_by' => 'hand', 'refund_items' => [ self::DRILL => '1' ], 'refund_amount' => '100.00' ] ) );
+		self::assertSame( ReturnStatus::Received, $this->returns->find( 1 )?->status );
 	}
 }

@@ -42,3 +42,9 @@ if ( ! function_exists( 'nocache_headers' ) ) {
 	function nocache_headers(): void {
 	}
 }
+
+if ( ! function_exists( 'get_query_var' ) ) {
+	function get_query_var( string $name, mixed $default = '' ): mixed {
+		return $GLOBALS['cetech_de_test_query_vars'][ $name ] ?? $default;
+	}
+}

@@ -39,6 +39,7 @@ abstract class ReturnTestCase extends TestCase {
 		parent::setUp();
 		require_once dirname( __DIR__, 2 ) . '/Support/Rider/wordpress-page-stubs.php';
 		$GLOBALS['cetech_de_test_options']                = [];
+		$GLOBALS['cetech_de_test_actions']                = [];
 		$GLOBALS['cetech_de_test_wc_orders']              = [];
 		$GLOBALS['cetech_de_test_wc_get_orders_omit_ids'] = [];
 		$this->now       = new \DateTimeImmutable( '2026-12-25 09:00:00', new \DateTimeZone( 'UTC' ) );

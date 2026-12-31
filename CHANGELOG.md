@@ -24,6 +24,18 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.64, 31 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** customers can ask for a return themselves, with "Request a return" on the order in their account and on the delivery status page, where guests prove the order with its private link. Staff accept or refuse each request. The button is there only for goods the customer received, while the days of the order's own policy last. It has its own switch, `enable_return_requests`, which is off; off, everything about asking stays as it was. See [Returns](docs/operations/OPERATIONS_GUIDE.md#returns) and decision 69.
+- **Added:** an email to the customer at each step of a return, and one to the shop when a customer asks. They are sent only while the new switch is on, or for a return that a customer asked for. An email that fails never stops the return.
+- **Added:** staff with the right to refund orders can start the WooCommerce refund from the return. They see the exact amount and confirm it. The page says whether the payment method sends the money back or whether staff pay by hand. A second press pays nothing. This part is there whenever **Returns** is on, and does nothing until a person confirms.
+- **Changed:** the list of reasons has a field for the words that customers choose. A reason of the shop's own is offered to customers only with such words.
+- **Privacy:** what a customer writes with a request is kept in a private field of the order, is in the personal data export and goes when the order's delivery details are erased. Clean start removes it too (policy version 12).
+- **Database:** no change.
+- **Going back:** tried with `dev.58` over a shop with an open request. Its returns list, the return, the order and the customer's pages open. It shows the request as a return that is waiting for the goods, so answer open requests first if you can.
+
 ## 1.0.0-m3.0-dev.58, 27 December 2026 (development, database 16)
 
 Not on staging yet.

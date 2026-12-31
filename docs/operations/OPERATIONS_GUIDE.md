@@ -41,7 +41,7 @@ Then:
 8. If the site has French pages: have a French speaker read the texts customers see first. The French that comes with the plugin is machine-made.
 9. If the site uses the WoodMart theme: switch off its Estimate delivery feature (theme option `estimate_delivery_enabled`). It shows its own "Estimated delivery" dates, which contradict the plugin's. On the live shop, ask the owner first. Switch off its quick view too (Theme Settings, Shop, Quick View): it has "Add to cart" but not the delivery choice, so it always fails.
 
-On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-36).
+On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-37).
 
 **Delivery details for search engines** is one of these switches. The Activate button leaves it off. Before ticking it:
 
@@ -163,8 +163,31 @@ The switch `enable_returns` ("Returns", under Advanced settings) is off, and the
 
 1. Turn the switch on and save.
 2. Open **Delivery Engine → Returns** and fill in **Your returns policy** with what the owner decided. "Customers read now" shows the exact words. Leave it empty to promise nothing.
-3. Fill in the contact phone number in Settings. Customers are told to call it to ask for a return.
+3. Fill in the contact phone number in Settings. Customers who can't ask online are told to call it to ask for a return.
 4. If you like, open **Edit the lists** under **Reasons and ways back**, on the same page. It needs the right to change delivery settings. Rename an entry, untick **In use** to stop offering it, or add your own. For your own entry, choose what it **works like**: that decides who pays under the policy, what the customer reads and which rules apply. It can't be changed later.
+
+### Customers ask for a return online
+
+New in `dev.64`. The switch `enable_return_requests` ("Customers can ask for a return online", under Advanced settings) is off, and the Activate button leaves it off. It needs **Returns** and a number of days in the policy. The Returns page says whether it is on, with a link to change it.
+
+- **On:** customers see **Request a return** with their order, in their account and on the delivery status page. A guest needs that page, with its private link or the order number and the email address or phone number of the order.
+- **Off:** the button is gone at once. Customers call, and staff record the return. Requests that are already in stay, and customers still get your answer.
+- The button is there only for goods that were delivered or collected, until the last day of the policy the order was placed under. After that the shop may still accept a return that staff record.
+- One request at a time for each shipment, and five for each order.
+- Customers choose from the reasons in **Edit the lists**, in the words of the field **What the customer chooses**. For a reason of your own, fill that field in, or only staff can choose it. "Changed their mind" is offered only if the policy allows it.
+- The shop gets an email for each request (WooCommerce, Settings, Emails, "Return: a customer asks", where you choose who gets it). Delivery Work and the Returns page show waiting requests too.
+- Customers get "Return: news for the customer" at each step. Both emails can be switched off or reworded there. Returns that staff record send it only while this switch is on. Goods that never reached the customer send none.
+
+### Give money back from a return
+
+New in `dev.64`. After the goods arrived, a person with WooCommerce's right to edit orders can choose what to refund, sees the amount and confirms it. WooCommerce makes the refund, as on its order page.
+
+- The amount is what the customer paid for those pieces, tax included, less what was refunded before. The delivery charge is a tick.
+- If the payment method can send money back, such as Paystack, staff choose between that and paying by hand. For the others, such as Manual MoMo and cash on delivery, the page says that no money moves and that staff must pay the customer.
+- If the payment service refuses, nothing is recorded and the return stays open. Look at the payment service before trying again.
+- A delivery fee that was paid with an order of its own is refunded on that order. The page links to it.
+
+### Good to know about returns
 
 - A new name also shows on earlier returns. If the meaning changes, take the old entry out of use and add a new one.
 - Entries can't be deleted, because earlier returns name them.

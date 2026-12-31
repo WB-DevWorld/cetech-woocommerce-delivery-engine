@@ -2868,11 +2868,37 @@ msgstr "Ces articles ne peuvent pas être retournés : %s"
 msgid "Return %1$s recorded: %2$s."
 msgstr "Retour %1$s enregistré : %2$s."
 
+#. translators: 1: return number, 2: reason
+#: src/Application/Returns/ReturnService.php
+#, php-format
+msgid "The customer asked for return %1$s: %2$s."
+msgstr "Le client a demandé le retour %1$s : %2$s."
+
+#: src/Application/Returns/ReturnService.php
+msgid "Request accepted"
+msgstr "Demande acceptée"
+
+#: src/Application/Returns/ReturnService.php
+msgid "Request not accepted"
+msgstr "Demande refusée"
+
 #. translators: 1: return number, 2: what happened
 #: src/Application/Returns/ReturnService.php
 #, php-format
 msgid "Return %1$s: %2$s."
 msgstr "Retour %1$s : %2$s."
+
+#: src/Application/Returns/ReturnWording.php
+msgid "We are looking at your request"
+msgstr "Nous examinons votre demande"
+
+#: src/Application/Returns/ReturnWording.php
+msgid "Not accepted"
+msgstr "Refusé"
+
+#: src/Application/Returns/ReturnWording.php
+msgid "Please keep the goods until we answer."
+msgstr "Veuillez garder les articles jusqu’à notre réponse."
 
 #: src/Application/Rider/RiderDeliveryService.php
 msgid "on the way to the customer"
@@ -3736,6 +3762,26 @@ msgid "The customer pays"
 msgstr "Le client paie"
 
 #: src/Domain/Returns/ReturnReason.php
+msgid "I got the wrong item"
+msgstr "J’ai reçu le mauvais article"
+
+#: src/Domain/Returns/ReturnReason.php
+msgid "It arrived damaged"
+msgstr "L’article est arrivé endommagé"
+
+#: src/Domain/Returns/ReturnReason.php
+msgid "It does not work"
+msgstr "L’article ne fonctionne pas"
+
+#: src/Domain/Returns/ReturnReason.php
+msgid "I changed my mind"
+msgstr "J’ai changé d’avis"
+
+#: src/Domain/Returns/ReturnReason.php
+msgid "Another reason"
+msgstr "Une autre raison"
+
+#: src/Domain/Returns/ReturnReason.php
 msgid "Wrong item sent"
 msgstr "Mauvais article envoyé"
 
@@ -3766,6 +3812,10 @@ msgstr "Le client a refusé, à la gare, le prix de la suite de la livraison"
 #: src/Domain/Returns/ReturnReason.php
 msgid "Other reason"
 msgstr "Autre raison"
+
+#: src/Domain/Returns/ReturnStatus.php
+msgid "Requested by the customer"
+msgstr "Demandé par le client"
 
 #: src/Domain/Returns/ReturnStatus.php
 #: src/Presentation/Admin/Returns/ReturnsPage.php
@@ -6798,6 +6848,8 @@ msgstr "Client : %s"
 #: src/Presentation/Admin/ShipmentsPage.php
 #: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
 #: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
+#: src/Presentation/Email/Returns/ReturnRequestedEmail.php
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
 msgid "Order"
 msgstr "Commande"
 
@@ -7891,8 +7943,18 @@ msgstr "Retours"
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
 #: src/Presentation/Admin/FeatureFlagLabels.php
-msgid "Adds Delivery Engine → Returns. Staff record goods that come back after a delivery or pickup, or because a delivery failed: why, which items, how they come back, whether they arrived and how it ended. The customer sees where the return stands with their order. Refunds are still made in WooCommerce. Needs shipment records."
-msgstr "Ajoute Delivery Engine → Retours. L’équipe enregistre les articles qui reviennent après une livraison ou un retrait, ou parce qu’une livraison a échoué : pourquoi, quels articles, comment ils reviennent, s’ils sont arrivés et comment cela s’est terminé. Le client voit où en est le retour avec sa commande. Les remboursements se font toujours dans WooCommerce. Demande les fiches d’expédition."
+msgid "Adds Delivery Engine → Returns. Staff record goods that come back after a delivery or pickup, or because a delivery failed: why, which items, how they come back, whether they arrived and how it ended. The customer sees where the return stands with their order. Staff can start the WooCommerce refund from the return; a person always confirms the amount. Needs shipment records."
+msgstr "Ajoute Delivery Engine → Retours. L’équipe enregistre les articles qui reviennent après une livraison ou un retrait, ou parce qu’une livraison a échoué : pourquoi, quels articles, comment ils reviennent, s’ils sont arrivés et comment le retour s’est terminé. Le client voit où en est le retour avec sa commande. L’équipe peut lancer le remboursement WooCommerce depuis le retour ; une personne confirme toujours le montant. Nécessite les fiches d’expédition."
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Customers can ask for a return online"
+msgstr "Les clients peuvent demander un retour en ligne"
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Customers who received an order can ask for a return themselves, with a “Request a return” button on the order in their account and on the delivery status page. Staff accept or refuse each request under Delivery Engine → Returns, and the customer gets an email at each step. Off: customers contact the shop, and staff record the return. Needs Returns, and a number of days in your returns policy."
+msgstr "Les clients qui ont reçu une commande peuvent demander eux-mêmes un retour, avec un bouton « Demander un retour » sur la commande dans leur compte et sur la page de suivi de livraison. L’équipe accepte ou refuse chaque demande sous Delivery Engine → Retours, et le client reçoit un e-mail à chaque étape. Désactivé : les clients contactent la boutique et l’équipe enregistre le retour. Nécessite les retours et un nombre de jours dans votre politique de retour."
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
 #: src/Presentation/Admin/FeatureFlagLabels.php
@@ -8709,6 +8771,7 @@ msgstr "Commandes suspendues (arrête aussi le paiement des commandes avec livra
 #: src/Presentation/Admin/EmergencyControlSettings.php
 #: src/Presentation/Admin/EmergencyPause/EmergencyPauseControlScreen.php
 #: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Email/Returns/ReturnRequestedEmail.php
 msgid "Reason"
 msgstr "Raison"
 
@@ -13703,6 +13766,22 @@ msgid "The return was recorded. Come back here when the goods arrive."
 msgstr "Le retour a été enregistré. Revenez ici à l’arrivée des articles."
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The request was accepted. Come back here when the goods arrive."
+msgstr "La demande a été acceptée. Revenez ici quand les articles arrivent."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The request was refused. The customer sees your message with the order."
+msgstr "La demande a été refusée. Le client voit votre message avec la commande."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The refund was made and the payment method accepted it. The return is finished."
+msgstr "Le remboursement a été fait et le mode de paiement l’a accepté. Le retour est terminé."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The refund was recorded and the return is finished. No money moved by itself: pay the customer now."
+msgstr "Le remboursement est enregistré et le retour est terminé. Aucun argent n’a été envoyé automatiquement : payez le client maintenant."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "The return was saved."
 msgstr "Le retour a été enregistré."
 
@@ -13741,6 +13820,8 @@ msgstr "Retour"
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/ShipmentGuide.php
+#: src/Presentation/Email/Returns/ReturnRequestedEmail.php
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
 #: src/Presentation/Frontend/CustomerReturnsRenderer.php
 msgid "Goods"
 msgstr "Articles"
@@ -13825,12 +13906,28 @@ msgid "Save returns policy"
 msgstr "Enregistrer la politique de retour"
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Customers can’t ask for a return online. They contact you, and staff record the return."
+msgstr "Les clients ne peuvent pas demander un retour en ligne. Ils vous contactent et l’équipe enregistre le retour."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Customers can ask for a return online, but only for orders whose policy has a number of days. Yours has none now."
+msgstr "Les clients peuvent demander un retour en ligne, mais seulement pour les commandes dont la politique a un nombre de jours. La vôtre n’en a pas actuellement."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Customers can ask for a return online, from the order in their account and from the delivery status page. You accept or refuse each request."
+msgstr "Les clients peuvent demander un retour en ligne, depuis la commande dans leur compte et depuis la page de suivi de livraison. Vous acceptez ou refusez chaque demande."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Turn this on or off in Settings"
+msgstr "Activer ou désactiver dans les réglages"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Reasons and ways back"
 msgstr "Raisons et modes de retour"
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
-msgid "What staff can choose when they record a return. Rename an entry, take it out of use, or add your own."
-msgstr "Ce que l’équipe peut choisir quand elle enregistre un retour. Renommez une entrée, cessez de la proposer ou ajoutez la vôtre."
+msgid "What staff can choose when they record a return, and what customers can choose when they ask for one online. Rename an entry, take it out of use, or add your own."
+msgstr "Ce que l’équipe peut choisir quand elle enregistre un retour, et ce que les clients peuvent choisir quand ils en demandent un en ligne. Renommez une entrée, retirez-la ou ajoutez les vôtres."
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Edit the lists"
@@ -13873,6 +13970,10 @@ msgid "What the customer reads"
 msgstr "Ce que lit le client"
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "What the customer chooses"
+msgstr "Ce que le client choisit"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "New entry"
 msgstr "Nouvelle entrée"
 
@@ -13885,6 +13986,7 @@ msgstr "Utilisée : %s"
 #. translators: %s: name of a reason or of a way back
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/Rider/RidersPage.php
+#: src/Presentation/Frontend/CustomerReturnForm.php
 msgid "Choose…"
 msgstr "Choisissez…"
 
@@ -13894,6 +13996,10 @@ msgstr "Choisissez…"
 msgid "Works like: %s"
 msgstr "Fonctionne comme : %s"
 
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Only for staff"
+msgstr "Seulement pour l’équipe"
+
 #. translators: %s: name of a way back
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 #, php-format
@@ -13901,8 +14007,17 @@ msgid "What the customer reads: %s"
 msgstr "Ce que lit le client : %s"
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "What the customer chooses: %s"
+msgstr "Ce que le client choisit : %s"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Empty: the plugin’s own sentence"
 msgstr "Vide : la phrase de l’extension"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Empty: only staff can choose it"
+msgstr "Vide : seule l’équipe peut le choisir"
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "The lists were saved."
@@ -13991,13 +14106,18 @@ msgid "All returns"
 msgstr "Tous les retours"
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
-msgid "The customer refused the onward price. Your rule: give back everything they paid, the delivery included. Make the refund in WooCommerce."
-msgstr "Le client a refusé le prix de la suite de la livraison. Votre règle : rembourser tout ce qu’il a payé, livraison comprise. Faites le remboursement dans WooCommerce."
+msgid "The customer refused the onward price. Your rule: give back everything they paid, the delivery included."
+msgstr "Le client a refusé le prix du trajet suivant. Votre règle : rendre tout ce qu’il a payé, livraison comprise."
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Admin/Rider/RidersPage.php
 msgid "Details"
 msgstr "Informations"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Email/Returns/ReturnRequestedEmail.php
+msgid "The customer wrote"
+msgstr "Le client a écrit"
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 #: src/Presentation/Frontend/CustomerReturnsRenderer.php
@@ -14007,6 +14127,10 @@ msgstr "Reçu"
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Refund in WooCommerce"
 msgstr "Remboursement dans WooCommerce"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Asked for"
+msgstr "Demandé"
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Agreed"
@@ -14026,6 +14150,40 @@ msgstr "Notes et frais"
 #: src/Presentation/Embeds/EmbedCopy.php
 msgid "Save"
 msgstr "Enregistrer"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Accept the request"
+msgstr "Accepter la demande"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The customer sees your answer with the order. Nothing is refunded by this."
+msgstr "Le client voit votre réponse avec la commande. Cela ne rembourse rien."
+
+#. translators: 1: goods, 2: reason
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "%1$s. Reason: %2$s"
+msgstr "%1$s. Raison : %2$s"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Filled in from the returns policy of this order."
+msgstr "Rempli d’après la politique de retour de cette commande."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Accept the return"
+msgstr "Accepter le retour"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Or refuse it"
+msgstr "Ou la refuser"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Tell the customer why"
+msgstr "Dites au client pourquoi"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Refuse the request"
+msgstr "Refuser la demande"
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "When the goods arrive"
@@ -14064,10 +14222,6 @@ msgid "Decide what happens"
 msgstr "Décidez de la suite"
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
-msgid "Nothing is refunded and no stock changes here. To give money back, first make the refund on the WooCommerce order, where you also choose whether the goods go back into stock. Then choose that refund below."
-msgstr "Rien n’est remboursé et aucun stock ne change ici. Pour rembourser, faites d’abord le remboursement sur la commande WooCommerce, où vous choisissez aussi si les articles sont remis en stock. Choisissez ensuite ce remboursement ci-dessous."
-
-#: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "No refund"
 msgstr "Aucun remboursement"
 
@@ -14088,6 +14242,18 @@ msgstr "Terminer le retour"
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Marked by mistake: the goods are not here"
 msgstr "Marqué par erreur : les articles ne sont pas là"
+
+#. translators: %d: number of returns
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#, php-format
+msgid "%d customer asks for a return"
+msgid_plural "%d customers ask for a return"
+msgstr[0] "%d client demande un retour"
+msgstr[1] "%d clients demandent un retour"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "They wait for your answer: accept or refuse."
+msgstr "Ils attendent votre réponse : accepter ou refuser."
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Record a return"
@@ -14118,12 +14284,32 @@ msgid "Not saved. Someone else changed this return while the page was open. Look
 msgstr "Non enregistré. Une autre personne a modifié ce retour pendant que la page était ouverte. Vérifiez-le de nouveau."
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Not saved. Tell the customer why you refuse."
+msgstr "Non enregistré. Dites au client pourquoi vous refusez."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Nothing was refunded. The amount is no longer right, or this payment method can’t send it. Work it out again."
+msgstr "Rien n’a été remboursé. Le montant n’est plus juste, ou ce mode de paiement ne peut pas l’envoyer. Recalculez-le."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The refund was not made and the return is still open. Before you try again, look at the order and at your payment provider, so that nothing is paid twice."
+msgstr "Le remboursement n’a pas été fait et le retour est toujours ouvert. Avant de réessayer, vérifiez la commande et votre prestataire de paiement, pour que rien ne soit payé deux fois."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "The refund was made, but the return could not be finished. Do not refund again: choose the refund below and finish the return."
+msgstr "Le remboursement a été fait, mais le retour n’a pas pu être terminé. Ne remboursez pas à nouveau : choisissez le remboursement ci-dessous et terminez le retour."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Not saved. Make the refund on the WooCommerce order first, then choose it here."
 msgstr "Non enregistré. Faites d’abord le remboursement sur la commande WooCommerce, puis choisissez-le ici."
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Not saved. This step is not possible for this return now."
 msgstr "Non enregistré. Cette étape n’est pas possible pour ce retour actuellement."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Request refused"
+msgstr "Demande refusée"
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Message to the customer"
@@ -17056,11 +17242,11 @@ msgstr "Envoyé à la boutique lorsqu’un client accepte des frais de livraison
 msgid "Order {order_number}: the customer answered about the delivery fee"
 msgstr "Commande {order_number} : le client a répondu au sujet des frais de livraison"
 
-#: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
+#: src/Presentation/Email/FactsEmail.php
 msgid "Recipient(s)"
 msgstr "Destinataire(s)"
 
-#: src/Presentation/Email/FeeAfterOrder/FeeAnsweredEmail.php
+#: src/Presentation/Email/FactsEmail.php
 msgid "Email addresses with commas between them. Left empty, it goes to the address of the site administrator."
 msgstr "Adresses e-mail séparées par des virgules. Si ce champ est vide, l’e-mail est envoyé à l’administrateur du site."
 
@@ -17106,12 +17292,13 @@ msgid "Your delivery fee"
 msgstr "Vos frais de livraison"
 
 #: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
 #: src/Presentation/Email/Status/ShipmentStatusEmail.php
 msgid "Hi,"
 msgstr "Bonjour,"
 
-#. translators: %s: customer first name
 #: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
 #: src/Presentation/Email/Status/ShipmentStatusEmail.php
 #, php-format
 msgid "Hi %s,"
@@ -17132,6 +17319,102 @@ msgstr "Bon à savoir"
 #: src/Presentation/Email/FeeAfterOrder/FeeOfferedEmail.php
 msgid "Accept the fee or collect your order"
 msgstr "Accepter les frais ou venir retirer la commande"
+
+#: src/Presentation/Email/Returns/ReturnRequestedEmail.php
+msgid "Return: a customer asks"
+msgstr "Retour : un client demande"
+
+#: src/Presentation/Email/Returns/ReturnRequestedEmail.php
+msgid "Sent to the shop when a customer asks for a return online. Staff accept or refuse it under Delivery Engine → Returns."
+msgstr "Envoyé à la boutique quand un client demande un retour en ligne. L’équipe l’accepte ou le refuse sous Delivery Engine → Retours."
+
+#: src/Presentation/Email/Returns/ReturnRequestedEmail.php
+msgid "Order {order_number}: the customer asks for return {return_number}"
+msgstr "Commande {order_number} : le client demande le retour {return_number}"
+
+#: src/Presentation/Email/Returns/ReturnRequestedEmail.php
+msgid "A customer asks for a return"
+msgstr "Un client demande un retour"
+
+#: src/Presentation/Email/Returns/ReturnRequestedEmail.php
+msgid "The customer waits for your answer. Accept or refuse the request."
+msgstr "Le client attend votre réponse. Acceptez ou refusez la demande."
+
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
+msgid "Return: news for the customer"
+msgstr "Retour : des nouvelles pour le client"
+
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
+msgid "Sent to the customer at each step of a return: request received, accepted or refused, goods on the way, arrived, finished. Only while customers can ask for returns online, or for a return that a customer asked for."
+msgstr "Envoyé au client à chaque étape d’un retour : demande reçue, acceptée ou refusée, articles en route, arrivés, terminé. Seulement tant que les clients peuvent demander des retours en ligne, ou pour un retour demandé par un client."
+
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
+msgid "Return {return_number} for order {order_number}: {return_news}"
+msgstr "Retour {return_number} pour la commande {order_number} : {return_news}"
+
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
+msgid "Your return"
+msgstr "Votre retour"
+
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
+msgid "we have your request"
+msgstr "nous avons votre demande"
+
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
+msgid "noted"
+msgstr "noté"
+
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
+msgid "accepted"
+msgstr "accepté"
+
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
+msgid "not accepted"
+msgstr "refusé"
+
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
+msgid "on its way back"
+msgstr "en route vers nous"
+
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
+msgid "the goods arrived"
+msgstr "les articles sont arrivés"
+
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
+msgid "finished"
+msgstr "terminé"
+
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
+msgid "cancelled"
+msgstr "annulé"
+
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
+msgid "We got your request to return goods, and are looking at it."
+msgstr "Nous avons reçu votre demande de retour et nous l’examinons."
+
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
+msgid "We noted your return."
+msgstr "Nous avons noté votre retour."
+
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
+msgid "We accept your return."
+msgstr "Nous acceptons votre retour."
+
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
+msgid "We can’t accept your return."
+msgstr "Nous ne pouvons pas accepter votre retour."
+
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
+msgid "Your return is finished."
+msgstr "Votre retour est terminé."
+
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
+msgid "Your return was cancelled."
+msgstr "Votre retour a été annulé."
+
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
+msgid "Here is the news about your return."
+msgstr "Voici des nouvelles de votre retour."
 
 #: src/Presentation/Email/Status/DelayedEmail.php
 msgid "Order delayed"
@@ -17309,6 +17592,62 @@ msgstr "La livraison est actuellement indisponible pour ce produit. Veuillez con
 msgid "Delivery options for this item have changed. Choose an option to continue."
 msgstr "Les modes de livraison de cet article ont changé. Choisissez-en un pour continuer."
 
+#: src/Presentation/Frontend/CustomerReturnForm.php
+msgid "This page was open for too long. Please send your request again."
+msgstr "Cette page est restée ouverte trop longtemps. Veuillez renvoyer votre demande."
+
+#: src/Presentation/Frontend/CustomerReturnForm.php
+msgid "Request a return"
+msgstr "Demander un retour"
+
+#: src/Presentation/Frontend/CustomerReturnForm.php
+msgid "What do you want to return?"
+msgstr "Que voulez-vous retourner ?"
+
+#. translators: 1: product name, 2: the highest number the customer can enter
+#: src/Presentation/Frontend/CustomerReturnForm.php
+#, php-format
+msgid "%1$s (up to %2$d)"
+msgstr "%1$s (jusqu’à %2$d)"
+
+#: src/Presentation/Frontend/CustomerReturnForm.php
+msgid "Why?"
+msgstr "Pourquoi ?"
+
+#: src/Presentation/Frontend/CustomerReturnForm.php
+msgid "Tell us more (optional)"
+msgstr "Dites-nous-en plus (facultatif)"
+
+#. translators: %s: the goods, in the shop's own words
+#: src/Presentation/Frontend/CustomerReturnForm.php
+#, php-format
+msgid "We can’t take back: %s"
+msgstr "Nous ne pouvons pas reprendre : %s"
+
+#: src/Presentation/Frontend/CustomerReturnForm.php
+msgid "We look at your request first. Please keep the goods until we answer."
+msgstr "Nous examinons d’abord votre demande. Veuillez garder les articles jusqu’à notre réponse."
+
+#: src/Presentation/Frontend/CustomerReturnForm.php
+msgid "Send my request"
+msgstr "Envoyer ma demande"
+
+#: src/Presentation/Frontend/CustomerReturnForm.php
+msgid "Enter how many you want to return, for at least one product."
+msgstr "Indiquez combien vous voulez en retourner, pour au moins un produit."
+
+#: src/Presentation/Frontend/CustomerReturnForm.php
+msgid "Choose why you want to return it."
+msgstr "Choisissez pourquoi vous voulez le retourner."
+
+#: src/Presentation/Frontend/CustomerReturnForm.php
+msgid "We could not send your request, because it asks to return more than is possible now. Check the numbers, and whether you already asked."
+msgstr "Nous n’avons pas pu envoyer votre demande, car elle demande de retourner plus que possible actuellement. Vérifiez les nombres, et si vous avez déjà fait une demande."
+
+#: src/Presentation/Frontend/CustomerReturnForm.php
+msgid "We could not send your request. Look at the returns of this order, or contact us."
+msgstr "Nous n’avons pas pu envoyer votre demande. Consultez les retours de cette commande ou contactez-nous."
+
 #. translators: %s: the store's phone number
 #: src/Presentation/Frontend/CustomerReturnsRenderer.php
 #, php-format
@@ -17316,6 +17655,7 @@ msgid "To ask for a return, call us on %s."
 msgstr "Pour demander un retour, appelez-nous au %s."
 
 #. translators: %s: return number
+#: src/Application/Returns/ReturnRefund.php
 #: src/Presentation/Frontend/CustomerReturnsRenderer.php
 #: src/Presentation/Privacy/PersonalDataHooks.php
 #, php-format
@@ -17327,62 +17667,75 @@ msgid "What arrived"
 msgstr "Ce que nous avons reçu"
 
 #: src/Presentation/Frontend/CustomerReturnsRenderer.php
+msgid "You wrote"
+msgstr "Vous avez écrit"
+
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
+#: src/Presentation/Frontend/CustomerReturnsRenderer.php
 msgid "Cost of the return"
 msgstr "Frais de retour"
 
-#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
+msgid "Our message"
+msgstr "Notre message"
+
+#: src/Presentation/Email/Returns/ReturnUpdateEmail.php
+msgid "See your return"
+msgstr "Voir votre retour"
+
+#: src/Application/Returns/ReturnWording.php
 msgid "We pay for it."
 msgstr "Nous les prenons en charge."
 
-#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+#: src/Application/Returns/ReturnWording.php
 msgid "You pay for it."
 msgstr "Ils sont à votre charge."
 
-#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+#: src/Application/Returns/ReturnWording.php
 msgid "Please bring the goods to our shop."
 msgstr "Veuillez rapporter les articles à notre magasin."
 
-#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+#: src/Application/Returns/ReturnWording.php
 msgid "We will collect the goods from you."
 msgstr "Nous viendrons chercher les articles chez vous."
 
-#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+#: src/Application/Returns/ReturnWording.php
 msgid "Please send the goods to us."
 msgstr "Veuillez nous envoyer les articles."
 
-#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+#: src/Application/Returns/ReturnWording.php
 msgid "The goods are coming back to our shop."
 msgstr "Les articles reviennent à notre magasin."
 
-#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+#: src/Application/Returns/ReturnWording.php
 msgid "The goods are on their way back to our shop."
 msgstr "Les articles sont en route vers notre magasin."
 
-#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+#: src/Application/Returns/ReturnWording.php
 msgid "We have the goods and are checking them."
 msgstr "Nous avons reçu les articles et nous les vérifions."
 
-#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+#: src/Application/Returns/ReturnWording.php
 msgid "We made a refund for this return. How soon you see the money depends on how you paid."
 msgstr "Nous avons effectué un remboursement pour ce retour. Le délai de réception de l’argent dépend de votre mode de paiement."
 
-#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+#: src/Application/Returns/ReturnWording.php
 msgid "We replaced the goods."
 msgstr "Nous avons remplacé les articles."
 
-#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+#: src/Application/Returns/ReturnWording.php
 msgid "We repaired the goods."
 msgstr "Nous avons réparé les articles."
 
-#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+#: src/Application/Returns/ReturnWording.php
 msgid "We delivered the goods again."
 msgstr "Nous avons livré les articles de nouveau."
 
-#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+#: src/Application/Returns/ReturnWording.php
 msgid "We gave the goods back to you."
 msgstr "Nous vous avons rendu les articles."
 
-#: src/Presentation/Frontend/CustomerReturnsRenderer.php
+#: src/Application/Returns/ReturnWording.php
 msgid "Contact us if you have a question about it."
 msgstr "Contactez-nous si vous avez une question à ce sujet."
 
@@ -19957,8 +20310,20 @@ msgid "Goods that come back after a delivery or pickup, or because a delivery fa
 msgstr "Les articles qui reviennent après une livraison ou un retrait, ou parce qu’une livraison a échoué. Pour en enregistrer un, trouvez la commande dans Travail de livraison et choisissez « Enregistrer un retour »."
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Requests from customers: accept or refuse"
+msgstr "Demandes des clients : accepter ou refuser"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "Oldest first. The customer waits for your answer."
+msgstr "La plus ancienne d’abord. Le client attend votre réponse."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "The delivery is still open. Record there that the goods are back in the shop."
 msgstr "La livraison est encore ouverte. Indiquez-y que les articles sont de retour en boutique."
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+msgid "For a replacement, a repair, or a refund that was already made on the WooCommerce order: choose that refund below. This part gives no money back and changes no stock."
+msgstr "Pour un remplacement, une réparation ou un remboursement déjà fait sur la commande WooCommerce : choisissez ce remboursement ci-dessous. Cette partie ne rend pas d’argent et ne change pas le stock."
 
 #. translators: %d: number of returns
 #: src/Presentation/Admin/Returns/ReturnsPage.php
@@ -19979,6 +20344,11 @@ msgstr "Ouvrir les retours"
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Steps of this return"
 msgstr "Étapes de ce retour"
+
+#: src/Presentation/Admin/Returns/ReturnsPage.php
+#: src/Presentation/Email/Returns/ReturnRequestedEmail.php
+msgid "Answer the request"
+msgstr "Répondre à la demande"
 
 #: src/Presentation/Admin/Returns/ReturnsPage.php
 msgid "Check the goods when they arrive"
@@ -20821,6 +21191,96 @@ msgstr "Tous les chiffres et leur mode de calcul"
 #, php-format
 msgid "Period before: %s"
 msgstr "Période précédente : %s"
+
+#: src/Presentation/Admin/Returns/ReturnRefundPanel.php
+msgid "Give money back"
+msgstr "Rembourser le client"
+
+#: src/Presentation/Admin/Returns/ReturnRefundPanel.php
+msgid "WooCommerce has no payment for this order, so there is nothing to refund here."
+msgstr "WooCommerce n’a aucun paiement pour cette commande : il n’y a rien à rembourser ici."
+
+#: src/Presentation/Admin/Returns/ReturnRefundPanel.php
+msgid "Everything the customer paid for this order was given back already."
+msgstr "Tout ce que le client a payé pour cette commande a déjà été remboursé."
+
+#: src/Presentation/Admin/Returns/ReturnRefundPanel.php
+msgid "Choose at least one product or the delivery charge. No more than arrived and was not refunded yet."
+msgstr "Choisissez au moins un produit ou les frais de livraison. Pas plus que ce qui est arrivé et n’a pas encore été remboursé."
+
+#: src/Presentation/Admin/Returns/ReturnRefundPanel.php
+msgid "The goods that arrived were refunded already."
+msgstr "Les articles arrivés ont déjà été remboursés."
+
+#: src/Presentation/Admin/Returns/ReturnRefundPanel.php
+msgid "Choose what you give money back for. You see the amount before anything happens."
+msgstr "Choisissez ce que vous remboursez. Vous voyez le montant avant que quoi que ce soit ne se passe."
+
+#. translators: %s: amount of money
+#: src/Presentation/Admin/Returns/ReturnRefundPanel.php
+#, php-format
+msgid "Also the delivery charge: %s"
+msgstr "Aussi les frais de livraison : %s"
+
+#: src/Presentation/Admin/Returns/ReturnRefundPanel.php
+msgid "Work out the refund"
+msgstr "Calculer le remboursement"
+
+#: src/Presentation/Admin/Returns/ReturnRefundPanel.php
+msgid "the delivery charge"
+msgstr "les frais de livraison"
+
+#. translators: 1: amount of money, 2: what it is for
+#: src/Presentation/Admin/Returns/ReturnRefundPanel.php
+#, php-format
+msgid "The customer gets back %1$s for: %2$s."
+msgstr "Le client est remboursé de %1$s pour : %2$s."
+
+#: src/Presentation/Admin/Returns/ReturnRefundPanel.php
+msgid "the payment method"
+msgstr "le mode de paiement"
+
+#: src/Presentation/Admin/Returns/ReturnRefundPanel.php
+msgid "How does the customer get the money?"
+msgstr "Comment le client reçoit-il l’argent ?"
+
+#. translators: %s: payment method
+#: src/Presentation/Admin/Returns/ReturnRefundPanel.php
+#, php-format
+msgid "%s sends it back when you press the button. This can’t be undone."
+msgstr "%s renvoie l’argent quand vous appuyez sur le bouton. C’est irréversible."
+
+#: src/Presentation/Admin/Returns/ReturnRefundPanel.php
+msgid "I pay it back by hand. The button only records the refund in WooCommerce."
+msgstr "Je rembourse moi-même. Le bouton enregistre seulement le remboursement dans WooCommerce."
+
+#. translators: 1: payment method, 2: amount of money
+#: src/Presentation/Admin/Returns/ReturnRefundPanel.php
+#, php-format
+msgid "No money moves by itself. The order was paid with %1$s, which can’t send money back from here. The button records the refund in WooCommerce; pay the customer %2$s yourself."
+msgstr "Aucun argent n’est envoyé automatiquement. La commande a été payée avec %1$s, qui ne peut pas renvoyer d’argent d’ici. Le bouton enregistre le remboursement dans WooCommerce ; versez vous-même %2$s au client."
+
+#: src/Presentation/Admin/Returns/ReturnRefundPanel.php
+msgid "Put these goods back into stock"
+msgstr "Remettre ces articles en stock"
+
+#: src/Presentation/Admin/Returns/ReturnRefundPanel.php
+msgid "The return is finished with this. WooCommerce tells the customer about a refund by email, if that email is on in your shop."
+msgstr "Le retour est alors terminé. WooCommerce informe le client d’un remboursement par e-mail, si cet e-mail est activé dans votre boutique."
+
+#. translators: %s: amount of money
+#: src/Presentation/Admin/Returns/ReturnRefundPanel.php
+#, php-format
+msgid "Refund %s and finish the return"
+msgstr "Rembourser %s et terminer le retour"
+
+#: src/Presentation/Admin/Returns/ReturnRefundPanel.php
+msgid "Change it"
+msgstr "Modifier"
+
+#: src/Presentation/Admin/Returns/ReturnRefundPanel.php
+msgid "The delivery fee was paid with an order of its own. To give it back, refund it there."
+msgstr "Les frais de livraison ont été payés avec une commande séparée. Pour les rendre, remboursez-les sur celle-ci."
 
 #: src/Application/Pickup/PickupScheduleTexts.php
 msgid "Collection day shown in the cart"

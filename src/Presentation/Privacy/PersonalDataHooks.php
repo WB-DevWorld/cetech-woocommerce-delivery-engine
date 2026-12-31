@@ -11,6 +11,7 @@ use CetechDeliveryEngine\Application\Privacy\DeliveryDetailsEraser;
 use CetechDeliveryEngine\Application\WhatsApp\OrderConfirmationNote;
 use CetechDeliveryEngine\Application\WhatsApp\WhatsAppConsent;
 use CetechDeliveryEngine\Application\Returns\ReturnChoices;
+use CetechDeliveryEngine\Application\Returns\ReturnRequestWords;
 use CetechDeliveryEngine\Domain\Returns\ReturnStore;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
 use CetechDeliveryEngine\Infrastructure\Persistence\ReturnSchema;
@@ -167,7 +168,7 @@ final class PersonalDataHooks {
 			$data[] = [
 				/* translators: %s: return number */
 				'name'  => sprintf( __( 'Return %s', 'cetech-woocommerce-delivery-engine' ), $return->reference() ),
-				'value' => implode( ', ', array_filter( [ ( new ReturnChoices() )->reason_name( $return ), $return->status->label(), $return->outcome?->label(), $return->customer_note ] ) ),
+				'value' => implode( ', ', array_filter( [ ( new ReturnChoices() )->reason_name( $return ), $return->status->label(), $return->outcome?->label(), ReturnRequestWords::read( $order, $return->id ), $return->customer_note ] ) ),
 			];
 		}
 

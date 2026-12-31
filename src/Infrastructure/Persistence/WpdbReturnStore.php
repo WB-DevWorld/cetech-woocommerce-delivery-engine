@@ -23,7 +23,7 @@ final class WpdbReturnStore implements ReturnStore {
 			function () use ( $draft, $available ): ?int {
 				global $wpdb;
 
-				if ( ! $this->has_room( $draft, $available ) ) {
+				if ( ! $this->has_room( $draft, $available ) || ( ReturnStatus::Requested === $draft->status && [] !== $this->rows( 'SELECT id FROM `' . self::returns_table() . '` WHERE shipment_id = %d AND status = %s AND method = %s LIMIT 1', $draft->shipment_id, ReturnStatus::Expected->value, GoodsReturn::NOT_AGREED ) ) ) {
 					return null;
 				}
 
@@ -34,7 +34,6 @@ final class WpdbReturnStore implements ReturnStore {
 						'shipment_id' => $draft->shipment_id,
 						'revision'    => 1,
 						'reason'      => '' === $draft->reason_key ? $draft->reason->value : $draft->reason_key,
-						'method'      => '' === $draft->method_key ? $draft->method->value : $draft->method_key,
 						'created_by'  => $draft->created_by,
 						'created_at'  => $draft->created_at,
 					]
@@ -75,9 +74,19 @@ final class WpdbReturnStore implements ReturnStore {
 		if ( [] === $statuses ) {
 			return [];
 		}
-		$values = array_map( static fn ( ReturnStatus $status ): string => $status->value, $statuses );
+		$where = [];
+		$args  = [];
+		foreach ( $statuses as $status ) {
+			[ $sql, $values ] = match ( $status ) {
+				ReturnStatus::Requested => [ '(status = %s AND method = %s)', [ ReturnStatus::Expected->value, GoodsReturn::NOT_AGREED ] ],
+				ReturnStatus::Expected  => [ '(status = %s AND method <> %s)', [ $status->value, GoodsReturn::NOT_AGREED ] ],
+				default                 => [ 'status = %s', [ $status->value ] ],
+			};
+			$where[] = $sql;
+			$args    = [ ...$args, ...$values ];
+		}
 
-		return $this->load( 'WHERE status IN (' . implode( ', ', array_fill( 0, count( $values ), '%s' ) ) . ') ORDER BY id ' . ( $newest_first ? 'DESC' : 'ASC' ) . ' LIMIT %d', ...[ ...$values, $limit ] );
+		return $this->load( 'WHERE (' . implode( ' OR ', $where ) . ') ORDER BY id ' . ( $newest_first ? 'DESC' : 'ASC' ) . ' LIMIT %d', ...[ ...$args, $limit ] );
 	}
 
 	public function save( GoodsReturn $changed, ?array $available = null ): bool {
@@ -134,7 +143,9 @@ final class WpdbReturnStore implements ReturnStore {
 	/** @return array<string, string|int|null> */
 	private static function changing_fields( GoodsReturn $return ): array {
 		return [
-			'status'        => $return->status->value,
+			// A request is kept as an expected return without a way back, because versions before dev.64 can't read an unknown status.
+			'status'        => ReturnStatus::Requested === $return->status ? ReturnStatus::Expected->value : $return->status->value,
+			'method'        => '' === $return->method_key ? $return->method->value : $return->method_key,
 			'payer'         => $return->payer->value,
 			'outcome'       => $return->outcome?->value,
 			'refund_id'     => $return->refund_id,
@@ -169,7 +180,7 @@ final class WpdbReturnStore implements ReturnStore {
 				(int) $row['order_id'],
 				(int) $row['shipment_id'],
 				(int) $row['revision'],
-				ReturnStatus::from( (string) $row['status'] ),
+				ReturnStatus::Expected->value === $row['status'] && GoodsReturn::NOT_AGREED === $row['method'] ? ReturnStatus::Requested : ReturnStatus::from( (string) $row['status'] ),
 				$this->choices->reason_kind( (string) $row['reason'] ),
 				$this->choices->method_kind( (string) $row['method'] ),
 				ReturnPayer::from( (string) $row['payer'] ),

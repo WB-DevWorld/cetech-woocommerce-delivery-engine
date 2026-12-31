@@ -104,7 +104,7 @@ final class DataLifecycleManifest {
 		'cetech_de_enable_shipment_status_emails', 'cetech_de_enable_complete_order_on_delivery', 'cetech_de_enable_clean_start', 'cetech_de_enable_search_delivery_details',
 		'cetech_de_enable_delivery_fee_after_order',
 		'cetech_de_enable_delivery_status_page', 'cetech_de_enable_whatsapp_updates',
-		'cetech_de_enable_rider_page', 'cetech_de_enable_delivery_labels', 'cetech_de_enable_returns',
+		'cetech_de_enable_rider_page', 'cetech_de_enable_delivery_labels', 'cetech_de_enable_returns', 'cetech_de_enable_return_requests',
 		'cetech_de_enable_product_messages', 'cetech_de_enable_refused_checkout_emails', 'cetech_de_enable_whatsapp_order_confirmation',
 		'cetech_de_enable_company_days',
 	];
@@ -181,6 +181,8 @@ final class DataLifecycleManifest {
 		'_cetech_de_whatsapp_consent',
 		// What the customer wrote at checkout for the order confirmation (OrderConfirmationNote::META_KEY).
 		'_cetech_de_whatsapp_note',
+		// What the customer wrote with a request for a return (ReturnRequestWords::META_KEY).
+		'_cetech_de_return_requests',
 		// When customer details were removed from the delivery record (DeliveryDetailsEraser::ERASED_META).
 		'_cetech_de_delivery_details_erased',
 		// Delivery fee agreed after the order (FeeArrangementStore), and its mark on the shipping line (FeeAfterOrder).
@@ -449,6 +451,7 @@ final class DataLifecycleManifest {
 		if ( '_cetech_de_pickup_collection' === $name ) { return 'src/Application/Pickup/OrderCollectionDays.php'; }
 		if ( '_cetech_de_whatsapp_consent' === $name ) { return 'src/Application/WhatsApp/WhatsAppConsent.php'; }
 		if ( '_cetech_de_whatsapp_note' === $name ) { return 'src/Application/WhatsApp/OrderConfirmationNote.php'; }
+		if ( '_cetech_de_return_requests' === $name ) { return 'src/Application/Returns/ReturnRequestWords.php'; }
 		if ( '_cetech_de_delivery_details_erased' === $name ) { return 'src/Application/Privacy/DeliveryDetailsEraser.php'; }
 		if ( '_cetech_de_promise_snapshot' === $name ) { return 'src/Application/PromiseDates/FrozenOrderPromiseReader.php'; }
 		if ( 'cetech_de_fee_after_order' === $name ) { return 'src/Application/FeeAfterOrder/FeeAfterOrder.php'; }
