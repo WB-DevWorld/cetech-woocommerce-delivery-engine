@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Presentation\Rest;
 
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshot;
+use CetechDeliveryEngine\Application\PromiseDates\FrozenOrderPromiseReader;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentStore;
 use CetechDeliveryEngine\Application\Shipment\ShipmentCreationFailureStore;
 
@@ -13,12 +14,12 @@ use CetechDeliveryEngine\Application\Shipment\ShipmentCreationFailureStore;
  *
  * WooCommerce returns every order and line field in `meta_data`, hidden ones too, and sends the same
  * answer in its order webhooks. The Commerce Bridge reads a few of ours there, so orders on
- * `wc/v3` keep those fields, and the two delivery records keep only the members listed here.
+ * `wc/v3` keep those fields, and the three delivery records keep only the members listed here.
  * Every other field of ours is left out, a new one included. Refunds and `wc/v4` have no reader of
  * ours, so they keep none.
  *
  * A client may send a whole order back. The shortened records must then not replace the stored ones,
- * so a change to either record through WooCommerce's order API is undone before it is saved.
+ * so a change to any of them through WooCommerce's order API is undone before it is saved.
  *
  * Not behind a switch: WooCommerce answers whether or not our own API is on.
  */
@@ -69,6 +70,16 @@ final class WooCommerceOrderPrivateFields {
 				'area'    => true,
 			],
 		],
+		FrozenOrderPromiseReader::META_KEY               => [
+			'format' => true,
+		],
+	];
+
+	/** The promised days of one delivery. Its key and rule name internal ids and stay out. */
+	private const PROMISE_MEMBERS = [
+		'from'     => true,
+		'to'       => true,
+		'timezone' => true,
 	];
 
 	private const GROUP_MEMBERS = [
@@ -195,6 +206,16 @@ final class WooCommerceOrderPrivateFields {
 		if ( OrderDeliverySnapshot::META_ORDER_QUOTE_SNAPSHOT === $key ) {
 			$groups         = is_array( $record['groups'] ?? null ) ? $record['groups'] : [];
 			$kept['groups'] = array_map( static fn ( array $group ): array => self::members( $group, self::GROUP_MEMBERS ), array_values( array_filter( $groups, 'is_array' ) ) );
+		}
+		if ( FrozenOrderPromiseReader::META_KEY === $key ) {
+			$kept['groups'] = [];
+			foreach ( is_array( $record['groups'] ?? null ) ? $record['groups'] : [] as $id => $group ) {
+				// The second part of the group's id says whether it is delivered or collected.
+				$choice = explode( '|', (string) $id )[1] ?? '';
+				if ( is_array( $group ) ) {
+					$kept['groups'][] = [ 'fulfilment_choice' => in_array( $choice, [ 'delivery', 'store_pickup' ], true ) ? $choice : null ] + self::members( $group, self::PROMISE_MEMBERS );
+				}
+			}
 		}
 		$json = wp_json_encode( $kept, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Tests\Unit\Api;
 
+use CetechDeliveryEngine\Application\PromiseDates\FrozenOrderPromiseReader;
 use CetechDeliveryEngine\Bootstrap\DataLifecycleManifest;
 use CetechDeliveryEngine\Presentation\Rest\WooCommerceOrderPrivateFields;
 use CetechDeliveryEngine\Tests\Support\Rest\RestTestCase;
@@ -41,6 +42,21 @@ final class WooCommerceOrderPrivateFieldsTest extends RestTestCase {
 		);
 		self::assertSame( $line['value'], $line['display_value'] );
 		self::assertStringNotContainsString( 'PRIVATE', (string) json_encode( $data ) );
+	}
+
+	public function test_an_order_shows_its_promised_days_without_internal_ids(): void {
+		$stored   = '{"format":1,"groups":{"in_warehouse|delivery|8|PRIVATE":{"format":1,"from":"2027-01-04","to":"2027-01-05","timezone":"Africa/Accra","rule":"PRIVATE"},"in_warehouse|store_pickup|9|PRIVATE":{"from":"2027-01-04","to":"2027-01-04","timezone":"Africa/Accra"},"PRIVATE":{"from":"2027-01-06"},"x|delivery|1":"PRIVATE"},"runtime":"PRIVATE"}';
+		$response = new \WP_REST_Response( [ 'meta_data' => [ self::meta( 1, FrozenOrderPromiseReader::META_KEY, $stored ) ] ] );
+		( new WooCommerceOrderPrivateFields() )->filter_order( $response );
+
+		self::assertSame(
+			'{"format":1,"groups":[{"fulfilment_choice":"delivery","from":"2027-01-04","to":"2027-01-05","timezone":"Africa/Accra"},{"fulfilment_choice":"store_pickup","from":"2027-01-04","to":"2027-01-04","timezone":"Africa/Accra"},{"fulfilment_choice":null,"from":"2027-01-06"}]}',
+			$response->get_data()['meta_data'][0]['value']
+		);
+
+		$unreadable = new \WP_REST_Response( [ 'meta_data' => [ self::meta( 1, FrozenOrderPromiseReader::META_KEY, 'PRIVATE' ) ] ] );
+		( new WooCommerceOrderPrivateFields() )->filter_order( $unreadable );
+		self::assertSame( [ 'meta_data' => [] ], $unreadable->get_data() );
 	}
 
 	public function test_refunds_and_v4_keep_none_of_our_fields(): void {
