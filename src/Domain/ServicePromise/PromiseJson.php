@@ -9,11 +9,6 @@ final class PromiseJson {
 	public const MAX_BYTES = PromiseLimits::PACKET_BYTES;
 	public const MAX_DEPTH = 24;
 	public const MAX_NODES = 16384;
-	/** Texts kept for reuse in one process: at most this many, and none longer than REUSE_BYTES. */
-	private const REUSE_TEXTS = 128;
-	private const REUSE_BYTES = 32768;
-	/** @var array<string, array> Accepted texts and their value. The same text always decodes to the same value. */
-	private static array $decoded = [];
 	public static function encode( array $value, int $max_bytes = self::MAX_BYTES ): string {
 		try {
 			self::budget( $max_bytes ); if ( array_is_list( $value ) ) { PromiseShape::invalid(); }
@@ -26,13 +21,10 @@ final class PromiseJson {
 	public static function decode( string $json, int $max_bytes = self::MAX_BYTES ): array {
 		try {
 			self::budget( $max_bytes ); if ( strlen( $json ) > $max_bytes ) { PromiseShape::invalid(); }
-			if ( isset( self::$decoded[$json] ) ) { return self::$decoded[$json]; }
 			$value = json_decode( $json, false, self::MAX_DEPTH + 2, JSON_THROW_ON_ERROR );
 			if ( ! $value instanceof \stdClass ) { PromiseShape::invalid(); }
 			$nodes = 0; self::normalize( $value, 0, $nodes ); $offset = 0; self::scan_duplicates( $json, $offset );
-			$out = self::arrays( $value );
-			if ( strlen( $json ) <= self::REUSE_BYTES ) { if ( count( self::$decoded ) >= self::REUSE_TEXTS ) { self::$decoded = []; } self::$decoded[$json] = $out; }
-			return $out;
+			return self::arrays( $value );
 		} catch ( \Throwable ) { PromiseShape::invalid(); }
 	}
 	/** Validates budgets and detaches references before exact semantic validation. */

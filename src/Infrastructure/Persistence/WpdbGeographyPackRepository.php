@@ -20,7 +20,7 @@ final class WpdbGeographyPackRepository implements GeographyPackRepositoryInterf
 		$table = TableNames::for( GeographySchema::PACKS_SUFFIX );
 		$sql   = "SELECT * FROM `{$table}` WHERE id = %d LIMIT 1";
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$row = PageReadReuse::row( $wpdb->prepare( $sql, $id ) );
+		$row = $wpdb->get_row( $wpdb->prepare( $sql, $id ), ARRAY_A );
 
 		return is_array( $row ) ? GeographyPack::fromRow( $row ) : null;
 	}
@@ -30,8 +30,9 @@ final class WpdbGeographyPackRepository implements GeographyPackRepositoryInterf
 		$table = TableNames::for( GeographySchema::PACKS_SUFFIX );
 		$sql   = "SELECT * FROM `{$table}` WHERE country_code = %s AND provider = %s AND dataset_name = %s LIMIT 1";
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$row = PageReadReuse::row(
-			$wpdb->prepare( $sql, strtoupper( $country_code ), $provider->value, $dataset_name )
+		$row = $wpdb->get_row(
+			$wpdb->prepare( $sql, strtoupper( $country_code ), $provider->value, $dataset_name ),
+			ARRAY_A
 		);
 
 		return is_array( $row ) ? GeographyPack::fromRow( $row ) : null;
@@ -42,7 +43,7 @@ final class WpdbGeographyPackRepository implements GeographyPackRepositoryInterf
 		$table = TableNames::for( GeographySchema::PACKS_SUFFIX );
 		$sql   = "SELECT * FROM `{$table}` ORDER BY country_code ASC, provider ASC";
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
-		$rows = PageReadReuse::results( $sql );
+		$rows = $wpdb->get_results( $sql, ARRAY_A );
 		$out  = [];
 		foreach ( is_array( $rows ) ? $rows : [] as $row ) {
 			$out[] = GeographyPack::fromRow( $row );

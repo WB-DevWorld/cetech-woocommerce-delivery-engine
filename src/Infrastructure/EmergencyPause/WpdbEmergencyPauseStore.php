@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Infrastructure\EmergencyPause;
 
-use CetechDeliveryEngine\Infrastructure\Persistence\PageReadReuse;
 use CetechDeliveryEngine\Application\EmergencyPause\EmergencyPauseStorageException;
 use CetechDeliveryEngine\Application\EmergencyPause\EmergencyPauseStore;
 use CetechDeliveryEngine\Application\EmergencyPause\EmergencyPauseStoredRow;
@@ -34,13 +33,8 @@ final class WpdbEmergencyPauseStore implements EmergencyPauseStore {
 		$db    = $this->db();
 		$table = $this->table( $db );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$sql = $db->prepare( "SELECT option_id, option_value FROM `{$table}` WHERE option_name = %s LIMIT 1", self::OPTION_NAME );
-		// Only while a page is shown: adding to the cart, checking out and paying close the reuse and ask again.
-		$reuse = null === $this->wpdb && PageReadReuse::is_open();
-		$known = $reuse && PageReadReuse::remembers( $sql );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
-		$row = $reuse ? PageReadReuse::row( $sql ) : $db->get_row( $sql, defined( 'ARRAY_A' ) ? ARRAY_A : 'ARRAY_A' );
-		if ( ! $known && '' !== self::last_error( $db ) ) {
+		$row = $db->get_row( $db->prepare( "SELECT option_id, option_value FROM `{$table}` WHERE option_name = %s LIMIT 1", self::OPTION_NAME ), defined( 'ARRAY_A' ) ? ARRAY_A : 'ARRAY_A' );
+		if ( '' !== self::last_error( $db ) ) {
 			throw new EmergencyPauseStorageException();
 		}
 		if ( null === $row ) {

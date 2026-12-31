@@ -5,16 +5,15 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Infrastructure\WordPress;
 
 use CetechDeliveryEngine\Domain\Operation\OperationCommitResult;
-use CetechDeliveryEngine\Domain\Operation\OperationReadSession;
+use CetechDeliveryEngine\Domain\Operation\OperationSession;
 use CetechDeliveryEngine\Infrastructure\Persistence\PromiseStorageSchema;
 
 /** Explicit owner of one pinned, dedicated, non-reconnecting native session. */
-final class OperationConnection implements OperationReadSession {
+final class OperationConnection implements OperationSession {
 
 	private bool $retired = false;
 	private bool $retirement_confirmed = false;
 	private bool $owner = false;
-	private bool $read_only = false;
 	private int $last_errno = 0;
 	private int $last_insert_id = 0;
 	private int $connection_id;
@@ -55,14 +54,6 @@ final class OperationConnection implements OperationReadSession {
 	}
 
 	public function begin(): bool {
-		return $this->start( 'START TRANSACTION', false );
-	}
-
-	public function begin_read(): bool {
-		return $this->start( 'START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY', true );
-	}
-
-	private function start( string $statement, bool $read_only ): bool {
 		$this->last_errno = 0;
 		if ( $this->retired || $this->owner ) {
 			return false;
@@ -72,19 +63,18 @@ final class OperationConnection implements OperationReadSession {
 			$this->retire();
 			return false;
 		}
-		$result = $this->execute( $statement );
+		$result = $this->execute( 'START TRANSACTION' );
 		if ( ! $result->acknowledged ) {
 			$this->retire();
 			return false;
 		}
 		$this->owner = true;
-		$this->read_only = $read_only;
 		$this->tables = [];
 		return $this->guard_owner();
 	}
 
 	public function commit(): OperationCommitResult {
-		if ( $this->read_only || ! $this->guard_owner() ) {
+		if ( ! $this->guard_owner() ) {
 			// Positive pre-dispatch proof only; the caller still needs an
 			// acknowledged whole rollback to call this a known rejection.
 			return OperationCommitResult::NotSent;
@@ -103,8 +93,7 @@ final class OperationConnection implements OperationReadSession {
 	}
 
 	public function rollback(): bool {
-		// A read-only session proves here, once, that its transaction lasted from the first read to the last.
-		if ( $this->retired || ! $this->owner || ( $this->read_only ? ! $this->guard_owner() : null === $this->state() ) ) {
+		if ( $this->retired || ! $this->owner || null === $this->state() ) {
 			return false;
 		}
 		$result = $this->execute( 'ROLLBACK' );
@@ -244,16 +233,7 @@ final class OperationConnection implements OperationReadSession {
 
 	private function statement( string $sql ): ?OperationConnectionResult {
 		$this->last_errno = 0;
-		if ( $this->read_only ) {
-			// Nothing can be written, so the server isn't asked before every read whether the transaction still runs:
-			// execute() notices a lost connection, and rollback() asks once at the end.
-			if ( $this->retired || ! $this->owner || ! $this->same_connection() || 1 !== preg_match( '/^\s*(?:SELECT|SHOW)\b/i', $sql ) ) {
-				return null;
-			}
-		} elseif ( ! $this->guard_owner() ) {
-			return null;
-		}
-		if ( ! $this->allowed_statement( $sql ) ) {
+		if ( ! $this->guard_owner() || ! $this->allowed_statement( $sql ) ) {
 			return null;
 		}
 		return $this->execute( $sql );

@@ -69,23 +69,6 @@ final class PromiseRuleKeys {
 	}
 
 	/**
-	 * The same for these Delivery Options only, and always the site-wide key.
-	 *
-	 * @param list<int> $delivery_offer_ids
-	 * @return list<array>
-	 */
-	public static function in_use( PromiseNativeServiceRegistry $registry, array $delivery_offer_ids ): array {
-		$out = [];
-		foreach ( $delivery_offer_ids as $id ) {
-			$key = self::for_delivery_option( $registry, $id );
-			if ( null !== $key ) { $out[ json_encode( $key, JSON_THROW_ON_ERROR ) ] = $key; }
-		}
-		$site = self::site_wide(); $out[ json_encode( $site, JSON_THROW_ON_ERROR ) ] = $site;
-
-		return array_values( $out );
-	}
-
-	/**
 	 * Candidate keys, most specific first.
 	 *
 	 * @return list<array{scope: string, key: array}>

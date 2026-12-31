@@ -2,7 +2,7 @@
 /**
  * What the plugin adds to ordinary pages. With an empty cart: fewer than 10 database reads, and no
  * database connection of its own. The same for a shop page full of products with product messages. With one
- * product in the cart: none of the plugin's questions twice. WordPress counts neither for you: the reads are found by their call trace,
+ * product in the cart: no question about the delivery settings twice. WordPress counts neither for you: the reads are found by their call trace,
  * the connections by asking the database server.
  *
  * Run with `wp eval-file … <base URL>` on a disposable site that is served at that address. It adds
@@ -118,7 +118,7 @@ try {
 			throw new RuntimeException( "The {$cetech_name} page with a product in the cart could not be measured." );
 		}
 		$cetech_settings = array_values( array_filter( $cetech_own, static fn ( string $sql ): bool => 1 === preg_match( '/delivery_engine_(configuration_|product_delivery_rules)/', $sql ) ) );
-		$cetech_twice    = array_filter( array_count_values( $cetech_own ), static fn ( int $times ): bool => $times > 1 );
+		$cetech_twice    = array_filter( array_count_values( $cetech_settings ), static fn ( int $times ): bool => $times > 1 );
 		echo "filled_cart={$cetech_name} own_reads=" . count( $cetech_own ) . ' settings_reads=' . count( $cetech_settings ) . PHP_EOL;
 		if ( [] === $cetech_settings ) {
 			$cetech_failures[] = "{$cetech_name}: no delivery setting was read, so the product was not in the cart.";

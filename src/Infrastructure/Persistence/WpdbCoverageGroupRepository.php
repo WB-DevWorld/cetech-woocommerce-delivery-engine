@@ -34,7 +34,7 @@ final class WpdbCoverageGroupRepository implements CoverageGroupRepositoryInterf
 		$in           = implode( ',', array_fill( 0, count( $zone_ids ), '%d' ) );
 		$sql          = "SELECT * FROM `{$groups_table}` WHERE zone_id IN ({$in}) ORDER BY sort_order ASC, id ASC";
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
-		$rows = PageReadReuse::results( $wpdb->prepare( $sql, ...$zone_ids ) );
+		$rows = $wpdb->get_results( $wpdb->prepare( $sql, ...$zone_ids ), ARRAY_A );
 		$ids  = [];
 		foreach ( is_array( $rows ) ? $rows : [] as $row ) {
 			$ids[] = (int) ( $row['id'] ?? 0 );
@@ -64,7 +64,7 @@ final class WpdbCoverageGroupRepository implements CoverageGroupRepositoryInterf
 		$table = TableNames::for( CoverageSchema::GROUPS_SUFFIX );
 		$sql   = "SELECT * FROM `{$table}` WHERE id = %d LIMIT 1";
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$row = PageReadReuse::row( $wpdb->prepare( $sql, $id ) );
+		$row = $wpdb->get_row( $wpdb->prepare( $sql, $id ), ARRAY_A );
 		if ( ! is_array( $row ) ) {
 			return null;
 		}
@@ -303,7 +303,7 @@ final class WpdbCoverageGroupRepository implements CoverageGroupRepositoryInterf
 		$in    = implode( ',', array_fill( 0, count( $group_ids ), '%d' ) );
 		$sql   = "SELECT * FROM `{$table}` WHERE coverage_group_id IN ({$in}) ORDER BY id ASC";
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
-		$rows = PageReadReuse::results( $wpdb->prepare( $sql, ...$group_ids ) );
+		$rows = $wpdb->get_results( $wpdb->prepare( $sql, ...$group_ids ), ARRAY_A );
 		foreach ( is_array( $rows ) ? $rows : [] as $row ) {
 			$member = CoverageMember::fromRow( $row );
 			$out[ $member->coverage_group_id ][] = $member;
@@ -332,7 +332,7 @@ final class WpdbCoverageGroupRepository implements CoverageGroupRepositoryInterf
 		$in    = implode( ',', array_fill( 0, count( $group_ids ), '%d' ) );
 		$sql   = "SELECT * FROM `{$table}` WHERE coverage_group_id IN ({$in}) ORDER BY priority ASC, id ASC";
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
-		$rows = PageReadReuse::results( $wpdb->prepare( $sql, ...$group_ids ) );
+		$rows = $wpdb->get_results( $wpdb->prepare( $sql, ...$group_ids ), ARRAY_A );
 		foreach ( is_array( $rows ) ? $rows : [] as $row ) {
 			$postcode = CoveragePostcode::fromRow( $row );
 			$out[ $postcode->coverage_group_id ][] = $postcode;

@@ -41,7 +41,10 @@ final class PromiseStorageReadiness {
 	public function get_status(): array {
 		try {
 			return $this->probe( function (): array {
-				$refused = $this->recorded_state(); if ( null !== $refused ) { return [ 'ready' => false, 'code' => $refused ]; }
+				$version = $this->read_option( SchemaVersion::OPTION_NAME );
+				if ( null === $version || 1 !== preg_match( '/\A[1-9][0-9]{0,8}\z/D', $version ) || version_compare( $version, '10', '<' ) ) { return [ 'ready' => false, 'code' => 'schema_unavailable' ]; }
+				$encoded = $this->read_option( MigrationStatus::OPTION_NAME ); $status = null === $encoded ? null : @unserialize( $encoded, [ 'allowed_classes' => false, 'max_depth' => 8 ] );
+				if ( ! is_array( $status ) || 'success' !== ( $status['status'] ?? null ) || ! is_string( $status['to_version'] ?? null ) || $version !== $status['to_version'] || ! is_string( $status['migration_id'] ?? null ) || '' === $status['migration_id'] || ( '10' === $version && self::MIGRATION_ID !== $status['migration_id'] ) ) { return [ 'ready' => false, 'code' => 'migration_unconfirmed' ]; }
 				foreach ( PromiseStorageSchema::SUFFIXES as $suffix ) { $this->inspect( $suffix, false ); }
 				if ( ! ( new DeliveryQuoteReadiness( $this->require_connection() ) )->get_status()['ready'] ) { self::refuse(); }
 				return [ 'ready' => true, 'code' => 'ready' ];
@@ -49,20 +52,6 @@ final class PromiseStorageReadiness {
 		} catch ( \Throwable ) { return [ 'ready' => false, 'code' => 'store_unverified' ]; }
 	}
 	public function assert_ready(): void { if ( ! $this->get_status()['ready'] ) { self::refuse(); } }
-	/**
-	 * For customers' date reads only: the recorded database version and its finished migration, without inspecting
-	 * every table (over a hundred statements). A damaged table still can't show a date: each row that is read is
-	 * checked in full, and a failed statement ends the read.
-	 */
-	public function assert_recorded(): void { if ( null !== $this->probe( fn(): ?string => $this->recorded_state() ) ) { self::refuse(); } }
-	/** Why the recorded version can't be used, or null. */
-	private function recorded_state(): ?string {
-		$version = $this->read_option( SchemaVersion::OPTION_NAME );
-		if ( null === $version || 1 !== preg_match( '/\A[1-9][0-9]{0,8}\z/D', $version ) || version_compare( $version, '10', '<' ) ) { return 'schema_unavailable'; }
-		$encoded = $this->read_option( MigrationStatus::OPTION_NAME ); $status = null === $encoded ? null : @unserialize( $encoded, [ 'allowed_classes' => false, 'max_depth' => 8 ] );
-		if ( ! is_array( $status ) || 'success' !== ( $status['status'] ?? null ) || ! is_string( $status['to_version'] ?? null ) || $version !== $status['to_version'] || ! is_string( $status['migration_id'] ?? null ) || '' === $status['migration_id'] || ( '10' === $version && self::MIGRATION_ID !== $status['migration_id'] ) ) { return 'migration_unconfirmed'; }
-		return null;
-	}
 
 	private function inspect( string $suffix, bool $partial ): void {
 		$expected = PromiseStorageSchema::columns( $suffix ); $table = $this->table( $suffix ); $status = $this->row( $this->prepare( 'SHOW TABLE STATUS WHERE Name = %s', $table ) );

@@ -25,9 +25,8 @@ use CetechDeliveryEngine\Integrations\ServicePromise\PromiseNativeServiceRegistr
  *   variant applies (ServicePromisePolicy::for_destination()).
  * - Cached per request: one answer per Delivery Option, destination facts and minute, and ONE
  *   storage session per request (lead's decision 3). The first ask reads every key the request
- *   could need: the site-wide key and the doorstep key of every Delivery Option that is switched
- *   on. Later asks reuse that capture. An option that is switched off can still be asked for by an
- *   older cart or order; its rule is then read by itself. Eligibility (effective dates, publication) is judged at the
+ *   could need (the site-wide key and every doorstep Delivery Option key in the registry), and
+ *   later asks reuse that capture. Eligibility (effective dates, publication) is judged at the
  *   exact instant of the first ask, not its minute; the window is calculated at each ask's minute.
  * - Customer reads take no row locks (PromiseVersionReadService::read_assignments()).
  * - A failed or unreadable read is remembered for the rest of the request: no other Delivery
@@ -53,21 +52,18 @@ final class PromiseRulesDateProvider implements PromiseDateProvider {
 	private \Closure $site_timezone;
 	private \Closure $runtime;
 	private \Closure $elapsed;
-	private ?\Closure $in_use;
 
 	/**
 	 * @param callable(): bool          $enabled       The `enable_promised_dates` switch.
 	 * @param callable(): \DateTimeZone $site_timezone The WordPress site time zone.
 	 * @param callable(): array         $runtime       The process runtime identity (NativePromiseRuntimeCapture).
 	 * @param (callable(): float)|null  $elapsed       Only for tests; seconds on a clock that never goes back.
-	 * @param (callable(): list<int>)|null $in_use     Delivery Options that are switched on; null reads every rule at once.
 	 */
-	public function __construct( private PromiseRuleSource $source, callable $enabled, callable $site_timezone, callable $runtime, private PromiseRuleWindowCalculator $calculator = new PromiseRuleWindowCalculator(), ?callable $elapsed = null, ?callable $in_use = null ) {
+	public function __construct( private PromiseRuleSource $source, callable $enabled, callable $site_timezone, callable $runtime, private PromiseRuleWindowCalculator $calculator = new PromiseRuleWindowCalculator(), ?callable $elapsed = null ) {
 		$this->enabled = \Closure::fromCallable( $enabled );
 		$this->site_timezone = \Closure::fromCallable( $site_timezone );
 		$this->runtime = \Closure::fromCallable( $runtime );
 		$this->elapsed = \Closure::fromCallable( $elapsed ?? static fn(): float => hrtime( true ) / 1e9 );
-		$this->in_use = null === $in_use ? null : \Closure::fromCallable( $in_use );
 	}
 
 	public function promise_for( PromiseDateRequest $request ): ?PromiseDisplay {
@@ -135,7 +131,13 @@ final class PromiseRulesDateProvider implements PromiseDateProvider {
 		if ( null === $this->captures ) {
 			if ( $this->captures_failed ) { throw new \RuntimeException( 'Promise rules are unreadable in this request.' ); }
 			try {
-				$map = $this->read( $binding, null === $this->in_use ? PromiseRuleKeys::all( $registry ) : PromiseRuleKeys::in_use( $registry, ( $this->in_use )() ), $at );
+				$keys = PromiseRuleKeys::all( $registry ); $results = $this->source->capture_all( $binding, $keys, $at );
+				if ( ! array_is_list( $results ) || count( $results ) !== count( $keys ) ) { throw new \RuntimeException( 'Incomplete promise rule capture.' ); }
+				$map = [];
+				foreach ( $keys as $index => $candidate ) {
+					if ( ! $results[ $index ] instanceof PromiseEffectiveAssignment ) { throw new \RuntimeException( 'Invalid promise rule capture.' ); }
+					$map[ self::key_memo( $candidate ) ] = $results[ $index ];
+				}
 				$this->captures = $map;
 			} catch ( \Throwable $error ) {
 				$this->captures_failed = true;
@@ -143,26 +145,7 @@ final class PromiseRulesDateProvider implements PromiseDateProvider {
 			}
 		}
 
-		$memo = self::key_memo( $key );
-		if ( ! isset( $this->captures[ $memo ] ) ) {
-			if ( $this->captures_failed ) { throw new \RuntimeException( 'Promise rules are unreadable in this request.' ); }
-			try { $this->captures += $this->read( $binding, [ $key ], $at ); } catch ( \Throwable $error ) { $this->captures_failed = true; throw $error; }
-		}
-
-		return $this->captures[ $memo ];
-	}
-
-	/** @return array<string, PromiseEffectiveAssignment> */
-	private function read( PromiseSiteBinding $binding, array $keys, RuleTime $at ): array {
-		$results = $this->source->capture_all( $binding, $keys, $at );
-		if ( ! array_is_list( $results ) || count( $results ) !== count( $keys ) ) { throw new \RuntimeException( 'Incomplete promise rule capture.' ); }
-		$map = [];
-		foreach ( $keys as $index => $candidate ) {
-			if ( ! $results[ $index ] instanceof PromiseEffectiveAssignment ) { throw new \RuntimeException( 'Invalid promise rule capture.' ); }
-			$map[ self::key_memo( $candidate ) ] = $results[ $index ];
-		}
-
-		return $map;
+		return $this->captures[ self::key_memo( $key ) ] ?? throw new \RuntimeException( 'Promise rule key was not captured.' );
 	}
 
 	private static function key_memo( array $key ): string { return json_encode( $key, JSON_THROW_ON_ERROR ); }

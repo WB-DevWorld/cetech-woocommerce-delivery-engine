@@ -28,7 +28,7 @@ final class RateCardPriceRuleStore implements PriceRuleSource {
 
 		$table = TableNames::for( 'rate_card_rules' );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = PageReadReuse::results( $wpdb->prepare( "SELECT rate_card_id, rule_value FROM `{$table}` WHERE rule_key = %s ORDER BY id ASC", PriceRules::KEY ) );
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT rate_card_id, rule_value FROM `{$table}` WHERE rule_key = %s ORDER BY id ASC", PriceRules::KEY ), ARRAY_A );
 
 		$this->unreadable = ! is_array( $rows );
 		$this->rules      = [];

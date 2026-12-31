@@ -6,7 +6,6 @@ namespace CetechDeliveryEngine\Tests\Unit\Infrastructure\Persistence;
 
 use CetechDeliveryEngine\Application\EmergencyControl\EmergencyOwnership;
 use CetechDeliveryEngine\Application\EmergencyControl\WpdbEmergencyConfigurationOwnershipProbe;
-use CetechDeliveryEngine\Infrastructure\EmergencyPause\WpdbEmergencyPauseStore;
 use CetechDeliveryEngine\Infrastructure\Persistence\PageReadReuse;
 use CetechDeliveryEngine\Infrastructure\WordPress\PageReadReuseWindow;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -135,56 +134,6 @@ final class PageReadReuseTest extends TestCase {
 		self::assertFalse( PageReadReuse::is_open() );
 	}
 
-	public function test_a_single_row_is_asked_once_too_and_a_missing_one_stays_missing(): void {
-		$db = $this->database();
-		PageReadReuse::open();
-		self::assertFalse( PageReadReuse::remembers( 'SELECT 1' ) );
-		self::assertSame( [ 'v' => 'first' ], PageReadReuse::row( 'SELECT 1' ) );
-		self::assertSame( [ 'v' => 'first' ], PageReadReuse::row( 'SELECT 1' ) );
-		self::assertTrue( PageReadReuse::remembers( 'SELECT 1' ) );
-		$db->rows = [];
-		self::assertNull( PageReadReuse::row( 'SELECT 2' ) );
-		self::assertNull( PageReadReuse::row( 'SELECT 2' ) );
-		self::assertSame( 2, $db->reads );
-	}
-
-	/** @return iterable<string, array{0: array<string, mixed>, 1: array<string, mixed>, 2: bool, 3: bool}> */
-	public static function lookups(): iterable {
-		yield 'the small cart' => [ [ 'wc-ajax' => 'get_refreshed_fragments' ], [], false, true ];
-		yield 'the totals at checkout' => [ [ 'wc-ajax' => 'update_order_review' ], [], false, true ];
-		yield 'placing the order' => [ [ 'wc-ajax' => 'checkout' ], [], false, false ];
-		yield 'adding to the cart' => [ [ 'wc-ajax' => 'add_to_cart' ], [], false, false ];
-		yield 'the small cart with something to add' => [ [ 'wc-ajax' => 'get_refreshed_fragments' ], [ 'add-to-cart' => '12' ], false, false ];
-		yield 'the delivery options of a product' => [ [], [ 'action' => 'cetech_de_matching_location_options' ], true, true ];
-		yield 'the same name outside admin-ajax.php' => [ [], [ 'action' => 'cetech_de_matching_location_options' ], false, false ];
-		yield 'another background request' => [ [], [ 'action' => 'heartbeat' ], true, false ];
-		yield 'a list where a name belongs' => [ [ 'wc-ajax' => [ 'update_order_review' ] ], [], false, false ];
-		yield 'nothing' => [ [], [], false, false ];
-	}
-
-	/**
-	 * @param array<string, mixed> $query
-	 * @param array<string, mixed> $form
-	 */
-	#[DataProvider( 'lookups' )]
-	public function test_a_background_request_may_reuse_only_when_it_decides_nothing( array $query, array $form, bool $admin_ajax, bool $expected ): void {
-		self::assertSame( $expected, PageReadReuseWindow::allows_lookup( $query, $query + $form, $admin_ajax ) );
-	}
-
-	public function test_the_pause_is_read_once_for_a_page_and_every_time_for_a_decision(): void {
-		$db       = $this->database();
-		$db->rows = [ [ 'option_id' => '7', 'option_value' => 'open' ] ];
-		$store    = new WpdbEmergencyPauseStore();
-		PageReadReuse::open();
-		self::assertSame( 'open', $store->read()?->value );
-		$db->rows = [ [ 'option_id' => '7', 'option_value' => 'paused' ] ];
-		self::assertSame( 'open', $store->read()?->value );
-		self::assertSame( 1, $db->reads );
-
-		( new PageReadReuseWindow() )->close();
-		self::assertSame( 'paused', $store->read()?->value, 'Adding to the cart or ordering sees a pause at once.' );
-	}
-
 	private function database(): object {
 		return $GLOBALS['wpdb'] = new class() {
 			public string $prefix     = 'wp_';
@@ -193,16 +142,6 @@ final class PageReadReuseTest extends TestCase {
 			public int $reads         = 0;
 			/** @var list<array<string, string>> */
 			public array $rows = [ [ 'v' => 'first' ] ];
-
-			public string $options = 'wp_options';
-
-			public function query( string $sql ): int {
-				return 0;
-			}
-
-			public function get_row( string $sql, string $output ): ?array {
-				return $this->get_results( $sql, $output )[0] ?? null;
-			}
 
 			public function prepare( string $sql, mixed ...$args ): string {
 				return vsprintf( $sql, $args );

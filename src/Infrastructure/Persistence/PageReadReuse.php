@@ -37,10 +37,6 @@ final class PageReadReuse {
 		return self::$open;
 	}
 
-	public static function remembers( string $sql ): bool {
-		return self::$open && isset( self::$rows[ $sql ] );
-	}
-
 	/** Same answer as $wpdb->get_results( $sql, ARRAY_A ). A failed read is never kept. */
 	public static function results( string $sql ): mixed {
 		global $wpdb;
@@ -57,19 +53,5 @@ final class PageReadReuse {
 		}
 
 		return $rows;
-	}
-
-	/** Same answer as $wpdb->get_row( $sql, ARRAY_A ), for a statement that asks for one row. */
-	public static function row( string $sql ): mixed {
-		global $wpdb;
-
-		if ( ! self::$open ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
-			return $wpdb->get_row( $sql, ARRAY_A );
-		}
-
-		$rows = self::results( $sql );
-
-		return is_array( $rows ) ? ( $rows[0] ?? null ) : null;
 	}
 }

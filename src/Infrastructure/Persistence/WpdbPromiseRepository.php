@@ -17,10 +17,7 @@ final class WpdbPromiseRepository {
 	private array $created_baselines = [];
 	private array $created_objects = [];
 	private bool $ready = false;
-	/** @var array<string, list<array>> Answers of this session's own snapshot, by statement. Only with $snapshot. */
-	private array $answers = [];
-	/** @param bool $snapshot Only for a read-only session without row locks: inside its one consistent snapshot the same statement has the same answer, so it is asked once. */
-	public function __construct( private readonly OperationSession $session, private readonly PromiseSiteBinding $binding, private readonly bool $snapshot = false ) {
+	public function __construct( private readonly OperationSession $session, private readonly PromiseSiteBinding $binding ) {
 		$binding->assert_session( $session );
 		foreach ( PromiseStorageSchema::SUFFIXES as $suffix ) { $this->tables[$suffix] = WpdbOperationRecordRepository::table_name( $session, $suffix ); }
 	}
@@ -186,8 +183,7 @@ final class WpdbPromiseRepository {
 		$out = []; foreach ( $rows as $row ) { $baseline = 'promise_objects' === $suffix && isset( $this->created_objects[$row['id'] ?? 0] ); $out[] = $this->validate_row( $suffix, $row, $baseline ); } return $out;
 	}
 	private function raw_rows( string $sql, array $limits ): array {
-		$this->assert_owned(); if ( $this->snapshot && isset( $this->answers[$sql] ) ) { return $this->answers[$sql]; }
-		try { $rows = $this->session->get_results( $sql ); } catch ( \Throwable ) { self::fail(); }
+		$this->assert_owned(); try { $rows = $this->session->get_results( $sql ); } catch ( \Throwable ) { self::fail(); }
 		if ( false === $rows || ! array_is_list( $rows ) ) { self::fail(); }
 		foreach ( $rows as &$row ) {
 			if ( ! is_array( $row ) ) { self::fail(); }
@@ -196,7 +192,7 @@ final class WpdbPromiseRepository {
 				if ( null !== $bytes ) { try { $count = 0 === $bytes || '0' === $bytes ? 0 : WpdbOperationRecordRepository::positive_integer( $bytes ); } catch ( \Throwable ) { self::fail(); } if ( $count > $limit || ! is_string( $row[$field] ?? null ) || strlen( $row[$field] ) !== $count ) { self::fail(); } }
 				elseif ( null !== ( $row[$field] ?? null ) ) { self::fail(); } unset( $row[$marker] );
 			}
-		} unset( $row ); if ( $this->snapshot ) { $this->answers[$sql] = $rows; } return $rows;
+		} unset( $row ); return $rows;
 	}
 	private function validate_row( string $suffix, array $row, bool $allow_baseline = false ): array {
 		try { return match ( $suffix ) { 'promise_objects' => PromiseStoredObject::from_row( $row, $this->binding, $allow_baseline )->row(), 'promise_versions' => PromiseStoredVersion::from_row( $row, $this->binding )->row(), 'promise_assignments' => PromiseStoredAssignment::from_row( $row, $this->binding, $allow_baseline )->row() }; } catch ( \Throwable ) { self::fail(); }
