@@ -35,6 +35,7 @@ Not on staging yet. The number dev.59 is kept for other work.
 - **Added:** the checkout refuses an address whose town lies in another region than the one chosen, such as Kumasi with Greater Accra. Until now the region alone decided the price and the route. The customer reads which region the town is in and corrects either of the two. It covers delivery lines, a separate shipping address, and both checkouts. Pickup is never refused.
 - **Added:** that check speaks only when there is no doubt. A town that isn't on the place list passes, and so does a name that the chosen region has too, a small place whose name several other regions share, a name that is part of a longer one in the chosen region (Ningo and Old Ningo), and a pair of regions that used to be one. Without a loaded [location pack](docs/training/14-LOCATION-PACKS-AND-GEOGRAPHY.md) it does nothing.
 - **Fixed:** a message that holds for several lines stands once on the checkout.
+- **Added:** WooCommerce's own order answers show the promised delivery days, so that the Commerce Bridge can read them: from, to and time zone for each delivery, without internal ids. Read only. See the [API guide](docs/api/README.md#hidden-order-fields-in-woocommerces-own-answers).
 - **Database:** no change.
 
 ## 1.0.0-m3.0-dev.58, 27 December 2026 (development, database 16)
