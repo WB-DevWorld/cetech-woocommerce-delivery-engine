@@ -12,7 +12,7 @@ Issue: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/
 
 Frozen predecessor: `1.0.0-dev.pdp-precision.1` / `dd078712bd97024d49ccd208a0b9d7e82d25f857`. Do not overwrite or rebuild that ZIP.
 
-> Since `dev.54.8` and `dev.63`, a shopper always gives region, town and area where a place list is loaded, whatever the Delivery Areas hold (`ShopperDeliveryLocationPrecision::evaluate()`). The rule below still decides for other systems, for items already in a basket (`evaluate_price()`), and for a product page that was stored before the update and has no area field (`PageWithoutAreaField`).
+> Since `dev.54.8` and `dev.63`, a shopper always gives region, town and area in the shop's own country and wherever a place list is loaded, whatever the Delivery Areas hold (`ShopperDeliveryLocationPrecision::evaluate()`). The rule below still decides for other systems, for items already in a basket (`evaluate_price()`), and for a product page that was stored before the update and has no area field (`PageWithoutAreaField`).
 
 ## Defect
 
