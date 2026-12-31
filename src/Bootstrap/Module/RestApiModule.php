@@ -197,8 +197,8 @@ final class RestApiModule implements PluginModule {
 			static fn ( string $key ): ?string => ( new DeliverySetupRevision( $c->get( ScopedConfigurationRepositoryInterface::class ), $c->get( DeliveryOfferRepositoryInterface::class ), $c->get( PickupLocationRepositoryInterface::class ) ) )->of( $key ),
 			static fn ( int $product_id, int $variation_id ): array => $c->get( CartDeliverySelectionCapture::class )->assess_product_selection( $product_id, $variation_id ),
 			static fn ( array $options, MatchingLocation $place, int $product_id, int $variation_id, int $quantity ): array => [
-				'complete' => $c->get( ShopperDeliveryLocationPrecision::class )->evaluate_price( $place )->sufficient,
-				'options'  => $c->get( LocationAwareDeliveryOptions::class )->filter( $options, $place, ShopCurrency::of_cart(), ProductPageQuoteContext::from_request( $product_id, $variation_id, $quantity ), false ),
+				'complete' => $c->get( ShopperDeliveryLocationPrecision::class )->evaluate( $place )->sufficient,
+				'options'  => $c->get( LocationAwareDeliveryOptions::class )->filter( $options, $place, ShopCurrency::of_cart(), ProductPageQuoteContext::from_request( $product_id, $variation_id, $quantity ) ),
 			],
 			static function ( int $product_id, int $variation_id ) use ( $c ): string {
 				$source = $c->get( ProductDeliveryConfigurationSourceInterface::class );
@@ -234,7 +234,7 @@ final class RestApiModule implements PluginModule {
 			$c->get( CoverageGroupRepositoryInterface::class ),
 			$c->get( CanonicalLocationRepositoryInterface::class ),
 			$c->get( RateQuoteEngine::class ),
-			static fn ( MatchingLocation $place ): bool => $c->get( ShopperDeliveryLocationPrecision::class )->evaluate_price( $place )->sufficient,
+			static fn ( MatchingLocation $place ): bool => $c->get( ShopperDeliveryLocationPrecision::class )->evaluate( $place )->sufficient,
 			static fn ( int $option_id, MatchingLocation $place ): bool => $c->get( LocationOfferQuoteProbe::class )->offer_quotes_for_location( $option_id, $place, ShopCurrency::of_cart() ),
 			static fn ( int $option_id, string $country ): bool => FeeAfterOrder::covers( $option_id, [ 'country' => $country ] ),
 			static fn (): string => ShopCurrency::of_cart()

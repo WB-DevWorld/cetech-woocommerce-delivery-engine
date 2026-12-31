@@ -7,7 +7,7 @@ namespace CetechDeliveryEngine\Domain\CustomerContext;
 /**
  * Complete physical delivery address plus separately stored recipient/contact.
  *
- * Delivery-location identity uses country, state, city, area, postcode, address_1,
+ * Delivery-location identity uses country, state, city, postcode, address_1,
  * address_2 only. Recipient fields never enter that identity.
  */
 final class DeliveryAddress {
@@ -66,8 +66,7 @@ final class DeliveryAddress {
 			$this->matching->city_identity,
 			$this->matching->postcode_identity,
 			$this->address_1_identity,
-			$this->address_2_identity,
-			$this->matching->area_identity
+			$this->address_2_identity
 		);
 	}
 

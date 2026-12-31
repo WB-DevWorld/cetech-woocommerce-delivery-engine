@@ -386,8 +386,7 @@
 	box-sizing: border-box;
 }
 
-.cetech-de-locality-results,
-.cetech-de-area-results {
+.cetech-de-locality-results {
 	list-style: none;
 	margin: 0.15rem 0 0;
 	padding: 0;
@@ -402,8 +401,7 @@
 	grid-column: 1 / -1;
 }
 
-.cetech-de-locality-results [role="option"],
-.cetech-de-area-results [role="option"] {
+.cetech-de-locality-results [role="option"] {
 	padding: 0.6rem 0.75rem;
 	min-height: 2.75rem;
 	box-sizing: border-box;
@@ -411,51 +409,9 @@
 }
 
 .cetech-de-locality-results [role="option"]:focus,
-.cetech-de-locality-results [role="option"]:hover,
-.cetech-de-area-results [role="option"]:focus,
-.cetech-de-area-results [role="option"]:hover {
+.cetech-de-locality-results [role="option"]:hover {
 	outline: 2px solid #2271b1;
 	outline-offset: -2px;
-}
-
-.cetech-de-matching-location__hint {
-	display: block;
-	margin: 0.25rem 0 0;
-	font-size: 0.875em;
-	opacity: 0.85;
-}
-
-/* A remembered place asks for its prices first; the fields come back only when they are needed. */
-[data-cetech-de-restoring="1"] [data-cetech-de-location-panel] {
-	display: none;
-}
-
-.cetech-de-basket-note {
-	margin: 0.75em 0 0;
-	padding: 0.6rem 0.75rem;
-	border-inline-start: 3px solid #2271b1;
-	border-radius: 0.25rem;
-	background: #f0f6fc;
-	color: #1d2327;
-	line-height: 1.5;
-}
-
-.cetech-de-basket-note p {
-	margin: 0;
-}
-
-.cetech-de-basket-note label {
-	display: block;
-	padding: 0.35rem 0;
-	font-weight: 600;
-}
-
-.cetech-de-basket-note__effect {
-	font-size: 0.9em;
-}
-
-[data-cetech-de-active-choice="store_pickup"] .cetech-de-basket-note {
-	display: none;
 }
 
 .cetech-de-delivery-selector__location {

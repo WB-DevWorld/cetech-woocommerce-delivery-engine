@@ -49,8 +49,7 @@ final class LocationIdentity {
 		string $state,
 		string $city,
 		string $postcode,
-		string $canonical_location_key = '',
-		string $area = ''
+		string $canonical_location_key = ''
 	): string {
 		return self::hash(
 			self::KIND_MATCHING,
@@ -60,7 +59,7 @@ final class LocationIdentity {
 				'country'                => $country,
 				'postcode'               => $postcode,
 				'state'                  => $state,
-			] + ( '' === $area ? [] : [ 'area' => $area ] ) // Places saved before areas existed keep their hash.
+			]
 		);
 	}
 
@@ -70,8 +69,7 @@ final class LocationIdentity {
 		string $city,
 		string $postcode,
 		string $address_1,
-		string $address_2,
-		string $area = ''
+		string $address_2
 	): string {
 		return self::hash(
 			self::KIND_DELIVERY_LOCATION,
@@ -82,7 +80,7 @@ final class LocationIdentity {
 				'country'   => $country,
 				'postcode'  => $postcode,
 				'state'     => $state,
-			] + ( '' === $area ? [] : [ 'area' => $area ] )
+			]
 		);
 	}
 

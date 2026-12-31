@@ -31,10 +31,6 @@ final class StorefrontGeographyEndpoint {
 
 	public const CACHE_TTL = 120;
 
-	/**
-	 * @param (\Closure(CanonicalLocation, string, int): list<CanonicalLocation>)|null $nearby    Town, typed text, limit => places around it.
-	 * @param (\Closure(string): bool)|null                                           $asks_area Whether shoppers in this country give their area.
-	 */
 	public function __construct(
 		private CanonicalLocationRepositoryInterface $locations,
 		private CanonicalLocationResolver $resolver,
@@ -42,9 +38,7 @@ final class StorefrontGeographyEndpoint {
 		private ?\CetechDeliveryEngine\Domain\Geography\ProviderMappingRepositoryInterface $mappings = null,
 		private ?GeographyPostcodeRelevance $postcodes = null,
 		private ?ManagedGeographyCache $managed_cache = null,
-		private ?ServedPlaces $served = null,
-		private ?\Closure $nearby = null,
-		private ?\Closure $asks_area = null
+		private ?ServedPlaces $served = null
 	) {
 	}
 
@@ -102,10 +96,6 @@ final class StorefrontGeographyEndpoint {
 		$page    = max( 1, (int) ( $_REQUEST['page'] ?? 1 ) );
 		$token   = sanitize_text_field( wp_unslash( (string) ( $_REQUEST['request_token'] ?? '' ) ) );
 
-		if ( isset( $_REQUEST['near'] ) ) {
-			$this->answer_areas( $country, sanitize_text_field( wp_unslash( (string) $_REQUEST['near'] ) ), $query, $token );
-		}
-
 		$parent_supplied = '' !== $parent;
 		$parent_location = $parent_supplied ? $this->resolver->require_valid_key( $parent, $country ) : null;
 		if ( $parent_supplied && null === $parent_location ) {
@@ -138,49 +128,6 @@ final class StorefrontGeographyEndpoint {
 		wp_send_json_success( $payload );
 	}
 
-	/**
-	 * Suggestions for the area field: places of the town list around the chosen town.
-	 *
-	 * @return never
-	 */
-	private function answer_areas( string $country, string $town_key, string $query, string $token ): void {
-		if ( ! $this->allow_request() ) {
-			wp_send_json_error( [ 'message' => __( 'Please wait and try again.', 'cetech-woocommerce-delivery-engine' ) ], 429 );
-		}
-
-		wp_send_json_success( [ 'request_token' => $token ] + $this->areas( $country, $town_key, $query ) );
-	}
-
-	/** @return array<string, mixed> The areas, from the shop's place cache when they were asked for before. */
-	private function areas( string $country, string $town_key, string $query ): array {
-		$ticket = $this->cache_lookup( 'search', $country, $town_key, $query, '1|areas', 1 );
-		$cached = $ticket?->payload();
-		if ( is_array( $cached ) ) {
-			return $cached;
-		}
-		$payload = $this->areas_result( $country, $town_key, $query );
-		$this->cache_set( $ticket, $payload );
-
-		return $payload;
-	}
-
-	/** @return array{items: list<array<string, mixed>>, page: int, total: int, has_more: false, has_pack: bool} */
-	public function areas_result( string $country, string $town_key, string $query ): array {
-		$town  = '' !== $town_key ? $this->resolver->require_valid_key( $town_key, $country ) : null;
-		$found = null !== $town && $town->isLocality() && null !== $this->nearby ? ( $this->nearby )( $town, $query, 25 ) : [];
-
-		return [
-			'items'    => array_map(
-				static fn ( CanonicalLocation $place ): array => [ 'key' => $place->location_key, 'name' => $place->canonical_name, 'type' => $place->location_type->value, 'label' => $place->canonical_name, 'breadcrumb' => '' ],
-				$found
-			),
-			'page'     => 1,
-			'total'    => count( $found ),
-			'has_more' => false,
-			'has_pack' => $this->country_has_locality_pack( $country ),
-		];
-	}
-
 	public function handle_postcode(): void {
 		$this->verify( self::POSTCODE_ACTION );
 		$country   = strtoupper( sanitize_text_field( wp_unslash( (string) ( $_REQUEST['country'] ?? '' ) ) ) );
@@ -188,7 +135,7 @@ final class StorefrontGeographyEndpoint {
 		$ticket = $this->cache_lookup( 'postcode', $country, $parent, '', '', 1 );
 		$cached = $ticket?->payload();
 		if ( is_array( $cached ) ) {
-			wp_send_json_success( $cached + $this->with_areas( $country, $parent ) );
+			wp_send_json_success( $cached );
 		}
 		if ( ! $this->allow_request() ) {
 			wp_send_json_error( [ 'message' => __( 'Please wait and try again.', 'cetech-woocommerce-delivery-engine' ) ], 429 );
@@ -198,21 +145,7 @@ final class StorefrontGeographyEndpoint {
 			: $this->country_requires_postcode( $country );
 		$payload = [ 'required' => $visible, 'visible' => $visible ];
 		$this->cache_set( $ticket, $payload );
-		wp_send_json_success( $payload + $this->with_areas( $country, $parent ) );
-	}
-
-	/**
-	 * The product page asks about the postcode once a town is picked. The town's areas travel with
-	 * that answer, which saves the page a request of its own.
-	 *
-	 * @return array{areas?: list<array<string, mixed>>}
-	 */
-	private function with_areas( string $country, string $town_key ): array {
-		if ( null === $this->nearby || '' === $town_key || empty( $_REQUEST['areas'] ) ) {
-			return [];
-		}
-
-		return [ 'areas' => (array) ( $this->areas( $country, $town_key, '' )['items'] ?? [] ) ];
+		wp_send_json_success( $payload );
 	}
 
 	/**
@@ -273,7 +206,7 @@ final class StorefrontGeographyEndpoint {
 				'items'      => [],
 				'page'       => max( 1, $page ),
 				'has_more'   => false,
-				'label'      => GeographyAdminLabels::shopper_label( $country ),
+				'label'      => GeographyAdminLabels::administrative_area_label( $country ),
 				'skip_admin' => GeographyLocationType::Administrative === $location_type,
 			];
 		}
@@ -302,12 +235,11 @@ final class StorefrontGeographyEndpoint {
 			'page'       => $page,
 			'total'      => $total,
 			'has_more'   => ( $page * $limit ) < $total,
-			'label'      => GeographyAdminLabels::shopper_label( $country ),
+			'label'      => GeographyAdminLabels::administrative_area_label( $country ),
 			'skip_admin' => GeographyLocationType::Administrative === $location_type && 0 === $total,
 		];
 		if ( $served ) {
-			$result['has_pack']  = $this->country_has_locality_pack( $country );
-			$result['asks_area'] = null !== $this->asks_area && ( $this->asks_area )( $country );
+			$result['has_pack'] = $this->country_has_locality_pack( $country );
 		}
 
 		return $result;

@@ -61,8 +61,6 @@ final class ClassicPdpContextPayload {
 				'city'                    => (string) ( $raw['city'] ?? '' ),
 				'postcode'                => (string) ( $raw['postcode'] ?? '' ),
 				'canonical_location_key'  => (string) ( $raw['canonical_location_key'] ?? $raw['location_key'] ?? '' ),
-				'area'                    => (string) ( $raw['area'] ?? '' ),
-				'area_key'                => (string) ( $raw['area_key'] ?? '' ),
 			]
 		);
 

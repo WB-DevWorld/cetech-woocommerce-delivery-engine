@@ -95,15 +95,6 @@
 		return field ? String(field.value || '') : '';
 	}
 
-	/** The area for a request. Left out when the page is older than its field, so that the server doesn't ask for it. */
-	function withArea(scope, fields) {
-		if (scope && scope.querySelector('[name="cetech_de_matching_area"]')) {
-			fields.area = fieldValue(scope, 'cetech_de_matching_area');
-			fields.area_key = fieldValue(scope, 'cetech_de_matching_area_key');
-		}
-		return fields;
-	}
-
 	/** Takes the label off an estimate, in English (older saved texts) and in the shop's language. */
 	function withoutEstimateLabel(text, config) {
 		var line = String(text || '').replace(/^Estimated(?:\s+delivery)?\s*:?\s+/i, '').trim();
@@ -183,13 +174,13 @@
 		var checked = root.querySelector('input[name="cetech_de_delivery_option_key"]:checked:not([disabled])');
 		var choiceSwitch = root.querySelector('[data-cetech-de-choice-switch]:checked');
 		return {
-			matching_location: withArea(loc, {
+			matching_location: {
 				country: fieldValue(loc, 'cetech_de_matching_country'),
 				state: fieldValue(loc, 'cetech_de_matching_state'),
 				city: fieldValue(loc, 'cetech_de_matching_city'),
 				postcode: fieldValue(loc, 'cetech_de_matching_postcode'),
 				canonical_location_key: fieldValue(loc, 'cetech_de_matching_location_key')
-			}),
+			},
 			display_key: checked ? String(checked.value || '') : '',
 			fulfilment_choice: choiceSwitch
 				? String(choiceSwitch.value || '')
@@ -291,293 +282,8 @@
 		if (locationRoot.getAttribute('data-cetech-de-cascade') !== '1' || locationRoot.getAttribute('data-cetech-de-place-started') === '1') {
 			return;
 		}
-		if (locationRoot.getAttribute('data-cetech-de-restored')) {
-			// A remembered place asks for its prices once. Its region list waits until "Change".
-			if (locationRoot.getAttribute('data-cetech-de-restored') === '1') {
-				locationRoot.setAttribute('data-cetech-de-restored', 'used');
-				locationRoot.dispatchEvent(new window.Event('cetech-de-place-restored'));
-			}
-			return;
-		}
 		locationRoot.setAttribute('data-cetech-de-place-started', '1');
 		locationRoot.dispatchEvent(new window.Event('cetech-de-place-start'));
-	}
-
-	/** The fields of a remembered place are about to be used, so their lists are loaded now. */
-	function openRestoredPlace(root) {
-		var locationRoot = root.querySelector('[data-cetech-de-restored]');
-		if (locationRoot) {
-			locationRoot.removeAttribute('data-cetech-de-restored');
-			startDefaultPlace(root);
-		}
-	}
-
-	/*
-	 * The last place, kept in this browser for the next product. Product pages can come from a page
-	 * cache, which is the same for everybody, so the server cannot always print it. Region, town and
-	 * area only, never a street or a name. A place the server did print is the newer one and wins.
-	 */
-
-	var PLACE_STORE = 'cetech_de_place';
-	var PLACE_DAYS = 90;
-	var heldPlace = null;
-
-	function rememberedPlace() {
-		var place = heldPlace;
-		try {
-			place = JSON.parse(window.localStorage.getItem(PLACE_STORE) || 'null') || place;
-		} catch (e) {
-			/* storage is switched off: this page's own memory is all there is */
-		}
-		if (!place || typeof place !== 'object' || !place.savedAt || Date.now() - place.savedAt > PLACE_DAYS * 86400000) {
-			return {};
-		}
-		return place;
-	}
-
-	function keepPlace(changes) {
-		var place = Object.assign({}, rememberedPlace(), changes, { savedAt: Date.now() });
-		heldPlace = place;
-		try {
-			window.localStorage.setItem(PLACE_STORE, JSON.stringify(place));
-		} catch (e) {
-			/* full or switched off */
-		}
-	}
-
-	/** Called when the server has given prices for the place in the fields. */
-	function rememberPlace(root) {
-		var place = currentPayload(root).matching_location;
-		if (!place.country || !place.city) {
-			return;
-		}
-		var region = root.querySelector('[name="cetech_de_matching_state"]');
-		var chosen = region && region.options && region.selectedIndex >= 0 ? region.options[region.selectedIndex] : null;
-		place.region_name = chosen && chosen.value ? textOf(chosen) : '';
-		place.region_key = chosen ? chosen.getAttribute('data-location-key') || '' : '';
-		keepPlace({ location: place });
-	}
-
-	function fillPlace(locationRoot, place) {
-		var country = locationRoot.querySelector('[name="cetech_de_matching_country"]');
-		if (!country) {
-			return false;
-		}
-		if (country.tagName === 'SELECT') {
-			if (!Array.prototype.some.call(country.options, function (option) { return option.value === place.country; })) {
-				return false;
-			}
-			country.value = place.country;
-		} else if (country.value !== place.country) {
-			return false;
-		}
-		var region = locationRoot.querySelector('[name="cetech_de_matching_state"]');
-		if (region && place.state) {
-			if (region.tagName === 'SELECT' && !Array.prototype.some.call(region.options, function (option) { return option.value === place.state; })) {
-				var option = document.createElement('option');
-				option.value = place.state;
-				option.setAttribute('data-location-key', place.region_key || '');
-				option.textContent = place.region_name || place.state;
-				region.appendChild(option);
-			}
-			region.value = place.state;
-			if (region.tagName !== 'SELECT') {
-				region.setAttribute('data-location-key', place.region_key || '');
-			}
-		}
-		[['city', 'city'], ['postcode', 'postcode'], ['location_key', 'canonical_location_key'], ['area', 'area'], ['area_key', 'area_key']].forEach(function (pair) {
-			var field = locationRoot.querySelector('[name="cetech_de_matching_' + pair[0] + '"]');
-			if (field) {
-				field.value = String(place[pair[1]] || '');
-			}
-		});
-		return true;
-	}
-
-	/** Once per page: the last place, and Delivery when that is what the shopper chose last. */
-	function restorePlace(root) {
-		var locationRoot = root.querySelector('[data-cetech-de-matching-location]');
-		if (!locationRoot || root.getAttribute('data-cetech-de-remembered') === '1') {
-			return;
-		}
-		root.setAttribute('data-cetech-de-remembered', '1');
-		var last = rememberedPlace();
-		if (holdsDefaultPlace(locationRoot) && last.location && fillPlace(locationRoot, last.location)) {
-			locationRoot.setAttribute('data-cetech-de-default-place', '0');
-			locationRoot.setAttribute('data-cetech-de-restored', '1');
-			Array.prototype.forEach.call(locationRoot.querySelectorAll('[data-cetech-de-reveal]'), function (node) {
-				var control = node.querySelector('select, input:not([type="hidden"])');
-				node.hidden = !(control && control.value);
-			});
-			if (last.choice === 'delivery') {
-				root.setAttribute('data-cetech-de-restoring', '1');
-			}
-		}
-		if (last.choice !== 'delivery' || holdsDefaultPlace(locationRoot) || !fieldValue(locationRoot, 'cetech_de_matching_city')) {
-			return;
-		}
-		if (!root.getAttribute('data-cetech-de-active-choice')) {
-			root.setAttribute('data-cetech-de-active-choice', 'delivery');
-		}
-		var delivery = root.querySelector('[data-cetech-de-choice-switch][value="delivery"]:not([disabled])');
-		if (delivery && !root.querySelector('[data-cetech-de-choice-switch]:checked')) {
-			delivery.checked = true;
-		} else if (!delivery) {
-			root.removeAttribute('data-cetech-de-restoring');
-		}
-		preferLastOption(root);
-	}
-
-	function optionLabel(input) {
-		var card = input.closest('.cetech-de-delivery-option');
-		return textOf(card ? card.querySelector('.cetech-de-delivery-option__label') : null);
-	}
-
-	/** The option chosen last ("Next day") stays the chosen one where this product has it too. */
-	function preferLastOption(root) {
-		var label = rememberedPlace().option;
-		var panel = label ? root.querySelector('[data-cetech-de-choice-panel="delivery"]') : null;
-		if (!panel || panel.hidden) {
-			return;
-		}
-		var same = Array.prototype.filter.call(panel.querySelectorAll('input[name="cetech_de_delivery_option_key"]'), function (input) {
-			return optionLabel(input) === label;
-		});
-		if (same.length === 1) {
-			same[0].checked = true;
-		}
-	}
-
-	/** What the page does with every answer about a place, for products with and without options. */
-	function placeAnswered(root, data) {
-		root.removeAttribute('data-cetech-de-restoring');
-		var locationRoot = root.querySelector('[data-cetech-de-matching-location]');
-		if (!locationRoot) {
-			return;
-		}
-		var level = data.status === 'need_precision' && data.precision ? String(data.precision.required_level || '') : '';
-		if (level === 'region' || level === 'locality' || level === 'area') {
-			setReveal(locationRoot, level, true);
-		}
-		if (data.status === 'ok') {
-			preferLastOption(root);
-			rememberPlace(root);
-		} else {
-			openRestoredPlace(root);
-		}
-		showBasketNote(root, data.basket || null, data.locality || '');
-	}
-
-	/** Says that the basket goes elsewhere, and offers to bring it along. */
-	function showBasketNote(root, basket, place) {
-		var note = root.querySelector('[data-cetech-de-basket-note]');
-		var i18n = (window.cetechDeMatchingLocation || {}).i18n || {};
-		if (!basket || !basket.place || !i18n.basketElsewhere) {
-			if (note) {
-				note.parentNode.removeChild(note);
-			}
-			return;
-		}
-		var key = basket.place + '|' + place;
-		if (note && note.getAttribute('data-cetech-de-basket-note') === key) {
-			return;
-		}
-		if (note) {
-			note.parentNode.removeChild(note);
-		}
-		note = document.createElement('div');
-		note.className = 'cetech-de-basket-note';
-		note.setAttribute('data-cetech-de-basket-note', key);
-		var says = document.createElement('p');
-		says.setAttribute('role', 'status');
-		says.textContent = String(i18n.basketElsewhere).replace('%s', function () { return basket.place; });
-		var label = document.createElement('label');
-		var box = document.createElement('input');
-		box.type = 'checkbox';
-		box.name = 'cetech_de_move_basket';
-		box.value = '1';
-		box.checked = true;
-		label.appendChild(box);
-		label.appendChild(document.createTextNode(' ' + String(i18n.basketMove || '').replace('%s', function () { return place; })));
-		var effect = document.createElement('p');
-		effect.className = 'cetech-de-basket-note__effect';
-		function explain() {
-			effect.textContent = (box.checked ? i18n.basketMoveOn : i18n.basketMoveOff) || '';
-		}
-		box.addEventListener('change', function (event) {
-			event.stopPropagation();
-			explain();
-		});
-		explain();
-		note.appendChild(says);
-		note.appendChild(label);
-		note.appendChild(effect);
-		root.appendChild(note);
-	}
-
-	/** Takes the prices of the earlier place away. The pickup choices stay: they need no place. */
-	function dropDeliveryOptions(root) {
-		var optionsEl = root.querySelector('[data-cetech-de-options]');
-		var panel = optionsEl ? optionsEl.querySelector('[data-cetech-de-choice-panel="delivery"]') : null;
-		if (!panel) {
-			if (optionsEl && !optionsEl.querySelector('[data-cetech-de-choice-panel]')) {
-				optionsEl.innerHTML = '';
-			}
-			return;
-		}
-		panel.setAttribute('data-cetech-de-locality', '');
-		Array.prototype.forEach.call(panel.querySelectorAll('.cetech-de-delivery-option, .cetech-de-delivery-option-group__heading'), function (node) {
-			node.parentNode.removeChild(node);
-		});
-	}
-
-	/** What is still missing of the place, as far as the page can tell: '' when it is complete or unknown. */
-	function missingPart(locationRoot) {
-		// A stored page from before the area field can't ask for an area; the server knows that too.
-		if (locationRoot.getAttribute('data-cetech-de-asks-area') !== '1' || !locationRoot.querySelector('[name="cetech_de_matching_area"]')) {
-			return '';
-		}
-		var region = locationRoot.querySelector('[data-cetech-de-reveal="region"]');
-		var hasRegion = !region || region.hidden || !!fieldValue(locationRoot, 'cetech_de_matching_state');
-		if (!fieldValue(locationRoot, 'cetech_de_matching_city').trim()) {
-			return hasRegion && !(region && region.hidden) ? 'locality' : 'region';
-		}
-		if (!hasRegion) {
-			return 'region';
-		}
-		return fieldValue(locationRoot, 'cetech_de_matching_area').trim() ? '' : 'area';
-	}
-
-	/**
-	 * Half a place has no price, and the server would only say so. The page says it itself, which
-	 * saves a request at every step. False when the server has to be asked.
-	 */
-	function askForRest(root) {
-		var locationRoot = root.querySelector('[data-cetech-de-matching-location]');
-		var missing = locationRoot && root.querySelector('[data-cetech-de-choice-switch]') ? missingPart(locationRoot) : '';
-		if (!missing) {
-			return false;
-		}
-		var i18n = (window.cetechDeMatchingLocation || {}).i18n || {};
-		var status = root.querySelector('[data-cetech-de-status]');
-		if (status) {
-			status.textContent = { region: i18n.needPrecisionRegion, locality: i18n.needPrecision, area: i18n.needPrecisionArea }[missing] || '';
-		}
-		if (missing === 'area') {
-			setReveal(locationRoot, 'area', true);
-		}
-		root.removeAttribute('data-cetech-de-restoring');
-		dropDeliveryOptions(root);
-		showBasketNote(root, null, '');
-		writePayload(root);
-		syncSelectionLine(root);
-		setOptionsLoading(root, false, true);
-		return true;
-	}
-
-	function moveBasket(root) {
-		var box = root.querySelector('input[name="cetech_de_move_basket"]');
-		return !!(box && box.checked && root.getAttribute('data-cetech-de-active-choice') === 'delivery');
 	}
 
 	function textOf(node) {
@@ -680,7 +386,6 @@
 	}
 
 	function expandChooser(root) {
-		openRestoredPlace(root);
 		root.setAttribute('data-cetech-de-changing', '1');
 		root.removeAttribute('data-cetech-de-collapsed');
 		var line = root.querySelector('[data-cetech-de-selection-line]');
@@ -709,9 +414,6 @@
 				return;
 			}
 			root.removeAttribute('data-cetech-de-changing');
-			if (event.type === 'change' && root.getAttribute('data-cetech-de-active-choice') === 'delivery') {
-				keepPlace({ option: optionLabel(target) });
-			}
 			writePayload(root);
 			syncSelectionLine(root);
 		}
@@ -788,7 +490,6 @@
 
 		bridgeForm(root);
 		placeChoiceFirst(root);
-		restorePlace(root);
 
 		var switches = root.querySelectorAll('[data-cetech-de-choice-switch]');
 		if (switches.length && root.getAttribute('data-cetech-de-switch-bound') !== '1') {
@@ -797,7 +498,6 @@
 					if (!input.checked) {
 						return;
 					}
-					keepPlace({ choice: String(input.value || '') });
 					setPanelActive(root, input.value);
 				});
 			});
@@ -877,37 +577,7 @@
 		return root.querySelector('input[name="cetech_de_delivery_option_key"]:checked:not([disabled])');
 	}
 
-	/*
-	 * The button can move between pressing and letting go: the options reload when the shopper leaves a
-	 * field to press it. The browser then gives the click to what holds the button, and nothing happens.
-	 */
-
-	var STILL = 10; // Pixels a finger or mouse may move and still mean a press.
-	var pointedAt = null;
-
-	function rememberPointer(event) {
-		var button = event.target && event.target.closest ? event.target.closest('.single_add_to_cart_button') : null;
-		pointedAt = button && event.isPrimary !== false && !event.button ? { button: button, x: event.clientX, y: event.clientY } : null;
-	}
-
-	/** The button the shopper pressed, when it moved away before they let go. */
-	function movedButton(event) {
-		var pointed = pointedAt;
-		pointedAt = null;
-		if (!pointed || !event.target || event.target === pointed.button || !event.target.contains || !event.target.contains(pointed.button)) {
-			return null;
-		}
-		return Math.abs(event.clientX - pointed.x) <= STILL && Math.abs(event.clientY - pointed.y) <= STILL ? pointed.button : null;
-	}
-
 	function holdPress(event) {
-		var moved = movedButton(event);
-		if (moved) {
-			event.preventDefault();
-			event.stopImmediatePropagation();
-			moved.click();
-			return;
-		}
 		var button = !releasing && event.target && event.target.closest
 			? event.target.closest('button, input[type="submit"], .single_add_to_cart_button')
 			: null;
@@ -1022,7 +692,7 @@
 			: root.querySelector('[data-cetech-de-choice-switch]:not([disabled])');
 		var needsPlace = false;
 		if (!target) {
-			var fields = ['country', 'state', 'city', 'area'].map(function (name) {
+			var fields = ['country', 'state', 'city'].map(function (name) {
 				return root.querySelector('[name="cetech_de_matching_' + name + '"]');
 			}).filter(isShown);
 			var empty = fields.filter(function (field) { return !field.value; })[0];
@@ -1030,63 +700,19 @@
 			target = empty || fields[fields.length - 1] || choice;
 		}
 
-		sayAboveButton(root, (needsPlace ? i18n.enterLocation : i18n.selectOption) || '');
+		clearAsk(root);
+		var message = document.createElement('p');
+		message.className = 'cetech-de-delivery-selector__ask';
+		message.setAttribute('data-cetech-de-ask', '1');
+		message.setAttribute('role', 'alert');
+		message.textContent = (needsPlace ? i18n.enterLocation : i18n.selectOption) || '';
+		root.appendChild(message);
 
 		if (target.scrollIntoView) {
 			// Not under a theme's fixed header or bar.
 			target.scrollIntoView({ block: 'center' });
 		}
 		target.focus({ preventScroll: true });
-	}
-
-	function sayAboveButton(root, text) {
-		clearAsk(root);
-		var message = document.createElement('p');
-		message.className = 'cetech-de-delivery-selector__ask';
-		message.setAttribute('data-cetech-de-ask', '1');
-		message.setAttribute('role', 'alert');
-		message.textContent = text;
-		root.appendChild(message);
-		return message;
-	}
-
-	/*
-	 * A theme can add to the cart in the background. A refusal then comes without a new page, and the
-	 * theme puts it at the top, often out of sight of the button. So it is said above the button too.
-	 */
-
-	function isOnScreen(node) {
-		var box = node.getBoundingClientRect();
-		return isShown(node) && box.bottom > 0 && box.top < (window.innerHeight || 0);
-	}
-
-	function showRefusal(event, xhr, settings) {
-		var sent = settings && typeof settings.data === 'string' ? settings.data : '';
-		var notices = xhr && xhr.responseJSON ? xhr.responseJSON.notices : '';
-		var product = /(?:^|&)add-to-cart=(\d+)/.exec(sent);
-		if (!product || sent.indexOf('cetech_de_') < 0 || typeof notices !== 'string') {
-			return;
-		}
-		var root = Array.prototype.filter.call(document.querySelectorAll('[data-cetech-de-selector]'), function (one) {
-			return one.getAttribute('data-product-id') === product[1] && isShown(one);
-		})[0];
-		if (!root) {
-			return;
-		}
-		clearAsk(root);
-		var errors = '.woocommerce-error, .is-error';
-		var error = new window.DOMParser().parseFromString(notices, 'text/html').querySelector(errors);
-		var text = error ? error.textContent.replace(/\s+/g, ' ').trim() : '';
-		var seen = Array.prototype.some.call(document.querySelectorAll(errors), function (one) {
-			return isOnScreen(one) && one.textContent.replace(/\s+/g, ' ').trim() === text;
-		});
-		if (!text || seen) {
-			return;
-		}
-		var message = sayAboveButton(root, text);
-		if (message.scrollIntoView && !isOnScreen(message)) {
-			message.scrollIntoView({ block: 'center' });
-		}
 	}
 
 	function clearAsk(root) {
@@ -1117,7 +743,6 @@
 
 		var timer = null;
 		var requestToken = 0;
-		var askedFor = null; // The last question, while its answer is on the way or on the page.
 		root.setAttribute('data-cetech-de-options-loading', '0');
 
 		function schedule() {
@@ -1125,20 +750,13 @@
 			timer = window.setTimeout(fetchOptions, 280);
 		}
 
-		// Leaving a field also says "change", often because the shopper presses "Add to cart". The answer
-		// for that place is there already, and loading it again would move the button under the pointer.
-		locationRoot.addEventListener('change', function () {
-			if (question().toString() !== askedFor) {
-				fetchOptions();
-			}
-		});
+		locationRoot.addEventListener('change', fetchOptions);
 		locationRoot.addEventListener('input', schedule);
 		locationRoot.addEventListener('cetech-de-place-start', function () {
 			if (holdsDefaultPlace(locationRoot)) {
 				fetchOptions();
 			}
 		});
-		locationRoot.addEventListener('cetech-de-place-restored', fetchOptions);
 		bindQuantityRefresh(root, schedule);
 		root.setAttribute('data-cetech-de-location-bound', '1');
 
@@ -1146,12 +764,19 @@
 		// (config.refreshOnLoad), ask once now when the page already holds a country; the AJAX payload
 		// carries the promised window. With no location the server HTML stays as it is.
 		// The default country alone waits for startDefaultPlace.
-		// WordPress prints a true of the script settings as "1".
-		if ((config.refreshOnLoad === true || config.refreshOnLoad === '1') && !holdsDefaultPlace(locationRoot) && !locationRoot.getAttribute('data-cetech-de-restored') && fieldValue(locationRoot, 'cetech_de_matching_country')) {
+		if (config.refreshOnLoad === true && !holdsDefaultPlace(locationRoot) && fieldValue(locationRoot, 'cetech_de_matching_country')) {
 			fetchOptions();
 		}
 
-		function question() {
+		function fetchOptions() {
+			var status = root.querySelector('[data-cetech-de-status]');
+			var optionsEl = root.querySelector('[data-cetech-de-options]');
+			var token = ++requestToken;
+			setOptionsLoading(root, true);
+			if (status) {
+				status.textContent = (config.i18n && config.i18n.loading) || '';
+			}
+
 			var body = new window.URLSearchParams();
 			body.set('action', config.action);
 			body.set('nonce', config.nonce);
@@ -1162,28 +787,7 @@
 			body.set('city', fieldValue(locationRoot, 'cetech_de_matching_city'));
 			body.set('postcode', fieldValue(locationRoot, 'cetech_de_matching_postcode'));
 			body.set('location_key', fieldValue(locationRoot, 'cetech_de_matching_location_key'));
-			var area = withArea(locationRoot, {});
-			Object.keys(area).forEach(function (name) { body.set(name, area[name]); });
 			body.set('quantity', String(productQuantity(root)));
-			return body;
-		}
-
-		function fetchOptions() {
-			window.clearTimeout(timer);
-			var status = root.querySelector('[data-cetech-de-status]');
-			var optionsEl = root.querySelector('[data-cetech-de-options]');
-			var token = ++requestToken;
-			if (askForRest(root)) {
-				askedFor = null;
-				return;
-			}
-			setOptionsLoading(root, true);
-			if (status) {
-				status.textContent = (config.i18n && config.i18n.loading) || '';
-			}
-
-			var body = question();
-			askedFor = body.toString();
 
 			requestOptions(config, body).then(function (payload) {
 				if (token !== requestToken) {
@@ -1198,6 +802,19 @@
 						status.textContent = '';
 					} else {
 						status.textContent = data.message || (data.status === 'need_precision' && config.i18n && config.i18n.needPrecision) || '';
+					}
+				}
+				if (data.status === 'need_precision' && data.precision && data.precision.required_level) {
+					var requiredLevel = String(data.precision.required_level || '');
+					if (requiredLevel === 'locality') {
+						Array.prototype.forEach.call(locationRoot.querySelectorAll('[data-cetech-de-reveal="locality"]'), function (node) {
+							node.hidden = false;
+						});
+					}
+					if (requiredLevel === 'region') {
+						Array.prototype.forEach.call(locationRoot.querySelectorAll('[data-cetech-de-reveal="region"]'), function (node) {
+							node.hidden = false;
+						});
 					}
 				}
 				if (optionsEl) {
@@ -1225,21 +842,17 @@
 						radios[0].checked = true;
 						root.removeAttribute('data-cetech-de-changing');
 					}
+					writePayload(root);
+					syncSelectionLine(root);
 				}
-				placeAnswered(root, data);
-				writePayload(root);
-				syncSelectionLine(root);
 				setOptionsLoading(root, false, true);
 			}).catch(function () {
 				if (token !== requestToken) {
 					return;
 				}
-				root.removeAttribute('data-cetech-de-restoring');
-				openRestoredPlace(root);
 				if (status) {
 					status.textContent = (config.i18n && config.i18n.error) || '';
 				}
-				askedFor = null;
 				setOptionsLoading(root, false, false);
 			});
 		}
@@ -1258,13 +871,8 @@
 				state: body.get('state') || '',
 				city: body.get('city') || '',
 				postcode: body.get('postcode') || '',
-				canonical_location_key: body.get('location_key') || '',
-				area: body.get('area') || '',
-				area_key: body.get('area_key') || ''
+				canonical_location_key: body.get('location_key') || ''
 			};
-			if (!body.has('area')) {
-				location.no_area_field = true;
-			}
 			var params = {
 				productId: body.get('product_id'),
 				variationId: body.get('variation_id'),
@@ -1446,214 +1054,6 @@
 		var searchToken = 0;
 		var childrenToken = 0;
 		var postcodeToken = 0;
-		var areaToken = 0;
-		var areaSent = fieldValue(locationRoot, 'cetech_de_matching_area');
-		var foundTowns = [];
-		var nearTown = '';
-		var nearAreas = [];
-
-		function areaField() {
-			return locationRoot.querySelector('[name="cetech_de_matching_area"]');
-		}
-
-		function areaList() {
-			return locationRoot.querySelector('.cetech-de-area-results');
-		}
-
-		function closeAreaList() {
-			var list = areaList();
-			var area = areaField();
-			++areaToken;
-			if (list) {
-				list.hidden = true;
-			}
-			if (area) {
-				area.setAttribute('aria-expanded', 'false');
-			}
-		}
-
-		/** The area belongs to a town: another town, region or country starts it again. */
-		function clearArea() {
-			clearField(locationRoot, 'cetech_de_matching_area');
-			clearField(locationRoot, 'cetech_de_matching_area_key');
-			areaSent = '';
-			closeAreaList();
-		}
-
-		function revealArea() {
-			var city = cityField();
-			setReveal(locationRoot, 'area', locationRoot.getAttribute('data-cetech-de-asks-area') !== '0' && !!(city && city.value.trim()));
-		}
-
-		/** Asks for the prices once the area is complete, not at every letter. */
-		function sendArea() {
-			var area = areaField();
-			var value = area ? area.value.trim() : '';
-			window.clearTimeout(areaPause);
-			writePayload(root);
-			if (value === areaSent) {
-				syncSelectionLine(root);
-				return;
-			}
-			areaSent = value;
-			// The place is complete again, so the chooser may close on the new price.
-			root.removeAttribute('data-cetech-de-changing');
-			locationRoot.dispatchEvent(new window.Event('change', { bubbles: true }));
-		}
-		var areaPause = null;
-
-		function chooseArea(item) {
-			var area = areaField();
-			var key = locationRoot.querySelector('[data-cetech-de-area-key]');
-			area.value = item.name || '';
-			if (key) {
-				key.value = item.key || '';
-			}
-			closeAreaList();
-			areaSent = null;
-			// Leaving the field lets the chooser close on the price.
-			area.blur();
-			sendArea();
-		}
-
-		function listAreas(items) {
-			var list = areaList();
-			var area = areaField();
-			list.innerHTML = '';
-			items.forEach(function (item) {
-				var li = document.createElement('li');
-				li.setAttribute('role', 'option');
-				li.tabIndex = -1;
-				li.textContent = item.name || '';
-				li.addEventListener('click', function () { chooseArea(item); });
-				li.addEventListener('keydown', function (event) {
-					if (event.key === 'Enter' || event.key === ' ') {
-						event.preventDefault();
-						chooseArea(item);
-					}
-				});
-				list.appendChild(li);
-			});
-			list.hidden = !items.length;
-			area.setAttribute('aria-expanded', items.length ? 'true' : 'false');
-		}
-
-		/** The areas nearest to the town came with the town; only a name not among them is looked up. */
-		function searchAreas(query) {
-			var list = areaList();
-			var town = keyField();
-			var country = countryField();
-			var area = areaField();
-			if (list && town && town.value && nearTown === town.value) {
-				var wanted = query.toLowerCase();
-				var near = nearAreas.filter(function (item) { return String(item.name || '').toLowerCase().indexOf(wanted) !== -1; });
-				if (near.length || query.length < 3) {
-					++areaToken;
-					listAreas(near);
-					return;
-				}
-			}
-			if (!list || !config.ajaxUrl || !geo.searchAction || !town || !town.value || (!query && nearTown !== town.value)) {
-				return;
-			}
-			var token = ++areaToken;
-			var body = new window.URLSearchParams();
-			body.set('action', geo.searchAction);
-			body.set('nonce', geo.searchNonce || '');
-			body.set('country', country ? country.value : '');
-			body.set('near', town.value);
-			body.set('q', query || '');
-			body.set('request_token', String(token));
-			window.fetch(config.ajaxUrl, {
-				method: 'POST',
-				credentials: 'same-origin',
-				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-				body: body.toString()
-			}).then(function (response) { return response.json(); }).then(function (payload) {
-				if (token !== areaToken || document.activeElement !== area) {
-					return;
-				}
-				listAreas((payload && payload.data && payload.data.items) || []);
-			}).catch(function () { /* the area can always be typed */ });
-		}
-
-		function bindArea() {
-			var area = areaField();
-			var list = areaList();
-			var wrap = locationRoot.querySelector('[data-cetech-de-field="area"]');
-			var listPause = null;
-			if (!area || !wrap) {
-				return;
-			}
-			area.addEventListener('focus', function () {
-				searchAreas(area.value.trim());
-			});
-			area.addEventListener('input', function (event) {
-				// The other fields ask for prices at every pause; half an area name is not a place yet.
-				event.stopPropagation();
-				clearField(locationRoot, 'cetech_de_matching_area_key');
-				writePayload(root);
-				window.clearTimeout(listPause);
-				window.clearTimeout(areaPause);
-				listPause = window.setTimeout(function () { searchAreas(area.value.trim()); }, 250);
-				areaPause = window.setTimeout(function () {
-					if (area.value.trim().length >= 3) {
-						sendArea();
-					}
-				}, 1500);
-			});
-			area.addEventListener('change', function (event) {
-				event.stopPropagation();
-				sendArea();
-			});
-			area.addEventListener('keydown', function (event) {
-				var first = list && !list.hidden ? list.querySelector('[role="option"]') : null;
-				if (event.key === 'ArrowDown' && first) {
-					event.preventDefault();
-					first.focus();
-				} else if (event.key === 'Enter') {
-					event.preventDefault();
-					closeAreaList();
-					area.blur();
-					sendArea();
-				} else if (event.key === 'Escape') {
-					closeAreaList();
-				}
-			});
-			if (list) {
-				// Keeps the focus in the field, so that a half-typed name is not sent before the click.
-				list.addEventListener('mousedown', function (event) { event.preventDefault(); });
-				list.addEventListener('keydown', function (event) {
-					var next = event.key === 'ArrowDown' ? 'nextSibling' : (event.key === 'ArrowUp' ? 'previousSibling' : '');
-					if (next) {
-						event.preventDefault();
-						(event.target[next] || area).focus();
-					}
-				});
-			}
-			wrap.addEventListener('focusout', function () {
-				window.setTimeout(function () {
-					if (!wrap.contains(document.activeElement)) {
-						closeAreaList();
-						syncSelectionLine(root);
-					}
-				}, 200);
-			});
-		}
-
-		/** A town typed out in full counts as chosen from the list when only one has that name. */
-		function settleTown() {
-			var city = cityField();
-			var key = keyField();
-			var typed = city ? city.value.trim().toLowerCase() : '';
-			if (!typed || !key || key.value || document.activeElement === city) {
-				return;
-			}
-			var same = foundTowns.filter(function (item) { return String(item.name || '').trim().toLowerCase() === typed; });
-			if (same.length === 1) {
-				selectLocality(same[0], true);
-			}
-		}
 
 		function applyRegionLabel(rootEl, label) {
 			if (!rootEl || !label) {
@@ -1698,7 +1098,10 @@
 		}
 
 		function clearOptions() {
-			dropDeliveryOptions(root);
+			var optionsEl = root.querySelector('[data-cetech-de-options]');
+			if (optionsEl) {
+				optionsEl.innerHTML = '';
+			}
 			writePayload(root);
 		}
 
@@ -1716,7 +1119,6 @@
 		}
 
 		function closeTownList() {
-			settleTown();
 			var list = locationRoot.querySelector('.cetech-de-locality-results');
 			var city = cityField();
 			if (list) {
@@ -1767,8 +1169,6 @@
 		function onCountryChange() {
 			setTownSearch(false);
 			showTownNotFound('');
-			clearArea();
-			setReveal(locationRoot, 'area', false);
 			clearField(locationRoot, 'cetech_de_matching_state');
 			clearField(locationRoot, 'cetech_de_matching_city');
 			clearField(locationRoot, 'cetech_de_matching_postcode');
@@ -1787,8 +1187,6 @@
 		}
 
 		function onRegionChange() {
-			clearArea();
-			setReveal(locationRoot, 'area', false);
 			clearField(locationRoot, 'cetech_de_matching_city');
 			clearField(locationRoot, 'cetech_de_matching_postcode');
 			clearField(locationRoot, 'cetech_de_matching_location_key');
@@ -1944,10 +1342,6 @@
 					return;
 				}
 				setTownSearch(!!(data && data.has_pack));
-				if (data && typeof data.asks_area === 'boolean') {
-					locationRoot.setAttribute('data-cetech-de-asks-area', data.asks_area ? '1' : '0');
-				}
-				revealArea();
 				if ((!items.length && !append) || data.skip_admin) {
 					setReveal(locationRoot, 'region', false);
 					setReveal(locationRoot, 'locality', true);
@@ -2097,7 +1491,6 @@
 					seen[option.getAttribute('data-key') || ''] = true;
 				});
 				var items = data && data.items ? data.items : [];
-				foundTowns = append ? foundTowns.concat(items) : items;
 				if (!items.length && !append && query && parentKey && data && data.has_pack && !everywhere) {
 					// The town may be in another region than the one chosen; picking it corrects the region.
 					searchLocalities(query, 1, false, true);
@@ -2147,20 +1540,13 @@
 				var city = cityField();
 				if (city) {
 					city.setAttribute('aria-expanded', list.hidden ? 'false' : 'true');
-					if (townSearch() && document.activeElement !== city && !locationRoot.querySelector('.cetech-de-locality-results').contains(document.activeElement)) {
-						// The answer came after the shopper had gone on to the next field.
-						closeTownList();
-					}
 				}
 			}).catch(function () { /* keep */ });
 		}
 
-		function selectLocality(item, settled) {
+		function selectLocality(item) {
 			var city = cityField();
 			var key = keyField();
-			if (!settled) {
-				clearArea();
-			}
 			if (city) {
 				city.value = item.name || '';
 			}
@@ -2177,13 +1563,6 @@
 			clearOptions();
 			refreshPostcode();
 			locationRoot.dispatchEvent(new Event('change', { bubbles: true }));
-			revealArea();
-			var area = areaField();
-			if (!settled && isShown(area)) {
-				area.focus();
-			} else if (area && document.activeElement === area) {
-				searchAreas(area.value.trim());
-			}
 		}
 
 		function refreshPostcode() {
@@ -2196,13 +1575,7 @@
 			body.set('action', geo.postcodeAction);
 			body.set('nonce', geo.postcodeNonce || '');
 			body.set('country', country ? country.value : '');
-			var parentKey = currentParentKey();
-			var town = keyField();
-			var askAreas = !!(areaList() && town && town.value);
-			body.set('parent_key', parentKey);
-			if (askAreas) {
-				body.set('areas', '1');
-			}
+			body.set('parent_key', currentParentKey());
 			body.set('request_token', String(token));
 			window.fetch(config.ajaxUrl, {
 				method: 'POST',
@@ -2215,13 +1588,6 @@
 				}
 				var data = payload && payload.data ? payload.data : payload;
 				setReveal(locationRoot, 'postcode', !!(data && data.visible));
-				if (askAreas && data && data.areas && town.value === parentKey) {
-					nearTown = parentKey;
-					nearAreas = data.areas;
-					if (document.activeElement === areaField()) {
-						searchAreas(areaField().value.trim());
-					}
-				}
 			}).catch(function () { /* keep */ });
 		}
 
@@ -2265,16 +1631,12 @@
 			locationRoot.addEventListener('focusout', function () {
 				window.setTimeout(function () {
 					var wrap = locationRoot.querySelector('[data-cetech-de-field="locality"]');
-					var list = locationRoot.querySelector('.cetech-de-locality-results');
-					if (townSearch() && wrap && !wrap.contains(document.activeElement) && !(list && list.contains(document.activeElement))) {
+					if (townSearch() && wrap && !wrap.contains(document.activeElement)) {
 						closeTownList();
 					}
 				}, 200);
 			});
-			city.addEventListener('change', revealArea);
 			city.addEventListener('input', function () {
-				clearArea();
-				foundTowns = [];
 				clearField(locationRoot, 'cetech_de_matching_location_key');
 				clearOptions();
 				writePayload(root);
@@ -2316,11 +1678,10 @@
 				}
 			});
 		}
-		bindArea();
 		locationRoot.addEventListener('cetech-de-place-start', function () {
 			loadChildren('administrative', '');
 		});
-		if (country && country.value && !holdsDefaultPlace(locationRoot) && !locationRoot.getAttribute('data-cetech-de-restored')) {
+		if (country && country.value && !holdsDefaultPlace(locationRoot)) {
 			setReveal(locationRoot, 'region', true);
 			if (region && region.value) {
 				setReveal(locationRoot, 'locality', true);
@@ -2350,11 +1711,7 @@
 		bridgedForm: bridgedForm,
 		cartFormFor: cartFormFor,
 		setOptionsLoading: setOptionsLoading,
-		placeAnswered: placeAnswered,
-		askForRest: askForRest,
-		holdPress: holdPress,
-		rememberPointer: rememberPointer,
-		showRefusal: showRefusal
+		holdPress: holdPress
 	};
 
 	function storeApiExtensions() {
@@ -2369,7 +1726,6 @@
 		return {
 			delivery_option_key: payload.display_key || '',
 			matching_location: payload.matching_location || {},
-			move_basket: moveBasket(root),
 			pdp_context: payload
 		};
 	}
@@ -2416,20 +1772,6 @@
 		if (!window.cetechDeHoldsPress) {
 			// Before every other listener: a theme may add to the cart on the click itself.
 			window.cetechDeHoldsPress = true;
-			window.addEventListener('pointerdown', function (event) {
-				var selector = window.CetechDeProductDeliverySelector;
-				if (selector && selector.rememberPointer) {
-					selector.rememberPointer(event);
-				}
-			}, true);
-			if (window.jQuery) {
-				window.jQuery(document).on('ajaxSuccess', function (event, xhr, settings) {
-					var selector = window.CetechDeProductDeliverySelector;
-					if (selector && selector.showRefusal) {
-						selector.showRefusal(event, xhr, settings);
-					}
-				});
-			}
 			window.addEventListener('click', function (event) {
 				var selector = window.CetechDeProductDeliverySelector;
 				if (selector) {

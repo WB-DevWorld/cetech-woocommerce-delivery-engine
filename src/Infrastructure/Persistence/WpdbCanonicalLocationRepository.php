@@ -326,15 +326,8 @@ final class WpdbCanonicalLocationRepository extends AbstractWpdbRepository imple
 			$args[]  = RecordStatus::Active->value;
 			$args[]  = '';
 			$args[]  = $like;
-			// The place with exactly this name first, then names that begin with it, then places that only
-			// have it as another name. In plain name order "Tema" came after 25 of its own communities.
-			$sql   .= ' ORDER BY (normalized_name = %s) DESC, (normalized_name LIKE %s) DESC, canonical_name ASC, id ASC';
-			$args[] = $query;
-			$args[] = $like;
-		} else {
-			$sql .= ' ORDER BY canonical_name ASC, id ASC';
 		}
-		$sql   .= ' LIMIT %d OFFSET %d';
+		$sql   .= ' ORDER BY canonical_name ASC LIMIT %d OFFSET %d';
 		$args[] = $limit;
 		$args[] = $offset;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared

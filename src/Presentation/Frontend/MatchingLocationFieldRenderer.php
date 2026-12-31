@@ -6,7 +6,6 @@ namespace CetechDeliveryEngine\Presentation\Frontend;
 
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
-use CetechDeliveryEngine\Presentation\Shared\CustomerStorefrontCopy;
 use CetechDeliveryEngine\Domain\CustomerContext\WooCommerceRegions;
 
 /**
@@ -26,8 +25,6 @@ final class MatchingLocationFieldRenderer {
 			'city'     => CartDeliverySelectionCapture::POST_MATCHING_CITY,
 			'postcode' => CartDeliverySelectionCapture::POST_MATCHING_POSTCODE,
 			'location_key' => CartDeliverySelectionCapture::POST_MATCHING_LOCATION_KEY,
-			'area'     => CartDeliverySelectionCapture::POST_MATCHING_AREA,
-			'area_key' => CartDeliverySelectionCapture::POST_MATCHING_AREA_KEY,
 		];
 	}
 
@@ -67,12 +64,11 @@ final class MatchingLocationFieldRenderer {
 		$html       .= '<legend class="screen-reader-text">' . esc_html__( 'Delivery location', 'cetech-woocommerce-delivery-engine' ) . '</legend>';
 		if ( $show_intro ) {
 			$html .= '<p class="cetech-de-matching-location__intro">'
-				. esc_html( CustomerStorefrontCopy::where_do_you_want_this_item() )
+				. esc_html( \CetechDeliveryEngine\Presentation\Shared\CustomerStorefrontCopy::where_do_you_want_this_item() )
 				. '</p>';
 		}
 		$html .= '<input type="hidden" name="' . esc_attr( $names['location_key'] ) . '" value="' . esc_attr( $location_key ) . '" data-cetech-de-location-key="1" autocomplete="off" />';
 
-		$area   = self::area_input( $id_prefix . '-area', $names, $location, '' === $city );
 		$region_hidden   = $has_country ? '' : ' hidden';
 		$locality_hidden = ( $has_region || $force_locality_visible ) ? '' : ' hidden';
 		$postcode_hidden = ( '' !== $postcode ) ? '' : ' hidden';
@@ -101,7 +97,7 @@ final class MatchingLocationFieldRenderer {
 				$names['state'],
 				[
 					'type'          => 'state',
-					'label'       => \CetechDeliveryEngine\Application\Geography\GeographyAdminLabels::shopper_label( $country ),
+					'label'       => \CetechDeliveryEngine\Application\Geography\GeographyAdminLabels::administrative_area_label( $country ),
 					'required'      => false,
 					'class'         => [ 'form-row-wide', 'cetech-de-matching-location__control' ],
 					'country_field' => $names['country'],
@@ -137,7 +133,6 @@ final class MatchingLocationFieldRenderer {
 				$city
 			);
 			echo '</div>';
-			echo $area; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
 			echo '<div class="cetech-de-matching-location__field" data-cetech-de-field="postcode" data-cetech-de-reveal="postcode"' . $postcode_hidden . '>';
 			woocommerce_form_field(
 				$names['postcode'],
@@ -163,9 +158,8 @@ final class MatchingLocationFieldRenderer {
 		}
 
 		$html .= self::country_field( $id_prefix . '-country', $names['country'], $country, $offered_countries );
-		$html .= self::select_or_input( $id_prefix . '-state', $names['state'], \CetechDeliveryEngine\Application\Geography\GeographyAdminLabels::shopper_label( $country ), $state, self::states( $country ), 'region', ! $has_country || $started_here );
+		$html .= self::select_or_input( $id_prefix . '-state', $names['state'], \CetechDeliveryEngine\Application\Geography\GeographyAdminLabels::administrative_area_label( $country ), $state, self::states( $country ), 'region', ! $has_country || $started_here );
 		$html .= self::locality_input( $id_prefix . '-city', $names['city'], $city, ! $has_region && ! $force_locality_visible );
-		$html .= $area;
 		$html .= self::text_input( $id_prefix . '-postcode', $names['postcode'], __( 'Postcode', 'cetech-woocommerce-delivery-engine' ), $postcode, 'postcode', '' === $postcode );
 		$html .= '</fieldset>';
 
@@ -224,28 +218,11 @@ final class MatchingLocationFieldRenderer {
 		$hidden_attr = $hidden ? ' hidden' : '';
 		$list_id     = $id . '-list';
 
-		// Not a paragraph: a list inside one ends it early and leaves an empty paragraph, a gap, behind.
-		return '<div class="cetech-de-matching-location__field" data-cetech-de-field="locality" data-cetech-de-reveal="locality"' . $hidden_attr . '>'
+		return '<p class="cetech-de-matching-location__field" data-cetech-de-field="locality" data-cetech-de-reveal="locality"' . $hidden_attr . '>'
 			. '<label for="' . esc_attr( $id ) . '">' . esc_html__( 'City / Town', 'cetech-woocommerce-delivery-engine' ) . '</label>'
 			. '<input type="search" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" data-cetech-de-locality-input="1" data-cetech-de-destination-control="locality" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="' . esc_attr( $list_id ) . '" autocomplete="off" />'
 			. '<ul id="' . esc_attr( $list_id ) . '" class="cetech-de-locality-results" role="listbox" hidden></ul>'
-			. '</div>';
-	}
-
-	/**
-	 * The neighbourhood inside the town. The product page's script lists places near the town and
-	 * shows the field as soon as a town is given; what the customer types is always accepted.
-	 *
-	 * @param array<string, string> $names
-	 */
-	private static function area_input( string $id, array $names, ?MatchingLocation $location, bool $hidden ): string {
-		return '<div class="cetech-de-matching-location__field" data-cetech-de-field="area" data-cetech-de-reveal="area"' . ( $hidden ? ' hidden' : '' ) . '>'
-			. '<label for="' . esc_attr( $id ) . '">' . esc_html( CustomerStorefrontCopy::area_label() ) . '</label>'
-			. '<input type="text" id="' . esc_attr( $id ) . '" name="' . esc_attr( $names['area'] ) . '" value="' . esc_attr( $location?->area ?? '' ) . '" maxlength="' . MatchingLocation::MAX_AREA_LENGTH . '" data-cetech-de-destination-control="area" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="' . esc_attr( $id . '-list' ) . '" aria-describedby="' . esc_attr( $id . '-hint' ) . '" autocomplete="off" />'
-			. '<input type="hidden" name="' . esc_attr( $names['area_key'] ) . '" value="' . esc_attr( $location?->area_key ?? '' ) . '" data-cetech-de-area-key="1" autocomplete="off" />'
-			. '<span id="' . esc_attr( $id . '-hint' ) . '" class="cetech-de-matching-location__hint">' . esc_html( CustomerStorefrontCopy::area_hint() ) . '</span>'
-			. '<ul id="' . esc_attr( $id . '-list' ) . '" class="cetech-de-area-results" role="listbox" hidden></ul>'
-			. '</div>';
+			. '</p>';
 	}
 
 	private static function text_input( string $id, string $name, string $label, string $value, string $field = '', bool $hidden = false ): string {

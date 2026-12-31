@@ -66,7 +66,6 @@ final class WooCommerceOrderPrivateFields {
 				'country' => true,
 				'state'   => true,
 				'city'    => true,
-				'area'    => true,
 			],
 		],
 	];

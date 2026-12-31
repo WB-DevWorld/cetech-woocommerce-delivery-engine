@@ -29,8 +29,6 @@ final class LocationAwareDeliveryOptions {
 
 	/**
 	 * @param list<ProductDeliveryOption> $options
-	 * @param bool                        $whole_place False for an item already in the basket: it keeps its price,
-	 *                                                 also when it was added before areas were asked for.
 	 *
 	 * @return list<ProductDeliveryOption>
 	 */
@@ -38,8 +36,7 @@ final class LocationAwareDeliveryOptions {
 		array $options,
 		?MatchingLocation $location,
 		string $currency_code = '',
-		?ProductPageQuoteContext $quote_context = null,
-		bool $whole_place = true
+		?ProductPageQuoteContext $quote_context = null
 	): array {
 		if ( '' === $currency_code ) {
 			$currency_code = ShopCurrency::of_cart( 'USD' );
@@ -69,7 +66,7 @@ final class LocationAwareDeliveryOptions {
 			}
 
 			if ( $this->precision instanceof ShopperDeliveryLocationPrecision ) {
-				$precision = $whole_place ? $this->precision->evaluate( $location ) : $this->precision->evaluate_price( $location );
+				$precision = $this->precision->evaluate( $location );
 				if ( ! $precision->sufficient ) {
 					continue;
 				}

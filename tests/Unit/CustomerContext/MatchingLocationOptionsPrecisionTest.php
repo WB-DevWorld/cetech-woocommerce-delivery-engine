@@ -65,7 +65,7 @@ final class MatchingLocationOptionsPrecisionTest extends TestCase {
 	public function test_canonical_accra_returns_ok_delivery_quote(): void {
 		$fx       = $this->accra_fixture();
 		$endpoint = $this->endpoint( $fx );
-		$payload  = $endpoint->build_payload( PdpPrecisionTestKit::PRODUCT_ID, 0, $fx->whole( $fx->matching_accra() ) );
+		$payload  = $endpoint->build_payload( PdpPrecisionTestKit::PRODUCT_ID, 0, $fx->matching_accra() );
 
 		self::assertSame( 'ok', $payload['status'] );
 		self::assertTrue( $payload['precision']['sufficient'] );
@@ -76,26 +76,10 @@ final class MatchingLocationOptionsPrecisionTest extends TestCase {
 		self::assertNotSame( '', (string) ( $payload['default_key'] ?? '' ) );
 	}
 
-	public function test_a_typed_town_gets_the_price_of_that_town(): void {
-		$fx      = $this->accra_fixture();
-		$payload = $this->endpoint( $fx )->build_payload( PdpPrecisionTestKit::PRODUCT_ID, 0, $fx->whole( $fx->matching_typed_accra_without_key() ) );
-
-		self::assertSame( '50.0000', (string) ( $this->delivery_options( $payload )[0]['price_amount'] ?? '' ) );
-	}
-
-	public function test_a_town_without_its_area_shows_no_price_and_no_promise(): void {
-		$fx      = $this->accra_fixture();
-		$payload = $this->endpoint( $fx )->build_payload( PdpPrecisionTestKit::PRODUCT_ID, 0, $fx->matching_accra() );
-
-		self::assertSame( [ 'need_precision', ShopperLocationPrecision::LEVEL_AREA ], [ $payload['status'], $payload['precision']['required_level'] ] );
-		self::assertSame( [], $this->delivery_options( $payload ) );
-		self::assertStringNotContainsString( '50.00', (string) wp_json_encode( $payload ) );
-	}
-
 	public function test_non_accra_greater_accra_locality_allows_broader_quote(): void {
 		$fx       = $this->accra_fixture();
 		$endpoint = $this->endpoint( $fx );
-		$payload  = $endpoint->build_payload( PdpPrecisionTestKit::PRODUCT_ID, 0, $fx->whole( $fx->matching_tema(), 'Community 1' ) );
+		$payload  = $endpoint->build_payload( PdpPrecisionTestKit::PRODUCT_ID, 0, $fx->matching_tema() );
 
 		self::assertSame( 'ok', $payload['status'] );
 		self::assertTrue( $payload['precision']['sufficient'] );
@@ -146,6 +130,7 @@ final class MatchingLocationOptionsPrecisionTest extends TestCase {
 			PdpPrecisionTestKit::capture( $precision ),
 			PdpPrecisionTestKit::location_aware_quote( $fx ),
 			new CustomerBrowsingLocationStore(),
+			$fx->resolver,
 			$precision
 		);
 	}

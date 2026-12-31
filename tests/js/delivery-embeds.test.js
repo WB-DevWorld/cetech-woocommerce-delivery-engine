@@ -229,15 +229,6 @@ describe('page store (DE-EMBED-002)', () => {
 		expect(info.textContent).not.toContain('Server rendered');
 	});
 
-	it('the shared request leaves the area out only for a page without the field', async () => {
-		const calls = [];
-		window.fetch = batchFetch(calls);
-		const store = loadEmbeds().createStore();
-		await store.request({ productId: 101, location: { country: 'GH', city: 'Accra', no_area_field: true } });
-		await store.request({ productId: 202, location: { country: 'GH', city: 'Accra' } });
-		expect(calls.map((c) => c.get('area'))).toEqual([null, '']);
-	});
-
 	it('without the embeds store the selector keeps its own product-page endpoint', async () => {
 		document.body.innerHTML = cartForm() + embeddedSelector();
 		const bodies = [];
