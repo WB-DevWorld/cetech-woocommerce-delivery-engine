@@ -49,4 +49,8 @@ PAGE_PASSWORD_FILE=                     # optional: a file with name:password
 
 "Inside PHP" is the time of the program. What a customer waits beyond that is network, web server and waiting for a free PHP. A plugin's line holds its own work, without the work it starts in another plugin. Compare "empty cart" with "cart page": the difference is what the goods cost.
 
+The database questions are only those over WordPress's own connection. The delivery-day rules are read over a connection of our own, so that wait stands in our plugin's milliseconds and not in the database figure. Little database time beside much plugin time doesn't mean slow program code.
+
+Try it with the leftovers of a real shop too: a clean test shop hides what grows with every price set-up.
+
 Results of a real shop don't belong in this repository.

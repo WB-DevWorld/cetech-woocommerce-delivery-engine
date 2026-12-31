@@ -28,7 +28,7 @@ foreach ( $steps as $step => $runs ) {
 		$parts[ $name ] = $middle( array_map( static fn( array $run ) => $run['part'][ $name ] ?? 0, $runs ) );
 	}
 	arsort( $parts );
-	printf( "\n%s: %d ms inside PHP, %d database questions (%d ms), %d MB, %d rounds\n", $step, $middle( array_column( $runs, 'all' ) ), $middle( array_column( $runs, 'asked' ) ), $middle( array_column( $runs, 'db' ) ), $middle( array_column( $runs, 'mb' ) ), count( $runs ) );
+	printf( "\n%s: %d ms inside PHP, %d questions (%d ms) over WordPress's own database connection, %d MB, %d rounds\n", $step, $middle( array_column( $runs, 'all' ) ), $middle( array_column( $runs, 'asked' ) ), $middle( array_column( $runs, 'db' ) ), $middle( array_column( $runs, 'mb' ) ), count( $runs ) );
 	foreach ( array_slice( $parts, 0, (int) ( $argv[2] ?? 12 ), true ) as $name => $ms ) { printf( "  %6d  %s\n", $ms, $name ); }
 	foreach ( $runs[0]['web'] as $name => $web ) { printf( "  WAITS for another website: %s, %d times, %d ms\n", $name, $web[0], $web[1] ); }
 	foreach ( array_slice( $runs[0]['top'], 0, 4, true ) as $spot => $time ) { printf( "          %d ms in %s\n", $time[0], str_replace( '|', ' > ', $spot ) ); }

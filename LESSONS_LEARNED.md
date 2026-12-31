@@ -1214,12 +1214,12 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 ### 104. "Usable" is not a speed
 
-**Certainty:** Verified on a throwaway shop with a plain theme, 31 December 2026, one and five visitors at once. Not verified with the theme and plugins of a real shop.
+**Certainty:** Verified on a throwaway shop with a plain theme, 31 December 2026, one and five visitors at once. The new version has not been measured with the theme and plugins of a real shop.
 
 - **Context:** Before the opening, our speed checks said "good" when a step took less than 6 to 10 seconds. That was meant to catch a broken shop.
 - **Challenge:** The checks passed, and the shop was still too slow to buy from. The owner had to bring the standard: 2.5 seconds for a page, and about 1 second after a button.
-- **Root cause:** The limit answered "does it work?" and was read as "is it fast?". We also counted database questions and never asked where the rest of the time went.
+- **Root cause:** The limit answered "does it work?" and was read as "is it fast?". Our test shop was also too clean. Every price set-up leaves its delivery-day rules behind, and each look at the dates read and checked all of them, also those of switched-off Delivery Options. After one set-up a cart took 0.6 seconds, after nine it took 2.2.
 - **Action:** Each step has its own limit now, and three of four visits must meet it. A small measurement names the plugin, the theme or WordPress for each millisecond. On the test shop it showed two costs that no list of database questions had: the checks of the date rules, repeated on every request, and a list built at the start of every page for a cleanup that runs once in a while.
-- **Outcome:** Our part of each step fell to less than half, with the same prices, dates and refusals.
-- **What we learned:** A plugin can only save its own share. When a page is slow with an empty cart, the cause lies somewhere else, and its owner needs a name and a number, not "the shop is slow". Remembering is safe when each use first asks "did anything change?", and unsafe when it relies on every change to say so.
-- **Recommendation:** Agree the limits before measuring, from a published standard. Measure an empty cart beside a full one. Measure with several visitors, but never on the live shop, and tell everyone who shares the server first.
+- **Outcome:** On the clean test shop our part of each step fell to less than half, with the same prices, dates and refusals. With nine set-ups left behind, a cart went from 2.2 seconds to 0.2, because only the rules of switched-on options are read (`dev.60`), and to 0.1 with the remembered rules.
+- **What we learned:** From a clean shop we concluded that most of the wait came from others. A measurement on a used shop showed the opposite. A cost that grows with what earlier work leaves behind is invisible on a new shop. Remembering is safe when each use first asks "did anything change?", and unsafe when it relies on every change to say so.
+- **Recommendation:** Agree the limits before measuring, from a published standard. Repeat every set-up about ten times on the test shop before measuring. Measure an empty cart beside a full one. Measure with several visitors, but never on the live shop, and tell everyone who shares the server first.
