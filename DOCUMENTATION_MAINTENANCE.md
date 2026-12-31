@@ -13,6 +13,16 @@ How documents stay true when the code changes. The owner made this a permanent r
 5. **Mark history.** When a page stops being true, correct it or put a line at the top that says so and links to its replacement. Do not delete records.
 6. **Public means public.** No keys, server addresses, accounts, customers, business figures or private conversations: [the rules](docs/operations/SECURITY_AND_PRIVACY.md#rules-for-this-public-repository).
 
+## Three truths, kept apart
+
+What the business wants, what the systems do, and why it was decided are three separate records ([CLAUDE.md](CLAUDE.md) says where each lives). Each change asks three questions:
+
+1. Did a business rule or a process change? Then the owner decided something: record it first.
+2. Did a system change? Correct its pages here.
+3. Do the two still agree? If not, write a gap with evidence. Code never corrects a rule by itself.
+
+The owner's project compares the three every day. That finds what was missed, and it doesn't replace the table below.
+
 ## What to update when
 
 | You changed | Update |
@@ -31,6 +41,9 @@ How documents stay true when the code changes. The owner made this a permanent r
 
 | It happened | Record it in |
 | --- | --- |
+| The owner changed a business rule, a process or a relation between shops | The private business register first, then the pages here that it makes untrue |
+| What a system does differs from an approved requirement | A gap in the private register. Its public, technical part in [known issues](docs/knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md) or [the systems around the plugin](docs/architecture/ECOSYSTEM.md#known-differences-between-intention-and-reality) |
+| Another system connects, or a fact gets another owner | [The systems around the plugin](docs/architecture/ECOSYSTEM.md) |
 | A significant decision, by the owner or a technical one | [Technical decisions](docs/knowledge/TECHNICAL_DECISIONS.md), with date, reason and what was rejected. Product rules go in the [decision register](docs/product/DECISION-CONFLICT-REGISTER.md) |
 | A surprise, a fault with a cause, or a better way | [LESSONS_LEARNED.md](LESSONS_LEARNED.md) |
 | A fault that stays open | An issue, and [known issues](docs/knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md) |

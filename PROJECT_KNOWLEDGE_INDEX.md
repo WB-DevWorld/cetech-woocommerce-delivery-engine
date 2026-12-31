@@ -11,6 +11,7 @@
 | Where does the 26 December 2026 launch stand, and what do we and other teams wait for? | [LAUNCH-STATUS.md](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/status/launch-2026-12-26/LAUNCH-STATUS.md), updated about every 15 minutes |
 | Who may work on what? | [CURRENT-WORK.md](CURRENT-WORK.md), [OWNERSHIP.md](OWNERSHIP.md) |
 | Which source wins when two disagree? | [docs/AUTHORITY.md](docs/AUTHORITY.md) |
+| What must an AI session read before it starts? | [CLAUDE.md](CLAUDE.md) |
 
 These pages change often. Everything below explains and does not report status.
 
@@ -20,7 +21,7 @@ These pages change often. Everything below explains and does not report status.
 | --- | --- |
 | New to the project | [Overview](docs/knowledge/PROJECT_OVERVIEW.md), [architecture](docs/architecture/ARCHITECTURE.md), [glossary](docs/knowledge/GLOSSARY.md) |
 | A developer | [Development guide](docs/engineering/DEVELOPMENT_GUIDE.md), [testing](docs/engineering/TESTING_STRATEGY.md), [known issues](docs/knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md) |
-| An AI agent | [AGENTS.md](AGENTS.md), [guide for AI agents](docs/knowledge/AI_AGENT_GUIDE.md), [lessons](LESSONS_LEARNED.md) |
+| An AI agent | [CLAUDE.md](CLAUDE.md), [AGENTS.md](AGENTS.md), [guide for AI agents](docs/knowledge/AI_AGENT_GUIDE.md), [lessons](LESSONS_LEARNED.md) |
 | Running a site | [Operations guide](docs/operations/OPERATIONS_GUIDE.md), [backup](docs/operations/BACKUP_AND_RECOVERY.md), [incidents](docs/operations/INCIDENT_RESPONSE.md) |
 | Shop staff | [Training guides](docs/training/README.md), [staff test guide for staging](docs/testing/README.md) |
 | Another team | [Knowledge transfer](docs/knowledge/KNOWLEDGE_TRANSFER.md) |
@@ -44,6 +45,7 @@ These pages change often. Everything below explains and does not report status.
 
 | Page | Holds |
 | --- | --- |
+| [The systems around the plugin](docs/architecture/ECOSYSTEM.md) | Which system does what, who owns which fact, one order across all of them, links to the other teams' registers |
 | [Architecture](docs/architecture/ARCHITECTURE.md) | System, layers, technology, data flow, rules |
 | [Database design](docs/architecture/DATABASE_DESIGN.md) | Tables, migrations, consistency, retention |
 | [Integrations](docs/architecture/INTEGRATIONS.md) | WooCommerce, themes, plugins, API, webhooks |
@@ -132,7 +134,7 @@ About 150 files at the top of `docs/` (`PHASE-*`, `STAGE-*`, `RC*`, `POST-RC*`, 
 
 ## Not in this repository, on purpose
 
-The repository is public. Server access, business terms, supplier arrangements, private design standards, the archive of early conversations and third-party theme files are kept privately by the owner. Ask the owner. Do not copy them here.
+The repository is public. The business rules, the register of the owner's decisions and the comparison between them and the systems, server access, business terms, supplier arrangements, private design standards, the archive of early conversations and third-party theme files are kept privately by the owner. Sessions of the owner's project find them through [CLAUDE.md](CLAUDE.md). Others ask the owner. Do not copy them here.
 
 ## References
 

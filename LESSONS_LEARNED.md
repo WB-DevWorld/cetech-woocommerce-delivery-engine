@@ -1178,3 +1178,14 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Action:** The page says it above the button and moves to the missing field. The server's check is unchanged. A browser order test asks that both the message and the button are on the screen.
 - **What we learned:** A right message in the wrong place is no message.
 - **Recommendation:** For every refusal, test that the words are visible from the button that was pressed. Try each place of a theme that has "Add to cart", also the quick view and a bar that stays on screen.
+
+### 108. Code can't tell you what was wanted
+
+**Certainty:** Verified in our own documents and those of the sister projects, 31 December 2026.
+
+- **Context:** The owner asked for one picture of every shop and system, and for a way never to need such an audit again.
+- **Challenge:** The code and its documents were easy to find. What the owner had decided, and why, lay in hundreds of messages. Two teams had different opening years for the same shop. Our own order of sources let code win over accepted decisions.
+- **Root cause:** We wrote down what we built. A decision was recorded when it changed code, and not when it changed the business.
+- **Action:** Business rules, technical facts and decisions are now three linked records. A daily comparison reads the owner's new decisions and the other teams' registers, and writes differences down as gaps.
+- **What we learned:** An audit that ends in a report is out of date the next day. What lasts is a home for each fact and a habit that visits it.
+- **Recommendation:** Record a decision on the day it is made, with the owner's words as evidence, also when no code changes. When a comparison could not be made, say so, because silence looks like "nothing changed".

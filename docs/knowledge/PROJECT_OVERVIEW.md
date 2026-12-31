@@ -18,7 +18,7 @@ WooCommerce asks for shipping at checkout, offers one price per cart, and does n
 | Orders keep what was promised | A later price change leaves old orders alone | **VERIFIED** in tests |
 | Staff can follow each parcel and pickup | Shipment records, statuses, emails | Built, waiting for staff acceptance |
 | Other systems can read deliveries | API, events | Built, off, no outside user yet |
-| CETECH's shop uses it | Real orders | **Not yet.** Planned for January 2027 |
+| CETECH's shop uses it | Real orders | **Not yet.** Installed on the live shop at the end of December 2026. On 31 December customers could look and choose, and not pay yet |
 
 ## Who uses it
 

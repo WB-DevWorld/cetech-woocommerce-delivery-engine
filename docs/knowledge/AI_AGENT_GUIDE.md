@@ -4,7 +4,7 @@ A short path to being useful without repeating our mistakes. The rules are in [A
 
 ## First ten minutes
 
-1. Read [AGENTS.md](../../AGENTS.md).
+1. Read [CLAUDE.md](../../CLAUDE.md) and [AGENTS.md](../../AGENTS.md).
 2. Read [RUN-STATE.md](../m3-m8/RUN-STATE.md) for the batch, or [STATUS_CURRENT.md](../STATUS_CURRENT.md) for released versions.
 3. Ask GitHub, not a document, for the head of your base branch and the open pull requests.
 4. Read [KNOWN_ISSUES_AND_TECHNICAL_DEBT.md](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md), so you do not report a known fault as new.

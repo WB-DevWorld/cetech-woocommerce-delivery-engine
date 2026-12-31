@@ -62,5 +62,6 @@ Reviewed every day since 25 December 2026, and about every three days before tha
 | 27 December 2026 | A refused payment on a pickup order with one place a day | Lesson 95 and decision 62 added |
 | 27 December 2026 | Trials for a shop that sells to five countries | Lessons 96 and 97, decision 63 |
 | 27 December 2026 | Another team's walk through the shop as a guest | Lesson 98 |
+| 31 December 2026 | The whole project across all systems, with the owner's decisions since 20 December | [CLAUDE.md](../../CLAUDE.md), [the systems around the plugin](../architecture/ECOSYSTEM.md), the order in [AUTHORITY.md](../AUTHORITY.md), lesson 108 and decision 68. Not looked at: servers, private repositories, other teams' code in depth |
 
 Lessons that also help the team building the shared storefront are sent to [Complicated-Storefront](https://github.com/WB-DevWorld/Complicated-Storefront), rewritten for that project.
