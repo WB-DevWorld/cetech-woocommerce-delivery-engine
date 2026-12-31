@@ -20,15 +20,38 @@ final class CartFulfilmentPackagePresentation {
 
 	private static bool $buffering_pickup_shipping = false;
 
+	private bool $reads_texts = false;
+
 	public function register(): void {
 		add_filter( 'woocommerce_shipping_package_name', [ $this, 'filter_package_name' ], 20, 4 );
 		add_filter( 'woocommerce_shipping_formatted_destination', [ $this, 'filter_formatted_destination' ], 20, 2 );
 		add_filter( 'woocommerce_formatted_address', [ $this, 'filter_formatted_address' ], 20, 2 );
 		add_filter( 'woocommerce_shipping_show_shipping_calculator', [ $this, 'filter_show_shipping_calculator' ], 20, 3 );
 		add_filter( 'woocommerce_shipping_package_details_array', [ $this, 'filter_package_details' ], 20, 2 );
-		add_filter( 'gettext', [ $this, 'filter_shipping_to_copy' ], 20, 3 );
 		add_action( 'woocommerce_before_template_part', [ $this, 'before_shipping_template' ], 1, 4 );
 		add_action( 'woocommerce_after_template_part', [ $this, 'after_shipping_template' ], 1, 4 );
+	}
+
+	/**
+	 * A page translates thousands of texts, so the text filter is attached only while WooCommerce prepares and
+	 * shows one of our packages. At any other time it would change nothing.
+	 *
+	 * @param array<string, mixed>|null $package
+	 */
+	private function show( ?array $package ): void {
+		self::$current_package = $package;
+
+		$ours = null !== $package && ( self::is_managed( $package ) || self::is_pickup( $package ) );
+		if ( $ours === $this->reads_texts ) {
+			return;
+		}
+
+		$this->reads_texts = $ours;
+		if ( $ours ) {
+			add_filter( 'gettext', [ $this, 'filter_shipping_to_copy' ], 20, 3 );
+		} else {
+			remove_filter( 'gettext', [ $this, 'filter_shipping_to_copy' ], 20 );
+		}
 	}
 
 	/**
@@ -41,7 +64,7 @@ final class CartFulfilmentPackagePresentation {
 		unset( $package_index, $total_packages );
 
 		$package = is_array( $package ) ? $package : [];
-		self::$current_package = $package;
+		$this->show( $package );
 
 		return self::heading( (string) $name, $package );
 	}
@@ -161,7 +184,7 @@ final class CartFulfilmentPackagePresentation {
 
 		$args    = is_array( $args ) ? $args : [];
 		$package = is_array( $args['package'] ?? null ) ? $args['package'] : [];
-		self::$current_package = $package;
+		$this->show( $package );
 
 		if ( self::is_managed( $package ) && ! self::$buffering_pickup_shipping ) {
 			ob_start();
@@ -189,7 +212,7 @@ final class CartFulfilmentPackagePresentation {
 			echo self::rewrite_managed_package_html( $html, $package ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rewriting WooCommerce template HTML.
 		}
 
-		self::$current_package = null;
+		$this->show( null );
 	}
 
 	/**

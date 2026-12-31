@@ -28,7 +28,7 @@ use CetechDeliveryEngine\Domain\DeliveryOffer\DeliveryOfferRepositoryInterface;
 use CetechDeliveryEngine\Domain\Enum\RecordStatus;
 use CetechDeliveryEngine\Domain\Operation\OperationConnectionFactory;
 use CetechDeliveryEngine\Domain\Shipment\ShipmentRepositoryInterface;
-use CetechDeliveryEngine\Integrations\PromiseRules\{ConfigurationServicePromiseRuleStore, EnginePromiseRulesGateway, StoredPromiseRuleSource};
+use CetechDeliveryEngine\Integrations\PromiseRules\{ConfigurationServicePromiseRuleStore, EnginePromiseRulesGateway, RememberedPromiseRuleSource, StoredPromiseRuleSource};
 use CetechDeliveryEngine\Integrations\ServicePromise\NativePromiseRuntimeCapture;
 use CetechDeliveryEngine\Presentation\Admin\PromiseRules\{DateRulesClockNotice, FrozenPromiseOrderMetaBox, NativePromiseRulesGateway, PromiseRulesScreenGateway};
 
@@ -114,7 +114,7 @@ final class PromiseRulesModule implements PluginModule {
 
 	private static function rules_provider( ServiceContainer $container ): PromiseDateProvider {
 		$dates = new PromiseRulesDateProvider(
-			new StoredPromiseRuleSource( self::connections( $container ) ),
+			new RememberedPromiseRuleSource( new StoredPromiseRuleSource( self::connections( $container ) ) ),
 			static fn (): bool => self::switched_on( $container ),
 			// Fixed offsets are normalized (+00:00 is UTC); a zone the engine cannot use gives no promise.
 			static fn (): \DateTimeZone => PromiseSiteTimezone::site() ?? throw new \RuntimeException( 'The site time zone cannot be used for promised dates.' ),

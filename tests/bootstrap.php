@@ -305,6 +305,18 @@ if ( ! function_exists( 'add_action' ) ) {
 	}
 }
 
+if ( ! function_exists( 'remove_filter' ) ) {
+	function remove_filter( string $hook, $callback, int $priority = 10 ): bool {
+		foreach ( $GLOBALS['cetech_de_test_filters'][ $hook ] ?? [] as $key => $filter ) {
+			if ( $filter === $callback ) {
+				unset( $GLOBALS['cetech_de_test_filters'][ $hook ][ $key ] );
+				return true;
+			}
+		}
+		return false;
+	}
+}
+
 if ( ! function_exists( 'remove_action' ) ) {
 	function remove_action( string $hook, $callback, int $priority = 10 ): bool {
 		$removed = false;

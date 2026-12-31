@@ -19,6 +19,16 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.54.7, 31 December 2026 (development, database 16)
+
+`dev.54.6` with the time our plugin needs per step more than halved again, for the shop that runs the `dev.54` line. Not merged: the same work is in `dev.62`.
+
+- **Changed:** the published date rules are remembered after they were checked. One small question, asked every time, sees any change to them, and then they are read and checked in full again. The date itself, the cut-off, closed days, prices, stock and a pause are still worked out for every request.
+- **Changed:** "Add to cart" no longer asks the same delivery setting twice while the page is prepared. Just before the goods go into the cart, everything is read again.
+- **Changed:** less work at the start of every request, and the text of the shipping lines is only looked at while one of our packages is shown.
+- **Result:** on a test shop with a plain theme, a change of region, "Add to cart", the cart and the checkout took about half the time of `dev.54.6`, also with five visitors at once. Prices, dates and refusals were the same.
+- **Database:** no change. One new transient, `cetech_de_date_rules`, which may be deleted at any time.
+
 ## 1.0.0-m3.0-dev.54.6, 31 December 2026 (development, database 16)
 
 `dev.54.5` plus the first half of `dev.60`, for the shop after its opening, on a branch of its own. It is not merged: the same work is in `dev.60`. It takes the place of `dev.54.3`, which was installed nowhere.
