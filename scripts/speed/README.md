@@ -8,12 +8,17 @@ Says whether a shop is fast enough, where the time goes, and whether it holds wi
 | --- | --- | --- |
 | Product page, cart page, checkout page | 2.5 s | 2.5 s |
 | Delivery options, change of region | 1 s | 2 s |
-| "Add to cart", with the page after it | 1 s | 2 s |
+| "Add to cart" (or `add by new page`, with the page after it) | 1 s | 2 s |
+| Side panel: WooCommerce's refresh of the small cart | 1 s | 2 s |
 | Checkout, after the address was typed | 1 s | 2 s |
 
 Three of four visits must meet them. Why these: [decision 66](../../docs/knowledge/TECHNICAL_DECISIONS.md). They stand in `visitors.php` as `TARGETS` and `AT_MOST`, and every speed check uses those.
 
 The times are those of the server's answers. A browser needs more to draw a page: the 2.5 seconds of Google's standard are for the main content on the visitor's screen, so a page that takes 2.5 seconds here is already too slow there.
+
+## Two ways to add to the cart
+
+A theme can send the form in the background and show the cart in a side panel. WoodMart does so when "AJAX add to cart" is on. The walk reads that from the product page and sends the request customers send: `add to cart`, then `side panel`. The panel's content already comes with the first answer. The second request is what WooCommerce asks for later, when the browser has no stored copy. In a shop without that setting, the line is called `add by new page` and includes the whole page that follows. Don't compare the two lines with each other.
 
 ## What it does
 

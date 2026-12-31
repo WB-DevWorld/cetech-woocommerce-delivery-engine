@@ -1223,3 +1223,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** On the clean test shop our part of each step fell to less than half, with the same prices, dates and refusals. With nine set-ups left behind, a cart went from 2.2 seconds to 0.2, because only the rules of switched-on options are read (`dev.60`), and to 0.1 with the remembered rules.
 - **What we learned:** From a clean shop we concluded that most of the wait came from others. A measurement on a used shop showed the opposite. A cost that grows with what earlier work leaves behind is invisible on a new shop. Remembering is safe when each use first asks "did anything change?", and unsafe when it relies on every change to say so.
 - **Recommendation:** Agree the limits before measuring, from a published standard. Repeat every set-up about ten times on the test shop before measuring. Ask of every script that can be undone what it leaves behind, and count it. Measure an empty cart beside a full one. Measure with several visitors, but never on the live shop, and tell everyone who shares the server first.
+
+### 107. Measure the button customers press
+
+**Certainty:** Verified on a throwaway shop in a real browser, 31 December 2026, with a stand-in for the theme's script. Not tried with the theme itself.
+
+- **Context:** The speed measurement sent the product form as WooCommerce does by itself, and waited for the whole page that follows. The shop's theme sends the same form in the background and shows the cart in a side panel.
+- **Challenge:** From the wrong request we concluded that most of the time of "Add to cart" wasn't ours, and that the new version would hardly help.
+- **Root cause:** Nobody had asked how the shop adds to the cart. The side panel shows the delivery day, so the request customers make does more of our work than the one we measured, not less.
+- **Action:** The measurement reads from the product page which way the shop uses, and times that one and the panel. We also walked it in a browser with a real mouse. That showed a second fault, in both ways: a press right after typing the town was lost, because leaving the field loaded the options again and the button moved between pressing and letting go.
+- **Outcome:** On the test shop the background request is the step that gains most from the remembered date rules. The first press now counts.
+- **What we learned:** A script that fills fields and calls the button never loses a press. Only a pointer on a page that moves does. And a request copied from the documentation isn't the request of the shop.
+- **Recommendation:** Before measuring a step, look at the request the shop's own page sends. Test a button with a mouse press while the cursor is still in the last field. Don't load again what hasn't changed.

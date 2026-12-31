@@ -9,8 +9,8 @@
  * Exit code: 0 = all limits met, 10 = walked, a limit missed, 1 = stopped or refused.
  */
 error_reporting( E_ALL );
-const TARGETS = [ 'empty cart' => 2.5, 'product page' => 2.5, 'delivery options' => 1.0, 'change of region' => 1.0, 'add to cart' => 1.0, 'cart page' => 2.5, 'checkout page' => 2.5, 'checkout address' => 1.0 ];
-const AT_MOST = [ 'empty cart' => 2.5, 'product page' => 2.5, 'delivery options' => 2.0, 'change of region' => 2.0, 'add to cart' => 2.0, 'cart page' => 2.5, 'checkout page' => 2.5, 'checkout address' => 2.0 ];
+const TARGETS = [ 'empty cart' => 2.5, 'product page' => 2.5, 'delivery options' => 1.0, 'change of region' => 1.0, 'add to cart' => 1.0, 'add by new page' => 1.0, 'side panel' => 1.0, 'cart page' => 2.5, 'checkout page' => 2.5, 'checkout address' => 1.0 ];
+const AT_MOST = [ 'empty cart' => 2.5, 'product page' => 2.5, 'delivery options' => 2.0, 'change of region' => 2.0, 'add to cart' => 2.0, 'add by new page' => 2.0, 'side panel' => 2.0, 'cart page' => 2.5, 'checkout page' => 2.5, 'checkout address' => 2.0 ];
 [ , $base, $path, $id, $many, $rounds ] = $argv + [ 1 => '', '', '0', '1', '1' ];
 $base = rtrim( $base, '/' );
 $set  = [ 'pause' => 0.0, 'stop' => 12.0, 'more' => 0.2, 'max' => 10 ];
@@ -34,7 +34,19 @@ function guest( string $base, string $path, int $id, float $pause ): Generator {
 	}
 	if ( null === $way ) { return 'no next day delivery for Accra'; }
 	yield $pause;
-	$cart = yield [ 'add to cart', $path, [ 'add-to-cart' => $id, 'quantity' => 1, 'cetech_de_matching_country' => 'GH', 'cetech_de_matching_state' => 'AA', 'cetech_de_matching_city' => 'Accra', 'cetech_de_matching_postcode' => '', 'cetech_de_matching_location_key' => '', 'cetech_de_delivery_option_key' => $way['display_key'], 'cetech_de_fulfilment_ui' => 'delivery', 'cetech_de_pdp_context' => json_encode( [ 'matching_location' => [ 'country' => 'GH', 'state' => 'AA', 'city' => 'Accra', 'postcode' => '', 'canonical_location_key' => '' ], 'display_key' => $way['display_key'], 'fulfilment_choice' => 'delivery' ] ) ] ];
+	$form = [ 'quantity' => 1, 'cetech_de_matching_country' => 'GH', 'cetech_de_matching_state' => 'AA', 'cetech_de_matching_city' => 'Accra', 'cetech_de_matching_postcode' => '', 'cetech_de_matching_location_key' => '', 'cetech_de_delivery_option_key' => $way['display_key'], 'cetech_de_fulfilment_ui' => 'delivery', 'cetech_de_pdp_context' => json_encode( [ 'matching_location' => [ 'country' => 'GH', 'state' => 'AA', 'city' => 'Accra', 'postcode' => '', 'canonical_location_key' => '' ], 'display_key' => $way['display_key'], 'fulfilment_choice' => 'delivery' ] ) ];
+	if ( 1 === preg_match( '~"ajax_add_to_cart"\s*:\s*(true|"?1"?|"yes")~', $page[1] ) ) {
+		// WoodMart sends the form in the background and shows the answer in its side panel. This is that request.
+		$cart = yield [ 'add to cart', '/wp-admin/admin-ajax.php', $form + [ 'action' => 'woodmart_ajax_add_to_cart', 'add-to-cart' => $id ] ];
+		$cart = json_decode( $cart[1], true );
+		if ( ! is_array( $cart ) || empty( $cart['cart_hash'] ) || str_contains( (string) ( $cart['notices'] ?? '' ), 'error' ) ) { return 'the product was not added: ' . substr( trim( strip_tags( (string) ( $cart['notices'] ?? 'no answer that can be read' ) ) ), 0, 120 ); }
+		yield $pause;
+		// WooCommerce's own refresh of the panel, asked by the next page when the browser has no stored copy.
+		$side = yield [ 'side panel', '/?wc-ajax=get_refreshed_fragments', [ 'time' => time() ] ];
+		if ( ( json_decode( $side[1], true )['cart_hash'] ?? '' ) !== $cart['cart_hash'] ) { return 'the side panel does not show the same cart'; }
+	} else {
+		yield [ 'add by new page', $path, $form + [ 'add-to-cart' => $id ] ];
+	}
 	yield $pause;
 	$cart = yield [ 'cart page', '/cart/' ];
 	if ( 1 !== count( array_unique( preg_match_all( '~cart/\?remove_item=([0-9a-f]+)~', $cart[1], $found ) ? $found[1] : [] ) ) ) { return 'the cart does not hold one line'; }

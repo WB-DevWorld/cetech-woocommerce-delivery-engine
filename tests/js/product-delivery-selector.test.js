@@ -1897,6 +1897,67 @@ describe('Add to cart pressed while the options are loading', () => {
 		expect(status()).toBe('Select your town');
 	});
 
+	it('does not load the same place again when the shopper leaves the field', async () => {
+		start();
+		let asked = 0;
+		const answers = window.fetch;
+		window.fetch = (...all) => { asked += 1; return answers(...all); };
+		choosePlace();
+		choosePlace();
+		expect(asked).toBe(1);
+		reply.with(answer([option(11)]));
+		await wait(10);
+		choosePlace();
+		expect(asked).toBe(1);
+		button().click();
+		expect(added).toBe(1);
+	});
+
+	it('loads the same place again after a failure', async () => {
+		start();
+		choosePlace();
+		const first = reply;
+		first.fail(new Error('network'));
+		await wait(10);
+		choosePlace();
+		expect(reply).not.toBe(first);
+	});
+
+	it('counts a press whose button moved away under a still pointer, and no other', () => {
+		start();
+		const down = (x, y) => { const event = new Event('pointerdown', { bubbles: true }); Object.assign(event, { clientX: x, clientY: y, button: 0 }); button().dispatchEvent(event); };
+		const up = (node, x, y) => node.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y }));
+		const form = document.querySelector('form.cart');
+		down(50, 50);
+		up(form, 51, 50);
+		expect(added).toBe(1);
+		up(form, 51, 50);
+		down(50, 50);
+		up(form, 50, 90);
+		down(50, 50);
+		up(document.querySelector('.theme-wishlist'), 50, 50);
+		expect(added).toBe(1);
+		down(50, 50);
+		up(button(), 50, 50);
+		expect(added).toBe(2);
+	});
+
+	it('says a refusal above the button when the theme adds in the background', () => {
+		start();
+		const box = document.querySelector('[data-cetech-de-selector]');
+		box.getClientRects = () => [1];
+		const said = () => (document.querySelector('[data-cetech-de-ask]') || {}).textContent;
+		const back = (notices, data = 'cetech_de_delivery_option_key=x&action=theme_add&add-to-cart=16') => window.CetechDeProductDeliverySelector.showRefusal({}, { responseJSON: { notices } }, { data });
+		back('<ul class="woocommerce-error"><li>Not delivered <b>there</b>.</li></ul>', 'action=other');
+		back('<ul class="woocommerce-error"><li>No</li></ul>', 'cetech_de_x=1&add-to-cart=99');
+		expect(said()).toBeUndefined();
+		back('<ul class="woocommerce-error"><li>Not delivered <b>there</b>.</li></ul>');
+		expect(said()).toBe('Not delivered there.');
+		expect(document.querySelector('[data-cetech-de-ask] b')).toBe(null);
+		back('<div class="woocommerce-message">Added</div>');
+		expect(said()).toBeUndefined();
+	});
+
 	it('goes on when the options cannot be loaded', async () => {
 		start();
 		choosePlace();

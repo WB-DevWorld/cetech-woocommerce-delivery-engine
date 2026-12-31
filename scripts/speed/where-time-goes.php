@@ -9,12 +9,12 @@ foreach ( file( $argv[1] ) ?: exit( "No line was written, so nothing was measure
 	$start                  = $one['marks']['before plugins'] ?? 0;
 	$part['PHP and WordPress start'] = $start;
 	$part['templates and the rest']  = max( 0, $one['ms'] - array_sum( $part ) );
-	// A browser follows the answer to "Add to cart" to the next page: two requests, one step.
+	// A browser follows the answer to "Add to cart" by a new page to that page: two requests, one step.
 	$steps[ $one['step'] ][] = [ 'all' => $one['ms'], 'part' => $part, 'asked' => array_sum( array_column( $one['db'], 0 ) ), 'db' => array_sum( array_column( $one['db'], 1 ) ), 'web' => $one['web'], 'mb' => $one['mb'], 'top' => $one['top'] ];
 }
 $middle = static function ( array $list ): float { sort( $list ); return (float) $list[ intdiv( count( $list ), 2 ) ]; };
 foreach ( $steps as $step => $runs ) {
-	if ( 'add to cart' === $step && 0 === count( $runs ) % 2 ) {
+	if ( 'add by new page' === $step && 0 === count( $runs ) % 2 ) {
 		$runs = array_map( static function ( array $two ): array {
 			foreach ( $two[1]['part'] as $name => $ms ) { $two[0]['part'][ $name ] = ( $two[0]['part'][ $name ] ?? 0 ) + $ms; }
 			foreach ( [ 'all', 'asked', 'db' ] as $key ) { $two[0][ $key ] += $two[1][ $key ]; }

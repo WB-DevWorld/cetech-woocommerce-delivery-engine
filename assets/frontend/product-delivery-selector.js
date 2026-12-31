@@ -577,7 +577,37 @@
 		return root.querySelector('input[name="cetech_de_delivery_option_key"]:checked:not([disabled])');
 	}
 
+	/*
+	 * The button can move between pressing and letting go: the options reload when the shopper leaves a
+	 * field to press it. The browser then gives the click to what holds the button, and nothing happens.
+	 */
+
+	var STILL = 10; // Pixels a finger or mouse may move and still mean a press.
+	var pointedAt = null;
+
+	function rememberPointer(event) {
+		var button = event.target && event.target.closest ? event.target.closest('.single_add_to_cart_button') : null;
+		pointedAt = button && event.isPrimary !== false && !event.button ? { button: button, x: event.clientX, y: event.clientY } : null;
+	}
+
+	/** The button the shopper pressed, when it moved away before they let go. */
+	function movedButton(event) {
+		var pointed = pointedAt;
+		pointedAt = null;
+		if (!pointed || !event.target || event.target === pointed.button || !event.target.contains || !event.target.contains(pointed.button)) {
+			return null;
+		}
+		return Math.abs(event.clientX - pointed.x) <= STILL && Math.abs(event.clientY - pointed.y) <= STILL ? pointed.button : null;
+	}
+
 	function holdPress(event) {
+		var moved = movedButton(event);
+		if (moved) {
+			event.preventDefault();
+			event.stopImmediatePropagation();
+			moved.click();
+			return;
+		}
 		var button = !releasing && event.target && event.target.closest
 			? event.target.closest('button, input[type="submit"], .single_add_to_cart_button')
 			: null;
@@ -700,19 +730,63 @@
 			target = empty || fields[fields.length - 1] || choice;
 		}
 
-		clearAsk(root);
-		var message = document.createElement('p');
-		message.className = 'cetech-de-delivery-selector__ask';
-		message.setAttribute('data-cetech-de-ask', '1');
-		message.setAttribute('role', 'alert');
-		message.textContent = (needsPlace ? i18n.enterLocation : i18n.selectOption) || '';
-		root.appendChild(message);
+		sayAboveButton(root, (needsPlace ? i18n.enterLocation : i18n.selectOption) || '');
 
 		if (target.scrollIntoView) {
 			// Not under a theme's fixed header or bar.
 			target.scrollIntoView({ block: 'center' });
 		}
 		target.focus({ preventScroll: true });
+	}
+
+	function sayAboveButton(root, text) {
+		clearAsk(root);
+		var message = document.createElement('p');
+		message.className = 'cetech-de-delivery-selector__ask';
+		message.setAttribute('data-cetech-de-ask', '1');
+		message.setAttribute('role', 'alert');
+		message.textContent = text;
+		root.appendChild(message);
+		return message;
+	}
+
+	/*
+	 * A theme can add to the cart in the background. A refusal then comes without a new page, and the
+	 * theme puts it at the top, often out of sight of the button. So it is said above the button too.
+	 */
+
+	function isOnScreen(node) {
+		var box = node.getBoundingClientRect();
+		return isShown(node) && box.bottom > 0 && box.top < (window.innerHeight || 0);
+	}
+
+	function showRefusal(event, xhr, settings) {
+		var sent = settings && typeof settings.data === 'string' ? settings.data : '';
+		var notices = xhr && xhr.responseJSON ? xhr.responseJSON.notices : '';
+		var product = /(?:^|&)add-to-cart=(\d+)/.exec(sent);
+		if (!product || sent.indexOf('cetech_de_') < 0 || typeof notices !== 'string') {
+			return;
+		}
+		var root = Array.prototype.filter.call(document.querySelectorAll('[data-cetech-de-selector]'), function (one) {
+			return one.getAttribute('data-product-id') === product[1] && isShown(one);
+		})[0];
+		if (!root) {
+			return;
+		}
+		clearAsk(root);
+		var errors = '.woocommerce-error, .is-error';
+		var error = new window.DOMParser().parseFromString(notices, 'text/html').querySelector(errors);
+		var text = error ? error.textContent.replace(/\s+/g, ' ').trim() : '';
+		var seen = Array.prototype.some.call(document.querySelectorAll(errors), function (one) {
+			return isOnScreen(one) && one.textContent.replace(/\s+/g, ' ').trim() === text;
+		});
+		if (!text || seen) {
+			return;
+		}
+		var message = sayAboveButton(root, text);
+		if (message.scrollIntoView && !isOnScreen(message)) {
+			message.scrollIntoView({ block: 'center' });
+		}
 	}
 
 	function clearAsk(root) {
@@ -743,6 +817,7 @@
 
 		var timer = null;
 		var requestToken = 0;
+		var askedFor = null; // The last question, while its answer is on the way or on the page.
 		root.setAttribute('data-cetech-de-options-loading', '0');
 
 		function schedule() {
@@ -750,7 +825,13 @@
 			timer = window.setTimeout(fetchOptions, 280);
 		}
 
-		locationRoot.addEventListener('change', fetchOptions);
+		// Leaving a field also says "change", often because the shopper presses "Add to cart". The answer
+		// for that place is there already, and loading it again would move the button under the pointer.
+		locationRoot.addEventListener('change', function () {
+			if (question().toString() !== askedFor) {
+				fetchOptions();
+			}
+		});
 		locationRoot.addEventListener('input', schedule);
 		locationRoot.addEventListener('cetech-de-place-start', function () {
 			if (holdsDefaultPlace(locationRoot)) {
@@ -768,15 +849,7 @@
 			fetchOptions();
 		}
 
-		function fetchOptions() {
-			var status = root.querySelector('[data-cetech-de-status]');
-			var optionsEl = root.querySelector('[data-cetech-de-options]');
-			var token = ++requestToken;
-			setOptionsLoading(root, true);
-			if (status) {
-				status.textContent = (config.i18n && config.i18n.loading) || '';
-			}
-
+		function question() {
 			var body = new window.URLSearchParams();
 			body.set('action', config.action);
 			body.set('nonce', config.nonce);
@@ -788,6 +861,21 @@
 			body.set('postcode', fieldValue(locationRoot, 'cetech_de_matching_postcode'));
 			body.set('location_key', fieldValue(locationRoot, 'cetech_de_matching_location_key'));
 			body.set('quantity', String(productQuantity(root)));
+			return body;
+		}
+
+		function fetchOptions() {
+			window.clearTimeout(timer);
+			var status = root.querySelector('[data-cetech-de-status]');
+			var optionsEl = root.querySelector('[data-cetech-de-options]');
+			var token = ++requestToken;
+			setOptionsLoading(root, true);
+			if (status) {
+				status.textContent = (config.i18n && config.i18n.loading) || '';
+			}
+
+			var body = question();
+			askedFor = body.toString();
 
 			requestOptions(config, body).then(function (payload) {
 				if (token !== requestToken) {
@@ -853,6 +941,7 @@
 				if (status) {
 					status.textContent = (config.i18n && config.i18n.error) || '';
 				}
+				askedFor = null;
 				setOptionsLoading(root, false, false);
 			});
 		}
@@ -1711,7 +1800,9 @@
 		bridgedForm: bridgedForm,
 		cartFormFor: cartFormFor,
 		setOptionsLoading: setOptionsLoading,
-		holdPress: holdPress
+		holdPress: holdPress,
+		rememberPointer: rememberPointer,
+		showRefusal: showRefusal
 	};
 
 	function storeApiExtensions() {
@@ -1772,6 +1863,20 @@
 		if (!window.cetechDeHoldsPress) {
 			// Before every other listener: a theme may add to the cart on the click itself.
 			window.cetechDeHoldsPress = true;
+			window.addEventListener('pointerdown', function (event) {
+				var selector = window.CetechDeProductDeliverySelector;
+				if (selector && selector.rememberPointer) {
+					selector.rememberPointer(event);
+				}
+			}, true);
+			if (window.jQuery) {
+				window.jQuery(document).on('ajaxSuccess', function (event, xhr, settings) {
+					var selector = window.CetechDeProductDeliverySelector;
+					if (selector && selector.showRefusal) {
+						selector.showRefusal(event, xhr, settings);
+					}
+				});
+			}
 			window.addEventListener('click', function (event) {
 				var selector = window.CetechDeProductDeliverySelector;
 				if (selector) {

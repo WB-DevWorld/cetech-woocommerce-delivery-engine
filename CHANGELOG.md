@@ -32,7 +32,9 @@ Not on staging yet. The number dev.61 is kept for other work. For the shop that 
 - **Changed:** the published date rules are remembered after they were checked. One small question, asked every time, sees any change to them, and then they are read and checked in full again. The date itself, the cut-off, closed days, prices, stock and a pause are still worked out for every request. See decision 66.
 - **Changed:** "Add to cart" no longer asks the same delivery setting twice while the page is prepared. Just before the goods go into the cart, everything is read again.
 - **Changed:** less work at the start of every request, and the texts of a page are only looked at while one of our packages is shown.
-- **Added:** [speed limits for each step](scripts/speed/README.md), a walk with several guests at once, and a measurement that says which plugin, theme or server part takes the time.
+- **Fixed:** "Add to cart" pressed right after typing the town was lost without a word. Leaving the field loaded the same options again, and the button moved away under the pointer. Options for an unchanged place aren't loaded again now, and a press whose button moved still counts.
+- **Fixed:** when a theme adds to the cart in the background, without a new page, a refusal is now said above the button too. Themes put it at the top of the page, which may be out of sight.
+- **Added:** [speed limits for each step](scripts/speed/README.md), a walk with several guests at once, and a measurement that says which plugin, theme or server part takes the time. It adds to the cart the way the shop's theme does: in the background with a side panel, or with a new page.
 - **Tests:** a page with a product in the cart may make fewer than 25 plugin reads ([page reads](docs/engineering/TESTING_STRATEGY.md#page-reads)).
 - **Database:** no change. One new transient, `cetech_de_date_rules`, which may be deleted at any time (clean start policy version 11).
 
