@@ -10,10 +10,11 @@ Paying an older unpaid order after a rate change is fixed by [#284](https://gith
 
 ## Open faults and doubts
 
-Only the first of these is known to stop an order on the current version.
+Rows that say "Repaired" stop an order only on the versions they name.
 
 | Subject | What we know | Certainty |
 | --- | --- | --- |
+| Goods from abroad, by air or by sea | Up to `dev.55`, and in `dev.54.1`, the product page and the cart offer "International" goods with their price, but the checkout refuses the order when the address is in the shop's own country. Repaired in `dev.56`. **Don't give a product on a live shop air or sea shipping before it runs `dev.56` or newer** | Verified on 31 December 2026 on a throwaway shop with the classic checkout: refused on `dev.54.1`, ordered on `dev.58` |
 | Services and downloads | Up to `dev.9`, a product marked *Virtual* can't be bought when shop-wide delivery settings are on. Repaired in `dev.10` | Verified by tests and by orders in a throwaway shop. Virtual variations were tried too. Not tried: online payment |
 | Database upgrade from version 3 to 4 | Up to `dev.10`, a failure half way blocks every retry. Repaired after `dev.10`. See [database design](../architecture/DATABASE_DESIGN.md#known-limits) | Verified: reproduced and repaired in a throwaway shop |
 | Checkbox "Remove temporary data and permissions when uninstalling" | It does nothing when the background clean-up of location answers is unfinished, or when an update changed the list of stored data since that clean-up last ran. The same change also stops that clean-up itself. Nothing is lost: the data and the permissions stay. "Delete all Delivery Engine data" is not affected | Verified on a throwaway shop on 25 December 2026 |
@@ -26,6 +27,7 @@ Only the first of these is known to stop an order on the current version.
 
 ## Known limits
 
+- **Goods that may not fly.** Nothing in the plugin stops a battery, a liquid or a fragile product from getting air shipping. Logistics profiles, suppliers and origins only choose a price. A person must check it. Duty, customs and volume weight aren't calculated.
 - **More than one currency.** A delivery fee is converted at the shop's rate beside the currency plugins listed under [Integrations](../architecture/INTEGRATIONS.md) (WOOCS/FOX from `dev.30`, the others from `dev.37`). Aelia's was tried with a stand-in only. With any other one, only charges in the currency WooCommerce reports are offered, System Status warns, and a discount on delivery by a third plugin is lost for shoppers in another currency. A converted fee does not follow the rounding rules of the currency plugin: for a round fee, add a charge in that currency. Up to `dev.22`, WOOCS made the cart convert the fee twice and the order was refused. How it works: [Currencies](../architecture/ARCHITECTURE.md#currencies).
 - **WOOCS can mix up shoppers.** With its storage set to "transient" it remembers the currency per internet address, so people behind one address, such as a mobile network, can change each other's currency. Its session storage avoids that. The plugin asks the shopper to confirm when the currency changes during checkout.
 - **Delivery details for search engines.** One price and one range of days per country, because Google reads regions only for the United States, Australia and Japan. In Ghana that means "at most" the dearest area. Left out: a product with options until one is named in the page's address, estimates typed as text, shops that tax delivery, countries beyond ten, and countries reached only through "Everywhere else", except the shop's own. A new location pack or a pause of checkout counts after at most an hour, later where a page cache keeps the page.
@@ -35,6 +37,7 @@ Only the first of these is known to stop an order on the current version.
 | Version | Reason |
 | --- | --- |
 | `1.0.0-m3.0-dev.4` | Refuses products with a supplier, origin or logistics profile at classic checkout. dev.2 had it too. Fixed in [#266](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/266) |
+| `1.0.0-m3.0-dev.54.1` and older | Fine for goods in the shop's own country. Not for goods that come from abroad by air or by sea: see "Open faults and doubts" |
 | `1.0.0-m3.0-dev.5` | A delivery order cannot be completed on desktop block checkout. Fixed in [#270](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/270) |
 
 dev.6 still has the add-to-cart error page fixed in [#272](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/pull/272).
