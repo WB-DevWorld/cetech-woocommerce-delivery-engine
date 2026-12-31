@@ -1200,3 +1200,14 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Action:** The cart page runs that same step when it holds several deliveries and the customer's address is complete. WoodMart's mark is named as one that doesn't separate lines. Any other unknown note still does.
 - **What we learned:** The straight way through a shop is the one shoppers take least. A wrong total on the cart page can lose the order, even when the order would have been right.
 - **Recommendation:** Test the way back too: open the checkout, return, add more, and compare the cart page, the checkout and the order. Do it with the price rules of the theme switched on.
+
+### 103. A list that proves a town exists doesn't prove another one doesn't
+
+**Certainty:** Verified with the place list of 20,683 towns in Ghana and with orders on throwaway shops, 31 December 2026.
+
+- **Context:** The region of an address decides the delivery price. A customer could leave Greater Accra in the region field and type Kumasi, and the order was taken at the Accra price.
+- **Challenge:** The checkout had to refuse that without losing a single right order. The place list looked like proof: Kumasi stands in Ashanti and not in Greater Accra.
+- **Root cause:** Names on a list aren't the names people write. Ningo, Labadi and Newtown are everyday names in Greater Accra, but the list has them only as Old Ningo, Labadi Villas and Ablekuma Newtown. As places of their own they stand in other regions. The first version, which passed its unit tests and every order we had thought of, would have refused all three.
+- **Action:** The check gives way to every doubt: an unknown town, a name the region has too, also as part of a longer one, a small name that several regions share, and regions that used to be one. Before release it answered 1,829 everyday names and spellings with their right region. The colleague who packaged it found Ningo by trying about 230 names with the real list, and searching the list for the same pattern found the other two.
+- **What we learned:** When a check can turn customers away, the important tests are the ones that must pass, not the one it was built to stop.
+- **Recommendation:** Try such a check with the real data and a long list of names as people write them. When one is refused wrongly, look for the pattern in the data before repairing the one case.

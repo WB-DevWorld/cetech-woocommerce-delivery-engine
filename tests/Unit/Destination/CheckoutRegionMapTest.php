@@ -166,6 +166,47 @@ final class CheckoutRegionMapTest extends TestCase {
 	}
 
 	/** @param array<string, string> $states */
+	#[DataProvider( 'towns' )]
+	public function test_a_town_is_only_called_misplaced_when_there_is_no_doubt( string $town, string $state, string $region ): void {
+		$listed = [
+			'accra'       => [ 'greater accra', 'western north' ],
+			'kumasi'      => [ 'ashanti', 'central', 'western' ],
+			'obuasi'      => [ 'ashanti', 'greater accra' ],
+			'mampong'     => [ 'ashanti', 'eastern' ],
+			'nyanyano'    => [ 'central' ],
+			'ningo'       => [ 'eastern' ],
+			'sunyani'     => [ 'bono' ],
+			'damongo'     => [ 'savannah' ],
+		];
+		$this->checkout_offers( [ 'AA' => 'Greater Accra', 'AH' => 'Ashanti', 'BA' => 'Brong-Ahafo', 'BO' => 'Bono', 'CP' => 'Central', 'EP' => 'Eastern', 'NP' => 'Northern', 'SV' => 'Savannah', 'WP' => 'Western' ] );
+		$map = new CheckoutRegionMap( null, static fn ( string $country, string $name, bool $within ): array => match ( true ) {
+			'GH' !== $country => [],
+			$within => in_array( $name, [ 'ningo', 'kumasi' ], true ) ? [ 'greater accra' ] : [],
+			default => $listed[ $name ] ?? [],
+		} );
+
+		self::assertSame( $region, $map->town_elsewhere( MatchingLocation::fromInput( [ 'country' => 'GH', 'state' => $state, 'city' => $town ] ) ) );
+	}
+
+	/** @return iterable<string, array{string, string, string}> */
+	public static function towns(): iterable {
+		yield 'Kumasi in Greater Accra' => [ 'Kumasi', 'AA', 'Ashanti' ];
+		yield 'capitals and spaces' => [ '  KUMASI ', 'AA', 'Ashanti' ];
+		yield 'Accra in Ashanti' => [ 'Accra', 'AH', 'Greater Accra' ];
+		yield 'a small town that one other region has' => [ 'Nyanyano', 'AA', 'Central' ];
+		yield 'right' => [ 'Kumasi', 'AH', '' ];
+		yield 'the region of the address has a place of that name' => [ 'Kumasi', 'CP', '' ];
+		yield 'the same with a city elsewhere' => [ 'Obuasi', 'AA', '' ];
+		yield 'a small name that two others share' => [ 'Mampong', 'AA', '' ];
+		yield 'a small name that is part of a longer one there' => [ 'Ningo', 'AA', '' ];
+		yield 'not on the list' => [ 'School Junction', 'AA', '' ];
+		yield 'a spelling that nobody listed' => [ 'Kumassi', 'AA', '' ];
+		yield 'the old name of a divided region' => [ 'Sunyani', 'BA', '' ];
+		yield 'a region that was part of the other' => [ 'Damongo', 'NP', '' ];
+		yield 'no region' => [ 'Kumasi', '', '' ];
+		yield 'no town' => [ '', 'AA', '' ];
+	}
+
 	private function checkout_offers( array $states, string $country = 'GH' ): void {
 		$countries = new class( $country, $states ) {
 			/** @param array<string, string> $states */

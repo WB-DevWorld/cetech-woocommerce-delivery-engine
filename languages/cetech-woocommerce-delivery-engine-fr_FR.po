@@ -21055,3 +21055,9 @@ msgstr "Pour y remédier, choisissez « Modifier comme nouveau brouillon » à c
 #: src/Presentation/Admin/PromiseRules/DateRulesClockNotice.php
 msgid "Open Delivery promises"
 msgstr "Ouvrir Promesses de livraison"
+
+#. translators: 1: the town the customer typed, 2: the region it lies in, 3: the region in the customer's address
+#: src/Presentation/Shared/CustomerStorefrontCopy.php
+#, php-format
+msgid "%1$s is in %2$s, but your address says %3$s. Please correct the region or the town. If you live in a smaller place called %1$s in %3$s, write the nearest larger town as your town, and %1$s in the street address."
+msgstr "%1$s se trouve dans la région « %2$s », mais votre adresse indique « %3$s ». Corrigez la région ou la ville. Si vous habitez une localité plus petite nommée %1$s dans la région « %3$s », indiquez la grande ville la plus proche comme ville, et %1$s dans l’adresse."
