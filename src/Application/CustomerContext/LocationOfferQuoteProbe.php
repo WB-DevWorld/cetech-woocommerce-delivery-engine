@@ -41,7 +41,8 @@ final class LocationOfferQuoteProbe {
 		}
 
 		$destination = $location->toWcPackageDestination();
-		$destination['resolution_context'] = CanonicalResolutionContext::ShopperSelector->value;
+		// A typed town counts exactly as at the checkout, so both show the same price.
+		$destination['resolution_context'] = CanonicalResolutionContext::WooCommerceDestination->value;
 
 		return $this->offer_quotes_for_destination( $offer_id, $destination, $currency_code );
 	}

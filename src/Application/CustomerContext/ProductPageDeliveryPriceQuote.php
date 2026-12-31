@@ -54,7 +54,8 @@ final class ProductPageDeliveryPriceQuote {
 		}
 
 		$destination = $location->toWcPackageDestination();
-		$destination['resolution_context'] = CanonicalResolutionContext::ShopperSelector->value;
+		// A typed town counts exactly as at the checkout, so both show the same price.
+		$destination['resolution_context'] = CanonicalResolutionContext::WooCommerceDestination->value;
 
 		$rules = PriceRuleContext::while_shopping(
 			$context->order_amount ?? OrderGoodsAmount::in_cart_with( $context->product_id, $context->variation_id, $context->quantity )

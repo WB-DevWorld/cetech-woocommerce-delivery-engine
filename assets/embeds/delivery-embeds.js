@@ -36,18 +36,24 @@
 
 	function normalizeLocation(location) {
 		location = location || {};
-		return {
+		var normal = {
 			country: String(location.country || ''),
 			state: String(location.state || ''),
 			city: String(location.city || ''),
 			postcode: String(location.postcode || ''),
-			canonical_location_key: String(location.canonical_location_key || location.location_key || '')
+			canonical_location_key: String(location.canonical_location_key || location.location_key || ''),
+			area: String(location.area || ''),
+			area_key: String(location.area_key || '')
 		};
+		if (location.no_area_field) {
+			normal.no_area_field = true; // A stored page from before the area field.
+		}
+		return normal;
 	}
 
 	function locationKey(location) {
 		var l = normalizeLocation(location);
-		return [l.country, l.state, l.city, l.postcode, l.canonical_location_key].join('|');
+		return [l.country, l.state, l.city, l.postcode, l.canonical_location_key, l.area, l.area_key].join('|');
 	}
 
 	function positiveInt(value, fallback) {
@@ -78,6 +84,10 @@
 		body.set('city', location.city);
 		body.set('postcode', location.postcode);
 		body.set('location_key', location.canonical_location_key);
+		if (!location.no_area_field) {
+			body.set('area', location.area);
+			body.set('area_key', location.area_key);
+		}
 		return window.fetch(c.ajaxUrl, {
 			method: 'POST',
 			credentials: 'same-origin',
@@ -386,12 +396,15 @@
 			return el ? String(el.value || '') : '';
 		};
 		var key = root.querySelector('[data-cetech-de-location-key]');
+		var areaKey = root.querySelector('[data-cetech-de-area-key]');
 		return {
 			country: value('country'),
 			state: value('region'),
 			city: value('locality'),
 			postcode: value('postcode'),
-			canonical_location_key: key ? String(key.value || '') : ''
+			canonical_location_key: key ? String(key.value || '') : '',
+			area: value('area'),
+			area_key: areaKey ? String(areaKey.value || '') : ''
 		};
 	}
 
@@ -437,6 +450,8 @@
 		body.set('city', location.city);
 		body.set('postcode', location.postcode);
 		body.set('location_key', location.canonical_location_key);
+		body.set('area', location.area);
+		body.set('area_key', location.area_key);
 		root.setAttribute('data-cetech-de-destination-saving', '1');
 		return window.fetch(c.ajaxUrl, {
 			method: 'POST',
@@ -520,6 +535,13 @@
 		var key = root.querySelector('[data-cetech-de-location-key]');
 		if (key && complete) {
 			key.value = l.canonical_location_key;
+		}
+		if (complete && l.city && l.area && setControl(root, 'area', l.area)) {
+			reveal(root, 'area', true);
+			var areaKey = root.querySelector('[data-cetech-de-area-key]');
+			if (areaKey) {
+				areaKey.value = l.area_key;
+			}
 		}
 		return true;
 	}
@@ -659,6 +681,9 @@
 		setField(locationRoot, 'cetech_de_matching_city', l.city);
 		setField(locationRoot, 'cetech_de_matching_postcode', l.postcode);
 		setField(locationRoot, 'cetech_de_matching_location_key', l.canonical_location_key);
+		setField(locationRoot, 'cetech_de_matching_area', l.area);
+		setField(locationRoot, 'cetech_de_matching_area_key', l.area_key);
+		reveal(locationRoot, 'area', !!l.area);
 		reveal(locationRoot, 'region', !!l.country);
 		reveal(locationRoot, 'locality', !!l.state || !!l.city);
 		if (l.postcode) {

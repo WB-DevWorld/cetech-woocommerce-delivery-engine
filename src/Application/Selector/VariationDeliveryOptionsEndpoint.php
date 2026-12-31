@@ -11,6 +11,7 @@ use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlResponse;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
 
 use CetechDeliveryEngine\Application\CustomerContext\LocationAwareDeliveryOptions;
+use CetechDeliveryEngine\Application\CustomerContext\MatchingLocationOptionsEndpoint;
 use CetechDeliveryEngine\Application\CustomerContext\ProductPageQuoteContext;
 use CetechDeliveryEngine\Application\CustomerContext\ShopperDeliveryLocationPrecision;
 use CetechDeliveryEngine\Application\Runtime\ProductDeliveryConfigurationSourceInterface;
@@ -88,12 +89,15 @@ final class VariationDeliveryOptionsEndpoint {
 				'city'                    => isset( $_REQUEST['city'] ) ? wp_unslash( (string) $_REQUEST['city'] ) : '',
 				'postcode'                => isset( $_REQUEST['postcode'] ) ? wp_unslash( (string) $_REQUEST['postcode'] ) : '',
 				'canonical_location_key'  => isset( $_REQUEST['location_key'] ) ? wp_unslash( (string) $_REQUEST['location_key'] ) : '',
+				'area'                    => isset( $_REQUEST['area'] ) ? wp_unslash( (string) $_REQUEST['area'] ) : '',
+				'area_key'                => isset( $_REQUEST['area_key'] ) ? wp_unslash( (string) $_REQUEST['area_key'] ) : '',
 			]
 		);
 
 		$payload = $this->build_payload( $product_id, $variation_id, $location->isPresent() ? $location : null, $quantity );
 
-		wp_send_json_success( $payload );
+		$payload['locality'] = $location->publicLocalityLabel();
+		wp_send_json_success( MatchingLocationOptionsEndpoint::with_basket( $payload, $location ) );
 	}
 
 	/**

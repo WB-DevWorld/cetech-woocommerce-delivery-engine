@@ -35,11 +35,23 @@ final class CustomerStorefrontCopy {
 	}
 
 	public static function select_city_town_for_exact_fee(): string {
-		return __( 'Select your City / Town to see the exact delivery fee.', 'cetech-woocommerce-delivery-engine' );
+		return __( 'Enter your City / Town to see the delivery price.', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function select_region_for_exact_fee(): string {
-		return __( 'Select your Region to see the exact delivery fee.', 'cetech-woocommerce-delivery-engine' );
+		return __( 'Select your Region / State to see the delivery price.', 'cetech-woocommerce-delivery-engine' );
+	}
+
+	public static function enter_area_for_exact_fee(): string {
+		return __( 'Enter your area or neighbourhood to see the delivery price.', 'cetech-woocommerce-delivery-engine' );
+	}
+
+	public static function area_label(): string {
+		return __( 'Area / Neighbourhood', 'cetech-woocommerce-delivery-engine' );
+	}
+
+	public static function area_hint(): string {
+		return __( 'For example Osu. No area name? Write a landmark near you.', 'cetech-woocommerce-delivery-engine' );
 	}
 
 	public static function delivery(): string {

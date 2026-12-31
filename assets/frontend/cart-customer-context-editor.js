@@ -312,6 +312,11 @@
 		var postcode = destinationControl(locationRoot, 'postcode');
 		var key = locationRoot.querySelector('[data-cetech-de-location-key]') || locationRoot.querySelector('input[name="cetech_de_matching_location_key"]');
 		var list = locationRoot.querySelector('.cetech-de-locality-results');
+		var area = destinationControl(locationRoot, 'area');
+		var areaKey = locationRoot.querySelector('[data-cetech-de-area-key]');
+		var areaList = locationRoot.querySelector('.cetech-de-area-results');
+		var areaTimer = null;
+		var areaToken = 0;
 		var childrenToken = 0;
 		var searchToken = 0;
 		var searchTimer = null;
@@ -334,6 +339,103 @@
 			}
 			if (city) {
 				city.setAttribute('aria-expanded', 'false');
+			}
+		}
+
+		function hideAreas() {
+			areaToken += 1;
+			if (areaList) {
+				areaList.hidden = true;
+			}
+			if (area) {
+				area.setAttribute('aria-expanded', 'false');
+			}
+		}
+
+		/** An area belongs to its town, so it goes when the town changes. */
+		function clearArea() {
+			clearControl(area);
+			clearControl(areaKey);
+			hideAreas();
+			setReveal(locationRoot, 'area', !!(city && city.value));
+		}
+
+		function searchAreas() {
+			var geo = geography();
+			if (!editorConfig().ajaxUrl || !geo.searchAction || !areaList || !key || !key.value) {
+				return;
+			}
+			var token = ++areaToken;
+			var body = new window.URLSearchParams();
+			body.set('action', geo.searchAction);
+			body.set('nonce', geo.searchNonce || '');
+			body.set('country', country ? country.value || '' : '');
+			body.set('near', key.value);
+			body.set('q', area.value.trim());
+			body.set('request_token', String(token));
+			postForm(body).then(function (data) {
+				if (token !== areaToken || document.activeElement !== area) {
+					return;
+				}
+				areaList.innerHTML = '';
+				(data && data.items ? data.items : []).forEach(function (item) {
+					function choose() {
+						area.value = item.name || '';
+						if (areaKey) {
+							areaKey.value = item.key || '';
+						}
+						area.focus();
+						hideAreas();
+					}
+					var li = document.createElement('li');
+					li.setAttribute('role', 'option');
+					li.tabIndex = -1;
+					li.textContent = item.name || '';
+					li.addEventListener('click', choose);
+					li.addEventListener('keydown', function (event) {
+						var next = event.key === 'ArrowDown' ? li.nextSibling : (event.key === 'ArrowUp' ? li.previousSibling || area : null);
+						if (event.key === 'Enter' || event.key === ' ') {
+							event.preventDefault();
+							choose();
+						} else if (next) {
+							event.preventDefault();
+							next.focus();
+						} else if (event.key === 'Escape') {
+							area.focus();
+							hideAreas();
+						}
+					});
+					areaList.appendChild(li);
+				});
+				areaList.hidden = !areaList.firstChild;
+				area.setAttribute('aria-expanded', areaList.hidden ? 'false' : 'true');
+			}).catch(function () { /* the area can always be typed */ });
+		}
+
+		if (area) {
+			area.addEventListener('input', function () {
+				clearControl(areaKey);
+				window.clearTimeout(areaTimer);
+				areaTimer = window.setTimeout(searchAreas, 280);
+			});
+			area.addEventListener('keydown', function (event) {
+				var first = areaList && !areaList.hidden ? areaList.querySelector('[role="option"]') : null;
+				if (event.key === 'ArrowDown' && first) {
+					event.preventDefault();
+					first.focus();
+				} else if (event.key === 'Escape') {
+					hideAreas();
+				}
+			});
+			area.addEventListener('blur', function () {
+				window.setTimeout(function () {
+					if (areaList && !areaList.contains(document.activeElement)) {
+						hideAreas();
+					}
+				}, 200);
+			});
+			if (city) {
+				city.addEventListener('change', function () { setReveal(locationRoot, 'area', !!city.value); });
 			}
 		}
 
@@ -449,6 +551,7 @@
 			if (key) {
 				key.value = item.key || '';
 			}
+			clearArea();
 			hideList();
 			if (city && typeof city.focus === 'function') {
 				city.focus();
@@ -552,6 +655,7 @@
 				clearControl(city);
 				clearControl(key);
 				clearControl(postcode);
+				clearArea();
 				hideList();
 				var has = !!country.value;
 				setReveal(locationRoot, 'region', has);
@@ -567,6 +671,7 @@
 			region.addEventListener('change', function () {
 				clearControl(city);
 				clearControl(key);
+				clearArea();
 				hideList();
 				setReveal(locationRoot, 'locality', !!region.value);
 			});
@@ -575,6 +680,7 @@
 		if (city) {
 			city.addEventListener('input', function () {
 				clearControl(key);
+				clearArea();
 				window.clearTimeout(searchTimer);
 				var query = String(city.value || '').trim();
 				if (query === '') {

@@ -7,6 +7,7 @@ namespace CetechDeliveryEngine\Application\Cart;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
 
 use CetechDeliveryEngine\Application\CustomerContext\ApplyCustomerContextToEligibleLinesService;
+use CetechDeliveryEngine\Application\CustomerContext\ShopperDeliveryLocationPrecision;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOptionsBuilder;
 use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionValidatorInterface;
@@ -15,6 +16,7 @@ use CetechDeliveryEngine\Core\Requirements;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
 use CetechDeliveryEngine\Domain\CustomerContext\DeliveryAddress;
 use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
+use CetechDeliveryEngine\Domain\CustomerContext\ShopperLocationPrecision;
 use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 
 /**
@@ -42,7 +44,8 @@ final class CartCustomerContextEditorService {
 		private CartCustomerContextMutationService $mutation,
 		private ProductDeliverySelectionValidatorInterface $selection_validator,
 		private ApplyCustomerContextToEligibleLinesService $apply_all,
-		private ?EmergencyControlRuntime $emergency_control = null
+		private ?EmergencyControlRuntime $emergency_control = null,
+		private ?ShopperDeliveryLocationPrecision $precision = null
 	) {
 	}
 
@@ -103,6 +106,8 @@ final class CartCustomerContextEditorService {
 				'matching_state'        => isset( $_POST['cetech_de_matching_state'] ) ? wp_unslash( (string) $_POST['cetech_de_matching_state'] ) : '',
 				'matching_city'         => isset( $_POST['cetech_de_matching_city'] ) ? wp_unslash( (string) $_POST['cetech_de_matching_city'] ) : '',
 				'matching_postcode'     => isset( $_POST['cetech_de_matching_postcode'] ) ? wp_unslash( (string) $_POST['cetech_de_matching_postcode'] ) : '',
+				'matching_area'       => isset( $_POST['cetech_de_matching_area'] ) ? wp_unslash( (string) $_POST['cetech_de_matching_area'] ) : '',
+				'matching_area_key'   => isset( $_POST['cetech_de_matching_area_key'] ) ? wp_unslash( (string) $_POST['cetech_de_matching_area_key'] ) : '',
 				'matching_location_key' => isset( $_POST['cetech_de_matching_location_key'] ) ? wp_unslash( (string) $_POST['cetech_de_matching_location_key'] ) : '',
 				'address_1'            => isset( $_POST['cetech_de_address_1'] ) ? wp_unslash( (string) $_POST['cetech_de_address_1'] ) : '',
 				'address_2'            => isset( $_POST['cetech_de_address_2'] ) ? wp_unslash( (string) $_POST['cetech_de_address_2'] ) : '',
@@ -191,8 +196,19 @@ final class CartCustomerContextEditorService {
 				'city'                    => (string) ( $matching_raw['city'] ?? $input['matching_city'] ?? '' ),
 				'postcode'                => (string) ( $matching_raw['postcode'] ?? $input['matching_postcode'] ?? '' ),
 				'canonical_location_key'  => (string) ( $matching_raw['canonical_location_key'] ?? $input['matching_location_key'] ?? '' ),
+				'area'                    => (string) ( $matching_raw['area'] ?? $input['matching_area'] ?? '' ),
+				'area_key'                => (string) ( $matching_raw['area_key'] ?? $input['matching_area_key'] ?? '' ),
 			]
 		);
+
+		$kept = CustomerCartContext::fromCartItem( $item )?->matching_location;
+		if ( null !== $this->precision && ! $draft_only && ! ( $kept instanceof MatchingLocation && '' !== $kept->city_identity && $matching->isSamePlaceAs( $kept ) ) ) {
+			// A new place is taken whole or not at all: region, town and area, as on the product page.
+			$place = $this->precision->evaluate( $matching );
+			if ( ! $place->sufficient && ShopperLocationPrecision::REASON_PLACE_INCOMPLETE === $place->reason ) {
+				return null;
+			}
+		}
 
 		$address_raw = is_array( $input['delivery_address'] ?? null ) ? $input['delivery_address'] : [];
 		$street       = trim( (string) ( $address_raw['address_1'] ?? $input['address_1'] ?? '' ) );
@@ -204,6 +220,8 @@ final class CartCustomerContextEditorService {
 					'state'      => $matching->state !== '' ? $matching->state : (string) ( $address_raw['state'] ?? '' ),
 					'city'       => $matching->city !== '' ? $matching->city : (string) ( $address_raw['city'] ?? '' ),
 					'postcode'   => $matching->postcode !== '' ? $matching->postcode : (string) ( $address_raw['postcode'] ?? '' ),
+					'area'       => $matching->area,
+					'area_key'   => $matching->area_key,
 					'address_1'  => $street,
 					'address_2'  => (string) ( $address_raw['address_2'] ?? $input['address_2'] ?? '' ),
 					'first_name' => (string) ( $address_raw['first_name'] ?? $input['first_name'] ?? '' ),
@@ -231,6 +249,8 @@ final class CartCustomerContextEditorService {
 				'matching_state'      => isset( $_POST['cetech_de_matching_state'] ) ? wp_unslash( (string) $_POST['cetech_de_matching_state'] ) : '',
 				'matching_city'       => isset( $_POST['cetech_de_matching_city'] ) ? wp_unslash( (string) $_POST['cetech_de_matching_city'] ) : '',
 				'matching_postcode'   => isset( $_POST['cetech_de_matching_postcode'] ) ? wp_unslash( (string) $_POST['cetech_de_matching_postcode'] ) : '',
+				'matching_area'       => isset( $_POST['cetech_de_matching_area'] ) ? wp_unslash( (string) $_POST['cetech_de_matching_area'] ) : '',
+				'matching_area_key'   => isset( $_POST['cetech_de_matching_area_key'] ) ? wp_unslash( (string) $_POST['cetech_de_matching_area_key'] ) : '',
 				'address_1'           => isset( $_POST['cetech_de_address_1'] ) ? wp_unslash( (string) $_POST['cetech_de_address_1'] ) : '',
 				'address_2'           => isset( $_POST['cetech_de_address_2'] ) ? wp_unslash( (string) $_POST['cetech_de_address_2'] ) : '',
 				'first_name'          => isset( $_POST['cetech_de_first_name'] ) ? wp_unslash( (string) $_POST['cetech_de_first_name'] ) : '',

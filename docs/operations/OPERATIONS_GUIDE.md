@@ -92,7 +92,7 @@ The owner's terms of 23 and 25 December 2026, as settings. No code is needed. Ch
 4. Under **Delivery promises**, apply the rules to same day and next day, and publish one rule for each. Both have Monday to Saturday as working days and count lead time as **Every day, delivered on a working day** (from `dev.31`). Same day: cut-off `15:00`, 0 days. Next day: cut-off `17:00`, 1 day.
 5. Under **[Holidays](HOLIDAYS.md)**, enter the holidays and choose for each. Decided so far: no deliveries on 1 January 2027 (the owner, 25 December). Before `dev.31`, enter them as closures in both rules.
 6. Under **Delivery promises**, **Count from the payment**, tick **Next day delivery** (from `dev.31`). The owner's rule is "paid by 5:00 pm". What it does is [below](#dates-that-count-from-the-payment).
-7. Set "Estimated delivery" to "Monday to Saturday". All options of a product share this text, so it must be true for each of them. Customers see it beside an option without a date, and beside every option on a product page that remembers their place.
+7. Set "Estimated delivery" to "Monday to Saturday". All options of a product share this text, so it must be true for each of them. Customers see it beside an option without a date. Until `dev.54.7`, they also saw it on every product page that remembered their place.
 8. Store pickup is free at CETECH Ghana. Only "In store" goods can be collected.
 
 What to know:
@@ -105,6 +105,20 @@ What to know:
 - "Only the same day" hides that option on Sundays, holidays and after its cut-off, as long as the product has another Delivery Option. [Customers can always order](../training/02-COMPLETE-ADMIN-GUIDE.md#customers-can-always-order) (from `dev.36`). It follows the date rule, so it works only while promised dates are on.
 - A customer who sees one date and orders after it has moved, for example just after 5:00 pm, is stopped once, sees both dates and confirms.
 - Products that take longer need their own options. Otherwise they promise the same dates.
+
+### A price for one town or one area
+
+From `dev.54.8` and `dev.63`. The form already asks for region, town and area, so a new price changes nothing for the customer.
+
+1. **Delivery Areas**, add one. Choose the region, set **Coverage** to "Selected locations", and pick the town or the area. Give it a **smaller** priority number than the area of the whole region, for example 9 beside 10.
+2. **Delivery Charges**, add one for each Delivery Option that this place should offer, with the new price. Copy the everyday rules (free from, order before) from the region's charge. They are not inherited.
+3. Open a product, choose the place, and compare the price with the checkout.
+
+What decides: the Delivery Area with the smaller priority number is asked first, and at the same number the more exact place wins. An option without a charge there keeps the region's price. Tried on 31 December with 40 for Tema and 35 for Osu, beside 50 for Greater Accra, on the product page and at checkout.
+
+To stop asking for the area, a developer can return false from the filter `cetech_de_delivery_area_required`. Region and town stay required.
+
+A place that isn't on the list has the price of its town, or of the region when the town is unknown too. It can only have a price of its own when the [place list](../training/14-LOCATION-PACKS-AND-GEOGRAPHY.md) has it. For another spelling, [add a local name](../training/14-LOCATION-PACKS-AND-GEOGRAPHY.md#add-a-local-name).
 
 ## Everyday watching
 

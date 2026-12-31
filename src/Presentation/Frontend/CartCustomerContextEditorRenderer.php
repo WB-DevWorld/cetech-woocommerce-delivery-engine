@@ -431,7 +431,7 @@ final class CartCustomerContextEditorRenderer {
 			return '';
 		}
 
-		$city  = trim( $matching->city );
+		$city  = implode( ', ', array_filter( [ trim( $matching->area ), trim( $matching->city ) ] ) );
 		$state = trim( $matching->state );
 		if ( '' !== $city && '' !== $state ) {
 			return $city . ', ' . $state;

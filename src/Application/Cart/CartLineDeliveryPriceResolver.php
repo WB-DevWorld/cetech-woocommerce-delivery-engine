@@ -78,7 +78,8 @@ final class CartLineDeliveryPriceResolver {
 				$available,
 				$matching,
 				$currency,
-				ProductPageQuoteContext::from_request( $product_id, $variation_id, $quantity, OrderGoodsAmount::in_cart() )
+				ProductPageQuoteContext::from_request( $product_id, $variation_id, $quantity, OrderGoodsAmount::in_cart() ),
+				false
 			);
 		}
 

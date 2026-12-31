@@ -10,6 +10,7 @@ use CetechDeliveryEngine\Domain\Coverage\CoverageGroupRepositoryInterface;
 use CetechDeliveryEngine\Domain\Coverage\CoverageMember;
 use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
 use CetechDeliveryEngine\Domain\CustomerContext\ShopperLocationPrecision;
+use CetechDeliveryEngine\Domain\CustomerContext\WooCommerceRegions;
 use CetechDeliveryEngine\Domain\Enum\CanonicalResolutionContext;
 use CetechDeliveryEngine\Domain\Enum\CoverageMembership;
 use CetechDeliveryEngine\Domain\Enum\CoverageMode;
@@ -38,7 +39,48 @@ final class ShopperDeliveryLocationPrecision {
 	) {
 	}
 
+	/**
+	 * For the shopper's own screens: region, town and area first, then prices and promises. A town
+	 * or area that isn't in the town list may be typed, so nobody is stuck.
+	 */
 	public function evaluate( ?MatchingLocation $matching ): ShopperLocationPrecision {
+		$priced = $this->evaluate_price( $matching );
+		if ( ! $matching instanceof MatchingLocation || ! $matching->isPresent() ) {
+			return $priced;
+		}
+
+		$has_city = '' !== $matching->city_identity;
+		if ( ! $priced->sufficient && ( ! $has_city || ShopperLocationPrecision::LEVEL_REGION === $priced->required_level || ShopperLocationPrecision::REASON_CANONICAL_UNRESOLVED === $priced->reason ) ) {
+			return $priced;
+		}
+		if ( ! $has_city ) {
+			$region_missing = '' === $matching->state_identity && $this->resolver->country_has_usable_pack( $matching->country_identity ) && [] !== WooCommerceRegions::native( $matching->country_identity );
+
+			return $this->insufficient( $region_missing ? ShopperLocationPrecision::LEVEL_REGION : ShopperLocationPrecision::LEVEL_LOCALITY, ShopperLocationPrecision::REASON_PLACE_INCOMPLETE );
+		}
+		if ( '' === $matching->area_identity && ! PageWithoutAreaField::sent() && $this->area_required( $matching->country_identity ) ) {
+			return $this->insufficient( ShopperLocationPrecision::LEVEL_AREA, ShopperLocationPrecision::REASON_PLACE_INCOMPLETE );
+		}
+
+		return $priced->sufficient ? $priced : ShopperLocationPrecision::sufficient( ShopperLocationPrecision::REASON_CANONICAL_UNRESOLVED );
+	}
+
+	/**
+	 * Countries with a town list, and the shop's own country. Elsewhere people give a postcode or a
+	 * street instead of a neighbourhood.
+	 */
+	public function area_required( string $country ): bool {
+		$base     = function_exists( 'wc_get_base_location' ) ? wc_get_base_location() : [];
+		$required = strtoupper( $country ) === strtoupper( (string) ( is_array( $base ) ? $base['country'] ?? '' : '' ) ) || $this->resolver->country_has_usable_pack( $country );
+
+		return function_exists( 'apply_filters' ) ? (bool) apply_filters( 'cetech_de_delivery_area_required', $required, $country ) : $required;
+	}
+
+	/**
+	 * Whether the place decides the price, whatever else a shopper still has to fill in. Other
+	 * systems that ask for prices use this one.
+	 */
+	public function evaluate_price( ?MatchingLocation $matching ): ShopperLocationPrecision {
 		if ( ! $matching instanceof MatchingLocation || ! $matching->isPresent() ) {
 			return ShopperLocationPrecision::sufficient( ShopperLocationPrecision::REASON_SUFFICIENT );
 		}
@@ -50,6 +92,10 @@ final class ShopperDeliveryLocationPrecision {
 
 		$resolved = $this->resolver->resolve_from_matching( $matching, CanonicalResolutionContext::ShopperSelector );
 		$current  = $resolved->location;
+		if ( '' !== $matching->city_identity && '' === $matching->canonical_location_key ) {
+			// A town typed in full is as good as one picked from the list. This is how checkout reads it too.
+			$current = $this->resolver->resolve_from_matching( $matching, CanonicalResolutionContext::WooCommerceDestination )->location ?? $current;
+		}
 		if ( ! $current instanceof CanonicalLocation || ! $current->isActive() ) {
 			$level = '' !== trim( $matching->state_identity ) || '' !== trim( $matching->state )
 				? ShopperLocationPrecision::LEVEL_LOCALITY
@@ -292,6 +338,9 @@ final class ShopperDeliveryLocationPrecision {
 	}
 
 	private function insufficient( string $level, string $reason ): ShopperLocationPrecision {
+		if ( ShopperLocationPrecision::LEVEL_AREA === $level ) {
+			return ShopperLocationPrecision::insufficient( $level, $reason, ShopperLocationPrecision::MESSAGE_KEY_AREA, CustomerStorefrontCopy::enter_area_for_exact_fee() );
+		}
 		if ( ShopperLocationPrecision::LEVEL_LOCALITY === $level ) {
 			return ShopperLocationPrecision::insufficient(
 				ShopperLocationPrecision::LEVEL_LOCALITY,
