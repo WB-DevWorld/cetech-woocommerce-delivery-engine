@@ -95,6 +95,15 @@
 		return field ? String(field.value || '') : '';
 	}
 
+	/** The area for a request. Left out when the page is older than its field, so that the server doesn't ask for it. */
+	function withArea(scope, fields) {
+		if (scope && scope.querySelector('[name="cetech_de_matching_area"]')) {
+			fields.area = fieldValue(scope, 'cetech_de_matching_area');
+			fields.area_key = fieldValue(scope, 'cetech_de_matching_area_key');
+		}
+		return fields;
+	}
+
 	/** Takes the label off an estimate, in English (older saved texts) and in the shop's language. */
 	function withoutEstimateLabel(text, config) {
 		var line = String(text || '').replace(/^Estimated(?:\s+delivery)?\s*:?\s+/i, '').trim();
@@ -174,15 +183,13 @@
 		var checked = root.querySelector('input[name="cetech_de_delivery_option_key"]:checked:not([disabled])');
 		var choiceSwitch = root.querySelector('[data-cetech-de-choice-switch]:checked');
 		return {
-			matching_location: {
+			matching_location: withArea(loc, {
 				country: fieldValue(loc, 'cetech_de_matching_country'),
 				state: fieldValue(loc, 'cetech_de_matching_state'),
 				city: fieldValue(loc, 'cetech_de_matching_city'),
 				postcode: fieldValue(loc, 'cetech_de_matching_postcode'),
-				canonical_location_key: fieldValue(loc, 'cetech_de_matching_location_key'),
-				area: fieldValue(loc, 'cetech_de_matching_area'),
-				area_key: fieldValue(loc, 'cetech_de_matching_area_key')
-			},
+				canonical_location_key: fieldValue(loc, 'cetech_de_matching_location_key')
+			}),
 			display_key: checked ? String(checked.value || '') : '',
 			fulfilment_choice: choiceSwitch
 				? String(choiceSwitch.value || '')
@@ -526,7 +533,8 @@
 
 	/** What is still missing of the place, as far as the page can tell: '' when it is complete or unknown. */
 	function missingPart(locationRoot) {
-		if (locationRoot.getAttribute('data-cetech-de-asks-area') !== '1') {
+		// A stored page from before the area field can't ask for an area; the server knows that too.
+		if (locationRoot.getAttribute('data-cetech-de-asks-area') !== '1' || !locationRoot.querySelector('[name="cetech_de_matching_area"]')) {
 			return '';
 		}
 		var region = locationRoot.querySelector('[data-cetech-de-reveal="region"]');
@@ -1154,8 +1162,8 @@
 			body.set('city', fieldValue(locationRoot, 'cetech_de_matching_city'));
 			body.set('postcode', fieldValue(locationRoot, 'cetech_de_matching_postcode'));
 			body.set('location_key', fieldValue(locationRoot, 'cetech_de_matching_location_key'));
-			body.set('area', fieldValue(locationRoot, 'cetech_de_matching_area'));
-			body.set('area_key', fieldValue(locationRoot, 'cetech_de_matching_area_key'));
+			var area = withArea(locationRoot, {});
+			Object.keys(area).forEach(function (name) { body.set(name, area[name]); });
 			body.set('quantity', String(productQuantity(root)));
 			return body;
 		}
@@ -1254,6 +1262,9 @@
 				area: body.get('area') || '',
 				area_key: body.get('area_key') || ''
 			};
+			if (!body.has('area')) {
+				location.no_area_field = true;
+			}
 			var params = {
 				productId: body.get('product_id'),
 				variationId: body.get('variation_id'),

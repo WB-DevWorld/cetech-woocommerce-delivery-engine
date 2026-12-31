@@ -70,7 +70,7 @@ Restore the database backup and the older plugin folder together. An older versi
 * Added: the area reaches the cart, the checkout, the order's delivery address and connected systems. A Delivery Area can hold one town or one area, with its own charge.
 * Added: goods for another place than the basket ask whether the whole basket should go there.
 * Fixed: a page that already knows the place shows the promised date again, and a press on "Add to cart" no longer gets lost while the options load.
-* After installing: clear the page cache.
+* After installing: empty the stored product pages. Until then they sell as before, without the area.
 * Database: no change.
 
 = 1.0.0-m3.0-dev.62 =

@@ -58,7 +58,7 @@ final class ShopperDeliveryLocationPrecision {
 
 			return $this->insufficient( $region_missing ? ShopperLocationPrecision::LEVEL_REGION : ShopperLocationPrecision::LEVEL_LOCALITY, ShopperLocationPrecision::REASON_PLACE_INCOMPLETE );
 		}
-		if ( '' === $matching->area_identity && $this->area_required( $matching->country_identity ) ) {
+		if ( '' === $matching->area_identity && ! PageWithoutAreaField::sent() && $this->area_required( $matching->country_identity ) ) {
 			return $this->insufficient( ShopperLocationPrecision::LEVEL_AREA, ShopperLocationPrecision::REASON_PLACE_INCOMPLETE );
 		}
 

@@ -36,7 +36,7 @@
 
 	function normalizeLocation(location) {
 		location = location || {};
-		return {
+		var normal = {
 			country: String(location.country || ''),
 			state: String(location.state || ''),
 			city: String(location.city || ''),
@@ -45,6 +45,10 @@
 			area: String(location.area || ''),
 			area_key: String(location.area_key || '')
 		};
+		if (location.no_area_field) {
+			normal.no_area_field = true; // A stored page from before the area field.
+		}
+		return normal;
 	}
 
 	function locationKey(location) {
@@ -80,8 +84,10 @@
 		body.set('city', location.city);
 		body.set('postcode', location.postcode);
 		body.set('location_key', location.canonical_location_key);
-		body.set('area', location.area);
-		body.set('area_key', location.area_key);
+		if (!location.no_area_field) {
+			body.set('area', location.area);
+			body.set('area_key', location.area_key);
+		}
 		return window.fetch(c.ajaxUrl, {
 			method: 'POST',
 			credentials: 'same-origin',

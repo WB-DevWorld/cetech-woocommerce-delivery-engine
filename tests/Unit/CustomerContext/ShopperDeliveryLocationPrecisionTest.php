@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Tests\Unit\CustomerContext;
 
+use CetechDeliveryEngine\Application\CustomerContext\MatchingLocationOptionsEndpoint;
 use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
 use CetechDeliveryEngine\Domain\CustomerContext\ShopperLocationPrecision;
 use CetechDeliveryEngine\Domain\Enum\CoverageMode;
 use CetechDeliveryEngine\Domain\Enum\RecordStatus;
 use CetechDeliveryEngine\Presentation\Shared\CustomerStorefrontCopy;
 use CetechDeliveryEngine\Tests\Support\ShopperLocationPrecisionFixture;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class ShopperDeliveryLocationPrecisionTest extends TestCase {
@@ -32,6 +34,39 @@ final class ShopperDeliveryLocationPrecisionTest extends TestCase {
 
 		self::assertSame( [ ShopperLocationPrecision::LEVEL_REGION, ShopperLocationPrecision::LEVEL_LOCALITY, ShopperLocationPrecision::LEVEL_AREA, ShopperLocationPrecision::LEVEL_AREA, null ], $levels );
 		self::assertSame( CustomerStorefrontCopy::enter_area_for_exact_fee(), $fx->precision->evaluate( $fx->matching_accra() )->public_message );
+	}
+
+	/** @return iterable<string, array{array<string, string>, bool}> */
+	public static function pages(): iterable {
+		$posted = [ 'cetech_de_matching_city' => 'Accra' ];
+		$asked  = [ 'action' => MatchingLocationOptionsEndpoint::ACTION, 'city' => 'Accra' ];
+
+		yield 'added from a stored page' => [ $posted, true ];
+		yield 'added from a page with the field left empty' => [ $posted + [ 'cetech_de_matching_area' => '' ], false ];
+		yield 'options for a stored page' => [ $asked, true ];
+		yield 'options for a page with the field left empty' => [ $asked + [ 'area' => '' ], false ];
+		yield 'a product page being printed' => [ [], false ];
+	}
+
+	/**
+	 * A stored page from before the area field sells by the rule it was made with. A page that has the field can't skip it.
+	 *
+	 * @param array<string, string> $sent
+	 */
+	#[DataProvider( 'pages' )]
+	public function test_only_a_page_without_the_field_is_let_off_the_area( array $sent, bool $sold ): void {
+		$fx = ( new ShopperLocationPrecisionFixture() )->with_usable_gh_pack();
+		$fx->add_greater_accra_entire_area();
+		[ $post, $request ] = [ $_POST, $_REQUEST ];
+		$_POST              = $sent;
+		$_REQUEST           = $sent;
+
+		try {
+			self::assertSame( $sold, $fx->precision->evaluate( $fx->matching_accra() )->sufficient );
+			self::assertFalse( $fx->precision->evaluate( $fx->matching_country() )->sufficient );
+		} finally {
+			[ $_POST, $_REQUEST ] = [ $post, $request ];
+		}
 	}
 
 	public function test_a_town_that_is_not_on_the_list_leaves_nobody_stuck(): void {

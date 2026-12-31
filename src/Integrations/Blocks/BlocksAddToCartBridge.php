@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Integrations\Blocks;
 
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
+use CetechDeliveryEngine\Application\CustomerContext\PageWithoutAreaField;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOptionsBuilder;
 use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
 
@@ -220,6 +221,7 @@ final class BlocksAddToCartBridge {
 			return null;
 		}
 
+		PageWithoutAreaField::note( isset( $raw['city'] ) && ! isset( $raw['area'] ) );
 		$location = MatchingLocation::fromInput(
 			[
 				'country'                 => (string) ( $raw['country'] ?? '' ),

@@ -500,6 +500,17 @@ describe('Variable delivery selector controller', () => {
 		expect(data.postcode).toBe('GA-123');
 	});
 
+	it('sends an area only when the page has the field for it', async () => {
+		const { controller, ajax } = loadController();
+		const asked = () => ajax.mock.calls.at(-1)[0].data;
+		ajax.mockReturnValue(createDeferred({ type: 'success', payload: okPayload(11, 'Offer A') }));
+		controller.fetchOptions(101);
+		expect('area' in asked()).toBe(false);
+		document.querySelector('[data-cetech-de-matching-location]').insertAdjacentHTML('beforeend', '<input name="cetech_de_matching_area" value="" />');
+		controller.fetchOptions(102);
+		expect(asked().area).toBe('');
+	});
+
 	it('changing city invalidates cached options and refetches', async () => {
 		const { controller, $form, ajax } = loadController();
 		ajax.mockImplementation((settings) => {

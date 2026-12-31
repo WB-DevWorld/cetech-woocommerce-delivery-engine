@@ -1921,6 +1921,19 @@ describe('The whole place first, and only once', () => {
 		expect(saved().location).toMatchObject({ city: 'Accra', area: 'Osu', region_name: 'Greater Accra Region' });
 	});
 
+	it('asks nobody on a stored page without the area field for an area', async () => {
+		show();
+		document.querySelector('[data-cetech-de-field="area"]').remove();
+		choose('delivery');
+		await wait(20);
+		await pickAccra();
+		await wait(20);
+		expect(of('options').length).toBeGreaterThan(0);
+		expect(of('options').at(-1).get('city')).toBe('Accra');
+		expect(of('options').some((b) => b.has('area') || b.has('area_key'))).toBe(false);
+		expect(document.querySelector('[name="cetech_de_delivery_option_key"]:checked').value).toBe('a:delivery:1');
+	});
+
 	it('takes an area that is not on the list, and clears it with the town', async () => {
 		show();
 		choose('delivery');

@@ -192,15 +192,19 @@
 				var field = loc ? loc.querySelector('[name="' + name + '"]') : null;
 				return field ? String(field.value || '') : '';
 			}
-			return {
+			var place = {
 				country: value('cetech_de_matching_country'),
 				state: value('cetech_de_matching_state'),
 				city: value('cetech_de_matching_city'),
 				postcode: value('cetech_de_matching_postcode'),
-				location_key: value('cetech_de_matching_location_key'),
-				area: value('cetech_de_matching_area'),
-				area_key: value('cetech_de_matching_area_key')
+				location_key: value('cetech_de_matching_location_key')
 			};
+			// A stored page from before the area field: the server must not ask for it.
+			if (loc && loc.querySelector('[name="cetech_de_matching_area"]')) {
+				place.area = value('cetech_de_matching_area');
+				place.area_key = value('cetech_de_matching_area_key');
+			}
+			return place;
 		},
 
 		extractVariationId: function (variation) {
@@ -231,7 +235,7 @@
 			this.showLoading();
 			this.setLoading(true);
 
-			var cacheKey = productId + ':' + variationId + ':' + location.country + ':' + location.state + ':' + location.city + ':' + location.postcode + ':' + (location.location_key || '') + ':' + location.area + ':' + location.area_key + ':' + quantity;
+			var cacheKey = productId + ':' + variationId + ':' + location.country + ':' + location.state + ':' + location.city + ':' + location.postcode + ':' + (location.location_key || '') + ':' + (location.area || '') + ':' + (location.area_key || '') + ':' + quantity;
 			if (this.cache[cacheKey]) {
 				if (token === this.requestToken && variationId === this.currentVariationId) {
 					this.renderResponse(this.cache[cacheKey], variationId);
@@ -251,7 +255,7 @@
 				url: config.ajaxUrl,
 				method: 'POST',
 				dataType: 'json',
-				data: {
+				data: Object.assign({
 					action: config.action,
 					nonce: config.nonce,
 					product_id: productId,
@@ -261,10 +265,8 @@
 					city: location.city,
 					postcode: location.postcode,
 					location_key: location.location_key,
-					area: location.area,
-					area_key: location.area_key,
 					quantity: quantity
-				}
+				}, 'area' in location ? { area: location.area, area_key: location.area_key } : {})
 			});
 
 			this.xhr
