@@ -56,18 +56,13 @@ final class CustomerBrowsingLocationStore {
 		}
 
 		$location = $this->sanitize_restored( $location );
-		$wc->session->set(
-			self::SESSION_KEY,
-			[
-				'country'                => $location->country,
-				'state'                  => $location->state,
-				'city'                   => $location->city,
-				'postcode'               => $location->postcode,
-				'canonical_location_key' => $location->canonical_location_key,
-			]
-		);
+		$wc->session->set( self::SESSION_KEY, $location->toInput() );
 	}
 
+	/**
+	 * A place that was picked keeps its key only while the place list still knows it. A town the
+	 * customer typed stays as typed: the list doesn't hold every village, and nobody is asked twice.
+	 */
 	private function sanitize_restored( MatchingLocation $location ): MatchingLocation {
 		if ( ! $this->resolver instanceof CanonicalLocationResolver ) {
 			return $location;
@@ -77,21 +72,10 @@ final class CustomerBrowsingLocationStore {
 			return $location;
 		}
 		$key = $location->canonical_location_key;
-		if ( '' !== $key && null !== $this->resolver->require_valid_key( $key, $country ) ) {
-			return $location;
-		}
-		if ( '' === trim( $location->city ) ) {
+		if ( '' === $key || null !== $this->resolver->require_valid_key( $key, $country ) ) {
 			return $location;
 		}
 
-		return MatchingLocation::fromInput(
-			[
-				'country'                => $location->country,
-				'state'                  => $location->state,
-				'city'                   => '',
-				'postcode'               => $location->postcode,
-				'canonical_location_key' => '',
-			]
-		);
+		return MatchingLocation::fromInput( [ 'canonical_location_key' => '' ] + $location->toInput() );
 	}
 }

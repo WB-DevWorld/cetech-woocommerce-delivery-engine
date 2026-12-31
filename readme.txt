@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.62
+Stable tag: 1.0.0-m3.0-dev.63
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -63,6 +63,15 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.63 =
+* Changed: the product page asks for region, city or town, and area before it shows a delivery price or promise. A place that is not on the list can be typed.
+* Added: the last place is filled in on every other product, and can be changed there at any time.
+* Added: the area reaches the cart, the checkout, the order's delivery address and connected systems. A Delivery Area can hold one town or one area, with its own charge.
+* Added: goods for another place than the basket ask whether the whole basket should go there.
+* Fixed: a page that already knows the place shows the promised date again, and a press on "Add to cart" no longer gets lost while the options load.
+* After installing: empty the stored product pages. Until then they sell as before, without the area.
+* Database: no change.
 
 = 1.0.0-m3.0-dev.62 =
 * Changed: delivery options, "Add to cart", the cart and the checkout answer in about half the time of the version before. Prices, dates and stock are still looked up every time.

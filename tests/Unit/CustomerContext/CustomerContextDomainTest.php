@@ -136,4 +136,18 @@ final class CustomerContextDomainTest extends TestCase {
 			self::assertNull( $elsewhere->narrowedTo( $typed ) );
 		}
 	}
+
+	public function test_the_chosen_area_written_as_the_town_is_the_same_place(): void {
+		$place  = static fn ( string $city, string $state = 'AA', string $key = '' ): MatchingLocation => MatchingLocation::fromInput( [ 'country' => 'GH', 'state' => $state, 'city' => $city, 'canonical_location_key' => $key ] );
+		$chosen = $place( 'Accra', 'AA', 'gh-accra' )->withArea( 'Osu', 'gh-osu' );
+
+		foreach ( [ $place( 'Osu' ), $place( 'osu, accra' ), $place( 'Accra - Osu' ), $place( 'OSU', 'AA', 'gh-osu' ) ] as $typed ) {
+			$narrowed = $chosen->narrowedTo( $typed );
+			self::assertSame( [ 'Accra', 'Osu', 'gh-accra' ], [ $narrowed?->city, $narrowed?->area, $narrowed?->canonical_location_key ] );
+		}
+		foreach ( [ $place( 'Osu', 'AH' ), $place( 'Labadi' ), $place( 'Osu, Tema' ), $place( 'Osudoku' ) ] as $elsewhere ) {
+			self::assertNull( $chosen->narrowedTo( $elsewhere ) );
+		}
+		self::assertNull( $place( 'Accra' )->narrowedTo( $place( 'Osu' ) ) );
+	}
 }

@@ -10,6 +10,7 @@ use CetechDeliveryEngine\Application\Cart\CartLineCustomerIdentity;
 use CetechDeliveryEngine\Application\Checkout\CheckoutAddressPolicy;
 use CetechDeliveryEngine\Application\Checkout\CheckoutDeliverySelectionValidator;
 use CetechDeliveryEngine\Application\CustomerContext\ApplyCustomerContextToEligibleLinesService;
+use CetechDeliveryEngine\Application\CustomerContext\DeliveryChoiceForPlace;
 use CetechDeliveryEngine\Application\CustomerContext\ClassicPdpContextPayload;
 use CetechDeliveryEngine\Application\CustomerContext\CustomerBrowsingLocationStore;
 use CetechDeliveryEngine\Application\CustomerContext\LocationAwareDeliveryOptions;
@@ -429,6 +430,48 @@ final class ClassicPerItemCustomerUxTest extends TestCase {
 		self::assertTrue( $pickup?->isPickup() );
 		self::assertSame( 4, $pickup?->pickup_location_id );
 		unset( $_POST );
+	}
+
+	public function test_a_place_without_the_chosen_option_takes_the_only_other_one_or_asks(): void {
+		$next   = $this->option( 'in_warehouse:delivery:11', 'delivery', 11 );
+		$bus    = $this->option( 'in_warehouse:delivery:10', 'delivery', 10 );
+		$abroad = $this->option( 'international_fulfilment:delivery:10', 'delivery', 10 );
+		$pickup = $this->option( 'in_warehouse:store_pickup:p4', 'store_pickup', null, 4 );
+		$item   = PerItemContextFixtures::cartItem( $this->intent( 101, 11 ), PerItemContextFixtures::incompleteContext( 11, PerItemContextFixtures::matchingAccra() ) );
+		$to     = static fn ( string $city, int $offer = 11 ): CustomerCartContext => CustomerCartContext::delivery( $offer, MatchingLocation::fromInput( [ 'country' => 'GH', 'city' => $city ] ) );
+		$service = function ( array $options ): \CetechDeliveryEngine\Application\Cart\CartCustomerContextEditorService {
+			$mutation = new CartCustomerContextMutationService();
+			$apply    = new ApplyCustomerContextToEligibleLinesService( $mutation, $this->always_valid_validator(), $this->probe() );
+
+			return new \CetechDeliveryEngine\Application\Cart\CartCustomerContextEditorService( new FeatureFlags(), new Requirements(), $mutation, $this->always_valid_validator(), $apply, null, null, new DeliveryChoiceForPlace( static fn (): array => $options, new LocationAwareDeliveryOptions( $this->probe() ) ) );
+		};
+
+		// Offer 11 has no price anywhere here, offer 10 has one in Accra and in Kumasi.
+		$one = $service( [ $next, $bus, $pickup ] )->choice_for_place( $item, $to( 'Kumasi' ) );
+		self::assertSame( DeliveryChoiceForPlace::ONE_OTHER, $one['state'] );
+		self::assertSame( 10, $one['context']->delivery_offer_id );
+		self::assertSame( 'Kumasi', $one['context']->matching_location?->city );
+		self::assertStringContainsString( 'Kumasi', $one['sentence'] );
+
+		$refusal = $service( [ $next, $bus, $pickup ] )->refusal_for_place( $item, $to( 'Kumasi' ) );
+		self::assertStringContainsString( 'choose another delivery method', $refusal, 'The block cart keeps its form open and lets the customer choose.' );
+		self::assertSame( '', $service( [ $next, $bus ] )->refusal_for_place( $item, $to( 'Kumasi', 10 ) ) );
+
+		$several = $service( [ $next, $bus, $abroad ] )->choice_for_place( $item, $to( 'Kumasi' ) );
+		self::assertSame( DeliveryChoiceForPlace::SEVERAL, $several['state'] );
+		self::assertSame( 11, $several['context']->delivery_offer_id );
+		self::assertSame( DeliveryChoiceForPlace::SEVERAL, $service( [ $next, $abroad ] )->choice_for_place( $item, $to( 'Kumasi' ) )['state'], 'Goods in the warehouse do not become goods from abroad unasked.' );
+
+		self::assertSame( DeliveryChoiceForPlace::NONE, $service( [ $next, $bus, $pickup ] )->choice_for_place( $item, $to( 'Tamale' ) )['state'] );
+		self::assertSame( DeliveryChoiceForPlace::SERVED, $service( [ $next, $bus ] )->choice_for_place( $item, $to( 'Kumasi', 10 ) )['state'] );
+		self::assertSame( DeliveryChoiceForPlace::SERVED, $service( [ $next, $bus ] )->choice_for_place( $item, CustomerCartContext::delivery( 11, PerItemContextFixtures::matchingAccra() ) )['state'], 'A place that stays is not judged again.' );
+
+		// Until the customer has chosen, the line in the cart says what is wrong instead of a delivery without a price.
+		$capture = ( new ReflectionClass( CartDeliverySelectionCapture::class ) )->newInstanceWithoutConstructor();
+		$editor  = new \CetechDeliveryEngine\Presentation\Frontend\CartCustomerContextEditorRenderer( new FeatureFlags(), new Requirements(), $capture, null, new DeliveryChoiceForPlace( static fn (): array => [ $next, $bus, $abroad ], new LocationAwareDeliveryOptions( $this->probe() ) ) );
+		$show    = fn ( CustomerCartContext $context ): string => $editor->render_editor( 'line', $item, $context, $this->intent( 101, 11 ), [ $next, $bus ] );
+		self::assertStringContainsString( 'data-cetech-de-not-offered', $show( $to( 'Kumasi' ) ) );
+		self::assertStringNotContainsString( 'data-cetech-de-not-offered', $show( $to( 'Kumasi', 10 ) ) );
 	}
 
 	public function test_delivery_and_pickup_and_distinct_pickup_locations_stay_separate(): void {

@@ -23,6 +23,8 @@ use CetechDeliveryEngine\Domain\Geography\ResolvedDestination;
  * Multiple members at the same level = OR.
  * Multiple coverage groups = OR.
  * Exclusion wins over inherited inclusion inside a group.
+ * An area inside the town (a neighbourhood) counts only where a group names it: included it matches
+ * before the town, excluded it takes the address out. Everywhere else the town decides.
  */
 final class CoverageGroupMatcher {
 
@@ -35,7 +37,7 @@ final class CoverageGroupMatcher {
 	/**
 	 * @return array{matched: bool, specificity: int, diagnostic: CoverageMatchDiagnostic}
 	 */
-	public function match_zone( int $zone_id, ResolvedDestination $destination ): array {
+	public function match_zone( int $zone_id, ResolvedDestination $destination, ?CanonicalLocation $area = null ): array {
 		$groups = $this->groups->list_by_zone( $zone_id );
 		$usable = array_values(
 			array_filter(
@@ -62,7 +64,7 @@ final class CoverageGroupMatcher {
 
 		$best = null;
 		foreach ( $usable as $group ) {
-			$result = $this->match_group( $group, $destination );
+			$result = $this->match_group( $group, $destination, $area );
 			if ( $result['matched'] && ( null === $best || $result['specificity'] > $best['specificity'] ) ) {
 				$best = $result;
 			}
@@ -90,7 +92,19 @@ final class CoverageGroupMatcher {
 	/**
 	 * @return array{matched: bool, specificity: int, diagnostic: CoverageMatchDiagnostic}
 	 */
-	public function match_group( CoverageGroup $group, ResolvedDestination $destination ): array {
+	public function match_group( CoverageGroup $group, ResolvedDestination $destination, ?CanonicalLocation $area = null ): array {
+		$named = $area instanceof CanonicalLocation ? $this->names_area( $group, $area ) : null;
+		if ( CoverageMembership::Exclude === $named ) {
+			return $this->miss( $group, 'excluded_area' );
+		}
+		if ( CoverageMembership::Include === $named && $this->postcodes_match( $group, $destination->postcode ) ) {
+			return [
+				'matched'     => true,
+				'specificity' => DestinationZoneMatcher::SPECIFICITY_AREA,
+				'diagnostic'  => new CoverageMatchDiagnostic( true, $group->zone_id, $group->id, 'named_area', '', DestinationZoneMatcher::SPECIFICITY_AREA, '', [ 'area_location_id' => $area->id ] ),
+			];
+		}
+
 		$root = $this->locations->find_by_id( $group->root_location_id );
 		if ( ! $root instanceof CanonicalLocation || ! $root->isActive() ) {
 			return $this->miss( $group, 'root_missing' );
@@ -170,6 +184,19 @@ final class CoverageGroupMatcher {
 				]
 			),
 		];
+	}
+
+	/** Whether the group itself lists this neighbourhood, as its root or as a member. */
+	private function names_area( CoverageGroup $group, CanonicalLocation $area ): ?CoverageMembership {
+		foreach ( [ CoverageMembership::Exclude, CoverageMembership::Include ] as $membership ) {
+			foreach ( $group->members_of( $membership ) as $member ) {
+				if ( $member->location_id === $area->id ) {
+					return CoverageMembership::Include === $membership && CoverageMode::SelectedDescendants !== $group->mode ? null : $membership;
+				}
+			}
+		}
+
+		return $group->root_location_id === $area->id && CoverageMode::SelectedDescendants !== $group->mode ? CoverageMembership::Include : null;
 	}
 
 	/**

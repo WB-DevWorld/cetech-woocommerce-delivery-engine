@@ -24,6 +24,27 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.63, 31 December 2026 (development, database 16)
+
+The complete delivery place, asked for by the owner on 31 December ([decision 67](docs/knowledge/TECHNICAL_DECISIONS.md)). `dev.54.8` is the same change for the shop on the `dev.54` line.
+
+- **Fixed:** "Change" in the cart to a place where the item's delivery option isn't offered. The item lost its price and nothing said why. It now takes the only other option that goes there and says so. With several it names them and keeps the place, with none the item stays as it was. The block cart keeps its form open and names what is offered. The fault is older than this version, and `dev.54.8` still has it.
+- **Fixed:** the region list on products with sizes and in the cart no longer offers "Brong-Ahafo" once a place list is loaded. Its towns are in Bono, Bono East and Ahafo.
+- **Changed:** in the shop's own country, and in every country with a loaded place list, the product page shows a delivery price or promise only when region, city or town, and area are given. Other countries need the town, not the area. Before, the region alone could be enough. Pickup needs no place. Items that were in the basket before the update keep their price without an area.
+- **Changed:** the field is called "Region / State". In countries with another word, such as Province or County, that word stays.
+- **Added:** an area field with places near the chosen town. A town or area that is not on the list can be typed.
+- **Added:** the last complete place is remembered and filled in on every other product, also for guests and on pages from a page cache. "Change" is always there. The browser keeps region, town, area and the chosen option for 90 days, never the street, name or phone.
+- **Added:** the area goes along to the cart, both checkouts, the order's delivery address (second address line), the REST API and exports of personal data. A checkout that opens without an address starts with the chosen region and town.
+- **Added:** a Delivery Area that holds a single town or area also prices a place that was typed by name ([how to](docs/operations/OPERATIONS_GUIDE.md#a-price-for-one-town-or-one-area)). A charge for the area wins over one for its town.
+- **Added:** when a product goes to another place than the basket, the page offers to send the whole basket there. A message names what moved. Without the tick, the cart shows a second delivery with its own price.
+- **Changed:** the list of towns begins with the exact name. "Tema" came after 25 of its own communities.
+- **Fixed:** a product page that already knew the place showed the general text ("Monday to Saturday") instead of the promised date, because the script did not recognise the switch for it.
+- **Changed:** a customer who writes the chosen area as the town at the checkout, such as "Osu" or "Osu, Accra", is no longer sent back. Another town still has to be chosen in the cart.
+- **Fixed:** the closed delivery line of a product with sizes no longer begins the time with "Estimated delivery:". It reads like that of a simple product.
+- **After installing:** empty the stored product pages. A page stored before the update has no area field. It keeps selling by the older rule, without the area, until it is renewed. A page that has the field can't skip it.
+- **Going back:** the version before (tried with `dev.54.7`) reads baskets and orders with an area and can prepare their shipments. It doesn't show the area on the product page or in the cart, but the order's address keeps it. This doesn't hold for orders made through the saved-quote feature, which is off on the shop: older versions refuse their records when they hold an area.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.62, 31 December 2026 (development, database 16)
 
 Not on staging yet. The number dev.61 is kept for other work. For the shop that runs the `dev.54` line, the same work is in `dev.54.7`, which is not merged.
@@ -49,6 +70,7 @@ Not on staging yet. The number dev.59 is kept for other work.
 - **Added:** the checkout refuses an address whose town lies in another region than the one chosen, such as Kumasi with Greater Accra. Until now the region alone decided the price and the route. The customer reads which region the town is in and corrects either of the two. It covers delivery lines, a separate shipping address, and both checkouts. Pickup is never refused.
 - **Added:** that check speaks only when there is no doubt. A town that isn't on the place list passes, and so does a name that the chosen region has too, a small place whose name several other regions share, a name that is part of a longer one in the chosen region (Ningo and Old Ningo), and a pair of regions that used to be one. Without a loaded [location pack](docs/training/14-LOCATION-PACKS-AND-GEOGRAPHY.md) it does nothing.
 - **Fixed:** a message that holds for several lines stands once on the checkout.
+- **Added:** WooCommerce's own order answers show the promised delivery days, so that the Commerce Bridge can read them: from, to and time zone for each delivery, without internal ids. Read only. See the [API guide](docs/api/README.md#hidden-order-fields-in-woocommerces-own-answers).
 - **Database:** no change.
 
 ## 1.0.0-m3.0-dev.58, 27 December 2026 (development, database 16)

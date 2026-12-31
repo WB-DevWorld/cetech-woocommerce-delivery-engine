@@ -71,15 +71,7 @@ final class EmbedLocationPolicy {
 			return $location;
 		}
 
-		return MatchingLocation::fromInput(
-			[
-				'country'                => $location->country,
-				'state'                  => $location->state,
-				'city'                   => $location->city,
-				'postcode'               => $location->postcode,
-				'canonical_location_key' => '',
-			]
-		);
+		return MatchingLocation::fromInput( [ 'canonical_location_key' => '' ] + $location->toInput() );
 	}
 
 	/** The location to store, or null when nothing usable remains. */
@@ -109,16 +101,10 @@ final class EmbedLocationPolicy {
 	}
 
 	/**
-	 * @return array{country: string, state: string, city: string, postcode: string, canonical_location_key: string}
+	 * @return array{country: string, state: string, city: string, postcode: string, canonical_location_key: string, area?: string, area_key?: string}
 	 */
 	public static function to_storage( MatchingLocation $location ): array {
-		return [
-			'country'                => $location->country,
-			'state'                  => $location->state,
-			'city'                   => $location->city,
-			'postcode'               => $location->postcode,
-			'canonical_location_key' => $location->canonical_location_key,
-		];
+		return $location->toInput();
 	}
 
 	/**
@@ -136,6 +122,8 @@ final class EmbedLocationPolicy {
 				'city'                   => $read( 'city' ),
 				'postcode'               => $read( 'postcode' ),
 				'canonical_location_key' => $read( 'location_key' ),
+				'area'                   => $read( 'area' ),
+				'area_key'               => $read( 'area_key' ),
 			]
 		);
 	}

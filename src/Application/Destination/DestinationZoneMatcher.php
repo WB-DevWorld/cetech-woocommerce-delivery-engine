@@ -11,6 +11,8 @@ use CetechDeliveryEngine\Domain\Enum\CanonicalResolutionContext;
 use CetechDeliveryEngine\Domain\Enum\DestinationRuleMatchMode;
 use CetechDeliveryEngine\Domain\Enum\DestinationRuleType;
 use CetechDeliveryEngine\Domain\Enum\RecordStatus;
+use CetechDeliveryEngine\Domain\Geography\CanonicalLocation;
+use CetechDeliveryEngine\Domain\Geography\GeographyDistance;
 use CetechDeliveryEngine\Domain\Geography\ResolvedDestination;
 use CetechDeliveryEngine\Domain\Zone\DestinationRuleRepositoryInterface;
 use CetechDeliveryEngine\Domain\Zone\DestinationZoneRepositoryInterface;
@@ -40,6 +42,9 @@ final class DestinationZoneMatcher {
 	public const SPECIFICITY_LOCALITY = 60;
 
 	public const SPECIFICITY_CITY = 60;
+
+	/** A neighbourhood named by the Delivery Area itself goes before the town around it. */
+	public const SPECIFICITY_AREA = 65;
 
 	public const SPECIFICITY_POSTCODE = 70;
 
@@ -114,6 +119,7 @@ final class DestinationZoneMatcher {
 		$this->last_diagnostics = [];
 
 		$resolved = $this->resolve_destination( $country_code, $region, $city, $postcode, $context );
+		$area     = $this->resolve_area( $country_code, $region, $postcode, $context, $resolved );
 		$cache_key = implode(
 			'|',
 			[
@@ -123,6 +129,7 @@ final class DestinationZoneMatcher {
 				$postcode,
 				(string) ( $context['canonical_location_key'] ?? '' ),
 				(string) ( $resolved?->location_id() ?? 0 ),
+				(string) ( $area?->id ?? 0 ),
 			]
 		);
 		if ( isset( $this->match_cache[ $cache_key ] ) ) {
@@ -154,7 +161,7 @@ final class DestinationZoneMatcher {
 				}
 
 				$rules = $this->rule_repository->listByZoneId( $zone_id );
-				$coverage = $this->match_coverage( $zone_id, $resolved );
+				$coverage = $this->match_coverage( $zone_id, $resolved, $area );
 				$has_coverage_constraint = is_array( $coverage );
 
 				if ( ! empty( $zone['is_fallback'] ) && [] === $rules && ! $has_coverage_constraint ) {
@@ -386,14 +393,45 @@ final class DestinationZoneMatcher {
 	}
 
 	/**
+	 * The neighbourhood as a place of the town list, or null when the list doesn't know it. The list
+	 * holds towns and their neighbourhoods side by side, so an area must lie near the chosen town:
+	 * otherwise a name from elsewhere could bring that place's price.
+	 *
+	 * @param array<string, mixed> $context
+	 */
+	private function resolve_area( string $country_code, string $region, string $postcode, array $context, ?ResolvedDestination $town ): ?CanonicalLocation {
+		$name = trim( (string) ( $context['area'] ?? '' ) );
+		if ( '' === $name || null === $this->canonical_resolver || null === $town?->location ) {
+			return null;
+		}
+
+		$find = fn ( string $key ): ?CanonicalLocation => $this->canonical_resolver->resolve(
+			$country_code,
+			(string) ( $context['state'] ?? $region ),
+			(string) ( $context['state_label'] ?? $region ),
+			$name,
+			$postcode,
+			$key
+		)->location;
+		$key  = (string) ( $context['area_key'] ?? '' );
+		$area = '' !== $key ? $find( $key ) : null;
+		$area = $area ?? $find( '' );
+		if ( null === $area || ! $area->isLocality() || $area->id === $town->location->id ) {
+			return null;
+		}
+
+		return ! $town->location->isLocality() || GeographyDistance::is_area_of( $area, $town->location ) ? $area : null;
+	}
+
+	/**
 	 * @return array{matched:bool,specificity:int}|null Null when the zone has no usable coverage groups.
 	 */
-	private function match_coverage( int $zone_id, ?ResolvedDestination $resolved ): ?array {
+	private function match_coverage( int $zone_id, ?ResolvedDestination $resolved, ?CanonicalLocation $area = null ): ?array {
 		if ( ! $this->coverage_matcher instanceof CoverageGroupMatcher || ! $resolved instanceof ResolvedDestination ) {
 			return null;
 		}
 
-		$result = $this->coverage_matcher->match_zone( $zone_id, $resolved );
+		$result = $this->coverage_matcher->match_zone( $zone_id, $resolved, $area );
 		if ( isset( $result['diagnostic'] ) && $result['diagnostic'] instanceof CoverageMatchDiagnostic ) {
 			$this->last_diagnostics[] = $result['diagnostic'];
 		}

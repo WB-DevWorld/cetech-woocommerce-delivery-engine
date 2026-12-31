@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the CETECH WooCommerce Delivery Engine plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.62\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.63\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-31T13:24:24+00:00\n"
+"POT-Creation-Date: 2026-12-31T21:34:41+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -561,6 +561,18 @@ msgid_plural "%d candidate rate cards were considered."
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: 1: place, 2: product names
+#: src/Application/Cart/BasketPlace.php
+#, php-format
+msgid "Your basket now goes to %1$s, also: %2$s. Please check the delivery price in your cart."
+msgstr ""
+
+#. translators: 1: place, 2: product names
+#: src/Application/Cart/BasketPlace.php
+#, php-format
+msgid "These items cannot be delivered to %1$s in the same way and keep their earlier place: %2$s. You can change them in your cart."
+msgstr ""
+
 #: src/Application/Cart/CartCustomerContextEditorService.php
 #: src/Application/Cart/CartDeliveryReselectionService.php
 #: src/Integrations/Blocks/BlocksCartContextCommandHandler.php
@@ -650,6 +662,7 @@ msgstr ""
 #: src/Application/Checkout/PriceRuleNotices.php
 #: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
 #: src/Application/Configuration/SiteWideDefaultSummary.php
+#: src/Application/CustomerContext/DeliveryChoiceForPlace.php
 #: src/Application/Order/CustomerOrderDeliverySummaryBuilder.php
 #: src/Application/Selector/ProductDeliveryOptionsBuilder.php
 #: src/Application/Shipment/ManualShipmentCreationPreviewFactory.php
@@ -1830,6 +1843,24 @@ msgstr ""
 msgid "Free"
 msgstr ""
 
+#. translators: 1: delivery option, 2: place, 3: another delivery option
+#: src/Application/CustomerContext/DeliveryChoiceForPlace.php
+#, php-format
+msgid "%1$s is not offered to %2$s. This item now has: %3$s. Please check its price and delivery day."
+msgstr ""
+
+#. translators: 1: delivery option, 2: place, 3: delivery options to choose from
+#: src/Application/CustomerContext/DeliveryChoiceForPlace.php
+#, php-format
+msgid "%1$s is not offered to %2$s. Please choose another delivery method for this item: %3$s."
+msgstr ""
+
+#. translators: %s: place
+#: src/Application/CustomerContext/DeliveryChoiceForPlace.php
+#, php-format
+msgid "This item cannot be delivered to %s. Nothing was changed."
+msgstr ""
+
 #: src/Application/CustomerContext/MatchingLocationOptionsEndpoint.php
 #: src/Application/Selector/VariationDeliveryOptionsEndpoint.php
 #: src/Presentation/Embeds/DeliveryComponentService.php
@@ -2646,11 +2677,25 @@ msgid "Please refresh and try again."
 msgstr ""
 
 #: src/Application/Geography/GeographyAdminLabels.php
+#: src/Presentation/Admin/DestinationZonesPage.php
+#: src/Presentation/Admin/LocationPacksPage.php
+#: src/Presentation/Admin/PickupLocationsPage.php
+#: src/Presentation/Admin/SuppliersOriginsPage.php
+#: src/Presentation/Embeds/ShoppingDestinationPrivacy.php
+msgid "Region"
+msgstr ""
+
+#: src/Application/Geography/GeographyAdminLabels.php
 #: src/Presentation/Admin/EmergencyPause/EmergencyPauseControlScreen.php
 #: src/Presentation/Admin/FeeAfterOrder/DeliveryFeesPage.php
 #: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
 #: src/Presentation/Admin/PromiseRules/PromiseRulesScreen.php
 msgid "State"
+msgstr ""
+
+#: src/Application/Geography/GeographyAdminLabels.php
+#: src/Integrations/Blocks/BlocksScriptIntegration.php
+msgid "Region / State"
 msgstr ""
 
 #: src/Application/Geography/GeographyAdminLabels.php
@@ -2663,15 +2708,6 @@ msgstr ""
 
 #: src/Application/Geography/GeographyAdminLabels.php
 msgid "Prefecture"
-msgstr ""
-
-#: src/Application/Geography/GeographyAdminLabels.php
-#: src/Presentation/Admin/DestinationZonesPage.php
-#: src/Presentation/Admin/LocationPacksPage.php
-#: src/Presentation/Admin/PickupLocationsPage.php
-#: src/Presentation/Admin/SuppliersOriginsPage.php
-#: src/Presentation/Embeds/ShoppingDestinationPrivacy.php
-msgid "Region"
 msgstr ""
 
 #: src/Application/Geography/GeographyPackService.php
@@ -4301,11 +4337,6 @@ msgstr ""
 #: src/Presentation/Embeds/ShoppingDestinationPrivacy.php
 #: src/Presentation/Frontend/MatchingLocationFieldRenderer.php
 msgid "Country"
-msgstr ""
-
-#: src/Integrations/Blocks/BlocksScriptIntegration.php
-#: src/Presentation/Admin/DestinationZonesPage.php
-msgid "State / Region"
 msgstr ""
 
 #: src/Integrations/Blocks/BlocksScriptIntegration.php
@@ -9616,6 +9647,10 @@ msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
 msgid "Deactivate this delivery area?"
+msgstr ""
+
+#: src/Presentation/Admin/DestinationZonesPage.php
+msgid "State / Region"
 msgstr ""
 
 #: src/Presentation/Admin/DestinationZonesPage.php
@@ -19959,6 +19994,12 @@ msgstr ""
 msgid "The saved delivery destination could not be removed. Please try again."
 msgstr ""
 
+#. translators: 1: delivery option, 2: place, 3: name of the button beside it
+#: src/Presentation/Frontend/CartCustomerContextEditorRenderer.php
+#, php-format
+msgid "%1$s is not offered to %2$s. Press \"%3$s\" and choose another delivery method or place."
+msgstr ""
+
 #: src/Presentation/Frontend/CartDeliveryReselectionRenderer.php
 msgid "Delivery is currently unavailable for this product. Please contact the store."
 msgstr ""
@@ -20334,6 +20375,26 @@ msgstr ""
 msgid "City / Town"
 msgstr ""
 
+#. translators: %s: place the basket goes to now.
+#: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
+#, php-format
+msgid "Your basket is going to %s."
+msgstr ""
+
+#. translators: %s: place chosen for this product.
+#: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
+#, php-format
+msgid "Send my whole basket to %s instead"
+msgstr ""
+
+#: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
+msgid "One delivery. The delivery price of your basket may change; you see it in the cart."
+msgstr ""
+
+#: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
+msgid "This item is then a separate delivery with its own delivery price."
+msgstr ""
+
 #: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
 #: src/Presentation/Frontend/VariableDeliverySelectorAssets.php
 msgid "Choose a delivery option."
@@ -20346,7 +20407,7 @@ msgstr ""
 #. translators: %s: what the shopper typed.
 #: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
 #, php-format
-msgid "We could not find “%s” among the places we deliver to. Check the spelling or try the nearest town."
+msgid "“%s” is not on our list. Check the spelling. If it is right, go on and fill in your area."
 msgstr ""
 
 #: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
@@ -20810,11 +20871,23 @@ msgid "Where do you want this item?"
 msgstr ""
 
 #: src/Presentation/Shared/CustomerStorefrontCopy.php
-msgid "Select your City / Town to see the exact delivery fee."
+msgid "Enter your City / Town to see the delivery price."
 msgstr ""
 
 #: src/Presentation/Shared/CustomerStorefrontCopy.php
-msgid "Select your Region to see the exact delivery fee."
+msgid "Select your Region / State to see the delivery price."
+msgstr ""
+
+#: src/Presentation/Shared/CustomerStorefrontCopy.php
+msgid "Enter your area or neighbourhood to see the delivery price."
+msgstr ""
+
+#: src/Presentation/Shared/CustomerStorefrontCopy.php
+msgid "Area / Neighbourhood"
+msgstr ""
+
+#: src/Presentation/Shared/CustomerStorefrontCopy.php
+msgid "For example Osu. No area name? Write a landmark near you."
 msgstr ""
 
 #: src/Presentation/Shared/CustomerStorefrontCopy.php

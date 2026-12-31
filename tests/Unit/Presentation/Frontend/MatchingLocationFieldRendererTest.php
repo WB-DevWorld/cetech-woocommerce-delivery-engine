@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Tests\Unit\Presentation\Frontend;
 
+use CetechDeliveryEngine\Application\Destination\KnownTowns;
 use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
 use CetechDeliveryEngine\Presentation\Frontend\MatchingLocationFieldRenderer;
 use PHPUnit\Framework\TestCase;
@@ -12,6 +13,18 @@ final class MatchingLocationFieldRendererTest extends TestCase {
 
 	protected function tearDown(): void {
 		unset( $GLOBALS['cetech_de_test_wc'] );
+		MatchingLocationFieldRenderer::leave_out_regions( static fn (): array => [] );
+	}
+
+	public function test_a_region_that_no_longer_exists_is_offered_only_where_it_was_chosen(): void {
+		$this->stub_store_country( 'GH' );
+		$in = static fn ( string $state ): string => MatchingLocationFieldRenderer::render( MatchingLocation::fromInput( [ 'country' => 'GH', 'state' => $state ] ), 'cetech-de-matching', false );
+
+		self::assertStringContainsString( '<option value="BA"', $in( 'AA' ), 'Without a town list nothing is left out.' );
+		MatchingLocationFieldRenderer::leave_out_regions( KnownTowns::former_regions( ... ) );
+		self::assertStringNotContainsString( '<option value="BA"', $in( 'AA' ) );
+		self::assertStringContainsString( '<option value="AA"', $in( 'AA' ) );
+		self::assertMatchesRegularExpression( '/<option value="BA"[^>]*selected/', $in( 'BA' ) );
 	}
 
 	public function test_pdp_without_saved_location_does_not_select_store_base_country(): void {
@@ -124,7 +137,7 @@ final class MatchingLocationFieldRendererTest extends TestCase {
 			 * @return array<string, string>
 			 */
 			public function get_states( string $country ): array {
-				return 'GH' === $country ? [ 'AA' => 'Greater Accra' ] : [];
+				return 'GH' === $country ? [ 'AA' => 'Greater Accra', 'BA' => 'Brong-Ahafo' ] : [];
 			}
 		};
 

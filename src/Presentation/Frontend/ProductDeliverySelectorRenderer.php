@@ -146,6 +146,15 @@ final class ProductDeliverySelectorRenderer {
 				'needLocation' => CustomerStorefrontCopy::where_do_you_want_this_item(),
 				'needPrecision' => CustomerStorefrontCopy::select_city_town_for_exact_fee(),
 				'needPrecisionRegion' => CustomerStorefrontCopy::select_region_for_exact_fee(),
+				'needPrecisionArea' => CustomerStorefrontCopy::enter_area_for_exact_fee(),
+				'areaLabel'     => CustomerStorefrontCopy::area_label(),
+				'areaHint'      => CustomerStorefrontCopy::area_hint(),
+				/* translators: %s: place the basket goes to now. */
+				'basketElsewhere' => __( 'Your basket is going to %s.', 'cetech-woocommerce-delivery-engine' ),
+				/* translators: %s: place chosen for this product. */
+				'basketMove'    => __( 'Send my whole basket to %s instead', 'cetech-woocommerce-delivery-engine' ),
+				'basketMoveOn'  => __( 'One delivery. The delivery price of your basket may change; you see it in the cart.', 'cetech-woocommerce-delivery-engine' ),
+				'basketMoveOff' => __( 'This item is then a separate delivery with its own delivery price.', 'cetech-woocommerce-delivery-engine' ),
 				'unavailable' => __( 'Delivery is not available to this location.', 'cetech-woocommerce-delivery-engine' ),
 				'loading'     => __( 'Updating delivery options…', 'cetech-woocommerce-delivery-engine' ),
 				'error'       => __( 'Delivery options are temporarily unavailable. Please try again.', 'cetech-woocommerce-delivery-engine' ),
@@ -157,7 +166,7 @@ final class ProductDeliverySelectorRenderer {
 				'enterLocation' => __( 'Please enter a delivery location for this product.', 'cetech-woocommerce-delivery-engine' ),
 				'townHint'      => __( 'Start typing your town', 'cetech-woocommerce-delivery-engine' ),
 				/* translators: %s: what the shopper typed. */
-				'townNotFound'  => __( 'We could not find “%s” among the places we deliver to. Check the spelling or try the nearest town.', 'cetech-woocommerce-delivery-engine' ),
+				'townNotFound'  => __( '“%s” is not on our list. Check the spelling. If it is right, go on and fill in your area.', 'cetech-woocommerce-delivery-engine' ),
 				'free'          => CustomerStorefrontCopy::free(),
 				'deliveryFee'   => CustomerStorefrontCopy::delivery_fee(),
 				'deliveryTo'    => CustomerStorefrontCopy::delivery_to( '%s' ),
@@ -221,7 +230,9 @@ final class ProductDeliverySelectorRenderer {
 
 	/** The location fields, with the shop's own country already chosen for a shopper without a location. */
 	private function location_fields( ?MatchingLocation $browsing, bool $force_locality ): string {
-		return MatchingLocationFieldRenderer::render(
+		$default = (string) $this->served_places?->default_country();
+		$country = $browsing instanceof MatchingLocation && '' !== $browsing->country ? $browsing->country : $default;
+		$fields  = MatchingLocationFieldRenderer::render(
 			$browsing,
 			'cetech-de-matching',
 			false,
@@ -230,8 +241,13 @@ final class ProductDeliverySelectorRenderer {
 			$force_locality,
 			'',
 			$this->served_places?->offered_countries(),
-			(string) $this->served_places?->default_country()
+			$default
 		);
+
+		// The page then knows by itself that the place is not complete, and asks for no prices yet.
+		return '' !== $country && true === $this->precision?->area_required( $country )
+			? str_replace( 'data-cetech-de-matching-location="1"', 'data-cetech-de-matching-location="1" data-cetech-de-asks-area="1"', $fields )
+			: $fields;
 	}
 
 	/**

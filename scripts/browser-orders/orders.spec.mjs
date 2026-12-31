@@ -6,6 +6,7 @@
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
+import { chooseDelivery } from './place.mjs';
 
 const STREET = '12 Example Road';
 const BLOCKS = 'checkout';
@@ -38,8 +39,7 @@ async function addToCart( page, { product = 'test-blanket', size, choice, price 
 	if ( size ) {
 		await page.getByLabel( 'Size', { exact: true } ).selectOption( size );
 	}
-	await page.getByRole( 'radio', { name: choice } ).check();
-	// The shop delivers to one country at one price, so the page asks for no place.
+	await ( choice === 'Delivery' ? chooseDelivery( page ) : page.getByRole( 'radio', { name: choice } ).check() );
 	// The panel closes into one line once the choice is saved.
 	const line = choice === 'Delivery' ? new RegExp( `Standard Delivery.*${ price.replace( '.', '\\.' ) }` ) : /Store Pickup.*Test Pickup Point/;
 	await expect( page.locator( 'form.cart' ).getByText( line ).first() ).toBeVisible();
@@ -213,11 +213,15 @@ test( 'Add to cart with nothing chosen says so at the button', async ( { page } 
 		await expect( page.getByRole( 'radio', { name: 'Delivery' } ) ).toBeFocused();
 		await expect( page.locator( '.woocommerce-error' ) ).toHaveCount( 0 );
 
-		await page.getByRole( 'radio', { name: 'Delivery' } ).check();
+		await chooseDelivery( page );
 		await expect( message ).toHaveCount( 0 );
 		await expect( page.locator( 'form.cart' ).getByText( /Standard Delivery.*50\.00/ ).first() ).toBeVisible();
 		await button.click();
 		await expect( page.getByText( 'has been added to your cart' ).first() ).toBeVisible();
+
+		// The next product is opened by somebody new, for whom nothing is remembered.
+		await page.context().clearCookies();
+		await page.evaluate( () => window.localStorage.clear() );
 	}
 } );
 
@@ -242,7 +246,7 @@ test.describe( 'Add to Cart + Options block', () => {
 
 		await page.goto( '/product/test-shirt/' );
 		await page.getByText( 'Large', { exact: true } ).first().click();
-		await page.getByRole( 'radio', { name: 'Delivery' } ).check();
+		await chooseDelivery( page );
 		await expect( page.locator( 'form.cart' ).getByText( /Standard Delivery.*50\.00/ ).first() ).toBeVisible();
 		await page.locator( 'form.cart button[type="submit"]' ).click();
 		await expect( page.getByText( 'has been added to your cart' ).first() ).toBeVisible();
