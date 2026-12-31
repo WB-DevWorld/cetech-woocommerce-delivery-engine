@@ -31,7 +31,7 @@ final class CheckoutRegionMap {
 	/** @var array<string, array<string, string>> */
 	private array $keys = [];
 
-	/** @param (\Closure(string, string): list<string>)|null $town_regions Country and normalized town => normalized names of the regions that have it. */
+	/** @param (\Closure(string, string, bool): list<string>)|null $town_regions Country, normalized town, and whether a longer name that holds it counts => normalized names of the regions that have it. */
 	public function __construct( private ?CanonicalLocationResolver $places = null, private ?\Closure $town_regions = null ) {
 	}
 
@@ -164,7 +164,8 @@ final class CheckoutRegionMap {
 	/**
 	 * The region of a typed town that certainly doesn't lie in the region of the address, such as
 	 * Kumasi with Greater Accra. '' when there is any doubt: a name the town list doesn't know, one
-	 * that the region of the address has too, or a smaller name that several other regions share.
+	 * that the region of the address has too, a smaller name that several other regions share, or one
+	 * that is part of a place's name there: people say Ningo for Old Ningo, and Labadi.
 	 */
 	public function town_elsewhere( MatchingLocation $address ): string {
 		$regions = WooCommerceRegions::native( $address->country_identity );
@@ -173,7 +174,8 @@ final class CheckoutRegionMap {
 		if ( '' === $own || '' === $town || null === $this->town_regions ) {
 			return '';
 		}
-		$listed = array_map( [ GeographyNameNormalizer::class, 'administrative_core' ], ( $this->town_regions )( $address->country_identity, $town ) );
+		$with   = fn ( bool $within ): array => array_map( [ GeographyNameNormalizer::class, 'administrative_core' ], ( $this->town_regions )( $address->country_identity, $town, $within ) );
+		$listed = $with( false );
 		if ( [] === $listed || in_array( $own, $listed, true ) ) {
 			return '';
 		}
@@ -184,7 +186,7 @@ final class CheckoutRegionMap {
 				$codes[] = $code;
 			}
 		}
-		if ( [] === $codes && 1 === count( $listed ) ) {
+		if ( [] === $codes && 1 === count( $listed ) && ! in_array( $own, $with( true ), true ) ) {
 			foreach ( $regions as $code => $name ) {
 				if ( GeographyNameNormalizer::administrative_core( $this->plain( $name ) ) === $listed[0] ) {
 					$codes[] = (string) $code;

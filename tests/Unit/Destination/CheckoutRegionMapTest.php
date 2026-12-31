@@ -174,11 +174,16 @@ final class CheckoutRegionMapTest extends TestCase {
 			'obuasi'      => [ 'ashanti', 'greater accra' ],
 			'mampong'     => [ 'ashanti', 'eastern' ],
 			'nyanyano'    => [ 'central' ],
+			'ningo'       => [ 'eastern' ],
 			'sunyani'     => [ 'bono' ],
 			'damongo'     => [ 'savannah' ],
 		];
 		$this->checkout_offers( [ 'AA' => 'Greater Accra', 'AH' => 'Ashanti', 'BA' => 'Brong-Ahafo', 'BO' => 'Bono', 'CP' => 'Central', 'EP' => 'Eastern', 'NP' => 'Northern', 'SV' => 'Savannah', 'WP' => 'Western' ] );
-		$map = new CheckoutRegionMap( null, static fn ( string $country, string $name ): array => 'GH' === $country ? $listed[ $name ] ?? [] : [] );
+		$map = new CheckoutRegionMap( null, static fn ( string $country, string $name, bool $within ): array => match ( true ) {
+			'GH' !== $country => [],
+			$within => in_array( $name, [ 'ningo', 'kumasi' ], true ) ? [ 'greater accra' ] : [],
+			default => $listed[ $name ] ?? [],
+		} );
 
 		self::assertSame( $region, $map->town_elsewhere( MatchingLocation::fromInput( [ 'country' => 'GH', 'state' => $state, 'city' => $town ] ) ) );
 	}
@@ -193,6 +198,7 @@ final class CheckoutRegionMapTest extends TestCase {
 		yield 'the region of the address has a place of that name' => [ 'Kumasi', 'CP', '' ];
 		yield 'the same with a city elsewhere' => [ 'Obuasi', 'AA', '' ];
 		yield 'a small name that two others share' => [ 'Mampong', 'AA', '' ];
+		yield 'a small name that is part of a longer one there' => [ 'Ningo', 'AA', '' ];
 		yield 'not on the list' => [ 'School Junction', 'AA', '' ];
 		yield 'a spelling that nobody listed' => [ 'Kumassi', 'AA', '' ];
 		yield 'the old name of a divided region' => [ 'Sunyani', 'BA', '' ];
