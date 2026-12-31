@@ -131,17 +131,18 @@ final class MatchingLocation {
 
 		$keys_known = '' !== $this->canonical_location_key && '' !== $address->canonical_location_key;
 		$same_key   = $keys_known && $this->canonical_location_key === $address->canonical_location_key;
+		$by_area    = $this->is_called( $address->city_identity );
 		$differ     = static fn ( string $chosen, string $typed ): bool => '' !== $chosen && '' !== $typed && $chosen !== $typed;
 
 		if ( $differ( $this->postcode_identity, $address->postcode_identity ) || $differ( $this->area_identity, $address->area_identity ) ) {
 			return null;
 		}
 		if ( ! $same_key ) {
-			if ( $differ( $this->state_identity, $address->state_identity ) || $differ( $this->city_identity, $address->city_identity ) ) {
+			if ( $differ( $this->state_identity, $address->state_identity ) || ( ! $by_area && $differ( $this->city_identity, $address->city_identity ) ) ) {
 				return null;
 			}
 			// Two towns can share a name; their keys tell them apart.
-			if ( $keys_known && '' !== $this->city_identity && '' !== $address->city_identity ) {
+			if ( ! $by_area && $keys_known && '' !== $this->city_identity && '' !== $address->city_identity ) {
 				return null;
 			}
 		}
@@ -159,6 +160,17 @@ final class MatchingLocation {
 				'area_key'               => '' !== $this->area ? $this->area_key : $address->area_key,
 			]
 		);
+	}
+
+	/** Many people give their area as the town: "Osu" or "Osu, Accra" is this place when Osu in Accra was chosen. */
+	private function is_called( string $town ): bool {
+		if ( '' === $this->area_identity ) {
+			return false;
+		}
+		$plain = static fn ( string $name ): string => ' ' . trim( (string) preg_replace( '/[^\p{L}\p{N}]+/u', ' ', $name ) ) . ' ';
+		$area  = $plain( $this->area_identity );
+
+		return in_array( $plain( $town ), [ $area, $plain( $area . $this->city_identity ), $plain( $this->city_identity . $area ) ], true );
 	}
 
 	/**

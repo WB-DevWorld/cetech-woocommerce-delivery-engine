@@ -37,6 +37,7 @@ The complete delivery place, asked for by the owner on 31 December ([decision 67
 - **Added:** when a product goes to another place than the basket, the page offers to send the whole basket there. A message names what moved. Without the tick, the cart shows a second delivery with its own price.
 - **Changed:** the list of towns begins with the exact name. "Tema" came after 25 of its own communities.
 - **Fixed:** a product page that already knew the place showed the general text ("Monday to Saturday") instead of the promised date, because the script did not recognise the switch for it.
+- **Changed:** a customer who writes the chosen area as the town at the checkout, such as "Osu" or "Osu, Accra", is no longer sent back. Another town still has to be chosen in the cart.
 - **After installing:** empty the stored product pages. A page stored before the update has no area field. It keeps selling by the older rule, without the area, until it is renewed. A page that has the field can't skip it.
 - **Going back:** the version before (tried with `dev.54.7`) reads baskets and orders with an area and can prepare their shipments. It doesn't show the area on the product page or in the cart, but the order's address keeps it. This doesn't hold for orders made through the saved-quote feature, which is off on the shop: older versions refuse their records when they hold an area.
 - **Database:** no change.
