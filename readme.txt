@@ -67,6 +67,8 @@ Restore the database backup and the older plugin folder together. An older versi
 = 1.0.0-m3.0-dev.60 =
 * Changed: a page with goods in the cart asks the database far fewer questions.
 * Added: administrators are told when delivery dates are missing because the server's time zone data changed, and how to bring them back.
+* Fixed: goods added after a visit to the checkout no longer show a second delivery fee on the cart page. The order never charged it.
+* Fixed: with WoodMart's quantity prices, more of the same product joins its line and gets the lower price.
 
 = 1.0.0-m3.0-dev.58 =
 * Fixed: "Add to cart" with no delivery choice made now says so above the button and goes to the missing field.

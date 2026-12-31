@@ -1189,3 +1189,14 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Action:** Administrators now get a message when a rule and the website don't match. The filled cart was also measured, and asked far fewer questions afterwards.
 - **What we learned:** A refusal without a message looks the same as "not set up". Two programs on one server aren't one environment. And counting only WordPress's own queries hid the larger half of the work, which went over the plugin's own connection.
 - **Recommendation:** Publish with the PHP that serves the website, and compare the two versions first. Look at the shop as a customer, with the real theme, on a phone and on a computer, before calling a setup done. When a page is slow, count the questions on every connection.
+
+### 102. Shoppers go back
+
+**Certainty:** Verified with orders on a throwaway shop, as a guest and signed in, 31 December 2026. WoodMart itself was not in the test: a small stand-in set the same mark and price.
+
+- **Context:** An item starts with the town chosen on the product page, and takes the street from the checkout form. Our order tests went from product to cart to checkout to order.
+- **Challenge:** A shopper who opened the checkout, went back and added one more item saw two delivery fees on the cart page. The checkout and the order charged one. With quantity prices, five and then two more of one product became two lines, and the two cost full price.
+- **Root cause:** The step that gives an item the full address ran on the checkout page and not on the cart page, so there one address looked like two. And every unknown note on a cart line counts as a difference on purpose, so a mark that the theme writes only after the line exists made the same goods look different.
+- **Action:** The cart page runs that same step when it holds several deliveries and the customer's address is complete. WoodMart's mark is named as one that doesn't separate lines. Any other unknown note still does.
+- **What we learned:** The straight way through a shop is the one shoppers take least. A wrong total on the cart page can lose the order, even when the order would have been right.
+- **Recommendation:** Test the way back too: open the checkout, return, add more, and compare the cart page, the checkout and the order. Do it with the price rules of the theme switched on.

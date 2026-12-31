@@ -30,6 +30,8 @@ Not on staging yet. The number dev.59 is kept for other work.
 
 - **Changed:** a page with goods in the cart is made with far fewer database questions. On a test shop with four published date rules, a cart with one product asked the plugin's questions 427 times and now about 50 times, and one look at the date rules takes about 180 statements instead of about 690. Prices, dates and refusals are the same. How it works: [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md#start-up) and decision 64.
 - **Added:** a message for administrators, on the dashboard and on every Delivery Engine page, when published date rules were made with other time zone data than the website uses. Customers then see no date. The message says how to bring the dates back. See [TROUBLESHOOTING.md](docs/engineering/TROUBLESHOOTING.md#in-a-shop).
+- **Fixed:** the cart page counted two deliveries when a shopper opened the checkout, went back and added something for the same address. The checkout and the order always charged one. The cart page now joins such goods as the checkout does, for guests and for signed-in customers with a saved address. Goods for another place stay a delivery of their own.
+- **Fixed:** with WoodMart's quantity prices, a line that had reached its lower price no longer took up more of the same product. A second line began, at the full price. WoodMart's mark for such a line no longer counts as a difference.
 - **Database:** no change.
 
 ## 1.0.0-m3.0-dev.58, 27 December 2026 (development, database 16)
