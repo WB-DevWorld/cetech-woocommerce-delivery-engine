@@ -589,6 +589,7 @@ msgstr "La livraison n’est pas disponible à cet endroit. Veuillez choisir un 
 #: src/Application/Checkout/PriceRuleNotices.php
 #: src/Application/Configuration/Admin/ConfigurationFieldCatalog.php
 #: src/Application/Configuration/SiteWideDefaultSummary.php
+#: src/Application/CustomerContext/DeliveryChoiceForPlace.php
 #: src/Application/Order/CustomerOrderDeliverySummaryBuilder.php
 #: src/Application/Selector/ProductDeliveryOptionsBuilder.php
 #: src/Application/Shipment/ManualShipmentCreationPreviewFactory.php
@@ -21109,3 +21110,27 @@ msgstr "Quartier"
 #: src/Presentation/Shared/CustomerStorefrontCopy.php
 msgid "For example Osu. No area name? Write a landmark near you."
 msgstr "Par exemple Osu. Pas de nom de quartier ? Indiquez un point de repère proche."
+
+#. translators: 1: delivery option, 2: place, 3: another delivery option
+#: src/Application/CustomerContext/DeliveryChoiceForPlace.php
+#, php-format
+msgid "%1$s is not offered to %2$s. This item now has: %3$s. Please check its price and delivery day."
+msgstr "%1$s n’est pas proposé pour %2$s. Cet article a maintenant : %3$s. Vérifiez son prix et son jour de livraison."
+
+#. translators: 1: delivery option, 2: place, 3: delivery options to choose from
+#: src/Application/CustomerContext/DeliveryChoiceForPlace.php
+#, php-format
+msgid "%1$s is not offered to %2$s. Please choose another delivery method for this item: %3$s."
+msgstr "%1$s n’est pas proposé pour %2$s. Choisissez un autre mode de livraison pour cet article : %3$s."
+
+#. translators: %s: place
+#: src/Application/CustomerContext/DeliveryChoiceForPlace.php
+#, php-format
+msgid "This item cannot be delivered to %s. Nothing was changed."
+msgstr "Cet article ne peut pas être livré à %s. Rien n’a été modifié."
+
+#. translators: 1: delivery option, 2: place, 3: name of the button beside it
+#: src/Presentation/Frontend/CartCustomerContextEditorRenderer.php
+#, php-format
+msgid "%1$s is not offered to %2$s. Press \"%3$s\" and choose another delivery method or place."
+msgstr "%1$s n’est pas proposé pour %2$s. Cliquez sur « %3$s » et choisissez un autre mode de livraison ou un autre lieu."

@@ -16,6 +16,9 @@ use CetechDeliveryEngine\Domain\CustomerContext\WooCommerceRegions;
  */
 final class MatchingLocationFieldRenderer {
 
+	/** @var (\Closure(string): list<string>)|null */
+	private static ?\Closure $former_regions = null;
+
 	/**
 	 * @return array<string, string>
 	 */
@@ -163,7 +166,7 @@ final class MatchingLocationFieldRenderer {
 		}
 
 		$html .= self::country_field( $id_prefix . '-country', $names['country'], $country, $offered_countries );
-		$html .= self::select_or_input( $id_prefix . '-state', $names['state'], \CetechDeliveryEngine\Application\Geography\GeographyAdminLabels::shopper_label( $country ), $state, self::states( $country ), 'region', ! $has_country || $started_here );
+		$html .= self::select_or_input( $id_prefix . '-state', $names['state'], \CetechDeliveryEngine\Application\Geography\GeographyAdminLabels::shopper_label( $country ), $state, self::states( $country, $state ), 'region', ! $has_country || $started_here );
 		$html .= self::locality_input( $id_prefix . '-city', $names['city'], $city, ! $has_region && ! $force_locality_visible );
 		$html .= $area;
 		$html .= self::text_input( $id_prefix . '-postcode', $names['postcode'], __( 'Postcode', 'cetech-woocommerce-delivery-engine' ), $postcode, 'postcode', '' === $postcode );
@@ -285,10 +288,25 @@ final class MatchingLocationFieldRenderer {
 		return is_array( $countries ) ? $countries : [];
 	}
 
+	/** @param \Closure(string): list<string> $codes The regions of a country that no town belongs to any more. */
+	public static function leave_out_regions( \Closure $codes ): void {
+		self::$former_regions = $codes;
+	}
+
 	/**
+	 * The page's script asks for the places served and leaves such a region out by itself. On products
+	 * with sizes and in the cart the list comes from here. A region already chosen stays in the list.
+	 *
 	 * @return array<string, string>
 	 */
-	private static function states( string $country ): array {
-		return WooCommerceRegions::native( $country );
+	private static function states( string $country, string $chosen = '' ): array {
+		$states = WooCommerceRegions::native( $country );
+		foreach ( null === self::$former_regions || [] === $states ? [] : ( self::$former_regions )( $country ) as $code ) {
+			if ( $code !== $chosen ) {
+				unset( $states[ $code ] );
+			}
+		}
+
+		return $states;
 	}
 }

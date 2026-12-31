@@ -1226,7 +1226,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 ### 105. A form that is complete for the price isn't complete for the delivery
 
-**Certainty:** Verified on a throwaway shop with the live prices and Ghana's place list, 31 December 2026. Also with a real page store and Redis. Not tried with WoodMart or WP Rocket.
+**Certainty:** Verified on a throwaway shop with the live prices and Ghana's place list, 31 December 2026. Also with a real page store and Redis. With WoodMart on a staging shop the same evening. Of WP Rocket only its delaying script was tried.
 
 - **Context:** The product page asked only for what the price depended on. With one price for the whole region, the region was enough.
 - **Challenge:** The owner saw on the live shop that the form closed and showed a price before the town was given. The next product asked everything again.
@@ -1234,7 +1234,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Action:** The form asks for the whole place, always. The price rule stays for other systems and for baskets that were filled earlier. We walked the shop in a real browser, from an empty basket to an order on both checkouts, with places on and off the list.
 - **Outcome:** One complete answer, one price request, and nothing to type on the next product.
 - **What we learned:** The walk found what 7,500 tests did not. "Tema" stood behind 25 of its own communities in the town list. And the promised date had been missing on every page that knew the place, because WordPress prints a `true` of the script settings as `"1"`, while the script and its test compared with `true`. Two faults showed only when somebody asked who comes from elsewhere. A page stored before the update has no field for the new answer, so its visitors could not order at all. And a customer who wrote "Osu" as the town at the checkout was refused, because suddenly everybody had a chosen town to differ from.
-- **Recommendation:** Make a required field easy before making it required: type the ten most common answers and look at what comes first. Before a new field becomes required, serve a page stored by the old version with the new code, once with the old script and once with the new one, and order. Look for old rules that hardly mattered until now. Give script settings to tests in the form WordPress prints them. When two versions are compared on one test shop, restart the web server at each change, or it mixes them.
+- **Recommendation:** Make a required field easy before making it required: type the ten most common answers and look at what comes first. Before a new field becomes required, serve a page stored by the old version with the new code, once with the old script and once with the new one, and order. Look for old rules that hardly mattered until now. Give script settings to tests in the form WordPress prints them. When two versions are compared on one test shop, restart the web server at each change, or it mixes them. When a cart line can change its place, ask at once whether its delivery option goes there. When the live shop delays scripts until the first touch, take the delaying script from a public page of the shop, put it into the test shop's page, and make "Add to cart" the very first touch.
 
 ### 107. Measure the button customers press
 

@@ -74,6 +74,7 @@ final class BlocksCartContextCommandHandler {
 			$this->reject( __( 'Please complete the delivery details for this item.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 
+		$this->must_go_there( $item, $context );
 		$result = $this->mutation->updateWholeLine( WC()->cart->get_cart(), $cart_item_key, $context );
 		if ( ! $result->ok ) {
 			$this->reject( __( 'That cart item could not be updated.', 'cetech-woocommerce-delivery-engine' ) );
@@ -102,6 +103,7 @@ final class BlocksCartContextCommandHandler {
 			$this->reject( __( 'Please complete the delivery details for this item.', 'cetech-woocommerce-delivery-engine' ) );
 		}
 
+		$this->must_go_there( $item, $context );
 		$result = $this->mutation->splitQuantity( WC()->cart->get_cart(), $cart_item_key, $quantity, $context );
 		if ( ! $result->ok ) {
 			$this->reject( __( 'That quantity could not be moved. No cart change was made.', 'cetech-woocommerce-delivery-engine' ) );
@@ -165,6 +167,19 @@ final class BlocksCartContextCommandHandler {
 				'pickup_location_id' => (int) ( $data['pickup_location_id'] ?? 0 ),
 			]
 		);
+	}
+
+	/**
+	 * The form is still open here, with the new place in it, so the customer chooses in the same form.
+	 * Nothing is chosen for them, because this cart has no message for it.
+	 *
+	 * @param array<string, mixed> $item
+	 */
+	private function must_go_there( array $item, CustomerCartContext $context ): void {
+		$refusal = $this->editor->refusal_for_place( $item, $context );
+		if ( '' !== $refusal ) {
+			$this->reject( $refusal );
+		}
 	}
 
 	/**

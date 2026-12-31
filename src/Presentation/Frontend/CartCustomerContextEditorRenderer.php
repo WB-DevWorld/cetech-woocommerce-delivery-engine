@@ -10,6 +10,7 @@ use CetechDeliveryEngine\Application\Cart\CartCustomerContextEditorService;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
 use CetechDeliveryEngine\Application\Cart\CartLineDeliveryPriceResolver;
+use CetechDeliveryEngine\Application\CustomerContext\DeliveryChoiceForPlace;
 use CetechDeliveryEngine\Application\Pickup\PickupLocationAddressFormatter;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
@@ -37,7 +38,8 @@ final class CartCustomerContextEditorRenderer {
 		private FeatureFlags $feature_flags,
 		private Requirements $requirements,
 		private CartDeliverySelectionCapture $cart_capture,
-		private ?CartLineDeliveryPriceResolver $prices = null
+		private ?CartLineDeliveryPriceResolver $prices = null,
+		private ?DeliveryChoiceForPlace $choices = null
 	) {
 	}
 
@@ -187,11 +189,25 @@ final class CartCustomerContextEditorRenderer {
 		$form_id      = CartDeliveryUiAnchor::form_id_for_cart_item_key( $cart_item_key );
 		$has_matching = $context instanceof CustomerCartContext && $context->hasMatchingLocation();
 		$html         = '<div class="cetech-de-cart-context" id="' . esc_attr( $anchor ) . '" data-cetech-de-ui-anchor="' . esc_attr( $anchor ) . '" data-cetech-de-form-id="' . esc_attr( $form_id ) . '" data-cetech-de-has-matching-location="' . ( $has_matching ? '1' : '0' ) . '" data-cetech-de-address-complete="' . ( $address_complete ? '1' : '0' ) . '" data-cetech-de-address-required="' . ( $address_required ? '1' : '0' ) . '" data-cetech-de-fulfilment="' . esc_attr( $choice ) . '">';
-		$html .= $this->render_summary( $choice, $summary, $context, $address_required, $price_text );
+		// Only an item without a price is asked about, so an ordinary cart costs nothing more.
+		$elsewhere = '' === $price_text && null !== $this->choices && $context instanceof CustomerCartContext ? $this->choices->assess( $cart_item, $context ) : null;
+		$html     .= null !== $elsewhere && DeliveryChoiceForPlace::SERVED !== $elsewhere['state']
+			? '<div class="cetech-de-cart-context__summary"><p class="cetech-de-cart-context__line" data-cetech-de-not-offered="1">' . esc_html( $this->not_offered( $elsewhere['chosen'], $context ) ) . '</p></div>'
+			: $this->render_summary( $choice, $summary, $context, $address_required, $price_text );
 		$html .= $this->render_form( $cart_item_key, $cart_item, $context, $intent, $options, $anchor, $action_label, $is_pickup );
 		$html .= '</div>';
 
 		return $html;
+	}
+
+	private function not_offered( string $option, CustomerCartContext $context ): string {
+		return sprintf(
+			/* translators: 1: delivery option, 2: place, 3: name of the button beside it */
+			__( '%1$s is not offered to %2$s. Press "%3$s" and choose another delivery method or place.', 'cetech-woocommerce-delivery-engine' ),
+			$option,
+			$context->publicLocalityLabel(),
+			CustomerStorefrontCopy::change()
+		);
 	}
 
 	/**

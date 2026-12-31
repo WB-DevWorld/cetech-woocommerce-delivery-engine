@@ -28,6 +28,8 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 The complete delivery place, asked for by the owner on 31 December ([decision 67](docs/knowledge/TECHNICAL_DECISIONS.md)). `dev.54.8` is the same change for the shop on the `dev.54` line.
 
+- **Fixed:** "Change" in the cart to a place where the item's delivery option isn't offered. The item lost its price and nothing said why. It now takes the only other option that goes there and says so. With several it names them and keeps the place, with none the item stays as it was. The block cart keeps its form open and names what is offered. The fault is older than this version, and `dev.54.8` still has it.
+- **Fixed:** the region list on products with sizes and in the cart no longer offers "Brong-Ahafo" once a place list is loaded. Its towns are in Bono, Bono East and Ahafo.
 - **Changed:** in the shop's own country, and in every country with a loaded place list, the product page shows a delivery price or promise only when region, city or town, and area are given. Other countries need the town, not the area. Before, the region alone could be enough. Pickup needs no place. Items that were in the basket before the update keep their price without an area.
 - **Changed:** the field is called "Region / State". In countries with another word, such as Province or County, that word stays.
 - **Added:** an area field with places near the chosen town. A town or area that is not on the list can be typed.

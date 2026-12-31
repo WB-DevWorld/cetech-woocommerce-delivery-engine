@@ -59,6 +59,7 @@ use CetechDeliveryEngine\Application\Checkout\CheckoutAddressPolicy;
 use CetechDeliveryEngine\Application\CustomerContext\ApplyCustomerContextToEligibleLinesService;
 use CetechDeliveryEngine\Application\CustomerContext\CustomerBrowsingLocationStore;
 use CetechDeliveryEngine\Application\Cart\CartLineDeliveryPriceResolver;
+use CetechDeliveryEngine\Application\CustomerContext\DeliveryChoiceForPlace;
 use CetechDeliveryEngine\Application\CustomerContext\LocationAwareDeliveryOptions;
 use CetechDeliveryEngine\Application\CustomerContext\LocationOfferQuoteProbe;
 use CetechDeliveryEngine\Application\CustomerContext\MatchingLocationOptionsEndpoint;
@@ -72,6 +73,7 @@ use CetechDeliveryEngine\Application\Selector\ProductDeliveryOptionsBuilder;
 use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionValidator;
 use CetechDeliveryEngine\Application\Calculator\AdminRateCardTester;
 use CetechDeliveryEngine\Application\Destination\CheckoutRegionMap;
+use CetechDeliveryEngine\Application\Destination\KnownTowns;
 use CetechDeliveryEngine\Application\Destination\DestinationZoneMatcher;
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolver;
 use CetechDeliveryEngine\Application\Destination\RegionCodeLabelMatcher;
@@ -514,6 +516,9 @@ final class Plugin {
 		$this->container->get( CheckoutAddressPolicy::class )->register();
 		$this->container->get( CheckoutAddressFollower::class )->register();
 		$this->container->get( ChosenPlacePrefill::class )->register();
+		\CetechDeliveryEngine\Presentation\Frontend\MatchingLocationFieldRenderer::leave_out_regions(
+			fn ( string $country ): array => [] !== KnownTowns::former_regions( $country ) && $this->container->get( CanonicalLocationResolver::class )->country_has_usable_pack( $country ) ? KnownTowns::former_regions( $country ) : []
+		);
 		if ( $this->container->get( CartDeliverySelectionCapture::class )->is_capture_enabled() ) {
 			$this->container->get( BasketPlace::class )->register();
 			( new OrderAreaLine() )->register();
@@ -1149,6 +1154,14 @@ final class Plugin {
 		);
 
 		$this->container->singleton(
+			DeliveryChoiceForPlace::class,
+			static fn ( ServiceContainer $container ): DeliveryChoiceForPlace => new DeliveryChoiceForPlace(
+				static fn ( int $product_id, int $variation_id ): array => $container->get( CartDeliverySelectionCapture::class )->assess_product_selection( $product_id, $variation_id )['options'] ?? [],
+				$container->get( LocationAwareDeliveryOptions::class )
+			)
+		);
+
+		$this->container->singleton(
 			CartCustomerContextEditorService::class,
 			static fn ( ServiceContainer $container ): CartCustomerContextEditorService => new CartCustomerContextEditorService(
 				$container->get( FeatureFlags::class ),
@@ -1157,7 +1170,8 @@ final class Plugin {
 				$container->get( ProductDeliverySelectionValidator::class ),
 				$container->get( ApplyCustomerContextToEligibleLinesService::class ),
 				$container->get( EmergencyControlRuntime::class ),
-				$container->get( ShopperDeliveryLocationPrecision::class )
+				$container->get( ShopperDeliveryLocationPrecision::class ),
+				$container->get( DeliveryChoiceForPlace::class )
 			)
 		);
 
@@ -1180,7 +1194,8 @@ final class Plugin {
 				$container->get( FeatureFlags::class ),
 				$container->get( Requirements::class ),
 				$container->get( CartDeliverySelectionCapture::class ),
-				$container->get( CartLineDeliveryPriceResolver::class )
+				$container->get( CartLineDeliveryPriceResolver::class ),
+				$container->get( DeliveryChoiceForPlace::class )
 			)
 		);
 

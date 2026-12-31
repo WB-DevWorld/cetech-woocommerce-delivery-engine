@@ -128,7 +128,7 @@ Choose **Download the CETECH town list (Ghana)** and **Load the list, or continu
 
 Make a backup first, and look through your Delivery Areas afterwards. Only one of the two lists can load at a time.
 
-**Brong-Ahafo** stays in the list of regions, because WooCommerce itself still has that old region. It has no towns after that: they are in Bono, Bono East and Ahafo.
+**Brong-Ahafo** stays in WooCommerce's own list of regions, for example at the checkout, because WooCommerce still has that old region. From `dev.63` our delivery form no longer offers it once a place list is loaded. It has no towns after that: they are in Bono, Bono East and Ahafo.
 
 ### Add a local name
 

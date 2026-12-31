@@ -43,6 +43,11 @@ final class KnownTowns {
 		return false;
 	}
 
+	/** @return list<string> Codes of regions that no longer exist and whose successors have codes of their own. */
+	public static function former_regions( string $country ): array {
+		return 'GH' === strtoupper( $country ) ? [ 'BA' ] : [];
+	}
+
 	/** @return array<string, list<string>> WooCommerce's code of a region => towns in it. */
 	public static function regions( string $country ): array {
 		return 'GH' === $country ? self::GHANA : [];

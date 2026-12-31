@@ -7,6 +7,7 @@ namespace CetechDeliveryEngine\Application\Cart;
 use CetechDeliveryEngine\Integrations\EmergencyControl\EmergencyControlRuntime;
 
 use CetechDeliveryEngine\Application\CustomerContext\ApplyCustomerContextToEligibleLinesService;
+use CetechDeliveryEngine\Application\CustomerContext\DeliveryChoiceForPlace;
 use CetechDeliveryEngine\Application\CustomerContext\ShopperDeliveryLocationPrecision;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOptionsBuilder;
@@ -45,7 +46,8 @@ final class CartCustomerContextEditorService {
 		private ProductDeliverySelectionValidatorInterface $selection_validator,
 		private ApplyCustomerContextToEligibleLinesService $apply_all,
 		private ?EmergencyControlRuntime $emergency_control = null,
-		private ?ShopperDeliveryLocationPrecision $precision = null
+		private ?ShopperDeliveryLocationPrecision $precision = null,
+		private ?DeliveryChoiceForPlace $choices = null
 	) {
 	}
 
@@ -132,6 +134,14 @@ final class CartCustomerContextEditorService {
 			return;
 		}
 
+		$choice = $this->choice_for_place( $item, $context );
+		if ( DeliveryChoiceForPlace::NONE === $choice['state'] ) {
+			wc_add_notice( esc_html( $choice['sentence'] ), 'error' );
+
+			return;
+		}
+		$context = $choice['context'];
+
 		$qty       = (int) ( $item['quantity'] ?? 1 );
 		$mode      = isset( $_POST[ self::POST_APPLY_MODE ] ) ? sanitize_key( wp_unslash( (string) $_POST[ self::POST_APPLY_MODE ] ) ) : 'all';
 		$split_qty = isset( $_POST[ self::POST_SPLIT_QTY ] ) ? (int) wp_unslash( (string) $_POST[ self::POST_SPLIT_QTY ] ) : 1;
@@ -149,7 +159,70 @@ final class CartCustomerContextEditorService {
 		}
 
 		$this->mutation->commitToCart( $result->contents );
+		if ( '' !== $choice['sentence'] ) {
+			// The place is kept, so a customer with several options left only has to choose one.
+			wc_add_notice( esc_html( $choice['sentence'] ), DeliveryChoiceForPlace::SEVERAL === $choice['state'] ? 'error' : 'notice' );
+
+			return;
+		}
 		wc_add_notice( __( 'Delivery details updated.', 'cetech-woocommerce-delivery-engine' ), 'success' );
+	}
+
+	/**
+	 * The context an item gets for its new place. Where its option isn't offered and exactly one other
+	 * is, it takes that one. A street added to a place that stays is not judged again.
+	 *
+	 * @param array<string, mixed> $item
+	 *
+	 * @return array{state: string, context: CustomerCartContext, sentence: string}
+	 */
+	public function choice_for_place( array $item, CustomerCartContext $context ): array {
+		$answer = [ 'state' => DeliveryChoiceForPlace::SERVED, 'context' => $context, 'sentence' => '' ];
+		$found  = $this->assess_place( $item, $context );
+		if ( null === $found || ! $context->matching_location instanceof MatchingLocation ) {
+			return $answer;
+		}
+		$answer['state']    = $found['state'];
+		$answer['sentence'] = DeliveryChoiceForPlace::sentence( $found, $context->matching_location );
+		if ( DeliveryChoiceForPlace::ONE_OTHER === $found['state'] ) {
+			$answer['context'] = CustomerCartContext::delivery( $found['others'][0]->delivery_offer_id, $context->matching_location, $context->delivery_address );
+		}
+
+		return $answer;
+	}
+
+	/**
+	 * Why an item can't go to its new place with this option, or nothing. For a form that stays open.
+	 *
+	 * @param array<string, mixed> $item
+	 */
+	public function refusal_for_place( array $item, CustomerCartContext $context ): string {
+		$found = $this->assess_place( $item, $context );
+		if ( null === $found || ! $context->matching_location instanceof MatchingLocation ) {
+			return '';
+		}
+		$found['state'] = DeliveryChoiceForPlace::ONE_OTHER === $found['state'] ? DeliveryChoiceForPlace::SEVERAL : $found['state'];
+
+		return DeliveryChoiceForPlace::sentence( $found, $context->matching_location );
+	}
+
+	/**
+	 * @param array<string, mixed> $item
+	 *
+	 * @return array{state: string, chosen: string, others: list<ProductDeliveryOption>}|null Null when there is nothing to judge.
+	 */
+	private function assess_place( array $item, CustomerCartContext $context ): ?array {
+		$place = $context->matching_location;
+		if ( null === $this->choices || ! $place instanceof MatchingLocation || ( null !== $this->emergency_control && ! $this->emergency_control->line_allowed( 'context_edit', $item ) ) ) {
+			return null;
+		}
+		$kept = CustomerCartContext::fromCartItem( $item );
+		if ( $kept instanceof CustomerCartContext && $kept->isDelivery() && $kept->delivery_offer_id === $context->delivery_offer_id && $kept->matching_location instanceof MatchingLocation
+			&& $place->isSamePlaceAs( $kept->matching_location ) && $place->area_identity === $kept->matching_location->area_identity ) {
+			return null;
+		}
+
+		return $this->choices->assess( $item, $context );
 	}
 
 	/**
