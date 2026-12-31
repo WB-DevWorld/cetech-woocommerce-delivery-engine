@@ -11,6 +11,7 @@ use CetechDeliveryEngine\Application\Checkout\CheckoutDeliverySelectionValidator
 use CetechDeliveryEngine\Application\Checkout\CheckoutAddressFollower;
 use CetechDeliveryEngine\Application\CustomerContext\ApplyCustomerContextToEligibleLinesService;
 use CetechDeliveryEngine\Application\CustomerContext\LocationOfferQuoteProbe;
+use CetechDeliveryEngine\Application\Destination\CheckoutRegionMap;
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolverInterface;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteEngine;
 use CetechDeliveryEngine\Application\RateQuote\RateQuoteRequest;
@@ -423,6 +424,39 @@ final class CheckoutMultiDestinationStabilizationTest extends TestCase {
 		self::assertFalse( CheckoutAddressFollower::has_several_deliveries( $known ) );
 		self::assertTrue( CheckoutAddressFollower::has_several_deliveries( $both ) );
 		self::assertFalse( CheckoutAddressFollower::has_several_deliveries( $this->service->followCheckoutAddress( $both, $this->checkout_accra() )['contents'] ) );
+	}
+
+	public function test_a_town_from_another_region_is_refused_for_every_delivery_item_and_never_for_pickup(): void {
+		$countries                    = new class() {
+			/** @return array<string, string> */
+			public function get_states( string $country ): array {
+				return 'GH' === $country ? [ 'AA' => 'Greater Accra', 'AH' => 'Ashanti' ] : [];
+			}
+		};
+		$GLOBALS['cetech_de_test_wc'] = (object) [ 'countries' => $countries ];
+		$service                      = new ApplyCustomerContextToEligibleLinesService(
+			new CartCustomerContextMutationService(),
+			$this->always_valid_validator(),
+			$this->probe,
+			new CheckoutRegionMap( null, static fn ( string $country, string $town ): array => 'kumasi' === $town ? [ 'ashanti' ] : [] )
+		);
+		$wrong    = [ 'city' => 'Kumasi' ] + $this->checkout_accra();
+		$own      = PerItemContextFixtures::deliveryContext( 10, \CetechDeliveryEngine\Domain\CustomerContext\DeliveryAddress::fromInput( $wrong ) );
+		$contents = [
+			'accra'  => $this->named_line( 101, 'Chair', PerItemContextFixtures::incompleteContext( 10, PerItemContextFixtures::matchingAccra() ) ),
+			'own'    => $this->named_line( 202, 'Lamp', $own ),
+			'pickup' => $this->named_line( 303, 'Desk', CustomerCartContext::pickup( 5 ), $this->intent( 303, null, 'in_warehouse', 'store_pickup' ) ),
+		];
+
+		$outcome = $service->followCheckoutAddress( $contents, $wrong );
+		self::assertSame( $contents, $outcome['contents'] );
+		self::assertSame( [ 'accra', 'own' ], array_keys( $outcome['refused'] ) );
+		foreach ( $outcome['refused'] as $row ) {
+			self::assertSame( [ 'town_region', 'Kumasi', 'Ashanti', 'Greater Accra' ], [ $row['reason'], $row['town'], $row['town_region'], $row['address_region'] ] );
+		}
+
+		unset( $contents['own'] );
+		self::assertSame( [], $service->followCheckoutAddress( $contents, $this->checkout_accra() )['refused'] );
 	}
 
 	public function test_the_bulk_address_action_stays_limited_to_lines_for_one_place(): void {

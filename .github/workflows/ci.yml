@@ -27,7 +27,7 @@ on:
       - 'fix/**'
       - 'feat/**'
       - 'batch/**'
-      # Only on this repair branch, so that the full checks run on dev.54.2 itself.
+      # Only on this repair branch, so that the full checks run on dev.54.4 itself.
       - 'claude/project-thread-3nbipd'
 
 permissions:

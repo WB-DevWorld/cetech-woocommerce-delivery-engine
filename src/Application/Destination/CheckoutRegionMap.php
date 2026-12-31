@@ -31,7 +31,8 @@ final class CheckoutRegionMap {
 	/** @var array<string, array<string, string>> */
 	private array $keys = [];
 
-	public function __construct( private ?CanonicalLocationResolver $places = null ) {
+	/** @param (\Closure(string, string): list<string>)|null $town_regions Country and normalized town => normalized names of the regions that have it. */
+	public function __construct( private ?CanonicalLocationResolver $places = null, private ?\Closure $town_regions = null ) {
 	}
 
 	/** @return list<string> Countries of this shop whose region field holds another plugin's entries. */
@@ -158,6 +159,51 @@ final class CheckoutRegionMap {
 		}
 
 		return MatchingLocation::fromInput( [ 'city' => $chosen->city, 'canonical_location_key' => $chosen->canonical_location_key ] + $address->toArray() );
+	}
+
+	/**
+	 * The region of a typed town that certainly doesn't lie in the region of the address, such as
+	 * Kumasi with Greater Accra. '' when there is any doubt: a name the town list doesn't know, one
+	 * that the region of the address has too, or a smaller name that several other regions share.
+	 */
+	public function town_elsewhere( MatchingLocation $address ): string {
+		$regions = WooCommerceRegions::native( $address->country_identity );
+		$own     = GeographyNameNormalizer::administrative_core( $this->plain( $regions[ $address->state_identity ] ?? '' ) );
+		$town    = GeographyNameNormalizer::normalize( $address->city );
+		if ( '' === $own || '' === $town || null === $this->town_regions ) {
+			return '';
+		}
+		$listed = array_map( [ GeographyNameNormalizer::class, 'administrative_core' ], ( $this->town_regions )( $address->country_identity, $town ) );
+		if ( [] === $listed || in_array( $own, $listed, true ) ) {
+			return '';
+		}
+
+		$codes = [];
+		foreach ( KnownTowns::regions( $address->country_identity ) as $code => $towns ) {
+			if ( in_array( $town, array_map( [ GeographyNameNormalizer::class, 'normalize' ], $towns ), true ) ) {
+				$codes[] = $code;
+			}
+		}
+		if ( [] === $codes && 1 === count( $listed ) ) {
+			foreach ( $regions as $code => $name ) {
+				if ( GeographyNameNormalizer::administrative_core( $this->plain( $name ) ) === $listed[0] ) {
+					$codes[] = (string) $code;
+				}
+			}
+		}
+		if ( 1 !== count( $codes ) || KnownTowns::once_one_region( $address->country_identity, $codes[0], $address->state_identity ) ) {
+			return '';
+		}
+
+		return $this->plain( $regions[ $codes[0] ] ?? '' );
+	}
+
+	public function region_name( MatchingLocation $address ): string {
+		return $this->plain( WooCommerceRegions::native( $address->country_identity )[ $address->state_identity ] ?? '' );
+	}
+
+	private function plain( string $label ): string {
+		return LocationNormalizer::collapse_whitespace( html_entity_decode( $label, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 	}
 
 	/**

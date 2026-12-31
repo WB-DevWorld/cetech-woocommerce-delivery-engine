@@ -23,7 +23,7 @@ final class CheckoutAddressFollower {
 
 	private const STATUS_CLASS = 'cetech-de-checkout-address-status';
 
-	/** @var array<string, array{name: string, reason: string, place: string}>|null */
+	/** @var array<string, array{name: string, reason: string, place: string, town?: string, town_region?: string, address_region?: string}>|null */
 	private ?array $refused = null;
 
 	/** Tells the last check before payment which lines this class moved, so that it expects them in the order. */
@@ -169,7 +169,7 @@ final class CheckoutAddressFollower {
 		$rows = $this->explanations();
 		$html = '<div class="' . self::STATUS_CLASS . '" role="status">';
 
-		foreach ( $rows as $message ) {
+		foreach ( array_unique( $rows ) as $message ) {
 			$html .= '<p>' . esc_html( $message ) . '</p>';
 		}
 
@@ -201,7 +201,7 @@ final class CheckoutAddressFollower {
 		}
 	}
 
-	/** @return array<string, array{name: string, reason: string, place: string}> */
+	/** @return array<string, array{name: string, reason: string, place: string, town?: string, town_region?: string, address_region?: string}> */
 	private function refused(): array {
 		if ( null === $this->refused ) {
 			$cart          = $this->cart();
@@ -211,11 +211,12 @@ final class CheckoutAddressFollower {
 		return $this->refused;
 	}
 
-	/** @param array{name: string, reason: string, place: string} $row */
+	/** @param array{name: string, reason: string, place: string, town?: string, town_region?: string, address_region?: string} $row */
 	private function message( array $row ): ?string {
 		return match ( $row['reason'] ) {
 			ApplyCustomerContextToEligibleLinesService::REFUSED_OTHER_PLACE => CustomerStorefrontCopy::checkout_address_elsewhere( $row['name'], $row['place'] ),
 			ApplyCustomerContextToEligibleLinesService::REFUSED_NOT_SERVED  => CustomerStorefrontCopy::checkout_address_not_served( $row['name'] ),
+			ApplyCustomerContextToEligibleLinesService::REFUSED_TOWN_REGION => CustomerStorefrontCopy::town_in_other_region( $row['town'] ?? '', $row['town_region'] ?? '', $row['address_region'] ?? '' ),
 			default                                                       => null,
 		};
 	}

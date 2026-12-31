@@ -19,6 +19,15 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.54.4, 31 December 2026 (development, database 16)
+
+`dev.54.2` with one check more, on the same branch of its own. Not merged. `dev.54.3` is `dev.54.2` with fewer database questions; this version does not hold that part.
+
+- **Added:** the checkout refuses an address whose town lies in another region than the one chosen, such as Kumasi with Greater Accra. Until now the region alone decided the price and the route, so the parcel was sold at the wrong price. The customer reads which region the town is in and corrects either of the two. It covers delivery lines, a separate shipping address, and both checkouts. Pickup is never refused.
+- **Added:** the check speaks only when there is no doubt. A town that isn't on the place list passes, and so does a name that the chosen region has too, a small place whose name several other regions share, and a pair of regions that used to be one.
+- **Fixed:** a message that holds for several lines stands once on the checkout.
+- **Database:** no change. It reads the place list that the shop already has.
+
 ## 1.0.0-m3.0-dev.54.2, 31 December 2026 (development, database 16)
 
 A repair of `dev.54.1` for the shop after its opening, on a branch of its own. It is not merged: the same repair is in `dev.60`.

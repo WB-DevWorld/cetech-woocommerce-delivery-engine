@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.54.2
+Stable tag: 1.0.0-m3.0-dev.54.4
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -63,6 +63,10 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.54.4 =
+* Checkout: an address whose town lies in another region than the one chosen, such as Kumasi with Greater Accra, is refused before the order, with a sentence that names both. Unknown towns, shared names and pickup pass.
+* Database: no change.
 
 = 1.0.0-m3.0-dev.54.2 =
 * Fixed: goods added after a visit to the checkout no longer show a second delivery fee on the cart page. The order never charged it.

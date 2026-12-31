@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace CetechDeliveryEngine\Infrastructure\Persistence;
+
+/** The regions in which the town list knows a place of exactly this name. */
+final class WpdbTownRegions {
+
+	/** @var array<string, list<string>> */
+	private array $answers = [];
+
+	/** @return list<string> Normalized names of regions. Empty when the name is unknown or the list can't be read. */
+	public function of( string $country, string $normalized_town ): array {
+		return $this->answers[ $country . '|' . $normalized_town ] ??= $this->read( $country, $normalized_town );
+	}
+
+	/** @return list<string> */
+	private function read( string $country, string $town ): array {
+		global $wpdb;
+		if ( '' === $town ) {
+			return [];
+		}
+		$places  = TableNames::for( GeographySchema::LOCATIONS_SUFFIX );
+		$aliases = TableNames::for( GeographySchema::ALIASES_SUFFIX );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names of this plugin.
+		$paths = (array) $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT ancestry_path FROM `{$places}` WHERE country_code = %s AND normalized_name = %s AND status = 'active' AND location_type = 'locality'
+				UNION SELECT p.ancestry_path FROM `{$aliases}` a JOIN `{$places}` p ON p.id = a.location_id
+				WHERE a.normalized_alias = %s AND a.status = 'active' AND p.country_code = %s AND p.status = 'active' AND p.location_type = 'locality'",
+				$country,
+				$town,
+				$town,
+				$country
+			)
+		);
+		$above = [];
+		foreach ( $paths as $path ) {
+			foreach ( explode( '/', (string) $path ) as $id ) {
+				if ( (int) $id > 0 ) {
+					$above[ (int) $id ] = true;
+				}
+			}
+		}
+		if ( [] === $above ) {
+			return [];
+		}
+		$ids = implode( ',', array_keys( $above ) );
+
+		return array_values( array_unique( array_map( 'strval', (array) $wpdb->get_col( "SELECT normalized_name FROM `{$places}` WHERE id IN ({$ids}) AND administrative_level = 1" ) ) ) );
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	}
+}

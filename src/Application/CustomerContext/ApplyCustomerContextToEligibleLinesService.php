@@ -26,6 +26,8 @@ final class ApplyCustomerContextToEligibleLinesService {
 	public const REFUSED_INCOMPLETE  = 'incomplete';
 	public const REFUSED_OTHER_PLACE = 'other_place';
 	public const REFUSED_NOT_SERVED  = 'not_served';
+	/** The typed town lies in another region than the one in the address. */
+	public const REFUSED_TOWN_REGION = 'town_region';
 
 	public function __construct(
 		private CartCustomerContextMutationService $mutation,
@@ -215,7 +217,7 @@ final class ApplyCustomerContextToEligibleLinesService {
 	 * @return array{
 	 *     contents: array<string, array<string, mixed>>,
 	 *     changed: bool,
-	 *     refused: array<string, array{name: string, reason: string, place: string}>
+	 *     refused: array<string, array{name: string, reason: string, place: string, town?: string, town_region?: string, address_region?: string}>
 	 * }
 	 */
 	public function followCheckoutAddress( array $contents, array $checkout_address ): array {
@@ -225,6 +227,7 @@ final class ApplyCustomerContextToEligibleLinesService {
 		$working  = $contents;
 		$changed  = false;
 		$refused  = [];
+		$mixed_up = $address->isComplete() ? $this->town_elsewhere( $address ) : null;
 
 		foreach ( $contents as $key => $item ) {
 			$key     = (string) $key;
@@ -237,6 +240,10 @@ final class ApplyCustomerContextToEligibleLinesService {
 
 			$follows = is_array( $item[ CustomerCartContext::FOLLOWS_CHECKOUT_KEY ] ?? null ) ? $item[ CustomerCartContext::FOLLOWS_CHECKOUT_KEY ] : null;
 			if ( null === $follows && $context->hasCompleteDeliveryAddress() ) {
+				$town = $this->town_elsewhere( $context->delivery_address );
+				if ( null !== $town ) {
+					$refused[ $key ] = [ 'name' => $this->line_name( $item ), 'reason' => self::REFUSED_TOWN_REGION, 'place' => '' ] + $town;
+				}
 				continue;
 			}
 
@@ -246,6 +253,7 @@ final class ApplyCustomerContextToEligibleLinesService {
 			$place    = $address->isComplete() ? $chosen->narrowedTo( $this->regions?->settle( $chosen, $address->matching ) ?? $address->matching ) : null;
 			$reason   = match ( true ) {
 				! $address->isComplete() => self::REFUSED_INCOMPLETE,
+				null !== $mixed_up => self::REFUSED_TOWN_REGION,
 				! $place instanceof MatchingLocation => self::REFUSED_OTHER_PLACE,
 				$this->has_store_country() && $is_abroad_service !== $abroad,
 				! $this->quote_probe->offer_quotes_for_destination( $offer_id, $place->toWcPackageDestination(), $currency ) => self::REFUSED_NOT_SERVED,
@@ -267,11 +275,19 @@ final class ApplyCustomerContextToEligibleLinesService {
 			}
 
 			if ( '' !== $reason ) {
-				$refused[ $key ] = [ 'name' => $this->line_name( $item ), 'reason' => $reason, 'place' => $chosen->isPresent() ? $chosen->publicLocalityLabel() : '' ];
+				$refused[ $key ] = [ 'name' => $this->line_name( $item ), 'reason' => $reason, 'place' => $chosen->isPresent() ? $chosen->publicLocalityLabel() : '' ]
+					+ ( self::REFUSED_TOWN_REGION === $reason ? (array) $mixed_up : [] );
 			}
 		}
 
 		return [ 'contents' => $working, 'changed' => $changed, 'refused' => $refused ];
+	}
+
+	/** @return array{town: string, town_region: string, address_region: string}|null */
+	private function town_elsewhere( ?DeliveryAddress $address ): ?array {
+		$region = null === $address || null === $this->regions ? '' : $this->regions->town_elsewhere( $address->matching );
+
+		return '' === $region ? null : [ 'town' => $address->matching->city, 'town_region' => $region, 'address_region' => $this->regions->region_name( $address->matching ) ];
 	}
 
 	/**
