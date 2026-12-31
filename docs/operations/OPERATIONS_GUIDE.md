@@ -261,6 +261,26 @@ From `dev.56`, goods from the shop's own stock can go abroad:
 3. Use prices by weight. The highest step reached is the price, and it stays the same above the last step. A product without a weight pays the lowest price. A price per kilogram and the volumetric weight of light, bulky goods are not built.
 4. Place one whole order for each country.
 
+## When a cart pays more than one delivery fee
+
+A charge "per delivery" is paid once for each delivery group, not for each product. Quantity never adds a group. Products share a group when all of these are the same:
+
+- the kind of goods (in store, in warehouse, from abroad);
+- the Delivery Option;
+- the delivery address, or the pickup place;
+- the logistics profile, supplier and origin set for the product.
+
+One difference makes a second group, and the fees are added, even when everything goes to the same door on the same day. So:
+
+1. **Don't use a logistics profile to mark bulky goods.** An accessory and a "bulky" appliance would then pay two fees. Use [prices by weight or size](../training/02-COMPLETE-ADMIN-GUIDE.md): they raise the one fee.
+2. Give products that you deliver together the same kind of goods, and leave supplier and origin blank unless the customer should pay for them separately.
+3. A vendor of a marketplace plugin makes no group by itself. Only a supplier or origin set for the product does.
+4. Before you open, put two products of each kind in one cart and read the fees.
+
+The product page shows the fee of that product alone, on every product. It doesn't say that a second product joins the same delivery. That text is not built.
+
+"Free delivery from" counts all goods in the cart after discounts, also goods that the customer collects.
+
 ## Pause checkout
 
 With `enable_emergency_pause_control` on, an administrator can stop all checkouts with a reason and an end time, from the admin or with `wp cetech-de pause start --reason="..." --user=<login>`. Resume with `pause resume`. Every change is recorded. See [INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md).
