@@ -173,9 +173,12 @@ describe('D2 product-page gate and compact selection line', () => {
 		expect(express.checked).toBe(true);
 		expect(deliverySwitch.checked).toBe(true);
 
+		// The card of a product with sizes names the time; the line doesn't repeat it.
+		express.closest('.cetech-de-delivery-option').querySelector('.cetech-de-delivery-option__estimate').textContent = 'Estimated delivery: 1–2 business days';
 		express.click();
 		expect(root.getAttribute('data-cetech-de-collapsed')).toBe('1');
 		expect(line.hidden).toBe(false);
+		expect(line.querySelector('[data-cetech-de-selection-text]').textContent).toBe('Express Delivery · Accra · 1–2 business days · ₵50.00');
 	});
 
 	it('auto-selects a lone pickup location after the customer chooses Store Pickup and names it on the line', () => {
@@ -1819,6 +1822,7 @@ describe('The whole place first, and only once', () => {
 	const PLACE = { country: 'GH', state: 'AA', city: 'Accra', postcode: '', canonical_location_key: 'gh-accra', area: 'Osu', area_key: 'gh-osu', region_name: 'Greater Accra Region', region_key: 'gh-aa' };
 	let bodies;
 	let answer;
+	let noList;
 	const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 	const field = (name) => document.querySelector(`[name="cetech_de_matching_${name}"]`);
 	const of = (action) => bodies.filter((b) => b.get('action') === action);
@@ -1858,7 +1862,7 @@ describe('The whole place first, and only once', () => {
 			const body = new URLSearchParams(String(init.body || ''));
 			bodies.push(body);
 			const data = {
-				children: { items: [{ key: 'gh-aa', name: 'Greater Accra Region', code: 'AA' }, { key: 'gh-ah', name: 'Ashanti Region', code: 'AH' }], has_pack: true, asks_area: true, label: 'Region / State' },
+				children: noList ? { items: [], has_pack: false, asks_area: true } : { items: [{ key: 'gh-aa', name: 'Greater Accra Region', code: 'AA' }, { key: 'gh-ah', name: 'Ashanti Region', code: 'AH' }], has_pack: true, asks_area: true, label: 'Region / State' },
 				search: { items: [{ key: 'gh-accra', name: 'Accra', region: { key: 'gh-aa', name: 'Greater Accra Region', code: 'AA' } }], has_pack: true },
 				postcode: { visible: false, areas: [{ key: 'gh-osu', name: 'Osu' }, { key: 'gh-labone', name: 'Labone' }] },
 				options: answer,
@@ -1887,6 +1891,7 @@ describe('The whole place first, and only once', () => {
 		delete window.CetechDeDeliveryStore;
 		bodies = [];
 		answer = OK;
+		noList = false;
 	});
 
 	it('asks for no price before the area, says what is missing, and then asks once', async () => {
@@ -1919,6 +1924,29 @@ describe('The whole place first, and only once', () => {
 		expect(line().hidden).toBe(false);
 		expect(line().textContent).toContain('Osu, Accra');
 		expect(saved().location).toMatchObject({ city: 'Accra', area: 'Osu', region_name: 'Greater Accra Region' });
+	});
+
+	it('asks for the town, not for a region, when the country has no list of regions', async () => {
+		noList = true;
+		show();
+		const status = document.querySelector('[data-cetech-de-status]');
+		choose('delivery');
+		expect(status.textContent).toBe('Need region'); // The list of regions is still on its way.
+		await wait(20);
+		expect(status.textContent).toBe('Need town');
+		choose('store_pickup');
+		choose('delivery');
+		await wait(20);
+		expect(status.textContent).toBe('Need town');
+		field('city').value = 'Accra';
+		field('city').dispatchEvent(new Event('change', { bubbles: true }));
+		await wait(330);
+		expect(status.textContent).toBe('Need area');
+		field('area').focus();
+		field('area').value = 'Osu';
+		field('area').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+		await wait(20);
+		expect(of('options').map((b) => [b.get('city'), b.get('area')])).toEqual([['Accra', 'Osu']]);
 	});
 
 	it('asks nobody on a stored page without the area field for an area', async () => {
