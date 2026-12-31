@@ -69,12 +69,12 @@ final class ProductDeliveryGateRendererTest extends TestCase {
 		self::assertMatchesRegularExpression( '/id="cetech-de-fulfilment-ui-store_pickup"[^>]*disabled="disabled"/', $html );
 		self::assertStringContainsString( '>' . CustomerStorefrontCopy::pickup_not_available() . '<', $html );
 		self::assertDoesNotMatchRegularExpression( '/data-cetech-de-choice-panel="delivery"[^>]*\bhidden\b/', $html );
-		self::assertStringContainsString( 'data-cetech-de-locality="Accra"', $html );
+		self::assertStringContainsString( 'data-cetech-de-locality="Osu, Accra"', $html );
 		// The lone card is pre-selected and the chooser renders collapsed to the compact line.
 		self::assertMatchesRegularExpression( '/value="in_store:delivery:10"[^>]*checked="checked"/', $html );
 		self::assertStringContainsString( 'data-cetech-de-collapsed="1"', $html );
 		self::assertMatchesRegularExpression(
-			'/data-cetech-de-selection-text="1">Standard Delivery · Accra · 2–4 business days · [^<]*50\.00</',
+			'/data-cetech-de-selection-text="1">Standard Delivery · Osu, Accra · 2–4 business days · [^<]*50\.00</',
 			$html,
 			'one compact line: option · destination · estimate · fee'
 		);
@@ -114,7 +114,7 @@ final class ProductDeliveryGateRendererTest extends TestCase {
 		$fx = ( new ShopperLocationPrecisionFixture() )->with_usable_gh_pack();
 		$fx->add_greater_accra_entire_area();
 		$fx->add_accra_selected_descendants();
-		$this->remember( $fx->matching_accra() );
+		$this->remember( $fx->whole( $fx->matching_accra() ) );
 
 		$renderer = new ProductDeliverySelectorRenderer(
 			new FeatureFlags(),

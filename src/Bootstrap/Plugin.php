@@ -233,7 +233,10 @@ use CetechDeliveryEngine\Application\Bulk\Queue\BackgroundQueueInterface;
 use CetechDeliveryEngine\Domain\Bulk\BulkJobRepositoryInterface;
 use CetechDeliveryEngine\Domain\RateCard\RateCardBulkMutator;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbBulkJobRepository;
+use CetechDeliveryEngine\Infrastructure\Persistence\WpdbNearbyPlaces;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbTownRegions;
+use CetechDeliveryEngine\Application\Cart\BasketPlace;
+use CetechDeliveryEngine\Application\Order\OrderAreaLine;
 use CetechDeliveryEngine\Presentation\Admin\BulkCatalogAdminChoices;
 use CetechDeliveryEngine\Presentation\Admin\BulkJobProgressEndpoint;
 use CetechDeliveryEngine\Presentation\Admin\BulkToolsPage;
@@ -511,6 +514,10 @@ final class Plugin {
 		$this->container->get( CheckoutAddressPolicy::class )->register();
 		$this->container->get( CheckoutAddressFollower::class )->register();
 		$this->container->get( ChosenPlacePrefill::class )->register();
+		if ( $this->container->get( CartDeliverySelectionCapture::class )->is_capture_enabled() ) {
+			$this->container->get( BasketPlace::class )->register();
+			( new OrderAreaLine() )->register();
+		}
 		$this->container->get( CheckoutDeliveryPlanRenderer::class )->register();
 		$this->container->get( ShippingPackageBuilder::class )->register();
 		$this->container->get( CartFulfilmentPackagePresentation::class )->register();
@@ -1149,7 +1156,8 @@ final class Plugin {
 				$container->get( CartCustomerContextMutationService::class ),
 				$container->get( ProductDeliverySelectionValidator::class ),
 				$container->get( ApplyCustomerContextToEligibleLinesService::class ),
-				$container->get( EmergencyControlRuntime::class )
+				$container->get( EmergencyControlRuntime::class ),
+				$container->get( ShopperDeliveryLocationPrecision::class )
 			)
 		);
 
@@ -1161,7 +1169,6 @@ final class Plugin {
 				$container->get( 'promise.public_options_assessment' ),
 				$container->get( LocationAwareDeliveryOptions::class ),
 				$container->get( CustomerBrowsingLocationStore::class ),
-				$container->get( CanonicalLocationResolver::class ),
 				$container->get( ShopperDeliveryLocationPrecision::class ),
 				$container->get( EmergencyControlRuntime::class )
 			)
@@ -2527,9 +2534,13 @@ final class Plugin {
 				$container->get( ProviderMappingRepositoryInterface::class ),
 				$container->get( GeographyPostcodeRelevance::class ),
 				null,
-				$container->get( ServedPlaces::class )
+				$container->get( ServedPlaces::class ),
+				( new WpdbNearbyPlaces() )->around( ... ),
+				static fn ( string $country ): bool => $container->get( ShopperDeliveryLocationPrecision::class )->area_required( $country )
 			)
 		);
+
+		$this->container->singleton( BasketPlace::class, static fn ( ServiceContainer $container ): BasketPlace => new BasketPlace( $container->get( CartCustomerContextMutationService::class ), $container->get( ProductDeliverySelectionValidator::class ), $container->get( LocationOfferQuoteProbe::class ) ) );
 
 		$this->container->singleton( ChosenPlacePrefill::class, static fn ( ServiceContainer $container ): ChosenPlacePrefill => new ChosenPlacePrefill( $container->get( CheckoutRegionMap::class ) ) );
 

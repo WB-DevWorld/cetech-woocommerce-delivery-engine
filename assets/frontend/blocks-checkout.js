@@ -162,11 +162,16 @@
 			'<input type="hidden" name="cetech_de_matching_location_key" value="" data-cetech-de-location-key="1" />' +
 			pickerSelect(fieldId(item.key, 'country'), 'cetech_de_matching_country', i18n.country || 'Country', countries, matching.country || '', 'country', i18n) +
 			'<div data-cetech-de-reveal="region"' + (hasRegion ? '' : ' hidden') + '>' +
-			pickerSelect(fieldId(item.key, 'state'), 'cetech_de_matching_state', i18n.state || 'State / Region', regions, matching.state || '', 'region', i18n) + '</div>' +
+			pickerSelect(fieldId(item.key, 'state'), 'cetech_de_matching_state', i18n.state || 'Region / State', regions, matching.state || '', 'region', i18n) + '</div>' +
 			'<div data-cetech-de-reveal="locality"' + (matching.state || matching.city || (country && !hasRegion) ? '' : ' hidden') + '>' +
 			fieldInput(fieldId(item.key, 'city'), 'cetech_de_matching_city', i18n.city || 'City', matching.city,
 				' data-cetech-de-destination-control="locality" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" aria-controls="' + escapeHtml(listId) + '"') +
 			'<ul id="' + escapeHtml(listId) + '" class="cetech-de-locality-results" role="listbox" hidden></ul></div>' +
+			'<div data-cetech-de-reveal="area"' + (matching.city ? '' : ' hidden') + '>' +
+			fieldInput(fieldId(item.key, 'area'), 'cetech_de_matching_area', i18n.area || 'Area / Neighbourhood', matching.area,
+				' data-cetech-de-destination-control="area" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" aria-controls="' + escapeHtml(fieldId(item.key, 'area-list')) + '"') +
+			'<input type="hidden" name="cetech_de_matching_area_key" value="" data-cetech-de-area-key="1" />' +
+			'<ul id="' + escapeHtml(fieldId(item.key, 'area-list')) + '" class="cetech-de-area-results" role="listbox" hidden></ul></div>' +
 			fieldInput(fieldId(item.key, 'postcode'), 'cetech_de_matching_postcode', i18n.postcode || 'Postcode', matching.postcode, ' data-cetech-de-destination-control="postcode"') +
 			'</div>';
 	}
@@ -364,7 +369,9 @@
 				state: val('cetech_de_matching_state'),
 				city: val('cetech_de_matching_city'),
 				postcode: val('cetech_de_matching_postcode'),
-				canonical_location_key: val('cetech_de_matching_location_key')
+				canonical_location_key: val('cetech_de_matching_location_key'),
+				area: val('cetech_de_matching_area'),
+				area_key: val('cetech_de_matching_area_key')
 			},
 			delivery_address: {
 				address_1: val('cetech_de_address_1'),
@@ -450,8 +457,9 @@
 			html += locationPickers(item, matching, i18n, countries);
 		} else {
 			html += fieldInput(fieldId(item.key, 'country'), 'cetech_de_matching_country', i18n.country || 'Country', matching.country, ' data-cetech-de-destination-control="country" data-cetech-de-field="country"');
-			html += fieldInput(fieldId(item.key, 'state'), 'cetech_de_matching_state', i18n.state || 'State / Region', matching.state, ' data-cetech-de-destination-control="region" data-cetech-de-field="region"');
+			html += fieldInput(fieldId(item.key, 'state'), 'cetech_de_matching_state', i18n.state || 'Region / State', matching.state, ' data-cetech-de-destination-control="region" data-cetech-de-field="region"');
 			html += fieldInput(fieldId(item.key, 'city'), 'cetech_de_matching_city', i18n.city || 'City', matching.city, ' data-cetech-de-destination-control="locality" data-cetech-de-field="locality"');
+			html += fieldInput(fieldId(item.key, 'area'), 'cetech_de_matching_area', i18n.area || 'Area / Neighbourhood', matching.area, ' data-cetech-de-destination-control="area" data-cetech-de-field="area"');
 			html += fieldInput(fieldId(item.key, 'postcode'), 'cetech_de_matching_postcode', i18n.postcode || 'Postcode', matching.postcode, ' data-cetech-de-destination-control="postcode" data-cetech-de-field="postcode"');
 		}
 		html += '</details></section>';
@@ -591,7 +599,7 @@
 	}
 
 	function firstMissingDestinationControl(root) {
-		var order = ['country', 'region', 'locality', 'postcode'];
+		var order = ['country', 'region', 'locality', 'area', 'postcode'];
 		var i;
 		for (i = 0; i < order.length; i += 1) {
 			var key = order[i];

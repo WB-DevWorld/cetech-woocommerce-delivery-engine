@@ -3862,7 +3862,6 @@ msgstr "Sélectionner…"
 msgid "Country"
 msgstr "Pays"
 
-#: src/Integrations/Blocks/BlocksScriptIntegration.php
 #: src/Presentation/Admin/DestinationZonesPage.php
 msgid "State / Region"
 msgstr "État / Région"
@@ -17680,12 +17679,6 @@ msgstr "Ville"
 msgid "Start typing your town"
 msgstr "Commencez à saisir votre ville"
 
-#. translators: %s: what the shopper typed.
-#: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
-#, php-format
-msgid "We could not find “%s” among the places we deliver to. Check the spelling or try the nearest town."
-msgstr "Nous n’avons pas trouvé « %s » parmi les lieux que nous livrons. Vérifiez l’orthographe ou essayez la ville la plus proche."
-
 #: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
 msgid "Delivery options may update after selecting a product option."
 msgstr "Les modes de livraison peuvent changer lorsque vous choisissez une option du produit."
@@ -18118,14 +18111,6 @@ msgstr "Livraisons"
 #: src/Presentation/Shared/CustomerStorefrontCopy.php
 msgid "Where do you want this item?"
 msgstr "Où voulez-vous recevoir cet article ?"
-
-#: src/Presentation/Shared/CustomerStorefrontCopy.php
-msgid "Select your City / Town to see the exact delivery fee."
-msgstr "Sélectionnez votre ville pour voir les frais de livraison exacts."
-
-#: src/Presentation/Shared/CustomerStorefrontCopy.php
-msgid "Select your Region to see the exact delivery fee."
-msgstr "Sélectionnez votre région pour voir les frais de livraison exacts."
 
 #: src/Presentation/Shared/CustomerStorefrontCopy.php
 msgid "Store pickup is not available for this product"
@@ -21029,3 +21014,93 @@ msgstr "Aucun choix de livraison ou de retrait de Delivery Engine n’est enregi
 #, php-format
 msgid "%s without delivery details"
 msgstr "%s sans détails de livraison"
+
+#. translators: 1: the town the customer typed, 2: the region it lies in, 3: the region in the customer's address
+#: src/Presentation/Shared/CustomerStorefrontCopy.php
+#, php-format
+msgid "%1$s is in %2$s, but your address says %3$s. Please correct the region or the town. If you live in a smaller place called %1$s in %3$s, write the nearest larger town as your town, and %1$s in the street address."
+msgstr "%1$s se trouve dans la région « %2$s », mais votre adresse indique « %3$s ». Corrigez la région ou la ville. Si vous habitez une localité plus petite nommée %1$s dans la région « %3$s », indiquez la grande ville la plus proche comme ville, et %1$s dans l’adresse."
+
+
+#. translators: 1: place, 2: product names
+#: src/Application/Cart/BasketPlace.php
+#, php-format
+msgid "Your basket now goes to %1$s, also: %2$s. Please check the delivery price in your cart."
+msgstr "Votre panier part maintenant vers %1$s, y compris : %2$s. Vérifiez le prix de livraison dans votre panier."
+
+#. translators: 1: place, 2: product names
+#: src/Application/Cart/BasketPlace.php
+#, php-format
+msgid "These items cannot be delivered to %1$s in the same way and keep their earlier place: %2$s. You can change them in your cart."
+msgstr "Ces articles ne peuvent pas être livrés de la même façon à %1$s et gardent leur lieu précédent : %2$s. Vous pouvez les modifier dans votre panier."
+
+#: src/Application/Geography/GeographyAdminLabels.php
+#: src/Integrations/Blocks/BlocksScriptIntegration.php
+msgid "Region / State"
+msgstr "Région / État"
+
+#: src/Presentation/Admin/PromiseRules/DateRulesClockNotice.php
+msgid "Delivery dates are missing in your shop."
+msgstr "Des dates de livraison manquent dans votre boutique."
+
+#. translators: %d: number of published date rules.
+#: src/Presentation/Admin/PromiseRules/DateRulesClockNotice.php
+#, php-format
+msgid "%d published date rule was made with other time zone data than this website uses now, so it is not applied. Customers can still order."
+msgid_plural "%d published date rules were made with other time zone data than this website uses now, so they are not applied. Customers can still order."
+msgstr[0] "%d règle de date publiée a été créée avec d’autres données de fuseaux horaires que celles de ce site : elle n’est donc pas appliquée. Les clients peuvent toujours commander."
+msgstr[1] "%d règles de date publiées ont été créées avec d’autres données de fuseaux horaires que celles de ce site : elles ne sont donc pas appliquées. Les clients peuvent toujours commander."
+
+#: src/Presentation/Admin/PromiseRules/DateRulesClockNotice.php
+msgid "To repair it, choose “Edit as a new draft” beside each published rule, choose Save draft without changing anything, and publish that draft."
+msgstr "Pour y remédier, choisissez « Modifier comme nouveau brouillon » à côté de chaque règle publiée, choisissez Enregistrer le brouillon sans rien changer, puis publiez ce brouillon."
+
+#: src/Presentation/Admin/PromiseRules/DateRulesClockNotice.php
+msgid "Open Delivery promises"
+msgstr "Ouvrir Promesses de livraison"
+
+#. translators: %s: place the basket goes to now.
+#: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
+#, php-format
+msgid "Your basket is going to %s."
+msgstr "Votre panier part vers %s."
+
+#. translators: %s: place chosen for this product.
+#: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
+#, php-format
+msgid "Send my whole basket to %s instead"
+msgstr "Envoyer plutôt tout mon panier vers %s"
+
+#: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
+msgid "One delivery. The delivery price of your basket may change; you see it in the cart."
+msgstr "Une seule livraison. Le prix de livraison de votre panier peut changer ; vous le voyez dans le panier."
+
+#: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
+msgid "This item is then a separate delivery with its own delivery price."
+msgstr "Cet article est alors une livraison séparée, avec son propre prix de livraison."
+
+#. translators: %s: what the shopper typed.
+#: src/Presentation/Frontend/ProductDeliverySelectorRenderer.php
+#, php-format
+msgid "“%s” is not on our list. Check the spelling. If it is right, go on and fill in your area."
+msgstr "« %s » n’est pas dans notre liste. Vérifiez l’orthographe. Si elle est correcte, continuez et indiquez votre quartier."
+
+#: src/Presentation/Shared/CustomerStorefrontCopy.php
+msgid "Enter your City / Town to see the delivery price."
+msgstr "Indiquez votre ville pour voir le prix de livraison."
+
+#: src/Presentation/Shared/CustomerStorefrontCopy.php
+msgid "Select your Region / State to see the delivery price."
+msgstr "Choisissez votre région / État pour voir le prix de livraison."
+
+#: src/Presentation/Shared/CustomerStorefrontCopy.php
+msgid "Enter your area or neighbourhood to see the delivery price."
+msgstr "Indiquez votre quartier pour voir le prix de livraison."
+
+#: src/Presentation/Shared/CustomerStorefrontCopy.php
+msgid "Area / Neighbourhood"
+msgstr "Quartier"
+
+#: src/Presentation/Shared/CustomerStorefrontCopy.php
+msgid "For example Osu. No area name? Write a landmark near you."
+msgstr "Par exemple Osu. Pas de nom de quartier ? Indiquez un point de repère proche."
