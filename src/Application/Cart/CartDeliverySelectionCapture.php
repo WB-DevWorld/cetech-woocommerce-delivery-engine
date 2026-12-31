@@ -56,6 +56,13 @@ final class CartDeliverySelectionCapture {
 
 	public const POST_MATCHING_LOCATION_KEY = 'cetech_de_matching_location_key';
 
+	public const POST_MATCHING_AREA = 'cetech_de_matching_area';
+
+	public const POST_MATCHING_AREA_KEY = 'cetech_de_matching_area_key';
+
+	/** The customer sends the rest of the basket to the new place too. */
+	public const POST_MOVE_BASKET = 'cetech_de_move_basket';
+
 	public const POST_CONTEXT_PAYLOAD = ClassicPdpContextPayload::POST_FIELD;
 
 	public function __construct(
@@ -747,6 +754,8 @@ final class CartDeliverySelectionCapture {
 				'city'                    => $this->posted_text( self::POST_MATCHING_CITY ),
 				'postcode'                => $this->posted_text( self::POST_MATCHING_POSTCODE ),
 				'canonical_location_key'  => $this->posted_text( self::POST_MATCHING_LOCATION_KEY ),
+				'area'                    => $this->posted_text( self::POST_MATCHING_AREA ),
+				'area_key'                => $this->posted_text( self::POST_MATCHING_AREA_KEY ),
 			]
 		);
 

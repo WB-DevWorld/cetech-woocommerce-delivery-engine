@@ -26,6 +26,7 @@ final class BlocksAddToCartBridge {
 		'cetech_de_blocks_delivery_option_key',
 		'cetech_de_blocks_delivery_variation_id',
 		'cetech_de_blocks_matching_location',
+		'cetech_de_blocks_move_basket',
 	];
 
 	/** The add-to-cart request whose choice is held, so that a request made inside it does not end it. */
@@ -43,6 +44,7 @@ final class BlocksAddToCartBridge {
 		add_filter( 'rest_request_after_callbacks', [ $this, 'forget_after_request' ], 10, 3 );
 		add_filter( 'cetech_de_submitted_delivery_option_key', [ $this, 'filter_submitted_option_key' ] );
 		add_filter( 'cetech_de_submitted_delivery_variation_id', [ $this, 'filter_submitted_variation_id' ] );
+		add_filter( 'cetech_de_submitted_move_basket', static fn ( bool $posted ): bool => ! empty( $GLOBALS['cetech_de_blocks_move_basket'] ) || $posted );
 		add_filter( 'cetech_de_submitted_matching_location', [ $this, 'filter_submitted_matching_location' ] );
 	}
 
@@ -127,6 +129,7 @@ final class BlocksAddToCartBridge {
 		$GLOBALS['cetech_de_blocks_delivery_option_key'] = $key;
 		$GLOBALS['cetech_de_blocks_delivery_variation_id'] = $variation_id;
 		$GLOBALS['cetech_de_blocks_matching_location']     = $matching;
+		$GLOBALS['cetech_de_blocks_move_basket']           = ! empty( $this->extensions( $request )['move_basket'] );
 	}
 
 	private function request_option_key(): string {
@@ -224,6 +227,8 @@ final class BlocksAddToCartBridge {
 				'city'                    => (string) ( $raw['city'] ?? '' ),
 				'postcode'                => (string) ( $raw['postcode'] ?? '' ),
 				'canonical_location_key'  => (string) ( $raw['canonical_location_key'] ?? $raw['location_key'] ?? '' ),
+				'area'                    => (string) ( $raw['area'] ?? '' ),
+				'area_key'                => (string) ( $raw['area_key'] ?? '' ),
 			]
 		);
 

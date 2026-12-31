@@ -344,6 +344,12 @@ final class OrderDeliverySnapshotReader {
 			}
 			$out['canonical_location_key'] = $value['canonical_location_key'];
 		}
+		foreach ( array_key_exists( 'area', $value ) ? [ 'area', 'area_identity', 'area_key' ] : [] as $key ) {
+			if ( ! is_string( $value[ $key ] ?? null ) || strlen( $value[ $key ] ) > 4096 || str_contains( $value[ $key ], "\0" ) ) {
+				throw new \InvalidArgumentException();
+			}
+			$out[ $key ] = $value[ $key ];
+		}
 		if ( $address ) {
 			$recipient = $value['recipient'] ?? null;
 			if ( ! is_array( $recipient ) || array_is_list( $recipient ) ) {

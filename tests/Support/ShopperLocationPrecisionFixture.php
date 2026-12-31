@@ -169,6 +169,11 @@ final class ShopperLocationPrecisionFixture {
 		);
 	}
 
+	/** The place as shoppers give it since areas are asked for. */
+	public function whole( MatchingLocation $place, string $area = 'Osu' ): MatchingLocation {
+		return $place->withArea( $area );
+	}
+
 	public function matching_typed_accra_without_key(): MatchingLocation {
 		return MatchingLocation::fromInput(
 			[

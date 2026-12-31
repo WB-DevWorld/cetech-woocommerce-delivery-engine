@@ -23,18 +23,18 @@ function guest( string $base, string $path, int $id, float $pause ): Generator {
 	yield $pause;
 	$page = yield [ 'product page', $path . '?page-check=' . bin2hex( random_bytes( 5 ) ) ];
 	if ( 1 !== preg_match( '~"cetech_de_matching_location_options"\s*,\s*"nonce"\s*:\s*"([0-9a-f]+)"~', $page[1], $nonce ) ) { return 'the product page has no delivery choice'; }
-	$ask = static fn( string $region, string $town ): array => [ 'action' => 'cetech_de_matching_location_options', 'nonce' => $nonce[1], 'product_id' => $id, 'variation_id' => 0, 'country' => 'GH', 'state' => $region, 'city' => $town, 'postcode' => '', 'location_key' => '', 'quantity' => 1 ];
+	$ask = static fn( string $region, string $town, string $area ): array => [ 'action' => 'cetech_de_matching_location_options', 'nonce' => $nonce[1], 'product_id' => $id, 'variation_id' => 0, 'country' => 'GH', 'state' => $region, 'city' => $town, 'area' => $area, 'postcode' => '', 'location_key' => '', 'quantity' => 1 ];
 	yield $pause;
-	yield [ 'delivery options', '/wp-admin/admin-ajax.php', $ask( 'AH', 'Kumasi' ) ];
+	yield [ 'delivery options', '/wp-admin/admin-ajax.php', $ask( 'AH', 'Kumasi', 'Adum' ) ];
 	yield $pause;
-	$is  = yield [ 'change of region', '/wp-admin/admin-ajax.php', $ask( 'AA', 'Accra' ) ];
+	$is  = yield [ 'change of region', '/wp-admin/admin-ajax.php', $ask( 'AA', 'Accra', 'Osu' ) ];
 	$way = null;
 	foreach ( json_decode( $is[1], true )['data']['options'] ?? [] as $option ) {
 		if ( $option['is_available'] && str_starts_with( (string) $option['delivery_offer_public_label'], 'Next day' ) ) { $way = $option; }
 	}
 	if ( null === $way ) { return 'no next day delivery for Accra'; }
 	yield $pause;
-	$form = [ 'quantity' => 1, 'cetech_de_matching_country' => 'GH', 'cetech_de_matching_state' => 'AA', 'cetech_de_matching_city' => 'Accra', 'cetech_de_matching_postcode' => '', 'cetech_de_matching_location_key' => '', 'cetech_de_delivery_option_key' => $way['display_key'], 'cetech_de_fulfilment_ui' => 'delivery', 'cetech_de_pdp_context' => json_encode( [ 'matching_location' => [ 'country' => 'GH', 'state' => 'AA', 'city' => 'Accra', 'postcode' => '', 'canonical_location_key' => '' ], 'display_key' => $way['display_key'], 'fulfilment_choice' => 'delivery' ] ) ];
+	$form = [ 'quantity' => 1, 'cetech_de_matching_country' => 'GH', 'cetech_de_matching_state' => 'AA', 'cetech_de_matching_city' => 'Accra', 'cetech_de_matching_area' => 'Osu', 'cetech_de_matching_postcode' => '', 'cetech_de_matching_location_key' => '', 'cetech_de_delivery_option_key' => $way['display_key'], 'cetech_de_fulfilment_ui' => 'delivery', 'cetech_de_pdp_context' => json_encode( [ 'matching_location' => [ 'country' => 'GH', 'state' => 'AA', 'city' => 'Accra', 'area' => 'Osu', 'postcode' => '', 'canonical_location_key' => '' ], 'display_key' => $way['display_key'], 'fulfilment_choice' => 'delivery' ] ) ];
 	if ( 1 === preg_match( '~"ajax_add_to_cart"\s*:\s*(true|"?1"?|"yes")~', $page[1] ) ) {
 		// WoodMart sends the form in the background and shows the answer in its side panel. This is that request.
 		$cart = yield [ 'add to cart', '/wp-admin/admin-ajax.php', $form + [ 'action' => 'woodmart_ajax_add_to_cart', 'add-to-cart' => $id ] ];

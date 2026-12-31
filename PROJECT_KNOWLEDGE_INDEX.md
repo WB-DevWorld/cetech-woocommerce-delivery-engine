@@ -115,6 +115,7 @@ These pages change often. Everything below explains and does not report status.
 | Feature switches | [5](docs/knowledge/TECHNICAL_DECISIONS.md) | [Code reference](docs/reference/CODE_REFERENCE.md) | [Set up a site](docs/operations/OPERATIONS_GUIDE.md#set-up-a-new-site) | [16](LESSONS_LEARNED.md#16-a-stack-of-pull-requests-is-one-big-pull-request) |
 | CI and its pinned tools | [15, 16](docs/knowledge/TECHNICAL_DECISIONS.md) | [Workflows](docs/engineering/CI_CD_AND_RELEASE.md) | [Troubleshooting](docs/engineering/TROUBLESHOOTING.md#in-development-and-ci) | [27](LESSONS_LEARNED.md#27-things-you-download-will-change-or-vanish) |
 | Speed | [28, 64, 66](docs/knowledge/TECHNICAL_DECISIONS.md) | [Start-up](docs/architecture/ARCHITECTURE.md#start-up) | [Limits and measuring](scripts/speed/README.md) | [107](LESSONS_LEARNED.md#107-measure-the-button-customers-press), [104](LESSONS_LEARNED.md#104-usable-is-not-a-speed) |
+| The delivery place on the product page | [67](docs/knowledge/TECHNICAL_DECISIONS.md) | [Location precision](docs/POST-RC12-PDP-LOCATION-PRECISION.md) | [A price for one town or one area](docs/operations/OPERATIONS_GUIDE.md#a-price-for-one-town-or-one-area) | [105](LESSONS_LEARNED.md#105-a-form-that-is-complete-for-the-price-isnt-complete-for-the-delivery) |
 | Central delivery service | [18](docs/knowledge/TECHNICAL_DECISIONS.md) | [hq/README.md](hq/README.md) | Not deployed | |
 
 ## How sure we are

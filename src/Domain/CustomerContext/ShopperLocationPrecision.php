@@ -14,6 +14,9 @@ final class ShopperLocationPrecision {
 
 	public const LEVEL_LOCALITY = 'locality';
 
+	/** The neighbourhood inside the town. */
+	public const LEVEL_AREA = 'area';
+
 	public const LEVEL_POSTCODE = 'postcode';
 
 	public const REASON_LEGACY_NO_PACK = 'legacy_no_usable_pack';
@@ -28,9 +31,14 @@ final class ShopperLocationPrecision {
 
 	public const REASON_CANONICAL_UNRESOLVED = 'canonical_unresolved';
 
+	/** The price might already be known, but the shopper has not yet said where exactly to deliver. */
+	public const REASON_PLACE_INCOMPLETE = 'place_incomplete';
+
 	public const MESSAGE_KEY_REGION = 'need_precision.region';
 
 	public const MESSAGE_KEY_LOCALITY = 'need_precision.locality';
+
+	public const MESSAGE_KEY_AREA = 'need_precision.area';
 
 	public function __construct(
 		public readonly bool $sufficient,

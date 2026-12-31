@@ -304,7 +304,7 @@ final class BlocksPublicPayload {
 			'state'    => $matching->state,
 			'city'     => $matching->city,
 			'postcode' => $matching->postcode,
-		];
+		] + ( '' !== $matching->area ? [ 'area' => $matching->area ] : [] );
 	}
 
 	/**

@@ -1224,6 +1224,18 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **What we learned:** From a clean shop we concluded that most of the wait came from others. A measurement on a used shop showed the opposite. A cost that grows with what earlier work leaves behind is invisible on a new shop. Remembering is safe when each use first asks "did anything change?", and unsafe when it relies on every change to say so.
 - **Recommendation:** Agree the limits before measuring, from a published standard. Repeat every set-up about ten times on the test shop before measuring. Ask of every script that can be undone what it leaves behind, and count it. Measure an empty cart beside a full one. Measure with several visitors, but never on the live shop, and tell everyone who shares the server first.
 
+### 105. A form that is complete for the price isn't complete for the delivery
+
+**Certainty:** Verified on a throwaway shop with the live prices and Ghana's place list, 31 December 2026. Not tried with WoodMart or a real page cache.
+
+- **Context:** The product page asked only for what the price depended on. With one price for the whole region, the region was enough.
+- **Challenge:** The owner saw on the live shop that the form closed and showed a price before the town was given. The next product asked everything again.
+- **Root cause:** "Enough" was defined by the price table and not by the people who deliver. The rule was right for the calculation and wrong for the customer, and it would have changed with every new Delivery Area.
+- **Action:** The form asks for the whole place, always. The price rule stays for other systems and for baskets that were filled earlier. We walked the shop in a real browser, from an empty basket to an order on both checkouts, with places on and off the list.
+- **Outcome:** One complete answer, one price request, and nothing to type on the next product.
+- **What we learned:** The walk found what 7,500 tests did not. "Tema" stood behind 25 of its own communities in the town list. And the promised date had been missing on every page that knew the place, because WordPress prints a `true` of the script settings as `"1"`, while the script and its test compared with `true`.
+- **Recommendation:** Make a required field easy before making it required: type the ten most common answers and look at what comes first. Give script settings to tests in the form WordPress prints them. When two versions are compared on one test shop, restart the web server at each change, or it mixes them.
+
 ### 107. Measure the button customers press
 
 **Certainty:** Verified on a throwaway shop in a real browser, 31 December 2026, with a stand-in for the theme's script. Not tried with the theme itself.
