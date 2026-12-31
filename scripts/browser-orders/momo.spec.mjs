@@ -5,6 +5,7 @@
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
+import { chooseDelivery } from './place.mjs';
 
 const PASSWORD = 'throwaway-shop-only';
 const NAME = 'Pay with MoMo on your phone';
@@ -42,7 +43,7 @@ const newId = () => `${ run }${ String( ++shopper ).padStart( 5, '0' ) }`;
 async function order( page, slug = 'classic-checkout', person = ++shopper ) {
 	wp( `update_option( 'woocommerce_checkout_page_id', get_page_by_path( '${ slug }' )->ID );` );
 	await page.goto( '/product/test-blanket/' );
-	await page.getByRole( 'radio', { name: 'Delivery' } ).check();
+	await chooseDelivery( page );
 	await expect( page.locator( 'form.cart' ).getByText( /Standard Delivery.*50\.00/ ).first() ).toBeVisible();
 	await page.getByRole( 'button', { name: 'Add to cart', exact: true } ).click();
 	await expect( page.getByText( 'has been added to your cart' ).first() ).toBeVisible();

@@ -540,7 +540,9 @@
 		var region = locationRoot.querySelector('[data-cetech-de-reveal="region"]');
 		var hasRegion = !region || region.hidden || !!fieldValue(locationRoot, 'cetech_de_matching_state');
 		if (!fieldValue(locationRoot, 'cetech_de_matching_city').trim()) {
-			return hasRegion && !(region && region.hidden) ? 'locality' : 'region';
+			// Without a region field on screen, the town is next only when it's on screen: before that, the list of regions is still on its way.
+			var town = locationRoot.querySelector('[data-cetech-de-reveal="locality"]');
+			return region && region.hidden ? (town && !town.hidden ? 'locality' : 'region') : (hasRegion ? 'locality' : 'region');
 		}
 		if (!hasRegion) {
 			return 'region';
@@ -1907,6 +1909,17 @@
 			return false;
 		}
 
+		/** This country has no regions to choose from, so a message that asked for one asks for the town. */
+		function startWithTown() {
+			setReveal(locationRoot, 'region', false);
+			setReveal(locationRoot, 'locality', true);
+			var status = root.querySelector('[data-cetech-de-status]');
+			var i18n = config.i18n || {};
+			if (status && i18n.needPrecision && status.textContent === i18n.needPrecisionRegion) {
+				status.textContent = i18n.needPrecision;
+			}
+		}
+
 		function loadChildren(type, parentKey, page, append) {
 			if (!config.ajaxUrl || !geo.childrenAction) {
 				return;
@@ -1949,14 +1962,12 @@
 				}
 				revealArea();
 				if ((!items.length && !append) || data.skip_admin) {
-					setReveal(locationRoot, 'region', false);
-					setReveal(locationRoot, 'locality', true);
+					startWithTown();
 					return;
 				}
 				var region = ensureRegionSelect();
 				if (!region || region.tagName !== 'SELECT') {
-					setReveal(locationRoot, 'region', false);
-					setReveal(locationRoot, 'locality', true);
+					startWithTown();
 					return;
 				}
 				setReveal(locationRoot, 'region', true);

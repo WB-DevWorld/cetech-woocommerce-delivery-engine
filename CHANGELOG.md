@@ -23,7 +23,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 
 `dev.54.7` plus the complete delivery place, asked for by the owner on 31 December. Not merged: the same work is in `dev.63`.
 
-- **Changed:** where a place list is loaded, the product page shows a delivery price or promise only when region, city or town, and area are given. Before, the region alone could be enough. Pickup needs no place. Items that were in the basket before the update keep their price without an area.
+- **Changed:** in the shop's own country, and in every country with a loaded place list, the product page shows a delivery price or promise only when region, city or town, and area are given. Other countries need the town, not the area. Before, the region alone could be enough. Pickup needs no place. Items that were in the basket before the update keep their price without an area.
 - **Changed:** the field is called "Region / State". In countries with another word, such as Province or County, that word stays.
 - **Added:** an area field with places near the chosen town. A town or area that is not on the list can be typed.
 - **Added:** the last complete place is remembered and filled in on every other product, also for guests and on pages from a page cache. "Change" is always there. The browser keeps region, town, area and the chosen option for 90 days, never the street, name or phone.
