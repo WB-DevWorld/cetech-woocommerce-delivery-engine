@@ -35,11 +35,11 @@ node scripts/verify-product-control-plane.mjs --self-test
 
 ## Real browser orders
 
-The CI job **Real browser orders** builds an empty shop with fixed versions of WordPress, WooCommerce and Storefront. Then a real browser buys as a guest, at phone and desktop size. Before that, `check-delivery-setup.php` asks the API's two delivery setup routes about the same shop: prices in Accra, pickup only in Lagos, a draft without a setup, what a country is offered, and the page that each gap links to.
+The CI job **Real browser orders** builds an empty shop with fixed versions of WordPress, WooCommerce and Storefront. Then a real browser buys as a guest, at phone and desktop size. Before that, `check-delivery-setup.php` asks the API's two delivery setup routes about the same shop: prices in Accra, pickup only in Lagos, a draft without a setup, what a country is offered, and the page that each gap links to. The shop has no town list, so `place.mjs` types the town and the area on the product page once, as a shopper does.
 
 | Case | Blocks checkout | Classic checkout |
 | --- | --- | --- |
-| Delivery. Only the country is chosen on the product. The address is typed once, at checkout | Yes | Yes |
+| Delivery. Town and area are given on the product. The street is typed once, at checkout | Yes | Yes |
 | Store pickup | Yes | Yes |
 | Delivery of a product with sizes | Yes | No |
 | Opening the checkout shows no red delivery error | Yes | Yes |
