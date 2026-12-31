@@ -1,15 +1,18 @@
 # Repository Authority and Chronology
 
 Use this order when sources conflict:
-1. explicit newer human instruction;
-2. actual repository/code and immutable release refs;
-3. `CURRENT-WORK.md` and `docs/STATUS_CURRENT.md`;
-4. accepted ADRs/current project governance and contracts;
-5. current workstream task/handoff records;
-6. current release/QA evidence;
-7. historical project documents/work-history exports;
-8. conversation exports/private AI memory;
-9. assumptions.
+1. the owner's newest explicit instruction, for the subject it names;
+2. approved business requirements and accepted decisions: the owner's decision register, the product control plane below, accepted ADRs and contracts;
+3. current authoritative documents: project governance, `CURRENT-WORK.md` and `docs/STATUS_CURRENT.md`;
+4. verified implementation: code, immutable release refs, and current release and QA evidence;
+5. current workstream task and handoff records;
+6. historical documents, work-history and conversation exports, private AI memory;
+7. unresolved proposals;
+8. new recommendations and assumptions.
+
+The owner set this order on 31 December 2026 ([decision 68](knowledge/TECHNICAL_DECISIONS.md)). Before that, code stood above accepted decisions.
+
+**Two different questions.** For what *should* happen, the order above decides. For what *does* happen, such as what is released, installed or switched on, only code, release refs and evidence count, and no document can overrule them. When the two answers differ, that is a gap: write it down with its evidence. Never rewrite an approved requirement to match the code.
 
 Existing project governance files such as `docs/PROJECT-GOVERNANCE.md`, `docs/PROJECT-RULES.md` and `docs/AI-HANDOFF.md` remain important. They must be reconciled against newer repository/release truth; stale historical implementation-status statements must not override newer evidence.
 

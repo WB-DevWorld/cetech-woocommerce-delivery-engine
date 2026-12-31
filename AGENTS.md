@@ -3,7 +3,7 @@
 This repository is a production-intent WooCommerce plugin maintained by the owner and two developers, with AI agents (Claude, ChatGPT, Cursor) doing much of the work.
 
 ## Authority
-Read `docs/AUTHORITY.md`, `docs/STATUS_CURRENT.md`, `OWNERSHIP.md`, `CURRENT-WORK.md`, the relevant task/issue, and existing project governance before implementation. Repository truth outranks private AI memory.
+Read `docs/AUTHORITY.md`, `docs/STATUS_CURRENT.md`, `OWNERSHIP.md`, `CURRENT-WORK.md`, the relevant task/issue, and existing project governance before implementation. Repository truth outranks private AI memory. Approved requirements outrank what the code happens to do: record a difference as a gap, and never rewrite the requirement to fit the code.
 
 ## Human workstreams
 - WS1 — Ben (`@Ben-001-sys`): customer experience, browser-facing delivery/pickup UX, theme/frontend compatibility, accessibility and browser evidence.
@@ -42,4 +42,4 @@ Release packages must be built from a clean committed SHA and the extracted ZIP 
 See `docs/STATUS_CURRENT.md`. Do not infer a later release than the documented current baseline. Do not infer Stage 15 has started.
 
 ## Project knowledge
-`PROJECT_KNOWLEDGE_INDEX.md` is the entry point to all project knowledge. Before you plan new work, read `docs/knowledge/AI_AGENT_GUIDE.md`, `LESSONS_LEARNED.md` and the known issues it leads to. They explain, and are not a status source.
+`PROJECT_KNOWLEDGE_INDEX.md` is the entry point to all project knowledge. `CLAUDE.md` says what to read before significant work, and where the private business rules and decisions are found. Before you plan new work, read `docs/knowledge/AI_AGENT_GUIDE.md`, `LESSONS_LEARNED.md` and the known issues it leads to. They explain, and are not a status source.
