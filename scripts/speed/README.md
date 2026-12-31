@@ -26,7 +26,7 @@ The times are those of the server's answers. A browser needs more to draw a page
 
 - It changes no page, setting, price or order. Each guest leaves a guest cart, as any visitor does, which WooCommerce clears after two days.
 - The file does nothing for ordinary visitors: it needs a secret key made for that run, and it stops working after 15 minutes. It writes folder names, hook names, counts and times, never an address, price or database question.
-- It stops by itself when an answer isn't right, when one takes more than 12 seconds, or when the server is busy.
+- It stops by itself when an answer isn't right, when one takes more than 12 seconds, or when the server has too much to do: for one guest more than three times its processors, for several guests more than 70 percent of them. `look` and `measure` print the load and say so when they ran on a busy server.
 - Exit codes: 0 good; 10 measured, a limit missed; 20 stopped; 30 the file is still in place, run `remove`; 50 refused.
 
 ## Needs
@@ -36,7 +36,7 @@ The times are those of the server's answers. A browser needs more to draw a page
 ```sh
 TRIAL=yes
 BASE=https://staging.example.com        # without a slash at the end
-WP_DIR=/path/to/the/shop                # holds wp-config.php
+WP_DIR=/path/to/the/shop                # holds wp-config.php. Only SITE_USER needs to read it
 SITE_USER=…                             # commands run as this user
 PHP_CMD=…                               # PHP for the command line, with curl
 SITE_PHP=…                              # optional: the PHP that serves the website
