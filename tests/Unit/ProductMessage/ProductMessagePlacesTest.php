@@ -15,6 +15,7 @@ use CetechDeliveryEngine\Domain\ProductMessage\ProductMessage;
 use CetechDeliveryEngine\Domain\ProductMessage\ProductMessageKind;
 use CetechDeliveryEngine\Domain\ProductMessage\ProductMessageWait;
 use CetechDeliveryEngine\Presentation\Admin\ProductMessages\ProductMessagesPage;
+use CetechDeliveryEngine\Presentation\Frontend\OutsideProductPage;
 use CetechDeliveryEngine\Presentation\Frontend\ProductMessages\ProductMessageHooks;
 use CetechDeliveryEngine\Presentation\Frontend\ProductMessages\ProductMessageView;
 use CetechDeliveryEngine\Support\Logger;
@@ -179,7 +180,8 @@ final class ProductMessagePlacesTest extends ProductMessageTestCase {
 		$module->register( $container );
 		$module->boot( $container );
 		$switch = 'cetech_de_' . ProductMessagesModule::SWITCH;
-		self::assertSame( [ 'woocommerce_order_item_meta_end', 'woocommerce_after_order_itemmeta', 'add_option_' . $switch, 'update_option_' . $switch ], array_keys( $GLOBALS['cetech_de_test_actions'] ) );
+		$pages  = 'cetech_de_' . OutsideProductPage::SWITCH;
+		self::assertSame( [ 'woocommerce_order_item_meta_end', 'woocommerce_after_order_itemmeta', 'add_option_' . $switch, 'add_option_' . $pages, 'update_option_' . $switch, 'update_option_' . $pages ], array_keys( $GLOBALS['cetech_de_test_actions'] ) );
 		self::assertSame( [], $GLOBALS['cetech_de_test_filters'] );
 	}
 }

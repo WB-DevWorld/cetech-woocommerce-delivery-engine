@@ -11,6 +11,7 @@ use CetechDeliveryEngine\Bootstrap\Module\EmbedsModule;
 use CetechDeliveryEngine\Core\Requirements;
 use CetechDeliveryEngine\Presentation\Frontend\CartCustomerContextEditorRenderer;
 use CetechDeliveryEngine\Presentation\Frontend\MatchingLocationFieldRenderer;
+use CetechDeliveryEngine\Presentation\Frontend\OutsideProductPage;
 use CetechDeliveryEngine\Presentation\Frontend\ProductDeliverySelectorRenderer;
 use CetechDeliveryEngine\Presentation\Shared\CustomerStorefrontCopy;
 use CetechDeliveryEngine\Support\ProductVisibility;
@@ -27,6 +28,8 @@ use WC_Product;
  *   or the block template). The first such placement wins; a selector that loses, sits on another
  *   page or renders somewhere hidden shows the delivery information.
  * - When the page places an embed selector for the product, the product-page hook yields to it.
+ * - In a product's short description nothing renders away from that product's page, unless the shop
+ *   switched that on ({@see OutsideProductPage}).
  * - Nothing renders while WooCommerce builds the product's structured data (JSON-LD): its
  *   `do_shortcode()` of the description must neither take the selector nor carry delivery text.
  * - An interactive selector outside the add-to-cart form carries a form bridge marker; the
@@ -78,7 +81,7 @@ final class DeliveryComponentService {
 	}
 
 	public function render( string $component, DeliveryEmbedContext $context ): string {
-		if ( ! EmbedNames::is_component( $component ) || ! $this->is_enabled() || $this->in_structured_data_pass() ) {
+		if ( ! EmbedNames::is_component( $component ) || ! $this->is_enabled() || $this->in_structured_data_pass() || ( new OutsideProductPage( $this->feature_flags ) )->hides_in_short_description() ) {
 			return '';
 		}
 

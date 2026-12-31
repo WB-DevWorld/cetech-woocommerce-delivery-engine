@@ -67,6 +67,7 @@ final class DeliverySettingsPage {
 		'enable_product_messages',
 		'enable_refused_checkout_emails',
 		'enable_company_days',
+		'enable_displays_outside_product_page',
 	];
 
 	public function __construct(
@@ -792,6 +793,11 @@ final class DeliverySettingsPage {
 				'flag'        => 'enable_product_messages',
 				'label'       => __( 'Messages with products', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Shows short messages with products, such as “Pre-order – Ready in 2 to 3 weeks”, on product pages, in lists, in the cart and on orders. Write them under Delivery Engine → Product Messages; until you do, nothing changes. They inform only: prices, stock and delivery stay as they are.', 'cetech-woocommerce-delivery-engine' ),
+			],
+			[
+				'flag'        => 'enable_displays_outside_product_page',
+				'label'       => __( 'Show in product lists and on other pages', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Shows the plugin’s own texts, such as messages with products, on shop, category, tag and search pages, with related products, in product rows on other pages and in quick views. Off, they appear only on the product’s own page. Cart, checkout, orders, emails and the delivery status page always keep their delivery details. Blocks and shortcodes you put on a page yourself stay.', 'cetech-woocommerce-delivery-engine' ),
 			],
 			[
 				'flag'        => 'enable_company_days',

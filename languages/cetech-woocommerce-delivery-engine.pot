@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the CETECH WooCommerce Delivery Engine plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.58\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.61\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T19:48:06+00:00\n"
+"POT-Creation-Date: 2026-12-31T11:40:40+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -8346,6 +8346,16 @@ msgstr ""
 
 #: src/Presentation/Admin/DeliverySettingsPage.php
 #: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Show in product lists and on other pages"
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Shows the plugin’s own texts, such as messages with products, on shop, category, tag and search pages, with related products, in product rows on other pages and in quick views. Off, they appear only on the product’s own page. Cart, checkout, orders, emails and the delivery status page always keep their delivery details. Blocks and shortcodes you put on a page yourself stay."
+msgstr ""
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
 msgid "Follow the company’s closed days in ERPNext"
 msgstr ""
 
@@ -13498,6 +13508,10 @@ msgstr ""
 
 #: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
 msgid "Delete this message? Customers stop seeing it at once."
+msgstr ""
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Shop and category pages show no messages now. An administrator can change that in Settings, under Advanced settings: “Show in product lists and on other pages”."
 msgstr ""
 
 #: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php

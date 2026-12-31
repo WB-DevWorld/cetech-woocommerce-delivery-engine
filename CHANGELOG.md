@@ -24,6 +24,14 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.61, 31 December 2026 (development, database 16)
+
+Not on staging yet.
+
+- **Added:** one switch for [what the plugin shows away from a product's own page](docs/operations/OPERATIONS_GUIDE.md#product-lists-and-other-pages): shop, category, tag and search pages, related products, product rows and quick views. New switch `enable_displays_outside_product_page`, "Show in product lists and on other pages", off. The Activate button leaves it off.
+- **Changed for shops that show product messages in lists:** they disappear there after this update, also when "Shop and category pages" is ticked on the message. Turn the new switch on to have them back. Empty the page cache once after the update. The product page, cart, checkout, orders and emails stay as they are.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.58, 27 December 2026 (development, database 16)
 
 Not on staging yet.

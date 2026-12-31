@@ -8,14 +8,14 @@ Built from the source by `php scripts/verify-docs.php --write`. CI fails when th
 
 | Item | Value |
 | --- | --- |
-| Plugin version | `1.0.0-m3.0-dev.58` |
+| Plugin version | `1.0.0-m3.0-dev.61` |
 | Database (schema) version | `16` |
 | WordPress, at least | 6.5 |
 | PHP, at least | 8.3 |
 | WooCommerce, at least | 8.0 |
 | Text domain | `cetech-woocommerce-delivery-engine` |
 
-## Feature switches (36)
+## Feature switches (37)
 
 Each switch is a WordPress option named `cetech_de_` plus the name below. The texts are the ones staff see.
 
@@ -57,6 +57,7 @@ Each switch is a WordPress option named `cetech_de_` plus the name below. The te
 | `enable_refused_checkout_emails` | off | Email staff when checkout refuses customers | Sends a short email to the addresses entered in Settings when the delivery check stops customers from ordering, so that somebody hears of it who is not in WordPress. At most one email an hour about the same problem, and one a day while checkout is paused. It holds no customer details. |
 | `enable_whatsapp_order_confirmation` | off | Order confirmation by WhatsApp | After ordering, customers can send you their order confirmation from their own WhatsApp, with a text they add themselves. It is a normal WhatsApp link: free, and no WhatsApp Business account is needed. Enter your WhatsApp number to start. |
 | `enable_company_days` | off | Follow the company’s closed days in ERPNext | For companies that use ERPNext with the CETECH Commerce Bridge app. The shop reads every hour which days the company closes or keeps open, and uses them for promised dates; those days win over the shop’s own holidays. Set it up under Delivery Engine → Holidays; until you do, nothing changes. When ERPNext can’t be reached, the last days stay and customers can go on ordering. Shops without ERPNext leave this off. |
+| `enable_displays_outside_product_page` | off | Show in product lists and on other pages | Shows the plugin’s own texts, such as messages with products, on shop, category, tag and search pages, with related products, in product rows on other pages and in quick views. Off, they appear only on the product’s own page. Cart, checkout, orders, emails and the delivery status page always keep their delivery details. Blocks and shortcodes you put on a page yourself stay. |
 
 ## Migrations (16)
 

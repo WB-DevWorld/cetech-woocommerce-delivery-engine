@@ -106,7 +106,7 @@ final class DataLifecycleManifest {
 		'cetech_de_enable_delivery_status_page', 'cetech_de_enable_whatsapp_updates',
 		'cetech_de_enable_rider_page', 'cetech_de_enable_delivery_labels', 'cetech_de_enable_returns',
 		'cetech_de_enable_product_messages', 'cetech_de_enable_refused_checkout_emails', 'cetech_de_enable_whatsapp_order_confirmation',
-		'cetech_de_enable_company_days',
+		'cetech_de_enable_company_days', 'cetech_de_enable_displays_outside_product_page',
 	];
 
 	/** Original value/autoload disposition survives ordinary and explicit maintenance. */
