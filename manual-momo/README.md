@@ -2,7 +2,7 @@
 
 A small WooCommerce payment method, separate from the Delivery Engine. The customer sends Mobile Money from their own phone and gives the transaction ID. Staff look in the MoMo wallet, then confirm or reject. It follows the [Matlao shop's flow](https://github.com/WB-DevWorld/CETECH_Medusa/blob/main/docs/handover/MANUAL-MOMO.md).
 
-**State on 27 December 2026:** version 0.1.4. Version 0.1.3 was tried on a copy of the live shop with a test wallet. Not in a live shop.
+**State on 31 December 2026:** version 0.1.5, not on any shop yet. Version 0.1.3 was tried on a copy of the live shop with a test wallet. Not in a live shop.
 
 It shares no code, table or setting with the Delivery Engine. Either one can be updated, switched off or deleted alone.
 
@@ -10,9 +10,10 @@ It shares no code, table or setting with the Delivery Engine. Either one can be 
 
 | Step | Order | Goods |
 | --- | --- | --- |
-| The customer chooses "Pay with MoMo on your phone" and places the order | On hold, no day paid | Kept |
+| The customer chooses "Send MoMo yourself" and places the order | On hold, no day paid | Kept |
 | The next page, and an email with a link to it, show the amount, the MoMo number, the account name and the time left: 15 minutes. In the last 5 minutes the customer can add 15 more, once | On hold | Kept |
 | The customer sends the number they paid from, the transaction ID, their WhatsApp number and, if they like, a picture. The time limit no longer counts | On hold | Kept |
+| The customer presses **Cancel this order**, before sending details | Cancelled. The items go back to their cart | Back on sale |
 | Staff press **Confirm** | `payment_complete()` with the transaction ID, so Processing | Sold |
 | Staff press **Reject** and write a reason. The customer gets it by email | Cancelled | Back on sale |
 | No details in time. The customer gets an email | Cancelled by the shop's job queue, within about 5 minutes | Back on sale |
@@ -23,6 +24,9 @@ Nothing the customer does can mark an order as paid.
 
 - **A transaction ID counts once.** The database refuses the second one, also when both arrive together. After a rejection it is free again, because the money may be real and belong to the next order.
 - **One decision wins.** Two staff members, or a customer and the clock, can't both change a payment.
+- **No order without a way out.** From 0.1.5 the customer can cancel until the details are sent. After that the money may be on its way, so only staff decide.
+- **The items are not lost.** When a customer cancels, they are back in the cart with the delivery that was chosen. When the time ran out or staff rejected the payment, the page has the button "Put the items back in my cart". It works once, and only in the browser that placed the order, as long as WooCommerce keeps its session. A coupon has to be typed again. In another browser the page leads to the shop.
+- **The name must differ from the other MoMo choice.** A payment company's MoMo also arrives "on your phone", so from 0.1.5 a new set-up is called "Send MoMo yourself". A shop that saved its settings before keeps its name until somebody changes it.
 - **Small orders only:** at most 10 pieces of one product, and one unpaid MoMo order per person (same account, email or phone). The number of pieces is a setting. An order that is refused for this stays Pending payment, holds no stock, and is cancelled by WooCommerce's own job after the time in WooCommerce > Settings > Products > Inventory > Hold stock. If that field is empty, nobody cancels it.
 - **The picture is optional.** A setting makes it needed.
 - **The page never asks for a PIN or a one-time code,** and says so.
@@ -69,7 +73,7 @@ The method's ID is `cetech_momo`. Until staff confirm, the order is `on-hold`, i
 
 ```bash
 # from the repository's root, from a commit
-git archive --format=zip --prefix=cetech-manual-momo/ -o /tmp/cetech-manual-momo-0.1.4.zip HEAD:manual-momo \
+git archive --format=zip --prefix=cetech-manual-momo/ -o /tmp/cetech-manual-momo-0.1.5.zip HEAD:manual-momo \
   cetech-manual-momo.php uninstall.php src assets README.md
 vendor/bin/phpunit --testsuite Manual-MoMo
 ```
@@ -87,6 +91,6 @@ The browser tests are in `scripts/browser-orders/momo.spec.mjs` and run in CI ([
 - the button "Add 15 minutes", and the limit: 11 pieces refused, 10 accepted
 - with 0.1.3: updated over 0.1.1 with the wallet kept, a shop manager who isn't on the list kept out, and with 14 pieces in stock 11 refused and then 10 ordered
 
-**Only on a throwaway shop:** adding and removing staff (browser tests), and a shop manager who changes the wallet's number on the settings screen, which is not kept (by hand, and a test of the saved setting).
+**Only on a throwaway shop:** cancelling, and items that go back to the cart (0.1.5, browser tests, both checkouts); adding and removing staff (browser tests), and a shop manager who changes the wallet's number on the settings screen, which is not kept (by hand, and a test of the saved setting).
 
-**Not tried anywhere:** WP Rocket's delayed scripts, the background job on a shop with real visitors, a real MoMo payment, and real email. FOX 1.5.9 and the free WPML currency plugin were also tried by hand on a throwaway shop.
+**Not tried anywhere:** 0.1.5 with WoodMart or a page cache, WP Rocket's delayed scripts, the background job on a shop with real visitors, a real MoMo payment, and real email. FOX 1.5.9 and the free WPML currency plugin were also tried by hand on a throwaway shop.

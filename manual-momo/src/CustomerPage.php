@@ -53,7 +53,11 @@ final class CustomerPage {
 		if ( ! $order instanceof \WC_Order || '' === $key || ! $order->key_is_valid( $key ) || Gateway::ID !== $order->get_payment_method() || null === self::payment( $order ) ) {
 			wp_send_json( [ 'message' => self::error_text( 'closed' ) ], 404 );
 		}
-		$error = match ( sanitize_key( $_POST['step'] ?? '' ) ) {
+		$step = sanitize_key( $_POST['step'] ?? '' );
+		if ( 'cancel' === $step || 'return' === $step ) {
+			self::leave( $order, $step );
+		}
+		$error = match ( $step ) {
 			'details' => self::take_details( $order ),
 			'extend'  => Payments::extend( $order->get_id() ) ? '' : 'extend',
 			default   => '',
@@ -74,6 +78,26 @@ final class CustomerPage {
 				'field'   => $error,
 			]
 		);
+	}
+
+	/** The customer cancels, or takes the items of an order that ended back into the cart. */
+	private static function leave( \WC_Order $order, string $step ): never {
+		if ( 'cancel' === $step && ! Flow::cancel_by_customer( $order ) ) {
+			wp_safe_redirect( add_query_arg( 'momo_error', 'cancel', $order->get_checkout_order_received_url() ) . '#momo', 303 );
+			exit;
+		}
+		$order = wc_get_order( $order->get_id() );
+		$back  = KeptCart::put_back( $order );
+		if ( ! $back && 'cancel' === $step ) {
+			wp_safe_redirect( $order->get_checkout_order_received_url() . '#momo', 303 );
+			exit;
+		}
+		if ( $back ) {
+			/* translators: %s: order number */
+			wc_add_notice( sprintf( __( 'Order %s is cancelled. Its items are back in your cart. Do not send money for that order.', 'cetech-manual-momo' ), $order->get_order_number() ), 'notice' );
+		}
+		wp_safe_redirect( wc_get_cart_url(), 303 );
+		exit;
 	}
 
 	/** Returns an error code, or '' when the details are saved. */
@@ -123,6 +147,7 @@ final class CustomerPage {
 			'picture'        => __( 'We could not read this picture. Use a JPEG, PNG or WebP picture.', 'cetech-manual-momo' ),
 			'picture_large'  => __( 'This picture is too large. Use one under 5 MB.', 'cetech-manual-momo' ),
 			'used'           => __( 'This transaction ID was already used for another order. Check the ID in your MoMo message.', 'cetech-manual-momo' ),
+			'cancel'         => __( 'This order can\'t be cancelled here any more. Contact us if you need help.', 'cetech-manual-momo' ),
 			'extend'         => __( 'The time can be extended once, in the last 5 minutes.', 'cetech-manual-momo' ),
 			default          => __( 'This order is not waiting for payment details any more. If you already sent the money, contact us with the transaction ID.', 'cetech-manual-momo' ),
 		};
@@ -134,7 +159,8 @@ final class CustomerPage {
 			return '<h2>' . esc_html__( 'Send your payment', 'cetech-manual-momo' ) . '</h2>'
 				. '<div data-momo-time>' . self::time_left( $order, $payment ) . '</div>'
 				. self::wallet( $order )
-				. self::form( $order, $error );
+				. self::form( $order, $error )
+				. self::cancel_form( $order );
 		}
 		[ $title, $text ] = match ( $payment['status'] ) {
 			'submitted' => [ __( 'Payment sent for checking', 'cetech-manual-momo' ), trim( __( 'Thank you. We are looking for your payment in our wallet.', 'cetech-manual-momo' ) . ' ' . self::checked_by( $payment['submitted_at'] ) . ' ' . __( 'You get an email when it is done. You can close this page.', 'cetech-manual-momo' ) ) ],
@@ -147,6 +173,8 @@ final class CustomerPage {
 
 		return '<div data-momo-poll="' . esc_attr( $payment['status'] ) . '" data-url="' . esc_url( \WC_AJAX::get_endpoint( self::ENDPOINT ) ) . '" data-order="' . esc_attr( (string) $order->get_id() ) . '" data-key="' . esc_attr( $order->get_order_key() ) . '">'
 			. '<h2 tabindex="-1">' . esc_html( $title ) . '</h2><p role="status">' . esc_html( $text ) . '</p>'
+			. ( 'cancel' === $error ? '<p role="alert" class="cetech-momo-error">' . esc_html( self::error_text( $error ) ) . '</p>' : '' )
+			. self::next_step( $order )
 			. ( 'submitted' === $payment['status'] ? '<p>' . esc_html__( 'Transaction ID:', 'cetech-manual-momo' ) . ' <strong>' . esc_html( $payment['transaction_id'] ) . '</strong></p>' : '' )
 			. '</div>';
 	}
@@ -202,6 +230,31 @@ final class CustomerPage {
 			. self::field( 'picture', self::needs_picture() ? __( 'Picture of the payment message', 'cetech-manual-momo' ) : __( 'Picture of the payment message (optional)', 'cetech-manual-momo' ), __( 'It helps us find your payment. Only the staff who check payments can see it.', 'cetech-manual-momo' ), 'type="file" accept="image/jpeg,image/png,image/webp"' . ( self::needs_picture() ? ' required' : '' ) )
 			. '<p role="alert" class="cetech-momo-error" id="momo-error" data-momo-error tabindex="-1">' . ( '' === $error ? '' : esc_html( self::error_text( $error ) ) ) . '</p>'
 			. '<p><button type="submit" class="button alt" data-busy="' . esc_attr__( 'Sending…', 'cetech-manual-momo' ) . '" data-offline="' . esc_attr__( 'We can\'t reach the shop just now. Check your connection and press the button again. What you typed is kept.', 'cetech-manual-momo' ) . '">' . esc_html__( 'I have made payment', 'cetech-manual-momo' ) . '</button></p></form>';
+	}
+
+	/** Folded, so that nobody cancels by accident. It opens and works without JavaScript. */
+	private static function cancel_form( \WC_Order $order ): string {
+		return '<details class="cetech-momo-cancel"><summary>' . esc_html__( 'Cancel this order', 'cetech-manual-momo' ) . '</summary>'
+			. '<p>' . esc_html( KeptCart::has( $order ) ? __( 'Your items go back to your cart, where you can change them or choose another way to pay.', 'cetech-manual-momo' ) : __( 'The goods go back on sale.', 'cetech-manual-momo' ) ) . ' '
+			. '<strong>' . esc_html__( 'Already sent the money? Do not cancel. Enter the transaction ID above.', 'cetech-manual-momo' ) . '</strong></p>'
+			. self::plain_button( $order, 'cancel', __( 'Yes, cancel this order', 'cetech-manual-momo' ) ) . '</details>';
+	}
+
+	/** An order that was cancelled must not be a dead end. */
+	private static function next_step( \WC_Order $order ): string {
+		if ( ! $order->has_status( 'cancelled' ) ) {
+			return '';
+		}
+
+		return KeptCart::has( $order )
+			? self::plain_button( $order, 'return', __( 'Put the items back in my cart', 'cetech-manual-momo' ) )
+			: '<p><a class="button" href="' . esc_url( wc_get_page_permalink( 'shop' ) ) . '">' . esc_html__( 'Go to the shop', 'cetech-manual-momo' ) . '</a></p>';
+	}
+
+	/** A form that leads to another page, so the script leaves it alone. */
+	private static function plain_button( \WC_Order $order, string $step, string $label ): string {
+		return '<form method="post" action="' . esc_url( \WC_AJAX::get_endpoint( self::ENDPOINT ) ) . '" data-momo-plain>' . self::hidden( $order, $step )
+			. '<p><button type="submit" class="button">' . esc_html( $label ) . '</button></p></form>';
 	}
 
 	private static function needs_picture(): bool {

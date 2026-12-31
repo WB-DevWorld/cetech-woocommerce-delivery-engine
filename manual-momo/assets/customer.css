@@ -11,3 +11,5 @@
 .cetech-momo-left strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cetech-momo .cetech-momo-error { color: #b32d2e; font-weight: 600; }
 .cetech-momo .cetech-momo-error:empty { display: none; }
+.cetech-momo-cancel { margin: 1.5em 0 0; }
+.cetech-momo-cancel summary { min-height: 44px; line-height: 44px; cursor: pointer; }

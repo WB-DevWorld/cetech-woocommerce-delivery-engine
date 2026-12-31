@@ -83,7 +83,7 @@ final class Flow {
 			}
 			$same_account = $order->get_customer_id() > 0 && $order->get_customer_id() === $other->get_customer_id();
 			if ( $same_account || Rules::same_person( $order->get_billing_email(), $order->get_billing_phone(), $other->get_billing_email(), $other->get_billing_phone() ) ) {
-				return __( 'You already have a Mobile Money order that is waiting for its payment or for our check. Finish that one first (the link is in the email we sent you), or choose another way to pay.', 'cetech-manual-momo' );
+				return __( 'You already have a Mobile Money order that is waiting for its payment or for our check. Finish that one first, or cancel it on its page if you have not paid (the link is in the email we sent you). You can also choose another way to pay.', 'cetech-manual-momo' );
 			}
 		}
 
@@ -105,6 +105,23 @@ final class Flow {
 			return false;
 		}
 		self::tell_customer( $order, __( 'The time to pay ran out, so this order was cancelled. If you already sent the money, contact us with the transaction ID.', 'cetech-manual-momo' ) );
+
+		return true;
+	}
+
+	/**
+	 * The customer changed their mind before paying. Only while no details were sent: after that the money
+	 * may be on its way, and staff decide. False when the payment doesn't wait any more.
+	 */
+	public static function cancel_by_customer( \WC_Order $order ): bool {
+		$before = Payments::get( $order->get_id() );
+		if ( null === $before || ! $order->has_status( self::WAITING_ORDER ) || ! Payments::decide( $order->get_id(), [ 'awaiting' ], 'cancelled', 0 ) ) {
+			return false;
+		}
+		if ( ! self::cancel( $order, __( 'The customer cancelled this order before paying.', 'cetech-manual-momo' ) ) ) {
+			Payments::undo( $before, 'cancelled' );
+			return false;
+		}
 
 		return true;
 	}
