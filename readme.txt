@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.54.1
+Stable tag: 1.0.0-m3.0-dev.54.2
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -63,6 +63,10 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.54.2 =
+* Fixed: goods added after a visit to the checkout no longer show a second delivery fee on the cart page. The order never charged it.
+* Fixed: with WoodMart's quantity prices, more of the same product joins its line and gets the lower price.
 
 = 1.0.0-m3.0-dev.54.1 =
 * Fixed: "Add to cart" without a delivery choice says above the button what is missing and goes to that field. Nothing else differs from dev.54.

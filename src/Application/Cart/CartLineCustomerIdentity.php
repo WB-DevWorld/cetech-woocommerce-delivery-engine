@@ -304,6 +304,8 @@ final class CartLineCustomerIdentity {
 			'line_subtotal_tax',
 			'line_total',
 			'line_tax',
+			// WoodMart writes it on a line that got a quantity price. More of the same choice belongs on that line.
+			'wd_is_dynamic_discount',
 		];
 
 		$extra = [];

@@ -45,6 +45,13 @@ final class PerItemCartIdentityAndMutationTest extends TestCase {
 		self::assertSame( CartLineCustomerIdentity::cartIdFromItem( $a ), CartLineCustomerIdentity::cartIdFromItem( $b ) );
 	}
 
+	public function test_a_quantity_price_mark_of_woodmart_does_not_split_a_line_and_other_marks_do(): void {
+		$line = PerItemContextFixtures::cartItem( self::INTENT, PerItemContextFixtures::deliveryContext( 10, PerItemContextFixtures::deliveryAccraStreet( '1 Test Road' ) ) );
+
+		self::assertSame( CartLineCustomerIdentity::cartIdFromItem( $line ), CartLineCustomerIdentity::cartIdFromItem( $line + [ 'wd_is_dynamic_discount' => true ] ) );
+		self::assertNotSame( CartLineCustomerIdentity::cartIdFromItem( $line ), CartLineCustomerIdentity::cartIdFromItem( $line + [ 'wd_is_free_gift' => true ] ) );
+	}
+
 	public function test_different_matching_locations_separate(): void {
 		$accra   = PerItemContextFixtures::incompleteContext( 10, PerItemContextFixtures::matchingAccra() );
 		$spintex = PerItemContextFixtures::incompleteContext(

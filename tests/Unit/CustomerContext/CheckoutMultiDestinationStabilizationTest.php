@@ -8,6 +8,7 @@ use CetechDeliveryEngine\Application\Cart\CartCustomerContextMutationService;
 use CetechDeliveryEngine\Application\Cart\CartLineCustomerIdentity;
 use CetechDeliveryEngine\Application\Checkout\CheckoutAddressPolicy;
 use CetechDeliveryEngine\Application\Checkout\CheckoutDeliverySelectionValidator;
+use CetechDeliveryEngine\Application\Checkout\CheckoutAddressFollower;
 use CetechDeliveryEngine\Application\CustomerContext\ApplyCustomerContextToEligibleLinesService;
 use CetechDeliveryEngine\Application\CustomerContext\LocationOfferQuoteProbe;
 use CetechDeliveryEngine\Application\Destination\PackageDestinationZoneResolverInterface;
@@ -411,6 +412,17 @@ final class CheckoutMultiDestinationStabilizationTest extends TestCase {
 		self::assertSame( $own, $outcome['contents'][ $own_key ] );
 		// One place, one charge.
 		self::assertCount( 1, array_unique( array_map( static fn ( array $item ): string => (string) DeliveryGroupIdentity::fromCartItem( $item ), $outcome['contents'] ) ) );
+	}
+
+	public function test_the_cart_page_joins_an_item_added_after_the_checkout_and_leaves_one_delivery_alone(): void {
+		$first  = $this->named_line( 101, 'Chair', PerItemContextFixtures::incompleteContext( 10, PerItemContextFixtures::matchingAccra() ) );
+		$second = $this->named_line( 202, 'Lamp', PerItemContextFixtures::incompleteContext( 10, PerItemContextFixtures::matchingAccra() ) );
+		$known  = $this->service->followCheckoutAddress( [ 'a' => $first ], $this->checkout_accra() )['contents'];
+		$both   = $known + [ 'b' => $second ];
+
+		self::assertFalse( CheckoutAddressFollower::has_several_deliveries( $known ) );
+		self::assertTrue( CheckoutAddressFollower::has_several_deliveries( $both ) );
+		self::assertFalse( CheckoutAddressFollower::has_several_deliveries( $this->service->followCheckoutAddress( $both, $this->checkout_accra() )['contents'] ) );
 	}
 
 	public function test_the_bulk_address_action_stays_limited_to_lines_for_one_place(): void {

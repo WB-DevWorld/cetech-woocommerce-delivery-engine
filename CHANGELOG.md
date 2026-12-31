@@ -19,6 +19,14 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.54.2, 31 December 2026 (development, database 16)
+
+A repair of `dev.54.1` for the shop after its opening, on a branch of its own. It is not merged: the same repair is in `dev.60`.
+
+- **Fixed:** the cart page counted two deliveries when a shopper opened the checkout, went back and added something for the same address. The checkout and the order always charged one. Goods for another place stay a delivery of their own.
+- **Fixed:** with WoodMart's quantity prices, a line that had reached its lower price no longer took up more of the same product. A second line began, at the full price.
+- **Database:** no change. Two PHP files differ from `dev.54.1`.
+
 ## 1.0.0-m3.0-dev.54.1, 27 December 2026 (development, database 16)
 
 A repair of `dev.54` for the launch, on a branch of its own. It is not merged: the same repair is in `dev.58`.
