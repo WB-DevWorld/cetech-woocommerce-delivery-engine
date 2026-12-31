@@ -69,12 +69,16 @@ final class WooCommerceOrderPrivateFields {
 				'city'    => true,
 			],
 		],
+		// ERPNext reads this one. If the shape given here ever changes, the number in "format" goes up.
 		FrozenOrderPromiseReader::META_KEY               => [
 			'format' => true,
 		],
 	];
 
-	/** The promised days of one delivery. Its key and rule name internal ids and stay out. */
+	/**
+	 * The promised days of one delivery. Its key and rule name internal ids and stay out.
+	 * ERPNext reads them: if this list or the shape around it changes, the number in "format" goes up.
+	 */
 	private const PROMISE_MEMBERS = [
 		'from'     => true,
 		'to'       => true,
