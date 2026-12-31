@@ -1211,3 +1211,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Action:** The check gives way to every doubt: an unknown town, a name the region has too, also as part of a longer one, a small name that several regions share, and regions that used to be one. Before release it answered 1,829 everyday names and spellings with their right region. The colleague who packaged it found Ningo by trying about 230 names with the real list, and searching the list for the same pattern found the other two.
 - **What we learned:** When a check can turn customers away, the important tests are the ones that must pass, not the one it was built to stop.
 - **Recommendation:** Try such a check with the real data and a long list of names as people write them. When one is refused wrongly, look for the pattern in the data before repairing the one case.
+
+### 104. "Usable" is not a speed
+
+**Certainty:** Verified on a throwaway shop with a plain theme, 31 December 2026, one and five visitors at once. Not verified with the theme and plugins of a real shop.
+
+- **Context:** Before the opening, our speed checks said "good" when a step took less than 6 to 10 seconds. That was meant to catch a broken shop.
+- **Challenge:** The checks passed, and the shop was still too slow to buy from. The owner had to bring the standard: 2.5 seconds for a page, and about 1 second after a button.
+- **Root cause:** The limit answered "does it work?" and was read as "is it fast?". We also counted database questions and never asked where the rest of the time went.
+- **Action:** Each step has its own limit now, and three of four visits must meet it. A small measurement names the plugin, the theme or WordPress for each millisecond. On the test shop it showed two costs that no list of database questions had: the checks of the date rules, repeated on every request, and a list built at the start of every page for a cleanup that runs once in a while.
+- **Outcome:** Our part of each step fell to less than half, with the same prices, dates and refusals.
+- **What we learned:** A plugin can only save its own share. When a page is slow with an empty cart, the cause lies somewhere else, and its owner needs a name and a number, not "the shop is slow". Remembering is safe when each use first asks "did anything change?", and unsafe when it relies on every change to say so.
+- **Recommendation:** Agree the limits before measuring, from a published standard. Measure an empty cart beside a full one. Measure with several visitors, but never on the live shop, and tell everyone who shares the server first.

@@ -27,7 +27,8 @@ final class DataLifecycleCleanupService {
 	private \Closure $clock;
 	private DataLifecycleOptionsStore $store;
 
-	public function __construct( private DataLifecycleRegistry $registry, private OperationConnectionFactory $connections, callable $authorizer, ?DataLifecycleOptionsStore $store = null, private bool $trusted_equivalent_route = false, ?callable $monotonic_clock = null ) {
+	/** @param DataLifecycleRegistry|\Closure(): DataLifecycleRegistry $registry A closure is asked only when a cleanup really runs: building the list takes time on every page. */
+	public function __construct( private DataLifecycleRegistry|\Closure $registry, private OperationConnectionFactory $connections, callable $authorizer, ?DataLifecycleOptionsStore $store = null, private bool $trusted_equivalent_route = false, ?callable $monotonic_clock = null ) {
 		$this->authorize = \Closure::fromCallable( $authorizer );
 		$this->clock = null === $monotonic_clock ? static fn (): float => hrtime( true ) / 1_000_000_000 : \Closure::fromCallable( $monotonic_clock );
 		$this->store = $store ?? new DataLifecycleOptionsStore();
@@ -41,7 +42,7 @@ final class DataLifecycleCleanupService {
 			if ( ( null !== $expected_previous && ( null === $previous || ! $previous->same_checkpoint( $expected_previous ) ) ) || ( $expect_absent && null !== $previous ) ) { return $this->read_refusal( $session, $request, 'checkpoint_conflict' ); }
 			if ( null !== $previous ) { $this->validate_progress( $site, $previous ); }
 			if ( null !== $previous && 'completed' !== $previous->status ) { return $this->read_refusal( $session, $request, 'checkpoint_conflict' ); }
-			$next = DataLifecycleProgress::initial( $site, $this->registry->policy_digest(), $mode, $this->store->now( $session ), $this->store->max_id( $session ) );
+			$next = DataLifecycleProgress::initial( $site, $this->registry()->policy_digest(), $mode, $this->store->now( $session ), $this->store->max_id( $session ) );
 			$attempt = new DataLifecycleContinuation( $previous, $next, 'start' );
 			$this->write( $session, $row, $next ); $this->check( $site, $mode );
 			return $this->finish( $session, $attempt, [ DataLifecycleManifest::COORDINATOR_OPTION ], $request );
@@ -126,7 +127,7 @@ final class DataLifecycleCleanupService {
 			$this->check( $site, 'expired' );
 			if ( null !== $continuation && ( 'preview' !== $continuation->kind || 'expired' !== $continuation->after->mode || $continuation->uncertain ) ) { throw new DataLifecycleMaintenanceRefusal( 'invalid_input' ); }
 			$started = $this->now_monotonic(); $session = $this->open( $site );
-			$before = $continuation?->after ?? DataLifecycleProgress::initial( $site, $this->registry->policy_digest(), 'expired', $this->store->now( $session ), $this->store->max_id( $session ) ); $this->validate_progress( $site, $before );
+			$before = $continuation?->after ?? DataLifecycleProgress::initial( $site, $this->registry()->policy_digest(), 'expired', $this->store->now( $session ), $this->store->max_id( $session ) ); $this->validate_progress( $site, $before );
 			[ $cursor, $counts, , $eligible ] = $this->walk( $session, $before, true, $started ); $after = $before->checkpoint( $cursor, $counts ); $this->check( $site, 'expired' );
 			if ( ! $this->rollback_and_retire( $session ) ) { return $this->unknown( null, false, $request ); }
 			return new DataLifecycleResult( 'preview', $after, new DataLifecycleContinuation( null, $after, 'preview' ), eligible_candidates: $eligible );
@@ -217,10 +218,14 @@ final class DataLifecycleCleanupService {
 	private function check( int $site, ?string $mode = null ): void {
 		if ( $site < 1 || true !== ( $this->authorize )( $site ) ) { throw new DataLifecycleMaintenanceRefusal( 'not_authorized' ); }
 		if ( null !== $mode && ! in_array( $mode, [ 'expired', 'uninstall_cache' ], true ) ) { throw new DataLifecycleMaintenanceRefusal( 'invalid_input' ); }
-		$class = $this->registry->get( DataLifecycleManifest::CACHE_CLASS );
+		$class = $this->registry()->get( DataLifecycleManifest::CACHE_CLASS );
 		if ( ! $class->cleanup_eligible() || ( 'uninstall_cache' === $mode && DataLifecyclePolicy::ManagedCacheRemoval !== $class->explicit_uninstall_policy ) ) { throw new DataLifecycleMaintenanceRefusal( 'policy_changed' ); }
 	}
-	private function validate_progress( int $site, DataLifecycleProgress $progress ): void { if ( $progress->site_id !== $site ) { throw new DataLifecycleMaintenanceRefusal( 'not_authorized' ); } if ( ! hash_equals( $progress->policy_digest, $this->registry->policy_digest() ) ) { throw new DataLifecycleMaintenanceRefusal( 'policy_changed' ); } }
+	private function registry(): DataLifecycleRegistry {
+		if ( $this->registry instanceof \Closure ) { $this->registry = ( $this->registry )(); }
+		return $this->registry;
+	}
+	private function validate_progress( int $site, DataLifecycleProgress $progress ): void { if ( $progress->site_id !== $site ) { throw new DataLifecycleMaintenanceRefusal( 'not_authorized' ); } if ( ! hash_equals( $progress->policy_digest, $this->registry()->policy_digest() ) ) { throw new DataLifecycleMaintenanceRefusal( 'policy_changed' ); } }
 	private function rollback_and_retire( ?OperationSession $session ): bool {
 		if ( null === $session ) { return false; }
 		try { $rolled_back = $session->in_transaction() && ! $session->is_retired() && $session->rollback(); $retired = $session->retire(); return $rolled_back && $retired && $session->is_retired(); }

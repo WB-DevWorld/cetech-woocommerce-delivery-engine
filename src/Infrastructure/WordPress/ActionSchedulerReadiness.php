@@ -19,6 +19,9 @@ namespace CetechDeliveryEngine\Infrastructure\WordPress;
  */
 final class ActionSchedulerReadiness {
 
+	/** The action with which Action Scheduler calls admin-ajax.php to run its queue. */
+	private const QUEUE_REQUEST = 'as_async_request_queue_runner';
+
 	public static function is_initialized(): bool {
 		if ( class_exists( \ActionScheduler::class, false ) && is_callable( [ \ActionScheduler::class, 'is_initialized' ] ) ) {
 			try {
@@ -44,10 +47,16 @@ final class ActionSchedulerReadiness {
 	}
 
 	/**
-	 * Action Scheduler runs its queue from the admin (admin-ajax.php included), WP-Cron and WP-CLI.
-	 * Repairing a lost queue entry on any other request only costs the shopper time.
+	 * Action Scheduler runs its queue from the admin, its own request to admin-ajax.php, WP-Cron and WP-CLI.
+	 * Repairing a lost queue entry on any other request only costs the shopper time. Other requests to
+	 * admin-ajax.php are mostly shoppers': delivery options, and the theme's own.
 	 */
 	public static function request_can_run_queue(): bool {
+		if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return self::QUEUE_REQUEST === ( $_REQUEST['action'] ?? null );
+		}
+
 		return ( function_exists( 'is_admin' ) && is_admin() )
 			|| ( function_exists( 'wp_doing_cron' ) && wp_doing_cron() )
 			|| ( defined( 'WP_CLI' ) && WP_CLI );

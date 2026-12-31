@@ -8,7 +8,7 @@ Built from the source by `php scripts/verify-docs.php --write`. CI fails when th
 
 | Item | Value |
 | --- | --- |
-| Plugin version | `1.0.0-m3.0-dev.60` |
+| Plugin version | `1.0.0-m3.0-dev.62` |
 | Database (schema) version | `16` |
 | WordPress, at least | 6.5 |
 | PHP, at least | 8.3 |
@@ -220,6 +220,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | wp_transient | `cetech_de_api_rl_` | legacy_ephemeral | 60 s |
 | wp_transient | `cetech_de_search_terms_` | legacy_ephemeral | 3,600 s |
 | wp_transient | `cetech_de_message_types` | legacy_ephemeral | 3,600 s |
+| wp_transient | `cetech_de_date_rules` | legacy_ephemeral | 600 s |
 | wp_transient | `cetech_de_geo_` | legacy_ephemeral | 120 s |
 | native_options_envelope_v1 | `cetech_de_gc_geo_v1_` | geography_cache | 120 s |
 | wp_options_rows | `cetech_de_api_req_` | rest_api | 604,800 s |

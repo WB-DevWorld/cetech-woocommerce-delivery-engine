@@ -2,7 +2,7 @@
 /**
  * What the plugin adds to ordinary pages. With an empty cart: fewer than 10 database reads, and no
  * database connection of its own. The same for a shop page full of products with product messages. With one
- * product in the cart: none of the plugin's questions twice. WordPress counts neither for you: the reads are found by their call trace,
+ * product in the cart: fewer than 25 reads, and none of the plugin's questions twice. WordPress counts neither for you: the reads are found by their call trace,
  * the connections by asking the database server.
  *
  * Run with `wp eval-file … <base URL>` on a disposable site that is served at that address. It adds
@@ -16,7 +16,8 @@ use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Domain\ProductMessage\ProductMessage;
 use CetechDeliveryEngine\Domain\ProductMessage\ProductMessageKind;
 
-const CETECH_PAGE_READ_LIMIT = 10;
+const CETECH_PAGE_READ_LIMIT   = 10;
+const CETECH_FILLED_READ_LIMIT = 25;
 
 $cetech_base = rtrim( (string) ( $args[0] ?? '' ), '/' );
 if ( '' === $cetech_base ) {
@@ -122,6 +123,9 @@ try {
 		echo "filled_cart={$cetech_name} own_reads=" . count( $cetech_own ) . ' settings_reads=' . count( $cetech_settings ) . PHP_EOL;
 		if ( [] === $cetech_settings ) {
 			$cetech_failures[] = "{$cetech_name}: no delivery setting was read, so the product was not in the cart.";
+		}
+		if ( count( $cetech_own ) >= CETECH_FILLED_READ_LIMIT ) {
+			$cetech_failures[] = "{$cetech_name} with a product in the cart: " . count( $cetech_own ) . " reads of the plugin's own.";
 		}
 		foreach ( $cetech_twice as $cetech_sql => $cetech_times ) {
 			$cetech_failures[] = "{$cetech_name} with a product in the cart: asked {$cetech_times} times: " . substr( $cetech_sql, 0, 160 );

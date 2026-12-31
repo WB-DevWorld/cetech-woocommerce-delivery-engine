@@ -19,7 +19,7 @@ final class WpdbDestinationRuleRepository extends AbstractWpdbRepository impleme
 		$sql   = "SELECT * FROM `{$table}` WHERE zone_id = %d ORDER BY priority ASC, id ASC";
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $zone_id ), ARRAY_A );
+		$rows = PageReadReuse::results( $wpdb->prepare( $sql, $zone_id ) );
 
 		return is_array( $rows ) ? $rows : [];
 	}

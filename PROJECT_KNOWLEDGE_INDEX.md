@@ -114,6 +114,7 @@ These pages change often. Everything below explains and does not report status.
 | Emergency pause | [12](docs/knowledge/TECHNICAL_DECISIONS.md) | [Commands](docs/cli/README.md) | [Incidents](docs/operations/INCIDENT_RESPONSE.md) | [2](LESSONS_LEARNED.md#2-place-an-order-in-a-real-shop-before-calling-anything-done) |
 | Feature switches | [5](docs/knowledge/TECHNICAL_DECISIONS.md) | [Code reference](docs/reference/CODE_REFERENCE.md) | [Set up a site](docs/operations/OPERATIONS_GUIDE.md#set-up-a-new-site) | [16](LESSONS_LEARNED.md#16-a-stack-of-pull-requests-is-one-big-pull-request) |
 | CI and its pinned tools | [15, 16](docs/knowledge/TECHNICAL_DECISIONS.md) | [Workflows](docs/engineering/CI_CD_AND_RELEASE.md) | [Troubleshooting](docs/engineering/TROUBLESHOOTING.md#in-development-and-ci) | [27](LESSONS_LEARNED.md#27-things-you-download-will-change-or-vanish) |
+| Speed | [28, 64, 66](docs/knowledge/TECHNICAL_DECISIONS.md) | [Start-up](docs/architecture/ARCHITECTURE.md#start-up) | [Limits and measuring](scripts/speed/README.md) | [104](LESSONS_LEARNED.md#104-usable-is-not-a-speed) |
 | Central delivery service | [18](docs/knowledge/TECHNICAL_DECISIONS.md) | [hq/README.md](hq/README.md) | Not deployed | |
 
 ## How sure we are

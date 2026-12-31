@@ -63,5 +63,6 @@ Reviewed every day since 25 December 2026, and about every three days before tha
 | 27 December 2026 | Trials for a shop that sells to five countries | Lessons 96 and 97, decision 63 |
 | 27 December 2026 | Another team's walk through the shop as a guest | Lesson 98 |
 | 30 December 2026 | Trials with another theme and another version of PHP | Lesson 100 and decision 64 |
+| 31 December 2026 | Speed limits from the owner, and where the time of a page goes | Lesson 104, decision 66 and [scripts/speed](../../scripts/speed/README.md) |
 
 Lessons that also help the team building the shared storefront are sent to [Complicated-Storefront](https://github.com/WB-DevWorld/Complicated-Storefront), rewritten for that project.

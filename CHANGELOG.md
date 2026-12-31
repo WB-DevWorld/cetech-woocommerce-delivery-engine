@@ -24,6 +24,18 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.62, 31 December 2026 (development, database 16)
+
+Not on staging yet. The number dev.61 is kept for other work. For the shop that runs the `dev.54` line, the same work is in `dev.54.7`, which is not merged.
+
+- **Changed:** delivery options, "Add to cart", the cart and the checkout answer in about half the time of `dev.60`. That was measured on a test shop with a plain theme, also with five visitors at once. Prices, dates, stock and refusals were the same.
+- **Changed:** the published date rules are remembered after they were checked. One small question, asked every time, sees any change to them, and then they are read and checked in full again. The date itself, the cut-off, closed days, prices, stock and a pause are still worked out for every request. See decision 66.
+- **Changed:** "Add to cart" no longer asks the same delivery setting twice while the page is prepared. Just before the goods go into the cart, everything is read again.
+- **Changed:** less work at the start of every request, and the texts of a page are only looked at while one of our packages is shown.
+- **Added:** [speed limits for each step](scripts/speed/README.md), a walk with several guests at once, and a measurement that says which plugin, theme or server part takes the time.
+- **Tests:** a page with a product in the cart may make fewer than 25 plugin reads ([page reads](docs/engineering/TESTING_STRATEGY.md#page-reads)).
+- **Database:** no change. One new transient, `cetech_de_date_rules`, which may be deleted at any time (clean start policy version 11).
+
 ## 1.0.0-m3.0-dev.60, 31 December 2026 (development, database 16)
 
 Not on staging yet. The number dev.59 is kept for other work.

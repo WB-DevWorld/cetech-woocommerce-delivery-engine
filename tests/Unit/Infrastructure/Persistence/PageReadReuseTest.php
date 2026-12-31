@@ -185,6 +185,37 @@ final class PageReadReuseTest extends TestCase {
 		self::assertSame( 'paused', $store->read()?->value, 'Adding to the cart or ordering sees a pause at once.' );
 	}
 
+	/** @return iterable<string, array{0: array<string, mixed>, 1: array<string, mixed>, 2: bool}> */
+	public static function additions(): iterable {
+		yield 'the form of the product page' => [ [], [ 'add-to-cart' => '12' ], true ];
+		yield 'a link' => [ [ 'add-to-cart' => '12' ], [], true ];
+		yield 'the button of a shop list' => [ [ 'wc-ajax' => 'add_to_cart' ], [ 'product_id' => '12' ], true ];
+		yield 'another shop request with something to add' => [ [ 'wc-ajax' => 'checkout' ], [ 'add-to-cart' => '12' ], false ];
+		yield 'an order with something to add' => [ [], [ 'add-to-cart' => '12', 'woocommerce-process-checkout-nonce' => 'x' ], false ];
+		yield 'ordering again' => [ [], [ 'add-to-cart' => '12', 'order_again' => '7' ], false ];
+		yield 'a page' => [ [], [], false ];
+	}
+
+	/**
+	 * @param array<string, mixed> $query
+	 * @param array<string, mixed> $form
+	 */
+	#[DataProvider( 'additions' )]
+	public function test_adding_to_the_cart_is_recognised( array $query, array $form, bool $expected ): void {
+		self::assertSame( $expected, PageReadReuseWindow::is_add_to_cart( $query, $query + $form ) );
+	}
+
+	public function test_adding_to_the_cart_reads_everything_again_at_that_moment(): void {
+		$db = $this->database();
+		PageReadReuse::open();
+		PageReadReuse::results( 'SELECT price' );
+		$db->rows = [ [ 'v' => 'raised' ] ];
+		self::assertTrue( ( new PageReadReuseWindow() )->read_again( true ) );
+		self::assertSame( [ [ 'v' => 'raised' ] ], PageReadReuse::results( 'SELECT price' ) );
+		PageReadReuse::results( 'SELECT price' );
+		self::assertSame( 2, $db->reads );
+	}
+
 	private function database(): object {
 		return $GLOBALS['wpdb'] = new class() {
 			public string $prefix     = 'wp_';

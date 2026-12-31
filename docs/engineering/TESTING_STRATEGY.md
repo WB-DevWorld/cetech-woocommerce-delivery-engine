@@ -98,16 +98,20 @@ Test data must look like real data: ids that contain `|`, empty strings, long na
 
 ## Page reads
 
-`scripts/qualification/page-read-budget.php` runs in the WordPress job. It turns the checkout switches on, opens the home, account and shop pages with an empty cart, and fails when the plugin makes 10 or more database reads or opens a database connection of its own. Then it puts one product in the cart, opens these pages, the cart and the checkout, and fails when the plugin asks the same question twice on one page. It lists the reads it found. By hand, on a disposable site: `wp eval-file scripts/qualification/page-read-budget.php http://localhost:8080 --use-include`.
+`scripts/qualification/page-read-budget.php` runs in the WordPress job. It turns the checkout switches on, opens the home, account and shop pages with an empty cart, and fails when the plugin makes 10 or more database reads or opens a database connection of its own. Then it puts one product in the cart, opens these pages, the cart and the checkout, and fails when the plugin asks the same question twice on one page. It also fails when such a page makes 25 or more plugin reads. It lists the reads it found. By hand, on a disposable site: `wp eval-file scripts/qualification/page-read-budget.php http://localhost:8080 --use-include`.
 
 WordPress's own query count misses the plugin's separate connections, so the check asks the database server for those. It doesn't count the questions on them.
+
+## Shop speed
+
+[scripts/speed](../../scripts/speed/README.md) holds the limits for each step, from the product page to the checkout. `speed.sh` walks through a staging shop as one guest, says which plugin, theme or server part takes the time, and tries three and five guests at once. Run it for every package that touches the product page, the cart or the checkout, before the package goes to a real shop. CI doesn't run it, because times on shared machines vary too much; there the number of reads stands in for time.
 
 ## Known gaps
 
 | Gap | Effect | Suggested action |
 | --- | --- | --- |
 | Browser orders in CI cover guests, cash on delivery and one product | Mixed carts, accounts and online payment are still tried by hand | Ten purchases on each package |
-| Nothing measures time, or the number of queries in the admin, on product pages, or with goods in the cart | Slow pages were found by staff | A large made-up catalogue with query limits |
+| Time is measured by hand, not in CI. Nothing measures the admin | Slow pages were found by staff | A large made-up catalogue with query limits |
 | No automated accessibility test | Keyboard and screen reader use rests on review | Add axe checks to the browser tests |
 | Coverage is not measured | Nobody knows what is never run | Measure once, then decide |
 | WoodMart, WP Rocket, WOOCS, B2BKing and Paystack are not in any test. One browser order has a small stand-in for a payment plugin, and `CurrencySwitcherPluginsTest` has small copies of eight currency plugins | Only staging has them | Staging checks in [RUN-STATE.md](../m3-m8/RUN-STATE.md#checks-to-include-in-the-staging-test) |

@@ -300,12 +300,13 @@ final class DataLifecycleManifest {
 			'api_rate_bucket' => [ 'cetech_de_api_rl_', 60, 'preserve' ],
 			'search_terms' => [ 'cetech_de_search_terms_', 3600, 'preserve' ],
 			'product_message_types' => [ 'cetech_de_message_types', 3600, 'preserve' ],
+			'date_rules' => [ 'cetech_de_date_rules', 600, 'preserve' ],
 			'legacy_geography_response' => [ 'cetech_de_geo_', 120, 'preserve' ],
 		] as $id => [ $key, $ttl, $explicit ] ) {
 			$entries[] = self::entry( 'transient.' . $id, 'legacy_ephemeral', 'wp_transient', $key, 'observe_legacy_transient_v1', 'wordpress_transient_pair',
 				normal: 'owner_expiry_only', explicit: $explicit, ttl: $ttl,
 				protections: [ 'unfenced_pair_not_worker_eligible', 'existing_owner_expiry_and_consumption' ],
-				sources: [ 'src/Presentation/Admin/AdminNoticeService.php', 'src/Presentation/Admin/ScopedConfigurationPage.php', 'src/Application/Geography/StorefrontGeographyEndpoint.php', 'src/Presentation/Embeds/DeliveryEmbedOptionsEndpoint.php', 'src/Presentation/Rest/RateLimit/PublicRateLimiter.php', 'src/Support/StorefrontOptionsBudget.php', 'src/Integrations/SearchData/ProductOfferShippingData.php', 'src/Application/DeliveryStatus/DeliveryStatusLookup.php' ],
+				sources: [ 'src/Presentation/Admin/AdminNoticeService.php', 'src/Presentation/Admin/ScopedConfigurationPage.php', 'src/Application/Geography/StorefrontGeographyEndpoint.php', 'src/Presentation/Embeds/DeliveryEmbedOptionsEndpoint.php', 'src/Presentation/Rest/RateLimit/PublicRateLimiter.php', 'src/Support/StorefrontOptionsBudget.php', 'src/Integrations/SearchData/ProductOfferShippingData.php', 'src/Application/DeliveryStatus/DeliveryStatusLookup.php', 'src/Integrations/PromiseRules/RememberedPromiseRuleSource.php' ],
 				proofs: [ 'C06-01', 'C06-06', 'C06-23', 'C06-24' ] );
 		}
 		$entries[] = self::entry( self::CACHE_CLASS, 'geography_cache', 'native_options_envelope_v1', self::CACHE_PREFIX,
