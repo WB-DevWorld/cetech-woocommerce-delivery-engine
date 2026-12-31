@@ -8,7 +8,7 @@ Built from the source by `php scripts/verify-docs.php --write`. CI fails when th
 
 | Item | Value |
 | --- | --- |
-| Plugin version | `1.0.0-m3.0-dev.54.8` |
+| Plugin version | `1.0.0-m3.0-dev.54.7` |
 | Database (schema) version | `16` |
 | WordPress, at least | 6.5 |
 | PHP, at least | 8.3 |
@@ -303,11 +303,10 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | `checkout.pause_updated` | The pause changed, for example its end time. |
 | `checkout.resumed` | Delivery checkout is open again. |
 
-## Extension points for PHP code (10)
+## Extension points for PHP code (8)
 
 | Hook | Kind | Called in |
 | --- | --- | --- |
-| `cetech_de_delivery_area_required` | filter | `src/Application/CustomerContext/ShopperDeliveryLocationPrecision.php` |
 | `cetech_de_delivery_status_tries_per_minute` | filter | `src/Application/DeliveryStatus/DeliveryStatusLookup.php` |
 | `cetech_de_postcode_required_countries` | filter | `src/Application/Geography/GeographyPostcodeRelevance.php`, `src/Application/Geography/StorefrontGeographyEndpoint.php` |
 | `cetech_de_services_registered` | action | `src/Bootstrap/Plugin.php` |
@@ -315,5 +314,4 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | `cetech_de_submitted_delivery_option_key` | filter | `src/Application/Cart/CartDeliverySelectionCapture.php` |
 | `cetech_de_submitted_delivery_variation_id` | filter | `src/Application/Cart/CartDeliverySelectionCapture.php` |
 | `cetech_de_submitted_matching_location` | filter | `src/Application/Cart/CartDeliverySelectionCapture.php` |
-| `cetech_de_submitted_move_basket` | filter | `src/Application/Cart/BasketPlace.php` |
 | `cetech_de_woocommerce_shipping_configured` | filter | `src/Application/Shipping/WooCommerceShippingReadiness.php` |

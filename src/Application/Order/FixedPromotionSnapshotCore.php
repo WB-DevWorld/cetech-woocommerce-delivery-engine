@@ -54,7 +54,7 @@ final class FixedPromotionSnapshotCore {
 	private static function location( mixed $value, bool $address ): void {
 		$data = QuoteShape::object( $value ); $fields = [ 'country', 'state', 'city', 'postcode', 'country_identity', 'state_identity', 'city_identity', 'postcode_identity' ];
 		if ( $address ) { $fields = [ ...$fields, 'address_1', 'address_2', 'address_1_identity', 'address_2_identity', 'recipient' ]; }
-		if ( array_key_exists( 'canonical_location_key', $data ) ) { $fields[] = 'canonical_location_key'; } if ( array_key_exists( 'area', $data ) ) { $fields = [ ...$fields, 'area', 'area_identity', 'area_key' ]; } QuoteShape::fields( $data, $fields );
+		if ( array_key_exists( 'canonical_location_key', $data ) ) { $fields[] = 'canonical_location_key'; } QuoteShape::fields( $data, $fields );
 		if ( $address ) { $recipient = QuoteShape::object( $data['recipient'] ); QuoteShape::fields( $recipient, [ 'first_name', 'last_name', 'company', 'phone' ] ); foreach ( $recipient as $text ) { self::text( $text ); } unset( $data['recipient'] ); }
 		foreach ( $data as $text ) { self::text( $text ); }
 	}

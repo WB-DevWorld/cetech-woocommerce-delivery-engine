@@ -117,21 +117,7 @@
 			}
 			locationRoot.setAttribute('data-cetech-de-variable-location-bound', '1');
 			var timer = null;
-			/** Region, town and area first; until then there is nothing to ask the server. */
-			function incomplete() {
-				var selector = window.CetechDeProductDeliverySelector;
-				if (!self.currentVariationId || !selector || !selector.askForRest || !selector.askForRest(self.root)) {
-					return false;
-				}
-				window.clearTimeout(timer);
-				self.abortRequest();
-				self.requestToken += 1;
-				return true;
-			}
 			function schedule() {
-				if (incomplete()) {
-					return;
-				}
 				window.clearTimeout(timer);
 				timer = window.setTimeout(function () {
 					if (self.currentVariationId) {
@@ -140,10 +126,6 @@
 				}, 280);
 			}
 			locationRoot.addEventListener('change', function () {
-				if (incomplete()) {
-					return;
-				}
-				window.clearTimeout(timer);
 				self.cache = Object.create(null);
 				self.invalidateSelection();
 				if (self.currentVariationId) {
@@ -151,11 +133,6 @@
 				}
 			});
 			locationRoot.addEventListener('input', schedule);
-			locationRoot.addEventListener('cetech-de-place-restored', function () {
-				if (self.currentVariationId && !self.xhr && !self.optionsEl.innerHTML) {
-					self.fetchOptions(self.currentVariationId);
-				}
-			});
 		},
 
 		bindQuantity: function () {
@@ -197,9 +174,7 @@
 				state: value('cetech_de_matching_state'),
 				city: value('cetech_de_matching_city'),
 				postcode: value('cetech_de_matching_postcode'),
-				location_key: value('cetech_de_matching_location_key'),
-				area: value('cetech_de_matching_area'),
-				area_key: value('cetech_de_matching_area_key')
+				location_key: value('cetech_de_matching_location_key')
 			};
 		},
 
@@ -231,7 +206,7 @@
 			this.showLoading();
 			this.setLoading(true);
 
-			var cacheKey = productId + ':' + variationId + ':' + location.country + ':' + location.state + ':' + location.city + ':' + location.postcode + ':' + (location.location_key || '') + ':' + location.area + ':' + location.area_key + ':' + quantity;
+			var cacheKey = productId + ':' + variationId + ':' + location.country + ':' + location.state + ':' + location.city + ':' + location.postcode + ':' + (location.location_key || '') + ':' + quantity;
 			if (this.cache[cacheKey]) {
 				if (token === this.requestToken && variationId === this.currentVariationId) {
 					this.renderResponse(this.cache[cacheKey], variationId);
@@ -261,8 +236,6 @@
 					city: location.city,
 					postcode: location.postcode,
 					location_key: location.location_key,
-					area: location.area,
-					area_key: location.area_key,
 					quantity: quantity
 				}
 			});
@@ -338,16 +311,6 @@
 			}
 		},
 
-		/** Remembering the place and the note about the basket are the same as for simple products. */
-		placeAnswered: function (payload) {
-			var selector = window.CetechDeProductDeliverySelector;
-			if (this.root && selector && selector.placeAnswered) {
-				selector.placeAnswered(this.root, payload);
-				selector.writePayload(this.root);
-				selector.syncSelectionLine(this.root);
-			}
-		},
-
 		renderResponse: function (payload, variationId) {
 			this.setNeedsDelivery(!payload || payload.needs_delivery !== false);
 			if (!payload) {
@@ -359,7 +322,6 @@
 				this.setStatus(payload.message || (payload.status === 'need_precision' && config.i18n && config.i18n.needPrecision) || '', payload.status === 'need_precision' ? 'need-precision' : 'need-location');
 				this.renderOptions(Array.isArray(payload.options) ? payload.options : [], variationId, payload);
 				this.setVariationBinding(variationId);
-				this.placeAnswered(payload);
 				return;
 			}
 
@@ -385,7 +347,6 @@
 			this.setStatus('', '');
 			this.renderOptions(available, variationId, payload);
 			this.setVariationBinding(variationId);
-			this.placeAnswered(payload);
 		},
 
 		renderOptions: function (options, variationId, payload) {
@@ -525,8 +486,8 @@
 			}
 			panel.setAttribute('data-cetech-de-choice-panel', choice);
 			if (choice === 'delivery') {
-				var place = this.readMatchingLocation();
-				panel.setAttribute('data-cetech-de-locality', [place.area, place.city].filter(Boolean).join(', '));
+				var localityField = document.querySelector('[data-cetech-de-matching-location] [name="cetech_de_matching_city"]');
+				panel.setAttribute('data-cetech-de-locality', localityField && localityField.value ? String(localityField.value) : '');
 			}
 			if (hidden) {
 				panel.hidden = true;
@@ -690,9 +651,6 @@
 		},
 
 		showUnavailable: function (message) {
-			if (this.root) {
-				this.root.removeAttribute('data-cetech-de-restoring');
-			}
 			this.setStatus(message || ((config.i18n && config.i18n.unavailable) || ''), 'unavailable');
 			this.clearOptions(false);
 			this.syncSelectionLine();
@@ -703,9 +661,6 @@
 		},
 
 		showError: function (message) {
-			if (this.root) {
-				this.root.removeAttribute('data-cetech-de-restoring');
-			}
 			this.setNeedsDelivery(true);
 			this.setStatus(message || ((config.i18n && config.i18n.error) || ''), 'error');
 			this.clearOptions(false);

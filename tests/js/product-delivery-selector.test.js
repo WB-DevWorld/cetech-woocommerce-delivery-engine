@@ -12,8 +12,6 @@ const scriptSource = readFileSync(
 	'utf8'
 );
 
-beforeEach(() => window.localStorage.clear());
-
 function loadSelector() {
 	delete window.CetechDeProductDeliverySelector;
 	eval(scriptSource);
@@ -1590,10 +1588,9 @@ describe('Gate A 2.12: options on load while promised dates are on (refreshOnLoa
 		delete window.cetechDeMatchingLocation;
 	});
 
-	// WordPress prints a true of the script settings as "1".
-	it.each([true, '1'])('asks once on load when the page already holds a country, and shows the payload text (%s)', async (flag) => {
+	it('asks once on load when the page already holds a country, and shows the payload text', async () => {
 		document.body.innerHTML = simpleSelector('GH');
-		configure(flag);
+		configure(true);
 		const bodies = [];
 		recordFetch(bodies);
 
@@ -1725,7 +1722,6 @@ describe('Default country: only served places, and a price from the town alone',
 	const field = (name) => document.querySelector(`[name="cetech_de_matching_${name}"]`);
 	const of = (action) => bodies.filter((b) => b.get('action') === action);
 	async function type(town) {
-		field('city').focus();
 		field('city').value = town;
 		field('city').dispatchEvent(new Event('input', { bubbles: true }));
 		await wait(450);
@@ -1804,203 +1800,6 @@ describe('Default country: only served places, and a price from the town alone',
 		expect(note.textContent).toBe('We could not find “Tamale”.');
 		await type('Accra');
 		expect(note.hidden).toBe(true);
-	});
-});
-
-describe('The whole place first, and only once', () => {
-	const OK = {
-		status: 'ok', locality: 'Osu, Accra', has_delivery: true, has_pickup: true, default_key: 'a:delivery:1',
-		options: [
-			{ display_key: 'a:delivery:1', fulfilment_choice: 'delivery', delivery_offer_public_label: 'Same day', estimate_line: 'Today', price_text: 'GH₵80', is_available: true },
-			{ display_key: 'a:delivery:2', fulfilment_choice: 'delivery', delivery_offer_public_label: 'Next day', estimate_line: 'Tomorrow', price_text: 'GH₵50', is_available: true },
-			{ display_key: 'a:store_pickup:p1', fulfilment_choice: 'store_pickup', delivery_offer_public_label: 'Showroom', price_text: '', is_available: true },
-		],
-	};
-	const PLACE = { country: 'GH', state: 'AA', city: 'Accra', postcode: '', canonical_location_key: 'gh-accra', area: 'Osu', area_key: 'gh-osu', region_name: 'Greater Accra Region', region_key: 'gh-aa' };
-	let bodies;
-	let answer;
-	const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
-	const field = (name) => document.querySelector(`[name="cetech_de_matching_${name}"]`);
-	const of = (action) => bodies.filter((b) => b.get('action') === action);
-	const rootEl = () => document.querySelector('[data-cetech-de-selector]');
-	const line = () => document.querySelector('[data-cetech-de-selection-line]');
-	const saved = () => JSON.parse(window.localStorage.getItem('cetech_de_place'));
-	const save = (place) => window.localStorage.setItem('cetech_de_place', JSON.stringify({ savedAt: Date.now(), choice: 'delivery', location: PLACE, ...place }));
-
-	function show() {
-		document.body.innerHTML = `<form class="cart" data-product_id="16"><input name="quantity" value="1" />
-			<fieldset data-cetech-de-selector="1" data-product-id="16" data-cetech-de-has-delivery="1" data-cetech-de-has-pickup="1" data-cetech-de-active-choice="">
-				<legend>Delivery</legend>
-				<div data-cetech-de-location-panel="1" hidden>
-					<fieldset data-cetech-de-matching-location="1" data-cetech-de-asks-area="1" data-cetech-de-default-place="1">
-						<input type="hidden" name="cetech_de_matching_country" value="GH" />
-						<p data-cetech-de-field="region" data-cetech-de-reveal="region" hidden><label>Region / State</label><select name="cetech_de_matching_state"><option value="">Select…</option></select></p>
-						<p data-cetech-de-field="locality" data-cetech-de-reveal="locality" hidden><input type="search" name="cetech_de_matching_city" value="" /></p>
-						<ul class="cetech-de-locality-results" hidden></ul>
-						<div data-cetech-de-field="area" data-cetech-de-reveal="area" hidden><input type="text" name="cetech_de_matching_area" value="" /><input type="hidden" name="cetech_de_matching_area_key" data-cetech-de-area-key="1" value="" /><ul class="cetech-de-area-results" hidden></ul></div>
-						<input type="hidden" name="cetech_de_matching_postcode" value="" />
-						<input type="hidden" name="cetech_de_matching_location_key" data-cetech-de-location-key="1" value="" />
-					</fieldset>
-				</div>
-				<div data-cetech-de-status></div>
-				<div data-cetech-de-options>
-					<div class="cetech-de-fulfilment-choice"><label><input type="radio" name="cetech_de_fulfilment_ui" value="delivery" data-cetech-de-choice-switch="1" /></label><label><input type="radio" name="cetech_de_fulfilment_ui" value="store_pickup" data-cetech-de-choice-switch="1" /></label></div>
-					<div data-cetech-de-choice-panel="delivery" hidden></div>
-					<div data-cetech-de-choice-panel="store_pickup" hidden><p class="cetech-de-delivery-option"><label><input type="radio" name="cetech_de_delivery_option_key" value="a:store_pickup:p1" /><span class="cetech-de-delivery-option__label">Showroom</span></label></p></div>
-				</div>
-			</fieldset></form>`;
-		window.cetechDeMatchingLocation = {
-			ajaxUrl: '/ajax', action: 'options', nonce: 'n', productId: 16,
-			geography: { childrenAction: 'children', searchAction: 'search', postcodeAction: 'postcode' },
-			i18n: { needPrecisionRegion: 'Need region', needPrecision: 'Need town', needPrecisionArea: 'Need area', basketElsewhere: 'Your basket is going to %s.', basketMove: 'Send my whole basket to %s instead', basketMoveOn: 'One delivery.', basketMoveOff: 'Two deliveries.' },
-		};
-		window.fetch = async (_url, init) => {
-			const body = new URLSearchParams(String(init.body || ''));
-			bodies.push(body);
-			const data = {
-				children: { items: [{ key: 'gh-aa', name: 'Greater Accra Region', code: 'AA' }, { key: 'gh-ah', name: 'Ashanti Region', code: 'AH' }], has_pack: true, asks_area: true, label: 'Region / State' },
-				search: { items: [{ key: 'gh-accra', name: 'Accra', region: { key: 'gh-aa', name: 'Greater Accra Region', code: 'AA' } }], has_pack: true },
-				postcode: { visible: false, areas: [{ key: 'gh-osu', name: 'Osu' }, { key: 'gh-labone', name: 'Labone' }] },
-				options: answer,
-			}[body.get('action')];
-			return { json: async () => ({ success: true, data }) };
-		};
-		const api = loadSelector();
-		api.bindAll(document);
-		return api;
-	}
-	function choose(value) {
-		const input = document.querySelector(`[data-cetech-de-choice-switch][value="${value}"]`);
-		input.checked = true;
-		input.dispatchEvent(new Event('change', { bubbles: true }));
-	}
-	async function pickAccra() {
-		field('city').focus();
-		field('city').value = 'Acc';
-		field('city').dispatchEvent(new Event('input', { bubbles: true }));
-		await wait(330);
-		document.querySelector('.cetech-de-locality-results [role="option"]').click();
-		await wait(10);
-	}
-
-	beforeEach(() => {
-		delete window.CetechDeDeliveryStore;
-		bodies = [];
-		answer = OK;
-	});
-
-	it('asks for no price before the area, says what is missing, and then asks once', async () => {
-		show();
-		choose('delivery');
-		await wait(20);
-		const status = document.querySelector('[data-cetech-de-status]');
-		expect(status.textContent).toBe('Need region');
-		field('state').value = 'AA';
-		field('state').dispatchEvent(new Event('change', { bubbles: true }));
-		expect(status.textContent).toBe('Need town');
-		await pickAccra();
-		expect(status.textContent).toBe('Need area');
-		expect(field('area').closest('[data-cetech-de-reveal]').hidden).toBe(false);
-		expect(of('options')).toHaveLength(0);
-		expect(line().hidden).toBe(true);
-
-		field('area').focus();
-		field('area').value = 'osu';
-		field('area').dispatchEvent(new Event('input', { bubbles: true }));
-		await wait(300);
-		const near = Array.from(document.querySelectorAll('.cetech-de-area-results [role="option"]'));
-		expect(near.map((li) => li.textContent)).toEqual(['Osu']);
-		near[0].click();
-		await wait(20);
-
-		expect(of('options')).toHaveLength(1);
-		expect([of('options')[0].get('area'), of('options')[0].get('area_key')]).toEqual(['Osu', 'gh-osu']);
-		expect(of('search').filter((b) => b.get('near'))).toHaveLength(0);
-		expect(line().hidden).toBe(false);
-		expect(line().textContent).toContain('Osu, Accra');
-		expect(saved().location).toMatchObject({ city: 'Accra', area: 'Osu', region_name: 'Greater Accra Region' });
-	});
-
-	it('takes an area that is not on the list, and clears it with the town', async () => {
-		show();
-		choose('delivery');
-		await wait(20);
-		await pickAccra();
-		field('area').focus();
-		field('area').value = 'Behind the blue kiosk';
-		field('area').dispatchEvent(new Event('input', { bubbles: true }));
-		field('area').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-		await wait(20);
-		expect(of('options')).toHaveLength(1);
-		expect(of('options')[0].get('area')).toBe('Behind the blue kiosk');
-		expect(of('options')[0].get('area_key')).toBe('');
-
-		field('city').value = 'Tem';
-		field('city').dispatchEvent(new Event('input', { bubbles: true }));
-		expect(field('area').value).toBe('');
-	});
-
-	it('fills in the last place on the next product with one request, and keeps the last option', async () => {
-		save({ option: 'Next day' });
-		show();
-		await wait(20);
-		expect(bodies.map((b) => b.get('action'))).toEqual(['options']);
-		expect(bodies[0].get('area')).toBe('Osu');
-		expect(document.querySelector('[name="cetech_de_delivery_option_key"]:checked').value).toBe('a:delivery:2');
-		expect(line().hidden).toBe(false);
-
-		document.querySelector('[data-cetech-de-change]').click();
-		await wait(20);
-		expect(of('children')).toHaveLength(1);
-		expect(field('state').value).toBe('AA');
-		expect(field('city').value).toBe('Accra');
-		expect(field('area').value).toBe('Osu');
-	});
-
-	it('waits with a remembered place until Delivery is chosen when the last choice was pickup', async () => {
-		save({ choice: 'store_pickup' });
-		show();
-		await wait(20);
-		expect(bodies).toHaveLength(0);
-		expect(document.querySelector('[data-cetech-de-choice-switch]:checked')).toBeNull();
-		choose('delivery');
-		await wait(20);
-		expect(bodies.map((b) => b.get('action'))).toEqual(['options']);
-	});
-
-	it('forgets an old place, and prefers the place the server printed', async () => {
-		save({ savedAt: Date.now() - 100 * 86400000 });
-		show();
-		await wait(20);
-		expect(field('city').value).toBe('');
-		expect(bodies).toHaveLength(0);
-	});
-
-	it('says that the basket goes elsewhere and offers to bring it along', async () => {
-		save();
-		answer = { ...OK, basket: { place: 'Kumasi', items: 2 } };
-		const api = show();
-		await wait(20);
-		const note = document.querySelector('[data-cetech-de-basket-note]');
-		expect(note.textContent).toContain('Your basket is going to Kumasi.');
-		expect(note.textContent).toContain('Send my whole basket to Osu, Accra instead');
-		const box = note.querySelector('[name="cetech_de_move_basket"]');
-		expect(box.checked).toBe(true);
-		expect(api.storeApiExtensions().move_basket).toBe(true);
-		box.click();
-		expect(note.textContent).toContain('Two deliveries.');
-		expect(api.storeApiExtensions().move_basket).toBe(false);
-	});
-
-	it('works without browser storage', async () => {
-		const get = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
-		const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
-		show();
-		choose('delivery');
-		await wait(20);
-		expect(document.querySelector('[data-cetech-de-status]').textContent).toBe('Need region');
-		get.mockRestore();
-		set.mockRestore();
 	});
 });
 
@@ -2096,94 +1895,6 @@ describe('Add to cart pressed while the options are loading', () => {
 		await wait(10);
 		expect(added).toBe(0);
 		expect(status()).toBe('Select your town');
-	});
-
-	it('does not load the same place again when the shopper leaves the field', async () => {
-		start();
-		let asked = 0;
-		const answers = window.fetch;
-		window.fetch = (...all) => { asked += 1; return answers(...all); };
-		choosePlace();
-		choosePlace();
-		expect(asked).toBe(1);
-		reply.with(answer([option(11)]));
-		await wait(10);
-		choosePlace();
-		expect(asked).toBe(1);
-		button().click();
-		expect(added).toBe(1);
-	});
-
-	it('asks again when only the area changed, and not when its field is left', async () => {
-		start();
-		document.querySelector('[data-cetech-de-matching-location]').insertAdjacentHTML('beforeend', '<input type="text" name="cetech_de_matching_area" value="" />');
-		const asked = [];
-		const answers = window.fetch;
-		window.fetch = (url, init) => {
-			const sent = new URLSearchParams(init.body);
-			if (sent.has('area')) { // Not the search for areas near the town.
-				asked.push(sent.get('area'));
-			}
-			return answers(url, init);
-		};
-		choosePlace();
-		reply.with(answer([option(11)]));
-		await wait(10);
-		const area = document.querySelector('[name="cetech_de_matching_area"]');
-		area.value = 'Osu';
-		area.dispatchEvent(new Event('input', { bubbles: true }));
-		await wait(320);
-		reply.with(answer([option(11)]));
-		await wait(10);
-		area.dispatchEvent(new Event('change', { bubbles: true }));
-		expect(asked).toEqual(['', 'Osu']);
-		button().click();
-		expect(added).toBe(1);
-	});
-
-	it('loads the same place again after a failure', async () => {
-		start();
-		choosePlace();
-		const first = reply;
-		first.fail(new Error('network'));
-		await wait(10);
-		choosePlace();
-		expect(reply).not.toBe(first);
-	});
-
-	it('counts a press whose button moved away under a still pointer, and no other', () => {
-		start();
-		const down = (x, y) => { const event = new Event('pointerdown', { bubbles: true }); Object.assign(event, { clientX: x, clientY: y, button: 0 }); button().dispatchEvent(event); };
-		const up = (node, x, y) => node.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y }));
-		const form = document.querySelector('form.cart');
-		down(50, 50);
-		up(form, 51, 50);
-		expect(added).toBe(1);
-		up(form, 51, 50);
-		down(50, 50);
-		up(form, 50, 90);
-		down(50, 50);
-		up(document.querySelector('.theme-wishlist'), 50, 50);
-		expect(added).toBe(1);
-		down(50, 50);
-		up(button(), 50, 50);
-		expect(added).toBe(2);
-	});
-
-	it('says a refusal above the button when the theme adds in the background', () => {
-		start();
-		const box = document.querySelector('[data-cetech-de-selector]');
-		box.getClientRects = () => [1];
-		const said = () => (document.querySelector('[data-cetech-de-ask]') || {}).textContent;
-		const back = (notices, data = 'cetech_de_delivery_option_key=x&action=theme_add&add-to-cart=16') => window.CetechDeProductDeliverySelector.showRefusal({}, { responseJSON: { notices } }, { data });
-		back('<ul class="woocommerce-error"><li>Not delivered <b>there</b>.</li></ul>', 'action=other');
-		back('<ul class="woocommerce-error"><li>No</li></ul>', 'cetech_de_x=1&add-to-cart=99');
-		expect(said()).toBeUndefined();
-		back('<ul class="woocommerce-error"><li>Not delivered <b>there</b>.</li></ul>');
-		expect(said()).toBe('Not delivered there.');
-		expect(document.querySelector('[data-cetech-de-ask] b')).toBe(null);
-		back('<div class="woocommerce-message">Added</div>');
-		expect(said()).toBeUndefined();
 	});
 
 	it('goes on when the options cannot be loaded', async () => {

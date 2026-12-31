@@ -189,7 +189,6 @@ final class PersonalDataHooks {
 				$person['phone'] ?? '',
 				$address['address_1'] ?? '',
 				$address['address_2'] ?? '',
-				$address['area'] ?? '',
 				$address['city'] ?? '',
 				$address['state'] ?? '',
 				$address['postcode'] ?? '',

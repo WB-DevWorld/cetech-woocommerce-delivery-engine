@@ -19,24 +19,6 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
-## 1.0.0-m3.0-dev.54.8, 31 December 2026 (development, database 16)
-
-`dev.54.7` plus the complete delivery place, asked for by the owner on 31 December. Not merged: the same work is in `dev.63`.
-
-- **Changed:** where a place list is loaded, the product page shows a delivery price or promise only when region, city or town, and area are given. Before, the region alone could be enough. Pickup needs no place. Items that were in the basket before the update keep their price without an area.
-- **Changed:** the field is called "Region / State". In countries with another word, such as Province or County, that word stays.
-- **Added:** an area field with places near the chosen town. A town or area that is not on the list can be typed.
-- **Added:** the last complete place is remembered and filled in on every other product, also for guests and on pages from a page cache. "Change" is always there. The browser keeps region, town, area and the chosen option for 90 days, never the street, name or phone.
-- **Added:** the area goes along to the cart, both checkouts, the order's delivery address (second address line), the REST API and exports of personal data. A checkout that opens without an address starts with the chosen region and town.
-- **Added:** a Delivery Area that holds a single town or area also prices a place that was typed by name ([how to](docs/operations/OPERATIONS_GUIDE.md#a-price-for-one-town-or-one-area)). A charge for the area wins over one for its town.
-- **Added:** when a product goes to another place than the basket, the page offers to send the whole basket there. A message names what moved. Without the tick, the cart shows a second delivery with its own price.
-- **Changed:** the list of towns begins with the exact name. "Tema" came after 25 of its own communities.
-- **Fixed:** a product page that already knew the place showed the general text ("Monday to Saturday") instead of the promised date, because the script did not recognise the switch for it.
-- **Fixed:** leaving a field to press "Add to cart" could lose the press, because the options loaded again and moved the button. A refusal that a theme receives in the background is now also said above the button.
-- **After installing:** clear the page cache. Pages stored before the update don't have the area field.
-- **Going back:** `dev.54.7` reads baskets and orders with an area and can prepare their shipments. It doesn't show the area on the product page or in the cart, but the order's address keeps it. This doesn't hold for orders made through the saved-quote feature, which is off on the shop: older versions refuse their records when they hold an area.
-- **Database:** no change.
-
 ## 1.0.0-m3.0-dev.54.7, 31 December 2026 (development, database 16)
 
 `dev.54.6` with the time our plugin needs per step more than halved again, for the shop that runs the `dev.54` line. Not merged: the same work is in `dev.62`.

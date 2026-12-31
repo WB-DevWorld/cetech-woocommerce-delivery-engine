@@ -7,13 +7,9 @@ namespace CetechDeliveryEngine\Domain\CustomerContext;
 /**
  * Customer-owned matching location (Delivery Area / rate destination).
  *
- * Identity fields: country, state, city, area, postcode. No street or recipient. The area is a
- * neighbourhood inside the town ("Osu" in Accra), in the customer's own words; its key is known only
- * when the area is in the town list. Places saved before areas existed have none.
+ * Identity fields: country, state, city, postcode. No street or recipient.
  */
 final class MatchingLocation {
-
-	public const MAX_AREA_LENGTH = 80;
 
 	private function __construct(
 		public readonly string $country,
@@ -24,10 +20,7 @@ final class MatchingLocation {
 		public readonly string $state_identity,
 		public readonly string $city_identity,
 		public readonly string $postcode_identity,
-		public readonly string $canonical_location_key = '',
-		public readonly string $area = '',
-		public readonly string $area_identity = '',
-		public readonly string $area_key = ''
+		public readonly string $canonical_location_key = ''
 	) {
 	}
 
@@ -39,8 +32,8 @@ final class MatchingLocation {
 		$state_raw   = (string) ( $raw['state'] ?? '' );
 		$city_raw    = (string) ( $raw['city'] ?? '' );
 		$postcode    = (string) ( $raw['postcode'] ?? $raw['zip'] ?? '' );
-		$canonical   = self::plain_key( $raw['canonical_location_key'] ?? $raw['location_key'] ?? '' );
-		$area        = is_scalar( $raw['area'] ?? '' ) ? self::area_text( (string) ( $raw['area'] ?? '' ) ) : '';
+		$canonical   = trim( (string) ( $raw['canonical_location_key'] ?? $raw['location_key'] ?? '' ) );
+		$canonical   = preg_replace( '/[^a-zA-Z0-9\-]/', '', $canonical ) ?? '';
 
 		$country = LocationNormalizer::countryDisplay( $country_raw );
 		$state   = LocationNormalizer::stateDisplay( $country, $state_raw );
@@ -54,32 +47,8 @@ final class MatchingLocation {
 			LocationNormalizer::state( $country, $state_raw ),
 			LocationNormalizer::cityIdentity( $city_raw ),
 			LocationNormalizer::postcode( $postcode ),
-			$canonical,
-			$area,
-			LocationNormalizer::cityIdentity( $area ),
-			'' === $area ? '' : self::plain_key( $raw['area_key'] ?? '' )
+			$canonical
 		);
-	}
-
-	private static function plain_key( mixed $key ): string {
-		return is_scalar( $key ) ? ( preg_replace( '/[^a-zA-Z0-9\-]/', '', trim( (string) $key ) ) ?? '' ) : '';
-	}
-
-	/** Customers write areas themselves, so the text is made plain and kept short. */
-	private static function area_text( string $area ): string {
-		$area = LocationNormalizer::cityDisplay( preg_replace( '/[<>\x00-\x1F\x7F]/u', ' ', $area ) ?? '' );
-
-		return trim( function_exists( 'mb_substr' ) ? mb_substr( $area, 0, self::MAX_AREA_LENGTH ) : substr( $area, 0, self::MAX_AREA_LENGTH ) );
-	}
-
-	/** The same place with another area. */
-	public function withArea( string $area, string $area_key = '' ): self {
-		return self::fromInput( [ 'area' => $area, 'area_key' => $area_key ] + $this->toArray() );
-	}
-
-	/** The fields a session, a cookie-free store or a request carries, and nothing derived. */
-	public function toInput(): array {
-		return array_intersect_key( $this->toArray(), array_flip( [ 'country', 'state', 'city', 'postcode', 'canonical_location_key', 'area', 'area_key' ] ) );
 	}
 
 	public function isPresent(): bool {
@@ -92,8 +61,7 @@ final class MatchingLocation {
 			$this->state_identity,
 			$this->city_identity,
 			$this->postcode_identity,
-			$this->canonical_location_key,
-			$this->area_identity
+			$this->canonical_location_key
 		);
 	}
 
@@ -102,18 +70,14 @@ final class MatchingLocation {
 	 *
 	 * The location key is stored only when the customer picks a suggestion, so a town typed in full
 	 * has none. A missing key is not a different place; two different keys are, because they tell
-	 * apart towns that share a name. In the same way a place without an area is not a different
-	 * place, but two different areas of one town are.
+	 * apart towns that share a name.
 	 */
 	public function isSamePlaceAs( self $other ): bool {
 		return $this->isPresent()
 			&& $this->identity_without_key() === $other->identity_without_key()
 			&& ( '' === $this->canonical_location_key
 				|| '' === $other->canonical_location_key
-				|| $this->canonical_location_key === $other->canonical_location_key )
-			&& ( '' === $this->area_identity
-				|| '' === $other->area_identity
-				|| $this->area_identity === $other->area_identity );
+				|| $this->canonical_location_key === $other->canonical_location_key );
 	}
 
 	/**
@@ -133,7 +97,7 @@ final class MatchingLocation {
 		$same_key   = $keys_known && $this->canonical_location_key === $address->canonical_location_key;
 		$differ     = static fn ( string $chosen, string $typed ): bool => '' !== $chosen && '' !== $typed && $chosen !== $typed;
 
-		if ( $differ( $this->postcode_identity, $address->postcode_identity ) || $differ( $this->area_identity, $address->area_identity ) ) {
+		if ( $differ( $this->postcode_identity, $address->postcode_identity ) ) {
 			return null;
 		}
 		if ( ! $same_key ) {
@@ -155,8 +119,6 @@ final class MatchingLocation {
 				'canonical_location_key' => '' !== $this->canonical_location_key && ( '' !== $this->city || '' === $address->city )
 					? $this->canonical_location_key
 					: $address->canonical_location_key,
-				'area'                   => '' !== $this->area ? $this->area : $address->area,
-				'area_key'               => '' !== $this->area ? $this->area_key : $address->area_key,
 			]
 		);
 	}
@@ -165,25 +127,16 @@ final class MatchingLocation {
 	 * @param list<self> $locations
 	 */
 	public static function countDistinctPlaces( array $locations ): int {
-		$keys  = [];
-		$areas = [];
+		$keys = [];
 		foreach ( $locations as $location ) {
 			$place          = $location->identity_without_key();
 			$keys[ $place ] = $keys[ $place ] ?? [];
-			if ( '' !== $location->area_identity ) {
-				$areas[ $place ][ $location->area_identity ] = true;
-			}
 			if ( '' !== $location->canonical_location_key ) {
 				$keys[ $place ][ $location->canonical_location_key ] = true;
 			}
 		}
 
-		$count = 0;
-		foreach ( $keys as $place => $known ) {
-			$count += max( 1, count( $known ), count( $areas[ $place ] ?? [] ) );
-		}
-
-		return $count;
+		return array_sum( array_map( static fn ( array $known ): int => max( 1, count( $known ) ), $keys ) );
 	}
 
 	private function identity_without_key(): string {
@@ -207,12 +160,7 @@ final class MatchingLocation {
 			'city'                    => $this->city,
 			'postcode'                => $this->postcode,
 			'canonical_location_key'  => $this->canonical_location_key,
-		] + $this->areaFields();
-	}
-
-	/** Left out when there is no area, so the package of an older line stays what it was. */
-	private function areaFields(): array {
-		return '' === $this->area ? [] : array_filter( [ 'area' => $this->area, 'area_key' => $this->area_key ], static fn ( string $value ): bool => '' !== $value );
+		];
 	}
 
 	/**
@@ -229,7 +177,7 @@ final class MatchingLocation {
 			'address'                => $address,
 			'address_2'              => $address_2,
 			'canonical_location_key' => $this->canonical_location_key,
-		] + $this->areaFields();
+		];
 	}
 
 	/**
@@ -242,7 +190,7 @@ final class MatchingLocation {
 	public function publicLocalityLabel(): string {
 		$city = trim( $this->city );
 		if ( '' !== $city ) {
-			return '' === $this->area || $this->area_identity === $this->city_identity ? $city : $this->area . ', ' . $city;
+			return $city;
 		}
 
 		$region = LocationNormalizer::stateLabel( $this->country, $this->state );
@@ -269,7 +217,7 @@ final class MatchingLocation {
 			'city_identity'           => $this->city_identity,
 			'postcode_identity'       => $this->postcode_identity,
 			'canonical_location_key'  => $this->canonical_location_key,
-		] + ( '' === $this->area ? [] : [ 'area' => $this->area, 'area_identity' => $this->area_identity, 'area_key' => $this->area_key ] );
+		];
 	}
 
 	/**

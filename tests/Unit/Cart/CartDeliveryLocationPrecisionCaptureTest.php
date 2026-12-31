@@ -135,7 +135,6 @@ final class CartDeliveryLocationPrecisionCaptureTest extends TestCase {
 		$_POST[ CartDeliverySelectionCapture::POST_MATCHING_CITY ]       = $matching->city;
 		$_POST[ CartDeliverySelectionCapture::POST_MATCHING_POSTCODE ]   = $matching->postcode;
 		$_POST[ CartDeliverySelectionCapture::POST_MATCHING_LOCATION_KEY ] = $matching->canonical_location_key;
-		$_POST[ CartDeliverySelectionCapture::POST_MATCHING_AREA ]         = $matching->area;
 	}
 
 	private function greater_accra(): MatchingLocation {
@@ -150,6 +149,6 @@ final class CartDeliveryLocationPrecisionCaptureTest extends TestCase {
 	private function accra(): MatchingLocation {
 		$fx = ( new ShopperLocationPrecisionFixture() )->with_usable_gh_pack();
 
-		return $fx->whole( $fx->matching_accra() );
+		return $fx->matching_accra();
 	}
 }

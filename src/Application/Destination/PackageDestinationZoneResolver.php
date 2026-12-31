@@ -41,8 +41,6 @@ final class PackageDestinationZoneResolver implements PackageDestinationZoneReso
 			(string) ( $destination['postcode'] ?? '' ),
 			[
 				'canonical_location_key' => (string) ( $destination['canonical_location_key'] ?? '' ),
-				'area'                   => (string) ( $destination['area'] ?? '' ),
-				'area_key'               => (string) ( $destination['area_key'] ?? '' ),
 				'state'                  => (string) ( $destination['state'] ?? '' ),
 				'state_label'            => (string) ( $destination['state_label'] ?? $destination['state'] ?? '' ),
 				'resolution_context'     => (string) ( $destination['resolution_context'] ?? CanonicalResolutionContext::WooCommerceDestination->value ),

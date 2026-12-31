@@ -76,7 +76,7 @@ final class ProductDeliverySelectorPrecisionRendererTest extends TestCase {
 		$fx = ( new ShopperLocationPrecisionFixture() )->with_usable_gh_pack();
 		$fx->add_greater_accra_entire_area();
 		$fx->add_accra_selected_descendants();
-		$this->remember( $fx->whole( $fx->matching_accra() ) );
+		$this->remember( $fx->matching_accra() );
 
 		$html = $this->render( $fx, [ $this->priced_delivery(), $this->pickup() ] );
 
