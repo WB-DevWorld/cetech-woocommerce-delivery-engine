@@ -111,7 +111,8 @@ final class PromiseDatesModule implements PluginModule {
 		}
 
 		$destination                       = $location->toWcPackageDestination();
-		$destination['resolution_context'] = CanonicalResolutionContext::ShopperSelector->value;
+		// A typed town counts exactly as at the checkout, so both show the same price.
+		$destination['resolution_context'] = CanonicalResolutionContext::WooCommerceDestination->value;
 
 		return $destination;
 	}

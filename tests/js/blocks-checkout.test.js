@@ -477,7 +477,7 @@ describe('Blocks DOM customer editor hardening', () => {
 		field('city').value = 'Kumasi';
 		editor.querySelector('.cetech-de-blocks-editor__update').click();
 		expect(extensionCartUpdate.mock.calls[0][0].data.matching_location).toEqual({
-			country: 'GH', state: 'AH', city: 'Kumasi', postcode: '', canonical_location_key: ''
+			country: 'GH', state: 'AH', city: 'Kumasi', postcode: '', canonical_location_key: '', area: '', area_key: ''
 		});
 
 		field('country').value = 'TG';

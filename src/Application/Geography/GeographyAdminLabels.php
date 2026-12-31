@@ -11,6 +11,17 @@ use CetechDeliveryEngine\Domain\CustomerContext\WooCommerceRegions;
  */
 final class GeographyAdminLabels {
 
+	/**
+	 * The label shoppers read. "Region" and "State" are one label for them; a country with a word of
+	 * its own, such as Province or County, keeps it.
+	 */
+	public static function shopper_label( string $country_code ): string {
+		$label = self::administrative_area_label( $country_code );
+		$plain = [ 'Region', 'State', __( 'Region', 'cetech-woocommerce-delivery-engine' ), __( 'State', 'cetech-woocommerce-delivery-engine' ) ];
+
+		return in_array( $label, $plain, true ) ? __( 'Region / State', 'cetech-woocommerce-delivery-engine' ) : $label;
+	}
+
 	public static function administrative_area_label( string $country_code ): string {
 		$country_code = strtoupper( trim( $country_code ) );
 		$from_woo     = self::woocommerce_state_label( $country_code );
