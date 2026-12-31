@@ -1178,3 +1178,14 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Action:** The page says it above the button and moves to the missing field. The server's check is unchanged. A browser order test asks that both the message and the button are on the screen.
 - **What we learned:** A right message in the wrong place is no message.
 - **Recommendation:** For every refusal, test that the words are visible from the button that was pressed. Try each place of a theme that has "Add to cart", also the quick view and a bar that stays on screen.
+
+### 106. A shipment is not a delivery stop
+
+**Certainty:** Verified in the code and with the plugin's own price code on a test copy (`dev.54.1`, the same code in `dev.58`), 31 December 2026.
+
+- **Context:** The owner asked how one customer should pay for several products to one address.
+- **Challenge:** The worry was that the fee is multiplied by the number of products. It isn't. Ten products of one kind pay once. But five small products with five suppliers pay five times, to the same door.
+- **Root cause:** One idea, the delivery group, does two jobs. It tells staff what is packed together, and it decides what is charged. The second should follow the arrival at the customer's door.
+- **Action:** The rule is written down in the [operations guide](docs/operations/OPERATIONS_GUIDE.md#when-a-cart-pays-more-than-one-delivery-fee). Code is unchanged.
+- **What we learned:** The product page repeats the full fee on each product, so a right charge looks like a wrong one.
+- **Recommendation:** Keep order, shipment and delivery stop apart in every design. Test prices with mixed carts, not only with several products of one kind.
