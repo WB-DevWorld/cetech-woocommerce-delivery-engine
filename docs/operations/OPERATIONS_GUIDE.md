@@ -134,7 +134,9 @@ What to know:
 
 **What does not exist (gap):** no dashboard, no uptime check that places an order. The log is only read when somebody looks. **RECOMMENDED** before going live: run `doctor` from the server's scheduler and have it write to a person.
 
-Logs leave out suppliers, origins, costs and customer details. How long they are kept is WooCommerce's setting.
+The plugin's own log leaves out suppliers, origins, costs and customer details. How long it is kept is WooCommerce's setting.
+
+**The PHP error log is different.** When the database refuses to save something, WordPress writes the whole command there, with the customer's name, address and phone number if they were in it. Read it on the server, and search it for such lines before any part goes into an issue, a pull request or a chat.
 
 ## Riders
 
