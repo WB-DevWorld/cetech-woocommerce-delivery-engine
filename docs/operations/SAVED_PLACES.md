@@ -41,7 +41,7 @@ The CETECH shop on Medusa and the Matlao shop were asked to follow the same ones
 
 ## Data
 
-One entry in the customer's profile, `cetech_de_saved_places`: name, receiver, phone and address of each place. Nobody else's page or the REST API shows it.
+One entry in the customer's profile, `_cetech_de_saved_places`: name, receiver, phone and address of each place. The underscore in front matters: WooCommerce's customer API gives fields without one to every connected system. Nobody else's page or the REST API shows it.
 
 | When | What happens |
 | --- | --- |

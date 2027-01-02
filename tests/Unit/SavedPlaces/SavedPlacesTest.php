@@ -52,6 +52,11 @@ final class SavedPlacesTest extends TestCase {
 		self::assertSame( [], $this->places->of( 0 ) );
 	}
 
+	/** WooCommerce's customer API gives every other field to connected systems. personal-data-erase.php asks the real API. */
+	public function test_the_field_is_hidden_from_the_customer_api(): void {
+		self::assertStringStartsWith( '_', SavedPlaces::USER_META_KEY );
+	}
+
 	public function test_one_name_means_one_door(): void {
 		$this->add( self::HOME );
 

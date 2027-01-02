@@ -192,7 +192,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | wp_user_api | `_cetech_de_shipments_reviewed_event_id` | user_preferences |  |
 | wp_user_api | `cetech_de_bulk_list_per_page` | user_preferences |  |
 | wp_user_api | `cetech_de_shopping_destination` | user_preferences |  |
-| wp_user_api | `cetech_de_saved_places` | user_preferences |  |
+| wp_user_api | `_cetech_de_saved_places` | user_preferences |  |
 | woo_session | `cetech_de_quote_payment_continuation` | customer_context |  |
 | woo_session | `cetech_de_browsing_matching_location` | customer_context |  |
 | woo_session | `cetech_de_pickup_days_shown` | customer_context |  |

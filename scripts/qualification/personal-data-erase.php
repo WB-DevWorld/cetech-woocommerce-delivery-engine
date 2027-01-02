@@ -138,6 +138,10 @@ $cetech_user = wp_insert_user( [ 'user_login' => 'saved-places-41', 'user_email'
 $cetech_check( is_int( $cetech_user ), 'the test account was not made' );
 update_user_meta( $cetech_user, SavedPlaces::USER_META_KEY, [ [ 'id' => 'a', 'name' => 'Savedhome41', 'usual' => true, 'country' => 'GH', 'state' => 'AA', 'city' => 'Accra', 'area' => 'Osu', 'address_1' => '9 Quuxroad41', 'address_2' => '', 'first_name' => 'Efua41', 'last_name' => 'Testperson41', 'phone' => '020004177' ] ] );
 $cetech_words[] = 'Savedhome41';
+// Connected systems read customers over WooCommerce's API. It leaves out only fields that begin with an underscore.
+$cetech_answer = rest_do_request( new WP_REST_Request( 'GET', "/wc/v3/customers/{$cetech_user}" ) );
+$cetech_check( 200 === $cetech_answer->get_status(), "WooCommerce's API did not give the test customer" );
+$cetech_check( ! str_contains( (string) wp_json_encode( $cetech_answer->get_data() ), 'Savedhome41' ), "WooCommerce's API gives the saved places to other systems" );
 $cetech_check( count( $cetech_search( $cetech_words ) ) > 15, 'the search does not find the test customer before the erase' );
 $cetech_check( str_contains( (string) json_encode( $cetech_run( 'exporters', $cetech_email ) ), 'TRACK41' ), 'the export has no tracking number' );
 $cetech_check( str_contains( (string) json_encode( $cetech_run( 'exporters', $cetech_email ) ), 'Gatenote41' ), 'the export has no message to the fulfilment team' );

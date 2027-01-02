@@ -17,7 +17,7 @@ use CetechDeliveryEngine\Domain\SavedPlace\SavedPlace;
  */
 final class SavedPlaces {
 
-	public const USER_META_KEY = 'cetech_de_saved_places';
+	public const USER_META_KEY = '_cetech_de_saved_places';
 
 	/** The place picked on a product page, until the checkout has filled it in. */
 	public const PICKED_SESSION_KEY = 'cetech_de_picked_saved_place';

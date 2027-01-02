@@ -193,7 +193,7 @@ final class DataLifecycleManifest {
 		// Signed-in shopper's advisory destination (EmbedNames::DESTINATION_USER_META_KEY).
 		'cetech_de_shopping_destination',
 		// A signed-in customer's own delivery places (SavedPlaces::USER_META_KEY).
-		'cetech_de_saved_places',
+		'_cetech_de_saved_places',
 	];
 	public const WOO_SESSION_KEYS = [
 		'cetech_de_quote_payment_continuation',

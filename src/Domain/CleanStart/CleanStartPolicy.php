@@ -115,7 +115,7 @@ final class CleanStartPolicy {
 	];
 
 	/** Customers wrote these themselves, and they name no delivery setting. */
-	public const KEPT_USER_META = [ 'cetech_de_saved_places' ];
+	public const KEPT_USER_META = [ '_cetech_de_saved_places' ];
 
 	/** A session or saved cart holding any of these is removed whole; other sessions and carts are not touched. */
 	public const CLEARED_SESSION_KEYS = [
