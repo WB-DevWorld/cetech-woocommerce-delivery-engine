@@ -283,6 +283,24 @@ From `dev.56`, goods from the shop's own stock can go abroad:
 3. Use prices by weight. The highest step reached is the price, and it stays the same above the last step. A product without a weight pays the lowest price. A price per kilogram and the volumetric weight of light, bulky goods are not built.
 4. Place one whole order for each country.
 
+### Fees of each product, abroad
+
+From `dev.66`. For goods whose delivery, import duty and customs fee differ too much for prices by weight.
+
+1. Do steps 1 and 2 above. On the charge, choose **Delivery, import duty and customs fee of each product**, leave the delivery fee at 0 and add no price rules.
+2. Turn on the REST API switch and give the system that owns the amounts a WooCommerce key with read/write. Its user needs `manage_woocommerce`. Staff type the amounts there, once. They can't be typed in WordPress.
+3. That system [sends the amounts](../api/README.md#fees-per-product-and-country). A product or size without a row for a country can't be sent there: the customer reads that delivery isn't available.
+4. Place one order with one piece, and one with two different products.
+
+What to know:
+
+- Import duty and customs fee count for each piece, and so does delivery. With an amount for "further piece", the dearest piece pays delivery in full and the others pay that lower amount.
+- Only pieces that go out as one delivery are counted together. Two Delivery Options in one cart are two deliveries.
+- Customers see one price, with "(import duty included)" when duty or customs is above zero. Type a zero where nothing is included, so that the page doesn't promise it.
+- "Free from" an order value doesn't work with this way of charging.
+- Translated copies of a product (WPML) have an ID of their own. Send the amounts for the SKU, then check the translated page too. This wasn't tried.
+- An order already placed keeps its amounts.
+
 ## Pause checkout
 
 With `enable_emergency_pause_control` on, an administrator can stop all checkouts with a reason and an end time, from the admin or with `wp cetech-de pause start --reason="..." --user=<login>`. Resume with `pause resume`. Every change is recorded. See [INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md).

@@ -9,6 +9,7 @@ use CetechDeliveryEngine\Application\Cart\CartCustomerContextMutationService;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
 use CetechDeliveryEngine\Application\Currency\ShopCurrency;
+use CetechDeliveryEngine\Application\RateQuote\ParcelContents;
 use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionValidatorInterface;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
 use CetechDeliveryEngine\Domain\CustomerContext\DeliveryAddress;
@@ -147,7 +148,7 @@ final class ApplyCustomerContextToEligibleLinesService {
 			$dest     = $location->toWcPackageDestination();
 			$currency = ShopCurrency::of_cart( 'USD' );
 
-			if ( $offer_id <= 0 || ! $this->quote_probe->offer_quotes_for_destination( $offer_id, $dest, $currency ) ) {
+			if ( $offer_id <= 0 || ! $this->quote_probe->offer_quotes_for_destination( $offer_id, $dest, $currency, ParcelContents::of_cart_items( [ $item ] ) ) ) {
 				$skipped[] = [
 					'key'    => (string) $key,
 					'name'   => $name,
@@ -253,7 +254,7 @@ final class ApplyCustomerContextToEligibleLinesService {
 				! $address->isComplete() => self::REFUSED_INCOMPLETE,
 				null !== $mixed_up => self::REFUSED_TOWN_REGION,
 				! $place instanceof MatchingLocation => self::REFUSED_OTHER_PLACE,
-				! $this->quote_probe->offer_quotes_for_destination( $offer_id, $place->toWcPackageDestination(), $currency ) => self::REFUSED_NOT_SERVED,
+				! $this->quote_probe->offer_quotes_for_destination( $offer_id, $place->toWcPackageDestination(), $currency, ParcelContents::of_cart_items( [ $item ] ) ) => self::REFUSED_NOT_SERVED,
 				default => '',
 			};
 
@@ -396,7 +397,7 @@ final class ApplyCustomerContextToEligibleLinesService {
 			$offer_id = isset( $intent['delivery_offer_id'] ) ? (int) $intent['delivery_offer_id'] : 0;
 			$currency = ShopCurrency::of_cart( 'GHS' );
 
-			if ( $offer_id <= 0 || ! $this->quote_probe->offer_quotes_for_destination( $offer_id, $line_address->toWcPackageDestination(), $currency ) ) {
+			if ( $offer_id <= 0 || ! $this->quote_probe->offer_quotes_for_destination( $offer_id, $line_address->toWcPackageDestination(), $currency, ParcelContents::of_cart_items( [ $item ] ) ) ) {
 				$skipped[] = [
 					'key'    => (string) $key,
 					'name'   => $name,

@@ -24,6 +24,15 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.66, 2 January 2027 (development, database 16)
+
+Delivery, import duty and customs fee of each product, per country, asked for by the owner on 2 January ([decision 72](docs/knowledge/TECHNICAL_DECISIONS.md)). On top of `dev.63`; `dev.64` and `dev.65` are separate.
+
+- **Added:** a third way of charging on a Delivery Charge, "Delivery, import duty and customs fee of each product". [How to set it up](docs/operations/OPERATIONS_GUIDE.md#fees-of-each-product-abroad).
+- **Added:** `POST /product-fees` and `GET /product-fees/read` in the [API](docs/api/README.md#fees-per-product-and-country), for the system that owns the amounts.
+- **Added:** the order's delivery line carries the three parts, and WooCommerce's order API gives them to connected systems. Customers see one price with "import duty included".
+- A product without fees for a country can't be sent there. It is never free.
+
 ## 1.0.0-m3.0-dev.63, 31 December 2026 (development, database 16)
 
 The complete delivery place, asked for by the owner on 31 December ([decision 67](docs/knowledge/TECHNICAL_DECISIONS.md)). `dev.54.8` is the same change for the shop on the `dev.54` line.

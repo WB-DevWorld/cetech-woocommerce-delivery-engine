@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Infrastructure\WooCommerce\Shipping;
 
 use CetechDeliveryEngine\Application\Currency\ConvertedShippingRates;
 use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
+use CetechDeliveryEngine\Application\ProductFees\ChargeParts;
 use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
 use CetechDeliveryEngine\Application\Shipping\SelectedOfferShippingMethodLabel;
 use CetechDeliveryEngine\Application\Shipping\SelectedOfferShippingRateCalculator;
@@ -100,6 +101,10 @@ final class SelectedOfferShippingMethod extends WC_Shipping_Method {
 		$label = $this->label_for_package( $meta );
 		$suffix = $this->rate_suffix_for_package( $meta );
 
+		if ( true === $result->parts?->has_import_charges() ) {
+			$label = ChargeParts::with_note( $label );
+		}
+
 		$this->add_rate(
 			[
 				'id'    => $this->get_rate_id( $suffix ),
@@ -107,7 +112,7 @@ final class SelectedOfferShippingMethod extends WC_Shipping_Method {
 				'cost'  => max( 0, (float) ConvertedShippingRates::hand_over( $this->get_rate_id( $suffix ), $result->total_amount ) ),
 				'meta_data' => [
 					'cetech_de_group_id' => is_array( $meta ) ? (string) ( $meta['group_id'] ?? '' ) : '',
-				] + ( $result->fee_after_order ? [ FeeAfterOrder::RATE_META_KEY => FeeAfterOrder::RATE_META_VALUE ] : [] ),
+				] + ( $result->fee_after_order ? [ FeeAfterOrder::RATE_META_KEY => FeeAfterOrder::RATE_META_VALUE ] : [] ) + ( $result->parts?->rate_meta() ?? [] ),
 			]
 		);
 

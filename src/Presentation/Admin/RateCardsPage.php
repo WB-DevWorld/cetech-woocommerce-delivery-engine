@@ -174,7 +174,7 @@ final class RateCardsPage {
 					'<strong>' . esc_html( $charge_name ) . '</strong>',
 					esc_html( $this->charge_how_label( (string) ( $record['charge_type'] ?? '' ) ) ),
 					esc_html( $zone_label . ' / ' . $offer_label ),
-					esc_html( AdminUiHelper::format_money( (string) ( $record['base_amount'] ?? '' ), (string) ( $record['base_currency'] ?? '' ) ) ) . $this->price_rules_summary( $record ),
+					esc_html( RateCardChargeType::ProductFees->value === ( $record['charge_type'] ?? '' ) ? __( 'Set on each product', 'cetech-woocommerce-delivery-engine' ) : AdminUiHelper::format_money( (string) ( $record['base_amount'] ?? '' ), (string) ( $record['base_currency'] ?? '' ) ) ) . $this->price_rules_summary( $record ),
 					AdminUiHelper::record_status_badge( (string) ( $record['status'] ?? '' ) ),
 					$this->render_actions( $id ),
 				];
@@ -392,6 +392,7 @@ final class RateCardsPage {
 		foreach ( $this->charge_type_options() as $value => $label ) {
 			echo '<p><label><input type="radio" name="charge_type" value="' . esc_attr( $value ) . '" ' . checked( $selected_charge, $value, false ) . ' /> ' . esc_html( $label ) . '</label></p>';
 		}
+		echo '<p class="description">' . esc_html__( 'Fees of each product come from your stock system, per country. Then leave the delivery fee below at 0 and add no price rules. A product without fees for a country cannot be sent there.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
 		echo '</fieldset>';
 		AdminPageLayout::close_form_panel();
 
@@ -1279,6 +1280,7 @@ final class RateCardsPage {
 		return [
 			RateCardChargeType::FixedPerShipment->value => __( 'Flat amount per delivery', 'cetech-woocommerce-delivery-engine' ),
 			RateCardChargeType::FixedPerItem->value => __( 'Amount per item', 'cetech-woocommerce-delivery-engine' ),
+			RateCardChargeType::ProductFees->value => __( 'Delivery, import duty and customs fee of each product', 'cetech-woocommerce-delivery-engine' ),
 		];
 	}
 

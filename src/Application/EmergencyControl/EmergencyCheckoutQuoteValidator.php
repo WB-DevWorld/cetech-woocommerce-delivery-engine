@@ -281,7 +281,7 @@ final class EmergencyCheckoutQuoteValidator implements EmergencyOrderQuoteValida
 			if ( ! is_int( $zone ) || $zone < 1 ) {
 				return null;
 			}
-			$request = new RateQuoteRequest( $line->delivery_offer_id, $zone, $quantity, new CurrencyCode( $currency ), $line->product_id, $line->variation_id, $line->rule_id, $dimensions['logistics_profile_id'], $dimensions['supplier_id'], $dimensions['origin_id'], $line->fulfilment_availability, $line->fulfilment_choice, $price_rules, $contents );
+			$request = new RateQuoteRequest( $line->delivery_offer_id, $zone, $quantity, new CurrencyCode( $currency ), $line->product_id, $line->variation_id, $line->rule_id, $dimensions['logistics_profile_id'], $dimensions['supplier_id'], $dimensions['origin_id'], $line->fulfilment_availability, $line->fulfilment_choice, $price_rules, $contents, (string) ( $destination['country'] ?? '' ) );
 			$result = $this->quotes->quote( $request );
 			if ( $result->success && null !== $result->amount ) {
 				return $no_price ? null : $result->amount->amount();

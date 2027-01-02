@@ -105,6 +105,7 @@ final class ProductPageDeliveryPriceQuote {
 			$result->currency,
 			$result->charge_type
 		);
+		$price = true === $result->parts?->has_import_charges() ? $price->with_import_charges() : $price;
 
 		return true === $result->price_rules?->is_below_minimum( $price_rules?->order_amount )
 			? $price->with_minimum_order( (string) $result->price_rules->minimum_amount )

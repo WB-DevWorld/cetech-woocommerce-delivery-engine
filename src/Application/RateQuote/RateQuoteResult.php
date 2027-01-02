@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\RateQuote;
 
+use CetechDeliveryEngine\Application\ProductFees\ChargeParts;
 use CetechDeliveryEngine\Domain\RateCard\PriceRules;
 use CetechDeliveryEngine\Domain\ValueObject\Money;
 
@@ -23,7 +24,9 @@ final class RateQuoteResult {
 		public readonly ?string $error_code,
 		public readonly ?PriceRules $price_rules = null,
 		/** ERROR_ORDER_BY_PASSED or ERROR_NOT_SAME_DAY of the engine when the option is kept although today is over for it. */
-		public readonly ?string $closed_today = null
+		public readonly ?string $closed_today = null,
+		/** The three parts of a charge that comes from the products. */
+		public readonly ?ChargeParts $parts = null
 	) {
 	}
 
@@ -35,7 +38,8 @@ final class RateQuoteResult {
 		string $charge_type,
 		string $message,
 		?PriceRules $price_rules = null,
-		?string $closed_today = null
+		?string $closed_today = null,
+		?ChargeParts $parts = null
 	): self {
 		return new self(
 			true,
@@ -47,7 +51,8 @@ final class RateQuoteResult {
 			$message,
 			null,
 			$price_rules,
-			$closed_today
+			$closed_today,
+			$parts
 		);
 	}
 

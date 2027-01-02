@@ -39,6 +39,11 @@ final class ParcelContents {
 		return new self( [ ...$this->lines, self::line( (int) $product_id, (int) $variation_id, $quantity ) ] );
 	}
 
+	/** @return list<array{int, int}> Product or variation ID, and how many pieces. */
+	public function quantities(): array {
+		return $this->lines;
+	}
+
 	/** All pieces weighed together. */
 	public function together(): ParcelMeasure {
 		$parcel = ParcelMeasure::nothing();

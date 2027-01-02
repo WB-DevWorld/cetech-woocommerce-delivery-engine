@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Presentation\Admin;
 
 use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
+use CetechDeliveryEngine\Application\ProductFees\ChargeParts;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshot;
 use CetechDeliveryEngine\Application\Shipping\SelectedOfferShippingMethodLabel;
 use WC_Order_Item_Shipping;
@@ -29,6 +30,7 @@ final class OrderShippingItemPresentationGuard {
 	private const TECHNICAL_SHIPPING_META_KEYS = [
 		self::GROUP_ID_META_KEY,
 		FeeAfterOrder::RATE_META_KEY,
+		...ChargeParts::META_KEYS,
 		'package_qty',
 		'Package Qty',
 	];

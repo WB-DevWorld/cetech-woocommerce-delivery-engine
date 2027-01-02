@@ -15,6 +15,7 @@ use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionRevalidator;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
 use CetechDeliveryEngine\Application\CustomerContext\LocationOfferQuoteProbe;
 use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
+use CetechDeliveryEngine\Application\RateQuote\ParcelContents;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Core\Requirements;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
@@ -281,7 +282,7 @@ final class CheckoutDeliverySelectionValidator {
 		if (
 			$this->quote_probe instanceof LocationOfferQuoteProbe
 			&& $offer_id > 0
-			&& ! $this->quote_probe->offer_quotes_for_destination( $offer_id, $context->toWcPackageDestination(), $currency )
+			&& ! $this->quote_probe->offer_quotes_for_destination( $offer_id, $context->toWcPackageDestination(), $currency, ParcelContents::of_cart_items( [ $cart_item ] ) )
 		) {
 			return [
 				'status'  => CartDeliverySelectionRevalidationResult::STATUS_INVALID,

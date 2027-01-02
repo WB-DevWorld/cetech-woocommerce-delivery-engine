@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CetechDeliveryEngine\Application\Shipping;
 
+use CetechDeliveryEngine\Application\ProductFees\ChargeParts;
 use CetechDeliveryEngine\Domain\RateCard\PriceRules;
 
 /**
@@ -20,12 +21,14 @@ final class SelectedOfferShippingRateResult {
 		public readonly ?PriceRules $price_rules = null,
 		public readonly bool $fee_after_order = false,
 		/** Today is over for this option; an order placed now arrives on a later day. */
-		public readonly bool $closed_today = false
+		public readonly bool $closed_today = false,
+		/** The parts of a charge that comes from the products. */
+		public readonly ?ChargeParts $parts = null
 	) {
 	}
 
-	public static function quoted( string $total_amount, string $currency, ?string $charge_type = null, ?PriceRules $price_rules = null, bool $closed_today = false ): self {
-		return new self( true, $total_amount, $currency, null, $charge_type, $price_rules, closed_today: $closed_today );
+	public static function quoted( string $total_amount, string $currency, ?string $charge_type = null, ?PriceRules $price_rules = null, bool $closed_today = false, ?ChargeParts $parts = null ): self {
+		return new self( true, $total_amount, $currency, null, $charge_type, $price_rules, closed_today: $closed_today, parts: $parts );
 	}
 
 	/** No price yet: the customer orders now and the fee is agreed afterwards. Never show the zero as "free". */

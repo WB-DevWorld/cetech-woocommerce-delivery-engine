@@ -187,6 +187,8 @@ final class DataLifecycleManifest {
 		'_cetech_de_fee_arrangement', '_cetech_de_fee_status', '_cetech_de_fee_for_order', 'cetech_de_fee_after_order',
 		// Product messages: what staff chose on a product (ProductMessages::CHOICE_META), and what an order line was placed with (OrderProductMessages::META).
 		'_cetech_de_product_message_choice', '_cetech_de_product_messages',
+		// Fees per country on a product (ProductCountryFees), and the parts of a charge on the order's delivery line (ChargeParts).
+		'_cetech_de_country_fees', '_cetech_de_part_delivery', '_cetech_de_part_import_duty', '_cetech_de_part_customs_fee',
 	];
 	public const USER_KEYS = [
 		'cetech_de_dismissed_notices', '_cetech_de_shipments_reviewed_event_id', 'cetech_de_bulk_list_per_page',
@@ -455,6 +457,8 @@ final class DataLifecycleManifest {
 		if ( 'cetech_de_fee_after_order' === $name ) { return 'src/Application/FeeAfterOrder/FeeAfterOrder.php'; }
 		if ( '_cetech_de_product_message_choice' === $name ) { return 'src/Application/ProductMessage/ProductMessages.php'; }
 		if ( '_cetech_de_product_messages' === $name ) { return 'src/Application/ProductMessage/OrderProductMessages.php'; }
+		if ( '_cetech_de_country_fees' === $name ) { return 'src/Application/ProductFees/ProductCountryFees.php'; }
+		if ( str_starts_with( $name, '_cetech_de_part_' ) ) { return 'src/Application/ProductFees/ChargeParts.php'; }
 		if ( str_starts_with( $name, '_cetech_de_fee_' ) ) { return 'src/Application/FeeAfterOrder/FeeArrangementStore.php'; }
 		return 'src/Application/Order/OrderDeliverySnapshot.php';
 	}

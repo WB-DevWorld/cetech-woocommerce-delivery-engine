@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Application\RateQuote;
 
 use CetechDeliveryEngine\Application\Currency\ShopCurrency;
+use CetechDeliveryEngine\Application\ProductFees\ProductCountryFees;
 use CetechDeliveryEngine\Domain\Enum\RateCardChargeType;
 use CetechDeliveryEngine\Domain\RateCard\PriceRules;
 use CetechDeliveryEngine\Domain\RateCard\RateCardRepositoryInterface;
@@ -33,6 +34,12 @@ final class RateQuoteEngine {
 	public const ERROR_BELOW_MINIMUM_ORDER = 'below_minimum_order';
 
 	public const ERROR_NOT_SAME_DAY = 'not_same_day';
+
+	/** The charge comes from the products, and one of them has no fees for this country. */
+	public const ERROR_NO_PRODUCT_FEES = 'no_product_fees';
+
+	/** The charge comes from the products, and the question names no product or no country. */
+	public const ERROR_PRODUCT_NEEDED = 'product_needed';
 
 	private ?\Closure $arrives_same_day;
 
@@ -114,10 +121,7 @@ final class RateQuoteEngine {
 			);
 		}
 
-		if (
-			RateCardChargeType::FixedPerShipment->value !== $charge_type
-			&& RateCardChargeType::FixedPerItem->value !== $charge_type
-		) {
+		if ( null === RateCardChargeType::tryFrom( $charge_type ) ) {
 			return RateQuoteResult::failure(
 				self::ERROR_UNSUPPORTED_CHARGE_TYPE,
 				__( 'Matched rate card uses an unsupported charge type.', 'cetech-woocommerce-delivery-engine' )
@@ -168,6 +172,10 @@ final class RateQuoteEngine {
 			);
 		}
 
+		if ( RateCardChargeType::ProductFees->value === $charge_type ) {
+			return $this->by_product( $request, $winner, $this->build_explanation( $winner, (int) $candidates[0]['specificity'], count( $candidates ) ), $rules, $closed );
+		}
+
 		$explanation = $this->build_explanation( $winner, (int) $candidates[0]['specificity'], count( $candidates ) );
 
 		if ( $late && null !== $rules->late_amount ) {
@@ -209,6 +217,29 @@ final class RateQuoteEngine {
 			$rules,
 			$closed
 		);
+	}
+
+	/**
+	 * The charge is the sum of what its products cost to bring to the country. Its own amount, steps and
+	 * free delivery don't count. A product without fees has no price, and never travels for free.
+	 *
+	 * @param array<string, mixed> $card
+	 */
+	private function by_product( RateQuoteRequest $request, array $card, string $explanation, PriceRules $rules, ?string $closed ): RateQuoteResult {
+		if ( '' === $request->country || ( null === $request->contents && null === $request->product_id && null === $request->variation_id ) ) {
+			return RateQuoteResult::failure( self::ERROR_PRODUCT_NEEDED, __( 'This Delivery Charge comes from the products. Name a product and a country to see a price.', 'cetech-woocommerce-delivery-engine' ), $rules );
+		}
+
+		$parts = ProductCountryFees::of_parcel( $request->parcel(), $request->country, $request->currency->value() );
+
+		if ( null === $parts ) {
+			return RateQuoteResult::failure( self::ERROR_NO_PRODUCT_FEES, __( 'A product has no delivery fees for this country, so it cannot be sent there.', 'cetech-woocommerce-delivery-engine' ), $rules );
+		}
+
+		$money = new Money( $parts->total(), $request->currency );
+		$type  = RateCardChargeType::ProductFees->value;
+
+		return RateQuoteResult::success( $money, new RateQuoteLine( $type, $money, $request->quantity ), (int) ( $card['id'] ?? 0 ), (string) ( $card['internal_code'] ?? '' ), $type, $explanation, $rules, $closed, $parts );
 	}
 
 	/**

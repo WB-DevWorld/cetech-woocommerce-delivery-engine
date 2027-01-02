@@ -1,15 +1,15 @@
-# Copyright (C) 2026 CETECH
+# Copyright (C) 2027 CETECH
 # This file is distributed under the same license as the CETECH WooCommerce Delivery Engine plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.63\n"
+"Project-Id-Version: CETECH WooCommerce Delivery Engine 1.0.0-m3.0-dev.66\n"
 "Report-Msgid-Bugs-To: https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-31T21:34:41+00:00\n"
+"POT-Creation-Date: 2027-01-02T02:34:38+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cetech-woocommerce-delivery-engine\n"
@@ -1479,6 +1479,11 @@ msgstr ""
 
 #: src/Application/Configuration/Admin/StaffChargeSummary.php
 #: src/Presentation/Admin/RateCardsPage.php
+msgid "Delivery, import duty and customs fee of each product"
+msgstr ""
+
+#: src/Application/Configuration/Admin/StaffChargeSummary.php
+#: src/Presentation/Admin/RateCardsPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
 msgid "Flat amount per delivery"
 msgstr ""
@@ -2859,6 +2864,12 @@ msgstr ""
 msgid "%s is closed for collection at the moment."
 msgstr ""
 
+#. translators: %s: a delivery price, or the name of a delivery
+#: src/Application/ProductFees/ChargeParts.php
+#, php-format
+msgid "%s (import duty included)"
+msgstr ""
+
 #: src/Application/ProductMessage/ProductMessageTexts.php
 msgid "Pre-order"
 msgstr ""
@@ -3101,6 +3112,14 @@ msgstr ""
 
 #: src/Application/RateQuote/RateQuoteEngine.php
 msgid "The price for this weight or size applies."
+msgstr ""
+
+#: src/Application/RateQuote/RateQuoteEngine.php
+msgid "This Delivery Charge comes from the products. Name a product and a country to see a price."
+msgstr ""
+
+#: src/Application/RateQuote/RateQuoteEngine.php
+msgid "A product has no delivery fees for this country, so it cannot be sent there."
 msgstr ""
 
 #: src/Application/RateQuote/RateQuoteEngine.php
@@ -14950,6 +14969,10 @@ msgid "Each row shows where a delivery service applies and how much it costs."
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
+msgid "Set on each product"
+msgstr ""
+
+#: src/Presentation/Admin/RateCardsPage.php
 msgid "Charge Name"
 msgstr ""
 
@@ -15038,6 +15061,10 @@ msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
 msgid "Choose how the amount is counted. You can add more price rules after you save this charge."
+msgstr ""
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Fees of each product come from your stock system, per country. Then leave the delivery fee below at 0 and add no price rules. A product without fees for a country cannot be sent there."
 msgstr ""
 
 #: src/Presentation/Admin/RateCardsPage.php
@@ -19718,6 +19745,10 @@ msgid "Effective from must not be after effective to."
 msgstr ""
 
 #: src/Presentation/Admin/Validation/RateCardValidator.php
+msgid "This charge takes its amounts from each product. Set the delivery fee to 0 and remove the price rules."
+msgstr ""
+
+#: src/Presentation/Admin/Validation/RateCardValidator.php
 msgid "A weight or size price cannot be lower than the delivery fee, because the higher of the two is charged."
 msgstr ""
 
@@ -20572,6 +20603,14 @@ msgstr ""
 
 #: src/Presentation/Rest/RestErrors.php
 msgid "This account may not change shipments."
+msgstr ""
+
+#: src/Presentation/Rest/RestErrors.php
+msgid "This account may not read or change the fees of products."
+msgstr ""
+
+#: src/Presentation/Rest/RestErrors.php
+msgid "This shop has no rate for that currency. Nothing was saved."
 msgstr ""
 
 #: src/Presentation/Rest/RestErrors.php

@@ -26,6 +26,7 @@ use CetechDeliveryEngine\Application\Configuration\SiteWideDefaultSummary;
 use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\CustomerContext\LocationAwareDeliveryOptions;
 use CetechDeliveryEngine\Application\CustomerContext\LocationOfferQuoteProbe;
+use CetechDeliveryEngine\Application\ProductFees\ProductFeesImport;
 use CetechDeliveryEngine\Application\CustomerContext\ProductPageQuoteContext;
 use CetechDeliveryEngine\Application\CustomerContext\ShopperDeliveryLocationPrecision;
 use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
@@ -58,6 +59,7 @@ use CetechDeliveryEngine\Presentation\Rest\Controllers\DeliveryOptionsController
 use CetechDeliveryEngine\Presentation\Rest\Controllers\DeliverySetupController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\OrderDeliveryController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\ProductDeliveryController;
+use CetechDeliveryEngine\Presentation\Rest\Controllers\ProductFeesController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\ShipmentsController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\ShipmentWritesController;
 use CetechDeliveryEngine\Presentation\Rest\RateLimit\PublicRateLimiter;
@@ -144,6 +146,7 @@ final class RestApiModule implements PluginModule {
 					new DeliveryOptionsController( $c->get( RestAuthorization::class ), $c->get( DeliveryOptionsReadModel::class ) ),
 					new DeliverySetupController( $c->get( RestAuthorization::class ), $c->get( DeliverySetupReadModel::class ) ),
 					new ProductDeliveryController( $c->get( RestAuthorization::class ), $c->get( DeliverySetupReadModel::class ) ),
+					new ProductFeesController( $c->get( RestAuthorization::class ), new ProductFeesImport() ),
 				]
 			)
 		);

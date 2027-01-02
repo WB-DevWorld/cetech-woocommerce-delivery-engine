@@ -21134,3 +21134,42 @@ msgstr "Cet article ne peut pas être livré à %s. Rien n’a été modifié."
 #, php-format
 msgid "%1$s is not offered to %2$s. Press \"%3$s\" and choose another delivery method or place."
 msgstr "%1$s n’est pas proposé pour %2$s. Cliquez sur « %3$s » et choisissez un autre mode de livraison ou un autre lieu."
+
+#: src/Application/Configuration/Admin/StaffChargeSummary.php
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Delivery, import duty and customs fee of each product"
+msgstr "Livraison, droits d’importation et frais de douane de chaque produit"
+
+#. translators: %s: a delivery price, or the name of a delivery
+#: src/Application/ProductFees/ChargeParts.php
+#, php-format
+msgid "%s (import duty included)"
+msgstr "%s (droits d’importation inclus)"
+
+#: src/Application/RateQuote/RateQuoteEngine.php
+msgid "This Delivery Charge comes from the products. Name a product and a country to see a price."
+msgstr "Ces frais de livraison viennent des produits. Indiquez un produit et un pays pour voir un prix."
+
+#: src/Application/RateQuote/RateQuoteEngine.php
+msgid "A product has no delivery fees for this country, so it cannot be sent there."
+msgstr "Un produit n’a pas de frais de livraison pour ce pays. Il ne peut donc pas y être envoyé."
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Set on each product"
+msgstr "Défini pour chaque produit"
+
+#: src/Presentation/Admin/RateCardsPage.php
+msgid "Fees of each product come from your stock system, per country. Then leave the delivery fee below at 0 and add no price rules. A product without fees for a country cannot be sent there."
+msgstr "Les frais de chaque produit viennent de votre système de stock, par pays. Laissez alors les frais de livraison ci-dessous à 0 et n’ajoutez aucune règle de prix. Un produit sans frais pour un pays ne peut pas y être envoyé."
+
+#: src/Presentation/Admin/Validation/RateCardValidator.php
+msgid "This charge takes its amounts from each product. Set the delivery fee to 0 and remove the price rules."
+msgstr "Ces frais prennent leurs montants sur chaque produit. Mettez les frais de livraison à 0 et supprimez les règles de prix."
+
+#: src/Presentation/Rest/RestErrors.php
+msgid "This account may not read or change the fees of products."
+msgstr "Ce compte ne peut ni lire ni modifier les frais des produits."
+
+#: src/Presentation/Rest/RestErrors.php
+msgid "This shop has no rate for that currency. Nothing was saved."
+msgstr "Cette boutique n’a pas de taux pour cette devise. Rien n’a été enregistré."

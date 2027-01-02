@@ -26,7 +26,9 @@ final class RateQuoteRequest {
 		public readonly ?string $fulfilment_choice = null,
 		public readonly ?PriceRuleContext $price_rules = null,
 		/** What travels together. Null: the product and quantity above. */
-		public readonly ?ParcelContents $contents = null
+		public readonly ?ParcelContents $contents = null,
+		/** Two letters. Only fees per product need it; without it they have no price. */
+		public readonly string $country = ''
 	) {
 		if ( $delivery_offer_id <= 0 ) {
 			throw new \InvalidArgumentException( 'Delivery offer ID must be positive.' );
@@ -63,7 +65,8 @@ final class RateQuoteRequest {
 			isset( $data['fulfilment_availability'] ) ? sanitize_key( (string) $data['fulfilment_availability'] ) : null,
 			isset( $data['fulfilment_choice'] ) ? sanitize_key( (string) $data['fulfilment_choice'] ) : null,
 			( $data['price_rules'] ?? null ) instanceof PriceRuleContext ? $data['price_rules'] : null,
-			( $data['contents'] ?? null ) instanceof ParcelContents ? $data['contents'] : null
+			( $data['contents'] ?? null ) instanceof ParcelContents ? $data['contents'] : null,
+			(string) ( $data['country'] ?? '' )
 		);
 	}
 }

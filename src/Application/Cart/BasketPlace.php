@@ -6,6 +6,7 @@ namespace CetechDeliveryEngine\Application\Cart;
 
 use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\CustomerContext\LocationOfferQuoteProbe;
+use CetechDeliveryEngine\Application\RateQuote\ParcelContents;
 use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionValidatorInterface;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
 use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
@@ -133,7 +134,7 @@ final class BasketPlace {
 			if ( ! $choice->valid || ! is_array( $choice->intent ) || ! is_array( $choice->matched_option ) ) {
 				continue;
 			}
-			if ( $this->quote_probe->offer_quotes_for_location( (int) ( $choice->intent['delivery_offer_id'] ?? 0 ), $place, $currency ) ) {
+			if ( $this->quote_probe->offer_quotes_for_location( (int) ( $choice->intent['delivery_offer_id'] ?? 0 ), $place, $currency, ParcelContents::of_cart_items( [ $item ] ) ) ) {
 				return CartDeliveryReselectionService::reselect_line( $item, $choice->intent, $choice->matched_option );
 			}
 		}

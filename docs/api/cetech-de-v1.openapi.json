@@ -4,8 +4,8 @@
   "info": {
     "title": "CETECH Delivery Engine REST API",
     "version": "1.0.0",
-    "summary": "Order delivery blocks, shipments, shipment writes, delivery setup and public Delivery Options under /wp-json/cetech-de/v1.",
-    "description": "Registered only while the Delivery Engine REST API switch (`enable_rest_api`, default off) is on. With the switch off no route exists and WordPress answers `rest_no_route`.\n\nStability: experimental. Field names within version 1 of a payload do not change; a breaking change gets a new block `version` or a new namespace version (`cetech-de/v2`). The classification (stable, experimental, internal) and the deprecation policy are for the product owner to confirm (DE-API-011).\n\nReads: `GET /orders/{id}/delivery`, `GET /shipments` (changed-since list with a keyset cursor), `GET /shipments/{id}`, `GET /delivery-setup`, `GET /products/{id}/delivery` and the public `GET /delivery-options`. The same order delivery block is also added to WooCommerce's own order response (`/wp-json/wc/v3/orders`) under `cetech_delivery` (see `x-woocommerce-order-extension`). Writes: `POST /shipments/{id}/status`, `POST /shipments/{id}/tracking` and `POST /orders/{id}/shipments` (pay-on-delivery orders). Webhooks are later work.\n\nWrites need an `Idempotency-Key` header. Use one new key per intended change and repeat the request with the same key until it is answered. An accepted answer is kept for 7 days for the same user, key and request, and a repeat gets that same answer with `Idempotency-Replayed: true`; nothing runs again. The answer shows the shipment as it was then, so read the shipment for its state now. A refused write changes nothing and does not use up the key. After a timeout, a 500 or a 409 `cetech_de_rest_request_in_progress`, repeat with the same key. No write changes the WooCommerce order's status, payment, prices or totals.\n\nPrivacy (DE-API-009, DE-SEC-004): no payload carries supplier, origin or logistics-profile ids, internal costs, rate-card ids or codes, public or private notes, the customer's delivery address, the matching location, or the internal group id. The one exception, by the product owner's decision of 4 December 2026, is the town name: the order delivery block, which only staff and authorised API clients can read, gives each delivery group's Delivery Area code and name (`delivery_area`) and town name (`place`). A group is referred to by an opaque `group_ref`.\n\n`group_ref` is a keyed hash of the order and the internal group. It is stable only while the site's authentication salts are unchanged: rotating them (security plugins and incident response do) changes every `group_ref`. Key a group on `shipping_line_id` first and use `group_ref` to join shipments to groups.\n\nEvery response carries `X-Request-ID` (a safe incoming `X-Request-ID` is kept, otherwise a UUID is generated). Every error has the shape `{ code, message, data: { status, request_id } }`.\n\nPull-reader guidance: poll `GET /shipments?changed_since=…` with the last `updated_at` you saw **minus 2 minutes**, and follow `next_cursor` until it is null. The overlap is required, not optional: `updated_at` has one-second precision and is set before the write commits, so a row that commits late can carry an earlier `updated_at` than rows you have already passed, and a cursor alone would miss it. A shipment that changes while you page appears again later, so repeated reads are harmless; de-duplicate on `id` and `updated_at`.",
+    "summary": "Order delivery blocks, shipments, shipment writes, delivery setup, product fees and public Delivery Options under /wp-json/cetech-de/v1.",
+    "description": "Registered only while the Delivery Engine REST API switch (`enable_rest_api`, default off) is on. With the switch off no route exists and WordPress answers `rest_no_route`.\n\nStability: experimental. Field names within version 1 of a payload do not change; a breaking change gets a new block `version` or a new namespace version (`cetech-de/v2`). The classification (stable, experimental, internal) and the deprecation policy are for the product owner to confirm (DE-API-011).\n\nReads: `GET /orders/{id}/delivery`, `GET /shipments` (changed-since list with a keyset cursor), `GET /shipments/{id}`, `GET /delivery-setup`, `GET /products/{id}/delivery` and the public `GET /delivery-options`. The same order delivery block is also added to WooCommerce's own order response (`/wp-json/wc/v3/orders`) under `cetech_delivery` (see `x-woocommerce-order-extension`). Writes: `POST /shipments/{id}/status`, `POST /shipments/{id}/tracking` and `POST /orders/{id}/shipments` (pay-on-delivery orders), and `POST /product-fees` (fees per product and country; read back with `GET /product-fees/read`). Webhooks are later work.\n\nShipment writes need an `Idempotency-Key` header. Use one new key per intended change and repeat the request with the same key until it is answered. An accepted answer is kept for 7 days for the same user, key and request, and a repeat gets that same answer with `Idempotency-Replayed: true`; nothing runs again. The answer shows the shipment as it was then, so read the shipment for its state now. A refused write changes nothing and does not use up the key. After a timeout, a 500 or a 409 `cetech_de_rest_request_in_progress`, repeat with the same key. No write changes the WooCommerce order's status, payment, prices or totals.\n\nPrivacy (DE-API-009, DE-SEC-004): no payload carries supplier, origin or logistics-profile ids, internal costs, rate-card ids or codes, public or private notes, the customer's delivery address, the matching location, or the internal group id. The one exception, by the product owner's decision of 4 December 2026, is the town name: the order delivery block, which only staff and authorised API clients can read, gives each delivery group's Delivery Area code and name (`delivery_area`) and town name (`place`). A group is referred to by an opaque `group_ref`.\n\n`group_ref` is a keyed hash of the order and the internal group. It is stable only while the site's authentication salts are unchanged: rotating them (security plugins and incident response do) changes every `group_ref`. Key a group on `shipping_line_id` first and use `group_ref` to join shipments to groups.\n\nEvery response carries `X-Request-ID` (a safe incoming `X-Request-ID` is kept, otherwise a UUID is generated). Every error has the shape `{ code, message, data: { status, request_id } }`.\n\nPull-reader guidance: poll `GET /shipments?changed_since=…` with the last `updated_at` you saw **minus 2 minutes**, and follow `next_cursor` until it is null. The overlap is required, not optional: `updated_at` has one-second precision and is set before the write commits, so a row that commits late can carry an earlier `updated_at` than rows you have already passed, and a cursor alone would miss it. A shipment that changes while you page appears again later, so repeated reads are harmless; de-duplicate on `id` and `updated_at`.",
     "license": {
       "name": "Proprietary"
     }
@@ -868,6 +868,161 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProductDelivery"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/product-fees": {
+      "post": {
+        "operationId": "setProductFees",
+        "summary": "Delivery, import duty and customs fee of products, per country",
+        "description": "For Delivery Charges that take their amounts from each product. The system that owns the amounts sends them; staff type them once, there. Each product is judged alone: a refused one is named and keeps what it had, the others are saved, and the answer is 200. What is sent replaces all countries of that product, so a repeat changes nothing and no `Idempotency-Key` is needed. Needs `manage_woocommerce`. Try a new sheet with `dry_run` first.",
+        "tags": [
+          "Product fees"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "currency",
+                  "products"
+                ],
+                "properties": {
+                  "currency": {
+                    "description": "The currency of every amount in this request. The shop's own, or one it has a rate for.",
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  "products": {
+                    "description": "Each product once. What is sent replaces all countries of that product; an empty object takes them all away.",
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "sku",
+                        "countries"
+                      ],
+                      "properties": {
+                        "sku": {
+                          "type": "string",
+                          "description": "The SKU of a product or a variation. A variation without a country takes that country from its product."
+                        },
+                        "countries": {
+                          "type": "object",
+                          "description": "Two-letter country code to amounts for one piece, as texts such as \"120.50\": `delivery`, `import_duty` and `customs_fee` are needed, zero included. `further_piece` is the delivery of each piece after the dearest one of the parcel, never above `delivery`; without it every piece pays `delivery`. A country that is left out is not sold to."
+                        }
+                      }
+                    }
+                  },
+                  "dry_run": {
+                    "description": "Answer as if it were saved, and save nothing.",
+                    "type": "boolean",
+                    "default": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One answer for each product.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductFeesResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`cetech_de_rest_currency_not_taken`, or WordPress's `rest_invalid_param` or `rest_missing_callback_param`. Nothing was saved.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/WriteForbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/WriteFailed"
+          }
+        }
+      }
+    },
+    "/product-fees/read": {
+      "get": {
+        "operationId": "getProductFees",
+        "summary": "The fees stored on one SKU",
+        "description": "To check what a write stored. Needs `manage_woocommerce`.",
+        "tags": [
+          "Product fees"
+        ],
+        "parameters": [
+          {
+            "name": "sku",
+            "in": "query",
+            "required": true,
+            "description": "The SKU of a product or a variation.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The stored fees.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductFees"
                 }
               }
             }
@@ -1943,6 +2098,130 @@
           }
         }
       },
+      "ProductFees": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sku",
+          "product_id",
+          "currency",
+          "countries"
+        ],
+        "properties": {
+          "sku": {
+            "type": "string"
+          },
+          "product_id": {
+            "type": "integer",
+            "description": "The product or variation in this shop."
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null when no fees are stored."
+          },
+          "countries": {
+            "type": "object",
+            "description": "Only what is stored on this SKU itself. A variation takes a country that is missing here from its product.",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "delivery",
+                "import_duty",
+                "customs_fee"
+              ],
+              "properties": {
+                "delivery": {
+                  "type": "string",
+                  "pattern": "^\\d{1,8}\\.\\d{2}$"
+                },
+                "import_duty": {
+                  "type": "string",
+                  "pattern": "^\\d{1,8}\\.\\d{2}$"
+                },
+                "customs_fee": {
+                  "type": "string",
+                  "pattern": "^\\d{1,8}\\.\\d{2}$"
+                },
+                "further_piece": {
+                  "type": "string",
+                  "pattern": "^\\d{1,8}\\.\\d{2}$"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ProductFeesResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dry_run",
+          "products"
+        ],
+        "properties": {
+          "dry_run": {
+            "type": "boolean"
+          },
+          "products": {
+            "type": "array",
+            "description": "One answer for each product, in the order they were sent. A refused one keeps what it had.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sku",
+                "product_id",
+                "state",
+                "reason",
+                "field"
+              ],
+              "properties": {
+                "sku": {
+                  "type": "string"
+                },
+                "product_id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "saved",
+                    "unchanged",
+                    "refused"
+                  ]
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "unknown_sku",
+                    "repeated_sku",
+                    "invalid_fees",
+                    "not_saved",
+                    null
+                  ]
+                },
+                "field": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "With `invalid_fees`: the first wrong field, such as `US.import_duty`."
+                }
+              }
+            }
+          }
+        }
+      },
       "Error": {
         "type": "object",
         "additionalProperties": true,
@@ -2276,6 +2555,9 @@
     },
     {
       "name": "Delivery setup"
+    },
+    {
+      "name": "Product fees"
     }
   ],
   "x-error-codes": [
@@ -2287,6 +2569,7 @@
     "cetech_de_rest_rate_limited",
     "cetech_de_rest_unavailable",
     "cetech_de_rest_write_failed",
+    "cetech_de_rest_currency_not_taken",
     "cetech_de_rest_invalid_changed_since",
     "cetech_de_rest_invalid_cursor",
     "cetech_de_rest_invalid_paging",
