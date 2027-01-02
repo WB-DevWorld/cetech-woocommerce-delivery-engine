@@ -3,7 +3,7 @@ Contributors: cetech
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-m3.0-dev.63
+Stable tag: 1.0.0-m3.0-dev.65
 License: Proprietary
 WC requires at least: 8.0
 WC tested up to: 11.4
@@ -63,6 +63,11 @@ It cannot be added to the cart until the settings are fixed. It does not fall ba
 Restore the database backup and the older plugin folder together. An older version cannot read shipment records that hold one of the newer statuses.
 
 == Changelog ==
+
+= 1.0.0-m3.0-dev.65 =
+* Added: signed-in customers can save several delivery places, such as Home and Work, and pick one on a product or at checkout. Off by default.
+* Added: with it, the checkout shows the whole delivery address at "Place order" and refuses the street of one saved place for a basket that goes to another.
+* Database: no change.
 
 = 1.0.0-m3.0-dev.63 =
 * Changed: the product page asks for region, city or town, and area before it shows a delivery price or promise. A place that is not on the list can be typed.

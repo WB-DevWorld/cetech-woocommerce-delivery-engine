@@ -39,6 +39,7 @@ final class PluginModules {
 			new ReturnsModule(),
 			new RefusedCheckoutEmailsModule(),
 			new DeliveryReportModule(),
+			new SavedPlacesModule(),
 			new TranslationModule(),
 			new CliModule(),
 		];

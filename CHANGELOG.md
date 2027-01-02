@@ -24,6 +24,18 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.65, 2 January 2027 (development, database 16)
+
+Several saved delivery places, asked for by the owner ([decision 70](docs/knowledge/TECHNICAL_DECISIONS.md), [guide](docs/operations/SAVED_PLACES.md)). Behind the new switch `enable_saved_places`, off. The numbers dev.61 and dev.64 are kept for other work.
+
+- **Added:** signed-in customers save up to 20 places under My account → Addresses, each with a name such as Home or Work, and pick one on a product or at both checkouts. An address typed at checkout can be saved there.
+- **Added:** rules against the wrong address. The chosen place is always named with its whole address. A place other than the one the basket is priced for is asked about first, and then the whole basket moves or nothing does. A changed field is no longer called by the saved name.
+- **Added:** with the switch on, the checkout shows the whole delivery address once more at "Place order", also to guests.
+- **Added:** with the switch on, both checkouts refuse an order with the street of one saved place for a basket that goes to another. WooCommerce sees one town and would take it.
+- **Added:** saved places are part of WordPress's export and erasure of personal data. They stay after an update and after a clean start (policy version 13), and go with the account or with "Delete all data".
+- **Not tried:** WoodMart, WP Rocket, a cities plugin in the region field, and dollars.
+- **Database:** no change. One new entry in a customer's profile.
+
 ## 1.0.0-m3.0-dev.63, 31 December 2026 (development, database 16)
 
 The complete delivery place, asked for by the owner on 31 December ([decision 67](docs/knowledge/TECHNICAL_DECISIONS.md)). `dev.54.8` is the same change for the shop on the `dev.54` line.

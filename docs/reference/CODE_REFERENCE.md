@@ -8,14 +8,14 @@ Built from the source by `php scripts/verify-docs.php --write`. CI fails when th
 
 | Item | Value |
 | --- | --- |
-| Plugin version | `1.0.0-m3.0-dev.63` |
+| Plugin version | `1.0.0-m3.0-dev.65` |
 | Database (schema) version | `16` |
 | WordPress, at least | 6.5 |
 | PHP, at least | 8.3 |
 | WooCommerce, at least | 8.0 |
 | Text domain | `cetech-woocommerce-delivery-engine` |
 
-## Feature switches (36)
+## Feature switches (37)
 
 Each switch is a WordPress option named `cetech_de_` plus the name below. The texts are the ones staff see.
 
@@ -57,6 +57,7 @@ Each switch is a WordPress option named `cetech_de_` plus the name below. The te
 | `enable_refused_checkout_emails` | off | Email staff when checkout refuses customers | Sends a short email to the addresses entered in Settings when the delivery check stops customers from ordering, so that somebody hears of it who is not in WordPress. At most one email an hour about the same problem, and one a day while checkout is paused. It holds no customer details. |
 | `enable_whatsapp_order_confirmation` | off | Order confirmation by WhatsApp | After ordering, customers can send you their order confirmation from their own WhatsApp, with a text they add themselves. It is a normal WhatsApp link: free, and no WhatsApp Business account is needed. Enter your WhatsApp number to start. |
 | `enable_company_days` | off | Follow the company’s closed days in ERPNext | For companies that use ERPNext with the CETECH Commerce Bridge app. The shop reads every hour which days the company closes or keeps open, and uses them for promised dates; those days win over the shop’s own holidays. Set it up under Delivery Engine → Holidays; until you do, nothing changes. When ERPNext can’t be reached, the last days stay and customers can go on ordering. Shops without ERPNext leave this off. |
+| `enable_saved_places` | off | Customers save several places | Signed-in customers save the places they order to, such as Home and Work, under My account → Addresses, and pick one on a product or at checkout. Checkout shows the whole address once more above Place order, also to guests. A place that differs from the one the basket is priced for is asked about first. |
 
 ## Migrations (16)
 
@@ -191,6 +192,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | wp_user_api | `_cetech_de_shipments_reviewed_event_id` | user_preferences |  |
 | wp_user_api | `cetech_de_bulk_list_per_page` | user_preferences |  |
 | wp_user_api | `cetech_de_shopping_destination` | user_preferences |  |
+| wp_user_api | `_cetech_de_saved_places` | user_preferences |  |
 | woo_session | `cetech_de_quote_payment_continuation` | customer_context |  |
 | woo_session | `cetech_de_browsing_matching_location` | customer_context |  |
 | woo_session | `cetech_de_pickup_days_shown` | customer_context |  |
@@ -206,6 +208,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | woo_session | `cetech_de_delivery_prices_on_screen` | customer_context |  |
 | woo_session | `cetech_de_delivery_prices_currency` | customer_context |  |
 | woo_session | `cetech_de_follows_checkout_address` | customer_context |  |
+| woo_session | `cetech_de_picked_saved_place` | customer_context |  |
 | woo_session | `cetech_de` | shared_external |  |
 | woo_session | `shipping_for_package_0` | shared_external |  |
 | wp_transient | `cetech_de_activation_notice` | legacy_ephemeral | 60 s |

@@ -67,6 +67,7 @@ final class DeliverySettingsPage {
 		'enable_product_messages',
 		'enable_refused_checkout_emails',
 		'enable_company_days',
+		'enable_saved_places',
 	];
 
 	public function __construct(
@@ -792,6 +793,11 @@ final class DeliverySettingsPage {
 				'flag'        => 'enable_product_messages',
 				'label'       => __( 'Messages with products', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Shows short messages with products, such as “Pre-order – Ready in 2 to 3 weeks”, on product pages, in lists, in the cart and on orders. Write them under Delivery Engine → Product Messages; until you do, nothing changes. They inform only: prices, stock and delivery stay as they are.', 'cetech-woocommerce-delivery-engine' ),
+			],
+			[
+				'flag'        => 'enable_saved_places',
+				'label'       => __( 'Customers save several places', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Signed-in customers save the places they order to, such as Home and Work, under My account → Addresses, and pick one on a product or at checkout. Checkout shows the whole address once more above Place order, also to guests. A place that differs from the one the basket is priced for is asked about first.', 'cetech-woocommerce-delivery-engine' ),
 			],
 			[
 				'flag'        => 'enable_company_days',

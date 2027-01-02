@@ -59,6 +59,44 @@ final class BasketPlace {
 		return [] === $places ? null : [ 'place' => implode( ' / ', array_keys( $places ) ), 'items' => $items ];
 	}
 
+	/**
+	 * Sends every item of the basket to this place, or none: a customer who picked one saved address
+	 * must not end up with two. Returns the names of the items that can't go there.
+	 *
+	 * @return list<string>
+	 */
+	public function move_all( MatchingLocation $place ): array {
+		$outcome = $this->bring_along( self::live_contents(), '', $place, true );
+		if ( $outcome['changed'] && [] === $outcome['stayed'] ) {
+			$this->mutation->commitToCart( $outcome['contents'] );
+		}
+
+		return $outcome['stayed'];
+	}
+
+	/**
+	 * The one place all items go to, when the address typed at checkout is meant for them. Null for a
+	 * basket that is collected, goes to several places, or has an item with a street of its own.
+	 *
+	 * @param array<array-key, mixed>|null $contents
+	 */
+	public static function only( ?array $contents = null ): ?MatchingLocation {
+		$places = [];
+		foreach ( $contents ?? self::live_contents() as $item ) {
+			$context = is_array( $item ) ? CustomerCartContext::fromCartItem( $item ) : null;
+			if ( ! $context instanceof CustomerCartContext || ! $context->isDelivery() ) {
+				continue;
+			}
+			$place = self::movable_place( $item );
+			if ( null === $place ) {
+				return null;
+			}
+			$places[] = $place;
+		}
+
+		return [] !== $places && 1 === MatchingLocation::countDistinctPlaces( $places ) ? $places[0] : null;
+	}
+
 	public function on_added( mixed $cart_item_key ): void {
 		$contents = self::live_contents();
 		$added    = is_array( $contents[ $cart_item_key ] ?? null ) ? $contents[ $cart_item_key ] : [];
