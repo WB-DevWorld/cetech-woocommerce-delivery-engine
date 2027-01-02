@@ -40,7 +40,7 @@ final class PromiseDateSurfaces {
 	/** @var array<string, mixed>|null */
 	private static ?array $cart_line = null;
 
-	/** @var (\Closure(array<string, mixed>, ?int): bool)|null */
+	/** @var (\Closure(array<string, mixed>, ?ProductDeliveryOption): ?bool)|null */
 	private static ?\Closure $closed_today = null;
 
 	private static ?MatchingLocation $asked = null;
