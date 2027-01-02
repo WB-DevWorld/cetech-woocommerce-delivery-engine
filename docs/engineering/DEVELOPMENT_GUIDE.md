@@ -114,8 +114,10 @@ The plugin is written in English. `languages/cetech-woocommerce-delivery-engine.
 | JavaScript, for tests | Vitest and jsdom, pinned in `package-lock.json` |
 | CI | GitHub Actions, mostly pinned by tag and not by commit |
 
-**Checked on 24 December 2026:** `composer audit` found nothing. `npm audit` found 8 advisories (3 critical, 4 high, 1 moderate), all in test tools and none in anything that is shipped (`npm audit --omit=dev` is clean).
+**Checked on 27 December 2026:** `npm audit` finds nothing after the update to Vitest 4 and jsdom 29. Before it, the test tools had known faults, three of them critical. None was in anything that is shipped. `composer audit` found nothing on 24 December.
 
-**Alerts:** GitHub can warn when a listed tool has a known fault. An administrator turns on **Dependabot alerts**, and if wanted **Dependabot security updates**, under Settings, Advanced Security. [dependabot.yml](../../.github/dependabot.yml) puts the security fixes for each kind of tool in one pull request and asks for no others. It works once it is on `master`. As of 25 December 2026 both settings are off.
+**If `npm install` stops with "Cannot read properties of null (reading 'edgesOut')"**, that is a fault in npm 10. Use `npx npm@11 install`. `npm ci` works with both.
+
+**Alerts:** GitHub can warn when a listed tool has a known fault. **Dependabot alerts** are on since 27 December 2026. They read `master`, so an alert closes when the update reaches `master`, not the batch. An administrator can also turn on **Dependabot security updates** under Settings, Advanced Security. [dependabot.yml](../../.github/dependabot.yml) puts the security fixes for each kind of tool in one pull request and asks for no others. It works once it is on `master`.
 
 **Rules:** add no runtime package without a written reason, because WordPress loads every plugin's classes together and versions clash. Update test tools in a pull request of their own. Run both audits before a release.

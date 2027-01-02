@@ -25,7 +25,7 @@ Read from GitHub's rulesets:
 - `master` also has an older branch protection rule. It asks for a code owner's review and for four checks, two of which no longer exist: `PHP / PHPUnit 8.2` and `Runtime PHP 8.1`. Recommendation: remove the old rule and keep the ruleset. That is the owner's decision.
 - Tags `v*`: no deletion, no change, no force push.
 - `batch/**` and `fix/**`: no rules.
-- Dependabot alerts: off.
+- Dependabot alerts: off. The owner turned them on on 27 December 2026.
 
 ## Observation of 22 September 2026 (history)
 

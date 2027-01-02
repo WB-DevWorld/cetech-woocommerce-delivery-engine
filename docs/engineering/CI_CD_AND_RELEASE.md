@@ -72,4 +72,4 @@ On Windows the same build is `scripts/build-v1-rc-package.ps1 -Version <version>
 
 - **Packages up to `dev.10` hold `hq/`** (from `dev.8`) **and most of `docs/` and `scripts/`.** The build script now leaves these folders and the records in the root folder out, and the package check refuses a package that has them. The first smaller package is the one after `dev.10`.
 - One job depends on a PHP archive that we do not control. It broke at least three times ([lesson 27](../../LESSONS_LEARNED.md#27-things-you-download-will-change-or-vanish)).
-- Dependabot alerts are off until the owner turns them on ([how](DEVELOPMENT_GUIDE.md#dependencies)). Actions are mostly pinned by tag.
+- Actions are mostly pinned by tag. [Dependabot alerts](DEVELOPMENT_GUIDE.md#dependencies) are on.

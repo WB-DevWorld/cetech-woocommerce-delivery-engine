@@ -84,5 +84,4 @@ The full list of wishes is the [requirement register](../product/CAPABILITY-REGI
 3. Whether a customer who refuses a later delivery fee chooses between pickup and cancelling, or the shop does.
 4. How much data loss and downtime is acceptable.
 5. Who may pause checkout without asking.
-6. Turning on Dependabot alerts, a setting only an administrator can change ([how](../engineering/DEVELOPMENT_GUIDE.md#dependencies)).
-7. When tax falls due on prepaid, pay-on-delivery and deposit orders. This needs an accountant.
+6. When tax falls due on prepaid, pay-on-delivery and deposit orders. This needs an accountant.

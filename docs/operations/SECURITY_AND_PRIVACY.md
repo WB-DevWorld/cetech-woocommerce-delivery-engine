@@ -30,7 +30,7 @@ Customer addresses and phone numbers, prices at checkout, supplier and cost info
 | Gap | Risk | Suggested action | Priority |
 | --- | --- | --- | --- |
 | No outside security review | Unknown faults | One review of checkout, API and webhooks before switching the last two on | High |
-| Dependabot alerts are off, Actions pinned by tag | A changed tool could reach the build | Turn alerts on. Pin Actions by commit | Medium |
+| Actions are pinned by tag | A changed tool could reach the build | Pin Actions by commit. Dependabot alerts are on | Medium |
 | A rider's link works for whoever has it, and it is in the web server's access log | Someone else sees that rider's open deliveries until the link ends | Use one-day links. Stop the link when a phone is lost. Keep access logs private | Medium |
 | Security scan of code (such as CodeQL for JavaScript, or a PHP scanner) is not run | Known patterns are missed | Add one in CI | Medium |
 | The package carries most of `docs/` and `scripts/` to the shop | Shows internal records | Exclude them from the build | Medium |
