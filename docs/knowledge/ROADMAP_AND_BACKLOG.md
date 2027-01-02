@@ -61,6 +61,7 @@ From talks on 4 and 5 December 2026. The build order made then was withdrawn on 
 | Languages | A French speaker reads the machine-made French, first what customers see. Later: other languages and right-to-left layout. See [translations](../engineering/DEVELOPMENT_GUIDE.md#translations) | no issue |
 | Marketplaces | One shared joint, then WCFM, Dokan and others. Sellers never get the plugin's own rights | no issue |
 | Central delivery service | A test server, answers from the other teams | [hq/README.md](../../hq/README.md) |
+| Delivery, import duty and customs fee for each product and country | One list from ERPNext for both of FLAIROC's shops. Proposed only: [the idea and what Medusa lacks](../architecture/INTEGRATIONS.md#flairocs-nextjs-shop-on-medusa) | [CETECH-ERPNext 352](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/352) |
 | Open place list in the plugin | Connect [cetech-open-places](https://github.com/WB-DevWorld/cetech-open-places) as a location source | no issue |
 | Cash on delivery for a parcel that goes to a station | The rider's page still says to collect the cash, though the customer is not at the station (`dev.52`). The shop opens without cash on delivery (the owner, 26 December), so this doesn't come up at launch. **Settle it before cash on delivery is ever switched on:** should checkout offer it for a station at all? | no issue |
 

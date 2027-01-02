@@ -54,9 +54,27 @@ The two contract files are tested against the code, so they cannot drift without
 | [cetech-open-places](https://github.com/WB-DevWorld/cetech-open-places) | An open list of places, built by the same owner. **Not connected** to the plugin yet. The data licence is ODbL 1.0 |
 | Delivery HQ, [`hq/`](../../hq/README.md) | A future central delivery service with its own contract. Off, not deployed |
 | Manual MoMo, [`manual-momo/`](../../manual-momo/README.md) | A separate payment plugin, joined only through WooCommerce's order statuses. **VERIFIED** on a throwaway shop with both plugins, 26 December 2026: no shipment record while the order is On hold, on both checkouts. **NOT TRIED:** pickup days of a cancelled MoMo order; in the code a cancelled order gives them back. Never add it to the cash on delivery methods |
+| FLAIROC's Next.js shop, on [Medusa](https://github.com/WB-DevWorld/CETECH_Medusa) | None in code: that shop doesn't use this plugin. The same charges should hold in both of FLAIROC's shops. Medusa keeps them for each **company**, not for each shop: [what it can hold](#flairocs-nextjs-shop-on-medusa) |
 | Commerce Bridge | A planned reader of the API and events. What we offered is in [COMMERCE-BRIDGE-INTERFACE.md](../m3-m8/COMMERCE-BRIDGE-INTERFACE.md) |
 | DonLoft and the Commerce Bridge's picture store | None. Neither this plugin nor Delivery HQ reads, stores or publishes a product's pictures or papers. The WooCommerce shop keeps its own in WordPress's media library. All teams agreed on 24 December 2026 that this shop keeps its library until it is replaced or connected, that battery test papers (UN 38.3) stand in the product system as private papers, and that proof of delivery is not one of those papers: [the agreed text](https://github.com/WB-DevWorld/DonLoft/blob/main/docs/34-product-files.md#what-the-teams-agreed). The owner has not approved it yet. A file taken down in the picture store must also be deleted by hand in this shop, if it holds a copy |
 | Storefront team | Shares our lessons, in their repository's `docs/lessons/delivery-engine/` |
+
+## FLAIROC's Next.js shop on Medusa
+
+The owner asked for this shop on 2 January 2027: Ghana first, countries abroad later. Who does what stands in [CETECH-ERPNext issue 352](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/352). Our part is the delivery charges.
+
+**VERIFIED** on a local Medusa (its `main`, `78196ec`) with a pretend payment, 2 January 2027. **NOT TRIED:** staging, the real Paystack, the storefront.
+
+| Question | Answer |
+| --- | --- |
+| Ghana | Medusa's `add-company` makes the same choices and charges as for the other companies: same day, next day, bus station, free delivery from an amount, and collection. Nothing has to be built |
+| Another company's charges | Unchanged by the new company, by its shop, by a later seed and by a changed FLAIROC price |
+| Two shops of one company | They share its charges. A different charge for each shop isn't possible without more work |
+| Collection | Switched off for FLAIROC until its pickup place is known, because Medusa's text names another company's store. It stays off after a seed |
+| A charge for each country | Possible today as one fixed amount |
+| A charge for each product and country | **Not possible today.** It needs new code in Medusa |
+
+**PROPOSED for abroad, not agreed and not built:** ERPNext holds one list with delivery, import duty and customs fee for each product and country, and sends the same list to this plugin and to Medusa. An empty amount means "not sold there", never "free". The customer sees one shipping fee with import duty inside, and the order keeps the three parts apart.
 
 ## Before you add an integration
 
