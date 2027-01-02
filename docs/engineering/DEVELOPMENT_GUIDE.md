@@ -116,6 +116,6 @@ The plugin is written in English. `languages/cetech-woocommerce-delivery-engine.
 
 **Checked on 24 December 2026:** `composer audit` found nothing. `npm audit` found 8 advisories (3 critical, 4 high, 1 moderate), all in test tools and none in anything that is shipped (`npm audit --omit=dev` is clean).
 
-**Alerts:** GitHub can warn when a listed tool has a known fault. An administrator turns on **Dependabot alerts**, and if wanted **Dependabot security updates**, under Settings, Advanced Security. [dependabot.yml](../../.github/dependabot.yml) puts the security fixes for each kind of tool in one pull request and asks for no others. It works once it is on `master`. As of 25 December 2026 both settings are off.
+**Alerts:** GitHub can warn when a listed tool has a known fault. An administrator turns on **Dependabot alerts**, and if wanted **Dependabot security updates**, under Settings, Advanced Security. [dependabot.yml](../../.github/dependabot.yml) puts the security fixes for each kind of tool in one pull request and asks for no others. It works once it is on `master`. Alerts are on since 27 December 2026. They read `master`.
 
 **Rules:** add no runtime package without a written reason, because WordPress loads every plugin's classes together and versions clash. Update test tools in a pull request of their own. Run both audits before a release.

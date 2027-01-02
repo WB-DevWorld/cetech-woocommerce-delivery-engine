@@ -66,5 +66,6 @@ Reviewed every day since 25 December 2026, and about every three days before tha
 | 30 December 2026 | The noticeboard of all teams, 28 to 30 December. The review of 29 December did not take place | Lesson 99 corrected, seven rows in [what we took over](SHARED_LEARNING.md#what-we-took-over), and a way back that keeps the orders in [backup and recovery](../operations/BACKUP_AND_RECOVERY.md#if-only-the-code-must-go-back) |
 | 31 December 2026 | The noticeboard of all teams, 30 December | Four rows in [what we took over](SHARED_LEARNING.md#what-we-took-over). No new lesson |
 | 1 January 2027 | The noticeboard of all teams, 31 December | Seven rows in [what we took over](SHARED_LEARNING.md#what-we-took-over), and the [operations guide](../operations/OPERATIONS_GUIDE.md#everyday-watching) says which log can hold customers' details. No new lesson |
+| 2 January 2027 | The noticeboard of all teams, 1 and 2 January | Six rows in [what we took over](SHARED_LEARNING.md#what-we-took-over), and the state of [dependency alerts](../engineering/DEVELOPMENT_GUIDE.md#dependencies) corrected. No new lesson |
 
 Lessons that also help the team building the shared storefront are sent to [Complicated-Storefront](https://github.com/WB-DevWorld/Complicated-Storefront), rewritten for that project.
