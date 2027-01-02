@@ -10,6 +10,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Added:** [Manual MoMo](manual-momo/README.md) 0.1.4, a separate payment plugin in `manual-momo/`: the customer pays from their own phone and sends the transaction ID, chosen staff confirm or reject. Off until it is installed and set up.
 - **Changed:** Manual MoMo 0.1.4 is offered only to customers with a billing address in Ghana. Before, the cedi alone decided, and a shop that takes cedis from everybody offered it abroad.
 - **Changed:** the setup script takes areas in other countries, charges in a second currency and delivery times as a range, and says when customers would never see an option.
+- **Fixed:** the setup script takes switched-off options off the list of options that show dates. Before, each new price set-up left the old ones on it, and every step of every shopper read their rules too. "Undo" puts the list back.
 - **Fixed:** Manual MoMo 0.1.1 always prints the amount to send in cedis. With a currency switcher on dollars, 0.1.0 showed an order of 150 cedis as "$150.00".
 - **Fixed:** Manual MoMo 0.1.3 lets go of the pieces of an order that it refuses. With low stock, a customer who was refused for too many pieces couldn't order the allowed number for up to an hour.
 - **Changed:** Manual MoMo 0.1.2 goes by the role Administrator and by the names on the staff list, not by the rights of a role, when it decides who may confirm payments, choose the staff or change the wallet.

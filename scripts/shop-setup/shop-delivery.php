@@ -350,6 +350,7 @@ final class Cetech_Shop_Delivery {
 		foreach ( $this->repositories() as $name => $repository ) {
 			$this->set_status( $repository, $record['created'][ $name ] ?? [], 'inactive', '_old_' . time() );
 		}
+		$this->dates_back( $record );
 		$this->after();
 		WP_CLI::success( 'Undone. The earlier options, areas, charges and defaults are active again; the new ones are switched off.' );
 	}
@@ -485,7 +486,18 @@ final class Cetech_Shop_Delivery {
 		$dates   = array_filter( $this->s['options'], static fn ( array $option ): bool => isset( $option['order_by'] ) );
 		$dated   = array_map( static fn ( string $code ): int => $options[ $code ], array_keys( $dates ) );
 		$offered = array_values( array_unique( [ ...$setup->delivery_option_ids, ...$options ] ) );
-		$this->accepted( $gateway->save_setup( [ ...$setup->delivery_option_ids, ...$dated ], $offered, $setup->revision ), 'choosing the options that show dates' );
+		// Options that are switched off, by this run or before it, leave the list of the date rules, or every step of
+		// every shopper reads their rules too. "undo" puts the list back. Their rules themselves stay as they are.
+		$this->record['dated_before'] = $setup->delivery_option_ids;
+		$this->save_record();
+		$active = [];
+		foreach ( $this->c->get( DeliveryOfferRepositoryInterface::class )->list( [ 'limit' => 500 ] ) as $row ) {
+			if ( 'active' === (string) $row['status'] ) {
+				$active[] = (int) $row['id'];
+			}
+		}
+		$stay = array_intersect( $setup->delivery_option_ids, $active );
+		$this->accepted( $gateway->save_setup( array_values( array_unique( [ ...$stay, ...$dated ] ) ), $offered, $setup->revision ), 'choosing the options that show dates' );
 		foreach ( $dates as $code => $option ) {
 			$week  = $this->s['delivery_days'];
 			$rule  = new PromiseRuleDraft(
@@ -496,6 +508,25 @@ final class Cetech_Shop_Delivery {
 			);
 			$draft = $this->accepted( $gateway->save_draft( $rule, '', $this->s['shop'] ), 'saving the dates of ' . $code );
 			$this->accepted( $gateway->publish( $draft->key, $draft->revision, $this->s['shop'] ), 'publishing the dates of ' . $code );
+		}
+	}
+
+	/** The new options leave the list of the date rules and the old ones come back. A failure here changes no price, so it is only reported. */
+	private function dates_back( array $record ): void {
+		$gateway = $this->c->get( PromiseRulesScreenGateway::class );
+		$setup   = $gateway->setup();
+		if ( ! $setup->is_accepted() ) {
+			WP_CLI::warning( 'The list of the date rules could not be read. Prices are back. Look at the list under Delivery promises.' );
+			return;
+		}
+		$listed = $setup->value->delivery_option_ids;
+		$before = $record['dated_before'] ?? [];
+		$want   = array_values( array_unique( [ ...array_diff( $listed, array_map( 'intval', $record['created']['options'] ?? [] ) ), ...$before ] ) );
+		if ( [] === $want ) {
+			return; // The plugin wants at least one option in the list.
+		}
+		if ( ! $gateway->save_setup( $want, array_values( array_unique( [ ...$listed, ...$before ] ) ), $setup->value->revision )->is_accepted() ) {
+			WP_CLI::warning( 'The list of the date rules could not be put back. Prices are back. Look at the list under Delivery promises.' );
 		}
 	}
 

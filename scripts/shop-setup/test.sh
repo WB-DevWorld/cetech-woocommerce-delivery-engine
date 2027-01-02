@@ -31,10 +31,18 @@ active() {
 	}' | tail -3
 }
 
+# The options whose date rules every step of a shopper reads.
+dated() {
+	wp eval 'require_once ABSPATH . "wp-admin/includes/class-wp-screen.php"; require_once ABSPATH . "wp-admin/includes/screen.php"; set_current_screen( "dashboard" );
+	$setup = \CetechDeliveryEngine\Bootstrap\Plugin::instance()->container()->get( \CetechDeliveryEngine\Presentation\Admin\PromiseRules\PromiseRulesScreenGateway::class )->setup(); global $wpdb;
+	echo "dated:"; foreach ( $setup->value->delivery_option_ids as $id ) { echo " ", $wpdb->get_var( $wpdb->prepare( "SELECT internal_code FROM {$wpdb->prefix}delivery_engine_delivery_offers WHERE id = %d", $id ) ); }' --user=1 | grep -o 'dated:.*'
+}
+
 URL="$(wp option get home | tail -1)"
 sed "s#https://shop.example#$URL#" "$HERE/example.json" >"$WORK/shop.json"
 sed 's/"amount": "11"/"amount": 11/; s/"holidays"/"holiday"/; s/free_from_amount/free_form_amount/' "$WORK/shop.json" >"$WORK/wrong.json"
 BEFORE="$(active)"
+DATED_BEFORE="$(dated)"
 
 expect 'The settings file is for https://shop.example' 'a file for another shop is refused' check "$HERE/example.json"
 expect 'unknown entries: holiday; charge 0: amount as text, such as "50"; charge 0: unknown rules free_form_amount' 'wrong entries are named' apply "$WORK/wrong.json" "$WORK/record.json"
@@ -46,7 +54,10 @@ expect 'There are charges in USD, but no currency switcher' 'a charge that nothi
 expect 'Ready to apply.' 'check' check "$WORK/shop.json"
 expect 'Success: Applied.' 'apply' apply "$WORK/shop.json" "$WORK/record.json"
 [[ "$(active)" == $'ex_next_day,ex_other\nex_near,ex_far\nex_next_day,ex_other' ]] || fail "after apply: $(active)"
+[[ "$(dated)" == 'dated: ex_next_day' ]] || fail "only the new option with a date may be in the list of the date rules: $(dated)"
+echo 'ok: options that were switched off left the list of the date rules'
 expect 'These settings are already here.' 'applying twice is refused' apply "$WORK/shop.json" "$WORK/second.json"
 expect 'Success: Undone.' 'undo' undo "$WORK/shop.json" "$WORK/record.json"
 [[ "$(active)" == "$BEFORE" ]] || fail "after undo: $(active)"
+[[ "$(dated)" == "$DATED_BEFORE" ]] || fail "the list of the date rules after undo: $(dated), before: $DATED_BEFORE"
 echo 'The setup script works.'
