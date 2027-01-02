@@ -1214,7 +1214,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 
 ### 113. One rule, three lists
 
-**Certainty:** Verified on a throwaway shop with its clock set to a Sunday, before and after the repair, 2 January 2027. The block cart's list is covered by unit tests only.
+**Certainty:** Verified on a throwaway shop with its clock set to a Sunday, before and after the repair, 2 January 2027. The block cart's list was read through the Store API there, not in a browser.
 
 - **Context:** An option that is over for today, such as "Same day" on a Sunday, is hidden on the product page while another delivery is open.
 - **Challenge:** The same customer could open "Change" in the cart and pick it there, for a higher fee, and get the same day as the cheaper "Next day".
