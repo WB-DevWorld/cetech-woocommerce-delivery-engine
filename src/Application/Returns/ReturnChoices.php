@@ -52,6 +52,20 @@ final class ReturnChoices {
 		return $out;
 	}
 
+	/** @return array<string, string> Key of a reason => the words a customer chooses. Undelivered goods are for staff. */
+	public function for_customers( bool $change_of_mind ): array {
+		$out = [];
+		foreach ( $this->reasons() as $key => $choice ) {
+			$kind  = ReturnReason::from( $choice->kind );
+			$words = '' !== $choice->customer_words ? StorefrontLanguage::return_text( $choice->customer_words ) : ( $choice->is_own() ? '' : $kind->customer_label() );
+			if ( $choice->offered && '' !== $words && ! $kind->is_undelivered() && ( $change_of_mind || ReturnReason::ChangedMind !== $kind ) ) {
+				$out[ $key ] = $words;
+			}
+		}
+
+		return $out;
+	}
+
 	/** What the reason works like. A reason that is gone, for example with the saved list, counts as "other". */
 	public function reason_kind( string $key ): ReturnReason {
 		return ReturnReason::tryFrom( $this->reasons()[ $key ]->kind ?? '' ) ?? ReturnReason::Other;
@@ -69,6 +83,9 @@ final class ReturnChoices {
 	}
 
 	public function method_name( GoodsReturn $return ): string {
+		if ( GoodsReturn::NOT_AGREED === $return->method_key ) {
+			return '';
+		}
 		$choice = $this->methods()[ $return->method_key ] ?? null;
 
 		return null === $choice ? $return->method->label() : self::name( self::METHODS, $choice );
@@ -81,7 +98,7 @@ final class ReturnChoices {
 
 	/** @return list<string> What the shop itself wrote for customers. */
 	public function texts(): array {
-		return array_values( array_filter( array_map( static fn ( ReturnChoice $choice ): string => $choice->customer_words, $this->methods() ), static fn ( string $text ): bool => '' !== $text ) );
+		return array_values( array_filter( array_map( static fn ( ReturnChoice $choice ): string => $choice->customer_words, [ ...array_values( $this->methods() ), ...array_values( $this->reasons() ) ] ), static fn ( string $text ): bool => '' !== $text ) );
 	}
 
 	public static function name( string $list, ReturnChoice $choice ): string {
@@ -153,7 +170,7 @@ final class ReturnChoices {
 			if ( $key === $kind && $words === self::kinds( $list )[ $kind ] ) {
 				$words = '';
 			}
-			$all[ $key ] = new ReturnChoice( $key, $kind, $words, self::METHODS === $list ? self::words( $row['customer_words'], self::SENTENCE_MAX ) : '', $row['offered'] );
+			$all[ $key ] = new ReturnChoice( $key, $kind, $words, self::words( $row['customer_words'], self::SENTENCE_MAX ), $row['offered'] );
 		}
 		if ( [] === array_filter( $all, static fn ( ReturnChoice $choice ): bool => $choice->offered ) ) {
 			return 'none_offered';

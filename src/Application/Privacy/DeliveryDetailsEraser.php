@@ -7,6 +7,7 @@ namespace CetechDeliveryEngine\Application\Privacy;
 use CetechDeliveryEngine\Application\FeeAfterOrder\FeeArrangementStore;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshot;
 use CetechDeliveryEngine\Application\Order\QuoteNativeOrderFacts;
+use CetechDeliveryEngine\Application\Returns\ReturnRequestWords;
 use CetechDeliveryEngine\Application\WhatsApp\OrderConfirmationNote;
 use CetechDeliveryEngine\Application\WhatsApp\WhatsAppConsent;
 use CetechDeliveryEngine\Support\Logger;
@@ -67,6 +68,7 @@ final class DeliveryDetailsEraser {
 
 		FeeArrangementStore::erase_customer_details( $order );
 		OrderConfirmationNote::erase( $order );
+		ReturnRequestWords::erase( $order );
 		$order->delete_meta_data( QuoteNativeOrderFacts::META_DRAFT );
 		$order->delete_meta_data( WhatsAppConsent::META_KEY );
 		$order->update_meta_data( self::ERASED_META, gmdate( 'Y-m-d\TH:i:s\Z', ( $this->clock )() ) );

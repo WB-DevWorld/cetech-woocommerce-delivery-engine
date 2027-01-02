@@ -46,6 +46,7 @@ final class FeatureFlags {
 		'enable_rider_page'                => false,
 		'enable_delivery_labels'           => false,
 		'enable_returns'                   => false,
+		'enable_return_requests'           => false,
 		'enable_product_messages'          => false,
 		'enable_refused_checkout_emails'   => false,
 		'enable_whatsapp_order_confirmation' => false,

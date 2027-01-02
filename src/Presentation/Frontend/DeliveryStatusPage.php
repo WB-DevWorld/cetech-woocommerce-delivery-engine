@@ -23,6 +23,9 @@ final class DeliveryStatusPage {
 	/** Fires with the WC_Order below its deliveries. The visitor has been checked by then. */
 	public const ORDER_ACTION = 'cetech_de_delivery_status_order';
 
+	/** Fires with the WC_Order when its visitor, who has been checked, sent a form from this page. A handler may redirect. */
+	public const POST_ACTION = 'cetech_de_delivery_status_post';
+
 	private const NUMBER_FIELD   = 'cetech_de_status_number';
 	private const CONTACT_FIELD  = 'cetech_de_status_contact';
 	private const WHATSAPP_FIELD = 'cetech_de_status_whatsapp';
@@ -97,6 +100,10 @@ final class DeliveryStatusPage {
 		if ( null !== $this->order && isset( $_POST[ self::WHATSAPP_FIELD ] ) ) {
 			$this->answer_whatsapp( self::text( $_POST, self::WHATSAPP_FIELD ) );
 			$this->go_to( $this->links->url_for( $this->order ) );
+		}
+
+		if ( null !== $this->order && [] !== $_POST ) {
+			do_action( self::POST_ACTION, $this->order );
 		}
 		// phpcs:enable
 	}

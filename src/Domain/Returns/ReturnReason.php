@@ -21,6 +21,18 @@ enum ReturnReason: string {
 		return in_array( $this, [ self::DeliveryFailed, self::DeliveryRefused, self::FeeRefused ], true );
 	}
 
+	/** Presentation only: how a customer says it, or '' for a reason that only staff can give. */
+	public function customer_label(): string {
+		return match ( $this ) {
+			self::WrongItem   => __( 'I got the wrong item', 'cetech-woocommerce-delivery-engine' ),
+			self::Damaged     => __( 'It arrived damaged', 'cetech-woocommerce-delivery-engine' ),
+			self::Faulty      => __( 'It does not work', 'cetech-woocommerce-delivery-engine' ),
+			self::ChangedMind => __( 'I changed my mind', 'cetech-woocommerce-delivery-engine' ),
+			self::Other       => __( 'Another reason', 'cetech-woocommerce-delivery-engine' ),
+			default           => '',
+		};
+	}
+
 	/** Presentation only. */
 	public function label(): string {
 		return match ( $this ) {

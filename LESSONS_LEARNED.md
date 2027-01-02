@@ -1178,3 +1178,14 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Action:** The page says it above the button and moves to the missing field. The server's check is unchanged. A browser order test asks that both the message and the button are on the screen.
 - **What we learned:** A right message in the wrong place is no message.
 - **Recommendation:** For every refusal, test that the words are visible from the button that was pressed. Try each place of a theme that has "Add to cart", also the quick view and a bar that stays on screen.
+
+### 109. A new status can break the version you go back to
+
+**Certainty:** Verified on a throwaway shop, 31 December 2026.
+
+- **Context:** Customers can ask for a return. The first build stored that as a new status in the existing table, so no migration was needed and going back looked safe.
+- **Challenge:** With one open request, `dev.58` stopped with an error on that customer's order page, on their delivery status page and on the return itself.
+- **Root cause:** The older code turns the stored text into a fixed list of statuses, and an unknown one is an error.
+- **Action:** A request is stored as a status the older version knows, an expected return without a way back. The older version then shows it as waiting for the goods. A test on a real database keeps it so.
+- **What we learned:** "No migration" says nothing about going back. New values in old columns need the same care. The first try also seemed to pass, because the web server still ran the newer files.
+- **Recommendation:** Try the older version with data that the newer one wrote, and restart PHP in between. Read stored values so that an unknown one can't stop a page.

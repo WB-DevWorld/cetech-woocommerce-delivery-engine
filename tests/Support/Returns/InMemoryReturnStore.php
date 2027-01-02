@@ -15,7 +15,8 @@ final class InMemoryReturnStore implements ReturnStore {
 	private array $rows = [];
 
 	public function add( GoodsReturn $draft, array $available ): ?int {
-		if ( ! $this->has_room( $draft, $available ) ) {
+		$asked = array_filter( $this->for_shipment( $draft->shipment_id ), static fn ( GoodsReturn $row ): bool => ReturnStatus::Requested === $row->status );
+		if ( ! $this->has_room( $draft, $available ) || ( ReturnStatus::Requested === $draft->status && [] !== $asked ) ) {
 			return null;
 		}
 		$id                = count( $this->rows ) + 1;

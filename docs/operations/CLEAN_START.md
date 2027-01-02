@@ -28,6 +28,7 @@ The list is in [CleanStartPolicy.php](../../src/Domain/CleanStart/CleanStartPoli
 | Saved delivery quotes | Goes | They hold prices from charges that go |
 | Riders, their links, their deliveries and cash not handed in yet | Goes | They belong to shipments that go. Settle the cash with the riders first |
 | Returns and what came back | Goes | They belong to shipments that go. Finish open returns first |
+| What customers wrote when they asked for a return | Goes | It belongs to returns that go |
 | The returns policy and its earlier versions | Stays | Customers were promised it, and it names no delivery setting |
 | The reasons for returns and the ways goods come back | Stays | They are words the shop chose, and they name no delivery setting |
 | Shipments and their history | Goes | See [orders](#orders-that-already-have-shipments) |

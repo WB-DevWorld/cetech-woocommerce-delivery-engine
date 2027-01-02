@@ -35,15 +35,7 @@ final class FeeAnsweredEmail extends FeeEmail {
 
 	public function init_form_fields(): void {
 		parent::init_form_fields();
-		$this->form_fields = array_slice( $this->form_fields, 0, 1, true ) + [
-			'recipient' => [
-				'title'       => __( 'Recipient(s)', 'cetech-woocommerce-delivery-engine' ),
-				'type'        => 'text',
-				'description' => __( 'Email addresses with commas between them. Left empty, it goes to the address of the site administrator.', 'cetech-woocommerce-delivery-engine' ),
-				'placeholder' => (string) get_option( 'admin_email' ),
-				'default'     => '',
-			],
-		] + $this->form_fields;
+		$this->add_recipient_field();
 	}
 
 	public function trigger( mixed $order_id = 0, mixed $status = '', mixed $by = '' ): void {

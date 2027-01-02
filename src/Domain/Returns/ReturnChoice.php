@@ -11,7 +11,7 @@ final class ReturnChoice {
 	 * @param string $key            What a return stores. Never changes, and is never used again for another entry.
 	 * @param string $kind           The ReturnReason or ReturnMethod it works like. For one of the plugin's own entries the same as the key.
 	 * @param string $words          The shop's name for it, or '' for the plugin's own.
-	 * @param string $customer_words What the customer reads while the shop waits for the goods, or '' for the plugin's own sentence. Ways back only.
+	 * @param string $customer_words A way back: what the customer reads while the shop waits for the goods. A reason: the words the customer chooses. '' for the plugin's own; a reason of the shop's own is then for staff only.
 	 * @param bool   $offered        Whether staff can choose it for a new return.
 	 */
 	public function __construct(

@@ -15,7 +15,7 @@ use CetechDeliveryEngine\Bootstrap\DataLifecycleManifest;
  */
 final class CleanStartPolicy {
 
-	public const VERSION = 9;
+	public const VERSION = 12;
 
 	/** The only mode so far: everything the plugin holds goes, installed locations stay. */
 	public const MODE = 'keep_location_packs';
@@ -104,7 +104,7 @@ final class CleanStartPolicy {
 		'_cetech_de_delivery_snapshot', '_cetech_de_delivery_snapshot_version', '_cetech_de_delivery_quote_snapshot',
 		'_cetech_de_order_delivery_snapshot_version', '_cetech_de_cart_item_key', 'cetech_de_group_id',
 		'_cetech_de_shipment_creation_state', '_cetech_de_shipment_creation_error_code', '_cetech_de_shipment_creation_attempted_at',
-		'_cetech_de_cod_awaiting_shipment', '_cetech_de_promise_snapshot', '_cetech_de_pickup_collection', '_cetech_de_whatsapp_consent', '_cetech_de_whatsapp_note',
+		'_cetech_de_cod_awaiting_shipment', '_cetech_de_promise_snapshot', '_cetech_de_pickup_collection', '_cetech_de_whatsapp_consent', '_cetech_de_whatsapp_note', '_cetech_de_return_requests',
 		'_cetech_de_delivery_details_erased',
 		'_cetech_de_fee_arrangement', '_cetech_de_fee_status', '_cetech_de_fee_for_order', 'cetech_de_fee_after_order',
 		'_cetech_de_product_message_choice', '_cetech_de_product_messages',

@@ -153,4 +153,19 @@ final class ReturnStoreRealDatabaseTest extends TestCase {
 			self::assertSame( '0', (string) $this->wpdb->get_var( 'SELECT COUNT(*) FROM `' . self::TABLE . 'returns`' ) );
 		}
 	}
+
+	public function test_a_request_waits_alone_and_keeps_the_way_back_that_staff_choose(): void {
+		$request = new GoodsReturn( ...array_merge( get_object_vars( $this->draft( new ReturnItem( 11, 'Drill', 1 ) ) ), [ 'status' => ReturnStatus::Requested, 'created_by' => null, 'method_key' => GoodsReturn::NOT_AGREED ] ) );
+		$id      = (int) $this->store->add( $request, [ 11 => 3 ] );
+		$saved   = $this->store->find( $id );
+		self::assertSame( [ ReturnStatus::Requested, GoodsReturn::NOT_AGREED, true ], [ $saved?->status, $saved?->method_key, $saved?->is_from_customer() ] );
+		self::assertNull( $this->store->add( $request, [ 11 => 3 ] ), 'One question at a time.' );
+		$other = $this->store->add( $this->draft( new ReturnItem( 11, 'Drill', 1 ) ), [ 11 => 3 ] );
+		self::assertNotNull( $other, 'Staff may still record one.' );
+		$ids = fn ( ReturnStatus ...$statuses ): array => array_column( $this->store->with_status( $statuses, 5 ), 'id' );
+		self::assertSame( [ [ $id ], [ $other ], [ $id, $other ] ], [ $ids( ReturnStatus::Requested ), $ids( ReturnStatus::Expected ), $ids( ...ReturnStatus::open() ) ] );
+		self::assertSame( 'expected', $this->wpdb->get_var( 'SELECT status FROM `' . self::TABLE . 'returns` WHERE id = ' . $id ), 'A version before dev.64 must be able to read it.' );
+		self::assertTrue( $this->store->save( $this->changed( $id, [ 'status' => ReturnStatus::Expected, 'method' => ReturnMethod::CustomerBrings, 'method_key' => 'customer_brings' ] ) ) );
+		self::assertSame( [ ReturnStatus::Expected, ReturnMethod::CustomerBrings, 'customer_brings' ], [ $this->store->find( $id )?->status, $this->store->find( $id )?->method, $this->store->find( $id )?->method_key ] );
+	}
 }

@@ -132,6 +132,24 @@ if ( ! class_exists( 'WC_Order', false ) ) {
 		public function save_meta_data(): void {
 		}
 
+		public function get_customer_id(): int {
+			return (int) ( $this->data['customer_id'] ?? 0 );
+		}
+
+		public function get_view_order_url(): string {
+			return 'https://example.test/my-account/view-order/' . $this->get_id() . '/';
+		}
+
+		public function get_remaining_refund_amount(): string {
+			return (string) ( (float) $this->get_total() - $this->get_total_refunded() );
+		}
+
+		public function get_tax_refunded_for_item( int $item_id, int $tax_id, string $item_type = 'line_item' ): float {
+			unset( $item_id, $tax_id, $item_type );
+
+			return 0.0;
+		}
+
 		public function get_qty_refunded_for_item( int $item_id ): float {
 			$map = is_array( $this->data['refunded_qty'] ?? null ) ? $this->data['refunded_qty'] : [];
 
@@ -313,6 +331,11 @@ if ( ! class_exists( 'WC_Order_Item_Product', false ) ) {
 			return (string) ( $this->data['total'] ?? '0' );
 		}
 
+		/** @return array<string, array<int, string>> */
+		public function get_taxes(): array {
+			return [ 'total' => $this->data['taxes'] ?? [] ];
+		}
+
 		public function get_total_tax( string $context = 'view' ): string {
 			unset( $context );
 
@@ -370,6 +393,15 @@ if ( ! class_exists( 'WC_Order_Item_Shipping', false ) ) {
 
 		public function get_total(): string {
 			return (string) ( $this->data['total'] ?? '0' );
+		}
+
+		public function get_quantity(): int {
+			return 1;
+		}
+
+		/** @return array<string, array<int, string>> */
+		public function get_taxes(): array {
+			return [ 'total' => $this->data['taxes'] ?? [] ];
 		}
 
 		public function get_method_id(): string {
