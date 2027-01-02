@@ -4,7 +4,7 @@ A small WooCommerce plugin, separate from the Delivery Engine. It tells customer
 
 **State on 2 January 2027:** version 0.1.0, tried on a throwaway shop. Not on any real shop.
 
-It is for shops that sell physical goods. It knows nothing about other services, and never touches a sign-in at AccessLobby.
+It is for shops that sell physical goods. It never touches a sign-in at AccessLobby. Matlao is left out of the rule (the owner, 2 January 2027).
 
 ## The rule
 
@@ -26,6 +26,16 @@ The owner decided it on 2 January 2027: **an account is deleted after 24 months 
 - accounts with any other role than Customer or Subscriber, such as staff and trade buyers. They don't see the notice either
 - accounts without a recorded visit. WooCommerce leaves them alone too
 - accounts whose warning could not be sent
+
+## Apps that do more than sell goods
+
+Nothing of this is built, and Matlao doesn't use it. The owner keeps it as the standard for any later app that needs the rule:
+
+1. The rule never deletes the app's account, its content, messages or paid plans, nor anybody's AccessLobby sign-in.
+2. It may clear shop details only, such as saved addresses.
+3. Any visit to the app counts as activity, not only a visit to its shop part.
+4. A customer record shared by several shops or with a paid plan is never deleted because one of them was unused.
+5. The warning, and the protection for open orders, returns and refunds, are the same as above.
 
 ## Set up
 
