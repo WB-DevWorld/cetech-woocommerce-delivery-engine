@@ -7,6 +7,7 @@ namespace CetechDeliveryEngine\Presentation\Frontend;
 use CetechDeliveryEngine\Application\Cart\CartDeliveryReselectionService;
 use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionCapture;
 use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Core\Requirements;
@@ -128,6 +129,7 @@ final class CartDeliveryReselectionRenderer {
 				static fn ( ProductDeliveryOption $option ): bool => $option->is_available
 			)
 		);
+		$options      = PromiseDateSurfaces::open_for_cart_line( $cart_item, $options );
 
 		if ( [] === $options ) {
 			return $this->render_reselection( $cart_item_key, [] );

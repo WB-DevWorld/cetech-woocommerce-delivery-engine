@@ -1211,3 +1211,14 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Action:** The check gives way to every doubt: an unknown town, a name the region has too, also as part of a longer one, a small name that several regions share, and regions that used to be one. Before release it answered 1,829 everyday names and spellings with their right region. The colleague who packaged it found Ningo by trying about 230 names with the real list, and searching the list for the same pattern found the other two.
 - **What we learned:** When a check can turn customers away, the important tests are the ones that must pass, not the one it was built to stop.
 - **Recommendation:** Try such a check with the real data and a long list of names as people write them. When one is refused wrongly, look for the pattern in the data before repairing the one case.
+
+### 113. One rule, three lists
+
+**Certainty:** Verified on a throwaway shop with its clock set to a Sunday, before and after the repair, 2 January 2027. The block cart's list is covered by unit tests only.
+
+- **Context:** An option that is over for today, such as "Same day" on a Sunday, is hidden on the product page while another delivery is open.
+- **Challenge:** The same customer could open "Change" in the cart and pick it there, for a higher fee, and get the same day as the cheaper "Next day".
+- **Root cause:** The rule was written where the product page builds its list. The cart builds its own lists, in three places, and asked only what date to print beside each option.
+- **Action:** The cart's lists now ask one shared question first. What the customer chose in time stays, and the last option left stays.
+- **What we learned:** The price, the date and the order were right each time, so no order test failed. What was wrong was the offer.
+- **Recommendation:** When a rule decides what may be chosen, look for every place where the customer can choose. Try date rules with the clock of the test shop on a Sunday, on a holiday, and just after the time.

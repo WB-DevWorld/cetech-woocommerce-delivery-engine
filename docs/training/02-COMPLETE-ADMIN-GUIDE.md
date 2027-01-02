@@ -375,7 +375,7 @@ For goods that cost more to deliver. Each row says from which weight or length a
 
 The time, the weekday and holidays only change the options and the promised day. They never stop an order (from `dev.36`).
 
-- An option that is over for today is hidden while the product has another Delivery Option. If none is left, it stays, with the next delivery day.
+- An option that is over for today is hidden while the product has another Delivery Option. If none is left, it stays, with the next delivery day. From `dev.60` the list under "Change" in the cart does the same.
 - An option already in the cart stays too. If its time passes while the customer is paying, they see the new day once and place the order again to confirm. They can also change the option in the cart.
 - It keeps its normal fee. If "Next day" is cheaper, offer both on the product, so customers can choose it.
 - With promised dates off, customers read "Next delivery day after Fri 8 Jan".

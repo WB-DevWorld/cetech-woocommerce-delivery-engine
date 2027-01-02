@@ -253,12 +253,9 @@ final class BlocksPublicPayload {
 		$variation_id = (int) ( $cart_item['variation_id'] ?? 0 );
 		$assessment   = $capture->assess_product_selection( $product_id, $variation_id );
 		$options       = [];
+		$available     = array_values( array_filter( $assessment['options'], static fn ( mixed $option ): bool => $option instanceof ProductDeliveryOption && $option->is_available ) );
 
-		foreach ( $assessment['options'] as $option ) {
-			if ( ! $option instanceof ProductDeliveryOption || ! $option->is_available ) {
-				continue;
-			}
-
+		foreach ( PromiseDateSurfaces::open_for_cart_line( $cart_item, $available, $current_key ) as $option ) {
 			$label = trim( (string) $option->delivery_offer_public_label );
 			if ( '' === $label && FulfilmentChoice::StorePickup->value === $option->fulfilment_choice ) {
 				$label = trim( (string) $option->pickup_location_label );

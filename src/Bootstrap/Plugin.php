@@ -68,6 +68,7 @@ use CetechDeliveryEngine\Application\CustomerContext\ShopperDeliveryLocationPrec
 use CetechDeliveryEngine\Application\ProductRule\ProductDeliveryRuleResolver;
 use CetechDeliveryEngine\Application\PromiseRules\FrozenShipmentEstimate;
 use CetechDeliveryEngine\Application\PromiseRules\SameDayArrival;
+use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOptionsBuilder;
 use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionValidator;
 use CetechDeliveryEngine\Application\Calculator\AdminRateCardTester;
@@ -506,7 +507,7 @@ final class Plugin {
 		$this->container->get( DeliveryPriceConfirmation::class )->register();
 		$this->container->get( PriceRuleNotices::class )->register();
 		// Built on first use, so a request that shows no delivery copy builds nothing.
-		PromiseDateSurfaces::install_closed_today( fn ( array $cart_item, ?int $option = null ): bool => ( new ClosedTodayOptions( $this->container->get( SelectedOfferShippingRateCalculator::class ), $this->container->get( PriceRuleCartState::class ) ) )->includes( $cart_item, $option ) );
+		PromiseDateSurfaces::install_closed_today( fn ( array $cart_item, ?ProductDeliveryOption $option = null ): ?bool => ( new ClosedTodayOptions( $this->container->get( SelectedOfferShippingRateCalculator::class ), $this->container->get( PriceRuleCartState::class ) ) )->includes( $cart_item, $option ) );
 		( new PromiseCartLineScope() )->register();
 		$this->container->get( CheckoutAddressPolicy::class )->register();
 		$this->container->get( CheckoutAddressFollower::class )->register();

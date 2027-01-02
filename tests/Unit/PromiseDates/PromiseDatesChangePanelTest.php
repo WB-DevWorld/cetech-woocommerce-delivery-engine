@@ -9,6 +9,7 @@ use CetechDeliveryEngine\Application\ProductRule\ProductRuleResolutionResult;
 use CetechDeliveryEngine\Application\ProductRule\ResolvedProductDeliveryRule;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateProvider;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDateRequest;
+use CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces;
 use CetechDeliveryEngine\Application\PromiseDates\PromiseDisplay;
 use CetechDeliveryEngine\Application\Runtime\ProductDeliveryConfigurationSourceInterface;
 use CetechDeliveryEngine\Application\Runtime\ProductDeliveryRuntimeResolution;
@@ -203,6 +204,61 @@ final class PromiseDatesChangePanelTest extends PromiseDatesSurfaceHarness {
 		self::assertSame( [], BlocksPublicPayload::cart_item( $item, $this->capture(), null, self::KEY )['available_options'] );
 		self::assertNull( \CetechDeliveryEngine\Application\PromiseDates\PromiseDateSurfaces::text_for_cart_alternative( $item, PromiseDatesSurfaceHarness::delivery_card() ) );
 		self::assertSame( [], $provider->calls );
+	}
+
+	/** @dataProvider states_of_today */
+	public function test_the_list_leaves_out_an_option_that_is_over_for_today( ?bool $standard, ?bool $express, array $expected ): void {
+		$this->promise_dates( 'never' );
+		PromiseDateSurfaces::install_closed_today( static fn ( array $item, ?ProductDeliveryOption $option = null ): ?bool => self::EXPRESS_ID === $option?->delivery_offer_id ? $express : $standard );
+
+		try {
+			$html   = $this->classic_editor_html();
+			$blocks = array_column( $this->blocks_options(), 'display_key' );
+		} finally {
+			PromiseDateSurfaces::install_closed_today( null );
+		}
+
+		self::assertSame( $expected, $blocks );
+		foreach ( [ self::STANDARD_KEY, self::EXPRESS_KEY ] as $key ) {
+			self::assertSame( in_array( $key, $expected, true ), str_contains( $html, 'value="' . $key . '"' ), $key );
+		}
+	}
+
+	/** @return array<string, array{?bool, ?bool, list<string>}> The line has Standard Delivery. */
+	public static function states_of_today(): array {
+		$both = [ self::STANDARD_KEY, self::EXPRESS_KEY ];
+
+		return [
+			'both are open'                                => [ false, false, $both ],
+			'the other one is over'                        => [ false, true, [ self::STANDARD_KEY ] ],
+			'the chosen one is over and stays'             => [ true, false, $both ],
+			'both are over, so an order is still possible' => [ true, true, $both ],
+			'the other one has no price for the place'     => [ false, null, $both ],
+			'none has a closing rule'                      => [ null, null, $both ],
+		];
+	}
+
+	public function test_store_pickup_does_not_count_as_another_open_delivery(): void {
+		$pickup  = new ProductDeliveryOption( 'in_warehouse:store_pickup:4', 'in_warehouse', 'In warehouse', 'store_pickup', 'Store pickup', null, '', null, 'Ready in 2 hours', true, null, ProductDeliveryOption::CONTRACT_VERSION, false, 'Main showroom', null, null, 4 );
+		$options = [ PromiseDatesSurfaceHarness::delivery_card(), $pickup ];
+		PromiseDateSurfaces::install_closed_today( static fn (): bool => true );
+
+		try {
+			self::assertSame( $options, PromiseDateSurfaces::open_for_cart_line( PromiseDatesTestKit::cart_item(), $options ) );
+		} finally {
+			PromiseDateSurfaces::install_closed_today( null );
+		}
+	}
+
+	public function test_a_failing_check_keeps_the_whole_list(): void {
+		$options = [ PromiseDatesSurfaceHarness::delivery_card(), PromiseDatesSurfaceHarness::delivery_card() ];
+		PromiseDateSurfaces::install_closed_today( static fn (): bool => throw new \RuntimeException( 'PRIVATE' ) );
+
+		try {
+			self::assertSame( $options, PromiseDateSurfaces::open_for_cart_line( PromiseDatesTestKit::cart_item(), $options ) );
+		} finally {
+			PromiseDateSurfaces::install_closed_today( null );
+		}
 	}
 
 	/**
