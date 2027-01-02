@@ -184,6 +184,16 @@ final class CustomerStorefrontCopy {
 		);
 	}
 
+	public static function town_in_other_region( string $town, string $town_region, string $address_region ): string {
+		return sprintf(
+			/* translators: 1: the town the customer typed, 2: the region it lies in, 3: the region in the customer's address */
+			__( '%1$s is in %2$s, but your address says %3$s. Please correct the region or the town. If you live in a smaller place called %1$s in %3$s, write the nearest larger town as your town, and %1$s in the street address.', 'cetech-woocommerce-delivery-engine' ),
+			$town,
+			$town_region,
+			$address_region
+		);
+	}
+
 	public static function checkout_address_not_served( string $product ): string {
 		return sprintf(
 			/* translators: %s: product name */

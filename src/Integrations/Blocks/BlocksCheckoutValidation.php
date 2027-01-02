@@ -91,7 +91,7 @@ final class BlocksCheckoutValidation {
 		$result = $this->classic_validator->validate_cart( $this->placing_order );
 
 		if ( ! $result->valid ) {
-			foreach ( $result->messages as $message ) {
+			foreach ( array_unique( $result->messages ) as $message ) {
 				$errors->add( 'cetech_de_delivery_selection', $message );
 			}
 

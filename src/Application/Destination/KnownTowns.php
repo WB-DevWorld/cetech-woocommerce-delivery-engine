@@ -30,6 +30,19 @@ final class KnownTowns {
 		'WP' => [ 'Aboso', 'Axim', 'Effiakuma', 'Prestea', 'Sekondi', 'Sekondi-Takoradi', 'Shama', 'Takoradi', 'Tarkwa' ],
 	];
 
+	/** Regions that were one until 2019. People still write the old name, and WooCommerce still offers Brong-Ahafo. */
+	private const GHANA_ONCE_ONE = [ [ 'BA', 'AF', 'BO', 'BE' ], [ 'NP', 'NE', 'SV' ], [ 'TV', 'OT' ], [ 'WP', 'WN' ] ];
+
+	public static function once_one_region( string $country, string $one, string $other ): bool {
+		foreach ( 'GH' === $country ? self::GHANA_ONCE_ONE : [] as $family ) {
+			if ( in_array( $one, $family, true ) && in_array( $other, $family, true ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	/** @return array<string, list<string>> WooCommerce's code of a region => towns in it. */
 	public static function regions( string $country ): array {
 		return 'GH' === $country ? self::GHANA : [];

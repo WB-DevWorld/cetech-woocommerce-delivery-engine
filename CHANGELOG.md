@@ -26,6 +26,33 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.62, 31 December 2026 (development, database 16)
+
+Not on staging yet. The number dev.61 is kept for other work. For the shop that runs the `dev.54` line, the same work is in `dev.54.7`, which is not merged.
+
+- **Changed:** delivery options, "Add to cart", the cart and the checkout answer in about half the time of `dev.60`. That was measured on a test shop with a plain theme, also with five visitors at once. Prices, dates, stock and refusals were the same.
+- **Changed:** the published date rules are remembered after they were checked. One small question, asked every time, sees any change to them, and then they are read and checked in full again. The date itself, the cut-off, closed days, prices, stock and a pause are still worked out for every request. See decision 66.
+- **Changed:** "Add to cart" no longer asks the same delivery setting twice while the page is prepared. Just before the goods go into the cart, everything is read again.
+- **Changed:** less work at the start of every request, and the texts of a page are only looked at while one of our packages is shown.
+- **Fixed:** "Add to cart" pressed right after typing the town was lost without a word. Leaving the field loaded the same options again, and the button moved away under the pointer. Options for an unchanged place aren't loaded again now, and a press whose button moved still counts.
+- **Fixed:** when a theme adds to the cart in the background, without a new page, a refusal is now said above the button too. Themes put it at the top of the page, which may be out of sight.
+- **Added:** [speed limits for each step](scripts/speed/README.md), a walk with several guests at once, and a measurement that says which plugin, theme or server part takes the time. It adds to the cart the way the shop's theme does: in the background with a side panel, or with a new page.
+- **Tests:** a page with a product in the cart may make fewer than 25 plugin reads ([page reads](docs/engineering/TESTING_STRATEGY.md#page-reads)).
+- **Database:** no change. One new transient, `cetech_de_date_rules`, which may be deleted at any time (clean start policy version 11).
+
+## 1.0.0-m3.0-dev.60, 31 December 2026 (development, database 16)
+
+Not on staging yet. The number dev.59 is kept for other work.
+
+- **Changed:** a page with goods in the cart is made with far fewer database questions. On a test shop with four published date rules, a cart with one product asked the plugin's questions 427 times and now about 50 times, and one look at the date rules takes about 180 statements instead of about 690. Prices, dates and refusals are the same. How it works: [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md#start-up) and decision 64.
+- **Added:** a message for administrators, on the dashboard and on every Delivery Engine page, when published date rules were made with other time zone data than the website uses. Customers then see no date. The message says how to bring the dates back. See [TROUBLESHOOTING.md](docs/engineering/TROUBLESHOOTING.md#in-a-shop).
+- **Fixed:** the cart page counted two deliveries when a shopper opened the checkout, went back and added something for the same address. The checkout and the order always charged one. The cart page now joins such goods as the checkout does, for guests and for signed-in customers with a saved address. Goods for another place stay a delivery of their own.
+- **Fixed:** with WoodMart's quantity prices, a line that had reached its lower price no longer took up more of the same product. A second line began, at the full price. WoodMart's mark for such a line no longer counts as a difference.
+- **Added:** the checkout refuses an address whose town lies in another region than the one chosen, such as Kumasi with Greater Accra. Until now the region alone decided the price and the route. The customer reads which region the town is in and corrects either of the two. It covers delivery lines, a separate shipping address, and both checkouts. Pickup is never refused.
+- **Added:** that check speaks only when there is no doubt. A town that isn't on the place list passes, and so does a name that the chosen region has too, a small place whose name several other regions share, a name that is part of a longer one in the chosen region (Ningo and Old Ningo), and a pair of regions that used to be one. Without a loaded [location pack](docs/training/14-LOCATION-PACKS-AND-GEOGRAPHY.md) it does nothing.
+- **Fixed:** a message that holds for several lines stands once on the checkout.
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.58, 27 December 2026 (development, database 16)
 
 Not on staging yet.

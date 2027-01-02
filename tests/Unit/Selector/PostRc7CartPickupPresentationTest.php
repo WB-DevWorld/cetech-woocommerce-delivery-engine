@@ -251,6 +251,23 @@ final class PostRc7CartPickupPresentationTest extends TestCase {
 		self::assertSame( 'Change address', $delivery_change );
 	}
 
+	public function test_texts_are_read_only_while_one_of_our_packages_is_shown(): void {
+		$packages     = $this->split_mixed_cart();
+		$presentation = new CartFulfilmentPackagePresentation();
+		$GLOBALS['cetech_de_test_filters']['gettext'] = [];
+		$listens = static fn (): int => count( array_filter( (array) ( $GLOBALS['cetech_de_test_filters']['gettext'] ?? [] ) ) );
+
+		$presentation->register();
+		self::assertSame( 0, $listens(), 'A page without a package translates its texts without us.' );
+		$presentation->before_shipping_template( 'cart/cart-shipping.php', '', '', [ 'package' => [ 'contents' => [] ] ] );
+		self::assertSame( 0, $listens() );
+		$presentation->filter_package_name( 'Shipment 1', 0, $packages['pickup'], 2 );
+		$presentation->filter_package_name( 'Shipment 1', 0, $packages['pickup'], 2 );
+		self::assertSame( 1, $listens() );
+		$presentation->after_shipping_template( 'cart/cart-shipping.php' );
+		self::assertSame( 0, $listens() );
+	}
+
 	public function test_pickup_only_package_has_zero_delivery_charge(): void {
 		$pickup = $this->pickup_cart_item();
 		$builder = $this->package_builder();

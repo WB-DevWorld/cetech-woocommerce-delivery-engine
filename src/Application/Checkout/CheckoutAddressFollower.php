@@ -6,6 +6,8 @@ namespace CetechDeliveryEngine\Application\Checkout;
 
 use CetechDeliveryEngine\Application\Cart\CartCustomerContextMutationService;
 use CetechDeliveryEngine\Application\CustomerContext\ApplyCustomerContextToEligibleLinesService;
+use CetechDeliveryEngine\Application\Shipping\DeliveryGroupIdentity;
+use CetechDeliveryEngine\Domain\CustomerContext\DeliveryAddress;
 use CetechDeliveryEngine\Presentation\Shared\CartDeliveryUiAnchor;
 use CetechDeliveryEngine\Presentation\Shared\CustomerStorefrontCopy;
 
@@ -21,7 +23,7 @@ final class CheckoutAddressFollower {
 
 	private const STATUS_CLASS = 'cetech-de-checkout-address-status';
 
-	/** @var array<string, array{name: string, reason: string, place: string}>|null */
+	/** @var array<string, array{name: string, reason: string, place: string, town?: string, town_region?: string, address_region?: string}>|null */
 	private ?array $refused = null;
 
 	/** Tells the last check before payment which lines this class moved, so that it expects them in the order. */
@@ -43,6 +45,8 @@ final class CheckoutAddressFollower {
 
 		// A returning customer's saved address, before either checkout is drawn.
 		add_action( 'template_redirect', [ $this, 'on_checkout_page' ], 20, 0 );
+		// Items added after the checkout was opened, before the cart page counts the deliveries.
+		add_action( 'template_redirect', [ $this, 'on_cart_page' ], 20, 0 );
 
 		// Classic: the refresh after each address change, then placing the order. Both run before saved rates are dropped.
 		add_action( 'woocommerce_checkout_update_order_review', [ $this, 'on_order_review' ], 5, 0 );
@@ -66,6 +70,34 @@ final class CheckoutAddressFollower {
 		}
 
 		$this->follow( $this->customer_address() );
+	}
+
+	/**
+	 * After a visit to the checkout, an item has the full address and one added later only its town.
+	 * Without this the cart page counts two deliveries, and the checkout only one.
+	 */
+	public function on_cart_page(): void {
+		if ( ! function_exists( 'is_cart' ) || ! is_cart() ) {
+			return;
+		}
+		$cart    = $this->cart();
+		$address = $this->customer_address();
+		// With one delivery there is nothing to join, and a missing street must not undo what the checkout did.
+		if ( null !== $cart && self::has_several_deliveries( $cart->get_cart() ) && DeliveryAddress::fromInput( $this->policy->canonicalize_checkout_address( $address ) )->isComplete() ) {
+			$this->follow( $address );
+		}
+	}
+
+	/** @param array<string, mixed> $contents */
+	public static function has_several_deliveries( array $contents ): bool {
+		$groups = [];
+		foreach ( $contents as $item ) {
+			$group = is_array( $item ) ? DeliveryGroupIdentity::fromCartItem( $item ) : null;
+			if ( null !== $group && ! DeliveryGroupIdentity::is_pickup_group( $group ) ) {
+				$groups[ $group ] = true;
+			}
+		}
+		return count( $groups ) > 1;
 	}
 
 	/** WooCommerce has checked the nonce; the s_ fields are the shipping address, or billing when that is the one in use. */
@@ -137,7 +169,7 @@ final class CheckoutAddressFollower {
 		$rows = $this->explanations();
 		$html = '<div class="' . self::STATUS_CLASS . '" role="status">';
 
-		foreach ( $rows as $message ) {
+		foreach ( array_unique( $rows ) as $message ) {
 			$html .= '<p>' . esc_html( $message ) . '</p>';
 		}
 
@@ -169,7 +201,7 @@ final class CheckoutAddressFollower {
 		}
 	}
 
-	/** @return array<string, array{name: string, reason: string, place: string}> */
+	/** @return array<string, array{name: string, reason: string, place: string, town?: string, town_region?: string, address_region?: string}> */
 	private function refused(): array {
 		if ( null === $this->refused ) {
 			$cart          = $this->cart();
@@ -179,11 +211,12 @@ final class CheckoutAddressFollower {
 		return $this->refused;
 	}
 
-	/** @param array{name: string, reason: string, place: string} $row */
+	/** @param array{name: string, reason: string, place: string, town?: string, town_region?: string, address_region?: string} $row */
 	private function message( array $row ): ?string {
 		return match ( $row['reason'] ) {
 			ApplyCustomerContextToEligibleLinesService::REFUSED_OTHER_PLACE => CustomerStorefrontCopy::checkout_address_elsewhere( $row['name'], $row['place'] ),
 			ApplyCustomerContextToEligibleLinesService::REFUSED_NOT_SERVED  => CustomerStorefrontCopy::checkout_address_not_served( $row['name'] ),
+			ApplyCustomerContextToEligibleLinesService::REFUSED_TOWN_REGION => CustomerStorefrontCopy::town_in_other_region( $row['town'] ?? '', $row['town_region'] ?? '', $row['address_region'] ?? '' ),
 			default                                                       => null,
 		};
 	}

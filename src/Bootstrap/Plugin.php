@@ -233,6 +233,7 @@ use CetechDeliveryEngine\Application\Bulk\Queue\BackgroundQueueInterface;
 use CetechDeliveryEngine\Domain\Bulk\BulkJobRepositoryInterface;
 use CetechDeliveryEngine\Domain\RateCard\RateCardBulkMutator;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbBulkJobRepository;
+use CetechDeliveryEngine\Infrastructure\Persistence\WpdbTownRegions;
 use CetechDeliveryEngine\Presentation\Admin\BulkCatalogAdminChoices;
 use CetechDeliveryEngine\Presentation\Admin\BulkJobProgressEndpoint;
 use CetechDeliveryEngine\Presentation\Admin\BulkToolsPage;
@@ -399,7 +400,7 @@ final class Plugin {
 		$this->container->get( CountryIdentityKickoff::class )->register();
 		$cleanup_site = function_exists( 'get_current_blog_id' ) ? get_current_blog_id() : 1;
 		( new DataLifecycleScheduler( new \CetechDeliveryEngine\Application\DataLifecycle\DataLifecycleCleanupService(
-			\CetechDeliveryEngine\Domain\DataLifecycle\DataLifecycleRegistry::standard(),
+			\CetechDeliveryEngine\Domain\DataLifecycle\DataLifecycleRegistry::standard( ... ),
 			new \CetechDeliveryEngine\Infrastructure\WordPress\OperationConnectionFactory(),
 			static fn ( int $site ): bool => $site === $cleanup_site && ( ! function_exists( 'get_current_blog_id' ) || get_current_blog_id() === $cleanup_site )
 		) ) )->register();
@@ -940,7 +941,8 @@ final class Plugin {
 		$this->container->singleton(
 			CheckoutRegionMap::class,
 			static fn ( ServiceContainer $container ): CheckoutRegionMap => new CheckoutRegionMap(
-				$container->get( CanonicalLocationResolver::class )
+				$container->get( CanonicalLocationResolver::class ),
+				( new WpdbTownRegions() )->of( ... )
 			)
 		);
 

@@ -1178,3 +1178,60 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Action:** The page says it above the button and moves to the missing field. The server's check is unchanged. A browser order test asks that both the message and the button are on the screen.
 - **What we learned:** A right message in the wrong place is no message.
 - **Recommendation:** For every refusal, test that the words are visible from the button that was pressed. Try each place of a theme that has "Add to cart", also the quick view and a bar that stays on screen.
+
+### 100. A test shop is not the shop
+
+**Certainty:** Verified on throwaway shops, 30 December 2026. Both faults were made to happen and then repaired there.
+
+- **Context:** The full setup had passed on test shops many times, with orders, prices and dates.
+- **Challenge:** In a trial closer to a real host, with another theme and two versions of PHP, two things failed that no test had shown. No date appeared, and a bar of the theme printed the delivery form a second time and squeezed it.
+- **Root cause:** Date rules were published from the command line. Its PHP was another version than the website's and had other time zone data, and a rule made with other data is refused. In our tests both were the same PHP. The tests also used the Storefront theme, which has no such bar.
+- **Action:** Administrators now get a message when a rule and the website don't match. The filled cart was also measured, and asked far fewer questions afterwards.
+- **What we learned:** A refusal without a message looks the same as "not set up". Two programs on one server aren't one environment. And counting only WordPress's own queries hid the larger half of the work, which went over the plugin's own connection.
+- **Recommendation:** Publish with the PHP that serves the website, and compare the two versions first. Look at the shop as a customer, with the real theme, on a phone and on a computer, before calling a setup done. When a page is slow, count the questions on every connection.
+
+### 102. Shoppers go back
+
+**Certainty:** Verified with orders on a throwaway shop, as a guest and signed in, 31 December 2026. WoodMart itself was not in the test: a small stand-in set the same mark and price.
+
+- **Context:** An item starts with the town chosen on the product page, and takes the street from the checkout form. Our order tests went from product to cart to checkout to order.
+- **Challenge:** A shopper who opened the checkout, went back and added one more item saw two delivery fees on the cart page. The checkout and the order charged one. With quantity prices, five and then two more of one product became two lines, and the two cost full price.
+- **Root cause:** The step that gives an item the full address ran on the checkout page and not on the cart page, so there one address looked like two. And every unknown note on a cart line counts as a difference on purpose, so a mark that the theme writes only after the line exists made the same goods look different.
+- **Action:** The cart page runs that same step when it holds several deliveries and the customer's address is complete. WoodMart's mark is named as one that doesn't separate lines. Any other unknown note still does.
+- **What we learned:** The straight way through a shop is the one shoppers take least. A wrong total on the cart page can lose the order, even when the order would have been right.
+- **Recommendation:** Test the way back too: open the checkout, return, add more, and compare the cart page, the checkout and the order. Do it with the price rules of the theme switched on.
+
+### 103. A list that proves a town exists doesn't prove another one doesn't
+
+**Certainty:** Verified with the place list of 20,683 towns in Ghana and with orders on throwaway shops, 31 December 2026.
+
+- **Context:** The region of an address decides the delivery price. A customer could leave Greater Accra in the region field and type Kumasi, and the order was taken at the Accra price.
+- **Challenge:** The checkout had to refuse that without losing a single right order. The place list looked like proof: Kumasi stands in Ashanti and not in Greater Accra.
+- **Root cause:** Names on a list aren't the names people write. Ningo, Labadi and Newtown are everyday names in Greater Accra, but the list has them only as Old Ningo, Labadi Villas and Ablekuma Newtown. As places of their own they stand in other regions. The first version, which passed its unit tests and every order we had thought of, would have refused all three.
+- **Action:** The check gives way to every doubt: an unknown town, a name the region has too, also as part of a longer one, a small name that several regions share, and regions that used to be one. Before release it answered 1,829 everyday names and spellings with their right region. The colleague who packaged it found Ningo by trying about 230 names with the real list, and searching the list for the same pattern found the other two.
+- **What we learned:** When a check can turn customers away, the important tests are the ones that must pass, not the one it was built to stop.
+- **Recommendation:** Try such a check with the real data and a long list of names as people write them. When one is refused wrongly, look for the pattern in the data before repairing the one case.
+
+### 104. "Usable" is not a speed
+
+**Certainty:** Verified on a throwaway shop with a plain theme, 31 December 2026, one and five visitors at once. The new version has not been measured with the theme and plugins of a real shop.
+
+- **Context:** Before the opening, our speed checks said "good" when a step took less than 6 to 10 seconds. That was meant to catch a broken shop.
+- **Challenge:** The checks passed, and the shop was still too slow to buy from. The owner had to bring the standard: 2.5 seconds for a page, and about 1 second after a button.
+- **Root cause:** The limit answered "does it work?" and was read as "is it fast?". Our test shop was also too clean. Every price set-up leaves its delivery-day rules behind, and each look at the dates read and checked all of them, also those of switched-off Delivery Options. After one set-up a cart took 0.6 seconds, after nine it took 2.2.
+- **Action:** Each step has its own limit now, and three of four visits must meet it. The scripts that set prices up take switched-off options out of the list of date rules, and a separate step does that for the leftovers of earlier runs. A small measurement names the plugin, the theme or WordPress for each millisecond. On the test shop it showed two costs that no list of database questions had: the checks of the date rules, repeated on every request, and a list built at the start of every page for a cleanup that runs once in a while.
+- **Outcome:** On the clean test shop our part of each step fell to less than half, with the same prices, dates and refusals. With nine set-ups left behind, a cart went from 2.2 seconds to 0.2, because only the rules of switched-on options are read (`dev.60`), and to 0.1 with the remembered rules.
+- **What we learned:** From a clean shop we concluded that most of the wait came from others. A measurement on a used shop showed the opposite. A cost that grows with what earlier work leaves behind is invisible on a new shop. Remembering is safe when each use first asks "did anything change?", and unsafe when it relies on every change to say so.
+- **Recommendation:** Agree the limits before measuring, from a published standard. Repeat every set-up about ten times on the test shop before measuring. Ask of every script that can be undone what it leaves behind, and count it. Measure an empty cart beside a full one. Measure with several visitors, but never on the live shop, and tell everyone who shares the server first.
+
+### 107. Measure the button customers press
+
+**Certainty:** Verified on a throwaway shop in a real browser, 31 December 2026, with a stand-in for the theme's script. Not tried with the theme itself.
+
+- **Context:** The speed measurement sent the product form as WooCommerce does by itself, and waited for the whole page that follows. The shop's theme sends the same form in the background and shows the cart in a side panel.
+- **Challenge:** From the wrong request we concluded that most of the time of "Add to cart" wasn't ours, and that the new version would hardly help.
+- **Root cause:** Nobody had asked how the shop adds to the cart. The side panel shows the delivery day, so the request customers make does more of our work than the one we measured, not less.
+- **Action:** The measurement reads from the product page which way the shop uses, and times that one and the panel. We also walked it in a browser with a real mouse. That showed a second fault, in both ways: a press right after typing the town was lost, because leaving the field loaded the options again and the button moved between pressing and letting go.
+- **Outcome:** On the test shop the background request is the step that gains most from the remembered date rules. The first press now counts.
+- **What we learned:** A script that fills fields and calls the button never loses a press. Only a pointer on a page that moves does. And a request copied from the documentation isn't the request of the shop.
+- **Recommendation:** Before measuring a step, look at the request the shop's own page sends. Test a button with a mouse press while the cursor is still in the last field. Don't load again what hasn't changed.
