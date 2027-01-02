@@ -27,6 +27,8 @@ on:
       - 'fix/**'
       - 'feat/**'
       - 'batch/**'
+      # Only on this test branch, so that the full checks run on dev.63.1 itself.
+      - 'claude/project-thread-3nbipd'
 
 permissions:
   contents: read

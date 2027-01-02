@@ -26,6 +26,12 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.63.1, 2 January 2027 (development, database 16)
+
+A test build for a staging shop, never merged: `dev.63` joined with the batch of 2 January. The plugin's code is that of `dev.63`. The batch added only Manual MoMo 0.1.5, which is a plugin of its own and not in this package. It has its own number so that it can't be confused with the `dev.63` that is merged later.
+
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.63, 31 December 2026 (development, database 16)
 
 The complete delivery place, asked for by the owner on 31 December ([decision 67](docs/knowledge/TECHNICAL_DECISIONS.md)). `dev.54.8` is the same change for the shop on the `dev.54` line.
