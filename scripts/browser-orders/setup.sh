@@ -64,6 +64,8 @@ bash "$ROOT/scripts/ci-stage-production-tree.sh" "$SITE/wp-content/plugins/cetec
 
 # The separate payment plugin beside it. It stays switched off until its own tests switch it on.
 cp -R "$ROOT/manual-momo" "$SITE/wp-content/plugins/cetech-manual-momo"
+# Also separate. Only scripts/shop-accounts/check.php switches it on.
+cp -R "$ROOT/shop-accounts" "$SITE/wp-content/plugins/cetech-shop-accounts"
 
 DB_HOST="$DB_HOST" DB_PORT="$DB_PORT" DB_USER="$DB_USER" DB_PASSWORD="$DB_PASSWORD" DB_NAME="$DB_NAME" php -r '
 	mysqli_report( MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT );

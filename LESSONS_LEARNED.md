@@ -1178,3 +1178,14 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Action:** The page says it above the button and moves to the missing field. The server's check is unchanged. A browser order test asks that both the message and the button are on the screen.
 - **What we learned:** A right message in the wrong place is no message.
 - **Recommendation:** For every refusal, test that the words are visible from the button that was pressed. Try each place of a theme that has "Add to cart", also the quick view and a bar that stays on screen.
+
+### 111. A guard that looks in the wrong place says "all clear"
+
+**Certainty:** Verified on a throwaway shop, 2 January 2027.
+
+- **Context:** An unused account must be kept while a return is open. The separate accounts plugin reads the Delivery Engine's returns table.
+- **Challenge:** The first version looked for a table name that doesn't exist. Because the plugin must also work without the Delivery Engine, a missing table means "no returns", so it would have deleted the account.
+- **Root cause:** The name was guessed from the plugin's other names. "Not there" and "nothing open" gave the same answer.
+- **Action:** The name was corrected before the first test run. The check in CI writes a return into the real table and expects the account to stay.
+- **What we learned:** A protection that is quiet when it can't look needs a test with something to find.
+- **Recommendation:** For every guard, test the case in which it must say stop, against the real store of the other part.

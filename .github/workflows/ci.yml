@@ -722,6 +722,11 @@ jobs:
         run: npm test
       - name: Try the setup script for another shop
         run: bash scripts/shop-setup/test.sh "$RUNNER_TEMP/cetech-de-browser-orders/site" "$RUNNER_TEMP/cetech-de-browser-orders/downloads/wp-cli.phar"
+      - name: Warn, keep and delete unused accounts
+        run: |
+          wp() { php -d memory_limit=512M "$RUNNER_TEMP/cetech-de-browser-orders/downloads/wp-cli.phar" --allow-root --path="$RUNNER_TEMP/cetech-de-browser-orders/site" "$@"; }
+          wp plugin activate cetech-shop-accounts
+          wp eval-file "$PWD/scripts/shop-accounts/check.php" --use-include --user=1
       - name: Keep screenshots of failed orders
         if: failure()
         uses: actions/upload-artifact@v4

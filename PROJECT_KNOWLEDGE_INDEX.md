@@ -72,6 +72,7 @@ These pages change often. Everything below explains and does not report status.
 | --- | --- |
 | [Operations guide](docs/operations/OPERATIONS_GUIDE.md) | Install, set up, watch, pause |
 | [Manual MoMo](manual-momo/README.md) | The separate payment plugin: set-up, staff steps, rules, data |
+| [Shop Accounts](shop-accounts/README.md) | The separate plugin for unused customer accounts: the 24-month rule, notices, warning email, set-up |
 | [Backup and recovery](docs/operations/BACKUP_AND_RECOVERY.md) | Going back, disaster recovery, what was tried |
 | [Setup script for a shop](scripts/shop-setup/README.md) | Options, areas, prices and dates of one shop from a settings file, and the way back |
 | [Clean start](docs/operations/CLEAN_START.md) | Emptying a test shop and keeping its locations: what goes, what stays, why |
