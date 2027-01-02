@@ -511,7 +511,7 @@ $is_schema9_release = str_contains( $header_source, '1.0.0-dev.wave2-quote-stora
 $is_schema10_release = 1 === preg_match( '/^define\(\s*\'CETECH_DE_VERSION\',\s*\'1\.0\.0-dev\.wave2-promise-(?:storage|calculation|handoff)\.1\'\s*\);\s*$/m', $header_source );
 $is_schema11_release = 1 === preg_match( '/^define\(\s*\'CETECH_DE_VERSION\',\s*\'1\.0\.0-dev\.(?:wave2-promise-(?:native|qualification)\.1|economics-facts\.1|delivery-promotion-fixed\.1|currency-convert-once\.1|commercial-handoff\.1|fixed-promotion-format\.1|promotion-authority\.1|promotion-sql\.1)\'\s*\);\s*$/m', $header_source );
 // Schema 16 keeps everything a schema-15 package must have, 15 everything of 14, 14 everything of 13, and 13 everything of 12, so it passes those checks too.
-$is_schema16_release = 1 === preg_match( '/^define\(\s*\'CETECH_DE_VERSION\',\s*\'1\.0\.0-(?:m3\.0-dev\.[0-9]+|m[378]\.[0-9]+)\'\s*\);\s*$/m', $header_source );
+$is_schema16_release = 1 === preg_match( '/^define\(\s*\'CETECH_DE_VERSION\',\s*\'1\.0\.0-(?:m3\.0-dev\.[0-9]+(?:\.[0-9]+)?|m[378]\.[0-9]+)\'\s*\);\s*$/m', $header_source );
 $is_schema12_release = 1 === preg_match( '/^define\(\s*\'CETECH_DE_VERSION\',\s*\'1\.0\.0-(?:dev\.promotion-(?:install|preparation)\.1)\'\s*\);\s*$/m', $header_source ) || $is_schema16_release;
 $is_schema8_release = str_contains( $header_source, '1.0.0-dev.wave1-rule-lifecycle' )
 	|| str_contains( $header_source, '1.0.0-dev.wave1-snapshot-readers' )
