@@ -2,7 +2,7 @@
 
 A small WooCommerce plugin, separate from the Delivery Engine. It tells customers how long an unused shop account is kept, warns them before it is deleted, and keeps every account with something still open.
 
-**State on 2 January 2027:** version 0.1.0, tried on a throwaway shop. Not on any real shop.
+**State on 2 January 2027:** version 0.1.0 is on the CETECH shop and its staging shop. Version 0.1.1 was tried on a throwaway shop only.
 
 It is for shops that sell physical goods. It never touches a sign-in at AccessLobby. Matlao is left out of the rule (the owner, 2 January 2027).
 
@@ -12,7 +12,7 @@ The owner decided it on 2 January 2027: **an account is deleted after 24 months 
 
 | When | What happens |
 | --- | --- |
-| A customer joins | The registration form and WooCommerce's welcome email say the rule. An account made by a sign-in service gets no such email. It sees the rule once on its first shop or cart page, or pinned if it starts on the account page |
+| A customer joins | The registration form and WooCommerce's welcome email say the rule. Where the registration form is switched off, the rule stands under the sign-in form of My account instead (0.1.1). An account made by a sign-in service gets no such email. It sees the rule once on its first shop or cart page, or pinned if it starts on the account page |
 | Any time | The rule is pinned above every page of My account. It can't be closed |
 | 30 days before the end of the period | The customer gets an email that names the day. An account that is already overdue gets the full 30 days too |
 | They sign in, or visit signed in | The 24 months start again |
@@ -39,8 +39,8 @@ Nothing of this is built, and Matlao doesn't use it. The owner keeps it as the s
 
 ## Set up
 
-1. **WooCommerce > Settings > Accounts & Privacy > Retain inactive accounts:** 24 months. This is the only place for the period. If it is empty, nothing is deleted and no notice is shown.
-2. Install the ZIP and activate it.
+1. Install the ZIP and activate it. The plugin comes first, because WooCommerce alone deletes without a warning.
+2. **WooCommerce > Settings > Accounts & Privacy > Retain inactive accounts:** 24 months. This is the only place for the period. If it is empty, nothing is deleted and no notice is shown.
 3. Run `wp cetech-accounts check`. It counts who would be warned or deleted now, and changes nothing.
 4. Put `[cetech_account_rule]` on the shop's privacy page. The text then follows the setting.
 5. **WooCommerce > Settings > Emails > Unused account will be deleted:** read it. If it is switched off, no account is deleted.
@@ -60,7 +60,7 @@ The round runs once a day with WooCommerce's own clean-up, so the site's schedul
 
 ```bash
 # from the repository's root, from a commit
-git archive --format=zip --prefix=cetech-shop-accounts/ -o /tmp/cetech-shop-accounts-0.1.0.zip HEAD:shop-accounts \
+git archive --format=zip --prefix=cetech-shop-accounts/ -o /tmp/cetech-shop-accounts-0.1.1.zip HEAD:shop-accounts \
   cetech-shop-accounts.php uninstall.php src README.md
 vendor/bin/phpunit --testsuite Shop-Accounts
 # on a throwaway shop only, because it deletes accounts
@@ -69,4 +69,6 @@ wp eval-file scripts/shop-accounts/check.php --use-include --user=1
 
 **Tried on a throwaway shop** (WordPress 7.2, WooCommerce 11.4.1, Storefront, 2 January 2027): every row of the table above, a failed email, an account with a second role, an order opened during the warning, and the notices in a browser at phone width.
 
-**Not tried:** WoodMart, a page cache, real email, AccessLobby's plugin beside it, and the block themes. The texts are in English only.
+**Tried on the CETECH staging shop** with 0.1.0 (WoodMart, 2 January 2027): warning and deletion of a test customer, and the notice on the account pages at 390 and 1366 pixels.
+
+**Not tried:** 0.1.1 with WoodMart, a first sign-in through AccessLobby, real email, and the block themes. The texts are in English only.

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       CETECH Shop Accounts
  * Description:       Tells customers how long an unused shop account is kept, warns them by email before it is deleted, and never deletes one with an order or return still open. Follows WooCommerce's own setting "Retain inactive accounts".
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 6.8
  * Requires PHP:      8.3
  * Requires Plugins:  woocommerce
@@ -18,7 +18,7 @@ namespace CetechShopAccounts;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 
 foreach ( [ 'Rule', 'Accounts', 'Cleanup', 'Notices' ] as $file ) {
 	require_once __DIR__ . "/src/$file.php";

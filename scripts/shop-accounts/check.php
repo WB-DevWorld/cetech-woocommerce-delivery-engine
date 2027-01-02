@@ -148,6 +148,19 @@ ob_start();
 Notices::pinned();
 expect( 'accounts outside the rule do not', '', ob_get_clean() );
 
+wp_set_current_user( 0 );
+$form = get_option( 'woocommerce_enable_myaccount_registration' );
+foreach ( [ 'no' => true, 'yes' => false ] as $registration => $shown ) {
+	update_option( 'woocommerce_enable_myaccount_registration', $registration );
+	ob_start();
+	do_action( 'woocommerce_after_customer_login_form' );
+	expect( "under the sign-in form, registration $registration", $shown, str_contains( (string) ob_get_clean(), '24 months' ) );
+}
+update_option( 'woocommerce_enable_myaccount_registration', $form );
+expect( 'without AccessLobby its name is not mentioned', false, str_contains( Notices::text(), 'AccessLobby' ) );
+eval( 'namespace AccessLobby\\WordPress; final class Plugin {}' ); // phpcs:ignore Squiz.PHP.Eval -- stands in for the other plugin.
+expect( 'with it, customers read that it stays', true, str_contains( Notices::text(), 'Your AccessLobby account stays.' ) );
+
 foreach ( [ $waiting, $sent, $past, $reopened ] as $order ) {
 	$wpdb->delete( $table, [ 'order_id' => $order->get_id() ] );
 	$order->delete( true );

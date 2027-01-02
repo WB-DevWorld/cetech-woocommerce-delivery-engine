@@ -12,6 +12,7 @@ final class Notices {
 	public static function hooks(): void {
 		add_action( 'woocommerce_account_content', [ self::class, 'pinned' ], 5 );
 		add_action( 'woocommerce_register_form', [ self::class, 'before_joining' ], 25 );
+		add_action( 'woocommerce_after_customer_login_form', [ self::class, 'beside_sign_in' ] );
 		add_action( 'user_register', static function ( int $user_id ): void { update_user_meta( $user_id, self::NEW_ACCOUNT, 1 ); } );
 		add_action( 'template_redirect', [ self::class, 'first_visit' ] );
 		add_filter( 'woocommerce_email_additional_content_customer_new_account', [ self::class, 'welcome_email' ] );
@@ -29,7 +30,7 @@ final class Notices {
 		if ( null === $period ) {
 			return [];
 		}
-		return [
+		$sentences = [
 			sprintf(
 				/* translators: %s: a period, such as "24 months". */
 				__( 'We delete your account in this shop, with its saved addresses, if you don’t sign in for %s.', 'cetech-shop-accounts' ),
@@ -42,6 +43,10 @@ final class Notices {
 			),
 			__( 'We don’t delete it while an order or return is still open. The shop keeps its records of past orders.', 'cetech-shop-accounts' ),
 		];
+		if ( class_exists( \AccessLobby\WordPress\Plugin::class ) ) {
+			$sentences[] = __( 'Your AccessLobby account stays.', 'cetech-shop-accounts' );
+		}
+		return $sentences;
 	}
 
 	public static function text(): string {
@@ -71,6 +76,13 @@ final class Notices {
 
 	public static function before_joining(): void {
 		self::box();
+	}
+
+	/** A shop can switch its register form off and let a sign-in service make the accounts. New customers then pass only here. */
+	public static function beside_sign_in(): void {
+		if ( 'yes' !== get_option( 'woocommerce_enable_myaccount_registration' ) ) {
+			self::box();
+		}
 	}
 
 	private static function box(): void {
