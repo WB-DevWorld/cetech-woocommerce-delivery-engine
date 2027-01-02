@@ -47,6 +47,8 @@ The CI job **Real browser orders** builds an empty shop with fixed versions of W
 
 The same shop has the separate [Manual MoMo](../../manual-momo/README.md) plugin. `momo.spec.mjs` pays on both checkouts, confirms and rejects as a cashier, lets the time run out, cancels as the customer and orders again from the same cart, sends the form without JavaScript, and checks that other staff can't open the list or a customer's picture.
 
+After the orders, `scripts/shop-accounts/check.php` walks unused accounts through warning, protection and deletion with the separate [CETECH Shop Accounts](../../shop-accounts/README.md) plugin.
+
 Each order is pressed through once, with no extra link. The test then reads the saved order: total, delivery charge (50, or 0 for pickup) and the typed street.
 
 **When a case fails, shoppers are being refused.** Fix the plugin. Do not add clicks to the test, skip it or loosen it. The error quotes what the checkout said, and the run keeps screenshots for 7 days.

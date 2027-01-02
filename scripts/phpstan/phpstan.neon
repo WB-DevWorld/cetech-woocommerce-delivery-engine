@@ -25,6 +25,9 @@ parameters:
 		- ../../manual-momo/cetech-manual-momo.php
 		- ../../manual-momo/uninstall.php
 		- ../../manual-momo/src
+		- ../../shop-accounts/cetech-shop-accounts.php
+		- ../../shop-accounts/uninstall.php
+		- ../../shop-accounts/src
 	scanFiles:
 		- constants.php
 		- vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php

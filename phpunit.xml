@@ -18,6 +18,9 @@
         <testsuite name="Manual-MoMo">
             <directory>manual-momo/tests</directory>
         </testsuite>
+        <testsuite name="Shop-Accounts">
+            <directory>shop-accounts/tests</directory>
+        </testsuite>
     </testsuites>
     <groups>
         <exclude>

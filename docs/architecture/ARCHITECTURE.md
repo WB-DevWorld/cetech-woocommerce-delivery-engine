@@ -47,6 +47,8 @@ Dotted lines are off by default. The integrations are described in [INTEGRATIONS
 
 [Manual MoMo](../../manual-momo/README.md), in `manual-momo/`, is a **separate** plugin too: a payment method for Mobile Money that staff confirm by hand. It is no part of this plugin's package, so an update of one can't break the other.
 
+[CETECH Shop Accounts](../../shop-accounts/README.md), in `shop-accounts/`, is a third **separate** plugin: notices, a warning and protection for unused customer accounts. It only reads one table of this plugin, the returns, and works without it.
+
 ## Layers
 
 | Layer | Holds | May depend on |
