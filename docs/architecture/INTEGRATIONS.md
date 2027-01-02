@@ -74,7 +74,13 @@ The owner asked for this shop on 2 January 2027: Ghana first, countries abroad l
 | A charge for each country | Possible today as one fixed amount |
 | A charge for each product and country | **Not possible today.** It needs new code in Medusa |
 
-**PROPOSED for abroad, not agreed and not built:** ERPNext holds one list with delivery, import duty and customs fee for each product and country, and sends the same list to this plugin and to Medusa. An empty amount means "not sold there", never "free". The customer sees one shipping fee with import duty inside, and the order keeps the three parts apart.
+**PROPOSED for abroad.** We want one model in both of FLAIROC's shops. The ERPNext and Medusa teams have not agreed to it yet, and it isn't built.
+
+- ERPNext holds one list and sends it to this plugin and to Medusa. A row has `SKU`, `country`, `delivery`, `further_piece`, `import_duty` and `customs_fee`, with amounts in cedis. A size without its own row uses the product's row.
+- An empty amount means "not sold there", never "free". Only `further_piece` may be empty: then each piece pays its full delivery.
+- Where `further_piece` is filled in, the piece with the highest delivery pays it in full, and each other piece pays its own `further_piece`. Import duty and customs fee always count for each piece.
+- The customer sees one shipping fee with import duty inside. The order keeps `delivery`, `import_duty` and `customs_fee` apart, in its own currency. They add up to the shipping line, and a rounding difference goes to `delivery`.
+- A customer abroad who pays in cedis must get their own country's price converted, not Ghana's price.
 
 ## Before you add an integration
 
