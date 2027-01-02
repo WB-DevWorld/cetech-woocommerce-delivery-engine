@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
 import { chooseDelivery } from './place.mjs';
 
 const PASSWORD = 'throwaway-shop-only';
-const NAME = 'Pay with MoMo on your phone';
+const NAME = 'Send MoMo yourself';
 const WAITING = 'form[data-momo-form]';
 
 function wp( code ) {
@@ -238,6 +238,72 @@ test.describe( 'Manual MoMo', () => {
 		await page.reload();
 		await expect( page.getByRole( 'heading', { name: 'The time to pay ran out' } ) ).toBeVisible();
 		expect( ORDER( id ) ).toMatchObject( { order: 'cancelled', payment: 'expired', paid: false, stock: stock + 1 } );
+
+		// No dead end: the items go back, once.
+		// The refused second order left the same line in the cart. It must not count twice.
+		const old = page.url();
+		await page.getByRole( 'button', { name: 'Put the items back in my cart' } ).click();
+		await expect( page.getByText( 'Its items are back in your cart' ) ).toBeVisible();
+		await expect( page.getByRole( 'spinbutton' ).first() ).toHaveValue( '1' );
+		await page.goto( old );
+		await expect( page.getByRole( 'button', { name: 'Put the items back in my cart' } ) ).toHaveCount( 0 );
+		await expect( page.getByRole( 'link', { name: 'Go to the shop' } ) ).toBeVisible();
+		await page.goto( '/cart/' );
+		await expect( page.getByRole( 'spinbutton' ).first() ).toHaveValue( '1' );
+	} );
+
+	for ( const slug of [ 'classic-checkout', 'checkout' ] ) {
+		test( `${ slug }: the customer cancels, and orders again from the same cart`, async ( { page } ) => {
+			await order( page, slug, undefined, 2 );
+			const id = await received( page );
+			const { stock } = ORDER( id );
+			const old = page.url();
+			await page.getByText( 'Cancel this order', { exact: true } ).click();
+			await expect( page.getByText( 'Already sent the money? Do not cancel.' ) ).toBeVisible();
+			await page.getByRole( 'button', { name: 'Yes, cancel this order' } ).click();
+			await expect( page.getByText( `Order ${ id } is cancelled. Its items are back in your cart.` ) ).toBeVisible();
+			await expect( page.getByRole( 'spinbutton' ).first() ).toHaveValue( '2' );
+			expect( ORDER( id ) ).toMatchObject( { order: 'cancelled', payment: 'cancelled', paid: false, stock: stock + 2 } );
+
+			// WooCommerce empties the cart when "Order received" is opened. Not for an order that was cancelled.
+			await page.goto( old );
+			await expect( page.getByRole( 'heading', { name: 'This order is not waiting for MoMo any more' } ) ).toBeVisible();
+			await page.goto( '/cart/' );
+			await expect( page.getByRole( 'spinbutton' ).first() ).toHaveValue( '2' );
+
+			// The delivery that was chosen on the product page came back too, and the same person may order again.
+			await page.goto( `/${ slug }/` );
+			await expect( page.getByRole( 'button', { name: 'Place order' } ) ).toBeEnabled();
+			await page.waitForLoadState( 'networkidle' );
+			await page.locator( 'label', { hasText: NAME } ).click();
+			await page.waitForLoadState( 'networkidle' );
+			await page.getByRole( 'button', { name: 'Place order' } ).click();
+			await expect.poll( () => page.url(), { timeout: 25_000 } ).toMatch( /order-received/ );
+			const again = await received( page );
+			expect( again ).not.toBe( id );
+			expect( ORDER( again ) ).toMatchObject( { order: 'on-hold', payment: 'awaiting', stock } );
+			const totals = wp( `echo wp_json_encode( [ wc_get_order( ${ id } )->get_total(), wc_get_order( ${ again } )->get_total() ] );` );
+			expect( totals[ 1 ] ).toBe( totals[ 0 ] );
+		} );
+	}
+
+	test( 'an order can\'t be cancelled once the details were sent, nor by a stranger', async ( { page, browser, baseURL } ) => {
+		await order( page );
+		const id = await received( page );
+		const open = await ( await browser.newContext( { javaScriptEnabled: false, baseURL } ) ).newPage();
+		const stranger = await open.request.post( '/?wc-ajax=cetech_momo', { form: { order: id, key: 'wc_order_wrong', step: 'cancel' } } );
+		expect( stranger.status() ).toBe( 404 );
+		// The same link in another browser, without JavaScript: no cart to give back there.
+		await open.goto( page.url() );
+		await open.getByText( 'Cancel this order', { exact: true } ).click();
+		await expect( open.getByText( 'The goods go back on sale.' ) ).toBeVisible();
+
+		await sendDetails( page, newId() );
+		await expect( page.getByRole( 'heading', { name: 'Payment sent for checking' } ) ).toBeVisible();
+		await expect( page.getByText( 'Cancel this order', { exact: true } ) ).toHaveCount( 0 );
+		await open.getByRole( 'button', { name: 'Yes, cancel this order' } ).click();
+		await expect( open.getByText( 'This order can\'t be cancelled here any more.' ) ).toBeVisible();
+		expect( ORDER( id ) ).toMatchObject( { order: 'on-hold', payment: 'submitted' } );
 	} );
 
 	test( 'the form works without JavaScript', async ( { page, browser, baseURL } ) => {

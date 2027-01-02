@@ -7,7 +7,9 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 ## Not in the plugin package
 
 - **Added:** a [setup script](scripts/shop-setup/README.md) that gives a shop its delivery options, areas, prices, dates and holidays from a settings file, and can put them back. Each shop has its own file.
-- **Added:** [Manual MoMo](manual-momo/README.md) 0.1.4, a separate payment plugin in `manual-momo/`: the customer pays from their own phone and sends the transaction ID, chosen staff confirm or reject. Off until it is installed and set up.
+- **Added:** [Manual MoMo](manual-momo/README.md) 0.1.5, a separate payment plugin in `manual-momo/`: the customer pays from their own phone and sends the transaction ID, chosen staff confirm or reject. Off until it is installed and set up.
+- **Added:** in Manual MoMo 0.1.5 the customer can cancel an order until the payment details are sent, and the items go back to the cart. After a rejected payment, or when the time ran out, one button does the same. Before, an unpaid order could only be left to run out, and the items had to be found again.
+- **Changed:** a new Manual MoMo set-up is called "Send MoMo yourself" at checkout, so that it isn't taken for a payment company's MoMo. Saved names stay.
 - **Changed:** Manual MoMo 0.1.4 is offered only to customers with a billing address in Ghana. Before, the cedi alone decided, and a shop that takes cedis from everybody offered it abroad.
 - **Changed:** the setup script takes areas in other countries, charges in a second currency and delivery times as a range, and says when customers would never see an option.
 - **Fixed:** Manual MoMo 0.1.1 always prints the amount to send in cedis. With a currency switcher on dollars, 0.1.0 showed an order of 150 cedis as "$150.00".

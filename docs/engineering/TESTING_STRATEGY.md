@@ -45,7 +45,7 @@ The CI job **Real browser orders** builds an empty shop with fixed versions of W
 | Opening the checkout shows no red delivery error | Yes | Yes |
 | Block theme with the "Add to Cart + Options" block: a product with sizes, and the button in the shop list | Yes | No |
 
-The same shop has the separate [Manual MoMo](../../manual-momo/README.md) plugin. `momo.spec.mjs` pays on both checkouts, confirms and rejects as a cashier, lets the time run out, sends the form without JavaScript, and checks that other staff can't open the list or a customer's picture.
+The same shop has the separate [Manual MoMo](../../manual-momo/README.md) plugin. `momo.spec.mjs` pays on both checkouts, confirms and rejects as a cashier, lets the time run out, cancels as the customer and orders again from the same cart, sends the form without JavaScript, and checks that other staff can't open the list or a customer's picture.
 
 Each order is pressed through once, with no extra link. The test then reads the saved order: total, delivery charge (50, or 0 for pickup) and the typed street.
 

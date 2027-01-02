@@ -168,7 +168,10 @@ final class StaffPage {
 			/* translators: %s: date and time */
 			'expired'   => sprintf( __( 'The time ran out, cancelled %s', 'cetech-manual-momo' ), $when ),
 			/* translators: 1: staff member, 2: date and time */
-			default     => sprintf( __( 'Ended on the order itself by %1$s, %2$s', 'cetech-manual-momo' ), $who, $when ),
+			default     => ! $payment['by_hand'] && 0 === $payment['decided_by']
+				/* translators: %s: date and time */
+				? sprintf( __( 'Cancelled by the customer before paying, %s', 'cetech-manual-momo' ), $when )
+				: sprintf( __( 'Ended on the order itself by %1$s, %2$s', 'cetech-manual-momo' ), $who, $when ),
 		};
 
 		return esc_html( $text );

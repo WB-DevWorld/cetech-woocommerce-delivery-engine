@@ -124,6 +124,9 @@
 		}
 
 		root.addEventListener( 'submit', async ( event ) => {
+			if ( event.target.matches( '[data-momo-plain]' ) ) {
+				return;
+			}
 			event.preventDefault();
 			if ( busy ) {
 				return;
