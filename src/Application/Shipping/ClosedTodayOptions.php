@@ -9,7 +9,9 @@ use CetechDeliveryEngine\Application\Cart\CartDeliverySelectionSessionData;
 use CetechDeliveryEngine\Application\Currency\ShopCurrency;
 use CetechDeliveryEngine\Application\RateQuote\PriceRuleCartState;
 use CetechDeliveryEngine\Application\RateQuote\PriceRuleContext;
+use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Domain\CustomerContext\CustomerCartContext;
+use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 
 /** Whether today is over for the Delivery Option of a cart line, so that it arrives on a later day. */
 final class ClosedTodayOptions {
@@ -18,14 +20,16 @@ final class ClosedTodayOptions {
 	}
 
 	/**
-	 * @param array<string, mixed> $cart_item
-	 * @param int|null             $delivery_offer_id Another option for the same line. Null: the chosen one.
+	 * @param array<string, mixed>       $cart_item
+	 * @param ProductDeliveryOption|null $alternative Another option for the same line. Null: the chosen one.
+	 *
+	 * @return bool|null Null when no charge can close, or when the option has no price for the place of the line.
 	 */
-	public function includes( array $cart_item, ?int $delivery_offer_id = null ): bool {
+	public function includes( array $cart_item, ?ProductDeliveryOption $alternative = null ): ?bool {
 		$intent = CartDeliverySelectionSessionData::normalizeIntent( $cart_item[ CartDeliverySelectionCapture::CART_SELECTION_KEY ] ?? null );
 
 		if ( null === $intent || ! $this->state->can_close() ) {
-			return false;
+			return null;
 		}
 
 		$destination = CustomerCartContext::fromCartItem( $cart_item )?->toWcPackageDestination() ?? [];
@@ -37,10 +41,14 @@ final class ClosedTodayOptions {
 				: [];
 		}
 
-		if ( null !== $delivery_offer_id ) {
-			$intent['delivery_offer_id'] = $delivery_offer_id;
+		if ( null !== $alternative ) {
+			$intent['delivery_offer_id']       = $alternative->delivery_offer_id;
+			$intent['fulfilment_choice']       = FulfilmentChoice::Delivery->value;
+			$intent['fulfilment_availability'] = $alternative->fulfilment_availability;
 		}
 
-		return $this->calculator->quote_for_selection( $cart_item, $intent, $destination, ShopCurrency::of_cart(), PriceRuleContext::while_shopping( null )->with_closed_options() )->closed_today;
+		$quote = $this->calculator->quote_for_selection( $cart_item, $intent, $destination, ShopCurrency::of_cart(), PriceRuleContext::while_shopping( null )->with_closed_options() );
+
+		return $quote->success ? $quote->closed_today : null;
 	}
 }

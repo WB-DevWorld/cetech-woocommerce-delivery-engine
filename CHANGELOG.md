@@ -26,6 +26,21 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
 
+## 1.0.0-m3.0-dev.60, 31 December 2026 (development, database 16)
+
+Not on staging yet. The number dev.59 is kept for other work.
+
+- **Changed:** a page with goods in the cart is made with far fewer database questions. On a test shop with four published date rules, a cart with one product asked the plugin's questions 427 times and now about 50 times, and one look at the date rules takes about 180 statements instead of about 690. Prices, dates and refusals are the same. How it works: [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md#start-up) and decision 64.
+- **Added:** a message for administrators, on the dashboard and on every Delivery Engine page, when published date rules were made with other time zone data than the website uses. Customers then see no date. The message says how to bring the dates back. See [TROUBLESHOOTING.md](docs/engineering/TROUBLESHOOTING.md#in-a-shop).
+- **Fixed:** the cart page counted two deliveries when a shopper opened the checkout, went back and added something for the same address. The checkout and the order always charged one. The cart page now joins such goods as the checkout does, for guests and for signed-in customers with a saved address. Goods for another place stay a delivery of their own.
+- **Fixed:** with WoodMart's quantity prices, a line that had reached its lower price no longer took up more of the same product. A second line began, at the full price. WoodMart's mark for such a line no longer counts as a difference.
+- **Added:** the checkout refuses an address whose town lies in another region than the one chosen, such as Kumasi with Greater Accra. Until now the region alone decided the price and the route. The customer reads which region the town is in and corrects either of the two. It covers delivery lines, a separate shipping address, and both checkouts. Pickup is never refused.
+- **Added:** that check speaks only when there is no doubt. A town that isn't on the place list passes, and so does a name that the chosen region has too, a small place whose name several other regions share, a name that is part of a longer one in the chosen region (Ningo and Old Ningo), and a pair of regions that used to be one. Without a loaded [location pack](docs/training/14-LOCATION-PACKS-AND-GEOGRAPHY.md) it does nothing.
+- **Fixed:** a message that holds for several lines stands once on the checkout.
+- **Fixed:** the list under "Change" in the cart no longer offers a Delivery Option that is over for today, such as "Same day" on a Sunday, on a holiday or after its "Order before" time, while another delivery is open there. The product page already left it out. An option that the customer chose in time stays, and so does the last one left. Both carts, and the list shown when an item needs a new choice.
+- **Added:** WooCommerce's own order answers show the promised delivery days, so that the Commerce Bridge can read them: from, to and time zone for each delivery, without internal ids. Read only. See the [API guide](docs/api/README.md#hidden-order-fields-in-woocommerces-own-answers).
+- **Database:** no change.
+
 ## 1.0.0-m3.0-dev.58, 27 December 2026 (development, database 16)
 
 Not on staging yet.

@@ -10,6 +10,7 @@ use CetechDeliveryEngine\Application\Pickup\PickupScheduleSurfaces;
 use CetechDeliveryEngine\Application\RateQuote\PriceRuleContext;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Domain\CustomerContext\MatchingLocation;
+use CetechDeliveryEngine\Domain\Enum\FulfilmentChoice;
 
 /**
  * The bridge from the static customer copy helpers (CustomerStorefrontCopy,
@@ -39,7 +40,7 @@ final class PromiseDateSurfaces {
 	/** @var array<string, mixed>|null */
 	private static ?array $cart_line = null;
 
-	/** @var (\Closure(array<string, mixed>, ?int): bool)|null */
+	/** @var (\Closure(array<string, mixed>, ?ProductDeliveryOption): ?bool)|null */
 	private static ?\Closure $closed_today = null;
 
 	private static ?MatchingLocation $asked = null;
@@ -66,7 +67,7 @@ final class PromiseDateSurfaces {
 	/**
 	 * For options without a promised date. Works with `enable_promised_dates` off too.
 	 *
-	 * @param (callable(array<string, mixed>, ?int): bool)|null $closed_today Whether today is over for the option of a cart line, or for another option of that line.
+	 * @param (callable(array<string, mixed>, ?ProductDeliveryOption): ?bool)|null $closed_today Whether today is over for the option of a cart line, or for another option of that line. Null: no price for that place.
 	 */
 	public static function install_closed_today( ?callable $closed_today ): void {
 		self::$closed_today = null === $closed_today ? null : \Closure::fromCallable( $closed_today );
@@ -113,12 +114,46 @@ final class PromiseDateSurfaces {
 	}
 
 	/** @param array<string, mixed> $cart_item */
-	private static function is_closed_today( array $cart_item, ?int $delivery_offer_id = null ): bool {
+	private static function is_closed_today( array $cart_item, ?ProductDeliveryOption $alternative = null ): bool {
+		return true === self::closed_today_state( $cart_item, $alternative );
+	}
+
+	/** @param array<string, mixed> $cart_item */
+	private static function closed_today_state( array $cart_item, ?ProductDeliveryOption $alternative ): ?bool {
 		try {
-			return null !== self::$closed_today && true === ( self::$closed_today )( $cart_item, $delivery_offer_id );
+			return null === self::$closed_today ? null : ( self::$closed_today )( $cart_item, $alternative );
 		} catch ( \Throwable ) {
-			return false;
+			return null;
 		}
+	}
+
+	/**
+	 * The options a cart line may be changed to. As on the product page, an option that is over for today
+	 * is left out while another delivery is open. The option the line already has always stays.
+	 *
+	 * @param array<string, mixed>        $cart_item
+	 * @param list<ProductDeliveryOption> $options
+	 *
+	 * @return list<ProductDeliveryOption>
+	 */
+	public static function open_for_cart_line( array $cart_item, array $options, string $chosen_key = '' ): array {
+		if ( null === self::$closed_today || count( $options ) < 2 ) {
+			return $options;
+		}
+
+		$open = false;
+		$kept = [];
+
+		foreach ( $options as $option ) {
+			$state = FulfilmentChoice::Delivery->value === $option->fulfilment_choice && null !== $option->delivery_offer_id ? self::closed_today_state( $cart_item, $option ) : null;
+			$open  = $open || false === $state;
+
+			if ( true !== $state || $option->display_key === $chosen_key ) {
+				$kept[] = $option;
+			}
+		}
+
+		return $open ? $kept : $options;
 	}
 
 	public static function current(): ?PromiseSurfaceTexts {
@@ -180,7 +215,7 @@ final class PromiseDateSurfaces {
 
 		$text = self::current()?->text_for_cart_alternative( $cart_item, $option );
 
-		return null === $text && null !== $option->delivery_offer_id && self::is_closed_today( $cart_item, $option->delivery_offer_id ) ? self::next_delivery_day() : $text;
+		return null === $text && null !== $option->delivery_offer_id && self::is_closed_today( $cart_item, $option ) ? self::next_delivery_day() : $text;
 	}
 
 	/**

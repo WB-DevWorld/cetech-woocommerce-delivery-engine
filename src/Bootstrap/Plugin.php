@@ -68,6 +68,7 @@ use CetechDeliveryEngine\Application\CustomerContext\ShopperDeliveryLocationPrec
 use CetechDeliveryEngine\Application\ProductRule\ProductDeliveryRuleResolver;
 use CetechDeliveryEngine\Application\PromiseRules\FrozenShipmentEstimate;
 use CetechDeliveryEngine\Application\PromiseRules\SameDayArrival;
+use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOptionsBuilder;
 use CetechDeliveryEngine\Application\Selector\ProductDeliverySelectionValidator;
 use CetechDeliveryEngine\Application\Calculator\AdminRateCardTester;
@@ -233,6 +234,7 @@ use CetechDeliveryEngine\Application\Bulk\Queue\BackgroundQueueInterface;
 use CetechDeliveryEngine\Domain\Bulk\BulkJobRepositoryInterface;
 use CetechDeliveryEngine\Domain\RateCard\RateCardBulkMutator;
 use CetechDeliveryEngine\Infrastructure\Persistence\WpdbBulkJobRepository;
+use CetechDeliveryEngine\Infrastructure\Persistence\WpdbTownRegions;
 use CetechDeliveryEngine\Presentation\Admin\BulkCatalogAdminChoices;
 use CetechDeliveryEngine\Presentation\Admin\BulkJobProgressEndpoint;
 use CetechDeliveryEngine\Presentation\Admin\BulkToolsPage;
@@ -505,7 +507,7 @@ final class Plugin {
 		$this->container->get( DeliveryPriceConfirmation::class )->register();
 		$this->container->get( PriceRuleNotices::class )->register();
 		// Built on first use, so a request that shows no delivery copy builds nothing.
-		PromiseDateSurfaces::install_closed_today( fn ( array $cart_item, ?int $option = null ): bool => ( new ClosedTodayOptions( $this->container->get( SelectedOfferShippingRateCalculator::class ), $this->container->get( PriceRuleCartState::class ) ) )->includes( $cart_item, $option ) );
+		PromiseDateSurfaces::install_closed_today( fn ( array $cart_item, ?ProductDeliveryOption $option = null ): ?bool => ( new ClosedTodayOptions( $this->container->get( SelectedOfferShippingRateCalculator::class ), $this->container->get( PriceRuleCartState::class ) ) )->includes( $cart_item, $option ) );
 		( new PromiseCartLineScope() )->register();
 		$this->container->get( CheckoutAddressPolicy::class )->register();
 		$this->container->get( CheckoutAddressFollower::class )->register();
@@ -940,7 +942,8 @@ final class Plugin {
 		$this->container->singleton(
 			CheckoutRegionMap::class,
 			static fn ( ServiceContainer $container ): CheckoutRegionMap => new CheckoutRegionMap(
-				$container->get( CanonicalLocationResolver::class )
+				$container->get( CanonicalLocationResolver::class ),
+				( new WpdbTownRegions() )->of( ... )
 			)
 		);
 

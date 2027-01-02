@@ -74,7 +74,7 @@ final class CheckoutDeliverySelectionValidator {
 			return;
 		}
 
-		foreach ( $result->messages as $message ) {
+		foreach ( array_unique( $result->messages ) as $message ) {
 			$errors->add( 'cetech_de_delivery_selection', $message );
 		}
 	}
@@ -241,15 +241,13 @@ final class CheckoutDeliverySelectionValidator {
 			return null;
 		}
 
-		if ( ! $context->hasCompleteDeliveryAddress() ) {
-			if ( ! $placing_order ) {
-				return null;
-			}
+		if ( ! $placing_order && ! $context->hasCompleteDeliveryAddress() ) {
+			return null;
+		}
 
-			$explanation = $this->address_follower?->explain( $cart_item_key );
-			if ( null !== $explanation ) {
-				return [ 'status' => CartDeliverySelectionRevalidationResult::STATUS_INVALID, 'message' => $explanation ];
-			}
+		$explanation = $placing_order ? $this->address_follower?->explain( $cart_item_key ) : null;
+		if ( null !== $explanation ) {
+			return [ 'status' => CartDeliverySelectionRevalidationResult::STATUS_INVALID, 'message' => $explanation ];
 		}
 
 		if ( ! $context->hasMatchingLocation() ) {

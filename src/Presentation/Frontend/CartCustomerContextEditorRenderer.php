@@ -151,6 +151,7 @@ final class CartCustomerContextEditorRenderer {
 				static fn ( ProductDeliveryOption $option ): bool => $option->is_available
 			)
 		);
+		$options      = PromiseDateSurfaces::open_for_cart_line( $cart_item, $options, (string) ( $intent['display_key'] ?? '' ) );
 
 		$price = $this->prices instanceof CartLineDeliveryPriceResolver ? $this->prices->price_text_for( $cart_item ) : '';
 

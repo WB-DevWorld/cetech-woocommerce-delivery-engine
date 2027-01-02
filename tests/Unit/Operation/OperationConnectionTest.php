@@ -29,6 +29,29 @@ final class OperationConnectionTest extends TestCase {
 		self::assertTrue( $ambient->closed );
 	}
 
+	public function test_a_read_only_unit_reads_without_asking_for_its_state_each_time_and_never_writes_or_commits(): void {
+		$transport = new OperationConnectionTestTransport();
+		$connection = $this->connection( $transport );
+		self::assertTrue( $connection->begin_read() );
+		self::assertContains( 'START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY', $transport->statements );
+		$before = count( $transport->statements );
+		self::assertNotFalse( $connection->get_results( 'SELECT 1' ) );
+		self::assertNotFalse( $connection->get_results( 'SELECT 1' ) );
+		self::assertSame( $before + 2, count( $transport->statements ) );
+		self::assertFalse( $connection->query( 'UPDATE op_counter SET value=1 WHERE id=1' ) );
+		self::assertSame( OperationCommitResult::NotSent, $connection->commit() );
+		self::assertSame( $before + 2, count( $transport->statements ), 'Neither reached the database.' );
+		self::assertTrue( $connection->rollback() );
+	}
+
+	public function test_a_read_only_unit_that_lost_its_transaction_is_not_accepted_at_the_end(): void {
+		$transport = new OperationConnectionTestTransport();
+		$connection = $this->connection( $transport );
+		self::assertTrue( $connection->begin_read() );
+		$transport->transaction = false;
+		self::assertFalse( $connection->rollback() );
+	}
+
 	public function test_declared_same_site_innodb_tables_are_required_before_writes(): void {
 		$transport = new OperationConnectionTestTransport();
 		$connection = $this->connection( $transport );
@@ -335,7 +358,7 @@ final class OperationConnectionTestTransport implements OperationConnectionTrans
 	public function execute( string $sql ): OperationConnectionResult {
 		$this->statements[] = $sql;
 		if ( null !== $this->missing_table && 'SELECT 1 FROM `' . $this->missing_table . '` LIMIT 0' === $sql ) { return new OperationConnectionResult( false, true, errno: 1146 ); }
-		if ( 'START TRANSACTION' === $sql ) {
+		if ( str_starts_with( $sql, 'START TRANSACTION' ) ) {
 			$this->transaction = true;
 		}
 		if ( 'COMMIT' === $sql ) {

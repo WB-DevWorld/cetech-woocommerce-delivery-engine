@@ -213,4 +213,14 @@ final class PromiseRulesDateProviderTest extends TestCase {
 		self::assertSame( [ 'format', 'from', 'to', 'timezone', 'rule' ], array_keys( $promise->to_array() ) );
 		self::assertStringNotContainsString( 'origin', json_encode( $promise->to_array(), JSON_THROW_ON_ERROR ) );
 	}
+
+	public function test_only_rules_of_options_in_use_are_read_at_first_and_another_one_when_it_is_asked_for(): void {
+		$own = R::assigned( R::offer_key(), R::policy( R::offer_key(), 1, 1 ) );
+		$source = $this->source( [ 'offer' => $own, 'site-wide' => self::site_wide() ] );
+		$provider = new PromiseRulesDateProvider( $source, static fn(): bool => true, static fn(): \DateTimeZone => new \DateTimeZone( 'Europe/London' ), static fn(): array => ( new NativePromiseRuntimeCapture() )->capture(), in_use: static fn(): array => [] );
+		self::assertSame( '2026-12-02', $provider->promise_for( self::request( R::UNMAPPED_OFFER ) )->from_date );
+		self::assertSame( [ 'site-wide@2026-11-30 10:00:00.000000' ], $source->captures );
+		self::assertSame( '2026-12-01', $provider->promise_for( self::request() )->from_date, 'An older cart keeps the date of an option that is switched off.' );
+		self::assertCount( 2, $source->captures );
+	}
 }

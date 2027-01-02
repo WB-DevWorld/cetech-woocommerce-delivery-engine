@@ -173,6 +173,14 @@ The switch `enable_returns` ("Returns", under Advanced settings) is off, and the
 - Switching it off hides the pages and the customer's view. Returns and the policy stay.
 - To go back to a version before database 16, use the backup from before the update, as for every database change.
 
+## A town in another region
+
+The checkout refuses an address whose town lies in another region than the one chosen, such as Kumasi with Greater Accra, and tells the customer which region the town is in. It uses the place list that is loaded under Location Packs, and without one it does nothing. Pickup is never refused.
+
+- A customer near a border can be surprised. Kasoa lies in Central, and Peduase in Eastern, though both feel like Accra.
+- If a right address is refused, tell the customer to write the nearest larger town and to put the place in the street address. Then add the name as a local name of that place under Location Packs, and it passes from then on.
+- An unknown town, or a name that several regions have, passes. Staff still compare town and region before they confirm a payment.
+
 ## Emails about refused checkouts
 
 The switch `enable_refused_checkout_emails` ("Email staff when checkout refuses customers", under Advanced settings) is off, and the Activate button leaves it off. New in `dev.27`. No database change.

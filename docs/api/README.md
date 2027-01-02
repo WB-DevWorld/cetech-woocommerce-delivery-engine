@@ -183,11 +183,12 @@ WooCommerce puts every field of an order and its lines in `meta_data`, hidden on
 
 | Where | What stays |
 | --- | --- |
-| Order, `wc/v2` and `wc/v3` | `_cetech_de_delivery_quote_snapshot` (shortened), `_cetech_de_order_delivery_snapshot_version`, `_cetech_de_shipment_creation_state`, `_cetech_de_shipment_creation_error_code`, `_cetech_de_shipment_creation_attempted_at`, `_cetech_de_cod_awaiting_shipment` |
+| Order, `wc/v2` and `wc/v3` | `_cetech_de_delivery_quote_snapshot` (shortened), `_cetech_de_promise_snapshot` (shortened), `_cetech_de_order_delivery_snapshot_version`, `_cetech_de_shipment_creation_state`, `_cetech_de_shipment_creation_error_code`, `_cetech_de_shipment_creation_attempted_at`, `_cetech_de_cod_awaiting_shipment` |
 | Order line, `wc/v2` and `wc/v3` | `_cetech_de_delivery_snapshot` (shortened), `_cetech_de_delivery_snapshot_version` |
 | Refunds, and `wc/v4` | Nothing of ours |
 
-- **Left out of the two records:** the internal group id, rate card, rule and option ids, the price quote, and the recipient's address and phone per line. The place keeps country, region and town. The order's own `shipping` address is WooCommerce's and does not change.
+- **The promised days** stand in `_cetech_de_promise_snapshot`, as JSON text: `{"format":1,"groups":[{"fulfilment_choice":"delivery","from":"2027-01-04","to":"2027-01-04","timezone":"UTC"}]}`, one entry per delivery or pickup. Without a promised day, as for a pickup that staff announce, `groups` is empty or the field is missing. Read it after the payment is confirmed: a late payment can move them to later days. ERPNext reads this field: if the shape given here ever changes, the number in `format` goes up.
+- **Left out of the records:** the internal group id, rate card, rule and option ids, the price quote, and the recipient's address and phone per line. The place keeps country, region and town. The order's own `shipping` address is WooCommerce's and does not change.
 - **`cetech_de_group_id` on shipping lines is left out.** Use the shipping line's `id`, which the delivery block gives as `shipping_line_id`.
 - **These fields are a courtesy to the Commerce Bridge, not a contract.** New readers use `cetech_delivery`. A new hidden field is left out until it is added to the list in the class.
-- **Sending an order back is safe.** A change to either record through `wc/v2` or `wc/v3` is ignored, so the shortened copy can't replace the stored one.
+- **Sending an order back is safe.** A change to any of these records through `wc/v2` or `wc/v3` is ignored, so the shortened copy can't replace the stored one.
