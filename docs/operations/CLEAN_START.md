@@ -33,6 +33,8 @@ The list is in [CleanStartPolicy.php](../../src/Domain/CleanStart/CleanStartPoli
 | Shipments and their history | Goes | See [orders](#orders-that-already-have-shipments) |
 | Delivery details on orders, delivery fees agreed after the order, saved destinations of customers | Goes | They name records that go. An order without them is treated like one from before the plugin |
 | Product messages, the choice of messages on products, and what orders kept of them | Goes | They tell customers about delivery settings that go |
+| Delivery, import duty and customs fee on products, per country | Goes | They are part of the delivery setup, and the system that owns them sends them again |
+| The three parts of a delivery amount on an order | Stays | They explain money that the customer paid, and name no delivery setting |
 | WhatsApp number and texts for the order confirmation, and what customers wrote for it | Goes. The text also stays in WooCommerce's customer note | Set it again for the real shop |
 | The connection to the company's ERPNext, and the days it gave | Stays | They are not made in this shop, and the key is never shown again |
 | The holiday list, and the choices of options whose date counts from the payment or that end at a station | Goes | They are part of the delivery setup, like the promise rules that use them |

@@ -14,6 +14,7 @@ use CetechDeliveryEngine\Application\CustomerContext\ClassicPdpContextPayload;
 use CetechDeliveryEngine\Application\CustomerContext\CustomerBrowsingLocationStore;
 use CetechDeliveryEngine\Application\CustomerContext\LocationOfferQuoteProbe;
 use CetechDeliveryEngine\Application\CustomerContext\ShopperDeliveryLocationPrecision;
+use CetechDeliveryEngine\Application\RateQuote\ParcelContents;
 use CetechDeliveryEngine\Application\Runtime\ProductDeliveryConfigurationSourceInterface;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOption;
 use CetechDeliveryEngine\Application\Selector\ProductDeliveryOptionsBuilder;
@@ -208,7 +209,7 @@ final class CartDeliverySelectionCapture {
 		if (
 			$this->quote_probe instanceof LocationOfferQuoteProbe
 			&& $offer_id > 0
-			&& ! $this->quote_probe->offer_quotes_for_location( $offer_id, $matching, $currency )
+			&& ! $this->quote_probe->offer_quotes_for_location( $offer_id, $matching, $currency, ParcelContents::of_product( $product_id, $variation_id, 1 ) )
 		) {
 			wc_add_notice(
 				__( 'Delivery is not available to this location. Please choose another location or option.', 'cetech-woocommerce-delivery-engine' ),

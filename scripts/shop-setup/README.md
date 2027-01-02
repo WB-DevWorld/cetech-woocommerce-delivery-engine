@@ -23,6 +23,8 @@ Don't add `--context=admin`. With it, WooCommerce can stop WP-CLI before the scr
 
 If staff changed settings after "apply", compare first. "Undo" puts back the values in the record.
 
+"Apply" also takes options that are switched off, by this run or earlier, off the list of options that show dates. Each one left on it slows the cart and checkout a little. Their date rules stay, and "undo" puts the list back.
+
 ## The settings file
 
 | Entry | Meaning |

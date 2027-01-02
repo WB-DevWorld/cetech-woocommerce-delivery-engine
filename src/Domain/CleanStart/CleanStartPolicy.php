@@ -15,7 +15,7 @@ use CetechDeliveryEngine\Bootstrap\DataLifecycleManifest;
  */
 final class CleanStartPolicy {
 
-	public const VERSION = 11;
+	public const VERSION = 14;
 
 	/** The only mode so far: everything the plugin holds goes, installed locations stay. */
 	public const MODE = 'keep_location_packs';
@@ -108,7 +108,11 @@ final class CleanStartPolicy {
 		'_cetech_de_delivery_details_erased',
 		'_cetech_de_fee_arrangement', '_cetech_de_fee_status', '_cetech_de_fee_for_order', 'cetech_de_fee_after_order',
 		'_cetech_de_product_message_choice', '_cetech_de_product_messages',
+		'_cetech_de_country_fees', // On products. The system that owns them sends them again.
 	];
+
+	/** How a delivery amount of an order is made up, for the accounts. It names no delivery setting. */
+	public const KEPT_ORDER_META = [ '_cetech_de_part_delivery', '_cetech_de_part_import_duty', '_cetech_de_part_customs_fee' ];
 
 	public const CLEARED_USER_META = [
 		'cetech_de_dismissed_notices', '_cetech_de_shipments_reviewed_event_id', 'cetech_de_bulk_list_per_page', 'cetech_de_shopping_destination',
@@ -145,7 +149,7 @@ final class CleanStartPolicy {
 			[ 'table.', self::CLEARED_TABLES, true ], [ 'table.', self::KEPT_TABLES, false ],
 			[ 'option.', self::CLEARED_OPTIONS, true ], [ 'option.', self::KEPT_OPTIONS, false ],
 			[ 'option.', DataLifecycleManifest::FEATURE_FLAG_OPTIONS, false ],
-			[ 'woo_meta.', self::CLEARED_ORDER_META, true ], [ 'user.', self::CLEARED_USER_META, true ],
+			[ 'woo_meta.', self::CLEARED_ORDER_META, true ], [ 'woo_meta.', self::KEPT_ORDER_META, false ], [ 'user.', self::CLEARED_USER_META, true ],
 			[ 'session.', self::CLEARED_SESSION_KEYS, true ], [ '', self::CLEARED_OTHER, true ], [ '', self::KEPT_OTHER, false ],
 		] as [ $prefix, $names, $cleared ] ) {
 			foreach ( $names as $name ) {

@@ -14,6 +14,7 @@ use CetechDeliveryEngine\Application\Api\Shipments\ShipmentPublicView;
 use CetechDeliveryEngine\Application\Api\Shipments\ShipmentReadModel;
 use CetechDeliveryEngine\Application\Api\Shipments\ShipmentWriteModel;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
+use CetechDeliveryEngine\Application\ProductFees\ProductFeesImport;
 use CetechDeliveryEngine\Application\PromiseDates\NullFrozenOrderPromiseReader;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentEvaluator;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentStore;
@@ -30,6 +31,7 @@ use CetechDeliveryEngine\Presentation\Rest\Controllers\DeliveryOptionsController
 use CetechDeliveryEngine\Presentation\Rest\Controllers\DeliverySetupController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\OrderDeliveryController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\ProductDeliveryController;
+use CetechDeliveryEngine\Presentation\Rest\Controllers\ProductFeesController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\ShipmentWritesController;
 use CetechDeliveryEngine\Presentation\Rest\Controllers\ShipmentsController;
 use CetechDeliveryEngine\Presentation\Rest\RateLimit\PublicRateLimiter;
@@ -154,6 +156,7 @@ final class RestApiHarness {
 				new DeliveryOptionsController( $auth, new DeliveryOptionsReadModel( $this->offers ) ),
 				new DeliverySetupController( $auth, $this->setup->model( $flags, $this->zones, $this->offers ) ),
 				new ProductDeliveryController( $auth, $this->setup->model( $flags, $this->zones, $this->offers ) ),
+				new ProductFeesController( $auth, new ProductFeesImport() ),
 			]
 		);
 	}

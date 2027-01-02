@@ -6,7 +6,7 @@ Events and webhooks are described in [EVENTS.md](EVENTS.md).
 
 The central delivery service for all shops, Delivery HQ, has its own contract and is not part of the plugin package: [hq/README.md](../../hq/README.md).
 
-The API reads delivery records and makes three kinds of shipment change. It exists only while the Delivery Engine REST API switch (`enable_rest_api`) is on. The switch ships off. Stability is **experimental** until the product owner classifies it (DE-API-011).
+The API reads delivery records and makes three kinds of shipment change, and takes the [fees of products](#fees-per-product-and-country). It exists only while the Delivery Engine REST API switch (`enable_rest_api`) is on. The switch ships off. Stability is **experimental** until the product owner classifies it (DE-API-011).
 
 ## Routes
 
@@ -21,8 +21,29 @@ The API reads delivery records and makes three kinds of shipment change. It exis
 | `GET /wp-json/cetech-de/v1/delivery-options` | Public, rate-limited |
 | `GET /wp-json/cetech-de/v1/delivery-setup` | Staff |
 | `GET /wp-json/cetech-de/v1/products/{id}/delivery` | Staff |
+| `POST /wp-json/cetech-de/v1/product-fees` | Staff with `manage_woocommerce` |
+| `GET /wp-json/cetech-de/v1/product-fees/read?sku=…` | Staff with `manage_woocommerce` |
 
 The same order delivery block is also added to WooCommerce's own order response (`/wp-json/wc/v3/orders`) as `cetech_delivery`, so a reader with an existing WooCommerce REST key needs no new route.
+
+## Fees per product and country
+
+From `dev.66`, for a Delivery Charge that takes its amounts from each product. One system owns the amounts; nobody types them twice.
+
+```json
+POST /product-fees
+{ "currency": "GHS", "dry_run": true, "products": [
+  { "sku": "EXAMPLE-1", "countries": {
+    "US": { "delivery": "500.00", "further_piece": "120.00", "import_duty": "310.55", "customs_fee": "40.00" },
+    "GB": { "delivery": "450.00", "import_duty": "0", "customs_fee": "0" } } } ] }
+```
+
+- Amounts are for **one piece**, as texts with at most two decimals. `1,250` is refused, not read as 1.
+- **A country that is left out is not sold to.** Zero must be sent as zero. `further_piece` may be left out.
+- What you send replaces all countries of that SKU. Sending it again changes nothing, so no `Idempotency-Key` is needed. At most 100 products in one request.
+- The answer is 200 with one `state` for each product: `saved`, `unchanged` or `refused`, with a `reason` and the wrong `field`. **Read every state:** a refused product keeps its old amounts while the others are saved.
+- A variation without a row for a country takes the row of its product.
+- On orders, `shipping_lines[].meta_data` of `wc/v3` has `_cetech_de_part_delivery`, `_cetech_de_part_import_duty` and `_cetech_de_part_customs_fee`, in the order's currency. They add up to the line's total when the order is placed. If another plugin or staff change the line later, the parts stay as they were, so compare the sum before booking.
 
 ## Before a product is published
 

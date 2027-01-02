@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Application\CustomerContext;
 
 use CetechDeliveryEngine\Application\FeeAfterOrder\FeeAfterOrder;
+use CetechDeliveryEngine\Application\ProductFees\ChargeParts;
 use CetechDeliveryEngine\Domain\Enum\RateCardChargeType;
 
 /**
@@ -58,6 +59,10 @@ final class CustomerFacingDeliveryPrice {
 			self::format_amount( $amount, $currency ),
 			$basis
 		);
+	}
+
+	public function with_import_charges(): self {
+		return new self( $this->amount, $this->currency, ChargeParts::with_note( $this->text ), $this->basis );
 	}
 
 	/** Tells the customer before checkout that this option needs a larger order. */

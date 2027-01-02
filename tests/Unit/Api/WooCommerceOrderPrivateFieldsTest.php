@@ -80,7 +80,7 @@ final class WooCommerceOrderPrivateFieldsTest extends RestTestCase {
 		( new WooCommerceOrderPrivateFields() )->filter_order( $response );
 
 		self::assertSame(
-			[ '_cetech_de_delivery_snapshot_version', '_cetech_de_order_delivery_snapshot_version', '_cetech_de_shipment_creation_state', '_cetech_de_shipment_creation_error_code', '_cetech_de_shipment_creation_attempted_at', '_cetech_de_cod_awaiting_shipment' ],
+			[ '_cetech_de_delivery_snapshot_version', '_cetech_de_order_delivery_snapshot_version', '_cetech_de_shipment_creation_state', '_cetech_de_shipment_creation_error_code', '_cetech_de_shipment_creation_attempted_at', '_cetech_de_cod_awaiting_shipment', '_cetech_de_part_delivery', '_cetech_de_part_import_duty', '_cetech_de_part_customs_fee' ],
 			array_map( static fn ( object $row ): string => $row->get_data()['key'], $response->get_data()['meta_data'] )
 		);
 	}

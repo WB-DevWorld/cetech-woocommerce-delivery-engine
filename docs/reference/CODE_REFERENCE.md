@@ -8,7 +8,7 @@ Built from the source by `php scripts/verify-docs.php --write`. CI fails when th
 
 | Item | Value |
 | --- | --- |
-| Plugin version | `1.0.0-m3.0-dev.63` |
+| Plugin version | `1.0.0-m3.0-dev.66` |
 | Database (schema) version | `16` |
 | WordPress, at least | 6.5 |
 | PHP, at least | 8.3 |
@@ -187,6 +187,10 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | woo_crud_meta | `cetech_de_fee_after_order` | order_snapshot |  |
 | woo_crud_meta | `_cetech_de_product_message_choice` | order_snapshot |  |
 | woo_crud_meta | `_cetech_de_product_messages` | order_snapshot |  |
+| woo_crud_meta | `_cetech_de_country_fees` | order_snapshot |  |
+| woo_crud_meta | `_cetech_de_part_delivery` | order_snapshot |  |
+| woo_crud_meta | `_cetech_de_part_import_duty` | order_snapshot |  |
+| woo_crud_meta | `_cetech_de_part_customs_fee` | order_snapshot |  |
 | wp_user_api | `cetech_de_dismissed_notices` | user_preferences |  |
 | wp_user_api | `_cetech_de_shipments_reviewed_event_id` | user_preferences |  |
 | wp_user_api | `cetech_de_bulk_list_per_page` | user_preferences |  |
@@ -276,7 +280,7 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 
 `awaiting_fulfilment`, `processing`, `dispatched`, `in_transit`, `delayed`, `delivered`, `cancelled`, `out_for_delivery`, `failed_attempt`, `returned_to_store`, `ready_for_collection`, `collected`
 
-## REST routes (9)
+## REST routes (11)
 
 | Route | Purpose |
 | --- | --- |
@@ -289,6 +293,8 @@ From the data inventory in `src/Bootstrap/DataLifecycleManifest.php`. "Lives for
 | `GET /wp-json/cetech-de/v1/delivery-options` | Public Delivery Options |
 | `GET /wp-json/cetech-de/v1/delivery-setup` | The shop's default delivery setup |
 | `GET /wp-json/cetech-de/v1/products/{id}/delivery` | Whether a product can be sold with delivery or pickup |
+| `POST /wp-json/cetech-de/v1/product-fees` | Delivery, import duty and customs fee of products, per country |
+| `GET /wp-json/cetech-de/v1/product-fees/read` | The fees stored on one SKU |
 
 ## Events and webhooks (9)
 

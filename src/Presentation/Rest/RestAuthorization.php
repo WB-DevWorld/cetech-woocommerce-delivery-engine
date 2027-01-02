@@ -22,7 +22,7 @@ use CetechDeliveryEngine\Presentation\Rest\RateLimit\PublicRateLimiter;
  *
  * Writes need the capability the matching admin action needs, and no WooCommerce order capability
  * stands in for it: `update_shipment_status` to change a status, `manage_shipments` to set
- * tracking details or create shipments. A WooCommerce key must also have write permission;
+ * tracking details or create shipments. Fees of products need `manage_woocommerce`. A WooCommerce key must also have write permission;
  * WooCommerce checks that itself.
  *
  * The public route needs no account and is rate-limited per client address and route.
@@ -37,6 +37,9 @@ final class RestAuthorization {
 	public const TRACKING_WRITE_CAPABILITY = 'manage_shipments';
 
 	public const CREATE_CAPABILITY = 'manage_shipments';
+
+	/** What customers pay, for every product of the shop: the right that WooCommerce's own settings need. */
+	public const FEES_CAPABILITY = 'manage_woocommerce';
 
 	/** @var \Closure(string): bool */
 	private \Closure $can;
@@ -91,6 +94,12 @@ final class RestAuthorization {
 		unset( $request );
 
 		return $this->staff( [ self::CREATE_CAPABILITY ], RestErrors::write_forbidden( ... ) );
+	}
+
+	public function product_fees_write( mixed $request = null ): bool|\WP_Error {
+		unset( $request );
+
+		return $this->staff( [ self::FEES_CAPABILITY ], RestErrors::fees_forbidden( ... ) );
 	}
 
 	/** The signed-in user a permitted write is recorded under. */

@@ -30,6 +30,8 @@ final class RestErrors {
 
 	public const WRITE_FAILED = 'cetech_de_rest_write_failed';
 
+	public const CURRENCY_NOT_TAKEN = 'cetech_de_rest_currency_not_taken';
+
 	/** @var list<string> Every code this namespace issues itself, for the OpenAPI document. */
 	public const CODES = [
 		self::UNAUTHENTICATED,
@@ -40,6 +42,7 @@ final class RestErrors {
 		self::RATE_LIMITED,
 		self::UNAVAILABLE,
 		self::WRITE_FAILED,
+		self::CURRENCY_NOT_TAKEN,
 		ApiRequestError::INVALID_CHANGED_SINCE,
 		ApiRequestError::INVALID_CURSOR,
 		ApiRequestError::INVALID_PAGING,
@@ -75,6 +78,15 @@ final class RestErrors {
 
 	public static function write_forbidden(): \WP_Error {
 		return self::error( self::FORBIDDEN, __( 'This account may not change shipments.', 'cetech-woocommerce-delivery-engine' ), 403 );
+	}
+
+	public static function fees_forbidden(): \WP_Error {
+		return self::error( self::FORBIDDEN, __( 'This account may not read or change the fees of products.', 'cetech-woocommerce-delivery-engine' ), 403 );
+	}
+
+	/** Nothing was changed. */
+	public static function currency_not_taken(): \WP_Error {
+		return self::error( self::CURRENCY_NOT_TAKEN, __( 'This shop has no rate for that currency. Nothing was saved.', 'cetech-woocommerce-delivery-engine' ), 400 );
 	}
 
 	/** The write may or may not have happened: the caller repeats it with the same key. */

@@ -10,6 +10,7 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Added:** [Manual MoMo](manual-momo/README.md) 0.1.4, a separate payment plugin in `manual-momo/`: the customer pays from their own phone and sends the transaction ID, chosen staff confirm or reject. Off until it is installed and set up.
 - **Changed:** Manual MoMo 0.1.4 is offered only to customers with a billing address in Ghana. Before, the cedi alone decided, and a shop that takes cedis from everybody offered it abroad.
 - **Changed:** the setup script takes areas in other countries, charges in a second currency and delivery times as a range, and says when customers would never see an option.
+- **Fixed:** the setup script takes switched-off options off the list of options that show dates. Before, each new price set-up left the old ones on it, and every step of every shopper read their rules too. "Undo" puts the list back.
 - **Fixed:** Manual MoMo 0.1.1 always prints the amount to send in cedis. With a currency switcher on dollars, 0.1.0 showed an order of 150 cedis as "$150.00".
 - **Fixed:** Manual MoMo 0.1.3 lets go of the pieces of an order that it refuses. With low stock, a customer who was refused for too many pieces couldn't order the allowed number for up to an hour.
 - **Changed:** Manual MoMo 0.1.2 goes by the role Administrator and by the names on the staff list, not by the rights of a role, when it decides who may confirm payments, choose the staff or change the wallet.
@@ -23,6 +24,15 @@ Types follow [Keep a Changelog](https://keepachangelog.com/). "Database" is the 
 - **Documentation:** the project knowledge base, starting at [PROJECT_KNOWLEDGE_INDEX.md](PROJECT_KNOWLEDGE_INDEX.md).
 - **Documentation:** the [delivery data for every kind of product](docs/reference/PRODUCT_DELIVERY_DATA.md), for all of Google's categories. It holds what the teams agreed by the deadline of 25 December, with links to the proposed decision records ADR-0032 to ADR-0034 and ADR-0044 in CETECH-ERPNext.
 - **Documentation:** how to [try a restore beside the running shop](docs/operations/BACKUP_AND_RECOVERY.md#a-restore-beside-the-running-shop), with the times measured on a staging server.
+
+## 1.0.0-m3.0-dev.66, 2 January 2027 (development, database 16)
+
+Delivery, import duty and customs fee of each product, per country, asked for by the owner on 2 January ([decision 72](docs/knowledge/TECHNICAL_DECISIONS.md)). On top of `dev.63`; `dev.64` and `dev.65` are separate.
+
+- **Added:** a third way of charging on a Delivery Charge, "Delivery, import duty and customs fee of each product". [How to set it up](docs/operations/OPERATIONS_GUIDE.md#fees-of-each-product-abroad).
+- **Added:** `POST /product-fees` and `GET /product-fees/read` in the [API](docs/api/README.md#fees-per-product-and-country), for the system that owns the amounts.
+- **Added:** the order's delivery line carries the three parts, and WooCommerce's order API gives them to connected systems. Customers see one price with "import duty included".
+- A product without fees for a country can't be sent there. It is never free.
 
 ## 1.0.0-m3.0-dev.63, 31 December 2026 (development, database 16)
 

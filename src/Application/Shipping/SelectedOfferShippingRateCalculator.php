@@ -134,7 +134,7 @@ final class SelectedOfferShippingRateCalculator {
 			return $this->calculate_managed_group( $contents, $meta, $zone_ids, $currency_code, $rules, $destination );
 		}
 
-		return $this->calculate_legacy_sum( $contents, $zone_ids, $currency_code, $rules );
+		return $this->calculate_legacy_sum( $contents, $zone_ids, $currency_code, $rules, (string) ( $destination['country'] ?? '' ) );
 	}
 
 	/**
@@ -227,7 +227,8 @@ final class SelectedOfferShippingRateCalculator {
 		array $contents,
 		array $zone_ids,
 		string $currency_code,
-		PriceRuleContext $price_rules
+		PriceRuleContext $price_rules,
+		string $country
 	): SelectedOfferShippingRateResult {
 		$total_amount = '0.0000';
 		$quoted_lines = 0;
@@ -259,7 +260,8 @@ final class SelectedOfferShippingRateCalculator {
 				$zone_ids,
 				$currency_code,
 				'Selected-offer shipping quote blocked for package line.',
-				$price_rules
+				$price_rules,
+				country: $country
 			);
 
 			if ( ! $line_quote->success || null === $line_quote->total_amount ) {
@@ -291,6 +293,7 @@ final class SelectedOfferShippingRateCalculator {
 	 * @param list<int>            $zone_ids
 	 * @param array<string, mixed> $destination Given only where the fee may be agreed after the order.
 	 * @param ParcelContents|null  $contents    The whole delivery group. Null: the cart item alone.
+	 * @param string               $country     Needed only where no destination is given.
 	 */
 	private function quote_selected_offer_against_matched_zones(
 		array $cart_item,
@@ -300,13 +303,14 @@ final class SelectedOfferShippingRateCalculator {
 		string $log_message,
 		?PriceRuleContext $price_rules,
 		array $destination = [],
-		?ParcelContents $contents = null
+		?ParcelContents $contents = null,
+		string $country = ''
 	): SelectedOfferShippingRateResult {
 		$last_error = RateQuoteEngine::ERROR_NO_MATCHING_RATE_CARD;
 		$attempted  = false;
 
 		foreach ( $zone_ids as $zone_id ) {
-			$request = $this->build_quote_request( $cart_item, $intent, $zone_id, $currency_code, $price_rules, $contents );
+			$request = $this->build_quote_request( $cart_item, $intent, $zone_id, $currency_code, $price_rules, $contents, '' !== $country ? $country : (string) ( $destination['country'] ?? '' ) );
 
 			if ( null === $request ) {
 				continue;
@@ -321,7 +325,8 @@ final class SelectedOfferShippingRateCalculator {
 					$currency_code,
 					$quote_result->charge_type,
 					$quote_result->price_rules,
-					null !== $quote_result->closed_today
+					null !== $quote_result->closed_today,
+					$quote_result->parts
 				);
 			}
 
@@ -424,7 +429,8 @@ final class SelectedOfferShippingRateCalculator {
 		int $destination_zone_id,
 		string $currency_code,
 		?PriceRuleContext $price_rules = null,
-		?ParcelContents $contents = null
+		?ParcelContents $contents = null,
+		string $country = ''
 	): ?RateQuoteRequest {
 		$delivery_offer_id = isset( $intent['delivery_offer_id'] ) ? (int) $intent['delivery_offer_id'] : 0;
 
@@ -459,6 +465,7 @@ final class SelectedOfferShippingRateCalculator {
 					'fulfilment_choice'       => $intent['fulfilment_choice'] ?? null,
 					'price_rules'             => $price_rules,
 					'contents'                => $contents,
+					'country'                 => $country,
 				]
 			);
 		} catch ( \InvalidArgumentException ) {

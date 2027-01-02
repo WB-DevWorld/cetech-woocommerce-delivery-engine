@@ -81,6 +81,8 @@ final class OpenApiDocumentTest extends RestTestCase {
 			'cetech-de/v1/delivery-options'              => [ '/delivery-options', 'DeliveryOption', 'DeliveryOptionList' ],
 			'cetech-de/v1/delivery-setup'                => [ '/delivery-setup', 'DeliverySetup', 'DeliverySetup' ],
 			'cetech-de/v1/products/(?P<id>[\d]+)/delivery' => [ '/products/{id}/delivery', 'ProductDelivery', 'ProductDelivery' ],
+			'cetech-de/v1/product-fees'                  => [ '/product-fees', 'ProductFeesResult', 'ProductFeesResult' ],
+			'cetech-de/v1/product-fees/read'             => [ '/product-fees/read', 'ProductFees', 'ProductFees' ],
 		];
 		foreach ( $pairs as $route => [ $path, $item, $body ] ) {
 			$schema = ( $routes[ $route ]['schema'] )();

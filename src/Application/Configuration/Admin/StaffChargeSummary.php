@@ -42,6 +42,7 @@ final class StaffChargeSummary {
 	public static function method_label( string $charge_type ): string {
 		return match ( $charge_type ) {
 			RateCardChargeType::FixedPerItem->value, 'fixed_per_item' => __( 'Amount per item', 'cetech-woocommerce-delivery-engine' ),
+			RateCardChargeType::ProductFees->value => __( 'Delivery, import duty and customs fee of each product', 'cetech-woocommerce-delivery-engine' ),
 			default => __( 'Flat amount per delivery', 'cetech-woocommerce-delivery-engine' ),
 		};
 	}
@@ -52,7 +53,7 @@ final class StaffChargeSummary {
 	public static function amount_label( array $rate ): string {
 		$amount   = trim( (string) ( $rate['base_amount'] ?? '' ) );
 		$currency = strtoupper( trim( (string) ( $rate['base_currency'] ?? $rate['currency_code'] ?? '' ) ) );
-		if ( '' === $amount ) {
+		if ( '' === $amount || RateCardChargeType::ProductFees->value === ( $rate['charge_type'] ?? '' ) ) {
 			return '';
 		}
 

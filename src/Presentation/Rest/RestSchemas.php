@@ -9,7 +9,9 @@ use CetechDeliveryEngine\Application\Api\DeliverySetup\DeliverySetupReadModel;
 use CetechDeliveryEngine\Application\Api\OrderDelivery\OrderDeliveryBlockReader;
 use CetechDeliveryEngine\Application\Api\PublicGroupReference;
 use CetechDeliveryEngine\Application\CustomerContext\CustomerFacingDeliveryPrice;
+use CetechDeliveryEngine\Application\ProductFees\ProductFeesImport;
 use CetechDeliveryEngine\Domain\Enum\ShipmentStatus;
+use CetechDeliveryEngine\Domain\ProductFees\CountryFees;
 
 /**
  * JSON Schemas of the `cetech-de/v1` payloads (DE-API-004), shared by the route schemas and the
@@ -36,6 +38,8 @@ final class RestSchemas {
 		'DeliveryOptionList',
 		'DeliverySetup',
 		'ProductDelivery',
+		'ProductFees',
+		'ProductFeesResult',
 		'Error',
 	];
 
@@ -60,6 +64,8 @@ final class RestSchemas {
 			'DeliveryOptionList' => self::delivery_option_list( $ref ),
 			'DeliverySetup'      => self::delivery_setup(),
 			'ProductDelivery'    => self::product_delivery(),
+			'ProductFees'        => self::product_fees(),
+			'ProductFeesResult'  => self::product_fees_result(),
 			'Error'              => self::error(),
 		];
 	}
@@ -411,6 +417,65 @@ final class RestSchemas {
 				'label' => [ 'type' => 'string', 'description' => 'For a button, in the language of the shop.' ],
 				'who'   => [ 'type' => 'array', 'items' => [ 'type' => 'string' ], 'description' => 'The WordPress roles that may do it, by the name people see.' ],
 				'url'   => [ 'type' => 'string', 'description' => 'The page in WordPress. It asks a person to sign in when needed. With `return_url` it has a button back to your system.' ],
+			],
+		];
+	}
+
+	/** @return array<string, mixed> */
+	public static function product_fees(): array {
+		$amount = [ 'type' => 'string', 'pattern' => '^\\d{1,8}\\.\\d{2}$' ];
+
+		return [
+			'type'                 => 'object',
+			'additionalProperties' => false,
+			'required'             => [ 'sku', 'product_id', 'currency', 'countries' ],
+			'properties'           => [
+				'sku'        => [ 'type' => 'string' ],
+				'product_id' => [ 'type' => 'integer', 'description' => 'The product or variation in this shop.' ],
+				'currency'   => [ 'type' => [ 'string', 'null' ], 'description' => 'Null when no fees are stored.' ],
+				'countries'  => [
+					'type'                 => 'object',
+					'description'          => 'Only what is stored on this SKU itself. A variation takes a country that is missing here from its product.',
+					'additionalProperties' => [
+						'type'                 => 'object',
+						'additionalProperties' => false,
+						'required'             => [ CountryFees::DELIVERY, CountryFees::IMPORT_DUTY, CountryFees::CUSTOMS_FEE ],
+						'properties'           => [
+							CountryFees::DELIVERY      => $amount,
+							CountryFees::IMPORT_DUTY   => $amount,
+							CountryFees::CUSTOMS_FEE   => $amount,
+							CountryFees::FURTHER_PIECE => $amount,
+						],
+					],
+				],
+			],
+		];
+	}
+
+	/** @return array<string, mixed> */
+	public static function product_fees_result(): array {
+		return [
+			'type'                 => 'object',
+			'additionalProperties' => false,
+			'required'             => [ 'dry_run', 'products' ],
+			'properties'           => [
+				'dry_run'  => [ 'type' => 'boolean' ],
+				'products' => [
+					'type'        => 'array',
+					'description' => 'One answer for each product, in the order they were sent. A refused one keeps what it had.',
+					'items'       => [
+						'type'                 => 'object',
+						'additionalProperties' => false,
+						'required'             => [ 'sku', 'product_id', 'state', 'reason', 'field' ],
+						'properties'           => [
+							'sku'        => [ 'type' => 'string' ],
+							'product_id' => [ 'type' => [ 'integer', 'null' ] ],
+							'state'      => [ 'type' => 'string', 'enum' => ProductFeesImport::STATES ],
+							'reason'     => [ 'type' => [ 'string', 'null' ], 'enum' => [ ...ProductFeesImport::REASONS, null ] ],
+							'field'      => [ 'type' => [ 'string', 'null' ], 'description' => 'With `invalid_fees`: the first wrong field, such as `US.import_duty`.' ],
+						],
+					],
+				],
 			],
 		];
 	}

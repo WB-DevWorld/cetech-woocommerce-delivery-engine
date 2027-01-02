@@ -1247,3 +1247,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** On the test shop the background request is the step that gains most from the remembered date rules. The first press now counts.
 - **What we learned:** A script that fills fields and calls the button never loses a press. Only a pointer on a page that moves does. And a request copied from the documentation isn't the request of the shop.
 - **Recommendation:** Before measuring a step, look at the request the shop's own page sends. Test a button with a mouse press while the cursor is still in the last field. Don't load again what hasn't changed.
+
+### 112. A price typed for a currency is charged in every country that pays in it
+
+**Certainty:** Verified on a throwaway shop, 2 January 2027, with WooCommerce Multilingual. FOX keeps such prices per currency too (read in its code, not tried).
+
+- **Context:** A shop shows dollars abroad and charges everybody in cedis from the cart on. Staff wanted a price of their own for each country.
+- **Challenge:** A product had $399 and a hand-typed cedi price of 6,000. A visitor in the United States saw $399 and was charged 6,000 cedis, not the 4,760 that $399 is worth.
+- **Root cause:** Currency plugins keep hand-typed prices per currency. "Cedis" looked like "Ghana" on the settings page, but at checkout everybody is in cedis.
+- **Action:** The product page, cart and order were compared for a visitor abroad. The warning went to the team that owns the currency change before anybody typed such a price on a live shop.
+- **Outcome:** The delivery price was right both times, because it has one currency of its own and is converted once.
+- **What we learned:** A price per currency is a price per country only while each country pays in its own currency.
+- **Recommendation:** Where the cart changes currency, give one product a hand-typed price that is clearly off the rate, and place an order from another country. Otherwise keep prices per country in one system and convert once.

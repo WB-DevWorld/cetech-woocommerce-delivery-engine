@@ -38,6 +38,8 @@ final class RestRoutesTest extends RestTestCase {
 				'cetech-de/v1/delivery-options'                => 'GET',
 				'cetech-de/v1/delivery-setup'                  => 'GET',
 				'cetech-de/v1/products/(?P<id>[\d]+)/delivery' => 'GET',
+				'cetech-de/v1/product-fees'                    => 'POST',
+				'cetech-de/v1/product-fees/read'               => 'GET',
 			],
 			array_map( static fn ( array $args ): string => $args[0]['methods'], $routes )
 		);

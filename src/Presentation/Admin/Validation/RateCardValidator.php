@@ -138,6 +138,10 @@ final class RateCardValidator {
 			$rules = PriceRules::from_array( is_array( $input[ PriceRules::KEY ] ?? null ) ? $input[ PriceRules::KEY ] : [] );
 			$fee   = trim( (string) ( $input['base_amount'] ?? '' ) );
 
+			if ( RateCardChargeType::ProductFees->value === $charge_type && ( ! $rules->is_empty() || ( is_numeric( $fee ) && 0.0 !== (float) $fee ) ) ) {
+				$errors['charge_type'] = __( 'This charge takes its amounts from each product. Set the delivery fee to 0 and remove the price rules.', 'cetech-woocommerce-delivery-engine' );
+			}
+
 			foreach ( [ ...( $rules->weight_steps ?? [] ), ...( $rules->size_steps ?? [] ) ] as $step ) {
 				if ( is_numeric( $fee ) && (float) $step['amount'] < (float) $fee ) {
 					$errors[ PriceRules::KEY ] = __( 'A weight or size price cannot be lower than the delivery fee, because the higher of the two is charged.', 'cetech-woocommerce-delivery-engine' );

@@ -109,7 +109,9 @@ class OrderDeliverySnapshotBuilder {
 					$intent,
 					$zone_id,
 					strtoupper( $currency_code ),
-					$rule_context
+					$rule_context,
+					null,
+					(string) ( $this->line_destination( $order, $context )['country'] ?? '' )
 				);
 
 				if ( null === $request ) {
@@ -318,11 +320,14 @@ class OrderDeliverySnapshotBuilder {
 
 	/** @return list<int> */
 	private function line_destination_zone_ids( WC_Order $order, ?CustomerCartContext $context ): array {
-		return $this->destination_resolver->resolve_zone_ids(
-			$context instanceof CustomerCartContext && $context->hasMatchingLocation() && $context->matching_location instanceof MatchingLocation
-				? $context->matching_location->toDestinationArray()
-				: $this->order_destination( $order )
-		);
+		return $this->destination_resolver->resolve_zone_ids( $this->line_destination( $order, $context ) );
+	}
+
+	/** @return array<string, mixed> The place the line was priced for, or else the order's address. */
+	private function line_destination( WC_Order $order, ?CustomerCartContext $context ): array {
+		return $context instanceof CustomerCartContext && $context->hasMatchingLocation() && $context->matching_location instanceof MatchingLocation
+			? $context->matching_location->toDestinationArray()
+			: $this->order_destination( $order );
 	}
 
 	/**

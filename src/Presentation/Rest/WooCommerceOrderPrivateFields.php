@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CetechDeliveryEngine\Presentation\Rest;
 
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshot;
+use CetechDeliveryEngine\Application\ProductFees\ChargeParts;
 use CetechDeliveryEngine\Application\PromiseDates\FrozenOrderPromiseReader;
 use CetechDeliveryEngine\Application\Shipment\CodAwaitingShipmentStore;
 use CetechDeliveryEngine\Application\Shipment\ShipmentCreationFailureStore;
@@ -33,6 +34,8 @@ final class WooCommerceOrderPrivateFields {
 		ShipmentCreationFailureStore::ERROR_META,
 		ShipmentCreationFailureStore::ATTEMPTED_META,
 		CodAwaitingShipmentStore::STATE_META,
+		// Three amounts that add up to the delivery line, for the accounts.
+		...ChargeParts::META_KEYS,
 	];
 
 	/** Members kept in each delivery record. `true` keeps the value, a list keeps members of it. */

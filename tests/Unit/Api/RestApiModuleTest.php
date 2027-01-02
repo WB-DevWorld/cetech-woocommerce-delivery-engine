@@ -85,7 +85,7 @@ final class RestApiModuleTest extends RestTestCase {
 		self::assertSame( [], PluginModules::failures( $container )->all() );
 		do_action( 'rest_api_init' );
 		self::assertSame(
-			[ '/orders/(?P<id>[\d]+)/delivery', '/shipments', '/shipments/(?P<id>[\d]+)', '/shipments/(?P<id>[\d]+)/status', '/shipments/(?P<id>[\d]+)/tracking', '/orders/(?P<id>[\d]+)/shipments', '/delivery-options', '/delivery-setup', '/products/(?P<id>[\d]+)/delivery' ],
+			[ '/orders/(?P<id>[\d]+)/delivery', '/shipments', '/shipments/(?P<id>[\d]+)', '/shipments/(?P<id>[\d]+)/status', '/shipments/(?P<id>[\d]+)/tracking', '/orders/(?P<id>[\d]+)/shipments', '/delivery-options', '/delivery-setup', '/products/(?P<id>[\d]+)/delivery', '/product-fees', '/product-fees/read' ],
 			array_column( $GLOBALS['cetech_de_test_rest_routes'], 'route' )
 		);
 		self::assertSame( [ RestApi::NAMESPACE ], array_values( array_unique( array_column( $GLOBALS['cetech_de_test_rest_routes'], 'namespace' ) ) ) );
