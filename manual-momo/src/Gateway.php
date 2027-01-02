@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace CetechManualMomo;
 
-/** "Pay with MoMo on your phone" at checkout, and its settings. No money moves through this plugin. */
+/** "Send MoMo yourself" at checkout, and its settings. No money moves through this plugin. */
 final class Gateway extends \WC_Payment_Gateway {
 
 	public const ID       = 'cetech_momo';
@@ -15,7 +15,7 @@ final class Gateway extends \WC_Payment_Gateway {
 
 	private const DEFAULTS = [
 		'enabled'        => 'no',
-		'title'          => 'Pay with MoMo on your phone',
+		'title'          => 'Send MoMo yourself',
 		'description'    => 'Place the order first. The next page shows our MoMo number and the amount to send, and asks for the transaction ID.',
 		'account_name'   => '',
 		'account_number' => '',
@@ -63,9 +63,10 @@ final class Gateway extends \WC_Payment_Gateway {
 				'default' => 'no',
 			],
 			'title'          => [
-				'title'   => __( 'Name at checkout', 'cetech-manual-momo' ),
-				'type'    => 'text',
-				'default' => self::DEFAULTS['title'],
+				'title'       => __( 'Name at checkout', 'cetech-manual-momo' ),
+				'type'        => 'text',
+				'description' => __( 'If the shop also takes MoMo through a payment company, give the two clearly different names.', 'cetech-manual-momo' ),
+				'default'     => self::DEFAULTS['title'],
 			],
 			'description'    => [
 				'title'   => __( 'Text at checkout', 'cetech-manual-momo' ),
@@ -211,6 +212,7 @@ final class Gateway extends \WC_Payment_Gateway {
 		}
 		Flow::place( $order );
 		if ( WC()->cart && $order->has_cart_hash( WC()->cart->get_cart_hash() ) ) {
+			KeptCart::keep( $order );
 			WC()->cart->empty_cart();
 		}
 

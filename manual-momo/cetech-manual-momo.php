@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       CETECH Manual MoMo
  * Description:       A WooCommerce payment method for Mobile Money sent by hand. The customer pays from their own phone and sends the transaction ID; chosen staff check the wallet, then confirm or reject.
- * Version:           0.1.4
+ * Version:           0.1.5
  * Requires at least: 6.8
  * Requires PHP:      8.3
  * Requires Plugins:  woocommerce
@@ -18,10 +18,10 @@ namespace CetechManualMomo;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '0.1.4';
+const VERSION = '0.1.5';
 const FILE    = __FILE__;
 
-foreach ( [ 'Rules', 'Payments', 'Picture', 'Flow', 'CustomerPage', 'StaffPage', 'Privacy' ] as $file ) {
+foreach ( [ 'Rules', 'Payments', 'Picture', 'Flow', 'KeptCart', 'CustomerPage', 'StaffPage', 'Privacy' ] as $file ) {
 	require_once __DIR__ . "/src/$file.php";
 }
 
@@ -51,6 +51,7 @@ add_action(
 		);
 		Payments::install();
 		Flow::hooks();
+		KeptCart::hooks();
 		CustomerPage::hooks();
 		StaffPage::hooks();
 		Privacy::hooks();
