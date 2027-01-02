@@ -2033,6 +2033,34 @@ describe('The whole place first, and only once', () => {
 		expect(api.storeApiExtensions().move_basket).toBe(false);
 	});
 
+	it('takes a saved place over what is there, and asks for its price once', async () => {
+		save();
+		const api = show();
+		choose('delivery');
+		await wait(20);
+		bodies = [];
+		expect(api.choosePlace(rootEl(), { country: 'GH', state: 'AA', region: 'Greater Accra', city: 'Accra', postcode: '', canonical_location_key: 'gh-accra', area: 'Labone', area_key: 'gh-labone' })).toBe(true);
+		await wait(20);
+		expect(field('area').value).toBe('Labone');
+		expect(of('options').map((b) => b.get('area'))).toEqual(['Labone']);
+	});
+
+	it('forgets the area of a saved place once nobody is signed in', async () => {
+		save();
+		window.localStorage.setItem('cetech_de_place_own', '1');
+		document.body.classList.add('logged-in');
+		show();
+		choose('delivery');
+		await wait(20);
+		expect(field('area').value).toBe('Osu');
+		document.body.classList.remove('logged-in');
+		show();
+		choose('delivery');
+		await wait(20);
+		expect(field('area').value).toBe('');
+		expect(window.localStorage.getItem('cetech_de_place_own')).toBe(null);
+	});
+
 	it('works without browser storage', async () => {
 		const get = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
 		const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });

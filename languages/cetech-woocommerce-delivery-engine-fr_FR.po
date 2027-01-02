@@ -2459,6 +2459,7 @@ msgstr "Préfecture"
 #: src/Presentation/Admin/PickupLocationsPage.php
 #: src/Presentation/Admin/SuppliersOriginsPage.php
 #: src/Presentation/Embeds/ShoppingDestinationPrivacy.php
+#: src/Presentation/SavedPlaces/SavedPlacesPrivacy.php
 msgid "Region"
 msgstr "Région"
 
@@ -3851,6 +3852,7 @@ msgstr "Déplacer une partie de la quantité"
 #: src/Presentation/Embeds/DeliveryComponentService.php
 #: src/Presentation/Frontend/CartCustomerContextEditorRenderer.php
 #: src/Presentation/Frontend/MatchingLocationFieldRenderer.php
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
 msgid "Select…"
 msgstr "Sélectionner…"
 
@@ -3860,6 +3862,8 @@ msgstr "Sélectionner…"
 #: src/Presentation/Admin/PickupLocationsPage.php
 #: src/Presentation/Embeds/ShoppingDestinationPrivacy.php
 #: src/Presentation/Frontend/MatchingLocationFieldRenderer.php
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
+#: src/Presentation/SavedPlaces/SavedPlacesPrivacy.php
 msgid "Country"
 msgstr "Pays"
 
@@ -3880,6 +3884,8 @@ msgstr "Ville"
 #: src/Presentation/Admin/PickupLocationsPage.php
 #: src/Presentation/Embeds/ShoppingDestinationPrivacy.php
 #: src/Presentation/Frontend/MatchingLocationFieldRenderer.php
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
+#: src/Presentation/SavedPlaces/SavedPlacesPrivacy.php
 msgid "Postcode"
 msgstr "Code postal"
 
@@ -3890,6 +3896,8 @@ msgstr "Prénom"
 
 #: src/Integrations/Blocks/BlocksScriptIntegration.php
 #: src/Presentation/Frontend/CartCustomerContextEditorRenderer.php
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
+#: src/Presentation/SavedPlaces/SavedPlacesPrivacy.php
 msgid "Last name"
 msgstr "Nom"
 
@@ -4844,6 +4852,7 @@ msgstr "Type d’élément"
 #: src/Presentation/Admin/Rider/RidersPage.php
 #: src/Presentation/Admin/SetupWizardPage.php
 #: src/Presentation/Admin/ShipmentGuide.php
+#: src/Presentation/SavedPlaces/SavedPlacesPrivacy.php
 msgid "Name"
 msgstr "Nom"
 
@@ -5657,6 +5666,7 @@ msgstr "Ajouter"
 #: src/Presentation/Admin/BulkToolsPage.php
 #: src/Presentation/Admin/Holidays/HolidaysPage.php
 #: src/Presentation/Admin/LocationPacksPage.php
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
 msgid "Remove"
 msgstr "Retirer"
 
@@ -8937,6 +8947,7 @@ msgid "When"
 msgstr "Quand"
 
 #: src/Presentation/Admin/EmergencyPause/EmergencyPauseControlScreen.php
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
 #: src/Presentation/Shared/CustomerStorefrontCopy.php
 msgid "Change"
 msgstr "Modifier"
@@ -9640,6 +9651,7 @@ msgstr "« %s » supprimé."
 msgid "Only names added by staff can be removed here."
 msgstr "Seuls les noms ajoutés par l’équipe peuvent être supprimés ici."
 
+#: src/Application/SavedPlaces/SavedPlaces.php
 #: src/Presentation/Admin/LocationPacksPage.php
 msgid "Choose a country."
 msgstr "Choisissez un pays."
@@ -14024,6 +14036,7 @@ msgstr "Notes et frais"
 #: src/Presentation/Admin/Rider/RidersPage.php
 #: src/Presentation/Admin/ShipmentGuide.php
 #: src/Presentation/Embeds/EmbedCopy.php
+#: src/Presentation/SavedPlaces/SavedPlacesAssets.php
 msgid "Save"
 msgstr "Enregistrer"
 
@@ -17673,6 +17686,8 @@ msgid "Delivery location"
 msgstr "Lieu de livraison"
 
 #: src/Presentation/Frontend/MatchingLocationFieldRenderer.php
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
+#: src/Presentation/SavedPlaces/SavedPlacesPrivacy.php
 msgid "City / Town"
 msgstr "Ville"
 
@@ -21103,6 +21118,7 @@ msgstr "Choisissez votre région / État pour voir le prix de livraison."
 msgid "Enter your area or neighbourhood to see the delivery price."
 msgstr "Indiquez votre quartier pour voir le prix de livraison."
 
+#: src/Presentation/SavedPlaces/SavedPlacesPrivacy.php
 #: src/Presentation/Shared/CustomerStorefrontCopy.php
 msgid "Area / Neighbourhood"
 msgstr "Quartier"
@@ -21134,3 +21150,263 @@ msgstr "Cet article ne peut pas être livré à %s. Rien n’a été modifié."
 #, php-format
 msgid "%1$s is not offered to %2$s. Press \"%3$s\" and choose another delivery method or place."
 msgstr "%1$s n’est pas proposé pour %2$s. Cliquez sur « %3$s » et choisissez un autre mode de livraison ou un autre lieu."
+
+#. translators: 1: street address, 2: name of a saved place, such as Home, 3: its area and town, 4: place the basket goes to
+#: src/Application/SavedPlaces/SavedPlaceGuard.php
+#, php-format
+msgid "“%1$s” is your address “%2$s” in %3$s, but this order goes to %4$s. Pick the right saved place, or type the right address. If this street is in %4$s too, save it there under a name of its own first."
+msgstr "« %1$s » est votre adresse « %2$s » à %3$s, mais cette commande va à %4$s. Choisissez le bon lieu enregistré ou saisissez la bonne adresse. Si cette rue existe aussi à %4$s, enregistrez-la d’abord là-bas sous un autre nom."
+
+#: src/Application/SavedPlaces/SavedPlaces.php
+msgid "This place is no longer in your account. Please add it again."
+msgstr "Ce lieu n’est plus dans votre compte. Veuillez l’ajouter de nouveau."
+
+#: src/Application/SavedPlaces/SavedPlaces.php
+msgid "Give this place a name, such as Home or Work."
+msgstr "Donnez un nom à ce lieu, par exemple Maison ou Travail."
+
+#: src/Application/SavedPlaces/SavedPlaces.php
+msgid "Enter the first name of the person who receives the delivery."
+msgstr "Saisissez le prénom de la personne qui reçoit la livraison."
+
+#: src/Application/SavedPlaces/SavedPlaces.php
+msgid "Enter the last name of the person who receives the delivery."
+msgstr "Saisissez le nom de la personne qui reçoit la livraison."
+
+#: src/Application/SavedPlaces/SavedPlaces.php
+msgid "Enter a phone number for the delivery."
+msgstr "Saisissez un numéro de téléphone pour la livraison."
+
+#: src/Application/SavedPlaces/SavedPlaces.php
+msgid "Enter the town."
+msgstr "Saisissez la ville."
+
+#: src/Application/SavedPlaces/SavedPlaces.php
+msgid "Enter the area or neighbourhood."
+msgstr "Saisissez le quartier."
+
+#: src/Application/SavedPlaces/SavedPlaces.php
+msgid "Enter the street and house number, or a landmark."
+msgstr "Saisissez la rue et le numéro, ou un point de repère."
+
+#. translators: %s: name of a saved place, such as Home
+#: src/Application/SavedPlaces/SavedPlaces.php
+#, php-format
+msgid "You already have a place called “%s”. Choose another name, so that you can tell them apart."
+msgstr "Vous avez déjà un lieu appelé « %s ». Choisissez un autre nom pour pouvoir les distinguer."
+
+#. translators: %s: name of a saved place, such as Home
+#: src/Application/SavedPlaces/SavedPlaces.php
+#, php-format
+msgid "This address is already saved as “%s”."
+msgstr "Cette adresse est déjà enregistrée sous « %s »."
+
+#. translators: %d: number of places
+#: src/Application/SavedPlaces/SavedPlaces.php
+#, php-format
+msgid "You can save up to %d places. Remove one that you no longer use first."
+msgstr "Vous pouvez enregistrer jusqu’à %d lieux. Supprimez d’abord un lieu que vous n’utilisez plus."
+
+#: src/Application/SavedPlaces/SavedPlaces.php
+msgid "This shop does not deliver to that country."
+msgstr "Cette boutique ne livre pas dans ce pays."
+
+#: src/Application/SavedPlaces/SavedPlaces.php
+msgid "Choose the region."
+msgstr "Choisissez la région."
+
+#. translators: 1: town, 2: region
+#: src/Application/SavedPlaces/SavedPlaces.php
+#, php-format
+msgid "%1$s is in %2$s. Please check the town and the region."
+msgstr "%1$s se trouve dans la région %2$s. Veuillez vérifier la ville et la région."
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Customers save several places"
+msgstr "Les clients enregistrent plusieurs lieux"
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Signed-in customers save the places they order to, such as Home and Work, under My account → Addresses, and pick one on a product or at checkout. Checkout shows the whole address once more above Place order, also to guests. A place that differs from the one the basket is priced for is asked about first."
+msgstr "Les clients connectés enregistrent les lieux où ils se font livrer, par exemple Maison et Travail, dans Mon compte → Adresses, et en choisissent un sur un produit ou lors de la commande. La page de commande montre encore une fois l’adresse complète avant le bouton de commande, aussi aux visiteurs sans compte. Si le lieu choisi diffère de celui pour lequel le prix du panier a été calculé, une question est d’abord posée."
+
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
+msgid "This page was open for a long time. Please try again."
+msgstr "Cette page est restée ouverte longtemps. Veuillez réessayer."
+
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
+msgid "The place was removed. Your orders keep their address."
+msgstr "Le lieu a été supprimé. Vos commandes gardent leur adresse."
+
+#. translators: %s: name of a saved place, such as Home
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
+#: src/Presentation/SavedPlaces/SavedPlacesAssets.php
+#, php-format
+msgid "Saved as “%s”."
+msgstr "Enregistré sous « %s »."
+
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
+#: src/Presentation/SavedPlaces/SavedPlacesPrivacy.php
+msgid "Your delivery places"
+msgstr "Vos lieux de livraison"
+
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
+msgid "Save the places you order to, such as Home and Work, and pick one when you shop or pay."
+msgstr "Enregistrez les lieux où vous vous faites livrer, par exemple Maison et Travail, et choisissez-en un pendant vos achats ou au paiement."
+
+#. translators: %s: name of a saved place, such as Home
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
+msgid "Add a place"
+msgstr "Ajouter un lieu"
+
+#. translators: %s: name of a saved place, such as Home
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
+#, php-format
+msgid "Change “%s”"
+msgstr "Modifier « %s »"
+
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
+msgid "Usual place"
+msgstr "Lieu habituel"
+
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
+msgid "Please check this place:"
+msgstr "Veuillez vérifier ce lieu :"
+
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
+#: src/Presentation/SavedPlaces/SavedPlacesAssets.php
+msgid "Name of this place, such as Home or Work"
+msgstr "Nom de ce lieu, par exemple Maison ou Travail"
+
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
+#: src/Presentation/SavedPlaces/SavedPlacesPrivacy.php
+msgid "First name of who receives it"
+msgstr "Prénom de la personne qui reçoit"
+
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
+#: src/Presentation/SavedPlaces/SavedPlacesPrivacy.php
+msgid "Phone number there"
+msgstr "Numéro de téléphone sur place"
+
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
+#: src/Presentation/SavedPlaces/SavedPlacesPrivacy.php
+msgid "Street and house number, or a landmark"
+msgstr "Rue et numéro, ou un point de repère"
+
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
+#: src/Presentation/SavedPlaces/SavedPlacesPrivacy.php
+msgid "Flat or floor (optional)"
+msgstr "Appartement ou étage (facultatif)"
+
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
+msgid "This is my usual place. Product pages start with it."
+msgstr "C’est mon lieu habituel. Les pages des produits commencent par lui."
+
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
+msgid "Save this place"
+msgstr "Enregistrer ce lieu"
+
+#: src/Presentation/SavedPlaces/SavedPlacesAccount.php
+msgid "Leave it as it was"
+msgstr "Ne rien changer"
+
+#: src/Presentation/SavedPlaces/SavedPlacesAssets.php
+msgid "Your saved places"
+msgstr "Vos lieux enregistrés"
+
+#. translators: %s: name of a saved place, such as Home
+#: src/Presentation/SavedPlaces/SavedPlacesAssets.php
+#, php-format
+msgid "Deliver to %s"
+msgstr "Livrer à « %s »"
+
+#: src/Presentation/SavedPlaces/SavedPlacesAssets.php
+msgid "Chosen"
+msgstr "Choisi"
+
+#. translators: 1: name of a saved place, such as Home, 2: its address
+#: src/Presentation/SavedPlaces/SavedPlacesAssets.php
+#, php-format
+msgid "Delivering to %1$s: %2$s"
+msgstr "Livraison à « %1$s » : %2$s"
+
+#: src/Presentation/SavedPlaces/SavedPlacesAssets.php
+msgid "Something is missing in this address. Complete it in your account before you use it."
+msgstr "Il manque quelque chose dans cette adresse. Complétez-la dans votre compte avant de l’utiliser."
+
+#. translators: %s: place the basket goes to now, such as Osu, Accra
+#: src/Presentation/SavedPlaces/SavedPlacesAssets.php
+#, php-format
+msgid "Your basket now goes to %s. Another place can have another delivery price and day."
+msgstr "Votre panier va actuellement à %s. Un autre lieu peut avoir un autre prix et un autre jour de livraison."
+
+#. translators: 1: name of a saved place, 2: its area and town, 3: place the basket goes to now
+#: src/Presentation/SavedPlaces/SavedPlacesAssets.php
+#, php-format
+msgid "%1$s is in %2$s, but the delivery price on this page is for %3$s. What do you want?"
+msgstr "« %1$s » se trouve à %2$s, mais le prix de livraison sur cette page est pour %3$s. Que souhaitez-vous ?"
+
+#. translators: %s: name of a saved place, such as Work
+#: src/Presentation/SavedPlaces/SavedPlacesAssets.php
+#, php-format
+msgid "Send everything to %s and show me the new price"
+msgstr "Tout envoyer à « %s » et me montrer le nouveau prix"
+
+#. translators: %s: place the basket goes to now
+#: src/Presentation/SavedPlaces/SavedPlacesAssets.php
+#, php-format
+msgid "Keep %s"
+msgstr "Garder %s"
+
+#. translators: %s: name of a saved place, such as Work
+#: src/Presentation/SavedPlaces/SavedPlacesAssets.php
+#, php-format
+msgid "Your basket now goes to %s. Please check the new delivery price before you order."
+msgstr "Votre panier va maintenant à %s. Veuillez vérifier le nouveau prix de livraison avant de commander."
+
+#: src/Presentation/SavedPlaces/SavedPlacesAssets.php
+msgid "Your basket now goes to another place, but the address below could not be filled in. Please reload this page and check the address before you order."
+msgstr "Votre panier va maintenant à un autre lieu, mais l’adresse ci-dessous n’a pas pu être remplie. Veuillez recharger cette page et vérifier l’adresse avant de commander."
+
+#: src/Presentation/SavedPlaces/SavedPlacesAssets.php
+msgid "One moment…"
+msgstr "Un instant…"
+
+#: src/Presentation/SavedPlaces/SavedPlacesAssets.php
+msgid "That did not work. Nothing was changed. Please try again."
+msgstr "Cela n’a pas fonctionné. Rien n’a été modifié. Veuillez réessayer."
+
+#: src/Presentation/SavedPlaces/SavedPlacesAssets.php
+msgid "We deliver this order to"
+msgstr "Nous livrons cette commande à"
+
+#: src/Presentation/SavedPlaces/SavedPlacesAssets.php
+msgid "Not right? Change the address above before you order."
+msgstr "Ce n’est pas correct ? Modifiez l’adresse ci-dessus avant de commander."
+
+#: src/Presentation/SavedPlaces/SavedPlacesAssets.php
+msgid "Save this address in my account"
+msgstr "Enregistrer cette adresse dans mon compte"
+
+#: src/Presentation/SavedPlaces/SavedPlacesAssets.php
+msgid "Change or remove places"
+msgstr "Modifier ou supprimer des lieux"
+
+#: src/Presentation/SavedPlaces/SavedPlacesEndpoint.php
+msgid "This page was open for a long time. Please reload it and try again."
+msgstr "Cette page est restée ouverte longtemps. Veuillez la recharger et réessayer."
+
+#. translators: 1: name of a saved place, such as Work, 2: product names
+#: src/Presentation/SavedPlaces/SavedPlacesEndpoint.php
+#, php-format
+msgid "Nothing was changed, because this cannot be delivered to %1$s: %2$s. Choose another place, or change the item in your cart."
+msgstr "Rien n’a été modifié, car ceci ne peut pas être livré à « %1$s » : %2$s. Choisissez un autre lieu ou modifiez l’article dans votre panier."
+
+#: src/Presentation/SavedPlaces/SavedPlacesEndpoint.php
+msgid "This saved place cannot be used. Please check it in your account."
+msgstr "Ce lieu enregistré ne peut pas être utilisé. Veuillez le vérifier dans votre compte."
+
+#: src/Presentation/SavedPlaces/SavedPlacesPrivacy.php
+msgid "The saved delivery places could not be removed. Please try again."
+msgstr "Les lieux de livraison enregistrés n’ont pas pu être supprimés. Veuillez réessayer."

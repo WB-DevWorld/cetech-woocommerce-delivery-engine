@@ -15,7 +15,7 @@ use CetechDeliveryEngine\Bootstrap\DataLifecycleManifest;
  */
 final class CleanStartPolicy {
 
-	public const VERSION = 11;
+	public const VERSION = 13;
 
 	/** The only mode so far: everything the plugin holds goes, installed locations stay. */
 	public const MODE = 'keep_location_packs';
@@ -114,12 +114,15 @@ final class CleanStartPolicy {
 		'cetech_de_dismissed_notices', '_cetech_de_shipments_reviewed_event_id', 'cetech_de_bulk_list_per_page', 'cetech_de_shopping_destination',
 	];
 
+	/** Customers wrote these themselves, and they name no delivery setting. */
+	public const KEPT_USER_META = [ 'cetech_de_saved_places' ];
+
 	/** A session or saved cart holding any of these is removed whole; other sessions and carts are not touched. */
 	public const CLEARED_SESSION_KEYS = [
 		'cetech_de_quote_payment_continuation', 'cetech_de_browsing_matching_location', 'cetech_de_pickup_days_shown', 'cetech_de_pickup_orders',
 		'cetech_de_delivery_selection', 'cetech_de_delivery_selection_summary', 'cetech_de_delivery_selection_hash',
 		'cetech_de_needs_reselection', 'cetech_de_customer_context', 'cetech_de_customer_location',
-		'cetech_de_shopping_destination', 'cetech_de_delivery_prices_shown', 'cetech_de_delivery_prices_on_screen', 'cetech_de_delivery_prices_currency', 'cetech_de_follows_checkout_address',
+		'cetech_de_shopping_destination', 'cetech_de_delivery_prices_shown', 'cetech_de_delivery_prices_on_screen', 'cetech_de_delivery_prices_currency', 'cetech_de_follows_checkout_address', 'cetech_de_picked_saved_place',
 	];
 
 	/** Half-filled forms and remembered API answers would bring old data back. The rest expires within minutes, or is only used while the settings are unchanged. */
@@ -145,7 +148,7 @@ final class CleanStartPolicy {
 			[ 'table.', self::CLEARED_TABLES, true ], [ 'table.', self::KEPT_TABLES, false ],
 			[ 'option.', self::CLEARED_OPTIONS, true ], [ 'option.', self::KEPT_OPTIONS, false ],
 			[ 'option.', DataLifecycleManifest::FEATURE_FLAG_OPTIONS, false ],
-			[ 'woo_meta.', self::CLEARED_ORDER_META, true ], [ 'user.', self::CLEARED_USER_META, true ],
+			[ 'woo_meta.', self::CLEARED_ORDER_META, true ], [ 'user.', self::CLEARED_USER_META, true ], [ 'user.', self::KEPT_USER_META, false ],
 			[ 'session.', self::CLEARED_SESSION_KEYS, true ], [ '', self::CLEARED_OTHER, true ], [ '', self::KEPT_OTHER, false ],
 		] as [ $prefix, $names, $cleared ] ) {
 			foreach ( $names as $name ) {

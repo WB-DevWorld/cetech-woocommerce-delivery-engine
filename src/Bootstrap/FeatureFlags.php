@@ -50,6 +50,7 @@ final class FeatureFlags {
 		'enable_refused_checkout_emails'   => false,
 		'enable_whatsapp_order_confirmation' => false,
 		'enable_company_days'              => false,
+		'enable_saved_places'              => false,
 	];
 
 	/** @var array<string, bool>|null */

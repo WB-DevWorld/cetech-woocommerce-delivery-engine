@@ -144,6 +144,16 @@ final class DeliveryAreaTest extends TestCase {
 		self::assertSame( $pickup, $result['contents']['pickup'] );
 	}
 
+	public function test_the_one_place_of_a_basket(): void {
+		$osu    = $this->fx->whole( $this->fx->matching_accra() );
+		$pickup = PerItemContextFixtures::cartItem( self::INTENT, CustomerCartContext::pickup( 4 ) );
+
+		self::assertSame( 'Osu, Accra', BasketPlace::only( [ $this->line( $osu ), $pickup, $this->line( $osu, 102 ) ] )?->publicLocalityLabel() );
+		self::assertNull( BasketPlace::only( [ $this->line( $osu ), $this->line( $osu->withArea( 'Labone' ) ) ] ) );
+		self::assertNull( BasketPlace::only( [ $pickup ] ) );
+		self::assertNull( BasketPlace::only( [] ) );
+	}
+
 	public function test_the_order_address_names_the_area_once(): void {
 		$cart = [ $this->line( $this->fx->whole( $this->fx->matching_accra() ) ) ];
 

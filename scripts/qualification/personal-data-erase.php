@@ -11,6 +11,7 @@ use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshot;
 use CetechDeliveryEngine\Application\Order\OrderDeliverySnapshotReader;
 use CetechDeliveryEngine\Application\Privacy\DeliveryDetailsEraser;
 use CetechDeliveryEngine\Application\Privacy\DeliveryDetailsRetention;
+use CetechDeliveryEngine\Application\SavedPlaces\SavedPlaces;
 use CetechDeliveryEngine\Application\WhatsApp\OrderConfirmationNote;
 use CetechDeliveryEngine\Application\WhatsApp\WhatsAppConsent;
 use CetechDeliveryEngine\Bootstrap\Plugin;
@@ -132,13 +133,23 @@ update_option( 'woocommerce_erasure_request_removes_order_data', 'yes' );
 $cetech_email                                 = 'efua41@example.com';
 [ $cetech_order, $cetech_id, $cetech_words ] = $cetech_make( '41', $cetech_email );
 [ $cetech_other, , $cetech_other_words ]     = $cetech_make( '52', 'other52@example.com' );
+// A place saved in the account. The switch is off here; the data tools have to know it anyway.
+$cetech_user = wp_insert_user( [ 'user_login' => 'saved-places-41', 'user_email' => $cetech_email, 'user_pass' => wp_generate_password(), 'role' => 'customer' ] );
+$cetech_check( is_int( $cetech_user ), 'the test account was not made' );
+update_user_meta( $cetech_user, SavedPlaces::USER_META_KEY, [ [ 'id' => 'a', 'name' => 'Savedhome41', 'usual' => true, 'country' => 'GH', 'state' => 'AA', 'city' => 'Accra', 'area' => 'Osu', 'address_1' => '9 Quuxroad41', 'address_2' => '', 'first_name' => 'Efua41', 'last_name' => 'Testperson41', 'phone' => '020004177' ] ] );
+$cetech_words[] = 'Savedhome41';
 $cetech_check( count( $cetech_search( $cetech_words ) ) > 15, 'the search does not find the test customer before the erase' );
 $cetech_check( str_contains( (string) json_encode( $cetech_run( 'exporters', $cetech_email ) ), 'TRACK41' ), 'the export has no tracking number' );
 $cetech_check( str_contains( (string) json_encode( $cetech_run( 'exporters', $cetech_email ) ), 'Gatenote41' ), 'the export has no message to the fulfilment team' );
 $cetech_check( str_contains( (string) json_encode( $cetech_run( 'exporters', $cetech_email ) ), 'Bring it to Efua41' ), 'the export has no message about the return' );
+$cetech_check( str_contains( (string) json_encode( $cetech_run( 'exporters', $cetech_email ) ), 'Savedhome41' ), 'the export has no saved place' );
 
 $cetech_before = $cetech_search( $cetech_other_words );
 $cetech_run( 'erasers', $cetech_email );
+$cetech_check( ! metadata_exists( 'user', $cetech_user, SavedPlaces::USER_META_KEY ), 'the saved places stayed after the erase' );
+// The account itself is WordPress's and goes when it is deleted.
+require_once ABSPATH . 'wp-admin/includes/user.php';
+wp_delete_user( $cetech_user );
 $cetech_left = $cetech_search( $cetech_words );
 $cetech_check( [] === $cetech_left, "left after the erase:\n" . implode( "\n", $cetech_left ) );
 $cetech_check( $cetech_before === $cetech_search( $cetech_other_words ), 'another customer lost data' );

@@ -1247,3 +1247,15 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Outcome:** On the test shop the background request is the step that gains most from the remembered date rules. The first press now counts.
 - **What we learned:** A script that fills fields and calls the button never loses a press. Only a pointer on a page that moves does. And a request copied from the documentation isn't the request of the shop.
 - **Recommendation:** Before measuring a step, look at the request the shop's own page sends. Test a button with a mouse press while the cursor is still in the last field. Don't load again what hasn't changed.
+
+### 110. Moving the goods and moving the address are one step
+
+**Certainty:** Verified on a throwaway shop with both checkouts, 2 January 2027. Not tried with WoodMart.
+
+- **Context:** Customers can pick another saved place at checkout. The basket moves there and gets its new price, and the address form is filled in.
+- **Challenge:** In the checkout block, an order was placed with the basket for Work and the street and name of Home. Every single part had worked.
+- **Root cause:** The page wrote the new address and then asked the shop for the moved basket. The answer held the address the shop still knew, the old one, and the block put it back. The checks let it pass, because both places lie in one town and WooCommerce's address has no area.
+- **Action:** The new address goes to the shop in the request that brings the new basket. If it doesn't arrive, the page says so. And the shop itself refuses the street of one saved place for a basket that goes to another, however that came about.
+- **Outcome:** The order carried the whole address of Work. Home's street typed by hand was refused on both checkouts.
+- **What we learned:** The page looked right for a moment, and the price was right the whole time. Only the address on the finished order showed the fault. The classic checkout never had it, because there the form is the only copy of the address.
+- **Recommendation:** When two things must agree, change them in one request. Then add a check on the server that doesn't care how they came apart. After a walk through a checkout, compare the address on the order, not the one on the page.

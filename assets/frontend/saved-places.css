@@ -1,0 +1,164 @@
+.cetech-de-saved-places {
+	margin: 0 0 1.25em;
+}
+
+.cetech-de-saved-places--checkout,
+.cetech-de-save-place,
+.cetech-de-delivering-to {
+	box-sizing: border-box;
+	clear: both;
+	margin: 0 0 1.5em;
+	padding: 1rem;
+	border: 1px solid rgba(0, 0, 0, 0.16);
+	border-radius: 0.5rem;
+	overflow-wrap: anywhere;
+}
+
+.cetech-de-saved-places[hidden],
+.cetech-de-save-place[hidden],
+.cetech-de-save-place__form[hidden],
+.cetech-de-save-place .button[hidden],
+.cetech-de-delivering-to[hidden],
+.cetech-de-saved-places__status[hidden] {
+	display: none !important;
+}
+
+.cetech-de-saved-places__title {
+	margin: 0 0 0.5em;
+	font-size: 1.1em;
+	font-weight: 600;
+}
+
+.cetech-de-saved-places__status {
+	margin: 0 0 0.75em;
+}
+
+.cetech-de-saved-places__status.is-warning {
+	padding: 0.75em 1em;
+	border-left: 4px solid #b32d2e;
+	background: #fcf0f1;
+	color: #1e1e1e;
+	font-weight: 600;
+}
+
+.cetech-de-saved-places__status:empty,
+.cetech-de-save-place p:empty {
+	display: none;
+}
+
+.cetech-de-saved-places__list,
+.cetech-de-places__list {
+	margin: 0 0 0.75em;
+	padding: 0;
+	list-style: none;
+}
+
+.cetech-de-saved-places__item,
+.cetech-de-places__item {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em 1em;
+	align-items: center;
+	justify-content: space-between;
+	margin: 0 0 0.5em;
+	padding: 0.75em;
+	border: 1px solid rgba(0, 0, 0, 0.16);
+	border-radius: 0.375rem;
+}
+
+.cetech-de-saved-places__item.is-chosen {
+	border-width: 2px;
+	border-color: currentColor;
+}
+
+.cetech-de-saved-places__text {
+	flex: 1 1 14em;
+	min-width: 0;
+}
+
+.cetech-de-saved-places__where {
+	display: block;
+}
+
+.cetech-de-saved-places__chosen {
+	font-weight: 600;
+}
+
+.cetech-de-saved-places .button,
+.cetech-de-save-place .button,
+.cetech-de-places__actions a,
+.cetech-de-places__actions button {
+	min-height: 44px;
+	max-width: 100%;
+	white-space: normal;
+}
+
+.cetech-de-saved-places__question .button {
+	display: block;
+	width: 100%;
+	margin: 0.5em 0 0;
+}
+
+.cetech-de-save-place__form label,
+.cetech-de-save-place__form input {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	margin-bottom: 0.5em;
+}
+
+.cetech-de-delivering-to address {
+	margin: 0.25em 0;
+	font-style: normal;
+}
+
+.cetech-de-delivering-to address span {
+	display: block;
+}
+
+.cetech-de-delivering-to small {
+	display: block;
+}
+
+.cetech-de-places {
+	clear: both;
+	margin-top: 2em;
+}
+
+.cetech-de-places__item {
+	display: block;
+}
+
+.cetech-de-places__item address {
+	margin: 0.5em 0;
+}
+
+.cetech-de-places__usual {
+	display: inline-block;
+	margin-left: 0.5em;
+	padding: 0 0.5em;
+	border: 1px solid currentColor;
+	border-radius: 1em;
+	font-size: 0.85em;
+}
+
+.cetech-de-places__actions {
+	display: flex;
+	gap: 1em;
+	align-items: center;
+}
+
+.cetech-de-places__actions form {
+	margin: 0;
+}
+
+.cetech-de-places__actions a {
+	display: inline-flex;
+	align-items: center;
+}
+
+.cetech-de-places__form > summary {
+	min-height: 44px;
+	font-weight: 600;
+	cursor: pointer;
+}

@@ -322,7 +322,33 @@
 	var PLACE_DAYS = 90;
 	var heldPlace = null;
 
+	/*
+	 * A saved place belongs to an account. Once nobody is signed in on this device, the area it left
+	 * here is forgotten, so that the next person doesn't start with it.
+	 */
+	var OWN_PLACE = 'cetech_de_place_own';
+
+	function markOwnPlace() {
+		try {
+			window.localStorage.setItem(OWN_PLACE, '1');
+		} catch (e) {
+			/* nothing is kept then */
+		}
+	}
+
+	function forgetOwnPlace() {
+		try {
+			if (window.localStorage.getItem(OWN_PLACE) && !document.body.classList.contains('logged-in')) {
+				window.localStorage.removeItem(OWN_PLACE);
+				window.localStorage.removeItem(PLACE_STORE);
+			}
+		} catch (e) {
+			/* nothing was kept */
+		}
+	}
+
 	function rememberedPlace() {
+		forgetOwnPlace();
 		var place = heldPlace;
 		try {
 			place = JSON.parse(window.localStorage.getItem(PLACE_STORE) || 'null') || place;
@@ -426,6 +452,31 @@
 			root.removeAttribute('data-cetech-de-restoring');
 		}
 		preferLastOption(root);
+	}
+
+	/**
+	 * Puts a saved place of the customer into the fields and asks for its prices. Words the customer
+	 * typed are replaced, so this is only for a place they picked themselves.
+	 */
+	function choosePlace(root, place) {
+		var locationRoot = root.querySelector('[data-cetech-de-matching-location]');
+		if (!locationRoot || !fillPlace(locationRoot, Object.assign({ region_name: place.region }, place))) {
+			return false;
+		}
+		if (holdsDefaultPlace(locationRoot)) {
+			locationRoot.setAttribute('data-cetech-de-default-place', '0');
+			if (locationRoot.getAttribute('data-cetech-de-place-started') !== '1') {
+				locationRoot.setAttribute('data-cetech-de-restored', 'used');
+			}
+		}
+		Array.prototype.forEach.call(locationRoot.querySelectorAll('[data-cetech-de-reveal]'), function (node) {
+			var control = node.querySelector('select, input:not([type="hidden"])');
+			node.hidden = !(control && control.value);
+		});
+		markOwnPlace();
+		root.removeAttribute('data-cetech-de-changing');
+		locationRoot.dispatchEvent(new window.Event('change'));
+		return true;
 	}
 
 	function optionLabel(input) {
@@ -2364,6 +2415,7 @@
 		setOptionsLoading: setOptionsLoading,
 		placeAnswered: placeAnswered,
 		askForRest: askForRest,
+		choosePlace: choosePlace,
 		holdPress: holdPress,
 		rememberPointer: rememberPointer,
 		showRefusal: showRefusal

@@ -106,7 +106,7 @@ final class DataLifecycleManifest {
 		'cetech_de_enable_delivery_status_page', 'cetech_de_enable_whatsapp_updates',
 		'cetech_de_enable_rider_page', 'cetech_de_enable_delivery_labels', 'cetech_de_enable_returns',
 		'cetech_de_enable_product_messages', 'cetech_de_enable_refused_checkout_emails', 'cetech_de_enable_whatsapp_order_confirmation',
-		'cetech_de_enable_company_days',
+		'cetech_de_enable_company_days', 'cetech_de_enable_saved_places',
 	];
 
 	/** Original value/autoload disposition survives ordinary and explicit maintenance. */
@@ -192,6 +192,8 @@ final class DataLifecycleManifest {
 		'cetech_de_dismissed_notices', '_cetech_de_shipments_reviewed_event_id', 'cetech_de_bulk_list_per_page',
 		// Signed-in shopper's advisory destination (EmbedNames::DESTINATION_USER_META_KEY).
 		'cetech_de_shopping_destination',
+		// A signed-in customer's own delivery places (SavedPlaces::USER_META_KEY).
+		'cetech_de_saved_places',
 	];
 	public const WOO_SESSION_KEYS = [
 		'cetech_de_quote_payment_continuation',
@@ -207,6 +209,8 @@ final class DataLifecycleManifest {
 		'cetech_de_delivery_prices_currency',
 		// Marks a cart line that uses the checkout address (CustomerCartContext::FOLLOWS_CHECKOUT_KEY).
 		'cetech_de_follows_checkout_address',
+		// The saved place picked on a product, until the checkout has filled it in (SavedPlaces::PICKED_SESSION_KEY).
+		'cetech_de_picked_saved_place',
 	];
 
 	private const TABLE_OWNERS = [
@@ -279,13 +283,13 @@ final class DataLifecycleManifest {
 		foreach ( self::USER_KEYS as $name ) {
 			$entries[] = self::entry( 'user.' . $name, 'user_preferences', 'wp_user_api', $name, 'observe_user_key_v1', 'wordpress_user_value',
 				scope: 'shared_observe_only', protections: [ 'preserve_user_grants_and_preferences', 'retained_event_cursor_reference' ],
-				sources: [ 'src/Core/AdminNoticeManager.php', 'src/Application/Shipment/ShipmentActivityCursor.php', 'src/Presentation/Admin/BulkAdminListPreferences.php', 'src/Presentation/Embeds/ShoppingDestinationStore.php' ],
+				sources: [ 'src/Core/AdminNoticeManager.php', 'src/Application/Shipment/ShipmentActivityCursor.php', 'src/Presentation/Admin/BulkAdminListPreferences.php', 'src/Presentation/Embeds/ShoppingDestinationStore.php', 'src/Application/SavedPlaces/SavedPlaces.php' ],
 				proofs: [ 'C06-01', 'C06-24', 'C06-26' ] );
 		}
 		foreach ( self::WOO_SESSION_KEYS as $name ) {
 			$entries[] = self::entry( 'session.' . $name, 'customer_context', 'woo_session', $name, 'observe_woo_session_v1', 'woo_session_value',
 				protections: [ 'woo_owns_storage_and_expiry', 'no_shared_session_deletion' ],
-				sources: [ 'src/Application/Cart/CartDeliverySelectionCapture.php', 'src/Domain/CustomerContext/CustomerCartContext.php', 'src/Presentation/Embeds/ShoppingDestinationStore.php' ], proofs: [ 'C06-01', 'C06-06' ] );
+				sources: [ 'src/Application/Cart/CartDeliverySelectionCapture.php', 'src/Domain/CustomerContext/CustomerCartContext.php', 'src/Presentation/Embeds/ShoppingDestinationStore.php', 'src/Application/SavedPlaces/SavedPlaces.php' ], proofs: [ 'C06-01', 'C06-06' ] );
 		}
 		foreach ( [
 			'activation_notice' => [ self::ACTIVATION_NOTICE, 60, 'activation_notice_removal' ],

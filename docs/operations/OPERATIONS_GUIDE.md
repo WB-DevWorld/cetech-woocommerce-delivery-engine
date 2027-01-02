@@ -41,7 +41,7 @@ Then:
 8. If the site has French pages: have a French speaker read the texts customers see first. The French that comes with the plugin is machine-made.
 9. If the site uses the WoodMart theme: switch off its Estimate delivery feature (theme option `estimate_delivery_enabled`). It shows its own "Estimated delivery" dates, which contradict the plugin's. On the live shop, ask the owner first. Switch off its quick view too (Theme Settings, Shop, Quick View): it has "Add to cart" but not the delivery choice, so it always fails.
 
-On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-36).
+On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-37).
 
 **Delivery details for search engines** is one of these switches. The Activate button leaves it off. Before ticking it:
 
@@ -170,6 +170,10 @@ The switch `enable_delivery_labels` ("Printed parcel labels", under Advanced set
 ## Order confirmation by WhatsApp
 
 The switch `enable_whatsapp_order_confirmation` (under Advanced settings) is off, and the Activate button leaves it off. It also needs the shop's WhatsApp number. Settings, rules for staff and what was tested: [WHATSAPP_ORDER_CONFIRMATION.md](WHATSAPP_ORDER_CONFIRMATION.md). A message from a customer never proves a payment.
+
+## Saved delivery places
+
+The switch `enable_saved_places` ("Customers save several places", under Advanced settings) is off, and the Activate button leaves it off. New in `dev.65`. What customers see, the rules against a wrong address and what was not tried yet: [SAVED_PLACES.md](SAVED_PLACES.md).
 
 ## Returns
 

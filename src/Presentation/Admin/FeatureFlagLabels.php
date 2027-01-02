@@ -126,6 +126,10 @@ final class FeatureFlagLabels {
 				'label'       => __( 'Messages with products', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Shows short messages with products, such as “Pre-order – Ready in 2 to 3 weeks”, on product pages, in lists, in the cart and on orders. Write them under Delivery Engine → Product Messages; until you do, nothing changes. They inform only: prices, stock and delivery stay as they are.', 'cetech-woocommerce-delivery-engine' ),
 			],
+			'enable_saved_places' => [
+				'label'       => __( 'Customers save several places', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Signed-in customers save the places they order to, such as Home and Work, under My account → Addresses, and pick one on a product or at checkout. Checkout shows the whole address once more above Place order, also to guests. A place that differs from the one the basket is priced for is asked about first.', 'cetech-woocommerce-delivery-engine' ),
+			],
 			'enable_company_days' => [
 				'label'       => __( 'Follow the company’s closed days in ERPNext', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'For companies that use ERPNext with the CETECH Commerce Bridge app. The shop reads every hour which days the company closes or keeps open, and uses them for promised dates; those days win over the shop’s own holidays. Set it up under Delivery Engine → Holidays; until you do, nothing changes. When ERPNext can’t be reached, the last days stay and customers can go on ordering. Shops without ERPNext leave this off.', 'cetech-woocommerce-delivery-engine' ),
