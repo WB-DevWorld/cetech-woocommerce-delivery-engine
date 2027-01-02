@@ -7,7 +7,9 @@ namespace CetechDeliveryEngine\Presentation\Frontend\ProductMessages;
 use CetechDeliveryEngine\Application\ProductMessage\ProductMessages;
 use CetechDeliveryEngine\Application\ProductMessage\ProductMessageTexts;
 use CetechDeliveryEngine\Application\ProductMessage\ShownProductMessage;
+use CetechDeliveryEngine\Bootstrap\FeatureFlags;
 use CetechDeliveryEngine\Domain\ProductMessage\ProductMessage;
+use CetechDeliveryEngine\Presentation\Frontend\OutsideProductPage;
 use WC_Product;
 use WC_Product_Variable;
 
@@ -36,7 +38,7 @@ final class ProductMessageHooks {
 	/** The same for lists made of blocks. WooCommerce runs the classic places there too, after the blocks. */
 	private int $last_in_blocks = 0;
 
-	public function __construct( private ProductMessages $messages ) {
+	public function __construct( private ProductMessages $messages, private OutsideProductPage $outside = new OutsideProductPage( new FeatureFlags() ) ) {
 	}
 
 	public function register(): void {
@@ -45,15 +47,17 @@ final class ProductMessageHooks {
 		add_action( 'woocommerce_single_product_summary', [ $this, 'print_on_product' ], 11 );
 		add_action( 'woocommerce_before_add_to_cart_form', [ $this, 'print_on_product' ], 5 );
 		add_filter( 'render_block_woocommerce/add-to-cart-with-options', [ $this, 'before_block' ], 10, 3 );
+		add_filter( 'woocommerce_get_item_data', [ $this, 'in_cart' ], 20, 2 );
 
+		if ( ! $this->outside->is_on() ) {
+			return;
+		}
 		add_action( 'woocommerce_before_shop_loop_item', [ $this, 'start_list_item' ], 0 );
 		add_action( 'woocommerce_after_shop_loop_item_title', [ $this, 'print_in_list' ], 11 );
 		add_action( 'woocommerce_after_shop_loop_item', [ $this, 'print_in_list' ], 4 );
 		add_filter( 'render_block_woocommerce/product-price', [ $this, 'after_list_price' ], 10, 3 );
 		add_filter( 'render_block_woocommerce/product-template', [ $this, 'end_list' ] );
 		add_filter( 'woocommerce_blocks_product_grid_item_html', [ $this, 'in_product_grid' ], 10, 3 );
-
-		add_filter( 'woocommerce_get_item_data', [ $this, 'in_cart' ], 20, 2 );
 	}
 
 	public function register_assets(): void {
@@ -62,24 +66,31 @@ final class ProductMessageHooks {
 		wp_register_style( self::HANDLE, $url . 'assets/frontend/product-messages.css', [], $version );
 		wp_register_script( self::HANDLE, $url . 'assets/frontend/product-messages.js', [], $version, [ 'in_footer' => true, 'strategy' => 'defer' ] );
 		// In the head where products are the page, so nothing jumps. Elsewhere it is added with the first message.
-		if ( $this->messages->anything_to_show() && ( is_woocommerce() || is_front_page() ) ) {
+		if ( $this->messages->anything_to_show() && ( $this->outside->is_on() ? is_woocommerce() || is_front_page() : is_product() ) ) {
 			wp_enqueue_style( self::HANDLE );
 		}
 	}
 
 	public function print_on_product(): void {
-		echo $this->on_product( $GLOBALS['product'] ?? null ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in ProductMessageView.
+		$product = $GLOBALS['product'] ?? null;
+		if ( ! $product instanceof WC_Product || ! $this->outside->allows( $product->get_id() ) ) {
+			return;
+		}
+		echo $this->on_product( $product ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in ProductMessageView.
 	}
 
 	/** Block themes: the newer add-to-cart block has none of the places above. */
 	public function before_block( mixed $content, mixed $block = null, mixed $instance = null ): mixed {
 		$id = $instance instanceof \WP_Block ? (int) ( $instance->context['postId'] ?? 0 ) : 0;
 
-		return is_string( $content ) && '' !== $content && $id > 0 ? $this->on_product( wc_get_product( $id ) ) . $content : $content;
+		return is_string( $content ) && '' !== $content && $id > 0 && $this->outside->allows( $id ) ? $this->on_product( wc_get_product( $id ) ) . $content : $content;
 	}
 
 	/** @param array<string, mixed>|string $attributes */
 	public function shortcode( mixed $attributes ): string {
+		if ( $this->outside->hides_in_short_description() ) {
+			return '';
+		}
 		$id = is_array( $attributes ) ? absint( $attributes['product_id'] ?? 0 ) : 0;
 
 		return $this->on_product( $id > 0 ? wc_get_product( $id ) : ( $GLOBALS['product'] ?? wc_get_product( get_the_ID() ) ) );

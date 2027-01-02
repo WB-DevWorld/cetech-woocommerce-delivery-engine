@@ -41,7 +41,7 @@ Then:
 8. If the site has French pages: have a French speaker read the texts customers see first. The French that comes with the plugin is machine-made.
 9. If the site uses the WoodMart theme: switch off its Estimate delivery feature (theme option `estimate_delivery_enabled`). It shows its own "Estimated delivery" dates, which contradict the plugin's. On the live shop, ask the owner first. Switch off its quick view too (Theme Settings, Shop, Quick View): it has "Add to cart" but not the delivery choice, so it always fails.
 
-On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-36).
+On a site that is **already active**, the button does not switch on new features. Tick those in Settings. Every switch, with its default, is in [CODE_REFERENCE.md](../reference/CODE_REFERENCE.md#feature-switches-37).
 
 **Delivery details for search engines** is one of these switches. The Activate button leaves it off. Before ticking it:
 
@@ -207,6 +207,23 @@ The shop's list of holidays, with a choice about deliveries for each, is in [Hol
 ## Product messages
 
 The switch `enable_product_messages` ("Messages with products", under Advanced settings) is off, and the Activate button leaves it off. It adds no table. Writing messages, page caches, themes and limits are in [Product messages](PRODUCT_MESSAGES.md). WordPress's scheduled tasks must run, or a message with a start appears late on cached pages.
+
+## Product lists and other pages
+
+The switch `enable_displays_outside_product_page` ("Show in product lists and on other pages", in Settings under Advanced settings) decides whether the plugin shows its own texts away from a product's own page. It is off, and the Activate button leaves it off. New in `1.0.0-m3.0-dev.61`.
+
+| Place | Off | On |
+| --- | --- | --- |
+| Shop, category, tag, search and other archive pages; related products, upsells and cross-sells; product rows on the home page or any page | No product messages | The messages that have "Shop and category pages" ticked |
+| Quick view; WooCommerce's "Product" block on another page | No product messages | The messages of the product page |
+| A delivery or message shortcode in a product's short description, where a list or quick view prints it | Left out | Shown |
+| The product's own page, also when an editor puts it into another page with WooCommerce's `[product_page]`; cart and mini cart; checkout; order pages and emails; "Follow your delivery" | As always | As always |
+| A block or shortcode that an editor put on a page, in a header or in a template | Stays. It has its own switches, and taking it off the page removes it | Stays |
+| "Select options" instead of "Add to cart" in a list | Stays. It isn't a text of the plugin: "Add to cart" would be refused there | Stays |
+
+- **After updating a shop that shows messages in lists**, they are gone there until somebody turns the switch on.
+- Changing the switch empties the caches of WP Rocket, WP Super Cache, W3 Total Cache and LiteSpeed Cache. The update itself does not, so empty the page cache once after it. Any other cache, such as Cloudflare, needs it by hand each time.
+- Not tried with WoodMart. Look at a category page and a quick view after an install.
 
 ## Delivery status page
 

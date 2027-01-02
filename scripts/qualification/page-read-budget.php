@@ -52,7 +52,9 @@ foreach ( ClassicCheckoutRuntimeActivation::CHAIN as $cetech_flag ) {
 	$cetech_switches[ $cetech_flag ] = $cetech_flags->get( $cetech_flag );
 	$cetech_flags->set( $cetech_flag, true );
 }
-$cetech_switches['enable_product_messages'] = $cetech_flags->get( 'enable_product_messages' );
+foreach ( [ 'enable_product_messages', 'enable_displays_outside_product_page' ] as $cetech_flag ) {
+	$cetech_switches[ $cetech_flag ] = $cetech_flags->get( $cetech_flag );
+}
 
 $cetech_connections = static function (): int {
 	global $wpdb;
@@ -139,6 +141,7 @@ try {
 	$cetech_messages = get_option( ProductMessageStore::OPTION, null );
 	delete_option( ProductMessageStore::OPTION );
 	$cetech_flags->set( 'enable_product_messages', true );
+	$cetech_flags->set( 'enable_displays_outside_product_page', true );
 	( new ProductMessageStore() )->save( new ProductMessage( 'pageread', 1, ProductMessageKind::Notice, 'Page read check message', null, true, null, null, ProductMessage::PLACES, true, [], [], [ ProductMessage::IN_STOCK ] ) );
 	for ( $cetech_try = 0; $cetech_try < 2; ++$cetech_try ) {
 		file_put_contents( $cetech_report, '' );

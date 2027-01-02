@@ -18,7 +18,7 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 | --- | --- |
 | [Testing](#testing) | 1 to 8, 33, 40 to 42, 50, 65, 66, 77, 79, 82 to 85, 93 |
 | [WordPress, WooCommerce and databases](#wordpress-woocommerce-and-databases) | 9 to 13, 43, 46 to 48, 51, 56, 87 to 91, 94 to 97 |
-| [Planning and scope](#planning-and-scope) | 14 to 19, 62, 92 |
+| [Planning and scope](#planning-and-scope) | 14 to 19, 62, 92, 101 |
 | [Working in parallel, with people and AI agents](#working-in-parallel-with-people-and-ai-agents) | 20 to 26, 34, 35 |
 | [CI and releases](#ci-and-releases) | 27 to 30, 36 |
 | [Data, privacy and documentation](#data-privacy-and-documentation) | 31, 32, 37 to 39, 45, 52, 53, 54, 55, 57, 58, 78 |
@@ -1178,3 +1178,14 @@ If you read only five: [1](#1-a-fake-database-proves-the-call-not-the-query), [2
 - **Action:** The page says it above the button and moves to the missing field. The server's check is unchanged. A browser order test asks that both the message and the button are on the screen.
 - **What we learned:** A right message in the wrong place is no message.
 - **Recommendation:** For every refusal, test that the words are visible from the button that was pressed. Try each place of a theme that has "Add to cart", also the quick view and a bar that stays on screen.
+
+### 101. Showing something in one more place is a decision of its own
+
+**Certainty:** Verified in a picture of a shop page at phone width, 31 December 2026.
+
+- **Context:** A product message such as "Available in warehouse" is written once and has ticks for where it appears. A new message has all of them ticked.
+- **Challenge:** The owner saw the message in the shop's product list, where it took two lines and pushed the button of one product below its neighbour's. They asked for a switch, off by default.
+- **Root cause:** We tested whether the message appears in lists, not whether a shop wants it there. The choice was also on each message, so nobody could switch lists off as a whole.
+- **Action:** One switch covers every place away from the product page. We searched all hooks for such places and also found quick views, which no tick covered.
+- **What we learned:** The product page is ours to add to. A list belongs to the theme, and every extra line there costs all products room.
+- **Recommendation:** Start a new display on the product page only. Give lists, quick views and other pages a switch that is off, and look at a two-column list on a phone before suggesting it.

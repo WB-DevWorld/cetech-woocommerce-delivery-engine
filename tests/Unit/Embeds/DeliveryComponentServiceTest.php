@@ -401,6 +401,19 @@ final class DeliveryComponentServiceTest extends TestCase {
 		self::assertNoDeliveryText( $page['json_ld_description'] );
 	}
 
+	public function test_a_short_description_in_a_list_shows_no_delivery_until_the_switch_is_on(): void {
+		$this->product_page_with( '', '' );
+		$GLOBALS['cetech_de_test_is_product'] = false;
+		( new DeliveryEmbedShortcodes( $this->kit->service() ) )->register();
+		$short = static fn (): string => EmbedTestKit::in_filter( 'woocommerce_short_description', static fn (): string => do_shortcode( '[cetech_de_delivery_info]' ) );
+
+		self::assertSame( '', $short() );
+		self::assertNotSame( '', do_shortcode( '[cetech_de_delivery_info]' ), 'put on a page by an editor' );
+
+		$this->kit->flag( 'enable_displays_outside_product_page', true );
+		self::assertNotSame( '', $short() );
+	}
+
 	public function test_structured_data_built_outside_the_summary_window_is_still_recognised(): void {
 		$product = $this->product_page_with( '[cetech_de_delivery_info] [cetech_de_shopping_destination] [cetech_de_delivery_selector]', '' );
 		$service = $this->kit->service();

@@ -8,6 +8,8 @@ A message only informs. It never changes a price, the stock, the delivery option
 
 Tick **Messages with products** in Settings, under Advanced settings (`enable_product_messages`). It is off, and the Activate button leaves it off. It adds no table and needs no upgrade of the database. Until staff write a message, nothing changes for customers.
 
+**Lists need a second switch.** Since `1.0.0-m3.0-dev.61`, messages appear on shop and category pages, with related products, in product rows and in quick views only when **Show in product lists and on other pages** is on too. It is off. See [product lists and other pages](OPERATIONS_GUIDE.md#product-lists-and-other-pages).
+
 ## Write a message
 
 **Delivery Engine → Product Messages → Add a message.** It needs the right **Manage product delivery rules**.
@@ -18,7 +20,7 @@ Tick **Messages with products** in Settings, under Advanced settings (`enable_pr
 | Text | Up to 60 characters. Leave it empty for the first four to use the standard words, which the plugin has in English and French |
 | Waiting time | "Ready in 2 to 3 weeks" or "Available from 15 January". The first four need one, because a customer who reads "Pre-order" must also read when. A message with a date stops at the start of that day |
 | When | On or off, with an optional start and end in the shop's time zone |
-| Where | Product page; shop and category pages; cart and checkout; order page and order emails |
+| Where | Product page; shop and category pages (needs the second switch above); cart and checkout; order page and order emails |
 | Products | Only where you choose it, or every product that fits: availability type, stock and category |
 
 - **Say only what is true.** Nothing checks "Ready in 2 weeks" against the delivery estimate of the product. Read both on the product page after saving.
@@ -45,7 +47,7 @@ The page is the same for every visitor, so a cache may keep it. The caches of WP
 
 ## Themes
 
-The messages use WooCommerce's usual places. If a product layout, for example one made with WoodMart's builder, shows none, put the shortcode `[cetech_de_product_messages]` into it. A product's messages appear once on its page, however many places the theme has. `[cetech_de_product_messages product_id="123"]` shows those of one product on any page.
+The messages use WooCommerce's usual places. If a product layout, for example one made with WoodMart's builder, shows none, put the shortcode `[cetech_de_product_messages]` into it. A product's messages appear once on its page, however many places the theme has. `[cetech_de_product_messages product_id="123"]` shows those of one product on any page, whatever the second switch says. Inside a product's short description it follows that switch, because lists and quick views print that text too.
 
 **WPML.** What staff type is listed under String Translation. A translated product shows the messages of its original.
 
@@ -80,7 +82,7 @@ All messages are in one option, `cetech_de_product_messages`. A product list nee
 | `DE-LABEL-002`, identity, text, status, schedule | Fixed id, version, text, on or off, start and end |
 | `DE-LABEL-003`, global switch, inheritance | The switch; a variation follows its product, a product follows the conditions |
 | `DE-LABEL-004`, rules use the real delivery facts | Availability type from the same delivery settings the checkout uses; stock and category from WooCommerce |
-| `DE-LABEL-005`, positions | Four places, chosen per message |
+| `DE-LABEL-005`, positions | Four places, chosen per message; lists also need the shop's switch |
 | `DE-LABEL-006`, structured waiting time | Numbers with days or weeks, or a date, never loose text |
 | `DE-LABEL-007`, accessible, translated, fast | Words and not only colour, changes announced to screen readers, French and WPML, read budget in CI |
 | `DE-LABEL-008`, never decides anything | Nothing in the plugin reads a message to calculate or choose |

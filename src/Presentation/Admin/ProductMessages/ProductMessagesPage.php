@@ -34,7 +34,8 @@ final class ProductMessagesPage {
 		private readonly ProductMessageStore $store,
 		private readonly ProductMessages $messages,
 		private readonly AdminActionHandler $actions,
-		private readonly ConfigurationAuditLogger $audit
+		private readonly ConfigurationAuditLogger $audit,
+		private readonly bool $lists_are_on = false
 	) {
 	}
 
@@ -212,6 +213,9 @@ final class ProductMessagesPage {
 			echo '<td>' . esc_html( $this->state( $message ) ) . '</td><td>' . esc_html( self::products( $message ) ) . '</td><td>' . esc_html( implode( ', ', $places ) ) . '</td></tr>';
 		}
 		echo '</tbody></table></div>';
+		if ( in_array( ProductMessage::ON_LISTS, array_merge( ...array_values( array_map( static fn ( ProductMessage $message ): array => $message->places, $messages ) ) ), true ) ) {
+			$this->say_when_lists_are_off();
+		}
 		AdminPageLayout::close_section();
 	}
 
@@ -293,6 +297,7 @@ final class ProductMessagesPage {
 		AdminPageLayout::open_section( __( 'Where', 'cetech-woocommerce-delivery-engine' ) );
 		echo '<fieldset><legend class="screen-reader-text">' . esc_html__( 'Where', 'cetech-woocommerce-delivery-engine' ) . '</legend>' . self::ticks( 'places', self::places(), self::texts( $values, 'places' ) ) . '</fieldset>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is made.
 		echo '<p class="description">' . esc_html__( 'Every new order keeps its messages for staff, also when customers don’t see them there.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		$this->say_when_lists_are_off();
 		AdminPageLayout::close_section();
 
 		AdminPageLayout::open_section( __( 'Products', 'cetech-woocommerce-delivery-engine' ) );
@@ -390,6 +395,12 @@ final class ProductMessagesPage {
 		}
 
 		return $html;
+	}
+
+	private function say_when_lists_are_off(): void {
+		if ( ! $this->lists_are_on ) {
+			echo '<p class="description">' . esc_html__( 'Shop and category pages show no messages now. An administrator can change that in Settings, under Advanced settings: “Show in product lists and on other pages”.', 'cetech-woocommerce-delivery-engine' ) . '</p>';
+		}
 	}
 
 	/** @return array<string, string> */

@@ -126,6 +126,10 @@ final class FeatureFlagLabels {
 				'label'       => __( 'Messages with products', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'Shows short messages with products, such as “Pre-order – Ready in 2 to 3 weeks”, on product pages, in lists, in the cart and on orders. Write them under Delivery Engine → Product Messages; until you do, nothing changes. They inform only: prices, stock and delivery stay as they are.', 'cetech-woocommerce-delivery-engine' ),
 			],
+			'enable_displays_outside_product_page' => [
+				'label'       => __( 'Show in product lists and on other pages', 'cetech-woocommerce-delivery-engine' ),
+				'description' => __( 'Shows the plugin’s own texts, such as messages with products, on shop, category, tag and search pages, with related products, in product rows on other pages and in quick views. Off, they appear only on the product’s own page. Cart, checkout, orders, emails and the delivery status page always keep their delivery details. Blocks and shortcodes you put on a page yourself stay.', 'cetech-woocommerce-delivery-engine' ),
+			],
 			'enable_company_days' => [
 				'label'       => __( 'Follow the company’s closed days in ERPNext', 'cetech-woocommerce-delivery-engine' ),
 				'description' => __( 'For companies that use ERPNext with the CETECH Commerce Bridge app. The shop reads every hour which days the company closes or keeps open, and uses them for promised dates; those days win over the shop’s own holidays. Set it up under Delivery Engine → Holidays; until you do, nothing changes. When ERPNext can’t be reached, the last days stay and customers can go on ordering. Shops without ERPNext leave this off.', 'cetech-woocommerce-delivery-engine' ),

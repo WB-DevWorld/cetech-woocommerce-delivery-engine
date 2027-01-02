@@ -21035,3 +21035,17 @@ msgstr "%s sans détails de livraison"
 #, php-format
 msgid "The customer placed a new order, %s, before paying this one. The new order took over the collection place. If this order is still paid, it gets a place again when there is room."
 msgstr "Le client a passé une nouvelle commande, %s, avant de payer celle-ci. La nouvelle commande a repris la place de retrait. Si cette commande est tout de même payée, elle reçoit de nouveau une place s’il en reste."
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Show in product lists and on other pages"
+msgstr "Afficher dans les listes de produits et sur les autres pages"
+
+#: src/Presentation/Admin/DeliverySettingsPage.php
+#: src/Presentation/Admin/FeatureFlagLabels.php
+msgid "Shows the plugin’s own texts, such as messages with products, on shop, category, tag and search pages, with related products, in product rows on other pages and in quick views. Off, they appear only on the product’s own page. Cart, checkout, orders, emails and the delivery status page always keep their delivery details. Blocks and shortcodes you put on a page yourself stay."
+msgstr "Affiche les textes de l’extension, comme les messages sur les produits, sur les pages boutique, catégories, étiquettes et recherche, avec les produits similaires, dans les rangées de produits d’autres pages et dans les aperçus rapides. Désactivé, ils n’apparaissent que sur la page du produit. Le panier, la commande, les commandes passées, les e-mails et la page de suivi de livraison gardent toujours leurs détails de livraison. Les blocs et codes courts que vous placez vous-même sur une page restent."
+
+#: src/Presentation/Admin/ProductMessages/ProductMessagesPage.php
+msgid "Shop and category pages show no messages now. An administrator can change that in Settings, under Advanced settings: “Show in product lists and on other pages”."
+msgstr "Les pages boutique et catégories n’affichent aucun message pour le moment. Un administrateur peut changer cela dans les Réglages, sous Réglages avancés : « Afficher dans les listes de produits et sur les autres pages »."
