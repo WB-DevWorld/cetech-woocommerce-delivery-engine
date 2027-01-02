@@ -62,5 +62,10 @@ Reviewed every day since 25 December 2026, and about every three days before tha
 | 27 December 2026 | A refused payment on a pickup order with one place a day | Lesson 95 and decision 62 added |
 | 27 December 2026 | Trials for a shop that sells to five countries | Lessons 96 and 97, decision 63 |
 | 27 December 2026 | Another team's walk through the shop as a guest | Lesson 98 |
+| 28 December 2026 | The noticeboard of all teams and the CETECH shop's lessons | Lesson 99 added, six rows in [what we took over](SHARED_LEARNING.md#what-we-took-over), and safer import commands in [backup and recovery](../operations/BACKUP_AND_RECOVERY.md#go-back-after-a-bad-update) |
+| 30 December 2026 | The noticeboard of all teams, 28 to 30 December. The review of 29 December did not take place | Lesson 99 corrected, seven rows in [what we took over](SHARED_LEARNING.md#what-we-took-over), and a way back that keeps the orders in [backup and recovery](../operations/BACKUP_AND_RECOVERY.md#if-only-the-code-must-go-back) |
+| 31 December 2026 | The noticeboard of all teams, 30 December | Four rows in [what we took over](SHARED_LEARNING.md#what-we-took-over). No new lesson |
+| 1 January 2027 | The noticeboard of all teams, 31 December | Seven rows in [what we took over](SHARED_LEARNING.md#what-we-took-over), and the [operations guide](../operations/OPERATIONS_GUIDE.md#everyday-watching) says which log can hold customers' details. No new lesson |
+| 2 January 2027 | The noticeboard of all teams, 1 and 2 January | Six rows in [what we took over](SHARED_LEARNING.md#what-we-took-over), and the state of [dependency alerts](../engineering/DEVELOPMENT_GUIDE.md#dependencies) corrected. No new lesson |
 
 Lessons that also help the team building the shared storefront are sent to [Complicated-Storefront](https://github.com/WB-DevWorld/Complicated-Storefront), rewritten for that project.
